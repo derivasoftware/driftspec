@@ -19,6 +19,22 @@ namespace {
 /// a document kept whole until it is taken, as nlohmann::json 3.11.3's dump() writes them.
 class TestJsonSink : public ::testing::Test {
  protected:
+  /// Sets an environment variable for this process; MSVC has no setenv, so Windows uses _putenv_s (DS-513).
+  static void setEnv(const char* name, const char* value) {
+#ifdef _WIN32
+    _putenv_s(name, value);
+#else
+    setenv(name, value, 1);
+#endif
+  }
+  /// Removes an environment variable; on Windows _putenv_s with an empty value removes it.
+  static void unsetEnv(const char* name) {
+#ifdef _WIN32
+    _putenv_s(name, "");
+#else
+    unsetenv(name);
+#endif
+  }
   /// One value written alone into a checked compact sink, as text.
   static std::string number(double value) {
     ds::emit::JsonSink sink(false, true);
@@ -214,16 +230,16 @@ TEST_F(TestJsonSink, DsJsonCheckSaysWhetherASinkIsCheckedWhateverTheBuild) {
   };
   const char* before = std::getenv("DS_JSON_CHECK");
   const std::string kept = before ? before : "";
-  setenv("DS_JSON_CHECK", "1", 1);
+  setEnv("DS_JSON_CHECK", "1");
   EXPECT_TRUE(refusesNothingWritten(std::nullopt));
   EXPECT_FALSE(refusesNothingWritten(false));  // said by its builder
-  setenv("DS_JSON_CHECK", "0", 1);
+  setEnv("DS_JSON_CHECK", "0");
   EXPECT_FALSE(refusesNothingWritten(std::nullopt));
   EXPECT_TRUE(refusesNothingWritten(true));
   if (before) {
-    setenv("DS_JSON_CHECK", kept.c_str(), 1);
+    setEnv("DS_JSON_CHECK", kept.c_str());
   } else {
-    unsetenv("DS_JSON_CHECK");
+    unsetEnv("DS_JSON_CHECK");
   }
 }
 
