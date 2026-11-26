@@ -27,8 +27,8 @@
         "panel": "centre"
       },
       "text": {
-        "en": "DriftSpec is a tool for writing the specification of a system as code: text files that live in the repository, next to the code they describe.",
-        "es": "DriftSpec es una herramienta para escribir la especificación de un sistema como código: ficheros de texto que viven en el repositorio, al lado del código que describen."
+        "en": "driftspec is a tool for writing the specification of a system as code: text files that live in the repository, next to the code they describe.",
+        "es": "driftspec es una herramienta para escribir la especificación de un sistema como código: ficheros de texto que viven en el repositorio, al lado del código que describen."
       },
       "done": {
         "ack": {
@@ -42,8 +42,8 @@
         "panel": "centre"
       },
       "text": {
-        "en": "How is it different from PlantUML or Mermaid? There, each diagram is a separate drawing and nobody checks that they agree with each other. Here you write one model, the diagrams are views of that model, and DriftSpec tells you when something contradicts something else.",
-        "es": "¿En qué se diferencia de PlantUML o Mermaid? Allí cada diagrama es un dibujo suelto y nadie comprueba que cuadren entre sí. Aquí escribes un solo modelo, los diagramas son vistas de ese modelo y DriftSpec te avisa cuando algo se contradice con otra cosa."
+        "en": "How is it different from PlantUML or Mermaid? There, each diagram is a separate drawing and nobody checks that they agree with each other. Here you write one model, the diagrams are views of that model, and driftspec tells you when something contradicts something else.",
+        "es": "¿En qué se diferencia de PlantUML o Mermaid? Allí cada diagrama es un dibujo suelto y nadie comprueba que cuadren entre sí. Aquí escribes un solo modelo, los diagramas son vistas de ese modelo y driftspec te avisa cuando algo se contradice con otra cosa."
       },
       "done": {
         "ack": {
@@ -57,8 +57,8 @@
         "panel": "centre"
       },
       "text": {
-        "en": "What you have in front of you is the playground: a demo that runs DriftSpec inside your browser, compiled to WebAssembly. There is no server behind it.",
-        "es": "Lo que tienes delante es el playground: una demostración que ejecuta DriftSpec dentro de tu navegador, compilado a WebAssembly. Detrás no hay ningún servidor."
+        "en": "What you have in front of you is the playground: a demo that runs driftspec inside your browser, compiled to WebAssembly. There is no server behind it.",
+        "es": "Lo que tienes delante es el playground: una demostración que ejecuta driftspec dentro de tu navegador, compilado a WebAssembly. Detrás no hay ningún servidor."
       },
       "done": {
         "ack": {
@@ -72,8 +72,8 @@
         "panel": "centre"
       },
       "text": {
-        "en": "The real DriftSpec is written in C++ and comes with what you need to fit it into your own environment: a command line, a Python library, a language server for your editor and a grammar for highlighting.",
-        "es": "El DriftSpec de verdad está escrito en C++ y trae lo necesario para meterlo en tu entorno de desarrollo: línea de comandos, librería de Python, servidor de lenguaje para tu editor y gramática para el resaltado."
+        "en": "The real driftspec is written in C++ and comes with what you need to fit it into your own environment: a command line, a Python library, a language server for your editor and a grammar for highlighting.",
+        "es": "El driftspec de verdad está escrito en C++ y trae lo necesario para meterlo en tu entorno de desarrollo: línea de comandos, librería de Python, servidor de lenguaje para tu editor y gramática para el resaltado."
       },
       "done": {
         "ack": {
@@ -87,8 +87,8 @@
         "panel": "centre"
       },
       "text": {
-        "en": "To show you around I've loaded a real, finished design: DriftSpec's own. It's about three thousand pieces, and all of it is text. And you can trust it: argos, deriva's tool, checks on every change that this design and the code say the same thing.",
-        "es": "Para enseñártelo he cargado un diseño real y terminado: el del propio DriftSpec. Son unas tres mil piezas y todo es texto. Y puedes fiarte de él: argos, la herramienta de deriva, comprueba en cada cambio que este diseño y el código dicen lo mismo."
+        "en": "To show you around I've loaded a real, finished design: driftspec's own. It's about three thousand pieces, and all of it is text. And you can trust it: argos, deriva's tool, checks on every change that this design and the code say the same thing.",
+        "es": "Para enseñártelo he cargado un diseño real y terminado: el del propio driftspec. Son unas tres mil piezas y todo es texto. Y puedes fiarte de él: argos, la herramienta de deriva, comprueba en cada cambio que este diseño y el código dicen lo mismo."
       },
       "done": {
         "ack": {
@@ -102,8 +102,8 @@
         "panel": "tree"
       },
       "text": {
-        "en": "The page has four parts. On the left, the files. Organise them however you like: one file or forty, folders or none. DriftSpec reads them all together, so where you put each thing is up to you.",
-        "es": "La página tiene cuatro partes. A la izquierda, los ficheros. Organízalos como te dé la gana: uno o cuarenta, con carpetas o sin ellas. DriftSpec los lee todos juntos, así que dónde pones cada cosa es cosa tuya."
+        "en": "The page has four parts. On the left, the files. Organise them however you like: one file or forty, folders or none. driftspec reads them all together, so where you put each thing is up to you.",
+        "es": "La página tiene cuatro partes. A la izquierda, los ficheros. Organízalos como te dé la gana: uno o cuarenta, con carpetas o sin ellas. driftspec los lee todos juntos, así que dónde pones cada cosa es cosa tuya."
       },
       "done": {
         "ack": {
@@ -162,8 +162,8 @@
         "panel": "diagrams"
       },
       "text": {
-        "en": "DriftSpec looks at a design from three perspectives. The structural one: what there is. The functional one: what it does. The logical one: what must always hold. Let's see them one by one.",
-        "es": "DriftSpec mira un diseño desde tres perspectivas. La estructural: qué hay. La funcional: qué hace. La lógica: qué tiene que cumplirse siempre. Vamos a verlas una a una."
+        "en": "driftspec looks at a design from three perspectives. The structural one: what there is. The functional one: what it does. The logical one: what must always hold. Let's see them one by one.",
+        "es": "driftspec mira un diseño desde tres perspectivas. La estructural: qué hay. La funcional: qué hace. La lógica: qué tiene que cumplirse siempre. Vamos a verlas una a una."
       },
       "done": {
         "ack": {
@@ -178,8 +178,8 @@
       },
       "shows": "T_Boxes",
       "text": {
-        "en": "We start with the structural one. This is the HLD, the high-level design: DriftSpec's top-level packages. There are four: the tool, the Python side, the grammar and this very playground. Inside each one you see its modules. The arrows draw themselves from what each package uses. Hover over a box: its arrows light up and you'll see which interface it goes in through.",
-        "es": "Empezamos por la estructural. Esto es el HLD, el diseño de alto nivel: los paquetes más grandes de DriftSpec. Son cuatro: la herramienta, la parte de Python, la gramática y este mismo playground. Dentro de cada uno ves sus módulos. Las flechas salen solas de lo que cada paquete usa. Pasa el ratón por encima de una caja: se encienden sus flechas y verás por qué interfaz entra."
+        "en": "We start with the structural one. This is the HLD, the high-level design: driftspec's top-level packages. There are four: the tool, the Python side, the grammar and this very playground. Inside each one you see its modules. The arrows draw themselves from what each package uses. Hover over a box: its arrows light up and you'll see which interface it goes in through.",
+        "es": "Empezamos por la estructural. Esto es el HLD, el diseño de alto nivel: los paquetes más grandes de driftspec. Son cuatro: la herramienta, la parte de Python, la gramática y este mismo playground. Dentro de cada uno ves sus módulos. Las flechas salen solas de lo que cada paquete usa. Pasa el ratón por encima de una caja: se encienden sus flechas y verás por qué interfaz entra."
       },
       "done": {
         "ack": {
@@ -263,8 +263,8 @@
       },
       "shows": "T_Rules",
       "text": {
-        "en": "And the logical one: the rules. A rule is a sentence about the design that must always hold, and DriftSpec checks it every time. This table lists the rules of the tool: what it says, the requirement it answers to, and whether the model satisfies it.",
-        "es": "Y la lógica: las reglas. Una regla es una frase sobre el diseño que tiene que cumplirse siempre, y DriftSpec la comprueba cada vez. Esta tabla lista las reglas de la herramienta: qué dice cada una, a qué requisito responde y si el modelo la cumple."
+        "en": "And the logical one: the rules. A rule is a sentence about the design that must always hold, and driftspec checks it every time. This table lists the rules of the tool: what it says, the requirement it answers to, and whether the model satisfies it.",
+        "es": "Y la lógica: las reglas. Una regla es una frase sobre el diseño que tiene que cumplirse siempre, y driftspec la comprueba cada vez. Esta tabla lista las reglas de la herramienta: qué dice cada una, a qué requisito responde y si el modelo la cumple."
       },
       "done": {
         "ack": {
@@ -403,8 +403,8 @@
       },
       "shows": "T_UseCases",
       "text": {
-        "en": "And at the very top, the use cases: what DriftSpec is for, in six lines, each with the system requirements it answers. Everything you've seen hangs from here.",
-        "es": "Y arriba del todo, los casos de uso: para qué sirve DriftSpec, en seis líneas, cada uno con los requisitos de sistema a los que responde. Todo lo que has visto cuelga de aquí."
+        "en": "And at the very top, the use cases: what driftspec is for, in six lines, each with the system requirements it answers. Everything you've seen hangs from here.",
+        "es": "Y arriba del todo, los casos de uso: para qué sirve driftspec, en seis líneas, cada uno con los requisitos de sistema a los que responde. Todo lo que has visto cuelga de aquí."
       },
       "done": {
         "ack": {

@@ -3,7 +3,7 @@
   <img src="doc/assets/banner-light.svg" alt="driftspec, by deriva" width="480">
 </picture>
 
-DriftSpec is a language for writing the design of a piece of software as text, and `ds`, the
+driftspec is a language for writing the design of a piece of software as text, and `ds`, the
 tool that reads it. You write requirements, classes, interfaces, sequences, state machines and
 rules in `.ds` files; `ds` reads every file of a folder as one model, checks that the parts agree
 with each other, and draws the diagrams from that same model. A diagram is never drawn by hand,
@@ -55,14 +55,14 @@ shop/shop.ds:19:7  E-MSG-ARITY  shop@store::Card::pay takes 1 parameter, 0 given
 - **Joins requirements, design and tests.** A requirement is satisfied by the design that names it,
   and verified by a verification that names the tests.
 
-DriftSpec checks the design, not the code: whether the code does what the design says is outside
+driftspec checks the design, not the code: whether the code does what the design says is outside
 this tool.
 
 ## Getting it
 
 The [releases](https://github.com/derivasoftware/driftspec/releases) carry, for Linux (x86-64),
 Windows (x86-64) and macOS (Apple silicon), a Python wheel that gives the `ds` command, the Python
-package, the language server and the live session, and the `ds` command alone. DriftSpec is not on
+package, the language server and the live session, and the `ds` command alone. driftspec is not on
 PyPI yet: install a downloaded wheel with pip.
 
 ```bash
@@ -103,7 +103,7 @@ The manual comes with the tool (`ds manual <topic>`) and lives in [`doc/manual/`
    classes and their relations.
 3. [Behaviour](doc/manual/03-behaviour.md): sequences, branches, scenarios and failures.
 4. [Logic](doc/manual/04-logic.md): rules and state machines.
-5. [Using DriftSpec](doc/manual/05-using.md): the commands, editors, Python and what 0.2 does
+5. [Using driftspec](doc/manual/05-using.md): the commands, editors, Python and what 0.2 does
    not do yet.
 
 Every example in the manual is checked by the tests. The `playground/` folder builds a site with
@@ -122,7 +122,7 @@ an editor in the browser, the engine compiled to WebAssembly, and twenty guided 
 ## Editors, Python and agents
 
 - **Language server.** `driftspec-lsp` keeps each design loaded and checks it again on every
-  change, so the diagnostics of an edit arrive in under 200 ms on DriftSpec's own design. It
+  change, so the diagnostics of an edit arrive in under 200 ms on driftspec's own design. It
   gives definition, references, hover, completion and symbols, and draws what is under the cursor.
   Any editor that speaks LSP can run it on `.ds` files; the tree-sitter grammar in `grammar/`,
   with its highlight and fold queries, colours them.
@@ -145,9 +145,9 @@ an editor in the browser, the engine compiled to WebAssembly, and twenty guided 
   claude mcp add driftspec-live -- driftspec-live mcp
   ```
 
-## DriftSpec's own design
+## driftspec's own design
 
-The design of DriftSpec is written in DriftSpec, in [`design/`](design): about 2,900 elements
+The design of driftspec is written in driftspec, in [`design/`](design): about 2,900 elements
 that `ds check design` reads in a fraction of a second. It is the largest example there is.
 
 ## Repository
@@ -184,5 +184,5 @@ brings: [`CHANGELOG.md`](CHANGELOG.md). A security problem is reported privately
 
 Apache License 2.0 ([`LICENSE`](LICENSE)), copyright 2026 ARGOSQA SLU (deriva). The grammar in
 `grammar/` is MIT ([`grammar/LICENSE`](grammar/LICENSE)), so that editors and other tools can
-take it freely. The third-party code compiled into what DriftSpec ships, and its licences, are
+take it freely. The third-party code compiled into what driftspec ships, and its licences, are
 listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

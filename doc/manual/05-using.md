@@ -1,6 +1,6 @@
-# Using DriftSpec
+# Using driftspec
 
-DriftSpec is one program, `ds`, written in C++. It reads a folder of `.ds` files as one
+driftspec is one program, `ds`, written in C++. It reads a folder of `.ds` files as one
 design and checks it, draws it, and answers questions about it.
 Around it there is what an editor and a pipeline need: a language server, a tree-sitter
 grammar, a Python package and a live viewer.
@@ -168,7 +168,7 @@ driftspec-lsp
 Any editor that speaks the Language Server Protocol can start it for files ending in `.ds`.
 
 It keeps each design loaded and loads it again on a change, reading again only the files that
-changed: the diagnostics of an edit arrive in under 200 ms on DriftSpec's own design. The first
+changed: the diagnostics of an edit arrive in under 200 ms on driftspec's own design. The first
 hover, definition or completion after a change takes longer, since it reads the whole model
 again. An error shows as an error and a warning as a warning.
 
@@ -214,12 +214,12 @@ claude mcp add driftspec-live -- driftspec-live mcp
 
 ## This playground
 
-The editor of this site is DriftSpec compiled to WebAssembly: it runs in your browser, with
+The editor of this site is driftspec compiled to WebAssembly: it runs in your browser, with
 no server behind it. Every example of these pages opens there with one click.
 
 ## What 0.2 does not do yet
 
-DriftSpec is young. This is what the release leaves out, so that nothing here surprises you.
+driftspec is young. This is what the release leaves out, so that nothing here surprises you.
 
 - **The language may still change.** The grammar is not frozen and some words are under review
   before 1.0; a release that renames one says so in its changelog.
@@ -236,5 +236,5 @@ DriftSpec is young. This is what the release leaves out, so that nothing here su
 - **Built and tested on Linux, Windows and macOS (Apple silicon); no Intel Mac wheel yet, and not
   on PyPI yet.** Every push is built and tested on the three; the release carries a wheel for
   each, and none for an Intel Mac until someone asks.
-- **DriftSpec checks the design, not the code.** Whether the code does what the design says is
+- **driftspec checks the design, not the code.** Whether the code does what the design says is
   outside this tool.

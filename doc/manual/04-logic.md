@@ -1,7 +1,7 @@
 # Logic
 
 The logical perspective says what must always hold. Structure and behaviour describe the
-system; logic judges it. A rule is a sentence about the design that DriftSpec evaluates on
+system; logic judges it. A rule is a sentence about the design that driftspec evaluates on
 every check, and a state machine says in which order the operations of a class may be
 called.
 

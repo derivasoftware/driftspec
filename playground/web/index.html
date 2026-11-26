@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DriftSpec</title>
+<title>driftspec</title>
 <link rel="icon" type="image/svg+xml" href="brand/driftspec-tile.svg">
 <link rel="apple-touch-icon" href="brand/driftspec-icon-180.png">
 <!-- everything the page loads is served beside it (DS-514): it asks nothing of other servers. Libraries at a fixed
@@ -136,13 +136,13 @@ html[lang="en"] .notice [lang="es"], html[lang="es"] .notice [lang="en"] { displ
   #docpage .ex-code { border-right: 0; border-bottom: 1px solid var(--line); }
 }
 .page[hidden] { display: none; }
-/* ---- Home (DS-258): what DriftSpec is, beside an example made by the engine in the page ---- */
+/* ---- Home (DS-258): what driftspec is, beside an example made by the engine in the page ---- */
 #home { font: 400 17px/1.5 var(--figtree); -webkit-font-smoothing: antialiased; }
 #home .dark, #home .light { display: block; }
 #home .light { display: none; }
 :root[data-theme="light"] #home .dark { display: none; }
 :root[data-theme="light"] #home .light { display: block; }
-/* behind the sheets: a listing of rules in DriftSpec, barely there, to fill the ground; none behind the words */
+/* behind the sheets: a listing of rules in driftspec, barely there, to fill the ground; none behind the words */
 #home .first { position: relative; overflow: hidden; }
 #home .wall { position: absolute; inset: 0; margin: 0; padding: 26px 30px; columns: 4 360px; column-gap: 56px; font: 12.5px/1.75 var(--mono); color: var(--fg); opacity: .07; white-space: pre; overflow: hidden; pointer-events: none; user-select: none;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 41%, #000 60%), linear-gradient(#000 62%, transparent 98%); -webkit-mask-composite: source-in;
@@ -470,14 +470,14 @@ main { flex: 1; display: flex; min-height: 0; }
 </head>
 <body>
 <header>
-  <a class="logo" href="./" title="DriftSpec"><img class="dark" src="brand/driftspec-lockup-h.svg" alt="driftspec"><img class="light" src="brand/driftspec-lockup-h-light.svg" alt="driftspec"><img class="tile" src="brand/driftspec-tile.svg" alt="driftspec"></a>
+  <a class="logo" href="./" title="driftspec"><img class="dark" src="brand/driftspec-lockup-h.svg" alt="driftspec"><img class="light" src="brand/driftspec-lockup-h-light.svg" alt="driftspec"><img class="tile" src="brand/driftspec-tile.svg" alt="driftspec"></a>
   <nav id="site"><a data-tab="home"></a><a data-tab="docs"></a><a data-tab="editor"></a></nav>
   <select class="editor-only" id="example" title="Example"></select>
   <button class="icon-btn editor-only" id="relesson" title="Restart the lesson" hidden><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7a4.5 4.5 0 1 0 1.4-3.3"/><path d="M2.5 2v2.6h2.6"/></svg></button>
   <span class="spacer"></span>
   <span class="count editor-only" id="count"></span>
   <span class="count editor-only" id="backend"></span>
-  <a class="code" href="https://github.com/derivasoftware/driftspec" title="GitHub" aria-label="DriftSpec on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  <a class="code" href="https://github.com/derivasoftware/driftspec" title="GitHub" aria-label="driftspec on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
   <a class="contact" href="https://derivasoftware.dev/#contacto" data-t="contact"></a>
   <button id="lang" title="Language / Idioma">ES</button>
   <button id="theme" title="Theme">◐</button>
@@ -799,7 +799,7 @@ driftspec-live serve design --open</pre>
       <p>This site is operated by <b>ARGOSQA SLU</b>, NIF B88889589, Rúa Alfredo Brañas 58, 32001 Ourense, Spain,
         registered in the Registro Mercantil de Ourense, sheet OR-19455, entry 1. Contact:
         <a href="mailto:info@derivasoftware.dev">info@derivasoftware.dev</a>.</p>
-      <p>DriftSpec is free software under the Apache License 2.0. The texts and examples of this site are under the same
+      <p>driftspec is free software under the Apache License 2.0. The texts and examples of this site are under the same
         licence unless stated otherwise.</p>
     </div>
     <div lang="es">
@@ -807,7 +807,7 @@ driftspec-live serve design --open</pre>
       <p>Este sitio lo opera <b>ARGOSQA SLU</b>, NIF B88889589, Rúa Alfredo Brañas 58, 32001 Ourense, España, inscrita en
         el Registro Mercantil de Ourense, hoja OR-19455, inscripción 1.ª. Contacto:
         <a href="mailto:info@derivasoftware.dev">info@derivasoftware.dev</a>.</p>
-      <p>DriftSpec es software libre bajo la licencia Apache 2.0. Los textos y los ejemplos de este sitio están bajo la
+      <p>driftspec es software libre bajo la licencia Apache 2.0. Los textos y los ejemplos de este sitio están bajo la
         misma licencia salvo que se indique otra cosa.</p>
     </div>
   </article></div>
@@ -883,7 +883,7 @@ const UI = {
         narrow: "For a better experience, open the editor on a large screen.", tabHome: "Home", tabDocs: "Docs", tabEditor: "Editor", openInEditor: "Open in the editor", go: "Open the editor",
         contact: "Contact", legal: "Legal notice", privacy: "Privacy",
         homeTitle: "Design specifications as code.",
-        homeText: "DriftSpec is a tool for writing the design of a piece of software as text and keeping it consistent. It checks every contradiction, draws the diagrams, and joins requirements, design and tests in one model.",
+        homeText: "driftspec is a tool for writing the design of a piece of software as text and keeping it consistent. It checks every contradiction, draws the diagrams, and joins requirements, design and tests in one model.",
         kClass: "class", kSequence: "sequence", cTitle: "Title", cKept: "Satisfied by",
         lvT: "Live, beside your editor",
         lvP: "Save a file and the viewer draws the design again, where you were looking, with its findings beside it. Every save, every view.",
@@ -904,7 +904,7 @@ const UI = {
         narrow: "Para una mejor experiencia, abre el editor en una pantalla grande.", tabHome: "Inicio", tabDocs: "Docs", tabEditor: "Editor", openInEditor: "Abrir en el editor", go: "Abrir el editor",
         contact: "Contacto", legal: "Aviso legal", privacy: "Privacidad",
         homeTitle: "Especificaciones de diseño como código.",
-        homeText: "DriftSpec es una herramienta para escribir el diseño de un software como texto y mantenerlo consistente. Comprueba cada contradicción, dibuja los diagramas y une requisitos, diseño y pruebas en un solo modelo.",
+        homeText: "driftspec es una herramienta para escribir el diseño de un software como texto y mantenerlo consistente. Comprueba cada contradicción, dibuja los diagramas y une requisitos, diseño y pruebas en un solo modelo.",
         kClass: "clases", kSequence: "secuencia", cTitle: "Título", cKept: "Lo cumple",
         lvT: "En vivo, junto a tu editor",
         lvP: "Guardas un fichero y el visor vuelve a dibujar el diseño, donde estabas mirando, con sus hallazgos al lado. Cada vez que guardas, en cada vista.",
@@ -1438,7 +1438,7 @@ const PLANTUML = { perDiagramCold: 0.57, start: 0.44, perDiagramWarm: 0.067, dia
 const sizeOf = (ex) => Object.values(ex.files).reduce((n, s) => n + s.length, 0);
 const twoFrames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 const ranOnce = () => new Promise((r) => { const w = () => (state.out && !running ? r() : requestAnimationFrame(w)); w(); });
-let CHECKS = null;  // DriftSpec's own checks: the codes of its catalogue
+let CHECKS = null;  // driftspec's own checks: the codes of its catalogue
 
 function loadAny(example) { return sizeOf(example) > BIG ? loadBig(example) : load(example); }
 
@@ -1463,7 +1463,7 @@ async function loadBig(example, after) {
     box.innerHTML = `<div class="bl-card"><div class="bl-spin"></div><div class="bl-what"></div><div class="bl-sub"></div></div>`;
     document.body.append(box);
   }
-  const name = example.id === TOUR_ID || example.id === "driftspec" ? t({ en: "DriftSpec's own design", es: "el diseño del propio DriftSpec" })
+  const name = example.id === TOUR_ID || example.id === "driftspec" ? t({ en: "driftspec's own design", es: "el diseño del propio driftspec" })
     : t(example.lesson?.title) || t(example.title) || example.name;
   box.querySelector(".bl-what").textContent = t({ en: `Loading ${name}…`, es: `Cargando ${name}…` });
   box.querySelector(".bl-sub").textContent = t({ en: "Reading, checking and drawing it, here in your browser", es: "Leyéndolo, comprobándolo y dibujándolo, aquí en tu navegador" });

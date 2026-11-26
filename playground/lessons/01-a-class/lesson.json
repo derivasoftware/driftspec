@@ -160,8 +160,8 @@
         "select": "shop@store::Line"
       },
       "text": {
-        "en": "Clean again, and `Money` joined the diagram on its own. That is the whole idea of DriftSpec: you write the model, and the drawings and the checks follow it.",
-        "es": "Limpio otra vez, y `Money` ha entrado solo en el diagrama. Esa es toda la idea de DriftSpec: tú escribes el modelo, y los dibujos y las comprobaciones lo siguen."
+        "en": "Clean again, and `Money` joined the diagram on its own. That is the whole idea of driftspec: you write the model, and the drawings and the checks follow it.",
+        "es": "Limpio otra vez, y `Money` ha entrado solo en el diagrama. Esa es toda la idea de driftspec: tú escribes el modelo, y los dibujos y las comprobaciones lo siguen."
       },
       "done": {
         "ack": {
