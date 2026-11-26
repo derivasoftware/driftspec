@@ -17,6 +17,9 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SHIPPED = ["src", "include", "app", "viewer", "playground/web", "python/driftspec", "tools"]
 VALUES = "src/ds/theme/Theme.cpp"
+# third-party code the site serves as it was published (DS-514): CodeMirror's stylesheet carries its own colours, and
+# a vendored library is kept byte for byte with its licence, never themed; the page sets its look over it
+VENDORED = "playground/web/vendor/"
 COLOUR = re.compile(r"#[0-9a-fA-F]{3,8}\b|\b(?:rgb|rgba|hsl|hsla)\(")
 REGION = re.compile(r"/\* theme: ([a-z-]+), [^\n]*\*/\n.*?/\* end theme: \1 \*/", re.S)
 MASK = re.compile(r"mask-image\s*:")
@@ -27,7 +30,7 @@ def shipped_files() -> list[pathlib.Path]:
     out = []
     for name in listed.splitlines():
         path = ROOT / name
-        if name == VALUES or not path.is_file():
+        if name == VALUES or name.startswith(VENDORED) or not path.is_file():
             continue
         try:
             path.read_text()
