@@ -2912,15 +2912,3 @@ package driftspec@ds {
       tests/integration/ds/check/test_artefacts.cpp::TestArtefacts.TheRevisionIsPartOfTheIdentityAndLinksNameIt
   }
 }
-
-diagram REQ_Language {
-  kind: requirement
-  include: REQ-00012-1
-  show: requirements
-}
-
-diagram REQ_LanguageVerified {
-  kind: requirement
-  include: REQ-00012-1
-  show: verifications
-}

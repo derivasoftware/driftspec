@@ -180,3 +180,146 @@ diagram how-a-syntax-error-is-reported {          // ds check on a file that doe
   include: driftspec@ds@cli::check / errors
   depth: 2
 }
+
+// ---- requirements, by the question a reader asks (DS-561) -------------------------------------------------------
+// Each draws the requirements that answer one question and what refines them, without the design or the
+// verifications; the system's own requirements first, then the language's.
+
+diagram what-the-command-line-answers {           // the ds verbs and their exit codes, the questions query answers and what export gives
+  kind: requirement
+  include: SREQ-00018-2, SREQ-00011-1, SREQ-00006-1
+  show: requirements
+}
+
+diagram how-a-workspace-is-read {                 // a folder of .ds files loaded into one model, and the grammar editors read
+  kind: requirement
+  include: SREQ-00001-1, SREQ-00008-1
+  show: requirements
+}
+
+diagram what-the-check-reports {                  // every incoherence a finding with a code, a severity and a location
+  kind: requirement
+  include: SREQ-00002-1
+  show: requirements
+}
+
+diagram how-requirements-link-to-the-design {     // requirements, constraints and verifications as artefacts linked by revision
+  kind: requirement
+  include: SREQ-00003-2
+  show: requirements
+}
+
+diagram what-a-drawing-must-do {                  // any selection drawn, in SVG and in the terminal
+  kind: requirement
+  include: SREQ-00005-1
+  show: requirements
+}
+
+diagram what-the-scene-holds {                    // the whole model placed once: boxes in their parents, relations, tours, the layout
+  kind: requirement
+  include: REQ-00069-2, REQ-00072-2, REQ-00073-2, REQ-00074-2
+  include: REQ-00076-1, REQ-00210-1
+  show: requirements
+}
+
+diagram what-the-viewer-shows {                   // the page ds writes: embedded, its card, tours, requirements and perspectives, and how a document is written
+  kind: requirement
+  include: REQ-00070-1, REQ-00071-2, REQ-00075-5, REQ-00077-1
+  include: REQ-00078-1, REQ-00083-1, REQ-00099-1, REQ-00106-4
+  show: requirements
+}
+
+diagram the-editor-and-the-live-viewer {          // the language server and the design shown live while it is written
+  kind: requirement
+  include: SREQ-00016-1, SREQ-00017-1
+  show: requirements
+}
+
+diagram the-python-package {                      // the engine in process for Python, installed with the command line by one pip install
+  kind: requirement
+  include: SREQ-00015-1, SREQ-00020-1
+  show: requirements
+}
+
+diagram the-site-the-playground-and-the-manual {  // the playground page, the site and its notices, and the manual the tool carries
+  kind: requirement
+  include: SREQ-00019-1, SREQ-00022-1, SREQ-00023-1, SREQ-00014-1
+  show: requirements
+}
+
+diagram packages-the-high-level-design {          // packages, the black boxes above the implementation
+  kind: requirement
+  include: REQ-00013-1
+  show: requirements
+}
+
+diagram modules-functions-and-visibility {        // modules as namespaces, functions, and what is private
+  kind: requirement
+  include: REQ-00022-1, REQ-00054-2, REQ-00063-1
+  show: requirements
+}
+
+diagram classes-and-their-members {               // classes, dataclasses and enums, with their members
+  kind: requirement
+  include: REQ-00025-1
+  show: requirements
+}
+
+diagram sequences {                               // a sequence, the behaviour of a method
+  kind: requirement
+  include: REQ-00034-1
+  show: requirements
+}
+
+diagram state-machines {                          // a state machine, the behaviour of a class
+  kind: requirement
+  include: REQ-00039-1
+  show: requirements
+}
+
+diagram requirements-in-the-language {            // artefacts: their ids, nesting, fields and coverage
+  kind: requirement
+  include: REQ-00042-1
+  show: requirements
+}
+
+diagram what-a-class-diagram-selects {            // include and exclude, open, close and cut, and the relations lifted onto closed boxes
+  kind: requirement
+  include: REQ-00048-1, REQ-00064-5, REQ-00116-1, REQ-00120-1
+  include: REQ-00126-1, REQ-00127-1, REQ-00128-1, REQ-00137-1
+  include: REQ-00155-1
+  show: requirements
+}
+
+diagram sequence-and-requirement-diagrams {       // how a sequence diagram expands, what a tour draws, and the umbrella a requirement diagram draws
+  kind: requirement
+  include: REQ-00049-3, REQ-00121-1, REQ-00129-1, REQ-00130-1
+  include: REQ-00139-1, REQ-00050-1, REQ-00122-1, REQ-00131-1
+  show: requirements
+}
+
+diagram state-and-table-diagrams {                // the states and jumps a state diagram draws, and a machine as a table
+  kind: requirement
+  include: REQ-00062-1, REQ-00144-1, REQ-00146-1, REQ-00147-2
+  include: REQ-00148-2, REQ-00154-1, REQ-00234-1, REQ-00251-1
+  show: requirements
+}
+
+diagram the-metamodel-and-the-rules {             // the language declared once as a metamodel, and the rules the checker decides
+  kind: requirement
+  include: REQ-00066-1, REQ-00095-2, REQ-00096-1, REQ-00097-1
+  include: REQ-00098-1, REQ-00117-1, REQ-00196-1
+  show: requirements
+}
+
+diagram walkthroughs-and-one-look {               // walkthroughs, and one drawing alike on every page
+  kind: requirement
+  include: REQ-00241-1, REQ-00320-1, REQ-00335-1
+  show: requirements
+}
+
+diagram how-a-specification-is-read {             // a directory of .ds files read as one, and the grammar that reads it
+  kind: requirement
+  include: REQ-00051-1, REQ-00053-3
+  show: requirements
+}
