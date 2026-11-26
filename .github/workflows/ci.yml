@@ -39,6 +39,13 @@ jobs:
       - name: build
         # GitHub's runners have 3 or 4 cores; an unbounded build runs them out of memory
         run: cmake --build build --config Release --parallel 4
+      # ctest's viewer_tours runs the viewer's tours with vitest from node_modules, as GitLab's viewer-js job
+      # installs it (DS-513): without these packages it fails on every system
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: '22'
+      - name: node packages
+        run: npm ci --no-audit --no-fund
       - name: test
         run: ctest --test-dir build -C Release --output-on-failure
 

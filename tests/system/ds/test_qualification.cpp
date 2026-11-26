@@ -620,7 +620,12 @@ TEST_F(TestQualification, ALargeClassDiagramIsDrawnAsTextWithinBoundedMemory) {
   EXPECT_TRUE(WIFEXITED(status) && WEXITSTATUS(status) == 0) << "the drawing did not finish under the 3 GB cap";
   rusage usage{};
   ::getrusage(RUSAGE_CHILDREN, &usage);
-  EXPECT_LT(usage.ru_maxrss, 1024L * 1024L) << "peak " << usage.ru_maxrss / 1024 << " MB";  // ru_maxrss is in KB
+#ifdef __APPLE__
+  const long peakKb = usage.ru_maxrss / 1024;  // macOS gives ru_maxrss in bytes, and ignores `ulimit -v` (DS-513)
+#else
+  const long peakKb = usage.ru_maxrss;  // Linux gives it in KB
+#endif
+  EXPECT_LT(peakKb, 1024L * 1024L) << "peak " << peakKb / 1024 << " MB";
   std::filesystem::remove_all(tmp);
 #endif
 }

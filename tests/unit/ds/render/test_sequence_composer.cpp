@@ -56,7 +56,8 @@ ds::render::IrDocument twoLanes() {
 /// A sequence composed for SVG (DS-400, DS-464): its lanes, rows and frames in pixels, pointing into the document.
 TEST(TestSequenceComposer, InSvgTheLanesRowsAndFramesAreComposedInPixels) {
   const ds::render::Metrics m = ds::render::Metrics::svg(theme().measures(ds::theme::Sink::svg));
-  const ds::render::Figure figure = ds::render::SequenceComposer(m).compose(twoLanes(), 0);
+  const ds::render::IrDocument doc = twoLanes();  // drawn as it is: the figure points into it, so it outlives the figure
+  const ds::render::Figure figure = ds::render::SequenceComposer(m).compose(doc, 0);
   ASSERT_TRUE(figure.sequence.has_value());
   const ds::render::SequenceLayout& s = *figure.sequence;
   ASSERT_EQ(s.lanes.size(), 2u);
@@ -82,7 +83,8 @@ TEST(TestSequenceComposer, InSvgTheLanesRowsAndFramesAreComposedInPixels) {
 /// A sequence with no lifeline is composed empty, and the drawing says what it has.
 TEST(TestSequenceComposer, NoLifelineComposesNoLane) {
   const ds::render::Metrics m = ds::render::Metrics::svg(theme().measures(ds::theme::Sink::svg));
-  const ds::render::Figure figure = ds::render::SequenceComposer(m).compose(ds::render::IrDocument(), 0);
+  const ds::render::IrDocument empty;  // outlives the figure, which points into it
+  const ds::render::Figure figure = ds::render::SequenceComposer(m).compose(empty, 0);
   ASSERT_TRUE(figure.sequence.has_value());
   EXPECT_TRUE(figure.sequence->lanes.empty());
 }
@@ -91,7 +93,8 @@ TEST(TestSequenceComposer, NoLifelineComposesNoLane) {
 /// given the three rows a terminal draws them in.
 TEST(TestSequenceComposer, InATerminalTheSameProportionsAreCellsAndTheMarksGetTheirLeastRoom) {
   const ds::render::Metrics m = ds::render::Metrics::text(theme().measures(ds::theme::Sink::text));
-  const ds::render::Figure figure = ds::render::SequenceComposer(m).compose(twoLanes(), 0);
+  const ds::render::IrDocument doc = twoLanes();  // drawn as it is: the figure points into it, so it outlives the figure
+  const ds::render::Figure figure = ds::render::SequenceComposer(m).compose(doc, 0);
   ASSERT_TRUE(figure.sequence.has_value());
   const ds::render::SequenceLayout& s = *figure.sequence;
   ASSERT_EQ(s.lanes.size(), 2u);
