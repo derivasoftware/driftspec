@@ -6,15 +6,17 @@
 <title>DriftSpec</title>
 <link rel="icon" type="image/svg+xml" href="brand/driftspec-tile.svg">
 <link rel="apple-touch-icon" href="brand/driftspec-icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/mode/simple.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<!-- everything the page loads is served beside it (DS-514): it asks nothing of other servers. Libraries at a fixed
+     version with their licences under vendor/, the typefaces under fonts/ (THIRD_PARTY_NOTICES.md) -->
+<link rel="stylesheet" href="vendor/codemirror-5.65.16/codemirror.css">
+<script src="vendor/codemirror-5.65.16/codemirror.js"></script>
+<script src="vendor/codemirror-5.65.16/addon/mode/simple.js"></script>
+<script src="vendor/codemirror-5.65.16/addon/edit/matchbrackets.js"></script>
+<script src="vendor/codemirror-5.65.16/addon/edit/closebrackets.js"></script>
 <style>
+/* Figtree and JetBrains Mono, latin subsets served with the page, both under the SIL Open Font License (DS-514) */
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 400 800; font-display: swap; src: url(fonts/figtree-latin.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400 600; font-display: swap; src: url(fonts/jetbrains-mono-latin.woff2) format("woff2"); }
 /* The look chosen for the viewer (DS-192/193, viewer/lab): dark first, grey surfaces,
    colour spent on meaning only. Neutral greys (g-neutral), one colour per concept
    (c-vivid), one per kind of entity (k-apart), signatures as code (x-vivid). */
@@ -86,6 +88,16 @@ body:not([data-tab="editor"]) .editor-only { display: none !important; }
 body:not([data-tab="editor"]) > main { display: none; }
 body:not([data-tab="editor"]) .coach { display: none !important; }
 .page { flex: 1; min-height: 0; overflow: auto; background: var(--page); }
+
+/* the footer line on every tab, and its two notices (DS-514) */
+#sitefoot { flex: none; padding: 5px 14px; border-top: 1px solid var(--line); background: var(--page); color: var(--muted); font: 11.5px/1.4 var(--sans); text-align: center; }
+#sitefoot a { color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+#sitefoot a:hover { color: var(--fg); }
+.notice { max-width: 720px; font: 15px/1.65 var(--sans); color: var(--fg); }
+.notice h1 { font: 700 34px/1.15 var(--sans); margin: 0 0 14px; letter-spacing: -.01em; }
+.notice p { margin: 0 0 12px; color: var(--muted); }
+.notice a { color: var(--fg); }
+html[lang="en"] .notice [lang="es"], html[lang="es"] .notice [lang="en"] { display: none; }
 /* the docs: the guides down the side, a page of prose and examples; an example is its text beside its drawing */
 .docs { display: flex; gap: 40px; max-width: 1240px; margin: 0 auto; padding: 36px 28px 80px; }
 #docnav { flex: none; width: 180px; position: sticky; top: 36px; align-self: flex-start; display: flex; flex-direction: column; gap: 2px; font: 14px var(--sans); }
@@ -779,6 +791,57 @@ driftspec-live serve design --open</pre>
   </div>
 </main>
 
+<!-- the legal notice and the privacy note (DS-514), in the reader's language: the page shows the one of html's lang -->
+<section class="page" id="legal" hidden>
+  <div class="docs"><article class="notice">
+    <div lang="en">
+      <h1>Legal notice</h1>
+      <p>This site is operated by <b>ARGOSQA SLU</b>, NIF B88889589, Rúa Alfredo Brañas 58, 32001 Ourense, Spain,
+        registered in the Registro Mercantil de Ourense, sheet OR-19455, entry 1. Contact:
+        <a href="mailto:info@derivasoftware.dev">info@derivasoftware.dev</a>.</p>
+      <p>DriftSpec is free software under the Apache License 2.0. The texts and examples of this site are under the same
+        licence unless stated otherwise.</p>
+    </div>
+    <div lang="es">
+      <h1>Aviso legal</h1>
+      <p>Este sitio lo opera <b>ARGOSQA SLU</b>, NIF B88889589, Rúa Alfredo Brañas 58, 32001 Ourense, España, inscrita en
+        el Registro Mercantil de Ourense, hoja OR-19455, inscripción 1.ª. Contacto:
+        <a href="mailto:info@derivasoftware.dev">info@derivasoftware.dev</a>.</p>
+      <p>DriftSpec es software libre bajo la licencia Apache 2.0. Los textos y los ejemplos de este sitio están bajo la
+        misma licencia salvo que se indique otra cosa.</p>
+    </div>
+  </article></div>
+</section>
+<section class="page" id="privacy" hidden>
+  <div class="docs"><article class="notice">
+    <div lang="en">
+      <h1>Privacy</h1>
+      <p>This site sets no cookies and has no analytics or advertising. It asks nothing of other servers: its fonts and
+        libraries are served with it.</p>
+      <p>The editor runs in your browser: what you type never leaves your device.</p>
+      <p>Your browser remembers only your own choices (the language, the theme, the last example and the size of the
+        panels), on your device.</p>
+      <p>The site is hosted on Cloudflare, which processes your IP address to serve and protect the pages.</p>
+      <p>The controller is ARGOSQA SLU. To exercise your rights, write to
+        <a href="mailto:info@derivasoftware.dev">info@derivasoftware.dev</a>; you may also complain to the Spanish data
+        protection authority, the AEPD.</p>
+    </div>
+    <div lang="es">
+      <h1>Privacidad</h1>
+      <p>Este sitio no usa cookies, ni analítica, ni publicidad. No pide nada a otros servidores: sus tipos de letra y sus
+        bibliotecas se sirven con él.</p>
+      <p>El editor funciona en tu navegador: lo que escribes no sale de tu dispositivo.</p>
+      <p>Tu navegador recuerda solo tus propias elecciones (el idioma, el tema, el último ejemplo y el tamaño de los
+        paneles), en tu dispositivo.</p>
+      <p>El sitio está alojado en Cloudflare, que trata tu dirección IP para servir y proteger las páginas.</p>
+      <p>El responsable es ARGOSQA SLU. Para ejercer tus derechos, escribe a
+        <a href="mailto:info@derivasoftware.dev">info@derivasoftware.dev</a>; también puedes reclamar ante la Agencia
+        Española de Protección de Datos (AEPD).</p>
+    </div>
+  </article></div>
+</section>
+<footer id="sitefoot">© 2026 ARGOSQA SLU · <a data-tab="legal" data-t="legal"></a> · <a data-tab="privacy" data-t="privacy"></a></footer>
+
 <script src="drawings.js"></script>  <!-- a drawing at rest and lit, shared with the viewer (DS-491) -->
 <script type="module">
 import { start, ds, manual } from "./engine.js";
@@ -818,7 +881,7 @@ const UI = {
         cont: "Continue", restart: "Restart the lesson", problems: "Problems", noProblems: "No problems.",
         requirements: "Requirements", table: "table", cols: ["Id", "Title", "Status", "Level", "Satisfied by", "Proved by"], other: "ES",
         narrow: "For a better experience, open the editor on a large screen.", tabHome: "Home", tabDocs: "Docs", tabEditor: "Editor", openInEditor: "Open in the editor", go: "Open the editor",
-        contact: "Contact",
+        contact: "Contact", legal: "Legal notice", privacy: "Privacy",
         homeTitle: "Design specifications as code.",
         homeText: "DriftSpec is a tool for writing the design of a piece of software as text and keeping it consistent. It checks every contradiction, draws the diagrams, and joins requirements, design and tests in one model.",
         kClass: "class", kSequence: "sequence", cTitle: "Title", cKept: "Satisfied by",
@@ -839,7 +902,7 @@ const UI = {
         cont: "Continuar", restart: "Repetir la lección", problems: "Problemas", noProblems: "Sin problemas.",
         requirements: "Requisitos", table: "tabla", cols: ["Id", "Título", "Estado", "Nivel", "Lo cumple", "Lo prueba"], other: "EN",
         narrow: "Para una mejor experiencia, abre el editor en una pantalla grande.", tabHome: "Inicio", tabDocs: "Docs", tabEditor: "Editor", openInEditor: "Abrir en el editor", go: "Abrir el editor",
-        contact: "Contacto",
+        contact: "Contacto", legal: "Aviso legal", privacy: "Privacidad",
         homeTitle: "Especificaciones de diseño como código.",
         homeText: "DriftSpec es una herramienta para escribir el diseño de un software como texto y mantenerlo consistente. Comprueba cada contradicción, dibuja los diagramas y une requisitos, diseño y pruebas en un solo modelo.",
         kClass: "clases", kSequence: "secuencia", cTitle: "Título", cKept: "Lo cumple",
@@ -2064,7 +2127,7 @@ window.dsPlayground = { files: () => ({ ...state.files }), done: () => !!coach.l
 function applyLanguage() {
   $("lang").textContent = ui("other");
   for (const a of document.querySelectorAll("nav#site a")) a.textContent = ui("tab" + a.dataset.tab[0].toUpperCase() + a.dataset.tab.slice(1));
-  for (const el of document.querySelectorAll("#home [data-t], header [data-t]")) el.textContent = ui(el.dataset.t);
+  for (const el of document.querySelectorAll("#home [data-t], header [data-t], #sitefoot [data-t]")) el.textContent = ui(el.dataset.t);
   $("ptitle").textContent = ui("problems");
   $("narrow").querySelector("span").textContent = ui("narrow");
   $("relesson").title = ui("restart");
@@ -2123,7 +2186,7 @@ let marked = null;
 
 async function paintDocs() {
   if (!docs.guides) {
-    ({ marked } = await import("https://cdn.jsdelivr.net/npm/marked@12.0.2/lib/marked.esm.js"));
+    ({ marked } = await import("./vendor/marked-12.0.2/marked.esm.js"));
     docs.guides = manual("").guides.map((topic) => ({ topic, text: manual(topic).text }));
     for (const g of docs.guides) g.title = (/^# (.+)$/m.exec(g.text) || [0, g.topic])[1];
     $("docnav").innerHTML = docs.guides.map((g) => `<a data-doc="${escapeHtml(g.topic)}">${escapeHtml(g.title)}</a>`).join("");
@@ -2208,7 +2271,7 @@ $("narrow").querySelector("button").onclick = () => { $("narrow").hidden = true;
 
 // The site's tabs (DS-257). A link that names something of the editor (an example, a replay, a line) opens it;
 // otherwise ?tab= says which page, and the home page is the default. The tab is kept in the address.
-const TABS = ["home", "docs", "editor"];
+const TABS = ["home", "docs", "editor", "legal", "privacy"];
 let pendingTour = null, pendingBig = null;  // what waits for the editor to show: the first visit's tour, a big design (DS-510)
 function showTab(tab, push) {
   if (!TABS.includes(tab)) tab = "home";

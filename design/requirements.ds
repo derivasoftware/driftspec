@@ -184,6 +184,37 @@ package driftspec {
     tags: cli, app
   }
 
+  requirement SREQ-00022-1 {
+    status: draft
+    title: The site and every page ds writes shall ask nothing of other servers
+    text:
+      A visitor's browser sends its address to every host a page fetches from. The site serves its fonts (Figtree and
+      JetBrains Mono, latin subsets) and its libraries (CodeMirror, marked, web-tree-sitter) itself, each at a fixed
+      version with its licence beside it; the pages ds writes (the viewer of a design, the live viewer's shell) load no
+      font and fetch nothing, naming the reader's own fonts and the system's otherwise. A link a reader clicks is no
+      request.
+    rationale:
+      Owner, 2026-11-26 (DS-514): measured on the site, fonts.googleapis.com, fonts.gstatic.com, cdnjs.cloudflare.com and
+      cdn.jsdelivr.net were fetched, sending each visitor's IP to third parties (the GDPR; the Munich ruling of 2022 on
+      Google Fonts). REQ-00070-1 already promised the viewer nothing to fetch; its fonts broke that.
+    tags: playground, viewer, privacy
+  }
+
+  requirement SREQ-00023-1 {
+    status: draft
+    title: Every tab of the site shall carry a footer line whose legal notice and privacy note each open a section of their own, in English and in Spanish
+    text:
+      The footer reads "© 2026 ARGOSQA SLU · Legal notice · Privacy". The legal notice names the operator, ARGOSQA SLU,
+      NIF B88889589, Rúa Alfredo Brañas 58, 32001 Ourense, registered in the Registro Mercantil de Ourense, sheet
+      OR-19455, entry 1, and info@derivasoftware.dev, and says DriftSpec is Apache-2.0, the site's texts and examples
+      too unless stated. The privacy note says the site has no cookies, analytics or ads and fetches nothing from other
+      hosts; the editor runs in the browser and what is typed never leaves the device; the browser remembers only the
+      reader's choices (language, theme, last example, panel sizes); the site is hosted on Cloudflare, which processes
+      the IP to serve and protect the pages; rights at info@derivasoftware.dev, and a complaint to the AEPD.
+    rationale: Owner, 2026-11-26 (DS-514): the texts he approved, shown in the reader's language.
+    tags: playground, legal, privacy
+  }
+
   requirement SREQ-00019-1 {
     status: approved
     title: The system shall come with a page that edits a workspace in a browser, draws its diagrams beside the text as it is typed, and teaches the language in guided lessons in English and Spanish

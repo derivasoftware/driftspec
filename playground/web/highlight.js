@@ -3,7 +3,7 @@
 // parsed whole when its text has changed and CodeMirror asks for a line; what the queries capture says the colour
 // of each character. Until the grammar is loaded, or where it cannot be, the page keeps its mode of regular
 // expressions.
-const RUNTIME = "https://cdn.jsdelivr.net/npm/web-tree-sitter@0.26.13/";
+const RUNTIME = new URL("vendor/web-tree-sitter-0.26.13/", import.meta.url).href;  // served beside the page (DS-514)
 
 // a capture of the queries, most specific first, and the token of the page's theme it is drawn as
 const STYLES = [
