@@ -93,7 +93,7 @@ class TestDrawingSteps : public ::testing::Test {
 TEST_F(TestDrawingSteps, EveryKindOfDiagramOfTheDesignIsDrawnAsAfterTheWholeCheck) {
   // classes (with relations and derived stereotypes), the HLD (with what behaviours call), an interface, a requirement
   // tree, a sequence, and a table written as rows and columns, whose cells are the rules' answers
-  expectDrawnAlike(designWithTable(), {"how-a-rule-is-checked", "engine-modules", "the-command-line", "REQ_Language",
+  expectDrawnAlike(designWithTable(), {"how-a-rule-is-checked", "engine-modules", "the-command-line", "packages-the-high-level-design",
                                        "how-a-diagram-is-drawn", "T_DrawnRules"});
 }
 
