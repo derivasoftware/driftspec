@@ -1,4 +1,4 @@
-// Lesson 0 · A tour. The lesson walks DriftSpec's own design (design/, read as it is) and adds only these
+// Lesson 0 · A tour. The lesson walks driftspec's own design (design/, read as it is) and adds only these
 // diagrams: small views over that large model, one for each thing the tour stops at.
 
 diagram T_Boxes {                      // from far away: the packages closed, each with what it holds and offers
@@ -50,7 +50,7 @@ diagram T_Constraint {                 // one constraint, with what it governs
   include: CST-00008-2
 }
 
-diagram T_UseCases {                   // what DriftSpec is for: each use case and the system requirements it answers
+diagram T_UseCases {                   // what driftspec is for: each use case and the system requirements it answers
   kind: table
   for usecase u in driftspec
   column usecase: u.id

@@ -18,8 +18,8 @@
         "find": "verification VER-00001-1"
       },
       "text": {
-        "en": "A verification says how a promise is proved: its method, and the tests as the test runner names them. Nested in a requirement, it verifies it. Running those tests is argos's job; DriftSpec keeps the claim and checks it is coherent.",
-        "es": "Una verificación dice cómo se prueba una promesa: su método y las pruebas tal como las nombra quien las ejecuta. Anidada en un requisito, lo verifica. Ejecutar esas pruebas es trabajo de argos; DriftSpec guarda lo que se afirma y comprueba que es coherente."
+        "en": "A verification says how a promise is proved: its method, and the tests as the test runner names them. Nested in a requirement, it verifies it. Running those tests is argos's job; driftspec keeps the claim and checks it is coherent.",
+        "es": "Una verificación dice cómo se prueba una promesa: su método y las pruebas tal como las nombra quien las ejecuta. Anidada en un requisito, lo verifica. Ejecutar esas pruebas es trabajo de argos; driftspec guarda lo que se afirma y comprueba que es coherente."
       },
       "done": {
         "ack": {

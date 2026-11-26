@@ -1,6 +1,6 @@
 # Intent
 
-Before saying how a system is built, a design says what it is for. DriftSpec writes that
+Before saying how a system is built, a design says what it is for. driftspec writes that
 down as four kinds of artefact: use cases, requirements, constraints and verifications. They
 are text in the same files as the rest of the design, each with an identity, and everything
 else points at them.
