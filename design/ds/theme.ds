@@ -88,6 +88,29 @@ package driftspec@ds {
         tests/integration/ds/theme/test_theme_drawings.cpp::TestThemeDrawings.ABoxGrowsByTheThemesAdvanceForEachCharacter
     }
 
+    verification VER-00388-1 {
+      status: draft
+      @requirement REQ-00231-1
+      title: Integration tests confirm driftcore's theme, handed DriftSpec's drawing palette, writes every form ds's theme writes, with its tokens and cell colours, and DriftSpec's drawing notation badges, holds members and orders hierarchies as ds's render does
+      text: DS-613 (C2 of driftspec 0.3). DriftSpec's palette and notation for driftcore are DriftSpec's own, kept in step with ds's theme and render until those are driftcore's (M5). driftcore's tests keep a copy of both as their DriftSpec fixture.
+      method: test
+      tests:
+        tests/integration/ds/theme/test_drawing_palette.cpp::TestDrawingPalette.DriftcoresThemeWritesEveryFormAsDsThemeDoes
+        tests/integration/ds/theme/test_drawing_palette.cpp::TestDrawingPalette.ItsTokensAndCellColoursAreDsThemes
+        tests/integration/ds/render/test_drawing_notation.cpp::TestDrawingNotation.ItBadgesEveryClassifierAsDsRenderDoes
+        tests/integration/ds/render/test_drawing_notation.cpp::TestDrawingNotation.ItsMembersSectionsAndHierarchiesAreDsRenders
+    }
+
+    // What DriftSpec brings to driftcore's theme (DS-613): ds's theme as driftcore's palette, its values and where each
+    // goes, so DriftSpec's look keeps one source (CST-00012-1); its five pages' stylesheets and each kind's terminal badge.
+    class DrawingPalette {
+      @requirement REQ-00231-1
+      - palette_: drift::core::theme::Palette
+      + DrawingPalette()
+      + const palette() -> drift::core::theme::Palette
+      - static made() -> drift::core::theme::Palette
+    }
+
     // How text measures on one sink: the advance of a character and the height of a line, in that sink's units. A plain
     // value: who sizes a box from its text takes it, and geometry never sees the font (DS-392).
     dataclass Measures {
