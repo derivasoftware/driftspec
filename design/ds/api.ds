@@ -88,7 +88,7 @@ package driftspec@ds {
     // a query, the viewer (its page or its scene) or one diagram drawn (svg, text, cells, the IR or its layout).
     enum Output {
       @requirement REQ-00085-2
-      @constraint CST-00001-1
+      @constraint CST-00001-2
       Findings, Model, Answers, Viewer, Drawing
     }
 
@@ -135,7 +135,7 @@ package driftspec@ds {
       // long-lived (DS-408): made over the use cases it serves; it loads what each one it runs needs
       + Workspace(useCases: service::UseCaseFactory)
       + reload(files: Files) -> void          // loaded again in place, for what it was loaded to give (DS-420)
-      + run(name: std::string, request: service::Request, sink: emit::ISink) -> service::Outcome fails BadRequest, emit::NotImplemented {
+      + run(name: std::string, request: service::Request, sink: driftcore@drift@core::emit::ISink) -> service::Outcome fails BadRequest, driftcore@drift@core::emit::NotImplemented {
         @requirement REQ-00262-1
       }
       + prepare(name: std::string, request: service::Request) -> void {   // run's loading, apart: a door holding a lock while it describes (DS-459)
@@ -176,7 +176,7 @@ package driftspec@ds {
       - relations(relations: std::vector<model::Relation>) -> std::string
       - static answers(answers: std::vector<query::Answer>) -> std::string   // their description in the JSON sink (DS-398)
       // see-design over the model it holds, for render and page (DS-474); a BadRequest is said as NotImplemented
-      - seen(request: service::Request, sink: emit::ISink) -> service::Outcome fails NotImplemented
+      - seen(request: service::Request, sink: driftcore@drift@core::emit::ISink) -> service::Outcome fails NotImplemented
     }
 
     // How an identity is written (model/Identity), asked by another language rather than copied into it.
@@ -258,7 +258,7 @@ package driftspec@ds {
     // the door asks for the sink, lends it to the exporter and takes the document whole (DS-397)
     sequence Workspace::relations {
       local exporter: exporter::JsonExport
-      -> emit::SinkFactory::json(false) -> sink
+      -> driftcore@drift@core::emit::SinkFactory::json(false) -> sink
       -> exporter.relations(relations, sink)
       -> sink.result() -> document
       return document
@@ -293,7 +293,7 @@ package driftspec@ds {
 
     // the door asks for the description of the answers and the sink, and pairs them (DS-398)
     sequence Workspace::answers {
-      -> emit::SinkFactory::json(false) -> sink
+      -> driftcore@drift@core::emit::SinkFactory::json(false) -> sink
       -> format::DescriptionFactory::answers(answers) -> description
       -> description.describe(sink)
       -> sink.result() -> json
@@ -308,7 +308,7 @@ package driftspec@ds {
       opt a format that is none of the five / unknown {
         fail NotImplemented
       }
-      -> emit::SinkFactory::of(technology, false) -> sink
+      -> driftcore@drift@core::emit::SinkFactory::of(technology, false) -> sink
       -> seen(request, sink) -> outcome
       opt no such diagram / no-diagram {
         return nothing
@@ -329,7 +329,7 @@ package driftspec@ds {
         -> see.run(model_, request, sink) -> outcome
       } on BadRequest {
         fail NotImplemented
-      } on emit::NotImplemented {
+      } on driftcore@drift@core::emit::NotImplemented {
         fail NotImplemented
       }
       return outcome
@@ -371,7 +371,7 @@ package driftspec@ds {
       // the one place that chooses the steps of the check a load runs, for what it is to give (DS-376)
       + static stepsFor(output: Output, bound: model::Model, diagram: std::string) -> check::Selection {
         @requirement REQ-00085-2
-        @constraint CST-00001-1
+        @constraint CST-00001-2
       }
       + report(model: model::Model, pretty: bool) -> std::string   // reads the severity table of its metamodel (DS-379); its description in a JSON sink (DS-398)
       + exportModel(files: Files) -> std::string
@@ -397,7 +397,7 @@ package driftspec@ds {
       + Browser(metamodel: model::Metamodel)
       + answer(request: std::string) -> std::string
       // the answer, written into the sink answer builds; each record's fields in byte order (DS-397)
-      - respond(request: std::string, out_sink: emit::ISink) -> void   // through the use case play-design (DS-460)
+      - respond(request: std::string, out_sink: driftcore@drift@core::emit::ISink) -> void   // through the use case play-design (DS-460)
     }
 
     // How every caller loads a workspace (DS-120): the files bound into one model written in the
@@ -475,7 +475,7 @@ package driftspec@ds {
 
     sequence Api::expectedAt {
       local parser: parse::Parser
-      -> emit::SinkFactory::json(false) -> sink
+      -> driftcore@drift@core::emit::SinkFactory::json(false) -> sink
       -> parser.expectedAt(text, line, column) -> words
       -> sink.result() -> json
       return json
@@ -491,15 +491,15 @@ package driftspec@ds {
     // the answer is written into a JSON sink asked for here and taken whole, so a request that fails half way is
     // answered with its error alone (DS-397), a pair ds does not write among them (DS-398)
     sequence Browser::answer {
-      -> emit::SinkFactory::json(false) -> sink
+      -> driftcore@drift@core::emit::SinkFactory::json(false) -> sink
       attempt {
         -> respond(request, sink)
       } on BadRequest {
-        -> emit::SinkFactory::json(false) -> failed
+        -> driftcore@drift@core::emit::SinkFactory::json(false) -> failed
         -> failed.result() -> error
         return error
-      } on emit::NotImplemented {
-        -> emit::SinkFactory::json(false) -> failed
+      } on driftcore@drift@core::emit::NotImplemented {
+        -> driftcore@drift@core::emit::SinkFactory::json(false) -> failed
         -> failed.result() -> error
         return error
       }
@@ -510,7 +510,7 @@ package driftspec@ds {
     // the one report of a check, its description written into the JSON sink asked for here (DS-397, DS-398)
     sequence Api::report {
       -> check::Report::of(model, metamodel_) -> report
-      -> emit::SinkFactory::json(pretty) -> sink
+      -> driftcore@drift@core::emit::SinkFactory::json(pretty) -> sink
       -> format::DescriptionFactory::report(report, "") -> description   // no workspace to name: the JSON has no field of it
       -> description.describe(sink)
       -> sink.result() -> json
@@ -681,7 +681,7 @@ package driftspec@ds {
     operation export() -> std::string
     operation reload(files: Files) -> void     // loaded again in place (DS-420)
     operation prepare(name: std::string, request: service::Request) -> void   // a use case's model loaded (DS-459)
-    operation run(name: std::string, request: service::Request, sink: emit::ISink) -> service::Outcome fails BadRequest, emit::NotImplemented
+    operation run(name: std::string, request: service::Request, sink: driftcore@drift@core::emit::ISink) -> service::Outcome fails BadRequest, driftcore@drift@core::emit::NotImplemented
     operation report() -> std::string fails NotImplemented   // a pair ds does not write reaches the caller as the failure it is (DS-398)
     operation find(id: std::string) -> std::string
     operation from(id: std::string) -> std::string

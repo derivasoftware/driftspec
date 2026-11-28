@@ -3,9 +3,9 @@
 #include <cstddef>
 #include <string>
 
+#include "drift/core/emit/JsonSink.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
-#include "ds/emit/JsonSink.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
@@ -40,7 +40,7 @@ class TestScenePageOfACalledBehaviour : public ::testing::Test {
     ds::bind::Binder binder(model, metamodel);
     binder.bind(parser.parseText("p.ds", design(callers, steps)));
     ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
-    ds::emit::JsonSink sink(false, true);
+    drift::core::emit::JsonSink sink(false, true);
     const ds::scene::SceneDocument scene = ds::scene::Scene(model, metamodel).build();
     ds::format::DescriptionFactory::scene(scene)->describe(sink);  // the scene's description, as the page carries it (DS-398)
     return sink.result().size();

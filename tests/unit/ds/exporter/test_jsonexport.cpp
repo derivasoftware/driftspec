@@ -2,7 +2,7 @@
 
 #include <nlohmann/json.hpp>
 
-#include "ds/emit/JsonSink.hpp"
+#include "drift/core/emit/JsonSink.hpp"
 #include "ds/export/JsonExport.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
@@ -31,7 +31,7 @@ class TestJsonExport : public ::testing::Test {
 
   /// The model exported into a checked sink, indented or compact (DS-397).
   std::string exported(bool pretty = true) const {
-    ds::emit::JsonSink sink(pretty, true);
+    drift::core::emit::JsonSink sink(pretty, true);
     ds::exporter::JsonExport(metamodel).render(model, sink);
     return sink.result();
   }

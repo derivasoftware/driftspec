@@ -343,12 +343,12 @@ TEST_F(TestEnginePrinciples, AConcreteClassOfAFamilyReachedFromOutsideIsTold) {
 /// A factory is exempt by its name, so a factory of one product names it in the design (DS-451); a class that is no
 /// factory and names one concrete class of a family is still told.
 TEST_F(TestEnginePrinciples, OneConcreteNamedByAClassThatIsNoFactoryIsTold) {
-  const std::vector<std::string> rules = broken({{"ds/emit.ds", "  module emit {",
+  const std::vector<std::string> rules = broken({{"ds/format.ds", "  module format {",
                                                   "    class Writer {\n"
                                                   "      + write() -> void\n"
                                                   "    }\n"
                                                   "    sequence Writer::write {\n"
-                                                  "      local sink: JsonSink\n"
+                                                  "      local layer: scene::StructureLayer\n"
                                                   "    }\n"}});
   EXPECT_TRUE(has(rules, throughInterface));
   EXPECT_FALSE(has(rules, namedFactory));  // one product: no family is named twice

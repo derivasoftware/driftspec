@@ -3,10 +3,10 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/emit/JsonSink.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
-#include "ds/emit/JsonSink.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/parse/Parser.hpp"
@@ -73,7 +73,7 @@ TEST_F(TestLayers, TheLayersComeInOrderAndEachAddsItsOwnPart) {
 /// The scene is an object that lasts (DS-126): placed and layered once, it builds the same document
 /// every time it is asked.
 TEST_F(TestLayers, TheSceneBuildsTheSameDocumentEveryTime) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const ds::scene::Scene scene(model, metamodel);
   const auto described = [&sink](const ds::scene::SceneDocument& d) {  // the scene's description in the sink (DS-398)
     ds::format::DescriptionFactory::scene(d)->describe(sink);

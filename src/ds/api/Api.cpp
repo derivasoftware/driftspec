@@ -3,11 +3,11 @@
 #include <set>
 #include <vector>
 
+#include "drift/core/emit/SinkFactory.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Report.hpp"
 #include "ds/check/Steps.hpp"
-#include "ds/emit/SinkFactory.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Identity.hpp"
 #include "ds/model/Model.hpp"
@@ -107,7 +107,7 @@ model::Model Api::checked(Bound bound, const check::Selection& selection) const 
 std::string Api::report(const model::Model& model, bool pretty) const {
   // the one report of a check (DS-120), its description written into the JSON sink asked for here (DS-397, DS-398)
   const check::Report report = check::Report::of(model, metamodel_);
-  const auto sink = emit::SinkFactory::json(pretty);
+  const auto sink = drift::core::emit::SinkFactory::json(pretty);
   format::DescriptionFactory::report(report)->describe(*sink);
   return sink->result();
 }
@@ -122,7 +122,7 @@ std::string Api::described(const std::string& useCase, const Files& files) const
   const service::UseCaseFactory useCases(metamodel_);
   Workspace workspace(useCases);
   workspace.reload(files);
-  const auto sink = emit::SinkFactory::json(false);
+  const auto sink = drift::core::emit::SinkFactory::json(false);
   workspace.run(useCase, {}, *sink);
   return sink->result();
 }
@@ -138,7 +138,7 @@ std::string Api::page(const Files& files, const std::string& title, const std::v
 }
 
 std::string Api::severities() const {
-  const auto sink = emit::SinkFactory::json(false);  // asked for here, at the engine's edge (DS-397)
+  const auto sink = drift::core::emit::SinkFactory::json(false);  // asked for here, at the engine's edge (DS-397)
   sink->beginList();
   for (const auto& s : metamodel_.severities())
     sink->beginRecord()
@@ -157,7 +157,7 @@ std::string Api::severities() const {
 
 std::string Api::expectedAt(const std::string& text, int line, int column) {
   parse::Parser parser;
-  const auto sink = emit::SinkFactory::json(false);
+  const auto sink = drift::core::emit::SinkFactory::json(false);
   sink->beginList();
   for (const auto& word : parser.expectedAt(text, line, column)) sink->value(word);
   sink->endList();

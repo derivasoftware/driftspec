@@ -148,8 +148,8 @@ package driftspec@ds {
     rule descriptions-know-no-technology {
       title: a description names nothing of emit but the interface of the sinks, so it knows no technology and makes no sink of its own (DS-398)
       @requirement REQ-00106-4
-      for class d in driftspec@ds@format, class t in driftspec@ds@emit
-      where d inherits driftspec@ds@format::ADescription, t != driftspec@ds@emit::ISink
+      for class d in driftspec@ds@format, class t in driftcore@drift@core::emit
+      where d inherits driftspec@ds@format::ADescription, t != driftcore@drift@core::emit::ISink
       never depends(d, t)
     }
 
@@ -191,9 +191,9 @@ package driftspec@ds {
       @requirement REQ-00106-4
       @requirement REQ-00204-1
       + ~ADescription()
-      + describe(out_sink: emit::ISink) -> void fails NotImplemented   // said, then the sink is told the document ended
+      + describe(out_sink: driftcore@drift@core::emit::ISink) -> void fails NotImplemented   // said, then the sink is told the document ended
       + abstract name() -> std::string                                 // the document's: scene, report, answers, layout, cells
-      - abstract say(out_sink: emit::ISink) -> void                    // its structure and its presentation
+      - abstract say(out_sink: driftcore@drift@core::emit::ISink) -> void                    // its structure and its presentation
     }
 
     sequence ADescription::describe {
@@ -213,13 +213,13 @@ package driftspec@ds {
       - owns landing_: scene::Map                    // where a link's sequence lands: the behaviour it is
       + SceneDescription(document: scene::SceneDocument)
       + name() -> std::string
-      - say(out_sink: emit::ISink) -> void           // structure alone
+      - say(out_sink: driftcore@drift@core::emit::ISink) -> void           // structure alone
       - node(id: std::string) -> int
       - requirement(id: std::string) -> int
       - behaviourOf(sequence: std::string) -> int
-      - static box(b: driftcore@drift@core::layout::Box, out_sink: emit::ISink) -> void
-      - static texts(texts: std::vector<std::string>, out_sink: emit::ISink) -> void
-      - static pairs(pairs: std::vector<std::pair<std::string, std::string>>, out_sink: emit::ISink) -> void
+      - static box(b: driftcore@drift@core::layout::Box, out_sink: driftcore@drift@core::emit::ISink) -> void
+      - static texts(texts: std::vector<std::string>, out_sink: driftcore@drift@core::emit::ISink) -> void
+      - static pairs(pairs: std::vector<std::pair<std::string, std::string>>, out_sink: driftcore@drift@core::emit::ISink) -> void
     }
 
     // a check's report, in both halves (DS-399): as structure one record of its findings and counts, the one shape
@@ -233,8 +233,8 @@ package driftspec@ds {
       - owns workspace_: std::string                 // the workspace as it was given, named where the open coverage is listed
       + ReportDescription(report: check::Report, workspace: std::string)
       + name() -> std::string
-      - say(out_sink: emit::ISink) -> void
-      - findings(findings: std::vector<model::Finding>, out_sink: emit::ISink) -> void   // code, location, message, the severity's name
+      - say(out_sink: driftcore@drift@core::emit::ISink) -> void
+      - findings(findings: std::vector<model::Finding>, out_sink: driftcore@drift@core::emit::ISink) -> void   // code, location, message, the severity's name
       - static where(finding: model::Finding) -> std::string   // file:line:column
       - counts() -> std::string                      // one in the singular (DS-435), the open coverage last (DS-431)
       - listing() -> std::string                     // the query that lists the open coverage, over the workspace (DS-431)
@@ -249,7 +249,7 @@ package driftspec@ds {
       - refs answers_: std::vector<query::Answer>
       + AnswersDescription(answers: std::vector<query::Answer>)
       + name() -> std::string
-      - say(out_sink: emit::ISink) -> void
+      - say(out_sink: driftcore@drift@core::emit::ISink) -> void
     }
 
     // a diagram's render-IR (DS-418): the document IrExport made, written once, every record's keys in byte order, so it
@@ -259,13 +259,13 @@ package driftspec@ds {
       - refs document_: render::IrDocument
       + IrDescription(document: render::IrDocument)
       + name() -> std::string
-      - say(out_sink: emit::ISink) -> void           // structure alone
-      - static node(node: render::IrNode, out_sink: emit::ISink) -> void
-      - static edge(edge: render::IrEdge, out_sink: emit::ISink) -> void
-      - static table(table: render::IrTable, out_sink: emit::ISink) -> void
-      - static text(name: std::string_view, value: std::string, out_sink: emit::ISink) -> void      // only when it holds something
-      - static refs(refs: std::map<std::string, std::string>, out_sink: emit::ISink) -> void        // in their map's order, only when any
-      - static texts(name: std::string_view, values: std::vector<std::string>, out_sink: emit::ISink) -> void
+      - say(out_sink: driftcore@drift@core::emit::ISink) -> void           // structure alone
+      - static node(node: render::IrNode, out_sink: driftcore@drift@core::emit::ISink) -> void
+      - static edge(edge: render::IrEdge, out_sink: driftcore@drift@core::emit::ISink) -> void
+      - static table(table: render::IrTable, out_sink: driftcore@drift@core::emit::ISink) -> void
+      - static text(name: std::string_view, value: std::string, out_sink: driftcore@drift@core::emit::ISink) -> void      // only when it holds something
+      - static refs(refs: std::map<std::string, std::string>, out_sink: driftcore@drift@core::emit::ISink) -> void        // in their map's order, only when any
+      - static texts(name: std::string_view, values: std::vector<std::string>, out_sink: driftcore@drift@core::emit::ISink) -> void
     }
 
     // ds render -f layout: where each node and route goes, in cells, for hosts that draw themselves
@@ -276,8 +276,8 @@ package driftspec@ds {
       - width_: int
       + LayoutDescription(document: render::IrDocument, theme: theme::Theme, width: int)   // measured as the theme measures text in a terminal (DS-393)
       + name() -> std::string
-      - say(out_sink: emit::ISink) -> void           // structure alone
-      - placed(document: render::IrDocument, part: std::string, out_sink: emit::ISink) -> void   // a part names itself
+      - say(out_sink: driftcore@drift@core::emit::ISink) -> void           // structure alone
+      - placed(document: render::IrDocument, part: std::string, out_sink: driftcore@drift@core::emit::ISink) -> void   // a part names itself
     }
 
     // ds render -f cells: the terminal's coloured cells
@@ -288,7 +288,7 @@ package driftspec@ds {
       - width_: int
       + CellsDescription(document: render::IrDocument, theme: theme::Theme, width: int)    // drawn in the theme (DS-393)
       + name() -> std::string
-      - say(out_sink: emit::ISink) -> void           // structure alone
+      - say(out_sink: driftcore@drift@core::emit::ISink) -> void           // structure alone
     }
 
     // THE DOCUMENT AXIS: the one place that names the descriptions, one maker per document. A door asks it for the
@@ -323,7 +323,7 @@ package driftspec@ds {
       @requirement REQ-00106-4
       + ~IFormat()
       + abstract name() -> std::string
-      + abstract write(document: D, options: FormatOptions, out_sink: emit::ISink) -> std::string
+      + abstract write(document: D, options: FormatOptions, out_sink: driftcore@drift@core::emit::ISink) -> std::string
     }
 
     // ---- what the writers share: knows no description or writer, never reads the model -------
@@ -352,7 +352,7 @@ package driftspec@ds {
       @requirement REQ-00077-1
       @requirement REQ-00092-3
       + name() -> std::string
-      + write(document: scene::SceneDocument, options: FormatOptions, out_sink: emit::ISink) -> std::string
+      + write(document: scene::SceneDocument, options: FormatOptions, out_sink: driftcore@drift@core::emit::ISink) -> std::string
       @requirement REQ-00244-1
       // viewer/scene.html compiled in, with the places the scene fills; its map draws at rest what the reader turned on (DS-504)
       + static viewerTemplate() -> std::string {
@@ -365,7 +365,7 @@ package driftspec@ds {
       @requirement REQ-00320-1
       + static drawingsTemplate() -> std::string  // viewer/drawings.js compiled in (DS-491), carried beside the walkthroughs' mode
       // the scene described and the identities it opens framed on, written one after the other into the compact sink lent
-      - static page(document: scene::SceneDocument, title: std::string, css: std::string, focus: std::vector<std::string>, drawings: std::map<std::string, std::string>, out_sink: emit::ISink) -> std::string
+      - static page(document: scene::SceneDocument, title: std::string, css: std::string, focus: std::vector<std::string>, drawings: std::map<std::string, std::string>, out_sink: driftcore@drift@core::emit::ISink) -> std::string
       - static frame(page: std::string, title: std::string, height: int) -> std::string
     }
 

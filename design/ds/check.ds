@@ -465,7 +465,7 @@ package driftspec@ds {
     // step it makes, so the names the steps are keyed by stay theirs.
     enum Step {
       @requirement REQ-00085-2
-      @constraint CST-00001-1
+      @constraint CST-00001-2
       Linker, Behaviour, Derivation, Failures, Interfaces, UseCases, Diagrams, Scenarios, FailureChecks, Structure, Dependencies, Rules, Levels, States, Order, Walkthroughs
     }
 
@@ -474,7 +474,7 @@ package driftspec@ds {
     // of it; a drawing that runs fewer steps reads the same model where it looks.
     class Selection {
       @requirement REQ-00085-2
-      @constraint CST-00001-1
+      @constraint CST-00001-2
       - owns steps_: std::set<Step>
       + static every() -> Selection                   // what the findings, the export, a query and the viewer read
       + static of(steps: std::vector<Step>) -> Selection   // the steps named, and no other

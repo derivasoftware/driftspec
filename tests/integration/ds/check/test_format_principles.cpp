@@ -69,17 +69,17 @@ TEST_F(TestFormatPrinciples, TheDesignOfDsKeepsTheRulesOfFormat) {
 }
 
 TEST_F(TestFormatPrinciples, ADescriptionThatNamesTheJsonSinkIsTold) {
-  const std::vector<std::string> rules =
-      broken({{"ds/format.ds", "    class SceneDescription : ADescription {", "      + dump(out_sink: emit::JsonSink) -> void\n"}});
+  const std::vector<std::string> rules = broken({{"ds/format.ds", "    class SceneDescription : ADescription {",
+                                                  "      + dump(out_sink: driftcore@drift@core::emit::JsonSink) -> void\n"}});
   EXPECT_TRUE(has(rules, noTechnology));
 }
 
 TEST_F(TestFormatPrinciples, ADescriptionThatMakesItsOwnSinkIsTold) {
   // the factory of the sinks is no sink, so only format's rule tells it: a description is lent its sink
-  const std::vector<std::string> rules =
-      broken({{"ds/format.ds", "    class AnswersDescription : ADescription {", "      - owns factory_: emit::SinkFactory\n"}});
+  const std::vector<std::string> rules = broken({{"ds/format.ds", "    class AnswersDescription : ADescription {",
+                                                  "      - owns factory_: driftcore@drift@core::emit::SinkFactory\n"}});
   EXPECT_TRUE(has(rules, noTechnology));
-  EXPECT_FALSE(has(rules, "driftspec@ds@emit::sinks-are-reached-through-their-interface"));
+  EXPECT_FALSE(has(rules, "driftspec@ds@sinks-are-reached-through-their-interface"));
 }
 
 TEST_F(TestFormatPrinciples, ADoorThatNamesADescriptionIsTold) {

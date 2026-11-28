@@ -8,11 +8,11 @@
 #include <utility>
 #include <vector>
 
+#include "drift/core/emit/JsonSink.hpp"
+#include "drift/core/emit/NotImplemented.hpp"
+#include "drift/core/emit/Sink.hpp"
+#include "drift/core/emit/SinkFactory.hpp"
 #include "ds/check/Report.hpp"
-#include "ds/emit/JsonSink.hpp"
-#include "ds/emit/NotImplemented.hpp"
-#include "ds/emit/Sink.hpp"
-#include "ds/emit/SinkFactory.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/query/Query.hpp"
@@ -27,7 +27,7 @@ namespace {
 class TestDescriptionFactory : public ::testing::Test {
  protected:
   /// A technology made here, that no description knows: each call of either half written as one word.
-  class Words : public ds::emit::ISink {
+  class Words : public drift::core::emit::ISink {
    public:
     ISink& beginRecord() override { return word("{"); }
     ISink& endRecord() override { return word("}"); }
@@ -67,8 +67,8 @@ class TestDescriptionFactory : public ::testing::Test {
   /// A technology that writes nothing at all: every call fails NotImplemented.
   class Nothing : public Words {
    public:
-    ISink& beginRecord() override { throw ds::emit::NotImplemented("", "nothing", {}); }
-    ISink& beginList() override { throw ds::emit::NotImplemented("", "nothing", {}); }
+    ISink& beginRecord() override { throw drift::core::emit::NotImplemented("", "nothing", {}); }
+    ISink& beginList() override { throw drift::core::emit::NotImplemented("", "nothing", {}); }
   };
 
   const ds::theme::Theme theme;
@@ -103,7 +103,7 @@ class TestDescriptionFactory : public ::testing::Test {
 
 TEST_F(TestDescriptionFactory, EachDocumentIsDescribedOnceIntoAJsonSinkTheSameEveryTime) {
   for (const auto& [document, description] : every()) {
-    ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+    drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
     description->describe(sink);
     const std::string first = sink.result();
     nlohmann::json parsed;
@@ -128,10 +128,10 @@ TEST_F(TestDescriptionFactory, EachDocumentIsNamedAndWrittenByTheSinkOfEachHalfO
   // say, and of the others, which say none, it accepts nothing: NotImplemented, naming the document (DS-399)
   for (const auto& [document, description] : every()) {
     EXPECT_EQ(description->name(), document);
-    const auto json = ds::emit::SinkFactory::of("json", false);
+    const auto json = drift::core::emit::SinkFactory::of("json", false);
     EXPECT_NO_THROW(description->describe(*json)) << document;
     EXPECT_FALSE(json->result().empty()) << document;
-    const auto text = ds::emit::SinkFactory::of("text", false);
+    const auto text = drift::core::emit::SinkFactory::of("text", false);
     if (document == "report" || document == "answers") {
       EXPECT_NO_THROW(description->describe(*text)) << document;
       EXPECT_FALSE(text->result().empty()) << document;
@@ -140,7 +140,7 @@ TEST_F(TestDescriptionFactory, EachDocumentIsNamedAndWrittenByTheSinkOfEachHalfO
     try {
       description->describe(*text);
       FAIL() << "the " << document << " was written as text it says nothing of";
-    } catch (const ds::emit::NotImplemented& e) {
+    } catch (const drift::core::emit::NotImplemented& e) {
       EXPECT_EQ(e.document(), document);
       EXPECT_EQ(e.technology(), "text");
       EXPECT_EQ(std::string(e.what()), "the " + document + " is not written in text");
@@ -151,7 +151,7 @@ TEST_F(TestDescriptionFactory, EachDocumentIsNamedAndWrittenByTheSinkOfEachHalfO
 TEST_F(TestDescriptionFactory, ASinkThatCannotWriteWhatItIsGivenFailsNotImplementedThroughTheDescription) {
   for (const auto& [document, description] : every()) {
     Nothing nothing;
-    EXPECT_THROW(description->describe(nothing), ds::emit::NotImplemented) << document;
+    EXPECT_THROW(description->describe(nothing), drift::core::emit::NotImplemented) << document;
   }
 }
 

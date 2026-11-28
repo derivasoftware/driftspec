@@ -4,8 +4,8 @@
 #include <nlohmann/json.hpp>
 #include <string>
 
+#include "drift/core/emit/SinkFactory.hpp"
 #include "ds/api/Api.hpp"
-#include "ds/emit/SinkFactory.hpp"
 #include "ds/export/JsonExport.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Metamodel.hpp"
@@ -30,14 +30,14 @@ TEST_F(TestKindCategories, TheExportAndTheSceneSayEachKindsCategoryAsTheMetamode
   std::map<std::string, std::string> given;
   for (const auto& k : metamodel.kinds()) given[metamodel.nameOf(k.kind)] = ds::model::Metamodel::categoryName(k.category);
   // the export: each kind of its metamodel with its category
-  const auto exported = ds::emit::SinkFactory::json(false);
+  const auto exported = drift::core::emit::SinkFactory::json(false);
   ds::exporter::JsonExport(metamodel).render(model, *exported);
   const auto doc = nlohmann::json::parse(exported->result());
   std::map<std::string, std::string> written;
   for (const auto& k : doc["metamodel"]["kinds"]) written[k["kind"].get<std::string>()] = k["category"].get<std::string>();
   EXPECT_EQ(written, given);
   // the scene: the same, for the viewer to group by
-  const auto scened = ds::emit::SinkFactory::json(false);
+  const auto scened = drift::core::emit::SinkFactory::json(false);
   ds::format::DescriptionFactory::scene(ds::scene::Scene(model, metamodel).build())->describe(*scened);
   const auto scene = nlohmann::json::parse(scened->result());
   std::map<std::string, std::string> grouped;

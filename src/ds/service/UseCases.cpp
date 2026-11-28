@@ -3,8 +3,8 @@
 #include <algorithm>
 #include <set>
 
-#include "ds/emit/NotImplemented.hpp"
-#include "ds/emit/SinkFactory.hpp"
+#include "drift/core/emit/NotImplemented.hpp"
+#include "drift/core/emit/SinkFactory.hpp"
 #include "ds/export/JsonExport.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/format/FormatFactory.hpp"
@@ -23,7 +23,7 @@ check::Report CheckDesign::report(const model::Model& model) const { return chec
 
 check::Selection CheckDesign::needs(const model::Model&, const Request&) const { return check::Selection::every(); }
 
-Outcome CheckDesign::run(const model::Model& model, const Request& request, emit::ISink& sink) const {
+Outcome CheckDesign::run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const {
   const check::Report document = report(model);
   // the workspace as its door was given it is where the report says the open coverage is listed (DS-431)
   format::DescriptionFactory::report(document, request.getOr("workspace", ""))->describe(sink);
@@ -80,10 +80,10 @@ check::Selection SeeDesign::needs(const model::Model& bound, const Request& requ
 
 std::vector<std::string> SeeDesign::formats() { return {"cells", "html", "ir", "json", "layout", "svg", "text"}; }
 
-Outcome SeeDesign::run(const model::Model& model, const Request& request, emit::ISink& sink) const {
+Outcome SeeDesign::run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const {
   const std::string format = request.getOr("format", "json");
   const std::vector<std::string> there = formats();
-  if (std::find(there.begin(), there.end(), format) == there.end()) throw emit::NotImplemented("diagram", format, there);
+  if (std::find(there.begin(), there.end(), format) == there.end()) throw drift::core::emit::NotImplemented("diagram", format, there);
   if (format == "json") {
     const scene::SceneDocument document = viewer(model);
     format::DescriptionFactory::scene(document)->describe(sink);
@@ -93,7 +93,7 @@ Outcome SeeDesign::run(const model::Model& model, const Request& request, emit::
   return drawn(model, format, request, sink);
 }
 
-Outcome SeeDesign::page(const model::Model& model, const Request& request, emit::ISink& sink) const {
+Outcome SeeDesign::page(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const {
   // framed on what the diagram asked shows (DS-126), or on the identities the request names
   std::vector<std::string> focus = request.lines("focus");
   const std::string diagram = request.getOr("diagram", "");
@@ -115,12 +115,13 @@ Outcome SeeDesign::page(const model::Model& model, const Request& request, emit:
   if (!document.walkthroughs.empty()) options.drawings = render::Drawings::of(model, metamodel_, theme_);
   // the page is the scene in JSON inside its template: the scene and the focus travel compact inside it, written into
   // a sink of their own; the page, written whole, is handed to the sink lent
-  const auto inside = emit::SinkFactory::json(false);
+  const auto inside = drift::core::emit::SinkFactory::json(false);
   sink.verbatim(format::FormatFactory::scene().at("html")->write(document, options, *inside));
   return {"default"};
 }
 
-Outcome SeeDesign::drawn(const model::Model& model, const std::string& format, const Request& request, emit::ISink& sink) const {
+Outcome SeeDesign::drawn(const model::Model& model, const std::string& format, const Request& request,
+                         drift::core::emit::ISink& sink) const {
   const std::string& name = request.get("diagram");
   if (request.flag("whole")) {  // asked whole, as the command line asks: what did not read whole is said, not drawn (DS-433)
     const std::string why = unread(model, name, request.getOr("workspace", ""));
@@ -167,7 +168,7 @@ std::vector<query::Answer> AskModel::ask(const model::Model& model, const std::s
 
 check::Selection AskModel::needs(const model::Model&, const Request&) const { return check::Selection::every(); }
 
-Outcome AskModel::run(const model::Model& model, const Request& request, emit::ISink& sink) const {
+Outcome AskModel::run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const {
   const std::vector<query::Answer> answers = ask(model, request.get("question"), request.getOr("subject", ""));
   format::DescriptionFactory::answers(answers)->describe(sink);  // an error is an answer too: said as the others are
   if (answers.empty() || answers.front().kind != "error") return {"default"};
@@ -181,7 +182,7 @@ Outcome AskModel::run(const model::Model& model, const Request& request, emit::I
 
 check::Selection HandModel::needs(const model::Model&, const Request&) const { return check::Selection::every(); }
 
-Outcome HandModel::run(const model::Model& model, const Request&, emit::ISink& sink) const {
+Outcome HandModel::run(const model::Model& model, const Request&, drift::core::emit::ISink& sink) const {
   exporter::JsonExport(metamodel_).render(model, sink);
   return {"default"};
 }
@@ -194,7 +195,7 @@ check::Selection LearnLanguage::needs(const model::Model&, const Request&) const
 
 // The page as ds manual has written it: as structure its fields in byte order, as ds manual --json writes them (DS-397);
 // as presentation its text, as ds manual prints it (DS-409). An unknown topic lists the ones there are.
-Outcome LearnLanguage::run(const model::Model&, const Request& request, emit::ISink& sink) const {
+Outcome LearnLanguage::run(const model::Model&, const Request& request, drift::core::emit::ISink& sink) const {
   const std::string topic = request.getOr("topic", "");
   const model::Manual book(metamodel_);
   const std::string text = book.page(topic);
@@ -253,7 +254,7 @@ std::vector<std::string> EditDesign::expectedAt(const std::string& text, int lin
 
 check::Selection EditDesign::needs(const model::Model&, const Request&) const { return check::Selection::of({}); }
 
-Outcome EditDesign::run(const model::Model&, const Request& request, emit::ISink& sink) const {
+Outcome EditDesign::run(const model::Model&, const Request& request, drift::core::emit::ISink& sink) const {
   const std::vector<std::string> words = expectedAt(request.get("text"), request.number("line", ""), request.number("column", ""));
   sink.beginList();
   for (const auto& word : words) sink.value(word);
@@ -270,7 +271,7 @@ check::Selection PlayDesign::needs(const model::Model&, const Request& request) 
   return request.getOr("part", "design") == "manual" ? check::Selection::of({}) : check::Selection::every();
 }
 
-void PlayDesign::manual(const std::string& topic, emit::ISink& sink) const {
+void PlayDesign::manual(const std::string& topic, drift::core::emit::ISink& sink) const {
   const model::Manual book(metamodel_);  // made from the metamodel the playground's engine holds (DS-342)
   sink.beginRecord().field("manual").beginRecord();
   if (topic.empty()) {
@@ -287,7 +288,7 @@ void PlayDesign::manual(const std::string& topic, emit::ISink& sink) const {
   sink.endRecord().endRecord();
 }
 
-void PlayDesign::artefacts(const model::Model& model, emit::ISink& sink) const {
+void PlayDesign::artefacts(const model::Model& model, drift::core::emit::ISink& sink) const {
   sink.beginList();
   for (const auto& p : model.entities()) {
     const model::Entity& e = p.second;
@@ -313,7 +314,7 @@ void PlayDesign::artefacts(const model::Model& model, emit::ISink& sink) const {
   sink.endList();
 }
 
-void PlayDesign::diagrams(const model::Model& model, int width, emit::ISink& sink) const {
+void PlayDesign::diagrams(const model::Model& model, int width, drift::core::emit::ISink& sink) const {
   std::vector<const model::Entity*> drawn;
   for (const auto& p : model.entities())
     if (p.second.kind == model::Kind::Diagram) drawn.push_back(&p.second);
@@ -347,7 +348,7 @@ void PlayDesign::diagrams(const model::Model& model, int width, emit::ISink& sin
 }
 
 // what the playground receives for an edit (DS-460): the manual's page, or the design as one document
-Outcome PlayDesign::run(const model::Model& model, const Request& request, emit::ISink& sink) const {
+Outcome PlayDesign::run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const {
   if (request.getOr("part", "design") == "manual") {
     manual(request.getOr("topic", ""), sink);
     return {"default"};
@@ -380,7 +381,7 @@ std::unique_ptr<IUseCase> UseCaseFactory::of(const std::string& name) const {
   if (name == "learn-language") return std::make_unique<LearnLanguage>(metamodel_);
   if (name == "edit-design") return std::make_unique<EditDesign>();
   if (name == "play-design") return std::make_unique<PlayDesign>(metamodel_);
-  throw emit::NotImplemented("", name, names());
+  throw drift::core::emit::NotImplemented("", name, names());
 }
 
 std::vector<std::string> UseCaseFactory::names() {

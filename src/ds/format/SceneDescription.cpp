@@ -33,17 +33,17 @@ int SceneDescription::behaviourOf(const std::string& sequence) const {
   return at == behaviourAt_.end() ? -1 : at->second;
 }
 
-void SceneDescription::box(const drift::core::layout::Box& b, emit::ISink& out_sink) {
+void SceneDescription::box(const drift::core::layout::Box& b, drift::core::emit::ISink& out_sink) {
   out_sink.beginList().integer(std::lround(b.x)).integer(std::lround(b.y)).integer(std::lround(b.w)).integer(std::lround(b.h)).endList();
 }
 
-void SceneDescription::texts(const std::vector<std::string>& texts, emit::ISink& out_sink) {
+void SceneDescription::texts(const std::vector<std::string>& texts, drift::core::emit::ISink& out_sink) {
   out_sink.beginList();
   for (const auto& t : texts) out_sink.value(t);
   out_sink.endList();
 }
 
-void SceneDescription::pairs(const std::vector<std::pair<std::string, std::string>>& pairs, emit::ISink& out_sink) {
+void SceneDescription::pairs(const std::vector<std::pair<std::string, std::string>>& pairs, drift::core::emit::ISink& out_sink) {
   out_sink.beginList();
   for (const auto& p : pairs) out_sink.beginList().value(p.first).value(p.second).endList();
   out_sink.endList();
@@ -54,7 +54,7 @@ std::string SceneDescription::name() const { return "scene"; }
 // The document says how to read itself: every record is an array whose columns "fields" names, and a node, a
 // behaviour or a link is named by its index. The keys of the one record with keys, the document itself, are
 // written in byte order.
-void SceneDescription::say(emit::ISink& out_sink) const {
+void SceneDescription::say(drift::core::emit::ISink& out_sink) const {
   const scene::SceneDocument& doc = document_;
   out_sink.beginRecord().field("behaviours").beginList();
   for (const auto& b : doc.behaviours) {

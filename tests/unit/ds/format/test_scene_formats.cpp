@@ -3,7 +3,7 @@
 #include <nlohmann/json.hpp>
 #include <string>
 
-#include "ds/emit/JsonSink.hpp"
+#include "drift/core/emit/JsonSink.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/format/FormatFactory.hpp"
 #include "ds/format/ViewerPage.hpp"
@@ -34,7 +34,7 @@ TEST(TestFormatFactory, TheWriterOfTheSceneIsFoundByItsName) {
 }
 
 TEST(TestSceneFormats, TheSceneDescribesItselfIntoTheSinkItIsLentWithoutAModel) {
-  ds::emit::JsonSink compact(false, true), indented(true, true);
+  drift::core::emit::JsonSink compact(false, true), indented(true, true);
   const ds::scene::SceneDocument scene = small();
   const auto description = ds::format::DescriptionFactory::scene(scene);
   description->describe(compact);
@@ -48,7 +48,7 @@ TEST(TestSceneFormats, TheSceneDescribesItselfIntoTheSinkItIsLentWithoutAModel) 
 TEST(TestSceneFormats, ThePageIsAnIframeCarryingItWholeWhenAskedToEmbed) {
   ds::format::FormatOptions options;
   options.title = "p";
-  ds::emit::JsonSink sink(false, true);
+  drift::core::emit::JsonSink sink(false, true);
   const std::string page = ds::format::ViewerPage().write(small(), options, sink);
   EXPECT_EQ(page.rfind("<!doctype html>", 0) == 0 || page.find("<html") != std::string::npos, true);
   options.embed = true;
