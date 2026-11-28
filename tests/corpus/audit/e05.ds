@@ -11,6 +11,6 @@ package e05shop {
     level: cosmic
   }
   module store {  // ! W-LANGUAGE-UNKNOWN
-    language: cobol
+    language: cobl
   }
 }

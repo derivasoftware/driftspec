@@ -191,7 +191,7 @@ TEST(TestFindings, TheCheckerAddsTheFindingsOfEachStepInTheOrderTheStepsRun) {
   ds::model::Model model{metamodel};
   ds::parse::Parser parser;
   ds::bind::Binder binder(model, metamodel);
-  const auto file = parser.parseText("s.ds", "package shop {\n  language: cobol\n  colour: red\n}\n");
+  const auto file = parser.parseText("s.ds", "package shop {\n  language: cobl\n  colour: red\n}\n");
   ASSERT_FALSE(file.hasSyntaxErrors) << file.errorDetail;
   binder.bind(file);
   ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
@@ -264,7 +264,7 @@ TEST(TestSelectedChecker, ItRunsOnlyTheStepsItsSelectionNames) {
   ds::model::Model model{metamodel};
   ds::parse::Parser parser;
   ds::bind::Binder binder(model, metamodel);
-  binder.bind(parser.parseText("s.ds", "package shop {\n  language: cobol\n  colour: red\n}\n"));
+  binder.bind(parser.parseText("s.ds", "package shop {\n  language: cobl\n  colour: red\n}\n"));
   ds::check::SelectedChecker checker(model, metamodel, ds::check::Selection::of({ds::check::Step::Derivation}));
   checker.run(binder.notes());
   std::vector<std::string> codes;

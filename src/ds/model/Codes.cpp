@@ -227,8 +227,9 @@ std::vector<CodeSpec> Metamodel::buildCodes() {
        "A behaviour calls a method of a class that realises an interface, from outside its module, instead of the interface.",
        "Type the local or the parameter by the interface and call its operation, and declare @consumes of it."},
       {Code::W_LANGUAGE_UNKNOWN, "W-LANGUAGE-UNKNOWN", Severity::warning,
-       "A package or a module says a language ds does not know, or two at once (two declarations of a box it reopens).",
-       "Write one of cpp, c, python, typescript or lua, once."},
+       "A package or a module says a language whose name no language has, one a letter off a well-known language, or "
+       "two at once (two declarations of a box it reopens).",
+       "Write the language once, as one lowercase word spelled as it is known: cpp, c, python, go, erlang."},
       {Code::W_USECASE_UNDECLARED, "W-USECASE-UNDECLARED", Severity::warning,
        "An operation realises, or a use case specialises, an id that is no use case of the workspace.",
        "Declare the use case, or correct the id after the colon."},
