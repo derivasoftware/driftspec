@@ -4,7 +4,7 @@ package e05shop {
     title: The cart shall total its items
     status: aproved
   }
-  verification VER-5001-1 {  // ! W-FIELD-VALUE
+  verification VER-5001-1 {  // ! W-FIELD-VALUE x2
     @requirement REQ-5001-1
     title: Someone looks at it
     method: telepathy

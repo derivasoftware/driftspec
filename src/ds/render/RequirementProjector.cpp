@@ -1,13 +1,13 @@
 #include "ds/render/RequirementProjector.hpp"
 
+#include "drift/core/text/Text.hpp"
 #include "ds/axis/Cut.hpp"
 #include "ds/query/Filter.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace render {
 
-using text::splitTrimmed;
+using drift::core::text::splitTrimmed;
 
 IrDocument RequirementProjector::project(const model::Entity& diagram) const {
   const std::vector<std::string> showList = splitTrimmed(diagram.field("show"), ',');
@@ -30,7 +30,7 @@ IrDocument RequirementProjector::project(const model::Entity& diagram) const {
     node.label = card ? e.id : e.name;
     node.classifier = metamodel_.nameOf(e.kind);
     if (card) {
-      std::vector<std::string> lines = text::wrap(e.field("title"), 44);
+      std::vector<std::string> lines = drift::core::text::wrap(e.field("title"), 44);
       const std::string status = e.field("status");
       const std::string method = e.field("method");
       std::string stereotype = metamodel_.nameOf(e.kind);

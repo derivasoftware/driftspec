@@ -3,16 +3,16 @@
 #include <algorithm>
 #include <cstring>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::text::join;
 using parse::Field;
 using parse::TreeReader;
-using text::join;
 
 std::vector<std::string> InterfaceBinder::kinds() const { return {"interface"}; }
 
@@ -46,7 +46,8 @@ void InterfaceBinder::bind(TSNode node, const BindContext& ctx) const {
     ctx.relate({"contains", e.id, o.id, o.location, ""});
     const std::string realised = ctx.reader.fieldText(op, Field::realises);  // operation greet(...) : UC-00001-1
     if (!realised.empty())  // the use case it realises: an artefact link, resolved and pinned (DS-116)
-      ctx.refer({o.id, std::string(text::trimWhitespace(realised)), scope, "realises", model::Kind::UseCase, o.location, "", {}});
+      ctx.refer(
+          {o.id, std::string(drift::core::text::trimWhitespace(realised)), scope, "realises", model::Kind::UseCase, o.location, "", {}});
     annotations_.bind(op, ctx, o.id, scope);
   }
 }

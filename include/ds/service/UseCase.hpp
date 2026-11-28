@@ -6,8 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/emit/Sink.hpp"
 #include "ds/check/Selection.hpp"
-#include "ds/emit/Sink.hpp"
 #include "ds/model/Model.hpp"
 
 namespace ds {
@@ -58,8 +58,8 @@ class IUseCase {
   /// is read too.
   virtual check::Selection needs(const model::Model& bound, const Request& request) const = 0;
   /// Describe the answer to `request` over `model` into `sink`; BadRequest for a request that is not its own,
-  /// emit::NotImplemented for what the sink's technology cannot write.
-  virtual Outcome run(const model::Model& model, const Request& request, emit::ISink& sink) const = 0;
+  /// drift::core::emit::NotImplemented for what the sink's technology cannot write.
+  virtual Outcome run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const = 0;
 };
 
 }  // namespace service

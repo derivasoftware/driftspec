@@ -1,14 +1,14 @@
 #include "ds/render/TourProjector.hpp"
 
+#include "drift/core/text/Text.hpp"
 #include "ds/query/Filter.hpp"
 #include "ds/render/ProjectorFactory.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace render {
 
-using text::join;
-using text::splitTrimmed;
+using drift::core::text::join;
+using drift::core::text::splitTrimmed;
 
 IrDocument TourProjector::project(const model::Entity& tour) const {
   // the sequence, as a sequence diagram of the same fields draws it

@@ -195,8 +195,7 @@ std::vector<drift::core::finding::CodeRow<ds::model::Code>> Metamodel::buildCode
        "A rule answers to no requirement or constraint: nothing says what it makes real or holds.",
        "Link it: @requirement <ID> or @constraint <ID> in its body."},
       {Code::W_RULE_NO_CLAIM, "W-RULE-NO-CLAIM", Severity::warning,
-       "A rule says neither what holds nor what must never happen, or says both.",
-       "Write one of holds: <condition> or never: <condition>."},
+       "A rule says neither what holds nor what must never happen, or says both.", "Write one of holds <condition> or never <condition>."},
       {Code::W_DEFINITION_NO_CASE, "W-DEFINITION-NO-CASE", Severity::warning,
        "A definition says no case in which it holds: nothing ever belongs to it.", "Write if <literals>."},
       {Code::E_RULE_BROKEN, "E-RULE-BROKEN", Severity::error,
@@ -266,7 +265,8 @@ std::vector<drift::core::finding::CodeRow<ds::model::Code>> Metamodel::buildCode
        "A step of a walkthrough points its callout at an entity the step neither focuses nor highlights.",
        "Point at: at one of the step's focus: or highlight:, or add it there."},
       {Code::W_WALK_EMPTY, "W-WALK-EMPTY", Severity::warning, "A walkthrough has no step, or a step shows no diagram or says nothing.",
-       "Write step <title> { show: <diagram>  text: <a sentence> } for each step of the walk."},
+       "For each step of the walk, write a block step <title> { } that holds show: <diagram> and text: <a sentence>, each on a line of its "
+       "own."},
       {Code::W_OUTCOME_FAILURE_UNKNOWN, "W-OUTCOME-FAILURE-UNKNOWN", Severity::warning,
        "An outcome says it is the end of a failure that the workspace names nowhere: no type, no value of an enum, no "
        "signature that may fail with it and no step that fails with it.",

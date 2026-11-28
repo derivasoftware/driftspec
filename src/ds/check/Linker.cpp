@@ -143,7 +143,7 @@ void Linker::resolveReference(const bind::Reference& reference) {
   }
 }
 
-// A reference binds only into a relation the language declares between those two kinds (REQ-00066-1):
+// A reference binds only into a relation the language declares between those two kinds (REQ-00066-2):
 // a class that names an interface as its base does not inherit from it, it realises it, and is told so.
 bool Linker::kindAllowed(const bind::Reference& reference, const std::string& target) {
   const model::RelationSpec* spec = metamodel_->relationOf(reference.relation);

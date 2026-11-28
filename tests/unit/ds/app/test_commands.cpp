@@ -8,9 +8,9 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/emit/NotImplemented.hpp"
 #include "ds/app/CommandFactory.hpp"
 #include "ds/app/ICommand.hpp"
-#include "ds/emit/NotImplemented.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/theme/Theme.hpp"
 
@@ -52,7 +52,7 @@ TEST_F(TestCommandFactory, TheFactoryNamesEveryVerbInTheOrderOfTheHelpAndAnyOthe
     EXPECT_EQ(factory.of(name)->name(), name);
     EXPECT_FALSE(factory.of(name)->summary().empty()) << name;
   }
-  EXPECT_THROW(factory.of("teleport"), ds::emit::NotImplemented);
+  EXPECT_THROW(factory.of("teleport"), drift::core::emit::NotImplemented);
 }
 
 class TestCheckCommand : public Commands {};

@@ -24,7 +24,7 @@ class Metamodelled : public ::testing::Test {
   const ds::model::Metamodel metamodel;
 };
 
-/// The metamodel declared once (REQ-00066-1). One fixture per unit of ds::model it tests:
+/// The metamodel declared once (REQ-00066-2). One fixture per unit of ds::model it tests:
 /// the kinds, the fields, the relations and joins.
 class TestKindSpec : public Metamodelled {};
 class TestFieldSpec : public Metamodelled {};

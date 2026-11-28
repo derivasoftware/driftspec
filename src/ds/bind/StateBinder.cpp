@@ -3,16 +3,16 @@
 #include <algorithm>
 #include <cstring>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::text::join;
 using parse::Field;
 using parse::TreeReader;
-using text::join;
 
 std::vector<std::string> StateBinder::kinds() const { return {"state"}; }
 
@@ -43,10 +43,10 @@ void StateBinder::bind(TSNode node, const BindContext& ctx) const {
     }
     if (!TreeReader::is(t, "transition")) continue;
     const TSNode guard = ctx.reader.child(t, Field::guard);
-    e.transitions.push_back({ctx.reader.fieldText(t, Field::from), ctx.reader.fieldText(t, Field::to),
-                             ctx.reader.fieldText(t, Field::event),
-                             ts_node_is_null(guard) ? "" : std::string(text::trimWhitespace(ctx.reader.fieldText(guard, Field::body))),
-                             ctx.reader.fieldText(t, Field::action), ctx.locationOf(t)});
+    e.transitions.push_back(
+        {ctx.reader.fieldText(t, Field::from), ctx.reader.fieldText(t, Field::to), ctx.reader.fieldText(t, Field::event),
+         ts_node_is_null(guard) ? "" : std::string(drift::core::text::trimWhitespace(ctx.reader.fieldText(guard, Field::body))),
+         ctx.reader.fieldText(t, Field::action), ctx.locationOf(t)});
   }
   ctx.declare(e);
   ctx.refer({e.id, entityName, scope, "behaviour-of", model::Kind::Class, loc, "", {}});

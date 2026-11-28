@@ -14,10 +14,10 @@
 #include <string_view>
 #include <vector>
 
+#include "drift/core/emit/NotImplemented.hpp"
+#include "drift/core/emit/Sink.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/api/Workspace.hpp"
-#include "ds/emit/NotImplemented.hpp"
-#include "ds/emit/Sink.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/service/UseCase.hpp"
 
@@ -56,13 +56,13 @@ bool filesOf(PyObject* dict, ds::api::Files* out) {
 }
 
 // runs the engine with the GIL released, turning a C++ failure into a Python exception: a pair the engine does not
-// write (emit::NotImplemented) into NotImplementedError(message, document, technology), which the package raises as
+// write (drift::core::emit::NotImplemented) into NotImplementedError(message, document, technology), which the package raises as
 // its own driftspec.NotImplemented (DS-398); any other into RuntimeError
 template <typename F>
 PyObject* run(F work) {
   std::string out, failure, document, technology;
   bool notImplemented = false;
-  Py_BEGIN_ALLOW_THREADS try { out = work(); } catch (const ds::emit::NotImplemented& e) {
+  Py_BEGIN_ALLOW_THREADS try { out = work(); } catch (const drift::core::emit::NotImplemented& e) {
     failure = e.what();
     document = e.document();
     technology = e.technology();
@@ -246,47 +246,47 @@ PyObject* ask3(PyObject* self, PyObject* args) {
 // dict (its fields in the order written, the order json.loads gave them), a list a list, a text a str, an integer an
 // int, a number a float (None when it is not finite, as the JSON sink writes null), a boolean a bool and no value
 // None. Nothing is written as text to be parsed back. It is used with the GIL held.
-class PySink : public ds::emit::ISink {
+class PySink : public drift::core::emit::ISink {
  public:
   ~PySink() override { Py_XDECREF(root_); }
-  ds::emit::ISink& beginRecord() override { return open(PyDict_New()); }
-  ds::emit::ISink& endRecord() override { return close(); }
-  ds::emit::ISink& field(std::string_view name) override {
+  drift::core::emit::ISink& beginRecord() override { return open(PyDict_New()); }
+  drift::core::emit::ISink& endRecord() override { return close(); }
+  drift::core::emit::ISink& field(std::string_view name) override {
     key_ = std::string(name);
     return *this;
   }
-  ds::emit::ISink& beginList() override { return open(PyList_New(0)); }
-  ds::emit::ISink& endList() override { return close(); }
-  ds::emit::ISink& value(std::string_view text) override {
+  drift::core::emit::ISink& beginList() override { return open(PyList_New(0)); }
+  drift::core::emit::ISink& endList() override { return close(); }
+  drift::core::emit::ISink& value(std::string_view text) override {
     return put(PyUnicode_DecodeUTF8(text.data(), static_cast<Py_ssize_t>(text.size()), "strict"));
   }
-  ds::emit::ISink& integer(std::int64_t value) override { return put(PyLong_FromLongLong(value)); }
-  ds::emit::ISink& number(double value) override {
+  drift::core::emit::ISink& integer(std::int64_t value) override { return put(PyLong_FromLongLong(value)); }
+  drift::core::emit::ISink& number(double value) override {
     if (value != value || value - value != 0) return null();  // not finite: null, as the JSON sink writes it
     return put(PyFloat_FromDouble(value));
   }
-  ds::emit::ISink& boolean(bool value) override { return put(PyBool_FromLong(value ? 1 : 0)); }
-  ds::emit::ISink& null() override {
+  drift::core::emit::ISink& boolean(bool value) override { return put(PyBool_FromLong(value ? 1 : 0)); }
+  drift::core::emit::ISink& null() override {
     Py_INCREF(Py_None);
     return put(Py_None);
   }
   // the presentation (DS-399) is the text sink's: a document of records, lists and values takes none of it, as the
   // JSON sink takes none (DS-475)
-  ds::emit::ISink& paragraph(std::string_view) override { return *this; }
-  ds::emit::ISink& table(const std::vector<std::string_view>&) override { return *this; }
-  ds::emit::ISink& row(const std::vector<std::string_view>&) override { return *this; }
-  ds::emit::ISink& endTable() override { return *this; }
+  drift::core::emit::ISink& paragraph(std::string_view) override { return *this; }
+  drift::core::emit::ISink& table(const std::vector<std::string_view>&) override { return *this; }
+  drift::core::emit::ISink& row(const std::vector<std::string_view>&) override { return *this; }
+  drift::core::emit::ISink& endTable() override { return *this; }
   /// A text already written in its technology, a drawing or the viewer's page (DS-474): kept as the str it is, the
   /// object built, so the Python face gets the drawing as ds render writes it. Once per document: a second one is
   /// refused.
-  ds::emit::ISink& verbatim(std::string_view text) override {
+  drift::core::emit::ISink& verbatim(std::string_view text) override {
     if (verbatim_) throw std::logic_error("PySink: a second verbatim text in one document");
     verbatim_ = true;
     return put(PyUnicode_DecodeUTF8(text.data(), static_cast<Py_ssize_t>(text.size()), "strict"));
   }
   /// The description of `document` ends: one that built nothing here fails NotImplemented, as the JSON sink does.
-  ds::emit::ISink& described(std::string_view document) override {
-    if (!root_) throw ds::emit::NotImplemented(std::string(document), "python", {});
+  drift::core::emit::ISink& described(std::string_view document) override {
+    if (!root_) throw drift::core::emit::NotImplemented(std::string(document), "python", {});
     return *this;
   }
   /// A text is no document of this sink: what it built is taken with take().
@@ -302,7 +302,7 @@ class PySink : public ds::emit::ISink {
 
  private:
   // a value where the sink stands: the document, an element of the open list or the field named of the open record
-  ds::emit::ISink& put(PyObject* value) {
+  drift::core::emit::ISink& put(PyObject* value) {
     if (!value) throw std::runtime_error("a Python object could not be made");
     if (open_.empty()) {
       Py_XDECREF(root_);
@@ -315,14 +315,14 @@ class PySink : public ds::emit::ISink {
     if (failed) throw std::runtime_error("a Python object could not be made");
     return *this;
   }
-  ds::emit::ISink& open(PyObject* container) {
+  drift::core::emit::ISink& open(PyObject* container) {
     if (container) Py_INCREF(container);  // held while open; the place it is put in holds it after
     put(container);
     open_.push_back(container);
     Py_DECREF(container);
     return *this;
   }
-  ds::emit::ISink& close() {
+  drift::core::emit::ISink& close() {
     open_.pop_back();
     return *this;
   }
@@ -370,7 +370,7 @@ PyObject* workspaceRun(PyObject* self, PyObject* args) {
   };
   Py_BEGIN_ALLOW_THREADS try { workspace->prepare(use, request); } catch (const ds::service::BadRequest& e) {
     said(e, Failed::request);
-  } catch (const ds::emit::NotImplemented& e) {
+  } catch (const drift::core::emit::NotImplemented& e) {
     said(e, Failed::notImplemented);
     document = e.document();
     technology = e.technology();
@@ -384,7 +384,7 @@ PyObject* workspaceRun(PyObject* self, PyObject* args) {
       outcome = workspace->run(use, request, sink);
     } catch (const ds::service::BadRequest& e) {
       said(e, Failed::request);
-    } catch (const ds::emit::NotImplemented& e) {
+    } catch (const drift::core::emit::NotImplemented& e) {
       said(e, Failed::notImplemented);
       document = e.document();
       technology = e.technology();

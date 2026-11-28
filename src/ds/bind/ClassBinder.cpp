@@ -3,16 +3,16 @@
 #include <algorithm>
 #include <cstring>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::text::join;
 using parse::Field;
 using parse::TreeReader;
-using text::join;
 
 std::vector<std::string> ClassBinder::kinds() const { return {"class"}; }
 
@@ -74,7 +74,7 @@ void ClassBinder::bind(TSNode node, const BindContext& ctx) const {
     const uint32_t n = ts_node_named_child_count(opSet);
     for (uint32_t i = 0; i < n; ++i) {
       TSNode item = ts_node_named_child(opSet, i);
-      const std::string text = std::string(text::trimWhitespace(ctx.reader.textOf(item)));
+      const std::string text = std::string(drift::core::text::trimWhitespace(ctx.reader.textOf(item)));
       operatorTexts.push_back(text);
       if (ts_node_is_null(ctx.reader.child(item, Field::family))) operators.insert(text);
     }
@@ -89,7 +89,7 @@ void ClassBinder::bind(TSNode node, const BindContext& ctx) const {
   // class inherits, and only when the design declares it: class Error : Exception is text, no arrow (DS-18)
   std::vector<std::string> baseTexts;
   for (TSNode base : ctx.reader.childrenNamed(node, Field::base))
-    baseTexts.push_back(std::string(text::trimWhitespace(ctx.reader.textOf(base))));
+    baseTexts.push_back(std::string(drift::core::text::trimWhitespace(ctx.reader.textOf(base))));
   if (!baseTexts.empty()) ctx.annotate(declared.id, "bases", join(baseTexts, "; "));
   for (const std::string& written : baseTexts) {
     // a base written as an artefact's name (class Cart : UC-00001-1) is that artefact, read whole: the type's words

@@ -1,9 +1,9 @@
 #include "ds/api/Workspace.hpp"
 
+#include "drift/core/emit/NotImplemented.hpp"
+#include "drift/core/emit/SinkFactory.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/check/Report.hpp"
-#include "ds/emit/NotImplemented.hpp"
-#include "ds/emit/SinkFactory.hpp"
 #include "ds/export/JsonExport.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Identity.hpp"
@@ -56,7 +56,7 @@ std::vector<parse::ParsedFile> Workspace::files() const {
   return out;
 }
 
-service::Outcome Workspace::run(const std::string& name, const service::Request& request, emit::ISink& sink) {
+service::Outcome Workspace::run(const std::string& name, const service::Request& request, drift::core::emit::ISink& sink) {
   prepare(name, request);
   return useCases_.of(name)->run(model_, request, sink);
 }
@@ -82,7 +82,7 @@ void Workspace::prepare(const std::string& name, const service::Request& request
 
 // Every answer is written by a JSON sink asked for here, at the engine's edge, and taken whole (DS-397).
 std::string Workspace::texts(const std::vector<std::string>& list) {
-  const auto sink = emit::SinkFactory::json(false);
+  const auto sink = drift::core::emit::SinkFactory::json(false);
   sink->beginList();
   for (const auto& t : list) sink->value(t);
   sink->endList();
@@ -90,13 +90,13 @@ std::string Workspace::texts(const std::vector<std::string>& list) {
 }
 
 std::string Workspace::text(const std::string& value) {
-  const auto sink = emit::SinkFactory::json(false);
+  const auto sink = drift::core::emit::SinkFactory::json(false);
   sink->value(value);
   return sink->result();
 }
 
 std::string Workspace::exportModel() const {
-  const auto sink = emit::SinkFactory::json(false);
+  const auto sink = drift::core::emit::SinkFactory::json(false);
   exporter::JsonExport(metamodel_).render(model_, *sink);
   return sink->result();
 }
@@ -104,7 +104,7 @@ std::string Workspace::exportModel() const {
 std::string Workspace::report() const { return Api(metamodel_).report(model_); }
 
 std::string Workspace::find(const std::string& id) const {
-  const auto sink = emit::SinkFactory::json(false);
+  const auto sink = drift::core::emit::SinkFactory::json(false);
   const model::Entity* e = model_.find(id);
   if (e)
     exporter::JsonExport(metamodel_).entity(*e, *sink);
@@ -114,7 +114,7 @@ std::string Workspace::find(const std::string& id) const {
 }
 
 std::string Workspace::relations(const std::vector<model::Relation>& relations) const {
-  const auto sink = emit::SinkFactory::json(false);
+  const auto sink = drift::core::emit::SinkFactory::json(false);
   exporter::JsonExport(metamodel_).relations(relations, *sink);
   return sink->result();
 }
@@ -135,7 +135,7 @@ std::string Workspace::revisionOf(const std::string& artefact) const { return te
 
 std::string Workspace::tree(const std::string& sequence) const {
   const model::SequenceTree tree(model_, sequence);
-  const auto sink = emit::SinkFactory::json(false);
+  const auto sink = drift::core::emit::SinkFactory::json(false);
   sink->beginRecord().field("frames").beginList();
   for (const auto& f : tree.frames()) {
     sink->beginRecord()
@@ -156,7 +156,7 @@ std::string Workspace::tree(const std::string& sequence) const {
 }
 
 std::string Workspace::steps(const std::string& sequence, const std::string& path) const {
-  const auto sink = emit::SinkFactory::json(false);
+  const auto sink = drift::core::emit::SinkFactory::json(false);
   sink->beginList();
   for (const auto& t : query::Walker(model_).steps(sequence, path))
     sink->beginRecord().field("message").value(t.message).field("next").value(t.next).field("next_path").value(t.nextPath).endRecord();
@@ -165,7 +165,7 @@ std::string Workspace::steps(const std::string& sequence, const std::string& pat
 }
 
 std::string Workspace::walk(const std::string& sequence, const std::string& path, int depth) const {
-  const auto sink = emit::SinkFactory::json(false);
+  const auto sink = drift::core::emit::SinkFactory::json(false);
   sink->beginList();
   for (const auto& w : query::Walker(model_).walk(sequence, path, depth))
     sink->beginRecord().field("depth").integer(w.depth).field("message").value(w.message).endRecord();
@@ -174,7 +174,7 @@ std::string Workspace::walk(const std::string& sequence, const std::string& path
 }
 
 std::string Workspace::answers(const std::vector<query::Answer>& answers) {
-  const auto sink = emit::SinkFactory::json(false);
+  const auto sink = drift::core::emit::SinkFactory::json(false);
   format::DescriptionFactory::answers(answers)->describe(*sink);
   return sink->result();
 }
@@ -195,8 +195,8 @@ std::string Workspace::render(const std::string& diagram, const std::string& for
   // name that is none of them is a pair ds does not write, said before anything is drawn (DS-453)
   const bool described = format == "ir" || format == "layout" || format == "cells";
   if (!described && format != "svg" && format != "text")
-    throw emit::NotImplemented("diagram", format, {"cells", "ir", "layout", "svg", "text"});
-  const auto sink = emit::SinkFactory::of(described ? "json" : "text", false);
+    throw drift::core::emit::NotImplemented("diagram", format, {"cells", "ir", "layout", "svg", "text"});
+  const auto sink = drift::core::emit::SinkFactory::of(described ? "json" : "text", false);
   const service::Outcome outcome = seen({{{"format", format}, {"diagram", diagram}, {"width", std::to_string(width)}}}, *sink);
   if (outcome.name != "default") return "";  // no such diagram
   return sink->result() + (format == "layout" || format == "cells" ? "\n" : "");
@@ -206,11 +206,11 @@ std::string Workspace::render(const std::string& diagram, const std::string& for
 // checks the format before it runs, both build the request themselves, and see-design is always one of the use cases.
 // A BadRequest becomes NotImplemented only because these doors build their own request: one here would be a bug in
 // Workspace, said as the one failure render promises.
-service::Outcome Workspace::seen(const service::Request& request, emit::ISink& sink) const {
+service::Outcome Workspace::seen(const service::Request& request, drift::core::emit::ISink& sink) const {
   try {
     return useCases_.of("see-design")->run(model_, request, sink);
   } catch (const service::BadRequest& e) {
-    throw emit::NotImplemented("diagram", request.getOr("format", ""), {});
+    throw drift::core::emit::NotImplemented("diagram", request.getOr("format", ""), {});
   }
 }
 
@@ -219,7 +219,7 @@ std::string Workspace::page(const std::string& title, const std::vector<std::str
   // on travel one a line
   std::string framed;
   for (const auto& id : focus) framed += id + "\n";
-  const auto sink = emit::SinkFactory::text();
+  const auto sink = drift::core::emit::SinkFactory::text();
   seen({{{"format", "html"}, {"title", title}, {"focus", framed}}}, *sink);
   return sink->result();
 }

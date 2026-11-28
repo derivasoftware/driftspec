@@ -9,9 +9,9 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/emit/NotImplemented.hpp"
+#include "drift/core/emit/SinkFactory.hpp"
 #include "ds/api/Api.hpp"
-#include "ds/emit/NotImplemented.hpp"
-#include "ds/emit/SinkFactory.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
 #include "ds/parse/Parser.hpp"
@@ -60,7 +60,7 @@ class TestUseCases : public ::testing::Test {
   /// What a use case describes into the JSON sink its door uses, with the line the door ends it with, the version as
   /// the goldens mask it.
   std::string described(const std::string& name, const ds::model::Model& model, const Request& request, bool pretty) const {
-    const auto sink = ds::emit::SinkFactory::json(pretty);
+    const auto sink = drift::core::emit::SinkFactory::json(pretty);
     ds::service::UseCaseFactory(metamodel).of(name)->run(model, request, *sink);
     const std::string text = sink->result() + "\n";
     const std::string version = metamodel.version();
@@ -72,7 +72,7 @@ class TestUseCases : public ::testing::Test {
 
   /// What see-design hands the text sink the command line lends it for a drawing or the page, the version masked.
   std::string seen(const ds::model::Model& model, const Request& request) const {
-    const auto sink = ds::emit::SinkFactory::text();
+    const auto sink = drift::core::emit::SinkFactory::text();
     ds::service::UseCaseFactory(metamodel).of("see-design")->run(model, request, *sink);
     std::string text = sink->result();
     const std::string version = metamodel.version();
@@ -82,7 +82,7 @@ class TestUseCases : public ::testing::Test {
   }
 
   ds::service::Outcome outcome(const std::string& name, const ds::model::Model& model, const Request& request) const {
-    const auto sink = ds::emit::SinkFactory::json(false);
+    const auto sink = drift::core::emit::SinkFactory::json(false);
     return ds::service::UseCaseFactory(metamodel).of(name)->run(model, request, *sink);
   }
 };
@@ -203,14 +203,15 @@ TEST_F(TestUseCases, TheFactoryNamesEveryUseCaseAndAnyOtherNameIsNotImplemented)
   const auto names = ds::service::UseCaseFactory::names();
   EXPECT_EQ(names.size(), 7u);  // play-design, the playground's, since DS-460
   for (const auto& name : names) EXPECT_EQ(ds::service::UseCaseFactory(metamodel).of(name)->name(), name);
-  EXPECT_THROW(ds::service::UseCaseFactory(metamodel).of("teleport"), ds::emit::NotImplemented);
+  EXPECT_THROW(ds::service::UseCaseFactory(metamodel).of("teleport"), drift::core::emit::NotImplemented);
 }
 
 TEST_F(TestUseCases, ARequestThatIsNotTheUseCasesIsABadRequestAndADrawingTakesOnlyWhatItReads) {
   const ds::model::Model small = load("small", ds::api::Output::Drawing, "CL_Small");
   EXPECT_THROW(outcome("ask-model", small, {}), ds::service::BadRequest);  // a question is needed
   EXPECT_THROW(outcome("edit-design", small, {{{"text", ""}, {"line", "one"}, {"column", "0"}}}), ds::service::BadRequest);
-  EXPECT_THROW(outcome("see-design", small, {{{"format", "svg"}, {"diagram", "CL_Small"}}}), ds::emit::NotImplemented);  // no JSON (DS-474)
+  EXPECT_THROW(outcome("see-design", small, {{{"format", "svg"}, {"diagram", "CL_Small"}}}),
+               drift::core::emit::NotImplemented);  // no JSON (DS-474)
   // what each reads of a model: the viewer all a check derives, a drawing its three steps, the manual nothing
   const auto see = ds::service::UseCaseFactory(metamodel).of("see-design");
   EXPECT_TRUE(same(see->needs(small, {{{"format", "layout"}, {"diagram", "CL_Small"}}}),
@@ -282,7 +283,7 @@ TEST_F(TestUseCases, SeeDesignAskedWholeSaysADiagramThatDidNotReadWhole) {
   };
   // how it ended, lent the text sink a drawing in text goes into
   const auto ended = [this, &model](const Request& request) {
-    const auto sink = ds::emit::SinkFactory::text();
+    const auto sink = drift::core::emit::SinkFactory::text();
     return ds::service::UseCaseFactory(metamodel).of("see-design")->run(model, request, *sink);
   };
   // a broken file it does not read stops nothing

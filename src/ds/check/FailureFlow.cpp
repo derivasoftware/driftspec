@@ -3,11 +3,11 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/check/Steps.hpp"
 #include "ds/model/Identity.hpp"
 #include "ds/model/Model.hpp"
 #include "ds/model/SequenceTree.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace check {
@@ -70,7 +70,7 @@ bool FailureFlow::pass(std::map<std::string, std::map<std::string, Escape>>& out
     const model::Entity& op = pair.second;
     const bool operation = op.kind == model::Kind::Method || op.kind == model::Kind::Function || op.kind == model::Kind::Operation;
     if (!operation || op.expected || op.field("fails").empty() || hasBehaviour(op.id)) continue;
-    for (const auto& name : text::splitTrimmed(op.field("fails"), ',')) {
+    for (const auto& name : drift::core::text::splitTrimmed(op.field("fails"), ',')) {
       if (name == "nothing" || out_escapes[op.id].count(name)) continue;
       out_escapes[op.id][name] = Escape{{op.id}, op.id};
       changed = true;
@@ -115,9 +115,9 @@ void FailureFlow::write(const std::map<std::string, std::map<std::string, Escape
     std::vector<std::string> names;
     for (const auto& f : op.second) {
       names.push_back(f.first);
-      model_->annotate(op.first, "escape." + f.first, text::join(f.second.through, " -> ") + " from " + f.second.origin);
+      model_->annotate(op.first, "escape." + f.first, drift::core::text::join(f.second.through, " -> ") + " from " + f.second.origin);
     }
-    model_->annotate(op.first, "escapes", text::join(names, ", "));
+    model_->annotate(op.first, "escapes", drift::core::text::join(names, ", "));
   }
 }
 

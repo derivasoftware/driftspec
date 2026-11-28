@@ -35,7 +35,7 @@ package driftspec@ds {
 
   requirement REQ-00264-1 {
     status: draft
-    @refines REQ-00066-1
+    @refines REQ-00066-2
     title: The metamodel shall say what each kind is part of, in one of five categories, and the export, the manual, the scene and the editor shall read it there
     text:
       Each kind of the language is part of one category, the Owner's five: structure (package, module,
@@ -415,19 +415,19 @@ package driftspec@ds {
         tests/integration/ds/check/test_behaviour.cpp::TestBehaviour.EveryEntityKnowsWhereItEndsAsWellAsWhereItStarts
     }
 
-    // ---- the metamodel (REQ-00066-1): the language declared once ----
+    // ---- the metamodel (REQ-00066-2): the language declared once ----
     enum FieldType {                         // how to read a field's text
-      @requirement REQ-00066-1
+      @requirement REQ-00066-2
       Text, Name, Names, Type, Params, Number, Status, Patterns, Records   // Records: a list of records of named fields (DS-384)
     }
 
     enum FieldSource {                       // who sets a field: the author, the syntax, or the checker
-      @requirement REQ-00066-1
+      @requirement REQ-00066-2
       Written, Syntax, Derived
     }
 
     dataclass FieldSpec {                    // one field of a kind; a name ending in * is a family
-      @requirement REQ-00066-1
+      @requirement REQ-00066-2
       + name: std::string
       + type: FieldType
       + source: FieldSource
@@ -443,7 +443,7 @@ package driftspec@ds {
     }
 
     dataclass KindSpec {                     // one kind: its fields, the flags it takes, what it may be declared inside
-      @requirement REQ-00066-1
+      @requirement REQ-00066-2
       + kind: Kind
       + meaning: std::string
       + many fields: std::vector<FieldSpec>
@@ -456,7 +456,7 @@ package driftspec@ds {
     }
 
     dataclass RelationSpec {                 // one relation and the kinds it may join; no ends is any kind
-      @requirement REQ-00066-1
+      @requirement REQ-00066-2
       + kind: std::string
       + meaning: std::string
       + many from: std::vector<Kind>
@@ -622,7 +622,7 @@ package driftspec@ds {
     requirement REQ-00174-1 {
       tags: architecture, model
       status: approved
-      @refines REQ-00066-1
+      @refines REQ-00066-2
       title: The metamodel shall build its own tables when it is created
       text:
         The kinds, the relations, the codes, the annotations and how each kind is written are built by the
@@ -654,7 +654,7 @@ package driftspec@ds {
     // reference to the model, the binder, the checker and the manual. No static accessor reaches it.
     class Metamodel {
       @requirement REQ-00174-1
-      @requirement REQ-00066-1
+      @requirement REQ-00066-2
       @requirement REQ-00079-2
       - owns many names_: std::vector<std::string>                          // each kind's name, by its place in Kind
       - owns forms_: std::map<Kind, std::pair<std::string, std::string>>   // how each kind is written, and its example
@@ -875,6 +875,20 @@ package driftspec@ds {
         tests/integration/ds/model/test_manual.cpp::TestManual.EveryTopicHasAPageAndAnUnknownOneHasNone
     }
 
+    verification VER-00355-1 {
+      status: approved
+      @requirement REQ-00079-2
+      title: Integration tests confirm every form a code's hint teaches parses when written out, and every code the documents name is in the catalogue
+      text:
+        A hint that teaches a form teaches one the grammar parses: W-RULE-NO-CLAIM taught holds:
+        and W-WALK-EMPTY a step on one line, and neither parsed (DS-621, audit A8: SIN-04, DOC-02).
+        The README, CONTRIBUTING and the pages under doc/ name no code the catalogue lacks (MET-12).
+      method: test
+      tests:
+        tests/integration/ds/model/test_manual.cpp::TestManual.EveryFormAHintTeachesParses
+        tests/integration/ds/model/test_manual.cpp::TestManual.EveryCodeTheDocumentsNameIsInTheCatalogue
+    }
+
     // a question ds query answers and the subject it takes: the one table the usage, the help and the query's check of a
     // subject read (DS-436), kept by the manual (DS-474)
     dataclass Question {
@@ -993,7 +1007,7 @@ package driftspec@ds {
     }
 
     dataclass Param {                        // one parameter as the binder read it: name and type (a template's: name and bound)
-      @requirement REQ-00066-1
+      @requirement REQ-00066-2
       + name: std::string
       + type: std::string
     }

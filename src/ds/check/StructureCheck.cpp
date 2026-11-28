@@ -303,7 +303,7 @@ void StructureCheck::checkFields() {
           return std::find(spec->values.begin(), spec->values.end(), v) != spec->values.end();
         };
         const std::vector<std::string> written =
-            spec->type == model::FieldType::Names ? text::splitTrimmed(f.second, ',') : std::vector<std::string>{f.second};
+            spec->type == model::FieldType::Names ? drift::core::text::splitTrimmed(f.second, ',') : std::vector<std::string>{f.second};
         if (!spec->values.empty() && !f.second.empty())
           for (const auto& v : written)
             if (!v.empty() && !takes(v))

@@ -10,12 +10,12 @@
 #include <string_view>
 #include <vector>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/render/ComposerFactory.hpp"
 #include "ds/render/Grid.hpp"
 #include "ds/render/Lane.hpp"
 #include "ds/render/SequenceLayout.hpp"
 #include "ds/render/TableLayout.hpp"
-#include "ds/text/Text.hpp"
 #include "ds/theme/Theme.hpp"
 
 namespace ds {
@@ -96,7 +96,7 @@ void Text::box(Grid& g, const Placed& p) const {
   }
   if (n.kind == "note") {
     g.frame(r, false, kNote);
-    const auto lines = text::linesOf(n.label);
+    const auto lines = drift::core::text::linesOf(n.label);
     for (size_t i = 0; i < lines.size(); ++i) g.text(r.x + M.PAD_X, r.y + M.PAD_Y + static_cast<int>(i), lines[i], kNote);
     return;
   }
@@ -231,7 +231,8 @@ void Text::edge(Grid& g, const IrEdge& e, Route route, const std::map<std::strin
       }
     }
     const Point a = pts[best], b = pts[best + 1];
-    const auto lines = text::linesOf(change == e.refs.end() ? e.label : pen.changeMarkOf(change->second).mark + std::string(" ") + e.label);
+    const auto lines =
+        drift::core::text::linesOf(change == e.refs.end() ? e.label : pen.changeMarkOf(change->second).mark + std::string(" ") + e.label);
     if (a.y == b.y) {
       std::string joined;
       for (const auto& l : lines) joined += (joined.empty() ? "" : ", ") + l;
@@ -422,7 +423,7 @@ std::string Text::draw(const Figure& figure, bool color) const {
   return (figure.table ? tableGrid(figure) : figure.sequence ? sequenceGrid(figure) : classGrid(figure)).dump(color);
 }
 
-void Text::cells(const IrDocument& doc, int maxWidth, emit::ISink& out_sink) const {
+void Text::cells(const IrDocument& doc, int maxWidth, drift::core::emit::ISink& out_sink) const {
   const Grid g = doc.table && !doc.table->columns.empty() ? tableGrid(ComposerFactory::of("table", "text", pen_.M)->compose(doc, 0))
                  : !doc.parts.empty()                     ? partsGrid(doc, maxWidth)
                  : isSequence(doc)                        ? sequenceGrid(ComposerFactory::of("sequence", "text", pen_.M)->compose(doc, 0))

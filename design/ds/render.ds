@@ -999,7 +999,7 @@ package driftspec@ds {
       + Text(theme: theme::Theme)
       + render(doc: IrDocument, color: bool, maxWidth: int) -> std::string   // a box diagram through the composer of boxes in text
       + draw(figure: Figure, color: bool) -> std::string             // a figure as it is composed: nothing placed here (DS-400)
-      + cells(doc: IrDocument, maxWidth: int, out_sink: emit::ISink) -> void   // as one value where the sink lent stands (DS-397)
+      + cells(doc: IrDocument, maxWidth: int, out_sink: driftcore@drift@core::emit::ISink) -> void   // as one value where the sink lent stands (DS-397)
       - member(g: Grid, x: int, y: int, line: std::string) -> void       // a member's line: visibility and types coloured
       - box(g: Grid, p: Placed) -> void                                 // its frame, its header and its sections
       - container(g: Grid, p: Placed) -> void                           // its frame and its label

@@ -8,9 +8,9 @@
 #include <utility>
 #include <vector>
 
+#include "drift/core/emit/Sink.hpp"
+#include "drift/core/format/Description.hpp"
 #include "ds/check/Report.hpp"
-#include "ds/emit/Sink.hpp"
-#include "ds/format/Description.hpp"
 #include "ds/layout/Box.hpp"
 #include "ds/query/Query.hpp"
 #include "ds/render/Ir.hpp"
@@ -29,13 +29,13 @@ namespace format {
 /// The scene, for the viewer (ds render -f json, and the scene inside the viewer's page): every record an array
 /// whose columns "fields" names, and a node, a behaviour or a link named by its index, so the document says how
 /// to read itself. The keys of the one record with keys, the document itself, are written in byte order.
-class SceneDescription : public ADescription {
+class SceneDescription : public drift::core::format::ADescription {
  public:
   explicit SceneDescription(const scene::SceneDocument& document);
   std::string name() const override;
 
  private:
-  void say(emit::ISink& out_sink) const override;
+  void say(drift::core::emit::ISink& out_sink) const override;
   /// The index of a node, of a requirement; -1 when there is none.
   int node(const std::string& id) const;
   int requirement(const std::string& id) const;
@@ -43,9 +43,9 @@ class SceneDescription : public ADescription {
   /// says; -1 when none.
   int behaviourOf(const std::string& sequence) const;
   /// A box as its four whole numbers: x, y, w, h.
-  static void box(const layout::Box& b, emit::ISink& out_sink);
-  static void texts(const std::vector<std::string>& texts, emit::ISink& out_sink);
-  static void pairs(const std::vector<std::pair<std::string, std::string>>& pairs, emit::ISink& out_sink);
+  static void box(const layout::Box& b, drift::core::emit::ISink& out_sink);
+  static void texts(const std::vector<std::string>& texts, drift::core::emit::ISink& out_sink);
+  static void pairs(const std::vector<std::pair<std::string, std::string>>& pairs, drift::core::emit::ISink& out_sink);
 
   const scene::SceneDocument& document_;
   std::map<std::string, int> nodeAt_;         ///< each node's index
@@ -58,16 +58,16 @@ class SceneDescription : public ADescription {
 /// one shape every program reads (ds check --json, the api, and the browser's answer, which carries it as one of
 /// its fields). As presentation, what ds check prints: a table of the findings (where, the code, the message),
 /// then the counts as a paragraph and, when coverage is open, where it is listed as another.
-class ReportDescription : public ADescription {
+class ReportDescription : public drift::core::format::ADescription {
  public:
   /// `workspace` is the workspace as it was given, named where the open coverage is listed; "<workspace>" when empty.
   ReportDescription(const check::Report& report, const std::string& workspace);
   std::string name() const override;
 
  private:
-  void say(emit::ISink& out_sink) const override;
+  void say(drift::core::emit::ISink& out_sink) const override;
   /// Findings or coverage: code, location, message and the severity's name in the report's table.
-  void findings(const std::vector<drift::core::finding::Finding>& findings, emit::ISink& out_sink) const;
+  void findings(const std::vector<drift::core::finding::Finding>& findings, drift::core::emit::ISink& out_sink) const;
   /// Where a finding is, as a reader finds it: file:line:column.
   static std::string where(const drift::core::finding::Finding& finding);
   /// The counts of the model as a sentence: one is said in the singular (1 finding, DS-435), and the open coverage
@@ -85,30 +85,30 @@ class ReportDescription : public ADescription {
 /// A query's answers, said once in both halves (DS-399): as structure, a list of records of the same three fields,
 /// kind, identity and detail (ds query --json), and the ends of a relation when it has them (DS-445); as
 /// presentation, what ds query prints, a table of the kind, the identity and the detail when there is one.
-class AnswersDescription : public ADescription {
+class AnswersDescription : public drift::core::format::ADescription {
  public:
   explicit AnswersDescription(const std::vector<query::Answer>& answers);
   std::string name() const override;
 
  private:
-  void say(emit::ISink& out_sink) const override;
+  void say(drift::core::emit::ISink& out_sink) const override;
 
   const std::vector<query::Answer>& answers_;
 };
 
 /// Where each node and route of a diagram goes, in cells: the portable form for hosts that draw themselves
 /// (-f layout), measured as the theme measures text in a terminal (DS-393).
-class LayoutDescription : public ADescription {
+class LayoutDescription : public drift::core::format::ADescription {
  public:
   /// `width` wraps the drawing, in columns; 0 lets it be.
   LayoutDescription(const render::IrDocument& document, const theme::Theme& theme, int width);
   std::string name() const override;
 
  private:
-  void say(emit::ISink& out_sink) const override;
+  void say(drift::core::emit::ISink& out_sink) const override;
   /// The placed rectangles and routes of one drawing, in cells, as one record; of a drawing made of parts, those
   /// of each part; `part`, when given, is the name of the part it is.
-  void placed(const render::IrDocument& document, const std::string* part, emit::ISink& out_sink) const;
+  void placed(const render::IrDocument& document, const std::string* part, drift::core::emit::ISink& out_sink) const;
 
   const render::IrDocument& document_;  ///< the diagram, as a document (DS-458): no text read back
   const render::Metrics metrics_;
@@ -119,35 +119,35 @@ class LayoutDescription : public ADescription {
 /// record's keys in byte order as they are named here, so it streams into any sink with nothing kept back. A key
 /// is written when it says something: a node's label always, `abstract` when said either way, a message's order
 /// from 0, every key of a table's records; any other only when it holds something.
-class IrDescription : public ADescription {
+class IrDescription : public drift::core::format::ADescription {
  public:
   explicit IrDescription(const render::IrDocument& document) : document_(document) {}
   std::string name() const override;
 
  private:
-  void say(emit::ISink& out_sink) const override;
-  static void node(const render::IrNode& node, emit::ISink& out_sink);
-  static void edge(const render::IrEdge& edge, emit::ISink& out_sink);
-  static void table(const render::IrTable& table, emit::ISink& out_sink);
+  void say(drift::core::emit::ISink& out_sink) const override;
+  static void node(const render::IrNode& node, drift::core::emit::ISink& out_sink);
+  static void edge(const render::IrEdge& edge, drift::core::emit::ISink& out_sink);
+  static void table(const render::IrTable& table, drift::core::emit::ISink& out_sink);
   /// A text field, written only when it holds something.
-  static void text(std::string_view name, const std::string& value, emit::ISink& out_sink);
+  static void text(std::string_view name, const std::string& value, drift::core::emit::ISink& out_sink);
   /// Named references, in their map's (byte) order; written only when there are any.
-  static void refs(const std::map<std::string, std::string>& refs, emit::ISink& out_sink);
+  static void refs(const std::map<std::string, std::string>& refs, drift::core::emit::ISink& out_sink);
   /// A list of texts, written only when it holds any.
-  static void texts(std::string_view name, const std::vector<std::string>& values, emit::ISink& out_sink);
+  static void texts(std::string_view name, const std::vector<std::string>& values, drift::core::emit::ISink& out_sink);
 
   const render::IrDocument& document_;
 };
 
 /// A diagram as the terminal's coloured cells (-f cells), drawn in the theme (DS-393).
-class CellsDescription : public ADescription {
+class CellsDescription : public drift::core::format::ADescription {
  public:
   /// `width` wraps the drawing, in columns; 0 lets it be.
   CellsDescription(const render::IrDocument& document, const theme::Theme& theme, int width);
   std::string name() const override;
 
  private:
-  void say(emit::ISink& out_sink) const override;
+  void say(drift::core::emit::ISink& out_sink) const override;
   const render::IrDocument& document_;  ///< the diagram, as a document (DS-458): no text read back
   const render::Text text_;
   const int width_;

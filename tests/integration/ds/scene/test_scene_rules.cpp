@@ -3,10 +3,10 @@
 #include <stdexcept>
 #include <string>
 
+#include "drift/core/emit/JsonSink.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
-#include "ds/emit/JsonSink.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/format/ViewerPage.hpp"
 #include "ds/model/Metamodel.hpp"
@@ -107,7 +107,7 @@ TEST_F(TestSceneRules, WhatBreaksARuleIsPlacedOnTheMapWithTheAnswerThatBreaksIt)
 }
 
 TEST_F(TestSceneRules, TheDocumentCarriesTheRulesAndThePageItsThreePerspectives) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const ds::scene::SceneDocument document = ds::scene::Scene(model, metamodel).build();
   ds::format::DescriptionFactory::scene(document)->describe(sink);
   const std::string json = sink.result();
@@ -118,7 +118,7 @@ TEST_F(TestSceneRules, TheDocumentCarriesTheRulesAndThePageItsThreePerspectives)
   for (const char* p : {"data-p=\"structure\"", "data-p=\"behaviour\"", "data-p=\"logic\""})
     EXPECT_NE(page.find(p), std::string::npos) << p;
   const auto at = page.find("const VIEWER='") + std::string("const VIEWER='").size();
-  const std::string viewer = ds::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at));
+  const std::string viewer = drift::core::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at));
   for (const char* part : {"function setPersp(", "function route(", "function spreadLanes(", "function drawLogic(", "lightRule(id){"})
     EXPECT_NE(viewer.find(part), std::string::npos) << part;  // the strokes of each perspective, and a host lights one rule
 }

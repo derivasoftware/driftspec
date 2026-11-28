@@ -28,7 +28,7 @@ package driftspec@ds {
       checks, draws, compares and asks about.
 
     // ======================= metamodel ====================================
-    requirement REQ-00066-1 {
+    requirement REQ-00066-2 {
       tags: language, metamodel
       status: approved
       title: The language shall be declared once as a metamodel: every kind with its fields, flags and parents, every relation with the kinds it joins
@@ -36,15 +36,17 @@ package driftspec@ds {
         Each kind names the fields it carries, each with a type (text, name,
         names, type, params, number, status, patterns) and who sets it (the
         author, the syntax, or the checker), the flags it takes and the kinds
-        it may be declared inside; a field whose name ends in * is a family
-        (local.*, exit *, contract.*). Each relation names the kinds it may go
+        it may be declared inside; a field whose name ends in * is a family,
+        such as local.* or exit *. Each relation names the kinds it may go
         from and to. Everything the binder and the checker put in a model is
         something the metamodel declares.
       rationale:
         Owner, 2026-11-05: DriftSpec has its own data model, not argos's. The
         binder wrote some fifty field names that nothing declared, and every
         reader parsed them again; the render of the whole model (DS-67) needs
-        to know what exists before drawing it.
+        to know what exists before drawing it. Revision 2 (DS-621, audit
+        CON-02): the families are given as examples; contract.* is gone from
+        the language, and a closed list went stale with it.
       verification VER-00072-3 {
         status: approved
         title: Integration tests confirm that the design of ds and every example corpus are made only of what the metamodel declares, a relation the language does not allow is reported and not bound, and the metamodel places each kind where the grammar does and declares every flag the binder sets
@@ -750,7 +752,7 @@ package driftspec@ds {
           text:
             class Repository<T: Entity>; E-TEMPLATE-BOUND, never against an
             argument that is the user's own parameter (class Holder<T> : Base<T>).
-            A base is written as the code writes it, IFormat<scene::SceneDocument>
+            A base is written as the code writes it, driftcore@drift@core::format::IFormat<scene::SceneDocument>
             or Box[int]: its first name is what the class inherits and the whole
             text is kept; a method or a function takes parameters of its own,
             each<F>(f: F).
@@ -2870,6 +2872,7 @@ package driftspec@ds {
           tests:
             tests/integration/ds/render/test_requirements_view.cpp::TestRequirementsView.TheUmbrellaOfARequirement
             tests/integration/ds/render/test_requirements_view.cpp::TestRequirementsViewOfAUseCase.AUseCaseThatRealisesARequirementIsDrawnAsItsCard
+            tests/integration/ds/render/test_requirements_view.cpp::TestRequirementsViewOfAUseCase.ADiagramRootedOnAUseCaseDrawsIt
         }
       }
     }

@@ -8,7 +8,7 @@ namespace format {
 
 std::string IrDescription::name() const { return "ir"; }
 
-void IrDescription::say(emit::ISink& out_sink) const {
+void IrDescription::say(drift::core::emit::ISink& out_sink) const {
   const render::IrDocument& d = document_;
   out_sink.beginRecord().field("edges").beginList();
   for (const render::IrEdge& e : d.edges) edge(e, out_sink);
@@ -27,7 +27,7 @@ void IrDescription::say(emit::ISink& out_sink) const {
   out_sink.endRecord();
 }
 
-void IrDescription::node(const render::IrNode& n, emit::ISink& out_sink) {
+void IrDescription::node(const render::IrNode& n, drift::core::emit::ISink& out_sink) {
   out_sink.beginRecord();
   if (n.abstract) out_sink.field("abstract").boolean(*n.abstract);
   text("classifier", n.classifier, out_sink);
@@ -59,7 +59,7 @@ void IrDescription::node(const render::IrNode& n, emit::ISink& out_sink) {
   out_sink.endRecord();
 }
 
-void IrDescription::edge(const render::IrEdge& e, emit::ISink& out_sink) {
+void IrDescription::edge(const render::IrEdge& e, drift::core::emit::ISink& out_sink) {
   out_sink.beginRecord();
   if (e.dashed) out_sink.field("dashed").boolean(true);
   out_sink.field("from").value(e.from);
@@ -74,7 +74,7 @@ void IrDescription::edge(const render::IrEdge& e, emit::ISink& out_sink) {
   out_sink.endRecord();
 }
 
-void IrDescription::table(const render::IrTable& t, emit::ISink& out_sink) {
+void IrDescription::table(const render::IrTable& t, drift::core::emit::ISink& out_sink) {
   out_sink.beginRecord().field("columns").beginList();
   for (const std::string& column : t.columns) out_sink.value(column);
   out_sink.endList().field("corner").value(t.corner).field("rows").beginList();
@@ -87,18 +87,18 @@ void IrDescription::table(const render::IrTable& t, emit::ISink& out_sink) {
   out_sink.endList().endRecord();
 }
 
-void IrDescription::text(std::string_view name, const std::string& value, emit::ISink& out_sink) {
+void IrDescription::text(std::string_view name, const std::string& value, drift::core::emit::ISink& out_sink) {
   if (!value.empty()) out_sink.field(name).value(value);
 }
 
-void IrDescription::refs(const std::map<std::string, std::string>& refs, emit::ISink& out_sink) {
+void IrDescription::refs(const std::map<std::string, std::string>& refs, drift::core::emit::ISink& out_sink) {
   if (refs.empty()) return;
   out_sink.field("refs").beginRecord();
   for (const auto& [key, value] : refs) out_sink.field(key).value(value);
   out_sink.endRecord();
 }
 
-void IrDescription::texts(std::string_view name, const std::vector<std::string>& values, emit::ISink& out_sink) {
+void IrDescription::texts(std::string_view name, const std::vector<std::string>& values, drift::core::emit::ISink& out_sink) {
   if (values.empty()) return;
   out_sink.field(name).beginList();
   for (const std::string& v : values) out_sink.value(v);

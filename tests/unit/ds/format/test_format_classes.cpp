@@ -6,9 +6,9 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/emit/JsonSink.hpp"
+#include "drift/core/emit/TextSink.hpp"
 #include "ds/check/Report.hpp"
-#include "ds/emit/JsonSink.hpp"
-#include "ds/emit/TextSink.hpp"
 #include "ds/format/Descriptions.hpp"
 #include "ds/format/ViewerPage.hpp"
 #include "ds/query/Query.hpp"
@@ -62,7 +62,7 @@ TEST(TestIrDescription, EveryKeyInByteOrderAndWrittenWhenItSaysSomething) {
   first.dashed = true;
   doc.edges = {first};
   doc.table = ds::render::IrTable{"Order", {"Open"}, {{"pay", "", {{"", "none", ""}}}}};
-  ds::emit::JsonSink sink(false, true);  // checked: a key out of byte order or repeated throws
+  drift::core::emit::JsonSink sink(false, true);  // checked: a key out of byte order or repeated throws
   ds::format::IrDescription(doc).describe(sink);
   EXPECT_EQ(
       sink.result(),
@@ -75,7 +75,7 @@ TEST(TestIrDescription, EveryKeyInByteOrderAndWrittenWhenItSaysSomething) {
 }
 
 TEST(TestLayoutDescription, EveryNodePlacedAndEveryEdgeRouted) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   ds::format::LayoutDescription(diagram(), theme(), 0).describe(sink);
   const auto json = nlohmann::json::parse(sink.result());
   EXPECT_EQ(json["nodes"].size(), 2u);
@@ -83,7 +83,7 @@ TEST(TestLayoutDescription, EveryNodePlacedAndEveryEdgeRouted) {
 }
 
 TEST(TestCellsDescription, TheGridAsJson) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   ds::format::CellsDescription(diagram(), theme(), 60).describe(sink);
   const auto json = nlohmann::json::parse(sink.result());
   EXPECT_FALSE(json.empty());
@@ -103,7 +103,7 @@ ds::scene::SceneDocument onePackage() {
 }
 
 TEST(TestSceneDescription, TheSceneAsJsonThatSaysHowToReadIt) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const ds::scene::SceneDocument scene = onePackage();
   ds::format::SceneDescription(scene).describe(sink);
   const auto json = nlohmann::json::parse(sink.result());
@@ -113,10 +113,10 @@ TEST(TestSceneDescription, TheSceneAsJsonThatSaysHowToReadIt) {
 }
 
 TEST(TestViewerPage, APageTitledAsAskedThatCarriesTheScene) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const ds::format::ViewerPage f;
   EXPECT_EQ(f.name(), "html");
-  ds::format::FormatOptions options;
+  drift::core::format::FormatOptions options;
   options.title = "The shop";
   const std::string page = f.write(onePackage(), options, sink);
   EXPECT_NE(page.find("The shop"), std::string::npos);
@@ -126,7 +126,7 @@ TEST(TestViewerPage, APageTitledAsAskedThatCarriesTheScene) {
 const std::vector<ds::query::Answer> kAnswers{{"class", "p@m::A", "a class"}, {"class", "p@m::B", ""}};
 
 TEST(TestAnswersDescription, AsTextOneLinePerAnswerKindIdentityAndDetail) {
-  ds::emit::TextSink sink;  // the presentation half (DS-399)
+  drift::core::emit::TextSink sink;  // the presentation half (DS-399)
   const ds::format::AnswersDescription description(kAnswers);
   EXPECT_EQ(description.name(), "answers");
   description.describe(sink);
@@ -137,7 +137,7 @@ TEST(TestAnswersDescription, AsTextOneLinePerAnswerKindIdentityAndDetail) {
 }
 
 TEST(TestAnswersDescription, AListOfTheSameThreeFields) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   ds::format::AnswersDescription(kAnswers).describe(sink);
   const auto json = nlohmann::json::parse(sink.result());
   ASSERT_EQ(json.size(), 2u);
@@ -163,7 +163,7 @@ ds::check::Report aReport() {
 }
 
 TEST(TestReportDescription, AsTextEachFindingAtItsPlaceThenTheCounts) {
-  ds::emit::TextSink sink;  // the presentation half (DS-399)
+  drift::core::emit::TextSink sink;  // the presentation half (DS-399)
   const ds::check::Report report = aReport();
   const ds::format::ReportDescription description(report, "");
   EXPECT_EQ(description.name(), "report");
@@ -172,7 +172,7 @@ TEST(TestReportDescription, AsTextEachFindingAtItsPlaceThenTheCounts) {
 }
 
 TEST(TestReportDescription, TheFindingsAndTheCountsAsJson) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const ds::check::Report report = aReport();
   ds::format::ReportDescription(report, "").describe(sink);
   const auto json = nlohmann::json::parse(sink.result());
@@ -185,10 +185,10 @@ TEST(TestReportDescription, TheReportAsOneValueWhereTheSinkStandsAsItIsWrittenWh
   // the browser carries the report as one field of its answer (DS-397): the same value ds check --json writes whole
   const ds::check::Report report = aReport();
   const ds::format::ReportDescription description(report, "");
-  ds::emit::JsonSink whole(false, true);
+  drift::core::emit::JsonSink whole(false, true);
   description.describe(whole);
   const std::string written = whole.result();
-  ds::emit::JsonSink carried(false, true);
+  drift::core::emit::JsonSink carried(false, true);
   carried.beginRecord().field("report");
   description.describe(carried);
   carried.endRecord();

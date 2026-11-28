@@ -6,10 +6,10 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/emit/JsonSink.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
-#include "ds/emit/JsonSink.hpp"
 #include "ds/format/ViewerPage.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
@@ -71,7 +71,7 @@ class TestSceneOfTheDesign : public ::testing::Test {
     return page.substr(at, page.find('\'', at) - at);
   }
 
-  static std::string packedIn(const std::string& page) { return ds::format::common::Packing::unpack(packOf(page)); }
+  static std::string packedIn(const std::string& page) { return drift::core::format::common::Packing::unpack(packOf(page)); }
 };
 
 TEST_F(TestSceneOfTheDesign, EveryClassFunctionAndMemberOfTheModelHasAPlace) {
@@ -93,7 +93,7 @@ TEST_F(TestSceneOfTheDesign, EveryClassFunctionAndMemberOfTheModelHasAPlace) {
 }
 
 TEST_F(TestSceneOfTheDesign, ThePageOfTheDesignCarriesEveryNodeAndNothingClosesItsScript) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const std::string page = ds::format::ViewerPage().write(ds::scene::Scene(model, metamodel).build(), {"design"}, sink);
   const std::string scene = packedIn(page);
   for (const auto& n : nodes) EXPECT_NE(scene.find("\"" + n.id + "\""), std::string::npos) << n.id;
@@ -104,7 +104,7 @@ TEST_F(TestSceneOfTheDesign, ThePageOfTheDesignCarriesEveryNodeAndNothingClosesI
 }
 
 TEST_F(TestSceneOfTheDesign, TheDesignEmbedsAsOneFrameCarryingTheWholePage) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const std::string page = ds::format::ViewerPage().write(ds::scene::Scene(model, metamodel).build(), {"design"}, sink);
   const std::string frame = ds::format::ViewerPage().write(ds::scene::Scene(model, metamodel).build(), {"design", "", {}, true, 500}, sink);
   EXPECT_EQ(frame.rfind("<iframe ", 0), 0u);
@@ -117,10 +117,10 @@ TEST_F(TestSceneOfTheDesign, TheDesignEmbedsAsOneFrameCarryingTheWholePage) {
 }
 
 TEST_F(TestSceneOfTheDesign, AnEmbeddingPageSteersTheViewerAndHearsTheReader) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const std::string page = ds::format::ViewerPage().write(ds::scene::Scene(model, metamodel).build(), {"design"}, sink);
   const auto at = page.find("const VIEWER='") + std::string("const VIEWER='").size();
-  const std::string viewer = ds::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at));
+  const std::string viewer = drift::core::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at));
   EXPECT_NE(viewer.find("window.DS_VIEW="), std::string::npos);
   for (const char* member :
        {"setCam(", "select(id)", "show(id)", "frameAny(", "mark(ids)", "highlight(list)", "notes(list)", "isolate(ids)"})
@@ -134,7 +134,7 @@ TEST_F(TestSceneOfTheDesign, AnEmbeddingPageSteersTheViewerAndHearsTheReader) {
 }
 
 TEST_F(TestSceneOfTheDesign, AReadersStylesheetLandsAfterTheViewersAndCannotCloseIt) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const std::string page = ds::format::ViewerPage().write(ds::scene::Scene(model, metamodel).build(),
                                                           {"design", ":root{--k-class:#e06c75}</style><script>bad()</script>"}, sink);
   const auto theme = page.find("--k-class:#e06c75");
@@ -147,7 +147,7 @@ TEST_F(TestSceneOfTheDesign, AReadersStylesheetLandsAfterTheViewersAndCannotClos
   for (const auto& t : style.page("viewer"))
     if (t.name == "k-class") own = "--k-class:" + t.light;
   ASSERT_FALSE(own.empty());
-  EXPECT_NE(ds::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at)).find(own), std::string::npos);
+  EXPECT_NE(drift::core::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at)).find(own), std::string::npos);
   EXPECT_NE(page.find("insertBefore(st,document.getElementById('theme'))"), std::string::npos);
   EXPECT_LT(page.find("<style id=\"theme\">"), theme);
   EXPECT_NE(page.find("<\\/style><script>bad()"), std::string::npos);  // left as text inside the style, never a tag

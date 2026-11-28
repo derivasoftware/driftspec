@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "ds/emit/Sink.hpp"
+#include "drift/core/emit/Sink.hpp"
 #include "ds/model/Metamodel.hpp"
 
 namespace ds {
@@ -24,7 +24,7 @@ class Browser {
  private:
   /// The answer to a request, written into the sink it is lent by the use case play-design (DS-460): a page of the
   /// manual, or the workspace's artefacts, diagrams, identities, locations and report.
-  void respond(const std::string& request, emit::ISink& out_sink) const;
+  void respond(const std::string& request, drift::core::emit::ISink& out_sink) const;
 
   const model::Metamodel& metamodel_;
 };

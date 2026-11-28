@@ -11,8 +11,8 @@
 #include <sstream>
 #include <string>
 
+#include "drift/core/format/Format.hpp"
 #include "ds/api/Workspace.hpp"
-#include "ds/format/Format.hpp"
 #include "ds/model/Metamodel.hpp"
 
 namespace {
@@ -36,7 +36,7 @@ std::string packed(const std::string& page, const std::string& name) {
   const size_t from = page.find(mark);
   if (from == std::string::npos) return "";
   const size_t start = from + mark.size(), end = page.find('\'', start);
-  return ds::format::common::Packing::unpack(page.substr(start, end - start));
+  return drift::core::format::common::Packing::unpack(page.substr(start, end - start));
 }
 
 /// The .ds files of a workspace, read as the engine's door is given them.

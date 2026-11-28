@@ -5,17 +5,17 @@
 #include <cstring>
 #include <map>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::text::join;
+using drift::core::text::splitTrimmed;
 using parse::Field;
 using parse::TreeReader;
-using text::join;
-using text::splitTrimmed;
 
 // ---- process artefacts: requirement, verification, constraint (R5, R18) ------
 
@@ -78,7 +78,7 @@ void SequenceBinder::bindSteps(const BindContext& ctx, TSNode node, const model:
         if (!TreeReader::is(a, "arguments")) continue;
         const uint32_t na = ts_node_named_child_count(a);
         for (uint32_t x = 0; x < na; ++x) {
-          args.push_back(std::string(text::trimWhitespace(ctx.reader.textOf(ts_node_named_child(a, x)))));
+          args.push_back(std::string(drift::core::text::trimWhitespace(ctx.reader.textOf(ts_node_named_child(a, x)))));
           ++argc;
         }
       }
@@ -100,7 +100,7 @@ void SequenceBinder::bindSteps(const BindContext& ctx, TSNode node, const model:
       f.location = loc;
       f.name = ts_node_type(c);
       f.fields["kind"] = ts_node_type(c);
-      f.fields["condition"] = std::string(text::trimWhitespace(ctx.reader.fieldText(c, Field::condition)));
+      f.fields["condition"] = std::string(drift::core::text::trimWhitespace(ctx.reader.fieldText(c, Field::condition)));
       if (TreeReader::is(c, "handler")) f.fields["failure"] = ctx.reader.fieldText(c, Field::failure);  // the failure it handles (DS-187)
       const std::string scenario = ctx.reader.fieldText(c, Field::scenario);
       if (!scenario.empty() && !TreeReader::is(c, "alt")) f.fields["scenario"] = scenario;  // an alt's sides name their own
@@ -138,7 +138,7 @@ void SequenceBinder::bind(TSNode c, const BindContext& ctx) const {
     std::vector<std::string> types;
     for (uint32_t i = 0; i < ts_node_named_child_count(overload); ++i)
       types.push_back(SignatureBinder::normalised(ctx.reader.textOf(ts_node_named_child(overload, i))));
-    subject = model::Identity(subject).withParameters(text::join(types, ", ")).text();
+    subject = model::Identity(subject).withParameters(drift::core::text::join(types, ", ")).text();
   }
   const std::string scenario = ctx.reader.fieldText(c, Field::scenario);
   model::Entity e;

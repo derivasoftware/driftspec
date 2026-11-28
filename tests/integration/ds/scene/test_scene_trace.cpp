@@ -5,10 +5,10 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/emit/JsonSink.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
-#include "ds/emit/JsonSink.hpp"
 #include "ds/format/ViewerPage.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
@@ -49,7 +49,7 @@ class TestSceneTrace : public ::testing::Test {
 
   static std::string packedIn(const std::string& page) {
     const auto at = page.find("const PACKED='") + std::string("const PACKED='").size();
-    return ds::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at));
+    return drift::core::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at));
   }
 };
 
@@ -93,7 +93,7 @@ TEST_F(TestSceneTrace, AUseCaseIsListedWithItsContractItsOutcomesAndWhatRealises
 }
 
 TEST_F(TestSceneTrace, ThePageListsTheRequirementsInTheBottomPanel) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const std::string page = ds::format::ViewerPage().write(ds::scene::Scene(model, metamodel).build(), {"hola"}, sink);
   EXPECT_NE(page.find("data-tab=\"reqs\""), std::string::npos);  // a tab beside the tours
   const std::string scene = packedIn(page);

@@ -5,8 +5,8 @@
 #include <utility>
 #include <vector>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/text/Text.hpp"
 
 // The manual ds embeds (DS-79), a class of its own (DS-342): how each kind is written with a
 // minimal example that checks clean, every finding code with what it means and what to do, the
@@ -114,7 +114,7 @@ std::string Manual::kindPage(const KindSpec& k) const {
     out += "Fields\n";
     for (const auto& f : k.fields)
       out += "  " + pad(f.name, 14) + pad(metamodel_.fieldTypeName(f.type), 9) + pad(metamodel_.fieldSourceName(f.source), 9) + f.meaning +
-             (f.values.empty() ? "" : " (one of: " + text::join(f.values, ", ") + ")") + "\n";
+             (f.values.empty() ? "" : " (one of: " + drift::core::text::join(f.values, ", ") + ")") + "\n";
     out += "  (written: you write it as key: value; syntax: read from how it is declared; derived: computed by the check)\n\n";
   }
   if (!k.flags.empty()) {
@@ -206,9 +206,10 @@ std::string Manual::grammarPage() const {
       "  function, an enum, an interface, an operation, a sequence, a requirement, a verification, a constraint.\n"
       "  ds manual annotations says which words mean something.\n\n"
       "Definitions and extensions\n"
-      "  A body that holds only annotations does not define the entity again: it extends one defined elsewhere\n"
-      "  (W-REF-UNDECLARED when nothing defines it). A class that nothing else defines is the class, empty: an\n"
-      "  exception that only carries its requirements. Give it a member, a field or a value and it is a definition.\n\n"
+      "  A body that holds only annotations does not define the entity again: it extends one defined elsewhere.\n"
+      "  A class that nothing else defines is that class, empty, carrying only its annotations; a requirement, a\n"
+      "  verification or a constraint that nothing else defines is W-REF-UNDECLARED. Give the body a member, a field\n"
+      "  or a value and it is a definition.\n\n"
       "Behaviour\n"
       "  A sequence is the behaviour of an operation, a method or a function: sequence Cart::add { ... }. A message\n"
       "  goes to self, an attribute, a local (local x: Type) or an earlier result: self -> stock.has(item) -> ok.\n"

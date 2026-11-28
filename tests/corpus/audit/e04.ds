@@ -6,7 +6,7 @@ package e04shop {
     }
   }
 }
-diagram CL_Ghost_e04 {  // ! W-DIAGRAM-UNDECLARED, W-FIELD-VALUE
+diagram CL_Ghost_e04 {  // ! W-DIAGRAM-UNDECLARED x2, W-FIELD-VALUE
   kind: clas
   include: e04shop@warehouse::*
   include: e04shop@store::Basket

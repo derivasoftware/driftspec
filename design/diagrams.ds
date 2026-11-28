@@ -130,10 +130,10 @@ diagram how-ds-query-answers {                    // a question asked of the mod
 
 diagram how-output-is-written {                   // a document described into a sink, in the format asked for
   kind: class
-  include: driftspec@ds@emit::ISink, driftspec@ds@emit::JsonSink, driftspec@ds@emit::TextSink
-  include: driftspec@ds@emit::SinkFactory, driftspec@ds@emit::NotImplemented, driftspec@ds@format::FormatFactory
-  include: driftspec@ds@format::DescriptionFactory, driftspec@ds@format::ADescription, driftspec@ds@format::ReportDescription
-  include: driftspec@ds@format::SceneDescription, driftspec@ds@format::FormatOptions, driftspec@driftspec@_native::PySink
+  include: driftcore@drift@core::emit::ISink, driftcore@drift@core::emit::JsonSink, driftcore@drift@core::emit::TextSink
+  include: driftcore@drift@core::emit::SinkFactory, driftcore@drift@core::emit::NotImplemented, driftspec@ds@format::FormatFactory
+  include: driftspec@ds@format::DescriptionFactory, driftcore@drift@core::format::ADescription, driftspec@ds@format::ReportDescription
+  include: driftspec@ds@format::SceneDescription, driftcore@drift@core::format::FormatOptions, driftspec@driftspec@_native::PySink
   hide: fields, methods
 }
 
@@ -307,7 +307,7 @@ diagram state-and-table-diagrams {                // the states and jumps a stat
 
 diagram the-metamodel-and-the-rules {             // the language declared once as a metamodel, and the rules the checker decides
   kind: requirement
-  include: REQ-00066-1, REQ-00095-2, REQ-00096-1, REQ-00097-1
+  include: REQ-00066-2, REQ-00095-2, REQ-00096-1, REQ-00097-1
   include: REQ-00098-1, REQ-00117-1, REQ-00196-1
   show: requirements
 }
