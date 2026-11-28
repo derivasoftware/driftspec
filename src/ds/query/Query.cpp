@@ -2,11 +2,11 @@
 
 #include <algorithm>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/model/Identity.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Walkthroughs.hpp"
 #include "ds/query/Pattern.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace query {
@@ -212,7 +212,7 @@ std::vector<Answer> Query::failures(const std::string& id) const {
   std::vector<Answer> out;
   const model::Entity* e = model_.find(id);
   if (!e) return out;
-  for (const auto& name : text::splitTrimmed(e->field("escapes"), ',')) {
+  for (const auto& name : drift::core::text::splitTrimmed(e->field("escapes"), ',')) {
     const std::string path = e->field("escape." + name);
     const std::string through = path.substr(0, path.find(" from "));
     const auto last = through.rfind(" -> ");

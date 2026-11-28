@@ -10,9 +10,9 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/text/Utf8.hpp"
 #include "ds/parse/Lookahead.hpp"
 #include "ds/parse/SyntaxError.hpp"
-#include "ds/text/Utf8.hpp"
 
 extern "C" const TSLanguage* tree_sitter_driftspec(void);
 
@@ -24,7 +24,7 @@ Parser::Parser() : parser_(ts_parser_new()) { ts_parser_set_language(parser_, tr
 Parser::~Parser() { ts_parser_delete(parser_); }
 
 ParsedFile Parser::parseText(const std::string& path, const std::string& text) {
-  const std::size_t bad = ds::text::Utf8::invalidAt(text);
+  const std::size_t bad = drift::core::text::Utf8::invalidAt(text);
   if (bad != std::string::npos) {
     // not UTF-8 (DS-411): marked at the first byte that is not part of a character, its line and its column in bytes
     // counted from 1 as a syntax error's are; read no further, so none of its text reaches the model or a writer

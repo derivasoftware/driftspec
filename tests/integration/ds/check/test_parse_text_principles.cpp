@@ -55,8 +55,8 @@ class TestParseTextPrinciples : public ::testing::Test {
 
   const std::string noModel = "driftspec@ds@parse::parse-knows-no-model";
   const std::string parseClasses = "driftspec@ds@parse::parse-operations-belong-to-classes";
-  const std::string textAlone = "driftspec@ds@text::text-depends-on-no-engine-module";
-  const std::string textStateless = "driftspec@ds@text::text-holds-no-state";
+  const std::string textAlone = "driftspec@ds@text-depends-on-no-engine-module";
+  const std::string textStateless = "driftspec@ds@text-holds-no-state";
 };
 
 TEST_F(TestParseTextPrinciples, TheDesignOfDsKeepsTheRulesOfParseAndText) {
@@ -79,14 +79,14 @@ TEST_F(TestParseTextPrinciples, AFunctionOfParseIsTold) {
 
 TEST_F(TestParseTextPrinciples, AFunctionOfTextThatKnowsTheModelIsTold) {
   const std::vector<std::string> rules =
-      broken({{"ds/text.ds", "  module text {", "    function describe(model: model::Model) -> std::string\n"}});
+      broken({{"ds/text.ds", "      module text {", "        function describe(model: driftspec@ds@model::Model) -> std::string\n"}});
   EXPECT_TRUE(has(rules, textAlone));
   EXPECT_FALSE(has(rules, textStateless));
 }
 
 TEST_F(TestParseTextPrinciples, StateInTextIsTold) {
-  const std::vector<std::string> rules =
-      broken({{"ds/text.ds", "  module text {", "    dataclass LastSplit {\n      + items: std::vector<std::string>\n    }\n"}});
+  const std::vector<std::string> rules = broken(
+      {{"ds/text.ds", "      module text {", "        dataclass LastSplit {\n          + items: std::vector<std::string>\n        }\n"}});
   EXPECT_TRUE(has(rules, textStateless));
   EXPECT_FALSE(has(rules, textAlone));
 }

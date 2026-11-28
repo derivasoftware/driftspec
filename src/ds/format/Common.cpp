@@ -3,8 +3,8 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/format/Format.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace format {
@@ -16,11 +16,11 @@ std::string Packing::pack(const std::string& text) {
   if (mz_compress2(out.data(), &size, reinterpret_cast<const unsigned char*>(text.data()), static_cast<mz_ulong>(text.size()),
                    MZ_BEST_COMPRESSION) != MZ_OK)
     return "";
-  return text::base64(out.data(), size);
+  return drift::core::text::base64(out.data(), size);
 }
 
 std::string Packing::unpack(const std::string& packed) {
-  const std::string bytes = text::fromBase64(packed);
+  const std::string bytes = drift::core::text::fromBase64(packed);
   for (mz_ulong room = static_cast<mz_ulong>(bytes.size()) * 8 + 1024; room < (1ul << 30); room *= 2) {
     std::vector<unsigned char> out(room);
     mz_ulong size = room;

@@ -1,3 +1,4 @@
+#include "drift/core/text/Text.hpp"
 #include "ds/axis/Cut.hpp"
 #include "ds/model/Identity.hpp"
 #include "ds/model/Paths.hpp"
@@ -5,12 +6,11 @@
 #include "ds/query/Filter.hpp"
 #include "ds/query/Pattern.hpp"
 #include "ds/query/Walk.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace query {
 
-using text::splitTrimmed;
+using drift::core::text::splitTrimmed;
 
 // ---- class diagrams --------------------------------------------------------------------------
 

@@ -5,8 +5,8 @@
 #include <utility>
 #include <vector>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/text/Text.hpp"
 
 // The manual ds embeds (DS-79), a class of its own (DS-342): how each kind is written with a
 // minimal example that checks clean, every finding code with what it means and what to do, the
@@ -114,7 +114,7 @@ std::string Manual::kindPage(const KindSpec& k) const {
     out += "Fields\n";
     for (const auto& f : k.fields)
       out += "  " + pad(f.name, 14) + pad(metamodel_.fieldTypeName(f.type), 9) + pad(metamodel_.fieldSourceName(f.source), 9) + f.meaning +
-             (f.values.empty() ? "" : " (one of: " + text::join(f.values, ", ") + ")") + "\n";
+             (f.values.empty() ? "" : " (one of: " + drift::core::text::join(f.values, ", ") + ")") + "\n";
     out += "  (written: you write it as key: value; syntax: read from how it is declared; derived: computed by the check)\n\n";
   }
   if (!k.flags.empty()) {
