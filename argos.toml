@@ -44,9 +44,10 @@ pytest = ["tests/unit/python", "tests/integration/python", "tests/system/python"
 vitest = ["tests/integration/viewer"]
 
 # Phase 3 (DDEV-1466, DDEV-1507): code without design and stale evidence fail the gate. W-DESIGN-NO-CODE
-# and W-DESIGN-NO-FUNCTION join once the anonymous-namespace helpers are lifted (DS-326).
+# and W-DESIGN-NO-FUNCTION join once the anonymous-namespace helpers are lifted (DS-326). A verification that
+# names a test which does not exist fails it too (DS-631, the audit's MET-07).
 [diagnose]
-errors = ["W-CODE-NO-DESIGN", "W-EVIDENCE-STALE"]
+errors = ["W-CODE-NO-DESIGN", "W-EVIDENCE-STALE", "W-VER-DEAD-TEST-ID"]
 
 # Parser owns a TSParser and is never copied: its copy assignment is declared deleted,
 # with its parameter unnamed, and the C++ reader lists it as a method. A deleted member
