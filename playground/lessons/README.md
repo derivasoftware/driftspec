@@ -48,18 +48,20 @@ that shows what it taught.
 
 Notes for writing a lesson:
 
-- The text teaches the language, never the page: no card explains a button.
+- The text teaches the language, not the page: a card names a control only where its step
+  needs one (the ⤢ of a pane, the + of the tree, a click on an id), and no card is about the
+  page alone.
 - Every `do` step has a `solution`, so no reader is ever stuck.
 - A lesson starts where the one before it ended: `shop.ds` is the previous lesson's
   final text with its own title line. After changing a lesson, `chain.py --from NN --bump`
-  rewrites the starting files of the lessons after it (and sets aside readers' saved
-  progress of the old text); never edit them by hand.
+  rewrites the starting files of the lessons after it; never edit them by hand.
 - A lesson is a test too. `replay.py` plays every step with its solutions against the
   engine (the native build of the playground's call) and requires each step to pass,
   no do-step to pass before the reader acts, and the end to be clean.
   `browser_check.sh` plays each lesson in headless Chrome with a scripted reader and
-  requires the page's final files to equal the replay's. Both to run in CI when the
-  playground is consolidated.
+  requires the page's final files to equal the replay's. The replay runs in CI
+  (`tests/system/python/test_playground.py`, in the pyds job); `browser_check.sh` is run by
+  hand.
 
 ## Writing a step
 
@@ -67,14 +69,14 @@ Notes for writing a lesson:
 |---|---|
 | `at` | what the card points at: `{file, find[, after]}` a line (`after: "}"` the end of that line's block), `{pane[, select]}` a diagram (and the class whose relations light up), `{panel: "problems" \| "tree" \| "code" \| "diagrams"}` a part of the page, `{panel: "centre"}` nothing: the card in the middle |
 | `shows` | the diagrams the step is about, when they are not the pane the card points at or the one its check looks at: one or a list. The page shows the diagrams of a step alone while it lasts (DS-242), and plays the one that is a tour (DS-246); a lesson with a step done on the page itself moves nothing |
-| `write` | what the lesson types before the card asks anything: one or a list of `{file, end}`, `{file, below: {find[, after]}}`, `{file, into: {find[, first]}}` (end of the block, or its first line), `{file, replace, text}` |
+| `write` | what the lesson types before the card asks anything: one or a list of `{file, end}`, `{file, below: {find[, after]}}`, `{file, into: {find[, first]}}` (end of the block, or its first line), `{file, replace, text}`, `{file, remove: true}` (the file is deleted) |
 | `solution` | the same shapes, typed when the reader asks the lesson to write it |
 | `open` (lesson) | the file the lesson opens first |
 | `workspace` (lesson) | `"driftspec"`: the lesson walks driftspec's own design (`design/` and `playground/design/`, read as they are) with its own files added, instead of a workspace of its own (lesson 0) |
 | `title`, `text`, `done.ack` | each `{"en": ..., "es": ...}`; the code between backquotes is the same in both |
-| `done` | `{ack}` a button; `opened`, `selected` (a pane), `solo` (a pane or `false`) for steps done on the page, with a `solution` of `{ui: open|select|solo|unsolo}` behind "Show me"; otherwise every condition given must hold: `entity`, `edge {diagram, from, to}`, `draws {diagram, text}`, `hides {diagram, text}` (the diagram is drawn and no longer shows it), `finding`, `gone` (a code that must have left the problems: what was left to write is written), `clean`; what is not yet written (coverage) reads as information, never as a problem |
+| `done` | `{ack}` a button; `opened`, `selected` (a pane), `solo` (a pane or `false`) for steps done on the page, with a `solution` of `{ui: open|select|solo|unsolo}` behind "Show me"; otherwise every condition given must hold: `entity`, `edge {diagram, from, to}`, `draws {diagram, text}`, `hides {diagram, text}` (the diagram is drawn and no longer shows it), `finding`, `gone` (a code that must have left the problems: what was left to write is written), `clean`, `drawnAs {diagram, id, has, not}` (the box of `id` in that diagram carries every class in `has` and none in `not`: how the engine classified it), `inFile {entity, file}` (the entity is declared first in that file), `kept {artefact, by}` (the artefact lists `by` among what satisfies it); what is not yet written (coverage) reads as information, never as a problem |
 
 What the curriculum met while being written, kept for whoever writes the next lesson:
 the requirement diagram draws the classes that realise a requirement but not the
 interfaces; a diagram asking for a scenario nobody declares reports nothing; rules about
-messages do not see attributes (lesson 13 turns that into a step).
+messages do not see attributes (lesson 14 turns that into a step).
