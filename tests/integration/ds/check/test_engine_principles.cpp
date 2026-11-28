@@ -88,6 +88,9 @@ class TestEnginePrinciples : public ::testing::Test {
   const std::string drawingsPlace = "driftspec@ds@render::the-drawings-place-nothing";
   const std::string drawingsLayout = "driftspec@ds@render::the-drawings-know-no-layout";
   const std::string layersAlone = "driftspec@ds@scene::no-layer-knows-another";
+  const std::string layersAsInterface = "driftspec@ds@scene::scene-knows-layers-as-ilayer";
+  const std::string queryDraws = "driftspec@ds@query::query-draws-nothing";
+  const std::string queryFilters = "driftspec@ds@query::query-knows-no-filter";
   const std::string namedI = "driftspec@ds@pure-interfaces-are-named-i";
   const std::string namedA = "driftspec@ds@abstract-classes-are-named-a";
   const std::string namedFactory = "driftspec@ds@factories-are-named-factory";
@@ -99,11 +102,12 @@ class TestEnginePrinciples : public ::testing::Test {
 TEST_F(TestEnginePrinciples, TheDesignOfDsKeepsEveryPrinciple) {
   const std::vector<std::string> rules = broken({});
   for (const std::string& rule :
-       {context,          asInterface,         alone,        builtOnce,      binderClasses, modelClasses,  axisClasses,      axisReads,
-        exporterClasses,  exporterReads,       apiChooses,   machineClasses, machineReads,  queryClasses,  stepsAsInterface, stepsAlone,
-        checkClasses,     sceneClasses,        sceneReads,   layerLayout,    packerModel,   namedI,        namedA,           namedFactory,
-        throughInterface, givenAtConstruction, layoutRender, layoutScene,    sceneEngine,   renderEngine,  renderClasses,    projectors,
-        drawingsModel,    drawingsQuery,       drawingsAxis, appClasses,     drawingsPlace, drawingsLayout})
+       {context,          asInterface,     alone,          builtOnce,        binderClasses,       modelClasses,  axisClasses,
+        axisReads,        exporterClasses, exporterReads,  apiChooses,       machineClasses,      machineReads,  queryClasses,
+        stepsAsInterface, stepsAlone,      checkClasses,   sceneClasses,     sceneReads,          layerLayout,   packerModel,
+        namedI,           namedA,          namedFactory,   throughInterface, givenAtConstruction, layoutRender,  layoutScene,
+        sceneEngine,      renderEngine,    renderClasses,  projectors,       drawingsModel,       drawingsQuery, drawingsAxis,
+        appClasses,       drawingsPlace,   drawingsLayout, layersAlone,      layersAsInterface,   queryDraws,    queryFilters})
     EXPECT_FALSE(has(rules, rule)) << rule;
 }
 
@@ -451,6 +455,28 @@ TEST_F(TestEnginePrinciples, ADrawingThatPlacesIsTold) {
   const std::vector<std::string> placement = broken({{"ds/render.ds", text, "      - owns placed_: layout::SequencePlacement\n"}});
   EXPECT_TRUE(has(placement, drawingsLayout));
   EXPECT_FALSE(has(placement, drawingsPlace));
+}
+
+// MET-06 (DS-633): the rules that keep the layers apart and the query from the renderer and its filters answer to
+// principles of their own, and are told when the design breaks them
+TEST_F(TestEnginePrinciples, ALayerThatKnowsAnotherOrASceneThatNamesOneIsTold) {
+  const std::vector<std::string> layer =
+      broken({{"ds/scene.ds", "    class StructureLayer : ILayer {", "      - refs behaviour_: BehaviourLayer\n"}});
+  EXPECT_TRUE(has(layer, layersAlone));
+  const std::vector<std::string> scene =
+      broken({{"ds/scene.ds", "    class Scene : IScene {", "      - owns structure_: StructureLayer\n"}});
+  EXPECT_TRUE(has(scene, layersAsInterface));
+}
+
+TEST_F(TestEnginePrinciples, AQueryThatNamesTheRendererIsTold) {
+  const std::vector<std::string> rules =
+      broken({{"ds/query.ds", "    sequence Query::questions {", "      local drawn: driftspec@ds@render::IrDocument\n"}});
+  EXPECT_TRUE(has(rules, queryDraws));
+}
+
+TEST_F(TestEnginePrinciples, TheEngineThatNamesAConcreteFilterIsTold) {
+  const std::vector<std::string> rules = broken({{"ds/query.ds", "    class Query : IQuery {", "      - classes() -> ClassFilter\n"}});
+  EXPECT_TRUE(has(rules, queryFilters));
 }
 
 }  // namespace

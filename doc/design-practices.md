@@ -48,7 +48,8 @@ Code comes after the design is settled.
 ## Rules that already check these practices
 
 On the checker's proposal (`checkp`, the live viewer, DS-138): `checker-knows-no-step`
-(the checker depends on `IStep`, never on a concrete step) and `steps-are-steps`.
-They move into DriftSpec's own design when the checker is split. The naming of
-interfaces and abstract classes waits for DS-107, which lets a rule read a
-class's name and its derived stereotypes; it will be a rule of this project.
+(the checker depends on `IStep`, never on a concrete step). It moves into
+DriftSpec's own design when the checker is split. That every step implements
+`IStep`, and the naming of interfaces and abstract classes, wait for DS-107, which
+lets a rule read a class's name and its derived stereotypes; they will be rules of
+this project.
