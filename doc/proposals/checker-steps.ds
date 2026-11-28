@@ -8,7 +8,7 @@ package driftspec@ds {
 
     // ---- the principles, as rules ----------------------------------------------------------
     definition isa(x, b) {
-      title: x is b or derives from it, at any depth
+      title: x derives from b, at any depth
       if x inherits b
       if x inherits m, isa(m, b)
     }
@@ -28,13 +28,10 @@ package driftspec@ds {
       never depends(c, x), isa(x, driftspec@ds@checkp::IStep)
     }
 
-    rule steps-are-steps {
-      title: every step of the module implements IStep, directly or through ACheck
-      @requirement REQ-09001-1
-      for class s in driftspec@ds@checkp
-      where s inherits driftspec@ds@checkp::ACheck
-      holds isa(s, driftspec@ds@checkp::IStep)
-    }
+    // not writable yet either (DS-107): "every step of the module implements IStep, directly or through ACheck".
+    // Ranged over what inherits ACheck it held by construction, since ACheck is an IStep, and never saw Linker,
+    // Derivation or BehaviourTyping; ranged over every class but the interfaces it would break on Resolver, Context
+    // and Evaluator, which are no steps. It needs a step known by its name or its stereotype (MET-11, DS-633).
 
     // not writable yet (DS-107, names and stereotypes): a pure interface is named I..., an abstract class A...
     //   rule interfaces-named-i { for class c where c.stereotypes has interface holds c.name starts "I" }

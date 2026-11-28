@@ -51,6 +51,7 @@ class SequenceBuilder {
   const model::Model& model_;
   const axis::Cut& cut_;                           // the cut the lifelines stand on, and the calls it follows (DS-231)
   std::map<std::string, std::string> lifelineOf_;  // key → lifeline id
+  std::map<std::string, std::string> typeOf_;      // lifeline id → the type it is an object of (DS-585)
   std::set<std::string> boxLines_;                 // the lifelines that are closed boxes
 };
 

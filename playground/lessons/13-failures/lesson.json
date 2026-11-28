@@ -3,7 +3,7 @@
     "en": "13 · Failures",
     "es": "13 · Fallos"
   },
-  "version": 4,
+  "version": 5,
   "open": "store/Stock.ds",
   "steps": [
     {
@@ -40,7 +40,7 @@
       },
       "text": {
         "en": "The engine follows the failure up every caller that does not handle it: `reserve`, then `add`, then `buy`, out through the shell. An interface is a boundary, and what escapes it must be said. Better to handle it in `add`: wrap the reservation in an `attempt` that returns on `SoldOut`:\n`attempt {`\n`  self -> stock.reserve(line)`\n`} on SoldOut {`\n`  return`\n`}`",
-        "es": "El motor sigue el fallo por cada llamante que no lo atiende: `reserve`, luego `add`, luego `buy`, y sale por el shell. Una interfaz es una frontera, y lo que escapa por ella hay que decirlo. Mejor atenderlo en `add`: envuelve la reserva en un `attempt` que vuelve con `SoldOut`:\n`attempt {`\n`  self -> stock.reserve(line)`\n`} on SoldOut {`\n`  return`\n`}`"
+        "es": "El motor sigue el fallo por cada llamante que no lo atiende: `reserve`, luego `add`, luego `buy`, y sale por el shell. Una interfaz es una frontera, y lo que escapa por ella hay que decirlo. Mejor atenderlo en `add`: envuelve la reserva en un `attempt` que, si falla con `SoldOut`, termina con `return`:\n`attempt {`\n`  self -> stock.reserve(line)`\n`} on SoldOut {`\n`  return`\n`}`"
       },
       "solution": {
         "replace": "      self -> stock.reserve(line)\n",
@@ -56,7 +56,7 @@
       },
       "text": {
         "en": "A signature can promise what may escape. Promise too much on purpose: change `+ add(line: Line) -> void` to\n`+ add(line: Line) -> void fails Timeout`",
-        "es": "Una firma puede prometer lo que puede escapar. Promete de más a propósito: cambia `+ add(line: Line) -> void` por\n`+ add(line: Line) -> void fails Timeout`"
+        "es": "Una firma puede prometer lo que se le escapa. Promete a propósito un fallo que no puede ocurrir: cambia `+ add(line: Line) -> void` por\n`+ add(line: Line) -> void fails Timeout`"
       },
       "solution": {
         "replace": "+ add(line: Line) -> void",
@@ -72,7 +72,7 @@
       },
       "text": {
         "en": "No path of `add` times out, and the engine knows it. Now that `add` handles what it calls, promise the truth:\n`fails nothing`",
-        "es": "Ningún camino de `add` agota el tiempo, y el motor lo sabe. Ahora que `add` atiende lo que llama, promete la verdad:\n`fails nothing`"
+        "es": "Ningún camino de `add` agota el tiempo de espera, y el motor lo sabe. Ahora que `add` atiende lo que llama, promete la verdad:\n`fails nothing`"
       },
       "solution": {
         "replace": "fails Timeout",
@@ -87,8 +87,8 @@
         "pane": "SEQ_Add"
       },
       "text": {
-        "en": "Where a failure starts, where it is handled, and what each signature promises: the engine computes the paths in between, so a promise of `fails nothing` is checked, not hoped.",
-        "es": "Dónde empieza un fallo, dónde se atiende y qué promete cada firma: el motor calcula los caminos entre medias, así que una promesa de `fails nothing` se comprueba, no se espera."
+        "en": "Where a failure starts, where it is handled, and what each signature promises: the engine computes the paths in between, so a promise of `fails nothing` is checked, not hoped for.",
+        "es": "Dónde empieza un fallo, dónde se atiende y qué promete cada firma: el motor calcula los caminos entre medias, así que una promesa de `fails nothing` se comprueba, no se da por supuesta."
       },
       "done": {
         "ack": {

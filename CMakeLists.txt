@@ -41,39 +41,69 @@ list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake)
 include(argos-coverage OPTIONAL)
 include(FetchContent)
 
-# ---- third party: the tree-sitter runtime, JSON, GoogleTest -----------------
-FetchContent_Declare(
+# ---- third party: tree-sitter, JSON, GoogleTest, CLI11, miniz ---------------
+
+# Pinned by version and hash (cmake/fleet.cmake, the same file in every C++
+# repository of the fleet): from the group's registry in CI (FLEET_REGISTRY),
+# from each library's own release archive elsewhere, checked against the same
+# hash. The pins are ci-templates' third_party.toml (DS-526, DS-577).
+include(fleet)
+third_party(
   tree_sitter
-  GIT_REPOSITORY https://github.com/tree-sitter/tree-sitter.git
-  GIT_TAG v0.25.3
-  GIT_SHALLOW TRUE)
+  VERSION
+  0.25.3
+  ARCHIVE
+  tree-sitter-0.25.3.tar.gz
+  SHA256
+  862fac52653bc7bc9d2cd0630483e6bdf3d02bcd23da956ca32663c4798a93e3
+  ORIGIN
+  https://github.com/tree-sitter/tree-sitter/archive/refs/tags/v0.25.3.tar.gz)
 # the release archive: the repository's test data makes a clone 25 MB (DS-182)
-FetchContent_Declare(
+third_party(
   nlohmann_json
-  URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
-  URL_HASH
-    SHA256=d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
-  DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
-FetchContent_Declare(
+  VERSION
+  3.11.3
+  ARCHIVE
+  json.tar.xz
+  SHA256
+  d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
+  ORIGIN
+  https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz)
+third_party(
   googletest
-  GIT_REPOSITORY https://github.com/google/googletest.git
-  GIT_TAG v1.14.0
-  GIT_SHALLOW TRUE)
-FetchContent_Declare(
+  VERSION
+  1.14.0
+  ARCHIVE
+  googletest-1.14.0.tar.gz
+  SHA256
+  8ad598c73ad796e0d8280b082cebd82a630d73e73cd3c70057938a6501bba5d7
+  ORIGIN
+  https://github.com/google/googletest/archive/refs/tags/v1.14.0.tar.gz)
+third_party(
   cli11
-  GIT_REPOSITORY https://github.com/CLIUtils/CLI11.git
-  GIT_TAG v2.4.2
-  GIT_SHALLOW TRUE)
+  VERSION
+  2.4.2
+  ARCHIVE
+  CLI11-2.4.2.tar.gz
+  SHA256
+  f2d893a65c3b1324c50d4e682c0cdc021dd0477ae2c048544f39eed6654b699a
+  ORIGIN
+  https://github.com/CLIUtils/CLI11/archive/refs/tags/v2.4.2.tar.gz)
 set(JSON_BuildTests
     OFF
     CACHE INTERNAL "")
 # miniz: zlib-compatible deflate, to pack the scene inside the viewer page (the
 # browser inflates it natively)
-FetchContent_Declare(
+third_party(
   miniz
-  GIT_REPOSITORY https://github.com/richgel999/miniz.git
-  GIT_TAG 3.0.2
-  GIT_SHALLOW TRUE)
+  VERSION
+  3.0.2
+  ARCHIVE
+  miniz-3.0.2.tar.gz
+  SHA256
+  c4b4c25a4eb81883448ff8924e6dba95c800094a198dc9ce66a292ac2ef8e018
+  ORIGIN
+  https://github.com/richgel999/miniz/archive/refs/tags/3.0.2.tar.gz)
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5) # miniz still declares an old minimum,
                                       # which CMake 4 refuses
 set(BUILD_EXAMPLES
@@ -93,20 +123,21 @@ if(EMSCRIPTEN)
 else()
   FetchContent_MakeAvailable(nlohmann_json googletest cli11 miniz)
 endif()
-FetchContent_GetProperties(tree_sitter)
-if(NOT tree_sitter_POPULATED)
-  FetchContent_Populate(tree_sitter)
-endif()
-add_library(tree_sitter_runtime STATIC ${tree_sitter_SOURCE_DIR}/lib/src/lib.c)
-target_include_directories(
-  tree_sitter_runtime
-  PUBLIC ${tree_sitter_SOURCE_DIR}/lib/include
-  PRIVATE ${tree_sitter_SOURCE_DIR}/lib/src)
+
+# ---- driftcore: the fleet's language-free core (DS-569) ----------------------
+
+# Asked for by name, never pinned (cmake/fleet.cmake): a local copy when
+# FETCHCONTENT_SOURCE_DIR_DRIFTCORE names one, else the same change's branch,
+# else main. It builds the process's one tree-sitter runtime,
+# driftcore::tree_sitter, from the pin declared above, and its own build options
+# stay its own. Linked and not yet used (BUILD.md, B2): nothing driftspec draws
+# or writes changes.
+fleet_package(driftcore)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
 target_include_directories(driftspec_grammar PRIVATE grammar/src)
-target_link_libraries(driftspec_grammar PUBLIC tree_sitter_runtime)
+target_link_libraries(driftspec_grammar PUBLIC driftcore::tree_sitter)
 
 # ---- the engine --------------------------------------------------------------
 file(GLOB_RECURSE driftspec_SOURCES CONFIGURE_DEPENDS "src/ds/*.cpp")
@@ -236,7 +267,7 @@ add_library(
 target_include_directories(driftspec PUBLIC include)
 target_link_libraries(
   driftspec
-  PUBLIC driftspec_grammar nlohmann_json::nlohmann_json
+  PUBLIC driftspec_grammar nlohmann_json::nlohmann_json driftcore::driftcore
   PRIVATE miniz)
 
 # ---- the engine for a page in a browser (REQ-00113-1): ds.js and ds.wasm

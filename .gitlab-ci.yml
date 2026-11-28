@@ -103,7 +103,8 @@ cpp-test:
 argos-diagnose:
   needs: [python-wheel, cpp-evidence, pre-commit]
   script:
-    - pip install --no-deps --upgrade "argos-design-driftspec" dist/driftspec-*.whl
+    - pip install --no-deps -r ci/argos-plugins.txt  # the plugins, pinned (DS-645)
+    - pip install --no-deps --upgrade dist/driftspec-*.whl  # this pipeline's own wheel
     - !reference [.argos-diagnose-gate, script]
 
 # the driftspec package, the Python face (DS-84, DS-288): the engine built as its CPython extension and
@@ -248,3 +249,84 @@ golden:
     when: always
     reports:
       junit: golden.junit.xml
+
+# A release in GitLab's own package registry (DS-638, the Owner's rule: releases only; not PyPI, not GitHub). The
+# files a release of the version in grammar/tree-sitter.json is made of: the sdist (built here), the wheel
+# (python-wheel), the engine and grammar for the web (wasm), the playground site (playground-site, as one
+# archive), the changelog with every released entry of changelog.d/ collected into it by tools/changelog.py
+# (in this job's copy, not committed), that version's section of it as the release notes, and their SHA256SUMS.
+# release-assets-build makes them on every merge request, so each one proves the release still builds;
+# release-assets uploads them on the bump commit's pipeline, beside publish-python's wheel, to this project's
+# generic packages as driftspec/<v>; a final X.Y.Z only, and never twice (a published version is immutable).
+.release-assets-files:
+  script:
+    - |
+      set -euo pipefail
+      V=$(python3 -c 'import json; print(json.load(open("grammar/tree-sitter.json"))["metadata"]["version"])')
+      if ! printf '%s' "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+        echo "version '$V' is not a final X.Y.Z release: nothing to release"; exit 1
+      fi
+      rm -rf release && mkdir release
+      # the sdist from the commit alone, exported apart: no artefact of another job, no venv, can get into it
+      SRC=$(mktemp -d) && git archive HEAD | tar -x -C "$SRC"
+      python3 -m venv "$SRC.venv" && . "$SRC.venv/bin/activate" && pip install -q build
+      python -m build --sdist -o "$PWD/release" "$SRC"
+      deactivate
+      cp dist/driftspec-*.whl release/
+      cp build-wasm/ds.js build-wasm/ds.wasm build-wasm/tree-sitter-driftspec.wasm release/
+      tar czf "release/driftspec-playground-$V.tar.gz" -C playground site
+      python3 tools/changelog.py
+      cp CHANGELOG.md release/CHANGELOG.md
+      python3 - "$V" <<'PY'
+      import re, sys
+      v = sys.argv[1]
+      text = open("CHANGELOG.md", encoding="utf-8").read()
+      m = re.search(rf"^## {re.escape(v)}\b[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+      body = m.group(1).strip() if m and m.group(1).strip() else "No entry was written for this version."
+      open(f"release/RELEASE-NOTES-{v}.md", "w", encoding="utf-8").write(f"# DriftSpec {v}\n\n{body}\n")
+      PY
+      (cd release && sha256sum -- * > SHA256SUMS)
+      echo "$V" > release/VERSION
+      ls -l release
+
+release-assets-build:
+  extends: [.on-mr]
+  stage: deploy
+  needs: [python-wheel, wasm, playground-site]
+  variables:
+    GIT_DEPTH: "0"  # tools/changelog.py reads the history of each entry
+  script:
+    - !reference [.release-assets-files, script]
+  artifacts:
+    paths: [release/]
+    expire_in: 1 week
+
+release-assets:
+  stage: deploy
+  rules:
+    - if: $ARGOS_ON_DEMAND
+      when: never
+    # bump on merge: the bump commit's pipeline is the release's, as publish-python's
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_TITLE =~ /^Bump version/
+  needs: [python-wheel, wasm, playground-site]
+  interruptible: false
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - !reference [.release-assets-files, script]
+    - |
+      set -euo pipefail
+      V=$(cat release/VERSION)
+      BASE="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/driftspec/${V}"
+      # the instance's bot filter wants an explicit User-Agent; the job token reads and writes generic packages
+      if curl -fsS -o /dev/null -A ci-release -H "JOB-TOKEN: ${CI_JOB_TOKEN}" "$BASE/SHA256SUMS"; then
+        echo "driftspec $V is already in the registry: a published version is not published again"; exit 0
+      fi
+      for f in release/*; do
+        [ "$(basename "$f")" = VERSION ] && continue
+        curl -fsS -A ci-release -H "JOB-TOKEN: ${CI_JOB_TOKEN}" --upload-file "$f" "$BASE/$(basename "$f")"; echo
+      done
+      echo "published driftspec $V: $BASE/"
+  artifacts:
+    paths: [release/]
+    expire_in: 1 month

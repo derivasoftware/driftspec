@@ -307,25 +307,33 @@ package driftspec@ds {
           status: approved
           title: A package or a module shall say what its code is written in, and what it holds shall be written in the same unless it says otherwise
           text:
-            language: cpp in a package or a module; cpp, c, python, typescript or lua, the
-            languages argos reads. What a box holds is written in its language unless it says
-            another, and the check fills the language down, so every package and module of the
-            model carries it. One ds does not know, or two at once (a reopened box that says
-            two), is W-LANGUAGE-UNKNOWN. A box that says nothing and is held by nothing that
-            says has no language.
+            language: cpp in a package or a module; any language, written as one lowercase
+            word: a letter, then letters, digits or + # . _ - (c, cpp, go, erlang, c++,
+            python3). What a box holds is written in its language unless it says another, and
+            the check fills the language down, so every package and module of the model
+            carries it. A language ds or argos does not read yet is no finding. Only a name that
+            looks like no language is W-LANGUAGE-UNKNOWN: one that is not one lowercase word, or
+            one a letter off (added, dropped, changed, or two neighbours swapped) a well-known
+            language of three letters or more, a version written after it set aside (pyhton,
+            typescipt; python3 is python). Two at once (a reopened box that says two) is
+            W-LANGUAGE-UNKNOWN too. A box that says nothing and is held by nothing that says has
+            no language.
           rationale:
             Owner, 2026-11-06 (DS-86): nothing said which technology each package used, and
             DriftSpec designs both C++ and Python (iris; the Python face of ds itself). Knowing
             it, argos picks the reader of each box and writes its types the way that language
             does.
+            DS-584, 2026-11-28: the language study (C, Erlang, Prolog, Go) found the closed list
+            of five warning on every design in another language; the list is open, and the
+            finding kept for what is a mistake.
           verification VER-00093-1 {
-            title: Integration tests confirm a box's language is held by what it holds unless it says otherwise, and an unknown one or two at once is a finding
+            title: Integration tests confirm a box's language is held by what it holds unless it says otherwise, any language may be said, and a name that is none, a misspelling or two at once is a finding
             status: approved
             method: test
             tests:
               tests/integration/ds/check/test_language.cpp::TestLanguage.WhatABoxHoldsIsWrittenInItsLanguageUnlessItSaysOtherwise
               tests/integration/ds/check/test_language.cpp::TestLanguage.ABoxThatSaysNothingAndHoldsNothingThatSaysHasNoLanguage
-              tests/integration/ds/check/test_language.cpp::TestLanguage.ALanguageDsDoesNotKnowOrTwoAtOnceIsAFinding
+              tests/integration/ds/check/test_language.cpp::TestLanguage.AnyLanguageMayBeSaidAndANameThatIsNoneOrAMisspellingOrTwoAtOnceIsAFinding
           }
         }
         requirement REQ-00018-1 {
@@ -2310,6 +2318,7 @@ package driftspec@ds {
           method: test
           tests:
             tests/integration/ds/check/test_values.cpp::TestValues.TwoObjectsOfOneTypeAreTwoLifelines
+            tests/integration/ds/check/test_values.cpp::TestValues.ACallOnSelfInAnExpandedMethodStaysOnItsObjectsLifeline
             tests/integration/ds/check/test_values.cpp::TestValues.AFrameWithNoMessageIsStillDrawn
             tests/integration/ds/render/test_open_boxes.cpp::TestOpenBoxes.DepthStarIsEveryLevelAndNeverAnAbort
             tests/integration/ds/render/test_open_boxes.cpp::TestOpenBoxes.ADepthThatIsNoNumberIsAFindingAndStillDraws

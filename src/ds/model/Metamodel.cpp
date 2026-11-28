@@ -134,8 +134,8 @@ std::vector<KindSpec> Metamodel::build() {
   const FieldSpec kEscapePath = derived("escape.*", FieldType::Text,
                                         "how a failure escapes it: the operations it comes up through, and the behaviour that starts it");
   const FieldSpec kLanguage = writtenField("language", FieldType::Name,
-                                           "what its code is written in: cpp, c, python, typescript or lua; held by what it holds unless "
-                                           "that says otherwise");
+                                           "what its code is written in: any language, one lowercase word (cpp, c, python, go, erlang); "
+                                           "held by what it holds unless that says otherwise");
   const Kind P = Kind::Package, M = Kind::Module, Cl = Kind::Class, Rq = Kind::Requirement;
   // an artefact is written in a box, in the requirement it details, or in the class or member it is about (the grammar's
   // _package_item, _module_item, requirement, class_body and member_body; DS-121)

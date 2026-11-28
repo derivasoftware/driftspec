@@ -126,6 +126,30 @@ std::vector<std::string> Resolver::overloadsOf(const std::string& type, const st
   return {};
 }
 
+std::vector<std::string> Resolver::functionOverloads(const std::string& name, const std::string& scope, int argc,
+                                                     std::string* owner) const {
+  // f(int) and f(int, int) carry their types in their identity, so the bare name finds neither: the call is told
+  // by its arguments, as a method's is (DS-455), from the innermost scope outward
+  for (std::string s = scope;; s = model::Scope(s).outer().text()) {
+    const model::Identity candidate = model::Scope(s).qualify(name);
+    const std::string type = candidate.scope().text();
+    std::vector<std::string> any;
+    for (const auto& id : overloadsOf(type, candidate.lastName())) {
+      const model::Entity* e = model_.find(id);
+      if (e && e->kind == model::Kind::Function) any.push_back(id);
+    }
+    if (!any.empty()) {
+      *owner = type;
+      std::vector<std::string> found;
+      for (const auto& id : any) {
+        if (argc < 0 || static_cast<int>(model_.find(id)->params.size()) == argc) found.push_back(id);
+      }
+      return found;
+    }
+    if (s.empty()) return {};
+  }
+}
+
 std::string Resolver::privateOnTheWay(const std::string& from, const std::string& target) const {
   std::set<std::string> chain;
   for (std::string s = from; !s.empty(); s = model::Scope(s).outer().text()) chain.insert(s);

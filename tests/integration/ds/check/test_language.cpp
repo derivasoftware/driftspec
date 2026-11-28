@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <string>
+#include <vector>
 
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
@@ -52,13 +54,25 @@ TEST_F(TestLanguage, ABoxThatSaysNothingAndHoldsNothingThatSaysHasNoLanguage) {
   EXPECT_TRUE(model.findings().empty());
 }
 
-TEST_F(TestLanguage, ALanguageDsDoesNotKnowOrTwoAtOnceIsAFinding) {
+/// Any language may be said, also one ds does not read yet (DS-584); a name no language has, a misspelling of a
+/// well-known one, or two at once is W-LANGUAGE-UNKNOWN.
+TEST_F(TestLanguage, AnyLanguageMayBeSaidAndANameThatIsNoneOrAMisspellingOrTwoAtOnceIsAFinding) {
   load(
-      "package shop {\n  module old {\n    language: cobol\n  }\n  module twice {\n    language: cpp\n  }\n"
+      "package shop {\n  module old {\n    language: cobol\n  }\n  module pool {\n    language: erlang\n  }\n"
+      "  module rules {\n    language: prolog\n  }\n  module net {\n    language: go\n  }\n"
+      "  module script {\n    language: python3\n  }\n  module typo {\n    language: pyhton\n  }\n"
+      "  module spaced {\n    language: Visual Basic\n  }\n  module twice {\n    language: cpp\n  }\n"
       "  module twice {\n    language: python\n  }\n}\n");
-  int unknown = 0;
-  for (const auto& f : model.findings()) unknown += f.code == "W-LANGUAGE-UNKNOWN" ? 1 : 0;
-  EXPECT_EQ(unknown, 2);
+  std::vector<std::string> unknown;
+  for (const auto& f : model.findings())
+    if (f.code == "W-LANGUAGE-UNKNOWN") unknown.push_back(f.message);
+  std::sort(unknown.begin(), unknown.end());
+  ASSERT_EQ(unknown.size(), 3u);
+  EXPECT_NE(unknown[0].find("shop@spaced is written in 'Visual Basic', which is no language's name"), std::string::npos) << unknown[0];
+  EXPECT_NE(unknown[1].find("shop@twice says two languages"), std::string::npos) << unknown[1];
+  EXPECT_NE(unknown[2].find("shop@typo is written in 'pyhton', which looks like a misspelling of python"), std::string::npos) << unknown[2];
+  EXPECT_EQ(languageOf("shop@pool"), "erlang");  // said, and held down like any other
+  EXPECT_EQ(languageOf("shop@old"), "cobol");
 }
 
 }  // namespace

@@ -79,6 +79,9 @@ class BehaviourTyping : public IStep {
   /// A message with no participant that names a class's operation by its qualified name: a call on the
   /// class itself, which the operation must be static to take (DS-60). False when it names none.
   bool callStatic(const model::Entity& seq, const model::Entity& msg, const bind::Message& message, const std::string& home);
+  /// A message with no participant to a function with overloads: linked to the one its arguments fit (DS-580).
+  /// False when no scope declares an overload of that name.
+  bool callOverloaded(const model::Entity& seq, const model::Entity& msg, const bind::Message& message, const std::string& home);
   /// The box, interface or class a participant is named as (DS-232); empty when the name is none of them.
   std::string namedEntity(const std::string& name, const std::string& home) const;
   /// Types who sends a message, the participant written before its arrow; a name nobody designs is text.
@@ -247,6 +250,10 @@ class Derivation : public IStep {
   std::string name() const override;
   std::vector<std::string> needs() const override;
   std::vector<model::Finding> run() override;
+
+  /// Why a box's language is worth a finding: "" for any well-formed name, also one ds does not read yet; a reason
+  /// for a name no language has, or one a letter off a well-known language (DS-584).
+  static std::string unknownLanguage(const std::string& name);
 
  private:
   void fillLanguages();  // what each package and module is written in, held down by containment (DS-86)

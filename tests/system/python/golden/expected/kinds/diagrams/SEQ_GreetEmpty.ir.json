@@ -65,7 +65,7 @@
         "location": "kinds/app/App.ds:29"
       },
       "title": "hola@app::App::fail",
-      "to": "hola@app::App"
+      "to": "hola@app::App|app"
     },
     {
       "dashed": true,
@@ -144,17 +144,6 @@
         "location": "kinds/core/Greeter.ds:7"
       },
       "title": "hola@core::Greeter"
-    },
-    {
-      "classifier": "participant",
-      "href": "#hola@app::App",
-      "id": "hola@app::App",
-      "kind": "lifeline",
-      "label": "App",
-      "refs": {
-        "location": "kinds/app/App.ds:6"
-      },
-      "title": "hola@app::App"
     }
   ],
   "title": "SEQ_GreetEmpty"

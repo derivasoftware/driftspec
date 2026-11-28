@@ -9,11 +9,11 @@
 #include <sstream>
 #include <string>
 
+#include "drift/core/emit/JsonSink.hpp"
+#include "drift/core/emit/SinkFactory.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/api/Workspace.hpp"
 #include "ds/check/Report.hpp"
-#include "ds/emit/JsonSink.hpp"
-#include "ds/emit/SinkFactory.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/format/FormatFactory.hpp"
 #include "ds/model/Metamodel.hpp"
@@ -60,7 +60,7 @@ class TestSceneFormatsOfADesign : public TestFormatsOfADesign {};
 
 TEST_F(TestSceneFormatsOfADesign, EachFormatFoundByItsNameWritesTheSceneOfTheDesign) {
   const ds::scene::SceneDocument scene = ds::scene::Scene(model, metamodel).build();
-  const auto sink = ds::emit::SinkFactory::of("json", false);  // the technology found by its name (DS-398)
+  const auto sink = drift::core::emit::SinkFactory::of("json", false);  // the technology found by its name (DS-398)
   ds::format::DescriptionFactory::scene(scene)->describe(*sink);
   const std::string written = sink->result();
   EXPECT_EQ(nlohmann::json::parse(written)["nodes"].size(), scene.nodes.size());
@@ -71,7 +71,7 @@ TEST_F(TestSceneFormatsOfADesign, EachFormatFoundByItsNameWritesTheSceneOfTheDes
 }
 
 TEST_F(TestSceneFormatsOfADesign, ThePageOfTheDesignIsAFrameCarryingItWholeWhenAskedToEmbed) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   ds::format::FormatOptions options;
   options.title = "hola";
   options.embed = true;
@@ -123,12 +123,12 @@ TEST_F(TestTextFormatsOfADesign, TheAnswersOfAQueryAreWrittenAsTextOrJsonByName)
   const auto answers = ds::query::Query(model, metamodel).ask("entities", "hola@core");
   ASSERT_FALSE(answers.empty());
   const auto description = ds::format::DescriptionFactory::answers(answers);
-  const auto sink = ds::emit::SinkFactory::of("json", false);  // the technology found by its name (DS-398)
+  const auto sink = drift::core::emit::SinkFactory::of("json", false);  // the technology found by its name (DS-398)
   description->describe(*sink);
   const auto json = nlohmann::json::parse(sink->result());
   ASSERT_EQ(json.size(), answers.size());
   EXPECT_EQ(json[0]["id"], answers[0].id);
-  const auto text = ds::emit::SinkFactory::of("text", false);
+  const auto text = drift::core::emit::SinkFactory::of("text", false);
   description->describe(*text);
   const std::string written = text->result();
   EXPECT_EQ(static_cast<std::size_t>(std::count(written.begin(), written.end(), '\n')), answers.size());  // a line each
@@ -140,13 +140,13 @@ TEST_F(TestTextFormatsOfADesign, TheReportOfTheCheckIsBuiltOnceAndReadsTheSameAs
   EXPECT_GT(report.entities, 0);
   EXPECT_EQ(report.errors, 0);
   const auto description = ds::format::DescriptionFactory::report(report, "examples/hola");
-  const auto sink = ds::emit::SinkFactory::of("json", false);
+  const auto sink = drift::core::emit::SinkFactory::of("json", false);
   description->describe(*sink);
   const auto json = nlohmann::json::parse(sink->result());
   EXPECT_EQ(json["entities"], report.entities);
   EXPECT_EQ(json["relations"], report.relations);
   EXPECT_EQ(json["findings"].size(), report.findings.size());
-  const auto text = ds::emit::SinkFactory::of("text", false);
+  const auto text = drift::core::emit::SinkFactory::of("text", false);
   description->describe(*text);
   const std::string written = text->result();
   EXPECT_NE(written.find(std::to_string(report.entities) + " entities"), std::string::npos) << written;

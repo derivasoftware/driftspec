@@ -2676,7 +2676,7 @@
             "values": []
           },
           {
-            "meaning": "what its code is written in: cpp, c, python, typescript or lua; held by what it holds unless that says otherwise",
+            "meaning": "what its code is written in: any language, one lowercase word (cpp, c, python, go, erlang); held by what it holds unless that says otherwise",
             "name": "language",
             "source": "written",
             "type": "name",
@@ -2702,7 +2702,7 @@
             "values": []
           },
           {
-            "meaning": "what its code is written in: cpp, c, python, typescript or lua; held by what it holds unless that says otherwise",
+            "meaning": "what its code is written in: any language, one lowercase word (cpp, c, python, go, erlang); held by what it holds unless that says otherwise",
             "name": "language",
             "source": "written",
             "type": "name",

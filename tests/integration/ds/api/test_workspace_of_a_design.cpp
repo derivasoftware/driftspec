@@ -3,9 +3,9 @@
 #include <nlohmann/json.hpp>
 #include <string>
 
+#include "drift/core/emit/NotImplemented.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/api/Workspace.hpp"
-#include "ds/emit/NotImplemented.hpp"
 #include "ds/model/Metamodel.hpp"
 
 namespace {
@@ -83,7 +83,7 @@ TEST_F(TestWorkspace, ADiagramAskedInAFormatDsDoesNotWriteFailsNotImplemented) {
   try {
     (void)ws.render("CL_Any", "yaml", 0);
     FAIL() << "a diagram was drawn in yaml";
-  } catch (const ds::emit::NotImplemented& e) {
+  } catch (const drift::core::emit::NotImplemented& e) {
     EXPECT_EQ(e.document(), "diagram");
     EXPECT_EQ(e.technology(), "yaml");
     EXPECT_EQ(std::string(e.what()), "the diagram is not written in yaml; there is: cells ir layout svg text");

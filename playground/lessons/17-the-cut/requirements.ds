@@ -18,7 +18,7 @@ package shop {
   module store {
     requirement REQ-00001-2 {
       @refines SREQ-00001-1
-      title: The cart shall total the price of its lines
+      title: The cart shall total its lines and apply its coupon
       status: draft
     }
     requirement REQ-00005-1: The cart shall keep at most one coupon

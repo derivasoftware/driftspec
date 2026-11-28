@@ -895,7 +895,11 @@ const UI = {
         w3: "The specification is not the drawing",
         w3p: "The text is the specification. A diagram is a question asked of it: what to show, and at which level. Change the text and every view follows. No drawing is kept by hand, so none goes stale.",
         lessons: "Lessons", examples: "Examples",
-        play: "Play" },
+        play: "Play",
+        example: "Example", theme: "Theme", newFile: "New file", toggleProblems: "Show or hide (Ctrl+J)", hideProblems: "Hide (Ctrl+J)",
+        problemsKey: "Problems (Ctrl+J)", goToDecl: "Go to its declaration", showAlone: "Show alone",
+        stale: "a file does not parse: last drawing kept", noEngine: "no engine", engineWasm: "engine: wasm", engineDev: "engine: dev server",
+        error: ["error", "errors"], warning: ["warning", "warnings"], entity: ["entity", "entities"] },
   es: { back: "Atrás", waiting: "Esperándote", writeForMe: "Escríbelo por mí", showMe: "Muéstramelo", writing: "Escribiendo", done: "Hecho",
         leave: "Dejar la lección (vuelve a empezarla con el botón junto a la lista)", close: "Cerrar", next: "Hecho. Siguiente:",
         last: "Hecho: era la última lección.",
@@ -916,7 +920,11 @@ const UI = {
         w3: "La especificación no es el dibujo",
         w3p: "El texto es la especificación. Un diagrama es una pregunta que se le hace: qué mostrar y a qué nivel. Cambias el texto y todas las vistas lo siguen. Ningún dibujo se mantiene a mano, así que ninguno se queda viejo.",
         lessons: "Lecciones", examples: "Ejemplos",
-        play: "Reproducir" },
+        play: "Reproducir",
+        example: "Ejemplo", theme: "Tema", newFile: "Fichero nuevo", toggleProblems: "Mostrar u ocultar (Ctrl+J)", hideProblems: "Ocultar (Ctrl+J)",
+        problemsKey: "Problemas (Ctrl+J)", goToDecl: "Ir a la declaración", showAlone: "Mostrar solo",
+        stale: "un fichero no se analiza: se mantiene el último dibujo", noEngine: "sin motor", engineWasm: "motor: wasm", engineDev: "motor: servidor de desarrollo",
+        error: ["error", "errores"], warning: ["aviso", "avisos"], entity: ["entidad", "entidades"] },
 };
 // the language: what the address asks for, else what the reader chose before, else the first of the
 // browser's own languages that the site speaks; English when it speaks none of them
@@ -925,6 +933,8 @@ let lang = spoken(new URLSearchParams(location.search).get("lang"))
         || (() => { try { return spoken(localStorage.getItem("ds-playground-lang")); } catch { return null; } })()
         || (navigator.languages || [navigator.language]).map(spoken).find(Boolean) || "en";
 const ui = (k) => UI[lang][k];
+// a count with its noun, one or many: "1 error", "2 errores"
+const counted = (k, n) => `${n} ${ui(k)[n === 1 ? 0 : 1]}`;
 const t = (x) => (x == null ? "" : typeof x === "string" ? x : x[lang] ?? x.en);
 const state = { name: "", files: {}, docs: {}, current: null, open: [], folded: new Set(), examples: [], panes: new Map(), solo: null, marks: [] };
 const EMPTY = CodeMirror.Doc("", "driftspec");
@@ -1102,7 +1112,7 @@ function renderTabs() {
       b.append(d);
     }
     const x = document.createElement("span");
-    x.className = "x"; x.title = "Close"; x.innerHTML = XMARK;
+    x.className = "x"; x.title = ui("close"); x.innerHTML = XMARK;
     x.onclick = (e) => { e.stopPropagation(); close(path); };
     b.append(x);
     b.onclick = () => open(path);
@@ -1140,10 +1150,11 @@ async function run() {
   }
 }
 
-function paintCount(ms) {
+function paintCount(ms = state.countMs) {
+  state.countMs = ms;
   const fs = state.report.findings;
   const n = (s) => fs.filter((f) => f.severity === s).length;
-  $("count").innerHTML = `<span class="e">${n("error")} errors</span> · <span class="w">${n("warning")} warnings</span> · ${state.report.entities} entities · ${ms} ms`;
+  $("count").innerHTML = `<span class="e">${counted("error", n("error"))}</span> · <span class="w">${counted("warning", n("warning"))}</span> · ${counted("entity", state.report.entities)} · ${ms} ms`;
 }
 
 // ---- findings in the editor --------------------------------------------------------------
@@ -1761,7 +1772,7 @@ function paintPanes(diagrams, syntaxBroken) {
   titleMarks();
   for (const [id, p] of state.panes) {
     if (seen.has(id) || id.startsWith("table:")) continue;
-    if (syntaxBroken) { p.el.classList.add("stale"); p.el.title = "a file does not parse: last drawing kept"; }
+    if (syntaxBroken) { p.el.classList.add("stale"); p.el.title = ui("stale"); }
     else { p.el.remove(); state.panes.delete(id); if (state.solo === id) setSolo(null); }
   }
 }
@@ -2031,13 +2042,13 @@ function makePane(id) {
   el.className = "pane";
   const h = document.createElement("h3");
   const name = document.createElement("span");
-  name.className = "name"; name.textContent = id; name.title = "Go to its declaration";
+  name.className = "name"; name.textContent = id; name.title = ui("goToDecl");
   const kind = document.createElement("span");
   kind.className = "kind";
   const spacer = document.createElement("span");
   spacer.className = "spacer";
   const max = document.createElement("button");
-  max.textContent = "⤢"; max.title = "Show alone";
+  max.textContent = "⤢"; max.title = ui("showAlone");
   const body = document.createElement("div");
   body.className = "body";
   h.append(name, kind, spacer, max);
@@ -2098,7 +2109,7 @@ function foldProblems(fold) {
 $("phead").onclick = () => foldProblems();
 foldProblems(new URLSearchParams(location.search).get("problems") === "hidden" || store.get("ds-playground-problems-folded") === "1");
 $("count").style.cursor = "pointer";
-$("count").title = "Problems (Ctrl+J)";
+$("count").title = ui("problemsKey");
 $("count").onclick = () => foldProblems();
 $("newfile").onclick = addFile;
 $("relesson").onclick = restartLesson;
@@ -2131,6 +2142,21 @@ function applyLanguage() {
   $("ptitle").textContent = ui("problems");
   $("narrow").querySelector("span").textContent = ui("narrow");
   $("relesson").title = ui("restart");
+  $("example").title = ui("example");
+  $("theme").title = ui("theme");
+  $("narrow").querySelector("button").title = ui("close");
+  $("newfile").title = ui("newFile");
+  $("phead").title = ui("toggleProblems");
+  $("pfold").title = ui("hideProblems");
+  $("count").title = ui("problemsKey");
+  if (state.backend) $("backend").textContent = ui(state.backend === "wasm" ? "engineWasm" : "engineDev");
+  for (const p of state.panes.values()) {
+    const name = p.el.querySelector("h3 .name"), max = p.el.querySelector("h3 button");
+    if (name) name.title = ui("goToDecl");
+    if (max) max.title = ui("showAlone");
+    if (p.el.classList.contains("stale")) p.el.title = ui("stale");
+  }
+  if (state.report) paintCount();
   document.documentElement.lang = lang;
   if (typeof labelExamples === "function" && state.examples.length) labelExamples();
   const tp = state.panes.get("table:requirements");
@@ -2298,7 +2324,7 @@ window.addEventListener("popstate", () => showTab(new URLSearchParams(location.s
   showTab(q.get("tab") || (editing ? "editor" : "home"), false);
 }
 
-const backend = await start().catch((e) => { $("count").innerHTML = `<span class="e">no engine: ${escapeHtml(e.message)}</span>`; throw e; });
+const backend = await start().catch((e) => { $("count").innerHTML = `<span class="e">${ui("noEngine")}: ${escapeHtml(e.message)}</span>`; throw e; });
 // the language's own grammar, once it is there: every document is read again by it (DS-269)
 grammarMode(CodeMirror).then((mode) => {
   if (!mode) return;
@@ -2307,7 +2333,8 @@ grammarMode(CodeMirror).then((mode) => {
   editor.setOption("mode", mode);
   if (home.shown) home.shown.setOption("mode", mode);
 });
-$("backend").textContent = backend === "wasm" ? "engine: wasm" : "engine: dev server";
+state.backend = backend;
+$("backend").textContent = ui(backend === "wasm" ? "engineWasm" : "engineDev");
 paintHome().catch(() => {});
 state.examples = await (await fetch("examples.json", { cache: "no-cache" })).json();
 const sel = $("example");

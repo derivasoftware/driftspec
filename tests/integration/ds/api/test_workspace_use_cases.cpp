@@ -5,8 +5,8 @@
 #include <sstream>
 #include <string>
 
+#include "drift/core/emit/SinkFactory.hpp"
 #include "ds/api/Workspace.hpp"
-#include "ds/emit/SinkFactory.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/service/UseCases.hpp"
 
@@ -40,7 +40,7 @@ class TestWorkspaceUseCases : public ::testing::Test {
   const ds::service::UseCaseFactory useCases{metamodel};
 
   std::string run(ds::api::Workspace& ws, const std::string& name, const Request& request, bool pretty) const {
-    const auto sink = ds::emit::SinkFactory::json(pretty);
+    const auto sink = drift::core::emit::SinkFactory::json(pretty);
     ws.run(name, request, *sink);
     std::string text = sink->result() + "\n";
     const std::string version = metamodel.version();

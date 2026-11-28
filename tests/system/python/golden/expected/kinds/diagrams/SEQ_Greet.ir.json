@@ -78,11 +78,11 @@
         "location": "kinds/core/Greeter.ds:19"
       },
       "title": "hola@core::Greeter::format",
-      "to": "hola@core::Greeter"
+      "to": "hola@core::Greeter|greeter"
     },
     {
       "dashed": true,
-      "from": "hola@core::Greeter",
+      "from": "hola@core::Greeter|greeter",
       "kind": "message",
       "label": "text",
       "order": 7,
@@ -124,7 +124,7 @@
         "location": "kinds/app/App.ds:23"
       },
       "title": "hola@app::App::print",
-      "to": "hola@app::App"
+      "to": "hola@app::App|app"
     },
     {
       "dashed": true,
@@ -206,17 +206,6 @@
     },
     {
       "classifier": "participant",
-      "href": "#hola@core::Greeter",
-      "id": "hola@core::Greeter",
-      "kind": "lifeline",
-      "label": "Greeter",
-      "refs": {
-        "location": "kinds/core/Greeter.ds:7"
-      },
-      "title": "hola@core::Greeter"
-    },
-    {
-      "classifier": "participant",
       "href": "#hola@core::Style",
       "id": "hola@core::Style|style",
       "kind": "lifeline",
@@ -225,17 +214,6 @@
         "location": "kinds/core/Style.ds:6"
       },
       "title": "hola@core::Style"
-    },
-    {
-      "classifier": "participant",
-      "href": "#hola@app::App",
-      "id": "hola@app::App",
-      "kind": "lifeline",
-      "label": "App",
-      "refs": {
-        "location": "kinds/app/App.ds:6"
-      },
-      "title": "hola@app::App"
     }
   ],
   "title": "SEQ_Greet"

@@ -6,8 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/emit/Sink.hpp"
 #include "ds/check/Selection.hpp"
-#include "ds/emit/Sink.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
 #include "ds/parse/Parser.hpp"
@@ -49,7 +49,7 @@ class Workspace {
   /// Run the use case of that name over the design it holds (DS-408), describing into the sink it is lent: the model is
   /// bound once per reload and checked with every step the use cases asked of it so far (a load cannot take more steps
   /// once checked, so one that needs more is bound again from the parsed files, never parsed again).
-  service::Outcome run(const std::string& name, const service::Request& request, emit::ISink& sink);
+  service::Outcome run(const std::string& name, const service::Request& request, drift::core::emit::ISink& sink);
   /// What run does before the use case describes (DS-459): the model loaded with what it needs. A door that must
   /// describe holding a lock it does not hold while loading (the Python face, the GIL) prepares first, then runs.
   void prepare(const std::string& name, const service::Request& request);
@@ -88,7 +88,7 @@ class Workspace {
   std::string shows(const std::string& diagram) const;
 
   /// A diagram drawn in a format (svg, text, cells, ir, layout), as see-design draws it (DS-474); "" when there is no
-  /// such diagram. A format that is none of them is a pair ds does not write: emit::NotImplemented, naming the diagram
+  /// such diagram. A format that is none of them is a pair ds does not write: drift::core::emit::NotImplemented, naming the diagram
   /// and the format (DS-398). With page, the surface of a workspace made with madeFor: see-design over the model it
   /// holds, with no prepare, so a long-lived one, whose model is stale until a use case runs, asks run instead.
   std::string render(const std::string& diagram, const std::string& format, int width) const;
@@ -108,7 +108,7 @@ class Workspace {
   static std::string answers(const std::vector<query::Answer>& answers);
   /// see-design run over the model it holds, for render and page (DS-474): a BadRequest, which only a bug in the request
   /// they build could raise, is said as the NotImplemented render promises.
-  service::Outcome seen(const service::Request& request, emit::ISink& sink) const;
+  service::Outcome seen(const service::Request& request, drift::core::emit::ISink& sink) const;
 
   const service::UseCaseFactory useCases_;  ///< the use cases it serves, aggregated (DS-408)
   const model::Metamodel& metamodel_;

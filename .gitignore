@@ -35,3 +35,4 @@ AGENTS.md
 node_modules/
 # a node_modules link (a symlink is a file, so the directory pattern above misses it)
 /node_modules
+release/

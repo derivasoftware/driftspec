@@ -323,6 +323,9 @@ package driftspec@ds {
       + overloadsOf(type: std::string, name: std::string, argc: int) -> std::vector<std::string> {   // DS-455
         @requirement REQ-00253-1
       }
+      + functionOverloads(name: std::string, scope: std::string, argc: int, owner: std::string) -> std::vector<std::string> {   // DS-580
+        @requirement REQ-00253-1
+      }
       + resolveTypeText(text: std::string, scope: std::string) -> std::string {
         @requirement REQ-00023-1
         @requirement REQ-00058-3
@@ -462,7 +465,7 @@ package driftspec@ds {
     // step it makes, so the names the steps are keyed by stay theirs.
     enum Step {
       @requirement REQ-00085-2
-      @constraint CST-00001-1
+      @constraint CST-00001-2
       Linker, Behaviour, Derivation, Failures, Interfaces, UseCases, Diagrams, Scenarios, FailureChecks, Structure, Dependencies, Rules, Levels, States, Order, Walkthroughs
     }
 
@@ -471,7 +474,7 @@ package driftspec@ds {
     // of it; a drawing that runs fewer steps reads the same model where it looks.
     class Selection {
       @requirement REQ-00085-2
-      @constraint CST-00001-1
+      @constraint CST-00001-2
       - owns steps_: std::set<Step>
       + static every() -> Selection                   // what the findings, the export, a query and the viewer read
       + static of(steps: std::vector<Step>) -> Selection   // the steps named, and no other
@@ -576,6 +579,10 @@ package driftspec@ds {
       }
       - callStatic(seq: model::Entity, msg: model::Entity, message: bind::Message, home: std::string) -> bool {
         @requirement REQ-00108-1
+      }
+      // a call to a function with overloads, by its arguments (DS-580)
+      - callOverloaded(seq: model::Entity, msg: model::Entity, message: bind::Message, home: std::string) -> bool {
+        @requirement REQ-00253-1
       }
       // a participant named as what it is: a box, an interface or a class the behaviour sees (DS-232)
       - namedEntity(name: std::string, home: std::string) -> std::string {
@@ -765,6 +772,9 @@ package driftspec@ds {
         @requirement REQ-00101-1                 // a destructor is no part of the contract
       }
       - fillLanguages() -> void {
+        @requirement REQ-00084-1
+      }
+      + static unknownLanguage(name: std::string) -> std::string {   // DS-584
         @requirement REQ-00084-1
       }
     }

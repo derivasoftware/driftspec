@@ -106,10 +106,10 @@
         "span": "9-24"
       },
       "title": "driftspec@ds@parse::Parser::parseFile\nexpanded below: Parser::parseFile",
-      "to": "driftspec@ds@parse::Parser"
+      "to": "driftspec@ds@parse::Parser|parser"
     },
     {
-      "from": "driftspec@ds@parse::Parser",
+      "from": "driftspec@ds@parse::Parser|parser",
       "kind": "message",
       "label": "parseText(path, text)",
       "order": 9,
@@ -119,10 +119,10 @@
         "span": "10-23"
       },
       "title": "driftspec@ds@parse::Parser::parseText\nexpanded below: Parser::parseText",
-      "to": "driftspec@ds@parse::Parser"
+      "to": "driftspec@ds@parse::Parser|parser"
     },
     {
-      "from": "driftspec@ds@parse::Parser",
+      "from": "driftspec@ds@parse::Parser|parser",
       "kind": "message",
       "label": "place(root, file)",
       "order": 10,
@@ -144,11 +144,11 @@
         "location": "design/ds/parse.ds:192"
       },
       "title": "driftspec@ds@parse::SyntaxError::place\nexpanded below: SyntaxError::place",
-      "to": "driftspec@ds@parse::SyntaxError"
+      "to": "driftspec@ds@parse::SyntaxError|error"
     },
     {
       "dashed": true,
-      "from": "driftspec@ds@parse::SyntaxError",
+      "from": "driftspec@ds@parse::SyntaxError|error",
       "kind": "message",
       "label": "found",
       "order": 12,
@@ -160,7 +160,7 @@
       "kind": "message",
       "label": "return true",
       "order": 13,
-      "to": "driftspec@ds@parse::Parser"
+      "to": "driftspec@ds@parse::Parser|parser"
     },
     {
       "from": "driftspec@ds@parse::SyntaxError|error",
@@ -171,11 +171,11 @@
         "location": "design/ds/parse.ds:199"
       },
       "title": "driftspec@ds@parse::SyntaxError::contextOf",
-      "to": "driftspec@ds@parse::SyntaxError"
+      "to": "driftspec@ds@parse::SyntaxError|error"
     },
     {
       "dashed": true,
-      "from": "driftspec@ds@parse::SyntaxError",
+      "from": "driftspec@ds@parse::SyntaxError|error",
       "kind": "message",
       "label": "where",
       "order": 15,
@@ -190,11 +190,11 @@
         "location": "design/ds/parse.ds:200"
       },
       "title": "driftspec@ds@parse::SyntaxError::expectedAt",
-      "to": "driftspec@ds@parse::SyntaxError"
+      "to": "driftspec@ds@parse::SyntaxError|error"
     },
     {
       "dashed": true,
-      "from": "driftspec@ds@parse::SyntaxError",
+      "from": "driftspec@ds@parse::SyntaxError|error",
       "kind": "message",
       "label": "takes",
       "order": 17,
@@ -206,7 +206,7 @@
       "kind": "message",
       "label": "return true",
       "order": 18,
-      "to": "driftspec@ds@parse::Parser"
+      "to": "driftspec@ds@parse::Parser|parser"
     },
     {
       "dashed": true,
@@ -214,7 +214,7 @@
       "kind": "message",
       "label": "return false",
       "order": 19,
-      "to": "driftspec@ds@parse::Parser"
+      "to": "driftspec@ds@parse::Parser|parser"
     },
     {
       "from": "driftspec@ds@parse::SyntaxError|error",
@@ -226,11 +226,11 @@
         "location": "design/ds/parse.ds:207"
       },
       "title": "driftspec@ds@parse::SyntaxError::place\nexpanded below: SyntaxError::place",
-      "to": "driftspec@ds@parse::SyntaxError"
+      "to": "driftspec@ds@parse::SyntaxError|error"
     },
     {
       "dashed": true,
-      "from": "driftspec@ds@parse::SyntaxError",
+      "from": "driftspec@ds@parse::SyntaxError|error",
       "kind": "message",
       "label": "found",
       "order": 21,
@@ -242,7 +242,7 @@
       "kind": "message",
       "label": "return true",
       "order": 22,
-      "to": "driftspec@ds@parse::Parser"
+      "to": "driftspec@ds@parse::Parser|parser"
     },
     {
       "dashed": true,
@@ -250,19 +250,19 @@
       "kind": "message",
       "label": "placed",
       "order": 23,
-      "to": "driftspec@ds@parse::Parser"
+      "to": "driftspec@ds@parse::Parser|parser"
     },
     {
       "dashed": true,
-      "from": "driftspec@ds@parse::Parser",
+      "from": "driftspec@ds@parse::Parser|parser",
       "kind": "message",
       "label": "file",
       "order": 24,
-      "to": "driftspec@ds@parse::Parser"
+      "to": "driftspec@ds@parse::Parser|parser"
     },
     {
       "dashed": true,
-      "from": "driftspec@ds@parse::Parser",
+      "from": "driftspec@ds@parse::Parser|parser",
       "kind": "message",
       "label": "file",
       "order": 25,
@@ -356,11 +356,11 @@
         "location": "design/ds/bind.ds:411"
       },
       "title": "driftspec@ds@bind::Dispatch::of",
-      "to": "driftspec@ds@bind::Dispatch"
+      "to": "driftspec@ds@bind::Dispatch|dispatch"
     },
     {
       "dashed": true,
-      "from": "driftspec@ds@bind::Dispatch",
+      "from": "driftspec@ds@bind::Dispatch|dispatch",
       "kind": "message",
       "label": "binder",
       "order": 34,
@@ -416,10 +416,10 @@
         "span": "39-40"
       },
       "title": "driftspec@ds@model::Model::indexEntity\nexpanded below: Model::indexEntity",
-      "to": "driftspec@ds@model::Model"
+      "to": "driftspec@ds@model::Model|model"
     },
     {
-      "from": "driftspec@ds@model::Model",
+      "from": "driftspec@ds@model::Model|model",
       "kind": "message",
       "label": "withoutRevision()",
       "order": 39,
@@ -435,7 +435,7 @@
       "kind": "message",
       "label": "bare",
       "order": 40,
-      "to": "driftspec@ds@model::Model"
+      "to": "driftspec@ds@model::Model|model"
     },
     {
       "dashed": true,
@@ -488,11 +488,11 @@
         "location": "design/ds/model.ds:1091"
       },
       "title": "driftspec@ds@model::Model::held",
-      "to": "driftspec@ds@model::Model"
+      "to": "driftspec@ds@model::Model|model"
     },
     {
       "dashed": true,
-      "from": "driftspec@ds@model::Model",
+      "from": "driftspec@ds@model::Model|model",
       "kind": "message",
       "label": "kept",
       "order": 46,
@@ -566,10 +566,10 @@
         "span": "53-54"
       },
       "title": "driftspec@ds@api::Api::stepsFor\nexpanded below: Api::stepsFor",
-      "to": "driftspec@ds@api::Api"
+      "to": "driftspec@ds@api::Api|api"
     },
     {
-      "from": "driftspec@ds@api::Api",
+      "from": "driftspec@ds@api::Api|api",
       "kind": "message",
       "label": "check::Selection::of(steps)",
       "order": 53,
@@ -585,11 +585,11 @@
       "kind": "message",
       "label": "drawing",
       "order": 54,
-      "to": "driftspec@ds@api::Api"
+      "to": "driftspec@ds@api::Api|api"
     },
     {
       "dashed": true,
-      "from": "driftspec@ds@api::Api",
+      "from": "driftspec@ds@api::Api|api",
       "kind": "message",
       "label": "selection",
       "order": 55,
@@ -695,11 +695,11 @@
         "location": "design/ds/check.ds:657"
       },
       "title": "driftspec@ds@check::Checker::order",
-      "to": "driftspec@ds@check::Checker"
+      "to": "driftspec@ds@check::Checker|checker"
     },
     {
       "dashed": true,
-      "from": "driftspec@ds@check::Checker",
+      "from": "driftspec@ds@check::Checker|checker",
       "kind": "message",
       "label": "keys",
       "order": 66,
@@ -941,32 +941,10 @@
     },
     {
       "classifier": "participant",
-      "href": "#driftspec@ds@parse::Parser",
-      "id": "driftspec@ds@parse::Parser",
-      "kind": "lifeline",
-      "label": "Parser",
-      "refs": {
-        "location": "design/ds/parse.ds:141"
-      },
-      "title": "driftspec@ds@parse::Parser"
-    },
-    {
-      "classifier": "participant",
       "href": "#driftspec@ds@parse::SyntaxError",
       "id": "driftspec@ds@parse::SyntaxError|error",
       "kind": "lifeline",
       "label": "error: SyntaxError",
-      "refs": {
-        "location": "design/ds/parse.ds:156"
-      },
-      "title": "driftspec@ds@parse::SyntaxError"
-    },
-    {
-      "classifier": "participant",
-      "href": "#driftspec@ds@parse::SyntaxError",
-      "id": "driftspec@ds@parse::SyntaxError",
-      "kind": "lifeline",
-      "label": "SyntaxError",
       "refs": {
         "location": "design/ds/parse.ds:156"
       },
@@ -1119,17 +1097,6 @@
     },
     {
       "classifier": "participant",
-      "href": "#driftspec@ds@bind::Dispatch",
-      "id": "driftspec@ds@bind::Dispatch",
-      "kind": "lifeline",
-      "label": "Dispatch",
-      "refs": {
-        "location": "design/ds/bind.ds:397"
-      },
-      "title": "driftspec@ds@bind::Dispatch"
-    },
-    {
-      "classifier": "participant",
       "href": "#driftspec@ds@bind::INodeBinder",
       "id": "driftspec@ds@bind::INodeBinder|binder",
       "kind": "lifeline",
@@ -1145,17 +1112,6 @@
       "id": "driftspec@ds@model::Model|model",
       "kind": "lifeline",
       "label": "model: Model",
-      "refs": {
-        "location": "design/ds/model.ds:1000"
-      },
-      "title": "driftspec@ds@model::Model"
-    },
-    {
-      "classifier": "participant",
-      "href": "#driftspec@ds@model::Model",
-      "id": "driftspec@ds@model::Model",
-      "kind": "lifeline",
-      "label": "Model",
       "refs": {
         "location": "design/ds/model.ds:1000"
       },
@@ -1222,17 +1178,6 @@
         35,
         51
       ]
-    },
-    {
-      "classifier": "participant",
-      "href": "#driftspec@ds@api::Api",
-      "id": "driftspec@ds@api::Api",
-      "kind": "lifeline",
-      "label": "Api",
-      "refs": {
-        "location": "design/ds/api.ds:154"
-      },
-      "title": "driftspec@ds@api::Api"
     },
     {
       "classifier": "participant",
@@ -1304,17 +1249,6 @@
       "id": "driftspec@ds@check::Checker|checker",
       "kind": "lifeline",
       "label": "checker: Checker",
-      "refs": {
-        "location": "design/ds/check.ds:292"
-      },
-      "title": "driftspec@ds@check::Checker"
-    },
-    {
-      "classifier": "participant",
-      "href": "#driftspec@ds@check::Checker",
-      "id": "driftspec@ds@check::Checker",
-      "kind": "lifeline",
-      "label": "Checker",
       "refs": {
         "location": "design/ds/check.ds:292"
       },

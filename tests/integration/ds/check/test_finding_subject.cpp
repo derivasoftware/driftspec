@@ -82,7 +82,7 @@ TEST(TestFindingSubjects, EveryCheckNamesTheEntityItsFindingIsAbout) {
                               "    operation buy(item: string) -> int\n"
                               "  }\n"
                               "  module m {\n"
-                              "    language: cobol\n"
+                              "    language: cobl\n"
                               "    class Desk {\n"
                               "      - stock: Stock\n"
                               "      + sell(item: string) -> int\n"

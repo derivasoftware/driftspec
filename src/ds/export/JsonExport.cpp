@@ -6,25 +6,25 @@
 namespace ds {
 namespace exporter {
 
-void JsonExport::location(const model::Location& l, emit::ISink& out_sink) {
+void JsonExport::location(const model::Location& l, drift::core::emit::ISink& out_sink) {
   out_sink.beginRecord().field("column").integer(l.column);
   if (l.endLine > 0) out_sink.field("end").beginRecord().field("column").integer(l.endColumn).field("line").integer(l.endLine).endRecord();
   out_sink.field("file").value(l.file).field("line").integer(l.line).endRecord();
 }
 
-void JsonExport::texts(const std::vector<std::string>& texts, emit::ISink& out_sink) {
+void JsonExport::texts(const std::vector<std::string>& texts, drift::core::emit::ISink& out_sink) {
   out_sink.beginList();
   for (const auto& t : texts) out_sink.value(t);
   out_sink.endList();
 }
 
-void JsonExport::pairs(const std::vector<std::pair<std::string, std::string>>& pairs, emit::ISink& out_sink) {
+void JsonExport::pairs(const std::vector<std::pair<std::string, std::string>>& pairs, drift::core::emit::ISink& out_sink) {
   out_sink.beginList();
   for (const auto& p : pairs) out_sink.beginList().value(p.first).value(p.second).endList();
   out_sink.endList();
 }
 
-void JsonExport::entity(const model::Entity& e, emit::ISink& out_sink) const {
+void JsonExport::entity(const model::Entity& e, drift::core::emit::ISink& out_sink) const {
   out_sink.beginRecord().field("expected").boolean(e.expected).field("fields").beginRecord();
   // a std::map, in byte order; a machine's rules and transitions, records, take their places among them (DS-384)
   const auto records = [&](const std::string& name) {
@@ -47,7 +47,7 @@ void JsonExport::entity(const model::Entity& e, emit::ISink& out_sink) const {
   out_sink.field("name").value(e.name).field("scope").value(e.scope).endRecord();
 }
 
-void JsonExport::machineTransitions(const std::vector<model::WrittenTransition>& transitions, emit::ISink& out_sink) {
+void JsonExport::machineTransitions(const std::vector<model::WrittenTransition>& transitions, drift::core::emit::ISink& out_sink) {
   out_sink.field("transitions").beginList();
   for (const model::WrittenTransition& t : transitions) {
     out_sink.beginRecord();
@@ -59,7 +59,7 @@ void JsonExport::machineTransitions(const std::vector<model::WrittenTransition>&
   out_sink.endList();
 }
 
-void JsonExport::machineRules(const std::vector<model::WrittenRule>& rules, emit::ISink& out_sink) {
+void JsonExport::machineRules(const std::vector<model::WrittenRule>& rules, drift::core::emit::ISink& out_sink) {
   out_sink.field("rules").beginList();
   for (const model::WrittenRule& r : rules) {
     out_sink.beginRecord().field("literals").beginList();
@@ -74,20 +74,20 @@ void JsonExport::machineRules(const std::vector<model::WrittenRule>& rules, emit
   out_sink.endList();
 }
 
-void JsonExport::relation(const model::Relation& r, emit::ISink& out_sink) {
+void JsonExport::relation(const model::Relation& r, drift::core::emit::ISink& out_sink) {
   out_sink.beginRecord().field("from").value(r.from).field("kind").value(r.kind).field("location");
   location(r.location, out_sink);
   if (!r.multiplicity.empty()) out_sink.field("multiplicity").value(r.multiplicity);
   out_sink.field("to").value(r.to).endRecord();
 }
 
-void JsonExport::relations(const std::vector<model::Relation>& relations, emit::ISink& out_sink) const {
+void JsonExport::relations(const std::vector<model::Relation>& relations, drift::core::emit::ISink& out_sink) const {
   out_sink.beginList();
   for (const auto& r : relations) relation(r, out_sink);
   out_sink.endList();
 }
 
-void JsonExport::findings(const std::vector<model::Finding>& findings, emit::ISink& out_sink) const {
+void JsonExport::findings(const std::vector<model::Finding>& findings, drift::core::emit::ISink& out_sink) const {
   out_sink.beginList();
   for (const auto& f : findings) {
     out_sink.beginRecord().field("code").value(f.code).field("location");
@@ -99,7 +99,7 @@ void JsonExport::findings(const std::vector<model::Finding>& findings, emit::ISi
   out_sink.endList();
 }
 
-void JsonExport::breaches(const model::Model& model, emit::ISink& out_sink) {
+void JsonExport::breaches(const model::Model& model, drift::core::emit::ISink& out_sink) {
   out_sink.beginRecord();
   for (const auto& rule : model.breaches()) {  // a std::map: in byte order
     out_sink.field(rule.first).beginList();
@@ -117,13 +117,13 @@ void JsonExport::breaches(const model::Model& model, emit::ISink& out_sink) {
   out_sink.endRecord();
 }
 
-void JsonExport::kindNames(const std::vector<model::Kind>& kinds, emit::ISink& out_sink) const {
+void JsonExport::kindNames(const std::vector<model::Kind>& kinds, drift::core::emit::ISink& out_sink) const {
   out_sink.beginList();
   for (model::Kind k : kinds) out_sink.value(metamodel_.nameOf(k));
   out_sink.endList();
 }
 
-void JsonExport::metamodel(emit::ISink& out_sink) const {
+void JsonExport::metamodel(drift::core::emit::ISink& out_sink) const {
   out_sink.beginRecord().field("kinds").beginList();
   for (const auto& k : metamodel_.kinds()) {
     // its fields in byte order: what the kind is part of first (DS-427)
@@ -158,7 +158,7 @@ void JsonExport::metamodel(emit::ISink& out_sink) const {
   out_sink.endList().endRecord();
 }
 
-void JsonExport::render(const model::Model& model, emit::ISink& out_sink) const {
+void JsonExport::render(const model::Model& model, drift::core::emit::ISink& out_sink) const {
   // what breaks each rule, structured (DS-108): a reader lights it without reading the findings' prose
   out_sink.beginRecord().field("breaches");
   breaches(model, out_sink);
@@ -183,7 +183,7 @@ void JsonExport::render(const model::Model& model, emit::ISink& out_sink) const 
 }
 
 // each walkthrough by identity, its steps in order, every key in byte order (DS-471)
-void JsonExport::walkthroughs(const std::vector<model::Walkthrough>& walks, emit::ISink& out_sink) {
+void JsonExport::walkthroughs(const std::vector<model::Walkthrough>& walks, drift::core::emit::ISink& out_sink) {
   out_sink.beginList();
   for (const auto& w : walks) {
     out_sink.beginRecord().field("id").value(w.id).field("name").value(w.name).field("steps").beginList();

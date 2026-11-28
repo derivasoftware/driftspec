@@ -184,13 +184,21 @@
         "find": "requirement REQ-00001-1"
       },
       "text": {
-        "en": "Requirements change. The cart now also applies its coupon: revise the requirement by changing its id to\n`REQ-00001-2`",
-        "es": "Los requisitos cambian. El carrito ahora también aplica su cupón: revisa el requisito cambiando su identificador por\n`REQ-00001-2`"
+        "en": "Requirements change. The cart now also applies its coupon, so the requirement asks for more: give it its new title, and raise the revision in its id:\n`title: The cart shall total its lines and apply its coupon`\n`REQ-00001-2`",
+        "es": "Los requisitos cambian. El carrito ahora también aplica su cupón, así que el requisito pide más: dale su título nuevo y sube la revisión en su identificador:\n`title: The cart shall total its lines and apply its coupon`\n`REQ-00001-2`"
       },
-      "solution": {
-        "replace": "requirement REQ-00001-1 {",
-        "text": "requirement REQ-00001-2 {"
-      },
+      "solution": [
+        {
+          "file": "store/requirements.ds",
+          "replace": "requirement REQ-00001-1 {",
+          "text": "requirement REQ-00001-2 {"
+        },
+        {
+          "file": "store/requirements.ds",
+          "replace": "title: The cart shall total the price of its lines",
+          "text": "title: The cart shall total its lines and apply its coupon"
+        }
+      ],
       "done": {
         "finding": "W-REVISION-DRIFT"
       }
@@ -216,7 +224,7 @@
         {
           "file": "requirements.ds",
           "end": true,
-          "text": "package shop {\n  requirement SREQ-00001-1 {\n    title: The shop shall sell an item from the command line\n    status: draft\n  }\n  constraint CST-00001-1: Every price shall be kept in cents\n  module store {\n    requirement REQ-00001-2 {\n      @refines SREQ-00001-1\n      title: The cart shall total the price of its lines\n      status: draft\n    }\n  }\n}",
+          "text": "package shop {\n  requirement SREQ-00001-1 {\n    title: The shop shall sell an item from the command line\n    status: draft\n  }\n  constraint CST-00001-1: Every price shall be kept in cents\n  module store {\n    requirement REQ-00001-2 {\n      @refines SREQ-00001-1\n      title: The cart shall total its lines and apply its coupon\n      status: draft\n    }\n  }\n}",
           "instant": true
         },
         {
@@ -236,7 +244,7 @@
       },
       "text": {
         "en": "Where a requirement lives in the model comes from where it is written, the package or a module, never from its file. So all of them can move to one file, `requirements.ds`, for whoever reads them as a list: `module store { }` inside it keeps the store's requirement the store's. Same tree, same table, same links.",
-        "es": "Dónde vive un requisito en el modelo sale de dónde se escribe, el paquete o un módulo, nunca de su fichero. Así que todos pueden ir a un solo fichero, `requirements.ds`, para quien los lee como una lista: `module store { }` dentro de él mantiene el requisito del almacén como del almacén. El mismo árbol, la misma tabla, los mismos enlaces."
+        "es": "Dónde vive un requisito en el modelo sale de dónde se escribe, el paquete o un módulo, nunca de su fichero. Así que todos pueden ir a un solo fichero, `requirements.ds`, para quien los lee como una lista: `module store { }` dentro de él deja el requisito del almacén en `store`. El mismo árbol, la misma tabla, los mismos enlaces."
       },
       "done": {
         "ack": {
@@ -251,7 +259,7 @@
       },
       "text": {
         "en": "Promises, who keeps them, and which revision each one has reviewed. Next: how each promise is proved.",
-        "es": "Las promesas, quién las cumple y qué revisión ha revisado cada uno. Lo siguiente: cómo se prueba cada promesa."
+        "es": "Las promesas, quién las cumple y con qué revisión está al día cada uno. Lo siguiente: cómo se prueba cada promesa."
       },
       "done": {
         "ack": {

@@ -688,31 +688,31 @@ package driftspec@driftspec {
 
     // The interim sink of the driftdomain seam (DS-44, DS-459): the Python objects a description writes, a record a
     // dict in the order written, a list a list, a value a str, int, float, bool or None; no text is parsed back.
-    class PySink : driftspec@ds@emit::ISink {
+    class PySink : driftcore@drift@core::emit::ISink {
       @requirement REQ-00263-1
       - owns root_: object
       - owns many open_: std::vector<object>
       - key_: std::string
-      + beginRecord() -> driftspec@ds@emit::ISink
-      + endRecord() -> driftspec@ds@emit::ISink
-      + field(name: std::string) -> driftspec@ds@emit::ISink
-      + beginList() -> driftspec@ds@emit::ISink
-      + endList() -> driftspec@ds@emit::ISink
-      + value(text: std::string) -> driftspec@ds@emit::ISink
-      + integer(value: std::int64_t) -> driftspec@ds@emit::ISink
-      + number(value: double) -> driftspec@ds@emit::ISink
-      + boolean(value: bool) -> driftspec@ds@emit::ISink
-      + null() -> driftspec@ds@emit::ISink
-      + paragraph(text: std::string) -> driftspec@ds@emit::ISink     // the presentation half is the text sink's: none taken (DS-475)
-      + table(columns: std::vector<std::string>) -> driftspec@ds@emit::ISink
-      + row(cells: std::vector<std::string>) -> driftspec@ds@emit::ISink
-      + endTable() -> driftspec@ds@emit::ISink
-      + described(document: std::string) -> driftspec@ds@emit::ISink fails NotImplemented   // nothing built: no document
+      + beginRecord() -> driftcore@drift@core::emit::ISink
+      + endRecord() -> driftcore@drift@core::emit::ISink
+      + field(name: std::string) -> driftcore@drift@core::emit::ISink
+      + beginList() -> driftcore@drift@core::emit::ISink
+      + endList() -> driftcore@drift@core::emit::ISink
+      + value(text: std::string) -> driftcore@drift@core::emit::ISink
+      + integer(value: std::int64_t) -> driftcore@drift@core::emit::ISink
+      + number(value: double) -> driftcore@drift@core::emit::ISink
+      + boolean(value: bool) -> driftcore@drift@core::emit::ISink
+      + null() -> driftcore@drift@core::emit::ISink
+      + paragraph(text: std::string) -> driftcore@drift@core::emit::ISink     // the presentation half is the text sink's: none taken (DS-475)
+      + table(columns: std::vector<std::string>) -> driftcore@drift@core::emit::ISink
+      + row(cells: std::vector<std::string>) -> driftcore@drift@core::emit::ISink
+      + endTable() -> driftcore@drift@core::emit::ISink
+      + described(document: std::string) -> driftcore@drift@core::emit::ISink fails NotImplemented   // nothing built: no document
       + result() -> std::string
       + take() -> object
-      - put(value: object) -> driftspec@ds@emit::ISink
-      - open(container: object) -> driftspec@ds@emit::ISink
-      - close() -> driftspec@ds@emit::ISink
+      - put(value: object) -> driftcore@drift@core::emit::ISink
+      - open(container: object) -> driftcore@drift@core::emit::ISink
+      - close() -> driftcore@drift@core::emit::ISink
     }
 
     // a request not the use case's raised as ValueError, an unwritten pair as NotImplementedError (DS-459)
@@ -724,7 +724,7 @@ package driftspec@driftspec {
         -> loaded.run(name, request, sink) -> outcome
       } on BadRequest {
         fail ValueError
-      } on emit::NotImplemented {
+      } on driftcore@drift@core::emit::NotImplemented {
         fail NotImplementedError
       }
       -> sink.take() -> built

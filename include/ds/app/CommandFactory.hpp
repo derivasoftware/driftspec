@@ -19,7 +19,7 @@ class CommandFactory {
  public:
   /// Over the language and the style of the drawings, which outlive it and every command it makes.
   CommandFactory(const model::Metamodel& metamodel, const theme::Theme& theme) : metamodel_(metamodel), theme_(theme) {}
-  /// The verb of that name; emit::NotImplemented when ds has none.
+  /// The verb of that name; drift::core::emit::NotImplemented when ds has none.
   std::unique_ptr<ICommand> of(const std::string& name) const;
   /// Every verb, in the order ds --help lists them.
   static std::vector<std::string> names();

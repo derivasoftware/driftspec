@@ -16,7 +16,7 @@ namespace ds {
 namespace format {
 
 /// The document axis (DS-398): the one place that names the descriptions, one maker per document. A door asks it
-/// for the description of its document, asks emit::SinkFactory for the sink of its technology, and pairs them:
+/// for the description of its document, asks drift::core::emit::SinkFactory for the sink of its technology, and pairs them:
 /// description.describe(sink). A description refers to the document it is given, so the document outlives it.
 class DescriptionFactory {
  public:

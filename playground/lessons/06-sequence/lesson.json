@@ -18,8 +18,8 @@
         "find": "sequence Cart::add"
       },
       "text": {
-        "en": "A sequence is what a method does: the messages it sends, in order. `stock` is an attribute of `Cart` and `line` a parameter of `add`, so neither needs declaring. `-> recalculate()` with nobody before the arrow is a call to itself.",
-        "es": "Una secuencia es lo que hace un método: los mensajes que envía, en orden. `stock` es un atributo de `Cart` y `line` un parámetro de `add`, así que ninguno hace falta declararlo. `-> recalculate()` sin nadie delante de la flecha es una llamada a sí mismo."
+        "en": "A sequence is what a method does: the messages it sends, in order. `stock` is an attribute of `Cart` and `line` a parameter of `add`, so neither needs declaring. `self` is the object running the operation: `self -> stock.has(line)` is the cart asking its `stock`. `-> recalculate()` with nobody before the arrow is a call to itself.",
+        "es": "Una secuencia es lo que hace un método: los mensajes que envía, en orden. `stock` es un atributo de `Cart` y `line` un parámetro de `add`, así que no hace falta declarar ninguno. `self` es el objeto que ejecuta la operación: `self -> stock.has(line)` es el carrito preguntando a su `stock`. `-> recalculate()` sin nadie delante de la flecha es una llamada a sí mismo."
       },
       "done": {
         "ack": {
@@ -53,8 +53,8 @@
         "find": "stock.has(line)"
       },
       "text": {
-        "en": "Once the stock says yes, reserve the line. Below the first message, write:\n`self -> stock.reserve(line)`",
-        "es": "Cuando el almacén diga que sí, reserva la línea. Debajo del primer mensaje, escribe:\n`self -> stock.reserve(line)`"
+        "en": "Then reserve the line. Below the first message, write:\n`self -> stock.reserve(line)`",
+        "es": "Después, reserva la línea. Debajo del primer mensaje, escribe:\n`self -> stock.reserve(line)`"
       },
       "solution": {
         "below": {

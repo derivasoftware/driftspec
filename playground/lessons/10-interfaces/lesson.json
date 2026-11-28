@@ -19,7 +19,7 @@
       },
       "text": {
         "en": "Step outside. The package is what you deliver, a black box, and an `interface` is how the world reaches it: here a command line. Each `operation` says how it is invoked and what each exit code means; `default` is its usual path. The problems already notice that nothing says how `buy` is handled yet.",
-        "es": "Sal fuera. El paquete es lo que entregas, una caja negra, y una `interface` es cómo llega a él el mundo: aquí, una línea de comandos. Cada `operation` dice cómo se invoca y qué significa cada código de salida; `default` es su camino habitual. Los problemas ya avisan de que nada dice todavía cómo se atiende `buy`."
+        "es": "Sal. El paquete es lo que entregas, una caja negra, y una `interface` es cómo llega a él el mundo: aquí, una línea de comandos. Cada `operation` dice cómo se invoca y qué significa cada código de salida; `default` es su camino habitual. Los problemas ya avisan de que nada dice todavía cómo se atiende `buy`."
       },
       "done": {
         "ack": {
@@ -114,8 +114,8 @@
         "panel": "problems"
       },
       "text": {
-        "en": "An exit code names a scenario, and `buy` has no `declined` yet. Write it. Its call follows checkout's own declined path, named after the call:\n`sequence shell::buy / declined {`\n`  local cart: store::Cart`\n`  local card: store::Card`\n`  self -> cart.checkout(card) / declined -> paid`\n`  return 2`\n`}`",
-        "es": "Un código de salida nombra un escenario, y `buy` todavía no tiene `declined`. Escríbelo. Su llamada sigue el propio camino rechazado de checkout, que se nombra después de la llamada:\n`sequence shell::buy / declined {`\n`  local cart: store::Cart`\n`  local card: store::Card`\n`  self -> cart.checkout(card) / declined -> paid`\n`  return 2`\n`}`"
+        "en": "An exit code names a scenario, and `buy` has no `declined` yet. Write it. Its call follows checkout's own `declined` scenario, written after the call:\n`sequence shell::buy / declined {`\n`  local cart: store::Cart`\n`  local card: store::Card`\n`  self -> cart.checkout(card) / declined -> paid`\n`  return 2`\n`}`",
+        "es": "Un código de salida nombra un escenario, y `buy` todavía no tiene `declined`. Escríbelo. Su llamada sigue el escenario `declined` de checkout, indicado con `/ declined` detrás de la llamada:\n`sequence shell::buy / declined {`\n`  local cart: store::Cart`\n`  local card: store::Card`\n`  self -> cart.checkout(card) / declined -> paid`\n`  return 2`\n`}`"
       },
       "solution": {
         "below": {

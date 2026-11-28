@@ -3,7 +3,7 @@
     "en": "12 · Verifications and use cases",
     "es": "12 · Verificaciones y casos de uso"
   },
-  "version": 5,
+  "version": 6,
   "open": "shop.ds",
   "steps": [
     {
@@ -19,7 +19,7 @@
       },
       "text": {
         "en": "A verification says how a promise is proved: its method, and the tests as the test runner names them. Nested in a requirement, it verifies it. Running those tests is argos's job; driftspec keeps the claim and checks it is coherent.",
-        "es": "Una verificación dice cómo se prueba una promesa: su método y las pruebas tal como las nombra quien las ejecuta. Anidada en un requisito, lo verifica. Ejecutar esas pruebas es trabajo de argos; driftspec guarda lo que se afirma y comprueba que es coherente."
+        "es": "Una verificación dice cómo se demuestra una promesa: su método y los tests tal como los nombra quien los ejecuta. Anidada en un requisito, lo verifica. Ejecutar esos tests es trabajo de argos; driftspec guarda lo que se afirma y comprueba que es coherente."
       },
       "done": {
         "ack": {
@@ -63,7 +63,7 @@
       },
       "text": {
         "en": "A verification can also stand apart and point at what it proves, with `@requirement`. Many teams keep the proofs in a file of their own, next to the tests, and link them from outside. It is the same relation: the tree still says verified by, the table still says proved by.",
-        "es": "Una verificación también puede ir aparte y apuntar a lo que prueba, con `@requirement`. Muchos equipos guardan las pruebas en su propio fichero, junto a los tests, y las enlazan desde fuera. Es la misma relación: el árbol sigue diciendo verified by y la tabla, proved by."
+        "es": "Una verificación también puede ir aparte y apuntar a lo que prueba, con `@requirement`. Muchos equipos guardan las verificaciones en su propio fichero, junto a los tests, y las enlazan desde fuera. Es la misma relación: el árbol sigue diciendo verified by y la tabla, «Lo prueba»."
       },
       "done": {
         "ack": {
@@ -79,7 +79,7 @@
       },
       "text": {
         "en": "Prove the system's promise too. Inside `package shop` in `verifications.ds`, write a second verification that links to it from outside, and name the test that runs it:\n`verification VER-00002-1 {`\n`  @requirement SREQ-00001-1`\n`  title: A system test buys an item from the command line`\n`  method: test`\n`  tests:`\n`    tests/system/test_buy.py::test_buy_an_item`\n`}`",
-        "es": "Prueba también la promesa del sistema. Dentro de `package shop` en `verifications.ds`, escribe una segunda verificación que la enlace desde fuera, y nombra la prueba que la ejecuta:\n`verification VER-00002-1 {`\n`  @requirement SREQ-00001-1`\n`  title: A system test buys an item from the command line`\n`  method: test`\n`  tests:`\n`    tests/system/test_buy.py::test_buy_an_item`\n`}`"
+        "es": "Verifica también la promesa del sistema. Dentro de `package shop` en `verifications.ds`, escribe una segunda verificación que la enlace desde fuera, y nombra el test que la ejecuta:\n`verification VER-00002-1 {`\n`  @requirement SREQ-00001-1`\n`  title: A system test buys an item from the command line`\n`  method: test`\n`  tests:`\n`    tests/system/test_buy.py::test_buy_an_item`\n`}`"
       },
       "solution": {
         "file": "verifications.ds",
@@ -106,7 +106,7 @@
       },
       "text": {
         "en": "A use case is the contract of a goal: what goes in, what comes out, and every outcome it can end in. It names no interface: whoever drives the shop, the contract is the same. The problems notice that nothing carries it out yet.",
-        "es": "Un caso de uso es el contrato de un objetivo: lo que entra, lo que sale y cada desenlace en el que puede terminar. No nombra ninguna interfaz: lleve quien lleve la tienda, el contrato es el mismo. Los problemas avisan de que todavía nada lo lleva a cabo."
+        "es": "Un caso de uso es el contrato de un objetivo: lo que entra, lo que sale y cada desenlace en el que puede terminar. No nombra ninguna interfaz: la use quien la use, el contrato es el mismo. Los problemas avisan de que todavía nada lo lleva a cabo."
       },
       "done": {
         "ack": {
@@ -121,7 +121,7 @@
       },
       "text": {
         "en": "The shell's `buy` is how it is carried out. Name the use case after the operation's signature:\n`operation buy(item: string) -> int : UC-00001-1 {`",
-        "es": "El `buy` del shell es cómo se lleva a cabo. Nombra el caso de uso después de la firma de la operación:\n`operation buy(item: string) -> int : UC-00001-1 {`"
+        "es": "El `buy` del shell es cómo se lleva a cabo. Escribe el caso de uso detrás de la firma de la operación:\n`operation buy(item: string) -> int : UC-00001-1 {`"
       },
       "solution": {
         "replace": "operation buy(item: string) -> int {",
@@ -156,7 +156,7 @@
       },
       "text": {
         "en": "Every outcome of the contract needs a path through the operation that realises it. Give `buy` its exit code, `exit 3: sold-out`, and its path, which follows the sold-out branch of `add`:\n`sequence shell::buy / sold-out {`\n`  local cart: store::Cart`\n`  local line: store::Line`\n`  self -> cart.add(line) / sold-out`\n`  return 3`\n`}`",
-        "es": "Cada desenlace del contrato necesita un camino por la operación que lo realiza. Dale a `buy` su código de salida, `exit 3: sold-out`, y su camino, que sigue la rama agotada de `add`:\n`sequence shell::buy / sold-out {`\n`  local cart: store::Cart`\n`  local line: store::Line`\n`  self -> cart.add(line) / sold-out`\n`  return 3`\n`}`"
+        "es": "Cada desenlace del contrato necesita un camino por la operación que lo realiza. Dale a `buy` su código de salida, `exit 3: sold-out`, y su camino, que sigue la rama `sold-out` de `add`:\n`sequence shell::buy / sold-out {`\n`  local cart: store::Cart`\n`  local line: store::Line`\n`  self -> cart.add(line) / sold-out`\n`  return 3`\n`}`"
       },
       "solution": [
         {
@@ -184,7 +184,7 @@
       },
       "text": {
         "en": "From the promise to the contract, to the operation, to the path through the design, to the test that proves it: one chain, checked end to end.",
-        "es": "De la promesa al contrato, a la operación, al camino por el diseño y a la prueba que lo demuestra: una sola cadena, comprobada de punta a punta."
+        "es": "De la promesa al contrato, a la operación, al camino por el diseño y al test que lo demuestra: una sola cadena, comprobada de punta a punta."
       },
       "done": {
         "ack": {

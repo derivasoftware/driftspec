@@ -32,6 +32,10 @@ class Resolver {
   /// The overloads of `name` in `type` or, failing that, its nearest base that has any (DS-455): the operations whose
   /// identity is `name(...)`, those taking `argc` parameters when a call gives it. A call matches what it could call.
   std::vector<std::string> overloadsOf(const std::string& type, const std::string& name, int argc = -1) const;
+  /// The overloads of the function `name` as written in `scope`, resolved outward like any name: those of the nearest
+  /// scope that declares any of that name, taking `argc` parameters when a call gives it (DS-580). `owner` gets that
+  /// scope, also when none takes `argc`; it stays empty when no scope declares an overload of the name.
+  std::vector<std::string> functionOverloads(const std::string& name, const std::string& scope, int argc, std::string* owner) const;
   /// The element of a type written as the code writes it: the one entity of the design its text names
   /// (`list[Scope]`, `std::map<std::string, Scope*>` → the class Scope); "" for none or for two (DS-18).
   std::string resolveTypeText(const std::string& text, const std::string& scope) const;

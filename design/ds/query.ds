@@ -11,18 +11,20 @@ package driftspec@ds {
   module query {
     @requirement REQ-00003-2
     @requirement REQ-00200-1                 // every operation of the query is a member of a class (DS-385)
+    @requirement REQ-00337-1                 // it answers from the model, never from what draws it (DS-633)
+    @requirement REQ-00338-1                 // its engine takes a filter as IFilter (DS-633)
 
     // ---- the principles, as rules ---------------------------------------------------------------
     rule query-draws-nothing {
       title: the query asks the model; it never depends on what draws it
-      @requirement REQ-00003-2
+      @requirement REQ-00337-1
       for class c in driftspec@ds@query
       never m in c, s behaviour-of m, s uses x, x in driftspec@ds@render
     }
 
     rule query-knows-no-filter {
       title: the engine takes a filter as IFilter; none of its members names a concrete one
-      @requirement REQ-00003-2
+      @requirement REQ-00338-1
       for class c in driftspec@ds@query
       where c = driftspec@ds@query::Query
       never m in c, m uses x, x inherits driftspec@ds@query::IFilter
@@ -55,6 +57,48 @@ package driftspec@ds {
         tests:
           tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
           tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheQueryIsTold
+      }
+    }
+
+    requirement REQ-00337-1 {
+      tags: architecture, query
+      status: draft
+      @refines REQ-00003-2
+      title: The query shall answer from the model it reads and from nothing that draws it
+      text:
+        A question is answered by identity from the model; no behaviour of a class of the query names a type of the
+        renderer. What a diagram shows is asked of the query by the renderer, never the other way.
+      rationale:
+        Audit MET-06 (DS-633, 2026-11-28): the rule query-draws-nothing answered to REQ-00003-2, which is about
+        answering by identity, not about which way the query and the renderer depend.
+      verification VER-00391-1 {
+        status: draft
+        title: Integration tests confirm the design of ds keeps it, and is told when a behaviour of the query names the renderer
+        method: test
+        tests:
+          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AQueryThatNamesTheRendererIsTold
+      }
+    }
+
+    requirement REQ-00338-1 {
+      tags: architecture, query
+      status: draft
+      @refines REQ-00003-2
+      title: The query engine shall take a diagram's filter as IFilter and name no concrete filter
+      text:
+        Query asks the filter of a diagram what it takes through IFilter; which filter a diagram has is FilterFactory's
+        to say. An engine that named one filter would change with every kind of diagram.
+      rationale:
+        Audit MET-06 (DS-633, 2026-11-28): the rule query-knows-no-filter answered to REQ-00003-2, which is about
+        answering by identity, not about how the engine reaches its filters.
+      verification VER-00389-1 {
+        status: draft
+        title: Integration tests confirm the design of ds keeps it, and is told when the engine names a concrete filter
+        method: test
+        tests:
+          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheEngineThatNamesAConcreteFilterIsTold
       }
     }
 
