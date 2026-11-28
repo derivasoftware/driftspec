@@ -19,7 +19,7 @@
       },
       "text": {
         "en": "Step outside. The package is what you deliver, a black box, and an `interface` is how the world reaches it: here a command line. Each `operation` says how it is invoked and what each exit code means; `default` is its usual path. The problems already notice that nothing says how `buy` is handled yet.",
-        "es": "Sal fuera. El paquete es lo que entregas, una caja negra, y una `interface` es cómo llega a él el mundo: aquí, una línea de comandos. Cada `operation` dice cómo se invoca y qué significa cada código de salida; `default` es su camino habitual. Los problemas ya avisan de que nada dice todavía cómo se atiende `buy`."
+        "es": "Sal. El paquete es lo que entregas, una caja negra, y una `interface` es cómo llega a él el mundo: aquí, una línea de comandos. Cada `operation` dice cómo se invoca y qué significa cada código de salida; `default` es su camino habitual. Los problemas ya avisan de que nada dice todavía cómo se atiende `buy`."
       },
       "done": {
         "ack": {

@@ -13,7 +13,7 @@
       },
       "text": {
         "en": "Four lessons in, one file holds everything, and it will only grow. Before the shop gets behaviour, give it a shape you can find your way in: one class per file, the diagrams in a folder of their own. Nothing in the model changes, and no drawing changes.",
-        "es": "Llevamos cuatro lecciones, un solo fichero lo guarda todo y no va a dejar de crecer. Antes de que la tienda tenga comportamiento, dale una forma en la que orientarse: una clase por fichero y los diagramas en su propia carpeta. En el modelo no cambia nada, y ningún dibujo cambia."
+        "es": "Llevamos cuatro lecciones y un solo fichero lo guarda todo, y no va a dejar de crecer. Antes de que la tienda tenga comportamiento, dale una forma en la que orientarse: una clase por fichero y los diagramas en su propia carpeta. En el modelo no cambia nada, y ningún dibujo cambia."
       },
       "done": {
         "ack": {

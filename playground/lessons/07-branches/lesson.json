@@ -18,7 +18,7 @@
       },
       "text": {
         "en": "A branch states its condition in prose: the model says that a choice exists, not how it is computed. `/ sold-out` names the path through that branch. It is a scenario of `add`, and the bare `return` ends it there.",
-        "es": "Una rama dice su condición en prosa: el modelo dice que existe una elección, no cómo se calcula. `/ sold-out` nombra el camino por esa rama. Es un escenario de `add`, y el `return` solo lo termina ahí."
+        "es": "Una rama dice su condición en prosa: el modelo dice que existe una elección, no cómo se calcula. `/ sold-out` nombra el camino por esa rama. Es un escenario de `add`, y el `return` sin valor lo termina ahí."
       },
       "done": {
         "ack": {
@@ -95,7 +95,7 @@
       },
       "text": {
         "en": "A scenario can also be written apart, as a whole path: the card declines, and checkout gives back `false`. Same subject, another path, its own name.",
-        "es": "Un escenario también se puede escribir aparte, como un camino entero: la tarjeta se rechaza y checkout devuelve `false`. El mismo sujeto, otro camino, su propio nombre."
+        "es": "Un escenario también se puede escribir aparte, como un camino entero: se rechaza el pago y checkout devuelve `false`. El mismo sujeto, otro camino, su propio nombre."
       },
       "done": {
         "ack": {
