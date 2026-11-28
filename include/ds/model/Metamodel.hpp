@@ -198,7 +198,8 @@ class Metamodel {
   std::vector<KindSpec> kinds_;
   std::vector<std::string> identityFields_;  ///< the fields that hold an identity, from the kinds
   std::vector<RelationSpec> relations_;
-  drift::core::finding::Catalogue<Code> catalogue_;  ///< the codes and the severity table, checked by driftcore (DS-604)
+  drift::core::finding::Catalogue<Code, drift::core::finding::CodeRow<Code>>
+      catalogue_;  ///< the codes and the severity table, checked by driftcore (DS-604)
   std::vector<AnnotationSpec> known_;
   AnnotationSpec other_;
   std::vector<AnnotationSpec> annotations_;
