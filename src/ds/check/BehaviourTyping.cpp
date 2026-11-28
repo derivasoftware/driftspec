@@ -177,6 +177,7 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
   if (!box && message.to == "self" && (function || !resolver_->member(cls->id, message.op))) {
     const std::string id = resolver_->resolve(message.op, home);
     const model::Entity* target = id.empty() ? nullptr : model_->find(id);
+    if (!target && callOverloaded(*seq, *msg, message, home)) return;
     if (target && target->kind == model::Kind::Function) {
       model_->annotate(msg->id, "type", target->scope);
       couple(*seq, *target, true);  // a function of another module couples like a local
@@ -236,6 +237,30 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
     return;
   }
   call(*msg, *op, message);
+}
+
+bool BehaviourTyping::callOverloaded(const model::Entity& seq, const model::Entity& msg, const bind::Message& message,
+                                     const std::string& home) {
+  // a function with overloads is called by its arguments, as a method is (DS-580): one that takes them is the call,
+  // two are ambiguous, none is undeclared; a name with no overloads goes on as before
+  std::string owner;
+  const std::vector<std::string> overloads = resolver_->functionOverloads(message.op, home, message.argc, &owner);
+  if (owner.empty()) return false;
+  if (overloads.size() > 1) return reportOverloads(seq, owner, message);
+  if (overloads.empty()) {
+    const std::string opId = owner + "::" + model::Identity(message.op).lastName();
+    context_->report(context_->metamodel().finding(model::Code::W_MSG_UNDECLARED,
+                                                   seq.name + " calls " + opId + " with " + std::to_string(message.argc) + " argument" +
+                                                       (message.argc == 1 ? "" : "s") + ", which no function of that name in " + owner +
+                                                       " takes",
+                                                   message.location, seq.id));
+    return true;
+  }
+  const model::Entity& target = *model_->find(overloads.front());
+  model_->annotate(msg.id, "type", target.scope);
+  couple(seq, target, true);
+  call(msg, target, message);
+  return true;
 }
 
 std::string BehaviourTyping::namedEntity(const std::string& name, const std::string& home) const {

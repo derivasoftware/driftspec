@@ -22,6 +22,11 @@ package shop {
     function shown(x: int) -> int
     function shown(scene: Scene) -> int
 
+    // a module's functions of one name, called by their arguments as methods are (DS-580)
+    function joined(a: int) -> int
+    function joined(a: int, b: int) -> int
+    function sums(a: int) -> int
+
     class Desk {
       - factory: Factory
       + open(scene: Scene) -> int
@@ -41,6 +46,18 @@ package shop {
       self -> factory.of(scene) -> made             // one argument: of(Scene)
       self -> factory.of() -> none                  // none: of()
       return made
+    }
+
+    sequence joined(int, int) {
+      return 2
+    }
+
+    sequence sums {
+      -> joined(a, a) -> two                        // two arguments: joined(int, int)
+      -> catalogue::joined(a) -> one                // qualified, one argument: joined(int)
+      -> shown(a) -> seen                           // ! W-NAME-AMBIGUOUS: both shown take one argument
+      -> joined(a, a, a) -> three                   // ! W-MSG-UNDECLARED: no joined takes three
+      return one
     }
 
     sequence Desk::close {
