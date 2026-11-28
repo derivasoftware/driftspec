@@ -268,7 +268,8 @@ std::vector<CodeSpec> Metamodel::buildCodes() {
        "A step of a walkthrough points its callout at an entity the step neither focuses nor highlights.",
        "Point at: at one of the step's focus: or highlight:, or add it there."},
       {Code::W_WALK_EMPTY, "W-WALK-EMPTY", Severity::warning, "A walkthrough has no step, or a step shows no diagram or says nothing.",
-       "Write step <title> { show: <diagram>  text: <a sentence> } for each step of the walk."},
+       "For each step of the walk, write a block step <title> { } that holds show: <diagram> and text: <a sentence>, each on a line of its "
+       "own."},
       {Code::W_OUTCOME_FAILURE_UNKNOWN, "W-OUTCOME-FAILURE-UNKNOWN", Severity::warning,
        "An outcome says it is the end of a failure that the workspace names nowhere: no type, no value of an enum, no "
        "signature that may fail with it and no step that fails with it.",
