@@ -84,7 +84,7 @@ class TestTextOfADesign : public ::testing::Test {
   }
 
   /// The document written by the text sink, found by its name.
-  static std::string asText(const ds::format::ADescription& description) {
+  static std::string asText(const drift::core::format::ADescription& description) {
     const auto sink = drift::core::emit::SinkFactory::of("text", false);
     description.describe(*sink);
     return sink->result();
@@ -130,7 +130,7 @@ TEST_F(TestTextOfADesign, EveryOtherDocumentOfADesignHandedToTheTextSinkFailsNam
   const ds::render::IrExport ir(loaded.workspace->model(), metamodel());
   ASSERT_FALSE(ir.diagrams().empty());
   const ds::render::IrDocument diagram = *ir.document(ir.diagrams().front());  // the IR as a document (DS-458)
-  std::vector<std::unique_ptr<ds::format::ADescription>> others;
+  std::vector<std::unique_ptr<drift::core::format::ADescription>> others;
   others.push_back(ds::format::DescriptionFactory::scene(scene));
   others.push_back(ds::format::DescriptionFactory::layout(diagram, theme(), 0));
   others.push_back(ds::format::DescriptionFactory::cells(diagram, theme(), 0));

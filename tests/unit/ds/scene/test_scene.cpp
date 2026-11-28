@@ -138,7 +138,7 @@ TEST_F(TestScene, ThePageIsTheViewerWithTheSceneAndTheTitleInside) {
   EXPECT_EQ(page.rfind("<!doctype html>", 0), 0u);
   EXPECT_NE(page.find("<canvas"), std::string::npos);
   const auto at = page.find("const PACKED='") + std::string("const PACKED='").size();
-  const std::string scene = ds::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at));
+  const std::string scene = drift::core::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at));
   EXPECT_NE(scene.find("\"p@m::A::run\""), std::string::npos);  // the scene travels packed, and unpacks whole
   EXPECT_EQ(page.find("\"p@m::A::run\""), std::string::npos);
   EXPECT_NE(page.find("a&lt;b \u00b7 DriftSpec"), std::string::npos);

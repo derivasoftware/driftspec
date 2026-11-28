@@ -9,8 +9,8 @@
 #include <vector>
 
 #include "drift/core/emit/Sink.hpp"
+#include "drift/core/format/Description.hpp"
 #include "ds/check/Report.hpp"
-#include "ds/format/Description.hpp"
 #include "ds/layout/Box.hpp"
 #include "ds/query/Query.hpp"
 #include "ds/render/Ir.hpp"
@@ -29,7 +29,7 @@ namespace format {
 /// The scene, for the viewer (ds render -f json, and the scene inside the viewer's page): every record an array
 /// whose columns "fields" names, and a node, a behaviour or a link named by its index, so the document says how
 /// to read itself. The keys of the one record with keys, the document itself, are written in byte order.
-class SceneDescription : public ADescription {
+class SceneDescription : public drift::core::format::ADescription {
  public:
   explicit SceneDescription(const scene::SceneDocument& document);
   std::string name() const override;
@@ -58,7 +58,7 @@ class SceneDescription : public ADescription {
 /// one shape every program reads (ds check --json, the api, and the browser's answer, which carries it as one of
 /// its fields). As presentation, what ds check prints: a table of the findings (where, the code, the message),
 /// then the counts as a paragraph and, when coverage is open, where it is listed as another.
-class ReportDescription : public ADescription {
+class ReportDescription : public drift::core::format::ADescription {
  public:
   /// `workspace` is the workspace as it was given, named where the open coverage is listed; "<workspace>" when empty.
   ReportDescription(const check::Report& report, const std::string& workspace);
@@ -85,7 +85,7 @@ class ReportDescription : public ADescription {
 /// A query's answers, said once in both halves (DS-399): as structure, a list of records of the same three fields,
 /// kind, identity and detail (ds query --json), and the ends of a relation when it has them (DS-445); as
 /// presentation, what ds query prints, a table of the kind, the identity and the detail when there is one.
-class AnswersDescription : public ADescription {
+class AnswersDescription : public drift::core::format::ADescription {
  public:
   explicit AnswersDescription(const std::vector<query::Answer>& answers);
   std::string name() const override;
@@ -98,7 +98,7 @@ class AnswersDescription : public ADescription {
 
 /// Where each node and route of a diagram goes, in cells: the portable form for hosts that draw themselves
 /// (-f layout), measured as the theme measures text in a terminal (DS-393).
-class LayoutDescription : public ADescription {
+class LayoutDescription : public drift::core::format::ADescription {
  public:
   /// `width` wraps the drawing, in columns; 0 lets it be.
   LayoutDescription(const render::IrDocument& document, const theme::Theme& theme, int width);
@@ -119,7 +119,7 @@ class LayoutDescription : public ADescription {
 /// record's keys in byte order as they are named here, so it streams into any sink with nothing kept back. A key
 /// is written when it says something: a node's label always, `abstract` when said either way, a message's order
 /// from 0, every key of a table's records; any other only when it holds something.
-class IrDescription : public ADescription {
+class IrDescription : public drift::core::format::ADescription {
  public:
   explicit IrDescription(const render::IrDocument& document) : document_(document) {}
   std::string name() const override;
@@ -140,7 +140,7 @@ class IrDescription : public ADescription {
 };
 
 /// A diagram as the terminal's coloured cells (-f cells), drawn in the theme (DS-393).
-class CellsDescription : public ADescription {
+class CellsDescription : public drift::core::format::ADescription {
  public:
   /// `width` wraps the drawing, in columns; 0 lets it be.
   CellsDescription(const render::IrDocument& document, const theme::Theme& theme, int width);

@@ -114,7 +114,7 @@ TEST_F(TestJsonOfADesign, EveryWriterLentACheckedSinkWritesWhatNlohmannWrote) {
         asNlohmannWrites(drawn, false, id + " " + format);
       }
     }
-    ds::format::FormatOptions options;
+    drift::core::format::FormatOptions options;
     options.focus = {"no::such", "a \"quoted\" </script> name"};
     EXPECT_NE(
         ds::format::FormatFactory::scene().at("html")->write(ds::scene::Scene(model, metamodel()).build(), options, sink).find("<html"),

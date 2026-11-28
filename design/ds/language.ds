@@ -750,7 +750,7 @@ package driftspec@ds {
           text:
             class Repository<T: Entity>; E-TEMPLATE-BOUND, never against an
             argument that is the user's own parameter (class Holder<T> : Base<T>).
-            A base is written as the code writes it, IFormat<scene::SceneDocument>
+            A base is written as the code writes it, driftcore@drift@core::format::IFormat<scene::SceneDocument>
             or Box[int]: its first name is what the class inherits and the whole
             text is kept; a method or a function takes parameters of its own,
             each<F>(f: F).
