@@ -3,9 +3,9 @@
 #include <algorithm>
 #include <limits>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/model/SequenceTree.hpp"
 #include "ds/query/Walk.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace render {

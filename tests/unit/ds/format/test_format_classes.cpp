@@ -118,7 +118,7 @@ TEST(TestViewerPage, APageTitledAsAskedThatCarriesTheScene) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const ds::format::ViewerPage f;
   EXPECT_EQ(f.name(), "html");
-  ds::format::FormatOptions options;
+  drift::core::format::FormatOptions options;
   options.title = "The shop";
   const std::string page = f.write(onePackage(), options, sink);
   EXPECT_NE(page.find("The shop"), std::string::npos);

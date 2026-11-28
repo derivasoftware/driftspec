@@ -4,8 +4,8 @@
 #include <set>
 #include <unordered_map>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/model/WrittenType.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace scene {
@@ -164,12 +164,12 @@ drift::core::layout::Frame Projection::unit(const model::Entity& e, const std::s
       rows.push_back({m->id, label, metamodel_.nameOf(m->kind), vis, m->id});
     }
   }
-  double title = static_cast<double>(text::characters(e.name));
+  double title = static_cast<double>(drift::core::text::characters(e.name));
   const auto bases = bases_.find(e.id);  // a header may name what it inherits from: Console ◁ Channel
   if (bases != bases_.end())
-    for (const auto& b : bases->second) title += static_cast<double>(text::characters(b.substr(b.rfind(':') + 1))) * 0.85 + 3;
+    for (const auto& b : bases->second) title += static_cast<double>(drift::core::text::characters(b.substr(b.rfind(':') + 1))) * 0.85 + 3;
   double widest = title * 1.6 + 14;
-  for (const auto& r : rows) widest = std::max(widest, static_cast<double>(text::characters(r.label)));
+  for (const auto& r : rows) widest = std::max(widest, static_cast<double>(drift::core::text::characters(r.label)));
   const double w = std::max(kUnitMinW, std::min(kUnitMaxW, widest * kCharWidth + 18));
   drift::core::layout::Frame f = leaf(e.id, w, kHead + static_cast<double>(rows.size()) * kRow + kUnitPadBottom);
   for (size_t i = 0; i < rows.size(); ++i) {

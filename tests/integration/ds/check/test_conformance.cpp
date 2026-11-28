@@ -14,7 +14,7 @@
 
 namespace {
 
-/// Everything the binder and the checker produce is something the metamodel declares (REQ-00066-1),
+/// Everything the binder and the checker produce is something the metamodel declares (REQ-00066-2),
 /// over the design of ds and every example corpus; a field it does not declare is reported (REQ-00067-1).
 class TestMetamodelConformance : public ::testing::Test {
  protected:

@@ -118,6 +118,10 @@ set(BUILD_TESTS
 set(INSTALL_PROJECT
     OFF
     CACHE BOOL "" FORCE)
+# cmake --install installs ds alone: no header of googletest (DS-627)
+set(INSTALL_GTEST
+    OFF
+    CACHE BOOL "" FORCE)
 if(EMSCRIPTEN)
   FetchContent_MakeAvailable(nlohmann_json miniz)
 else()
@@ -375,6 +379,9 @@ if(SKBUILD) # pip install driftspec gives the ds command too, beside the package
             # (DS-303)
   install(TARGETS ds RUNTIME DESTINATION ${SKBUILD_SCRIPTS_DIR}
                              COMPONENT python)
+else() # cmake --install of a plain build installs the command (DS-627)
+  include(GNUInstallDirs)
+  install(TARGETS ds RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 if(MSVC)
   target_link_options(ds PRIVATE /STACK:536870912) # the 512 MB the work gets on

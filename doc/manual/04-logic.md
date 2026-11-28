@@ -105,6 +105,19 @@ an attribute: `- refs page: web::Page` is a `refs`, and the rule still holds.
 `ds manual <kind>` lists every relation from and to that kind, and `ds query <workspace>
 relations <id>` shows the ones an entity takes part in.
 
+## What a verdict says about the code
+
+A rule judges the design as it is written, never the code. It holds for the code only as far
+as something holds the code to the design. With argos, that is:
+
+- the classes, their members, their signatures and their bases, compared with the code;
+- a call between subjects drawn in different diagrams, compared with the calls the recorded
+  test runs made.
+
+Nothing compares a C++ file's includes, a call that no test makes, or a call between two
+subjects drawn in the same diagram. A rule about those is a rule about the design: a review
+or a test of its own holds the code to it.
+
 ## Saying "depends" once: a definition
 
 When the same idea appears in several rules, name it once. A definition is a relation made

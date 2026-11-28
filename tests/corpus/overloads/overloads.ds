@@ -16,7 +16,7 @@ package shop {
 
     interface IMaker {
       operation make(x: int) -> int                 // ? W-OPERATION-NO-BEHAVIOUR: no sequence says how
-      operation make(scene: Scene) -> int
+      operation make(scene: Scene) -> int           // ? W-OPERATION-NO-BEHAVIOUR: nor for this one
     }
 
     function shown(x: int) -> int

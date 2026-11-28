@@ -58,7 +58,7 @@ package bank {
     }
 
     sequence Desk::close {
-      opt nothing is open / idle {
+      opt nothing is open / idle {                // ! W-SCENARIO-TWICE: idle is a sequence of its own too
         return
       }
       self -> vault.balance() -> funds
@@ -67,7 +67,7 @@ package bank {
       }
     }
 
-    sequence Desk::close / idle {                 // ! W-SCENARIO-TWICE: a branch already has the name
+    sequence Desk::close / idle {                 // its name makes both branches above W-SCENARIO-TWICE
       -> log(amount)
     }
   }

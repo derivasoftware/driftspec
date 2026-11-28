@@ -3,14 +3,14 @@
 #include <algorithm>
 #include <sstream>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/machine/Machine.hpp"
 #include "ds/query/Filter.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace render {
 
-using text::splitTrimmed;
+using drift::core::text::splitTrimmed;
 
 drift::core::render::IrDocument StateProjector::project(const model::Entity& diagram) const {
   drift::core::render::IrDocument out;
@@ -33,7 +33,7 @@ drift::core::render::IrDocument StateProjector::project(const model::Entity& dia
       if (!rules.empty()) {
         std::vector<std::string> lines;
         for (const std::string& rule : rules)
-          for (const std::string& line : text::wrap("if " + rule, 40)) lines.push_back(line);
+          for (const std::string& line : drift::core::text::wrap("if " + rule, 40)) lines.push_back(line);
         node.sections = {lines};
         node.sectionKinds = {"attributes"};
       }
@@ -43,7 +43,7 @@ drift::core::render::IrDocument StateProjector::project(const model::Entity& dia
         std::vector<std::string> kinds;
         const std::string text = view->field("text");
         if (!text.empty()) {
-          sections.push_back(text::wrap(text, 36));
+          sections.push_back(drift::core::text::wrap(text, 36));
           kinds.push_back("attributes");
         }
         std::vector<std::string> binds;

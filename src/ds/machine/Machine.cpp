@@ -5,6 +5,7 @@
 #include <set>
 #include <utility>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/machine/Calls.hpp"
 #include "ds/machine/Context.hpp"
 #include "ds/machine/Jump.hpp"
@@ -12,7 +13,6 @@
 #include "ds/machine/Subject.hpp"
 #include "ds/machine/WrittenFields.hpp"
 #include "ds/model/Identity.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace machine {
@@ -57,7 +57,7 @@ std::vector<std::string> Machine::rules(const std::string& state) const {
 std::vector<std::string> Machine::finals() const {
   std::vector<std::string> out;  // written "A, B": each name, trimmed
   for (const std::string& piece : WrittenFields::pieces(machine_.field("final"), ',')) {
-    const std::string name(text::trimWhitespace(piece));
+    const std::string name(drift::core::text::trimWhitespace(piece));
     if (!name.empty()) out.push_back(name);
   }
   return out;

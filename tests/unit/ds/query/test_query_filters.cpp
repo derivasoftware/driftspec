@@ -131,7 +131,10 @@ TEST(TestRequirementsFilterUseCase, AUseCaseThatAnswersToARequirementIsDrawnUnde
   binder.bind(file);
   ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
   EXPECT_TRUE(ds::query::RequirementsFilter(metamodel, {"shop@*"}, true, true).select(model).count("UC-00001-1"));
-  EXPECT_FALSE(ds::query::RequirementsFilter(metamodel, {"shop@*"}, false, true).select(model).count("UC-00001-1"));  // design hidden
+  // design hidden: what satisfies the requirement is not taken under it (DS-622)
+  EXPECT_FALSE(ds::query::RequirementsFilter(metamodel, {"SREQ-00001-1"}, false, true).select(model).count("UC-00001-1"));
+  // but a use case is an artefact, as the metamodel says once: a pattern over its package takes it, as it takes a requirement
+  EXPECT_TRUE(ds::query::RequirementsFilter(metamodel, {"shop@*"}, false, true).select(model).count("UC-00001-1"));
 }
 
 TEST_F(TestClassFilter, ARelationIsDrawnFromItsBoxAMembersClassOrABehavioursSubject) {  // DS-219

@@ -195,8 +195,8 @@ package driftspec@ds {
       if x = driftspec@ds@render::IrExport
       if x in driftspec@ds@query
       if x = driftspec@ds@format::FormatFactory
-      if x = driftspec@ds@format::FormatOptions
-      if x is class, x in driftspec@ds@format, name(x) = "IFormat"
+      if x = driftcore@drift@core::format::FormatOptions
+      if x is class, x in driftcore@drift@core::format, name(x) = "IFormat"   // a rule names no template by its identity
       if x is class, x in driftspec@ds@format, x inherits i, name(i) = "IFormat"
     }
 
@@ -239,7 +239,7 @@ package driftspec@ds {
       if x = driftcore@drift@core::render::Svg
       if x = driftcore@drift@core::render::Text
       if x = driftspec@ds@format::DescriptionFactory
-      if x = driftspec@ds@format::ADescription
+      if x = driftcore@drift@core::format::ADescription
     }
 
     rule the-command-line-reaches-the-engine-through-the-workspace {

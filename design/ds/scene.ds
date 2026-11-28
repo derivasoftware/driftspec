@@ -238,6 +238,28 @@ package driftspec@ds {
       }
     }
 
+    requirement REQ-00339-1 {
+      tags: architecture, scene
+      status: draft
+      @refines REQ-00069-2
+      title: Each layer of the scene shall add its own part alone, and the scene shall hold its layers only as ILayer
+      text:
+        A layer draws one perspective over the document and depends on no other layer; the scene passes the document
+        through them as ILayer, and LayerFactory is the one place that names a concrete layer. A layer that knew
+        another would draw what is not its own, and a scene that named one could not take a new one without changing.
+      rationale:
+        Audit MET-06 (DS-633, 2026-11-28): the rules no-layer-knows-another and scene-knows-layers-as-ilayer answered to
+        REQ-00069-2, which is about where boxes are placed, not about how the layers are kept apart.
+      verification VER-00390-1 {
+        status: draft
+        title: Integration tests confirm the design of ds keeps it, and is told when a layer knows another or the scene names a concrete layer
+        method: test
+        tests:
+          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ALayerThatKnowsAnotherOrASceneThatNamesOneIsTold
+      }
+    }
+
 
     requirement REQ-00069-2 {
       status: approved
@@ -729,7 +751,7 @@ package driftspec@ds {
     // ---- the principles, as rules ----------------------------------------------------------
     rule no-layer-knows-another {
       title: a layer adds its own part; it never depends on another layer
-      @requirement REQ-00069-2
+      @requirement REQ-00339-1
       for class a in driftspec@ds@scene, class b in driftspec@ds@scene
       where a inherits driftspec@ds@scene::ILayer, b inherits driftspec@ds@scene::ILayer, a != b
       never depends(a, b)
@@ -737,7 +759,7 @@ package driftspec@ds {
 
     rule scene-knows-layers-as-ilayer {
       title: the scene holds the layers as ILayer; only LayerFactory names a concrete one
-      @requirement REQ-00069-2
+      @requirement REQ-00339-1
       for class c in driftspec@ds@scene
       where c = driftspec@ds@scene::Scene
       never depends(c, x), x inherits driftspec@ds@scene::ILayer

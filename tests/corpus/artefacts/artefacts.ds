@@ -37,7 +37,7 @@ package iris {
     }
   }
 
-  // ? W-REQ-NO-VERIFICATION: approved and nothing verifies it
+  // ? W-REQ-NO-VERIFICATION, W-REQ-UNREALISED: approved, and nothing verifies it or satisfies it
   requirement SREQ-00002-1 {
     title: The system shall read the tracker without a token in the command line
     status: approved
@@ -98,17 +98,17 @@ package iris {
       status: draft
     }
 
-    requirement REQ-00003-1 {
+    requirement REQ-00003-1 {                    // ! W-PARENT-IGNORED: its parent: field, below
       @refines SREQ-00001                        // ! E-REF-UNPINNED: a link names a revision
       title: The system shall namespace the external identifier by application
-      parent: SREQ-00001-2                       // ! W-PARENT-IGNORED: nest it or @refines
+      parent: SREQ-00001-2                       // ignored: nest it or @refines
       status: draft
     }
 
-    verification VER-00004-3 {
+    verification VER-00004-3 {                   // ? W-VER-NO-TEST: method: test, and no tests: block
       @requirement REQ-00003-1
       title: Unit tests cover the identifier builder
-      method: test                               // ? W-VER-NO-TEST: no tests: block
+      method: test
     }
 
     class Projection {

@@ -93,8 +93,8 @@ class TestDescriptionFactory : public ::testing::Test {
   }
 
   /// Every description the factory makes, with the name of its document.
-  std::vector<std::pair<std::string, std::unique_ptr<ds::format::ADescription>>> every() const {
-    std::vector<std::pair<std::string, std::unique_ptr<ds::format::ADescription>>> out;
+  std::vector<std::pair<std::string, std::unique_ptr<drift::core::format::ADescription>>> every() const {
+    std::vector<std::pair<std::string, std::unique_ptr<drift::core::format::ADescription>>> out;
     out.emplace_back("scene", ds::format::DescriptionFactory::scene(scene));
     out.emplace_back("report", ds::format::DescriptionFactory::report(report));
     out.emplace_back("answers", ds::format::DescriptionFactory::answers(answers));

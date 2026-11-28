@@ -5,14 +5,14 @@
 #include <string>
 #include <vector>
 
-#include "ds/text/Text.hpp"
+#include "drift/core/text/Text.hpp"
 
 // small text helpers the steps of the check share; not part of any interface
 namespace ds {
 namespace check {
 
-using text::join;
-using text::splitTrimmed;
+using drift::core::text::join;
+using drift::core::text::splitTrimmed;
 
 }  // namespace check
 }  // namespace ds

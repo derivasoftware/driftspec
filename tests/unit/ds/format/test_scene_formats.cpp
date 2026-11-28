@@ -46,7 +46,7 @@ TEST(TestSceneFormats, TheSceneDescribesItselfIntoTheSinkItIsLentWithoutAModel) 
 }
 
 TEST(TestSceneFormats, ThePageIsAnIframeCarryingItWholeWhenAskedToEmbed) {
-  ds::format::FormatOptions options;
+  drift::core::format::FormatOptions options;
   options.title = "p";
   drift::core::emit::JsonSink sink(false, true);
   const std::string page = ds::format::ViewerPage().write(small(), options, sink);

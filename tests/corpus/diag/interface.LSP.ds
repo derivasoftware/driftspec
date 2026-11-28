@@ -2,6 +2,6 @@ package ds {
 
   interface LSP {
     kind: http
-    operation publishDiagnostics(findings) -> none
+    operation publishDiagnostics(findings) -> none   // ? W-OPERATION-NO-BEHAVIOUR: no sequence says how
   }
 }

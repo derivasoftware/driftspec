@@ -66,17 +66,19 @@ TEST_F(TestEmitPrinciples, TheDesignOfDsKeepsTheRulesOfEmit) {
 /// A verbatim text is the whole of its document (DS-474): a description that hands its sink two of them is told by the
 /// rule, as the sink refuses the second when it runs; one, as see-design hands a drawing, is not.
 TEST_F(TestEmitPrinciples, ADescriptionThatHandsTwoVerbatimTextsIsTold) {
-  const std::vector<std::string> twice = broken({{"ds/format.ds", "    sequence ADescription::describe {",
-                                                  "      -> out_sink.verbatim(drawing)\n      -> out_sink.verbatim(again)\n"}});
+  const std::vector<std::string> twice =
+      broken({{"ds/format.ds", "  module format {",
+               "    sequence SceneDescription::say {\n      -> out_sink.verbatim(drawing)\n      -> out_sink.verbatim(again)\n    }\n"}});
   EXPECT_TRUE(has(twice, verbatimOnce));
   const std::vector<std::string> once =
-      broken({{"ds/format.ds", "    sequence ADescription::describe {", "      -> out_sink.verbatim(drawing)\n"}});
+      broken({{"ds/format.ds", "  module format {", "    sequence SceneDescription::say {\n      -> out_sink.verbatim(drawing)\n    }\n"}});
   EXPECT_FALSE(has(once, verbatimOnce));
 }
 
 TEST_F(TestEmitPrinciples, AFormatLentTheJsonSinkIsTold) {
-  const std::vector<std::string> rules = broken({{"ds/format.ds", "    class SceneDescription : ADescription {",
-                                                  "      + dump(out_sink: driftcore@drift@core::emit::JsonSink) -> void\n"}});
+  const std::vector<std::string> rules =
+      broken({{"ds/format.ds", "    class SceneDescription : driftcore@drift@core::format::ADescription {",
+               "      + dump(out_sink: driftcore@drift@core::emit::JsonSink) -> void\n"}});
   EXPECT_TRUE(has(rules, throughInterface));
 }
 

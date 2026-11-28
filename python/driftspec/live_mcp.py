@@ -61,6 +61,9 @@ LIVE_STATE = next(op for op in LIVE.tools() if op.tool.name == "live_state")
 # Each tool, answered through the session's routes: port, arguments and what the call opened.
 CALLS = {"live_open": open_workspace} | {op.tool.name: answering(op) for op in LIVE.tools()}
 
+# The arguments each tool requires, as tools/list states them.
+REQUIRED = {t["name"]: t["inputSchema"].get("required", []) for t in TOOLS}
+
 
 def tool(port: int, name: str, args: dict, opened: dict) -> object:
     """One MCP tool call, answered through the session's routes; a tool there is not raises KeyError."""
@@ -75,28 +78,43 @@ def initialize(port: int, msg: dict, opened: dict) -> dict:
 
 
 def called(port: int, msg: dict, opened: dict) -> dict:
-    """tools/call: the tool's answer as text, or an error result when it fails; an unknown tool raises KeyError."""
-    name, args = msg["params"]["name"], msg["params"].get("arguments", {})
+    """tools/call: the tool's answer as text, or an error result when it fails; an unknown tool, or one called
+    without an argument it requires, raises KeyError with what is wrong (the JSON-RPC invalid params)."""
+    params = msg.get("params") or {}
+    name, args = params.get("name"), params.get("arguments") or {}
+    if name not in CALLS:
+        raise KeyError(f"no tool {name}" if name else "tools/call names no tool")
+    missing = [p for p in REQUIRED[name] if p not in args]
+    if missing:
+        raise KeyError(f"{name} needs {', '.join(missing)}")
     try:
         out = tool(port, name, args, opened)
-    except KeyError:
-        raise
     except Exception as exc:
         return {"content": [{"type": "text", "text": f"error: {exc}"}], "isError": True}
     return {"content": [{"type": "text", "text": out if isinstance(out, str) else json.dumps(out, indent=1)}]}
 
 
-# What each JSON-RPC method answers; any other method with an id answers {}.
+# What each JSON-RPC method answers; any other method with an id answers the error METHOD_NOT_FOUND.
 METHODS = {
     "initialize": initialize,
+    "ping": lambda port, msg, opened: {},
     "tools/list": lambda port, msg, opened: {"tools": TOOLS},
     "tools/call": called,
 }
 
 
+# The JSON-RPC error codes the server answers (JSON-RPC 2.0, section 5.1).
+METHOD_NOT_FOUND, INVALID_PARAMS = -32601, -32602
+
+
 def reply(stdout, i, result=None, error=None) -> None:
+    """One answer on stdout: the result, or the error as its code and message."""
     msg = {"jsonrpc": "2.0", "id": i}
-    msg["result" if error is None else "error"] = result if error is None else {"code": -32000, "message": error}
+    if error is None:
+        msg["result"] = result
+    else:
+        code, message = error
+        msg["error"] = {"code": code, "message": message}
     stdout.write(json.dumps(msg) + "\n")
     stdout.flush()
 
@@ -107,10 +125,10 @@ def answer(port: int, msg: dict, opened: dict, stdout) -> None:
     if method in METHODS:
         try:
             reply(stdout, i, METHODS[method](port, msg, opened))
-        except KeyError:
-            reply(stdout, i, error=f"no tool {msg['params']['name']}")
+        except KeyError as exc:
+            reply(stdout, i, error=(INVALID_PARAMS, exc.args[0]))
     elif i is not None:
-        reply(stdout, i, {})
+        reply(stdout, i, error=(METHOD_NOT_FOUND, f"no method {method}"))
 
 
 def mcp(port: int, stdin=None, stdout=None) -> None:

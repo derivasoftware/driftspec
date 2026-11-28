@@ -3,16 +3,16 @@
 #include <algorithm>
 #include <cstring>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::text::join;
 using parse::Field;
 using parse::TreeReader;
-using text::join;
 
 std::vector<std::string> UseCaseBinder::kinds() const { return {"usecase"}; }
 
@@ -36,7 +36,7 @@ void UseCaseBinder::bind(TSNode node, const BindContext& ctx) const {
   const std::string base = ctx.reader.fieldText(node, Field::base);
   // the use case it specialises is resolved like any artefact link: pinned, followed to its revision (DS-116)
   if (!base.empty())
-    ctx.refer({e.id, std::string(text::trimWhitespace(base)), scope, "inherits", model::Kind::UseCase, e.location, "", {}});
+    ctx.refer({e.id, std::string(drift::core::text::trimWhitespace(base)), scope, "inherits", model::Kind::UseCase, e.location, "", {}});
   annotations_.bind(node, ctx, e.id, scope);
   const uint32_t n = ts_node_named_child_count(node);
   for (uint32_t i = 0; i < n; ++i) {
@@ -48,11 +48,11 @@ void UseCaseBinder::bind(TSNode node, const BindContext& ctx) const {
     out.id = e.id + "::" + out.name;
     out.scope = e.id;
     out.location = ctx.locationOf(o);
-    out.fields["text"] = std::string(text::trimWhitespace(ctx.reader.fieldText(o, Field::text)));
+    out.fields["text"] = std::string(drift::core::text::trimWhitespace(ctx.reader.fieldText(o, Field::text)));
     const std::string returns = types_.bind(ctx.reader.child(o, Field::returns), ctx, scope, out.id, "uses", "", {}, out.location);
     if (!returns.empty()) out.fields["returns"] = returns;
     // the failure it is the end of: one escaping the scenario ends here, not as a failure undeclared (DS-467)
-    const std::string fails = std::string(text::trimWhitespace(ctx.reader.fieldText(o, Field::fails)));
+    const std::string fails = std::string(drift::core::text::trimWhitespace(ctx.reader.fieldText(o, Field::fails)));
     if (!fails.empty()) out.fields["fails"] = fails;
     ctx.declare(out);
     ctx.relate({"contains", e.id, out.id, out.location, ""});

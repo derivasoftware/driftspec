@@ -1,13 +1,13 @@
 #include "ds/render/TableProjector.hpp"
 
+#include "drift/core/text/Text.hpp"
 #include "ds/machine/Table.hpp"
 #include "ds/query/Filter.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace render {
 
-using text::splitTrimmed;
+using drift::core::text::splitTrimmed;
 
 drift::core::render::IrDocument TableProjector::project(const model::Entity& diagram) const {
   drift::core::render::IrDocument out;

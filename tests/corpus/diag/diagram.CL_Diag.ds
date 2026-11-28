@@ -2,13 +2,13 @@
 // model and own only layout. A diagram cannot drift from the model because it
 // does not redraw it; it selects it.
 
-diagram CL_Diag {
+diagram CL_Diag {                  // ! W-FIELD-UNKNOWN, W-FIELD-VALUE: its layout: field, and show: contracts
   kind: class
   include: ds@lsp::*
   include: ds@ds::module_b::*
   exclude: ds@ds::module_b::module_c
   show: contracts, requirements
-  layout:                          // ! W-FIELD-UNKNOWN: ds lays diagrams out itself, a diagram has no layout field
+  layout:                          // ds lays diagrams out itself, a diagram has no layout field
     direction: top-down
     group: lsp
 }

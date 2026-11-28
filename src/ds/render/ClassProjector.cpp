@@ -3,14 +3,14 @@
 #include <algorithm>
 #include <utility>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/query/ClassBoxes.hpp"
 #include "ds/query/Filter.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace render {
 
-using text::splitTrimmed;
+using drift::core::text::splitTrimmed;
 
 drift::core::render::IrDocument ClassProjector::project(const model::Entity& entity) const {
   const model::Entity* diagram = &entity;

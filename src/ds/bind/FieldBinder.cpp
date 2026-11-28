@@ -3,16 +3,16 @@
 #include <algorithm>
 #include <cstring>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::text::join;
 using parse::Field;
 using parse::TreeReader;
-using text::join;
 
 void FieldBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out_entity) const {
   if (ts_node_is_null(node)) return;
@@ -22,7 +22,7 @@ void FieldBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out_e
     if (TreeReader::is(c, "field")) {
       const std::string code = ctx.reader.fieldText(c, Field::code);
       const std::string key = ctx.reader.fieldText(c, Field::key) + (code.empty() ? "" : " " + code);
-      const std::string value = std::string(text::trimWhitespace(ctx.reader.fieldText(c, Field::value)));
+      const std::string value = std::string(drift::core::text::trimWhitespace(ctx.reader.fieldText(c, Field::value)));
       auto existing = out_entity.fields.find(key);
       if (existing == out_entity.fields.end() || existing->second.empty()) {
         out_entity.fields[key] = value;

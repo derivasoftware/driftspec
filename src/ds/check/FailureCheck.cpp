@@ -97,10 +97,10 @@ void FailureCheck::checkFailures(const model::Entity& op) {
   const bool promises = op.fields.count("fails") > 0;
   if (!promises && !boundary) return;
   std::set<std::string> declared;
-  for (const auto& name : text::splitTrimmed(op.field("fails"), ','))
+  for (const auto& name : drift::core::text::splitTrimmed(op.field("fails"), ','))
     if (name != "nothing") declared.insert(name);
   std::set<std::string> escaping;
-  for (const auto& name : text::splitTrimmed(op.field("escapes"), ',')) {
+  for (const auto& name : drift::core::text::splitTrimmed(op.field("escapes"), ',')) {
     escaping.insert(name);
     if (declared.count(name)) continue;
     const std::string how = op.field("escape." + name);
@@ -132,7 +132,7 @@ void FailureCheck::checkScenario(const model::Entity& usecase) {
   std::set<std::string> ended;
   for (const model::Entity* o : outcomesOf(usecase.id))
     if (!o->field("fails").empty()) ended.insert(o->field("fails"));
-  for (const auto& name : text::splitTrimmed(usecase.field("escapes"), ',')) {
+  for (const auto& name : drift::core::text::splitTrimmed(usecase.field("escapes"), ',')) {
     if (ended.count(name)) continue;
     found_.push_back(context_->metamodel().finding(
         model::Code::W_FAILURE_UNDECLARED,
@@ -168,8 +168,8 @@ std::set<std::string> FailureCheck::failureNames() const {
     const model::Entity& e = pair.second;
     if (e.kind == model::Kind::Class || e.kind == model::Kind::Enum || e.kind == model::Kind::Interface) add(e.name);
     if (e.kind == model::Kind::Enum)
-      for (const auto& v : text::splitTrimmed(e.field("values"), ',')) add(v);
-    for (const auto& f : text::splitTrimmed(e.field("fails"), ','))
+      for (const auto& v : drift::core::text::splitTrimmed(e.field("values"), ',')) add(v);
+    for (const auto& f : drift::core::text::splitTrimmed(e.field("fails"), ','))
       if (e.kind != model::Kind::Outcome) add(f);
   }
   return out;

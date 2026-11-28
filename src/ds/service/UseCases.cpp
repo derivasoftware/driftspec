@@ -103,7 +103,7 @@ Outcome SeeDesign::page(const model::Model& model, const Request& request, drift
     focus.clear();
     for (const auto& a : shown) focus.push_back(a.id);
   }
-  format::FormatOptions options;
+  drift::core::format::FormatOptions options;
   options.title = request.getOr("title", "");
   options.css = request.getOr("css", "");
   options.focus = focus;
