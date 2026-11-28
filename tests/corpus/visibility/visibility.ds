@@ -85,15 +85,15 @@ diagram HLD_Store {                    // open the store, and see into stock
   open: shop@store@stock
 }
 
-diagram HLD_Gone {
+diagram HLD_Gone {                    // ! W-DIAGRAM-UNDECLARED: its include, below
   kind: class
-  include: shop@store@shelf::*        // ! W-DIAGRAM-UNDECLARED: no box shelf in the store
+  include: shop@store@shelf::*        // no box shelf in the store
 }
 
-diagram HLD_Bad {
+diagram HLD_Bad {                      // ! W-DIAGRAM-DEPTH: its depth: lots, below
   kind: sequence
   include: shop@front@till::Till::sell
-  depth: lots                          // ! W-DIAGRAM-DEPTH: a number, or * for every level
+  depth: lots                          // a number, or * for every level
 }
 
 diagram SEQ_All {

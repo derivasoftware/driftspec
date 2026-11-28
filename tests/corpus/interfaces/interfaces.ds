@@ -17,16 +17,16 @@ package shop {
     transport: process
     @requirement SREQ-00002-1
 
-    operation buy(sku: string) -> int {
+    operation buy(sku: string) -> int {  // ! W-SCENARIO-UNDECLARED: its exit 3, below
       @requirement SREQ-00001-1
       command: shop buy <sku>
       exit 0: default
       exit 2: refused
-      exit 3: stolen                     // ! W-SCENARIO-UNDECLARED: no such scenario
+      exit 3: stolen                     // no such scenario
     }
 
-    operation price(sku: string) -> int {
-      exit 7: default                    // ! W-OUTCOME-MISMATCH: the trace ends in 0
+    operation price(sku: string) -> int {  // ! W-OUTCOME-MISMATCH: its exit 7, below
+      exit 7: default                    // the trace ends in 0
     }
 
     operation forgotten() -> none        // ? W-OPERATION-NO-BEHAVIOUR: no sequence says how
@@ -53,7 +53,7 @@ package shop {
     -> till::main(sku) -> code
   }
 
-  state web {
+  state web {                            // ! W-VIEW-UNDECLARED: Done -> Ghost, below
     initial Home
 
     view Home {
@@ -83,7 +83,7 @@ package shop {
     Home -> End on help                  // no operation behind it: a label
     Done -> Home on back
     Lost -> Home on back
-    Done -> Ghost on back                // ! W-VIEW-UNDECLARED: not one of its views
+    Done -> Ghost on back                // Ghost is not one of its views
   }
 
   module till {

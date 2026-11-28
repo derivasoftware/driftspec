@@ -20,6 +20,7 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <tuple>
 #include <vector>
 
 namespace {
@@ -558,43 +559,79 @@ TEST_F(TestQualification, EveryExampleANewcomerIsShownChecksClean) {
   EXPECT_GE(examples, 1);
 }
 
+// SREQ-00012-1, MET-04 (DS-630): what a corpus means is the count of each code at each line it marks, not the set of codes
+// it names. A mark is about its own line; one alone on its line is about the next line that is not a comment. `CODE x2`
+// says a line has it twice. A finding on another line than its mark, or one more than marked, fails.
 TEST_F(TestQualification, EveryCorpusMeansExactlyTheFindingsItMarks) {
-  const std::regex code(R"([EW]-[A-Z][A-Z-]+)");
+  const std::regex mark(R"(([EW]-[A-Z][A-Z-]*[A-Z])(?: x(\d+))?)");
+  const std::regex checked(R"(^(\S+?):(\d+):\d+\s+([EW]-[A-Z][A-Z-]+)\s)");
+  const std::regex covered(R"(^([EW]-[A-Z][A-Z-]+)\s+(\S+?):(\d+):\d+)");
+  using Where = std::tuple<std::string, int, std::string>;  // file, line, code
   int corpora = 0;
   for (const auto& dir : std::filesystem::directory_iterator(std::string(DRIFTSPEC_CORPUS_DIR))) {
     if (!dir.is_directory()) continue;
     ++corpora;
-    std::set<std::string> marked, reported, markedCoverage, reportedCoverage;
+    std::map<Where, int> marked, reported, markedCoverage, reportedCoverage;
     for (const auto& f : std::filesystem::recursive_directory_iterator(dir.path())) {
       if (f.path().extension() != ".ds") continue;
       std::ifstream in(f.path());
-      for (std::string line; std::getline(in, line);) {
+      std::vector<std::string> lines;
+      for (std::string line; std::getline(in, line);) lines.push_back(line);
+      const auto comment = [&lines](std::size_t i) {
+        const auto first = lines[i].find_first_not_of(" \t");
+        return first != std::string::npos && lines[i].compare(first, 2, "//") == 0;
+      };
+      for (std::size_t i = 0; i < lines.size(); ++i) {
+        std::size_t at = i;  // a mark alone on its line is about the next line that is not a comment
+        if (comment(i))
+          for (std::size_t j = i + 1; j < lines.size(); ++j)
+            if (lines[j].find_first_not_of(" \t") != std::string::npos && !comment(j)) {
+              at = j;
+              break;
+            }
         for (const auto& [sign, into] :
              {std::make_pair(std::string("// !"), &marked), std::make_pair(std::string("// ?"), &markedCoverage)}) {
-          const auto mark = line.find(sign);
-          if (mark == std::string::npos) continue;
-          for (std::sregex_iterator it(line.begin() + static_cast<long>(mark), line.end(), code), end; it != end; ++it)
-            into->insert(it->str());
+          const auto from = lines[i].find(sign);
+          if (from == std::string::npos) continue;
+          for (std::sregex_iterator it(lines[i].begin() + static_cast<long>(from), lines[i].end(), mark), end; it != end; ++it)
+            (*into)[{f.path().string(), static_cast<int>(at) + 1, (*it)[1].str()}] += (*it)[2].matched ? std::stoi((*it)[2].str()) : 1;
         }
       }
     }
-    const Outcome asked = ds("query " + dir.path().string() + " coverage");
-    std::istringstream coverage(asked.out);
+    std::istringstream coverage(ds("query " + dir.path().string() + " coverage").out);
     for (std::string line; std::getline(coverage, line);) {
       std::smatch m;
-      if (std::regex_search(line, m, code) && m.position(0) == 0) reportedCoverage.insert(m.str());
+      if (std::regex_search(line, m, covered)) ++reportedCoverage[{m[2].str(), std::stoi(m[3].str()), m[1].str()}];
     }
-    EXPECT_EQ(reportedCoverage, markedCoverage) << dir.path().filename() << " (coverage)";
-    const Outcome check = ds("check " + dir.path().string());
-    std::istringstream out(check.out);
+    std::istringstream out(ds("check " + dir.path().string()).out);
     for (std::string line; std::getline(out, line);) {
       std::smatch m;
-      if (line.find(":") != std::string::npos && std::regex_search(line, m, code) && line.find("  " + m.str() + "  ") != std::string::npos)
-        reported.insert(m.str());
+      if (std::regex_search(line, m, checked)) ++reported[{m[1].str(), std::stoi(m[2].str()), m[3].str()}];
     }
-    EXPECT_EQ(reported, marked) << dir.path().filename();
+    const auto said = [](const std::map<Where, int>& has, const std::map<Where, int>& wants) {
+      std::string text;
+      for (const auto& [where, n] : has) {
+        const auto it = wants.find(where);
+        if (it == wants.end() || it->second != n)
+          text += "\n  " + std::get<0>(where) + ":" + std::to_string(std::get<1>(where)) + " " + std::get<2>(where) + " x" +
+                  std::to_string(n) + " (the other side: x" + std::to_string(it == wants.end() ? 0 : it->second) + ")";
+      }
+      return text;
+    };
+    EXPECT_EQ(reportedCoverage, markedCoverage)
+        << dir.path().filename() << " (coverage) reported:" << said(reportedCoverage, markedCoverage)
+        << "\nmarked:" << said(markedCoverage, reportedCoverage);
+    EXPECT_EQ(reported, marked) << dir.path().filename() << " reported:" << said(reported, marked) << "\nmarked:" << said(marked, reported);
   }
   EXPECT_GE(corpora, 5);
+}
+
+// MET-16 (DS-630): driftspec's own design checks with no finding, and stays so: the ratchet at zero. A warning in the
+// design is a change of this test, said in review, not a line in CI's output nobody reads.
+TEST_F(TestQualification, DriftspecsOwnDesignChecksWithNoFinding) {
+  const Outcome checked = ds("check " + std::string(DRIFTSPEC_SOURCE_DIR) + "/design");
+  EXPECT_EQ(checked.code, 0) << checked.out;
+  EXPECT_NE(checked.out.find(" 0 findings"), std::string::npos) << checked.out;
 }
 
 // SREQ-00005-1, DS-350: the text drawing of a large class diagram stays within bounded memory. A cell once took 72

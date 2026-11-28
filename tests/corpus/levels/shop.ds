@@ -45,7 +45,7 @@ package shop {
     -> shell.refund(item)                              // ! W-MSG-UNDECLARED: the shell is written, and has no refund
     sales -> warehouse.take(item, 1)                   // ! E-MSG-ARITY: the counter's take takes one argument
     bank -> warehouse.take(item)                       // ! W-CONSUMES-UNDECLARED: the bank does not say it uses the counter
-    courier -> sales.sell(item)                        // nobody is called courier: a sender nobody designs is text (DS-18)
+    courier -> sales.sell(item)                        // ? W-MESSAGE-NO-OPERATION: sales offers no sell; courier, a sender nobody designs, is text (DS-18)
     sales -> warehouse.restock(item)                   // ? W-MESSAGE-NO-OPERATION: not designed yet
     return 0
   }

@@ -179,11 +179,11 @@ package ds {
     }
 
     class Node {
-      - owns tree: Tree                  // ! E-OWNERSHIP-CYCLE: Node owns Tree, Tree owns Node
+      - owns tree: Tree                  // Node owns Tree, and Tree owns Node
     }
 
     class Tree {
-      - owns root: Node
+      - owns root: Node                  // ! E-OWNERSHIP-CYCLE: reported where the cycle closes
     }
   }
 

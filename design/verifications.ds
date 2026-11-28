@@ -205,18 +205,26 @@ package driftspec {
   verification SVER-00013-2 {
     status: approved
     @requirement SREQ-00012-1
-    title: System tests confirm every oracle corpus means exactly the findings it marks, and every example a newcomer is shown checks clean
+    title: System tests confirm every oracle corpus means exactly the findings it marks, every example a newcomer is shown checks clean, and so does driftspec's own design
     text:
-      For every corpus under tests/corpus/, the codes ds check reports are
-      exactly the codes the corpus marks in its `// !` comments: every rule
-      of the language is fixed by a text that shows it and by the findings
-      it must and must not raise. The corpora live with the tests; examples/
-      holds what a newcomer is shown, and each of its workspaces checks with
-      no finding. Revision 2: the corpora left examples/ (DS-282).
+      For every corpus under tests/corpus/, what ds check reports is exactly
+      what the corpus marks in its `// !` comments, and what ds query coverage
+      lists exactly what it marks in its `// ?` comments: each code, at each
+      line, as many times as marked. A mark is about its own line, or, alone on
+      its line, about the next line that is not a comment; CODE x2 marks a line
+      that has it twice. Every rule of the language is fixed by a text that
+      shows it and by the findings it must and must not raise, where it raises
+      them. The corpora live with the tests; examples/ holds what a newcomer is
+      shown, and each of its workspaces checks with no finding, as does
+      driftspec's own design (the ratchet at zero). Revision 2: the corpora left
+      examples/ (DS-282). Revision 3 (DS-630): counted, by line, and the design
+      held at no finding; a set of codes let a corpus that marks one W-X and
+      raises five, or raises it elsewhere, pass.
     method: test
     tests:
       tests/system/ds/test_qualification.cpp::TestQualification.EveryCorpusMeansExactlyTheFindingsItMarks
       tests/system/ds/test_qualification.cpp::TestQualification.EveryExampleANewcomerIsShownChecksClean
+      tests/system/ds/test_qualification.cpp::TestQualification.DriftspecsOwnDesignChecksWithNoFinding
   }
 
   verification SVER-00012-2 {

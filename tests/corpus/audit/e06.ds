@@ -17,7 +17,7 @@ package e06shop {
       title: Nothing in the store holds the web
       @constraint CST-00601-1
       for class c in e06shop@store
-      never c owns x, x in e06shop@web
+      never c owns x, x in e06shop@web  // ! W-RULE-NEVER-MATCHES: owns starts at an attribute, never at a class
     }
   }
 }
