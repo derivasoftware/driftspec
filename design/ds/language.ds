@@ -2870,6 +2870,7 @@ package driftspec@ds {
           tests:
             tests/integration/ds/render/test_requirements_view.cpp::TestRequirementsView.TheUmbrellaOfARequirement
             tests/integration/ds/render/test_requirements_view.cpp::TestRequirementsViewOfAUseCase.AUseCaseThatRealisesARequirementIsDrawnAsItsCard
+            tests/integration/ds/render/test_requirements_view.cpp::TestRequirementsViewOfAUseCase.ADiagramRootedOnAUseCaseDrawsIt
         }
       }
     }

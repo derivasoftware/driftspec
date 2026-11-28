@@ -330,7 +330,6 @@ package driftspec@ds {
       + RequirementsFilter(metamodel: model::Metamodel, include: std::vector<std::string>, design: bool, verifications: bool, cutOf: std::string)
       + select(model: model::Model) -> std::set<std::string>
       + boxes(model: model::Model) -> std::set<std::string>   // what it selects (DS-423)
-      - static isArtefact(entity: model::Entity) -> bool          // a requirement, a constraint or a verification
     }
 
     // ---- the one walk of a behaviour (DS-130) ---------------------------------------------------
