@@ -2318,6 +2318,7 @@ package driftspec@ds {
           method: test
           tests:
             tests/integration/ds/check/test_values.cpp::TestValues.TwoObjectsOfOneTypeAreTwoLifelines
+            tests/integration/ds/check/test_values.cpp::TestValues.ACallOnSelfInAnExpandedMethodStaysOnItsObjectsLifeline
             tests/integration/ds/check/test_values.cpp::TestValues.AFrameWithNoMessageIsStillDrawn
             tests/integration/ds/render/test_open_boxes.cpp::TestOpenBoxes.DepthStarIsEveryLevelAndNeverAnAbort
             tests/integration/ds/render/test_open_boxes.cpp::TestOpenBoxes.ADepthThatIsNoNumberIsAFindingAndStillDraws

@@ -109,11 +109,11 @@
         "location": "design/ds/query.ds:264"
       },
       "title": "driftspec@ds@query::Query::diagrams\nexpands to: Query::diagrams",
-      "to": "driftspec@ds@query::Query"
+      "to": "driftspec@ds@query::Query|query"
     },
     {
       "dashed": true,
-      "from": "driftspec@ds@query::Query",
+      "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "answers",
       "order": 10,
@@ -138,11 +138,11 @@
         "location": "design/ds/query.ds:268"
       },
       "title": "driftspec@ds@query::Query::entities\nexpands to: Query::entities",
-      "to": "driftspec@ds@query::Query"
+      "to": "driftspec@ds@query::Query|query"
     },
     {
       "dashed": true,
-      "from": "driftspec@ds@query::Query",
+      "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "answers",
       "order": 13,
@@ -167,11 +167,11 @@
         "location": "design/ds/query.ds:272"
       },
       "title": "driftspec@ds@query::Query::relations\nexpands to: Query::relations",
-      "to": "driftspec@ds@query::Query"
+      "to": "driftspec@ds@query::Query|query"
     },
     {
       "dashed": true,
-      "from": "driftspec@ds@query::Query",
+      "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "answers",
       "order": 16,
@@ -196,11 +196,11 @@
         "location": "design/ds/query.ds:276"
       },
       "title": "driftspec@ds@query::Query::artefacts\nexpands to: Query::artefacts",
-      "to": "driftspec@ds@query::Query"
+      "to": "driftspec@ds@query::Query|query"
     },
     {
       "dashed": true,
-      "from": "driftspec@ds@query::Query",
+      "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "answers",
       "order": 19,
@@ -225,11 +225,11 @@
         "location": "design/ds/query.ds:280"
       },
       "title": "driftspec@ds@query::Query::behaviours\nexpands to: Query::behaviours",
-      "to": "driftspec@ds@query::Query"
+      "to": "driftspec@ds@query::Query|query"
     },
     {
       "dashed": true,
-      "from": "driftspec@ds@query::Query",
+      "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "answers",
       "order": 22,
@@ -252,11 +252,11 @@
         "location": "design/ds/query.ds:284"
       },
       "title": "driftspec@ds@query::Query::failures",
-      "to": "driftspec@ds@query::Query"
+      "to": "driftspec@ds@query::Query|query"
     },
     {
       "dashed": true,
-      "from": "driftspec@ds@query::Query",
+      "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "answers",
       "order": 25,
@@ -281,11 +281,11 @@
         "location": "design/ds/query.ds:288"
       },
       "title": "driftspec@ds@query::Query::shows\nexpands to: Query::shows",
-      "to": "driftspec@ds@query::Query"
+      "to": "driftspec@ds@query::Query|query"
     },
     {
       "dashed": true,
-      "from": "driftspec@ds@query::Query",
+      "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "answers",
       "order": 28,
@@ -310,11 +310,11 @@
         "location": "design/ds/query.ds:292"
       },
       "title": "driftspec@ds@query::Query::findings\nexpands to: Query::findings",
-      "to": "driftspec@ds@query::Query"
+      "to": "driftspec@ds@query::Query|query"
     },
     {
       "dashed": true,
-      "from": "driftspec@ds@query::Query",
+      "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "answers",
       "order": 31,
@@ -428,17 +428,6 @@
       "id": "driftspec@ds@query::Query|query",
       "kind": "lifeline",
       "label": "query: Query",
-      "refs": {
-        "location": "design/ds/query.ds:225"
-      },
-      "title": "driftspec@ds@query::Query"
-    },
-    {
-      "classifier": "participant",
-      "href": "#driftspec@ds@query::Query",
-      "id": "driftspec@ds@query::Query",
-      "kind": "lifeline",
-      "label": "Query",
       "refs": {
         "location": "design/ds/query.ds:225"
       },

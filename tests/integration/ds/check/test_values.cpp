@@ -97,6 +97,24 @@ TEST_F(TestValues, TwoObjectsOfOneTypeAreTwoLifelines) {
   EXPECT_EQ(items.size(), 3U);  // item, other and spare
 }
 
+/// A call on self inside a method expanded on an object's lifeline (stock: Stock) stays on that lifeline: it is the same
+/// object, never a second lifeline of its class (DS-585).
+TEST_F(TestValues, ACallOnSelfInAnExpandedMethodStaysOnItsObjectsLifeline) {
+  const auto ir = nlohmann::json::parse(ds::test::irJson(ds::render::IrExport(model, metamodel), "diagram:SEQ_Hold"));
+  std::vector<std::string> stocks;
+  for (const auto& n : ir["nodes"]) {
+    const std::string id = n["id"];
+    if (n["kind"] == "lifeline" && id.rfind("shop@store::Stock", 0) == 0) stocks.push_back(id);
+  }
+  EXPECT_EQ(stocks, std::vector<std::string>{"shop@store::Stock|stock"});
+  bool onItself = false;
+  for (const auto& e : ir["edges"]) {
+    onItself = onItself || (e["kind"] == "message" && e["label"] == "check(sku)" && e["from"] == "shop@store::Stock|stock" &&
+                            e["to"] == "shop@store::Stock|stock");
+  }
+  EXPECT_TRUE(onItself);
+}
+
 TEST_F(TestValues, AFrameWithNoMessageIsStillDrawn) {
   const auto ir = nlohmann::json::parse(ds::test::irJson(ds::render::IrExport(model, metamodel), "diagram:SEQ_Sell"));
   bool receipt = false;

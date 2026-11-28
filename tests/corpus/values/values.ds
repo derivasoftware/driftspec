@@ -24,6 +24,13 @@ package shop {
       + count(item: Item) -> int
       + restock(amount: int) -> void
       + mystery(sku: std::string)
+      + reserve(sku: std::string) -> int
+      - check(sku: std::string) -> int
+    }
+
+    sequence Stock::reserve {
+      -> check(sku) -> ok                            // on self: the same object, its own lifeline (DS-585)
+      return ok
     }
   }
 
@@ -31,6 +38,12 @@ package shop {
     class Till {
       - stock: store::Stock
       + sell(sku: std::string, skus: std::map<std::string, int>) -> int
+      + hold(sku: std::string) -> int
+    }
+
+    sequence Till::hold {
+      self -> stock.reserve(sku) -> ok
+      return ok
     }
 
     sequence Till::sell {
@@ -67,4 +80,10 @@ package shop {
 diagram SEQ_Sell {
   kind: sequence
   include: shop@till::Till::sell
+}
+
+diagram SEQ_Hold {
+  kind: sequence
+  include: shop@till::Till::hold
+  depth: *
 }

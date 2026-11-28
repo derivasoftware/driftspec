@@ -563,6 +563,7 @@ package driftspec@ds {
       - refs model_: model::Model
       - refs cut_: axis::Cut                   // the cut the lifelines stand on, and the calls it follows (DS-231)
       - lifelineOf_: std::map<std::string, std::string>
+      - typeOf_: std::map<std::string, std::string>   // a lifeline's type: a call on self stays on its object (DS-585)
       - boxLines_: std::set<std::string>       // the lifelines that are closed boxes
       + SequenceBuilder(model: model::Model, cut: axis::Cut)
       + closedAround(typeId: std::string) -> std::string
