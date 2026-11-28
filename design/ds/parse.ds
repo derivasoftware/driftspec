@@ -159,6 +159,7 @@ package driftspec@ds {
       @constraint CST-00007-1
       - owns parser_: TSParser
       + Parser()
+      + ~Parser()
       + language() -> TSLanguage             // the grammar it reads with; a parsed file carries it in its tree (DS-374)
       + parseText(path: std::string, text: std::string) -> ParsedFile   // a text that is not UTF-8 is read no further (DS-411)
       + parseFile(path: std::string) -> ParsedFile
