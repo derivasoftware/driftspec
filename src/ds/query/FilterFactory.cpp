@@ -164,10 +164,6 @@ std::set<std::string> StateFilter::select(const model::Model& model) const {
 
 // ---- requirements diagrams -------------------------------------------------------------------
 
-bool RequirementsFilter::isArtefact(const model::Entity& entity) {
-  return entity.kind == model::Kind::Requirement || entity.kind == model::Kind::Constraint || entity.kind == model::Kind::Verification;
-}
-
 RequirementsFilter::RequirementsFilter(const model::Metamodel& metamodel, std::vector<std::string> include, bool design, bool verifications,
                                        std::string cutOf)
     : metamodel_(metamodel), include_(std::move(include)), design_(design), verifications_(verifications), cutOf_(std::move(cutOf)) {}
@@ -179,7 +175,8 @@ std::set<std::string> RequirementsFilter::select(const model::Model& model) cons
     const Pattern pattern(model, text);  // the same reading as a class diagram's (DS-212), read once (DS-385)
     for (const auto& pair : model.entities()) {
       const model::Entity& e = pair.second;
-      if (!isArtefact(e) || e.expected) continue;
+      // what an artefact is, the metamodel says once: a use case is one too, so a diagram rooted on it draws it (DS-622)
+      if (!metamodel_.isArtefact(e.kind) || e.expected) continue;
       if (pattern.takes(e)) roots.insert(e.id);
     }
   }
@@ -202,7 +199,7 @@ std::set<std::string> RequirementsFilter::select(const model::Model& model) cons
         if (from->kind == model::Kind::Method || from->kind == model::Kind::Attribute || from->kind == model::Kind::Operator ||
             from->kind == model::Kind::Operation)
           from = model.find(from->scope);
-        if (from && cut && !isArtefact(*from)) from = model.find(cut->standsFor(from->id));
+        if (from && cut && !metamodel_.isArtefact(from->kind)) from = model.find(cut->standsFor(from->id));
         if (!from || from->expected || selected.count(from->id)) continue;
         selected.insert(from->id);
         grew = true;

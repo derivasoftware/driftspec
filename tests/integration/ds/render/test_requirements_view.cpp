@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 
 #include <nlohmann/json.hpp>
+#include <set>
+#include <string>
 
 #include "IrJson.hpp"
 #include "ds/bind/Binder.hpp"
@@ -107,6 +109,35 @@ TEST(TestRequirementsViewOfAUseCase, AUseCaseThatRealisesARequirementIsDrawnAsIt
   bool realised = false;
   for (const auto& e : doc["edges"]) realised |= e["from"] == "SREQ-00001-1" && e.value("label", "") == "satisfied by";
   EXPECT_TRUE(realised);
+}
+
+/// A use case is an artefact, as the metamodel says once: a diagram rooted on one draws it (DS-622). It drew nothing,
+/// and said nothing.
+TEST(TestRequirementsViewOfAUseCase, ADiagramRootedOnAUseCaseDrawsIt) {
+  const ds::model::Metamodel metamodel;
+  ds::model::Model model{metamodel};
+  ds::parse::Parser parser;
+  ds::bind::Binder binder(model, metamodel);
+  const auto file = parser.parseText("shop.ds",
+                                     "package shop {\n"
+                                     "  usecase UC-00001-1 buy(item: string) -> int {\n"
+                                     "    title: Buy an item\n"
+                                     "    status: draft\n"
+                                     "    outcome default: the order\n"
+                                     "  }\n"
+                                     "}\n"
+                                     "diagram uc_tree {\n"
+                                     "  kind: requirement\n"
+                                     "  include: UC-00001-1\n"
+                                     "}\n");
+  ASSERT_FALSE(file.hasSyntaxErrors) << file.errorDetail;
+  binder.bind(file);
+  ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  const auto doc = nlohmann::json::parse(ds::test::irJson(ds::render::IrExport(model, metamodel), "diagram:uc_tree"));
+  std::set<std::string> drawn;
+  for (const auto& n : doc["nodes"])
+    if (n["classifier"] == "usecase") drawn.insert(n["id"].get<std::string>());
+  EXPECT_EQ(drawn, std::set<std::string>{"UC-00001-1"});  // drawn as its card
 }
 
 TEST(TestRequirementsViewOfAnyAnswer, WhateverAnswersToARequirementIsDrawnAndAMemberThroughItsHolder) {

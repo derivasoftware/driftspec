@@ -103,7 +103,6 @@ class RequirementsFilter : public IFilter {
   std::set<std::string> boxes(const model::Model& model) const override { return select(model); }
 
  private:
-  static bool isArtefact(const model::Entity& entity);  // a requirement, a constraint or a verification
   const model::Metamodel& metamodel_;
   std::vector<std::string> include_;
   bool design_ = true;
