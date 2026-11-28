@@ -77,9 +77,15 @@ TEST(TestLinker, AReferenceBecomesARelationAndAnUnpinnedArtefactIsAnError) {
   EXPECT_TRUE(has(codes, "E-REF-UNPINNED"));
 }
 
-TEST(TestDerivation, ALanguageDsDoesNotKnowIsAFinding) {
-  EXPECT_TRUE(has(codesOf("package shop {\n  language: cobol\n}\n", "derivation"), "W-LANGUAGE-UNKNOWN"));
+TEST(TestDerivation, AnyLanguageMayBeSaidAndOnlyANameThatLooksLikeNoneIsAFinding) {
+  EXPECT_TRUE(has(codesOf("package shop {\n  language: cobl\n}\n", "derivation"), "W-LANGUAGE-UNKNOWN"));
+  EXPECT_FALSE(has(codesOf("package shop {\n  language: cobol\n}\n", "derivation"), "W-LANGUAGE-UNKNOWN"));
   EXPECT_FALSE(has(codesOf("package shop {\n  language: cpp\n}\n", "derivation"), "W-LANGUAGE-UNKNOWN"));
+  // the rule itself (DS-584): any well-formed name, a version after it; a short name a letter off is another language
+  for (const char* said : {"go", "erlang", "prolog", "c++", "objective-c", "python3", "cpp17", "d", "r", "elm", "brainfuck"})
+    EXPECT_EQ(ds::check::Derivation::unknownLanguage(said), "") << said;
+  for (const char* said : {"pyhton", "typescipt", "jvaa", "rustt", "Python", "visual basic", "3d", ""})
+    EXPECT_NE(ds::check::Derivation::unknownLanguage(said), "") << said;
 }
 
 TEST(TestBehaviourTyping, AMessageGivenMoreArgumentsThanItsOperationTakesIsAnError) {

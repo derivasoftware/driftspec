@@ -767,6 +767,9 @@ package driftspec@ds {
       - fillLanguages() -> void {
         @requirement REQ-00084-1
       }
+      + static unknownLanguage(name: std::string) -> std::string {   // DS-584
+        @requirement REQ-00084-1
+      }
     }
 
     class StructureCheck : ACheck {        // ownership, artefacts, extensions and fields

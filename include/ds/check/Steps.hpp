@@ -248,6 +248,10 @@ class Derivation : public IStep {
   std::vector<std::string> needs() const override;
   std::vector<model::Finding> run() override;
 
+  /// Why a box's language is worth a finding: "" for any well-formed name, also one ds does not read yet; a reason
+  /// for a name no language has, or one a letter off a well-known language (DS-584).
+  static std::string unknownLanguage(const std::string& name);
+
  private:
   void fillLanguages();  // what each package and module is written in, held down by containment (DS-86)
   void classify();
