@@ -4,11 +4,11 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/emit/JsonSink.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Report.hpp"
 #include "ds/check/Steps.hpp"
-#include "ds/emit/JsonSink.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
@@ -106,7 +106,7 @@ TEST_F(TestFindingPrinciples, EveryFindingOfADesignCarriesTheSeverityOfItsCode) 
 
 /// The report counts what fails, and its JSON prints each severity by the name of its row (DS-379).
 TEST_F(TestFindingPrinciples, TheReportCountsWhatFailsAndPrintsEachSeverityByName) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   checkAudit();
   const ds::check::Report report = ds::check::Report::of(model, metamodel);
   int fails = 0;

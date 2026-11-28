@@ -4,10 +4,10 @@
 #include <string>
 
 #include "IrJson.hpp"
+#include "drift/core/emit/JsonSink.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
-#include "ds/emit/JsonSink.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
 #include "ds/parse/Parser.hpp"
@@ -101,7 +101,7 @@ TEST_F(TestTableView, TheTableIsDrawnAsSvgAndAsTextWithTheCellAgainstTheMachineM
             std::string::npos)
       << text;
   // the grid a terminal view asks for holds the same table
-  ds::emit::JsonSink sink(false, true);
+  drift::core::emit::JsonSink sink(false, true);
   ds::render::Text(theme()).cells(doc, 0, sink);
   const auto cells = nlohmann::json::parse(sink.result());
   EXPECT_EQ(cells["rows"], 8);  // the headings and their rule, then three events, two lines each (DS-464)

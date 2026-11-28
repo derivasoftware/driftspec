@@ -7,11 +7,11 @@
 #include <vector>
 
 #include "IrJson.hpp"
+#include "drift/core/emit/NotImplemented.hpp"
+#include "drift/core/emit/SinkFactory.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/api/Workspace.hpp"
 #include "ds/check/Report.hpp"
-#include "ds/emit/NotImplemented.hpp"
-#include "ds/emit/SinkFactory.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/parse/Parser.hpp"
@@ -85,7 +85,7 @@ class TestTextOfADesign : public ::testing::Test {
 
   /// The document written by the text sink, found by its name.
   static std::string asText(const ds::format::ADescription& description) {
-    const auto sink = ds::emit::SinkFactory::of("text", false);
+    const auto sink = drift::core::emit::SinkFactory::of("text", false);
     description.describe(*sink);
     return sink->result();
   }
@@ -138,7 +138,7 @@ TEST_F(TestTextOfADesign, EveryOtherDocumentOfADesignHandedToTheTextSinkFailsNam
     try {
       (void)asText(*description);
       FAIL() << "the " << description->name() << " was handed over as text it says nothing of";
-    } catch (const ds::emit::NotImplemented& e) {
+    } catch (const drift::core::emit::NotImplemented& e) {
       EXPECT_EQ(e.document(), description->name());
       EXPECT_EQ(e.technology(), "text");
       EXPECT_EQ(std::string(e.what()), "the " + description->name() + " is not written in text");
@@ -152,7 +152,7 @@ TEST_F(TestTextOfADesign, TheJsonSinkSkipsThePresentationOfEveryDocument) {
     const ds::api::Workspace& ws = *loaded.workspace;
     const ds::check::Report report = ds::check::Report::of(ws.model(), metamodel());
     for (bool pretty : {false, true}) {
-      const auto sink = ds::emit::SinkFactory::of("json", pretty);
+      const auto sink = drift::core::emit::SinkFactory::of("json", pretty);
       ds::format::DescriptionFactory::report(report, loaded.name)->describe(*sink);
       const std::string written = sink->result();
       EXPECT_EQ(written, ds::api::Api(metamodel()).report(ws.model(), pretty)) << loaded.name;
@@ -160,7 +160,7 @@ TEST_F(TestTextOfADesign, TheJsonSinkSkipsThePresentationOfEveryDocument) {
       EXPECT_EQ(written.find("coverage lists them"), std::string::npos) << loaded.name;
     }
     const auto answers = ds::query::Query(ws.model(), metamodel()).ask("entities", "");
-    const auto sink = ds::emit::SinkFactory::of("json", false);
+    const auto sink = drift::core::emit::SinkFactory::of("json", false);
     ds::format::DescriptionFactory::answers(answers)->describe(*sink);
     const std::string written = sink->result();
     EXPECT_EQ(written, ws.ask("entities", "")) << loaded.name;
@@ -181,14 +181,14 @@ TEST_F(TestTextOfADesign, EveryDrawingOfADesignIsWrittenAsItIsByTheTextSinkAndRe
       const std::string name = id.substr(id.find("diagram:") + 8);  // ...diagram:NAME
       const ds::render::IrDocument diagram = *ir.document(id);
       for (const std::string format : {"svg", "text"}) {
-        const auto text = ds::emit::SinkFactory::text();
+        const auto text = drift::core::emit::SinkFactory::text();
         ASSERT_EQ(see.run(model, {{{"format", format}, {"diagram", name}}}, *text).name, "default") << loaded.name << " " << name;
         const std::string expected =
             format == "svg" ? ds::render::Svg(theme()).render(diagram, 0) : ds::render::Text(theme()).render(diagram, false, 0);
         EXPECT_THROW(text->verbatim("again"), std::logic_error) << name;  // the drawing is the whole document
         EXPECT_EQ(text->result(), expected) << loaded.name << " " << name << " " << format;
-        const auto json = ds::emit::SinkFactory::json(false);
-        EXPECT_THROW(see.run(model, {{{"format", format}, {"diagram", name}}}, *json), ds::emit::NotImplemented) << name;
+        const auto json = drift::core::emit::SinkFactory::json(false);
+        EXPECT_THROW(see.run(model, {{{"format", format}, {"diagram", name}}}, *json), drift::core::emit::NotImplemented) << name;
         ++drawn;
       }
     }

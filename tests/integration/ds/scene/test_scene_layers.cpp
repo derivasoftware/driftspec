@@ -2,8 +2,8 @@
 
 #include <string>
 
+#include "drift/core/emit/JsonSink.hpp"
 #include "ds/api/Api.hpp"
-#include "ds/emit/JsonSink.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/parse/Parser.hpp"
@@ -61,7 +61,7 @@ TEST_F(TestSceneLayersOfADesign, TheLayersComeInOrderAndEachAddsItsOwnPartOfTheD
 }
 
 TEST_F(TestSceneLayersOfADesign, TheSceneBuildsTheSameDocumentEveryTime) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const ds::scene::Scene scene(model, metamodel);
   const auto described = [&sink](const ds::scene::SceneDocument& d) {  // the scene's description in the sink (DS-398)
     ds::format::DescriptionFactory::scene(d)->describe(sink);

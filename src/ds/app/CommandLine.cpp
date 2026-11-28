@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-#include "ds/emit/NotImplemented.hpp"
+#include "drift/core/emit/NotImplemented.hpp"
 
 namespace ds {
 namespace app {
@@ -17,7 +17,7 @@ CommandLine::CommandLine() : manual_(metamodel_), commands_(metamodel_, theme_) 
 int CommandLine::run(const std::vector<std::string>& argv) const {
   try {
     return execute(argv);
-  } catch (const emit::NotImplemented& e) {
+  } catch (const drift::core::emit::NotImplemented& e) {
     // a document asked in a technology ds does not write it in: bad usage, as a wrong command line is (DS-398)
     std::cerr << "ds: " << e.what() << "\n";
     return 2;
