@@ -9,10 +9,11 @@
 #include <vector>
 
 #include "drift/core/emit/NotImplemented.hpp"
+#include "drift/core/theme/Theme.hpp"
 #include "ds/app/CommandFactory.hpp"
 #include "ds/app/ICommand.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/theme/Theme.hpp"
+#include "ds/render/Look.hpp"
 
 namespace {
 
@@ -21,8 +22,9 @@ namespace {
 class Commands : public ::testing::Test {
  protected:
   const ds::model::Metamodel metamodel;
-  const ds::theme::Theme theme;
-  const ds::app::CommandFactory factory{metamodel, theme};
+  const ds::render::Look look;
+  const drift::core::theme::Theme& theme = look.theme();
+  const ds::app::CommandFactory factory{metamodel, look};
   const std::string hola = std::string(DRIFTSPEC_EXAMPLES_DIR) + "/hola";
 
   /// How a verb ended, and what it wrote on stdout.

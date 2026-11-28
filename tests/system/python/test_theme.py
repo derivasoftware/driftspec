@@ -2,7 +2,7 @@
 
 A colour written by hand anywhere in what DriftSpec ships fails here: in the engine (src, include, app), the viewer,
 the playground's page, the Python face and the tools that write pages. A colour lives in two places only: the
-theme's values (src/ds/theme/Theme.cpp) and the region of a page between its theme markers, which the theme writes
+theme's values (src/ds/theme/DrawingPalette.cpp, DS-647) and the region of a page between its theme markers, which the theme writes
 (tools/theme.py, checked by the ctest theme_pages). A gradient's mask stop reads alpha, not colour, and is let be.
 
     python tests/system/python/test_theme.py      # the same check without pytest
@@ -16,7 +16,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SHIPPED = ["src", "include", "app", "viewer", "playground/web", "python/driftspec", "tools"]
-VALUES = "src/ds/theme/Theme.cpp"
+VALUES = "src/ds/theme/DrawingPalette.cpp"  # the values, since driftspec draws with driftcore's theme (DS-647)
 # third-party code the site serves as it was published (DS-514): CodeMirror's stylesheet carries its own colours, and
 # a vendored library is kept byte for byte with its licence, never themed; the page sets its look over it
 VENDORED = "playground/web/vendor/"

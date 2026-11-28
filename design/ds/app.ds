@@ -103,7 +103,7 @@ package driftspec@ds {
     requirement REQ-00302-1 {
       status: draft
       @refines REQ-00205-1
-      title: The command line shall reach the engine only through the workspace, the sinks of emit, the language and its manual, the theme, and the parse and drawing of a render-IR document
+      title: The command line shall reach the engine only through the workspace, the sinks of emit, the language and its manual, the look, and the parse and drawing of a render-IR document
       text:
         A command opens a workspace (api's Workspace, its files and what it is loaded for), runs its use case through
         the workspace's interface with the request and the outcome of the service, lends it the sink SinkFactory
@@ -165,6 +165,13 @@ package driftspec@ds {
       if m in a, s behaviour-of m, y in s, y calls o, o in b
     }
 
+    // the engine: driftspec's own and the parts of driftcore it is built on, as its design declares them (DS-647)
+    definition of-the-engine(x) {
+      title: x is of the engine, driftspec's own or a part of driftcore driftspec declares
+      if x in driftspec@ds
+      if x in driftcore@drift@core
+    }
+
     definition a-type(x) {
       title: x is a type: a class (a dataclass among them), an enum or an interface
       if x is class
@@ -212,7 +219,7 @@ package driftspec@ds {
 
     // what the command line reaches of the engine, and nothing else (DS-410, decision 5)
     definition reached-by-the-command-line(x) {
-      title: x is the workspace or what it is opened and run with, a sink of emit's interface or its factory or failure, the language and its manual, the theme, or the parse and drawing of a render-IR document
+      title: x is the workspace or what it is opened and run with, a sink of emit's interface or its factory or failure, the language and its manual, the look (DS-647), or the parse and drawing of a render-IR document
       if x in driftspec@ds@app
       if x = driftspec@ds@workspace
       if x in driftspec@ds@workspace
@@ -226,19 +233,20 @@ package driftspec@ds {
       if x = driftcore@drift@core::emit::NotImplemented
       if x = driftspec@ds@model::Metamodel
       if x = driftspec@ds@model::Manual
+      if x = driftspec@ds@render::Look
       if x in driftspec@ds@theme
-      if x = driftspec@ds@render::IrDocument
-      if x = driftspec@ds@render::Svg
-      if x = driftspec@ds@render::Text
+      if x = driftcore@drift@core::render::IrDocument
+      if x = driftcore@drift@core::render::Svg
+      if x = driftcore@drift@core::render::Text
       if x = driftspec@ds@format::DescriptionFactory
       if x = driftcore@drift@core::format::ADescription
     }
 
     rule the-command-line-reaches-the-engine-through-the-workspace {
-      title: no class of the command line reaches anything of the engine but the workspace, the sinks, the language and its manual, the theme, and the parse and drawing of a render-IR document
+      title: no class of the command line reaches anything of the engine but the workspace, the sinks, the language and its manual, the look, and the parse and drawing of a render-IR document
       @requirement REQ-00302-1
       for class c in driftspec@ds@app
-      never reaches(c, x), x in driftspec@ds, a-type(x), not reached-by-the-command-line(x)
+      never reaches(c, x), of-the-engine(x), a-type(x), not reached-by-the-command-line(x)
     }
 
     // the program's main hands its command line here (DS-311): C++ starts a program at a function, so it is app's one
@@ -253,7 +261,7 @@ package driftspec@ds {
       @requirement REQ-00205-1
       - owns metamodel_: model::Metamodel            // the language, made once where the command starts (DS-341)
       - owns manual_: model::Manual                  // its manual: the commands' exit codes for their help (DS-342)
-      - owns theme_: theme::Theme                    // the style every drawing is written in, made once (DS-393)
+      - owns look_: render::Look                    // the style and notation every drawing is written in, made once (DS-393, DS-647)
       - owns commands_: CommandFactory
       + CommandLine()
       + run(argv: std::vector<std::string>) -> int   // what cannot be read, NotImplemented and BadRequest: said, exit 2
@@ -275,8 +283,8 @@ package driftspec@ds {
     class CommandFactory {
       @requirement REQ-00205-1
       - refs metamodel_: model::Metamodel
-      - refs theme_: theme::Theme
-      + CommandFactory(metamodel: model::Metamodel, theme: theme::Theme)
+      - refs look_: render::Look
+      + CommandFactory(metamodel: model::Metamodel, look: render::Look)
       + of(name: std::string) -> std::unique_ptr<ICommand> fails driftcore@drift@core::emit::NotImplemented
       + static names() -> std::vector<std::string>   // in the order ds --help lists them
     }
@@ -311,7 +319,7 @@ package driftspec@ds {
       @requirement REQ-00205-1
       @requirement REQ-00302-1
       - refs metamodel_: model::Metamodel
-      - refs theme_: theme::Theme                    // what a render-IR document is drawn in (DS-393)
+      - refs look_: render::Look                    // the style and notation a render-IR document is drawn in (DS-393, DS-647)
       - input_: std::string
       - diagram_: std::string
       - format_: std::string
@@ -320,7 +328,7 @@ package driftspec@ds {
       - width_: int
       - height_: int
       - embed_: bool
-      + RenderCommand(metamodel: model::Metamodel, theme: theme::Theme)
+      + RenderCommand(metamodel: model::Metamodel, look: render::Look)
       + name() -> std::string
       + summary() -> std::string
       + declare(sub: CLI::App) -> void
@@ -328,7 +336,7 @@ package driftspec@ds {
       + run() -> service::Outcome fails std::runtime_error, std::invalid_argument, BadRequest, NotImplemented, driftcore@drift@core::emit::NotImplemented
       - document() -> service::Outcome                          // a render-IR document: no workspace, so no viewer
       - request() -> service::Request                           // what see-design is asked: the format and every option given
-      - draw(ir: render::IrDocument) -> std::string             // a render-IR document drawn, handed the document (DS-458)
+      - draw(ir: driftcore@drift@core::render::IrDocument) -> std::string             // a render-IR document drawn, handed the document (DS-458)
       - written(text: std::string, end: std::string, outcome: service::Outcome) -> service::Outcome   // unwritten when -o cannot be
     }
 
@@ -599,7 +607,7 @@ package driftspec@ds {
         -> written(text, end, drawn) -> outcome
         return outcome
       }
-      -> render::IrDocument::parse(text) -> document
+      -> driftcore@drift@core::render::IrDocument::parse(text) -> document
       -> draw(document) -> picture
       -> written(picture, end, drawn) -> outcome
       return outcome
@@ -608,14 +616,14 @@ package driftspec@ds {
     // the one drawing the command line makes itself, of a render-IR document, which has no workspace: its layout and
     // its cells described in compact JSON, a line after (DS-398); a drawing in svg or text as render draws it
     sequence RenderCommand::draw {
-      local svg: render::Svg
-      local text: render::Text
+      local svg: driftcore@drift@core::render::Svg
+      local text: driftcore@drift@core::render::Text
       opt its layout or its cells / described {
         -> driftcore@drift@core::emit::SinkFactory::json(false) -> sink
         alt its layout / layout {
-          -> format::DescriptionFactory::layout(ir, theme_, width_) -> description
+          -> format::DescriptionFactory::layout(ir, look_, width_) -> description
         } else / cells {
-          -> format::DescriptionFactory::cells(ir, theme_, width_) -> description
+          -> format::DescriptionFactory::cells(ir, look_, width_) -> description
         }
         -> description.describe(sink)
         -> sink.result() -> picture

@@ -9,6 +9,7 @@
 
 #include "IrJson.hpp"
 #include "drift/core/emit/JsonSink.hpp"
+#include "drift/core/theme/Theme.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/api/Browser.hpp"
 #include "ds/api/Workspace.hpp"
@@ -21,17 +22,18 @@
 #include "ds/parse/Parser.hpp"
 #include "ds/query/Query.hpp"
 #include "ds/render/IrExport.hpp"
+#include "ds/render/Look.hpp"
 #include "ds/scene/Scene.hpp"
-#include "ds/theme/Theme.hpp"
 
 namespace {
 
 /// The style the drawings are written in, made once for the file (DS-393).
 // built on first use, not when the executable starts: a test reaches the theme only if it uses it (DS-473)
-const ds::theme::Theme& theme() {
-  static const ds::theme::Theme built;
+const ds::render::Look& look() {
+  static const ds::render::Look built;
   return built;
 }
+const drift::core::theme::Theme& theme() { return look().theme(); }
 
 /// Every JSON document ds writes, over designs of every size (DS-397): each writer lent a checked sink, and each
 /// door that builds its own, writes its fields in byte order and the bytes nlohmann writes for the same document,
@@ -104,10 +106,10 @@ TEST_F(TestJsonOfADesign, EveryWriterLentACheckedSinkWritesWhatNlohmannWrote) {
     const ds::render::IrExport ir(model, metamodel());
     for (const auto& id : ir.diagrams()) {
       if (ds::test::irJson(ir, id).size() > 64 * 1024) continue;  // a large drawing lays out slowly in a debug build; the goldens hold one
-      const ds::render::IrDocument diagram = *ir.document(id);
+      const drift::core::render::IrDocument diagram = *ir.document(id);
       for (const char* format : {"layout", "cells"}) {
-        (std::string(format) == "layout" ? ds::format::DescriptionFactory::layout(diagram, theme(), 0)
-                                         : ds::format::DescriptionFactory::cells(diagram, theme(), 0))
+        (std::string(format) == "layout" ? ds::format::DescriptionFactory::layout(diagram, look(), 0)
+                                         : ds::format::DescriptionFactory::cells(diagram, look(), 0))
             ->describe(sink);
         const std::string drawn = sink.result();
         ASSERT_FALSE(drawn.empty());

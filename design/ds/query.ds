@@ -19,7 +19,7 @@ package driftspec@ds {
       title: the query asks the model; it never depends on what draws it
       @requirement REQ-00337-1
       for class c in driftspec@ds@query
-      never m in c, s behaviour-of m, s uses x, x in driftspec@ds@render
+      never m in c, s behaviour-of m, s uses x, driftspec@ds@render::of-render(x)
     }
 
     rule query-knows-no-filter {

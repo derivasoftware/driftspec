@@ -5,7 +5,7 @@
 #include <string_view>
 #include <vector>
 
-#include "ds/render/ComposerFactory.hpp"
+#include "drift/core/render/ComposerFactory.hpp"
 
 namespace ds {
 namespace format {
@@ -90,12 +90,16 @@ void AnswersDescription::say(drift::core::emit::ISink& out_sink) const {
   out_sink.endTable();
 }
 
-LayoutDescription::LayoutDescription(const render::IrDocument& document, const theme::Theme& theme, int width)
-    : document_(document), metrics_(render::Metrics::text(theme.measures(theme::Sink::text))), width_(width) {}
+LayoutDescription::LayoutDescription(const drift::core::render::IrDocument& document, const render::Look& look, int width)
+    : document_(document),
+      look_(look),
+      metrics_(drift::core::render::Metrics::text(look.theme().measures(drift::core::theme::Sink::text))),
+      width_(width) {}
 
 // The placed rectangles and routes of one drawing, in cells; of a drawing made of parts, those of each part. A
 // part is named after the fields its drawing gives: part before parts, nodes before part before routes.
-void LayoutDescription::placed(const render::IrDocument& document, const std::string* part, drift::core::emit::ISink& out_sink) const {
+void LayoutDescription::placed(const drift::core::render::IrDocument& document, const std::string* part,
+                               drift::core::emit::ISink& out_sink) const {
   out_sink.beginRecord();
   if (!document.parts.empty()) {
     if (part) out_sink.field("part").value(*part);
@@ -104,9 +108,10 @@ void LayoutDescription::placed(const render::IrDocument& document, const std::st
     out_sink.endList().endRecord();
     return;
   }
-  const render::Figure figure = render::ComposerFactory::of("boxes", "text", metrics_)->compose(document, width_);
-  const render::IrDocument& parsed = figure.document();
-  const render::LayoutResult& lay = figure.layout;
+  const drift::core::render::Figure figure =
+      drift::core::render::ComposerFactory::of("boxes", "text", metrics_, look_.notation())->compose(document, width_);
+  const drift::core::render::IrDocument& parsed = figure.document();
+  const drift::core::render::LayoutResult& lay = figure.layout;
   out_sink.field("nodes").beginList();
   for (const auto& p : lay.placed) {
     out_sink.beginRecord().field("h").integer(p.rect.h).field("id").value(p.node->id).field("kind").value(p.node->kind);
@@ -116,7 +121,7 @@ void LayoutDescription::placed(const render::IrDocument& document, const std::st
   if (part) out_sink.field("part").value(*part);
   out_sink.field("routes").beginList();
   for (const auto& r : lay.routes) {
-    const render::IrEdge& e = parsed.edges[r.first];
+    const drift::core::render::IrEdge& e = parsed.edges[r.first];
     out_sink.beginRecord().field("from").value(e.from).field("kind").value(e.kind).field("points").beginList();
     for (const auto& pt : r.second.points) out_sink.beginList().integer(pt.x).integer(pt.y).endList();
     out_sink.endList().field("to").value(e.to).endRecord();
@@ -128,8 +133,8 @@ std::string LayoutDescription::name() const { return "layout"; }
 
 void LayoutDescription::say(drift::core::emit::ISink& out_sink) const { placed(document_, nullptr, out_sink); }
 
-CellsDescription::CellsDescription(const render::IrDocument& document, const theme::Theme& theme, int width)
-    : document_(document), text_(theme), width_(width) {}
+CellsDescription::CellsDescription(const drift::core::render::IrDocument& document, const render::Look& look, int width)
+    : document_(document), text_(look.theme(), look.notation()), width_(width) {}
 
 std::string CellsDescription::name() const { return "cells"; }
 

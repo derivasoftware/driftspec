@@ -24,7 +24,7 @@ class TestStateProjector : public ::testing::Test {
     return *model.find("diagram:" + name);
   }
 
-  static const ds::render::IrNode* node(const ds::render::IrDocument& body, const std::string& id) {
+  static const drift::core::render::IrNode* node(const drift::core::render::IrDocument& body, const std::string& id) {
     for (const auto& n : body.nodes) {
       if (n.id == id) return &n;
     }
@@ -36,7 +36,7 @@ class TestStateProjector : public ::testing::Test {
 };
 
 TEST_F(TestStateProjector, TheMachineStartsAtADotAndItsStatesAreNodes) {
-  const ds::render::IrDocument body = ds::render::StateProjector(model, metamodel).project(diagram("states", "STM_Order"));
+  const drift::core::render::IrDocument body = ds::render::StateProjector(model, metamodel).project(diagram("states", "STM_Order"));
   ASSERT_NE(node(body, "shop@order::Order::state::initial"), nullptr);
   EXPECT_EQ(node(body, "shop@order::Order::state::initial")->kind, "initial");
   ASSERT_NE(node(body, "shop@order::Order::state::Paid"), nullptr);

@@ -9,6 +9,9 @@
 #include "IrJson.hpp"
 #include "drift/core/emit/NotImplemented.hpp"
 #include "drift/core/emit/SinkFactory.hpp"
+#include "drift/core/render/Svg.hpp"
+#include "drift/core/render/Text.hpp"
+#include "drift/core/theme/Theme.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/api/Workspace.hpp"
 #include "ds/check/Report.hpp"
@@ -17,11 +20,9 @@
 #include "ds/parse/Parser.hpp"
 #include "ds/query/Query.hpp"
 #include "ds/render/IrExport.hpp"
-#include "ds/render/Svg.hpp"
-#include "ds/render/Text.hpp"
+#include "ds/render/Look.hpp"
 #include "ds/scene/Scene.hpp"
 #include "ds/service/UseCases.hpp"
-#include "ds/theme/Theme.hpp"
 
 /// Every document ds writes as text, over designs of every size (DS-399): the report and the answers described once
 /// and written by the text sink are what ds check and ds query printed before, when each had a writer of its own,
@@ -54,10 +55,11 @@ class TestTextOfADesign : public ::testing::Test {
     static std::vector<Loaded> all;
     return all;
   }
-  static const ds::theme::Theme& theme() {
-    static const ds::theme::Theme t;
+  static const ds::render::Look& look() {
+    static const ds::render::Look t;
     return t;
   }
+  static const drift::core::theme::Theme& theme() { return look().theme(); }
 
   /// What ds check printed before the text sink (ReportText, DS-431, DS-435).
   static std::string printedReport(const ds::check::Report& report, const std::string& workspace) {
@@ -129,11 +131,11 @@ TEST_F(TestTextOfADesign, EveryOtherDocumentOfADesignHandedToTheTextSinkFailsNam
   const ds::scene::SceneDocument scene = ds::scene::Scene(loaded.workspace->model(), metamodel()).build();
   const ds::render::IrExport ir(loaded.workspace->model(), metamodel());
   ASSERT_FALSE(ir.diagrams().empty());
-  const ds::render::IrDocument diagram = *ir.document(ir.diagrams().front());  // the IR as a document (DS-458)
+  const drift::core::render::IrDocument diagram = *ir.document(ir.diagrams().front());  // the IR as a document (DS-458)
   std::vector<std::unique_ptr<drift::core::format::ADescription>> others;
   others.push_back(ds::format::DescriptionFactory::scene(scene));
-  others.push_back(ds::format::DescriptionFactory::layout(diagram, theme(), 0));
-  others.push_back(ds::format::DescriptionFactory::cells(diagram, theme(), 0));
+  others.push_back(ds::format::DescriptionFactory::layout(diagram, look(), 0));
+  others.push_back(ds::format::DescriptionFactory::cells(diagram, look(), 0));
   for (const auto& description : others) {
     try {
       (void)asText(*description);
@@ -179,12 +181,12 @@ TEST_F(TestTextOfADesign, EveryDrawingOfADesignIsWrittenAsItIsByTheTextSinkAndRe
     const ds::render::IrExport ir(model, metamodel());
     for (const auto& id : ir.diagrams()) {
       const std::string name = id.substr(id.find("diagram:") + 8);  // ...diagram:NAME
-      const ds::render::IrDocument diagram = *ir.document(id);
+      const drift::core::render::IrDocument diagram = *ir.document(id);
       for (const std::string format : {"svg", "text"}) {
         const auto text = drift::core::emit::SinkFactory::text();
         ASSERT_EQ(see.run(model, {{{"format", format}, {"diagram", name}}}, *text).name, "default") << loaded.name << " " << name;
-        const std::string expected =
-            format == "svg" ? ds::render::Svg(theme()).render(diagram, 0) : ds::render::Text(theme()).render(diagram, false, 0);
+        const std::string expected = format == "svg" ? drift::core::render::Svg(theme(), look().notation()).render(diagram, 0)
+                                                     : drift::core::render::Text(theme(), look().notation()).render(diagram, false, 0);
         EXPECT_THROW(text->verbatim("again"), std::logic_error) << name;  // the drawing is the whole document
         EXPECT_EQ(text->result(), expected) << loaded.name << " " << name << " " << format;
         const auto json = drift::core::emit::SinkFactory::json(false);

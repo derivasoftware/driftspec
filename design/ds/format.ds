@@ -238,13 +238,13 @@ package driftspec@ds {
     // streams into any sink with nothing kept back; a key is written when it says something
     class IrDescription : driftcore@drift@core::format::ADescription {
       @requirement REQ-00106-4
-      - refs document_: render::IrDocument
-      + IrDescription(document: render::IrDocument)
+      - refs document_: driftcore@drift@core::render::IrDocument
+      + IrDescription(document: driftcore@drift@core::render::IrDocument)
       + name() -> std::string
       - say(out_sink: driftcore@drift@core::emit::ISink) -> void           // structure alone
-      - static node(node: render::IrNode, out_sink: driftcore@drift@core::emit::ISink) -> void
-      - static edge(edge: render::IrEdge, out_sink: driftcore@drift@core::emit::ISink) -> void
-      - static table(table: render::IrTable, out_sink: driftcore@drift@core::emit::ISink) -> void
+      - static node(node: driftcore@drift@core::render::IrNode, out_sink: driftcore@drift@core::emit::ISink) -> void
+      - static edge(edge: driftcore@drift@core::render::IrEdge, out_sink: driftcore@drift@core::emit::ISink) -> void
+      - static table(table: driftcore@drift@core::render::IrTable, out_sink: driftcore@drift@core::emit::ISink) -> void
       - static text(name: std::string_view, value: std::string, out_sink: driftcore@drift@core::emit::ISink) -> void      // only when it holds something
       - static refs(refs: std::map<std::string, std::string>, out_sink: driftcore@drift@core::emit::ISink) -> void        // in their map's order, only when any
       - static texts(name: std::string_view, values: std::vector<std::string>, out_sink: driftcore@drift@core::emit::ISink) -> void
@@ -253,22 +253,23 @@ package driftspec@ds {
     // ds render -f layout: where each node and route goes, in cells, for hosts that draw themselves
     class LayoutDescription : driftcore@drift@core::format::ADescription {
       @requirement REQ-00106-4
-      - refs document_: render::IrDocument   // the diagram as a document (DS-458): no text read back
-      - owns metrics_: render::Metrics
+      - refs document_: driftcore@drift@core::render::IrDocument   // the diagram as a document (DS-458): no text read back
+      - owns metrics_: driftcore@drift@core::render::Metrics
       - width_: int
-      + LayoutDescription(document: render::IrDocument, theme: theme::Theme, width: int)   // measured as the theme measures text in a terminal (DS-393)
+      + LayoutDescription(document: driftcore@drift@core::render::IrDocument, look: render::Look, width: int)   // measured as its theme measures text in, placed with its notation (DS-647) a terminal (DS-393)
+      - refs look_: render::Look   // its notation, which the composer reads (DS-647)
       + name() -> std::string
       - say(out_sink: driftcore@drift@core::emit::ISink) -> void           // structure alone
-      - placed(document: render::IrDocument, part: std::string, out_sink: driftcore@drift@core::emit::ISink) -> void   // a part names itself
+      - placed(document: driftcore@drift@core::render::IrDocument, part: std::string, out_sink: driftcore@drift@core::emit::ISink) -> void   // a part names itself
     }
 
     // ds render -f cells: the terminal's coloured cells
     class CellsDescription : driftcore@drift@core::format::ADescription {
       @requirement REQ-00106-4
-      - refs document_: render::IrDocument
-      - owns text_: render::Text
+      - refs document_: driftcore@drift@core::render::IrDocument
+      - owns text_: driftcore@drift@core::render::Text
       - width_: int
-      + CellsDescription(document: render::IrDocument, theme: theme::Theme, width: int)    // drawn in the theme (DS-393)
+      + CellsDescription(document: driftcore@drift@core::render::IrDocument, look: render::Look, width: int)    // drawn in its theme with its notation (DS-393, DS-647)
       + name() -> std::string
       - say(out_sink: driftcore@drift@core::emit::ISink) -> void           // structure alone
     }
@@ -281,9 +282,9 @@ package driftspec@ds {
       + static scene(document: scene::SceneDocument) -> std::unique_ptr<driftcore@drift@core::format::ADescription>
       + static report(report: check::Report, workspace: std::string) -> std::unique_ptr<driftcore@drift@core::format::ADescription>   // the workspace as the door was given it; "" by default, for a door that has none
       + static answers(answers: std::vector<query::Answer>) -> std::unique_ptr<driftcore@drift@core::format::ADescription>
-      + static ir(document: render::IrDocument) -> std::unique_ptr<driftcore@drift@core::format::ADescription>   // a diagram's render-IR (DS-418)
-      + static layout(document: render::IrDocument, theme: theme::Theme, width: int) -> std::unique_ptr<driftcore@drift@core::format::ADescription>
-      + static cells(document: render::IrDocument, theme: theme::Theme, width: int) -> std::unique_ptr<driftcore@drift@core::format::ADescription>
+      + static ir(document: driftcore@drift@core::render::IrDocument) -> std::unique_ptr<driftcore@drift@core::format::ADescription>   // a diagram's render-IR (DS-418)
+      + static layout(document: driftcore@drift@core::render::IrDocument, look: render::Look, width: int) -> std::unique_ptr<driftcore@drift@core::format::ADescription>
+      + static cells(document: driftcore@drift@core::render::IrDocument, look: render::Look, width: int) -> std::unique_ptr<driftcore@drift@core::format::ADescription>
     }
 
     // ---- what is no description yet: writers found by name ----------------------------------

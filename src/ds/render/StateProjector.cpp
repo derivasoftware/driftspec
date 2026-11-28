@@ -12,10 +12,10 @@ namespace render {
 
 using drift::core::text::splitTrimmed;
 
-IrDocument StateProjector::project(const model::Entity& diagram) const {
-  IrDocument out;
-  std::vector<IrNode>& nodes = out.nodes;
-  std::vector<IrEdge>& edges = out.edges;
+drift::core::render::IrDocument StateProjector::project(const model::Entity& diagram) const {
+  drift::core::render::IrDocument out;
+  std::vector<drift::core::render::IrNode>& nodes = out.nodes;
+  std::vector<drift::core::render::IrEdge>& edges = out.edges;
   std::set<std::string> drawn;
   for (const auto& machine : query::StateFilter(splitTrimmed(diagram.field("include"), ',')).machines(model_)) {  // DS-127
     const model::Entity* state = model_.find(machine);
@@ -24,7 +24,7 @@ IrDocument StateProjector::project(const model::Entity& diagram) const {
     const auto box = [&](const std::string& name) {
       const std::string id = state->id + "::" + name;
       if (!drawn.insert(id).second) return id;
-      IrNode node;  // a capsule (DS-442)
+      drift::core::render::IrNode node;  // a capsule (DS-442)
       node.id = id;
       node.kind = "state";
       node.label = name;
@@ -67,13 +67,13 @@ IrDocument StateProjector::project(const model::Entity& diagram) const {
     const std::string initial = written.initial();  // the one written, else where the defaults are (DS-249)
     if (!initial.empty()) {
       const std::string start = state->id + "::initial";
-      IrNode dot;
+      drift::core::render::IrNode dot;
       dot.id = start;
       dot.kind = "initial";
       dot.classifier = "initial";
       dot.title = "where " + state->name + " starts";
       nodes.push_back(dot);
-      edges.push_back(IrEdge::between(start, box(initial), "association"));
+      edges.push_back(drift::core::render::IrEdge::between(start, box(initial), "association"));
     }
     for (const model::WrittenTransition& move : state->transitions) {  // in the order written: the first jumps go down
       box(move.from);
@@ -82,13 +82,13 @@ IrDocument StateProjector::project(const model::Entity& diagram) const {
     for (const std::string& name : written.states()) box(name);  // a state a rule computes is drawn though no jump names it
     for (const std::string& name : written.finals()) {           // each final state ends in a bullseye (DS-442)
       const std::string end = state->id + "::final::" + name;
-      IrNode bullseye;
+      drift::core::render::IrNode bullseye;
       bullseye.id = end;
       bullseye.kind = "final";
       bullseye.classifier = "final";
       bullseye.title = state->name + " ends in " + name;
       nodes.push_back(bullseye);
-      edges.push_back(IrEdge::between(box(name), end, "association"));
+      edges.push_back(drift::core::render::IrEdge::between(box(name), end, "association"));
     }
     for (const auto& member : model_.index().members(state->id)) {  // a view no transition names is still drawn: it is the finding
       const model::Entity& view = *model_.find(member);
@@ -106,7 +106,7 @@ IrDocument StateProjector::project(const model::Entity& diagram) const {
       std::string in;
       for (const std::string& caller : callers) in += (in.empty() ? "" : ", ") + caller;
       const std::string from = box(move.from);
-      IrEdge edge = IrEdge::between(from, box(move.to), "association");
+      drift::core::render::IrEdge edge = drift::core::render::IrEdge::between(from, box(move.to), "association");
       edge.label = label;
       if (!in.empty()) edge.title = event + " is called in " + in;  // one nobody calls says nothing
       edges.push_back(edge);

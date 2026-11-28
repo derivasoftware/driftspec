@@ -9,7 +9,7 @@ namespace render {
 
 using drift::core::text::splitTrimmed;
 
-IrDocument RequirementProjector::project(const model::Entity& diagram) const {
+drift::core::render::IrDocument RequirementProjector::project(const model::Entity& diagram) const {
   const std::vector<std::string> showList = splitTrimmed(diagram.field("show"), ',');
   const std::set<std::string> show(showList.begin(), showList.end());
   const bool withDesign = show.empty() || show.count("design");
@@ -19,12 +19,12 @@ IrDocument RequirementProjector::project(const model::Entity& diagram) const {
       query::RequirementsFilter(metamodel_, splitTrimmed(diagram.field("include"), ','), withDesign, withVerifications, diagram.id)
           .select(model_);
   const axis::Cut cut(model_, metamodel_, diagram);  // what answers to a requirement is the box that stands for it (DS-231)
-  IrDocument out;
+  drift::core::render::IrDocument out;
   for (const auto& id : selected) {
     const model::Entity& e = *model_.find(id);
     // an artefact, or a use case, is drawn as its card: id, stereotype with its status, title
     const bool card = isArtefact(e) || e.kind == model::Kind::UseCase;
-    IrNode node;
+    drift::core::render::IrNode node;
     node.id = id;
     node.kind = "box";
     node.label = card ? e.id : e.name;
@@ -63,8 +63,9 @@ IrDocument RequirementProjector::project(const model::Entity& diagram) const {
     }
     if (!selected.count(r.from) || !selected.count(r.to)) continue;
     if (!said.insert(r.kind + "|" + r.from + "|" + r.to).second) continue;
-    IrEdge edge = r.kind == "refines" ? IrEdge::between(r.from, r.to, "realization")  // the parent above
-                                      : IrEdge::between(r.to, r.from, "dependency");
+    drift::core::render::IrEdge edge = r.kind == "refines"
+                                           ? drift::core::render::IrEdge::between(r.from, r.to, "realization")  // the parent above
+                                           : drift::core::render::IrEdge::between(r.to, r.from, "dependency");
     edge.label = r.kind == "refines"          ? "refines"
                  : r.kind == "verifies"       ? "verified by"
                  : r.kind == "satisfies"      ? "satisfied by"

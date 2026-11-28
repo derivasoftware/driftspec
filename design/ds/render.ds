@@ -6,7 +6,6 @@
 
 package driftspec@ds {
 
-
   module render {
     @requirement REQ-00006-1                 // a diagram turned into the render-IR of its kind
     @requirement REQ-00007-1                 // the IR drawn as SVG and as terminal text
@@ -96,113 +95,6 @@ package driftspec@ds {
     }
 
     // ---- the IR: what a diagram prints, in the plantuml family's vocabulary ----
-
-    dataclass IrNode {
-      @requirement REQ-00006-1
-      + id: std::string
-      + kind: std::string
-      + label: std::string
-      + classifier: std::string
-      + stereotype: std::string
-      + parent: std::string
-      + title: std::string
-      + href: std::string
-      + part: std::string                   // the part of the drawing it belongs to, in a drawing made of several
-      + abstract: std::optional<bool>        // said of a class or an interface, either way; of anything else not said (DS-418)
-      + refs: std::map<std::string, std::string>
-      + sections: std::vector<std::vector<std::string>>
-      + sectionKinds: std::vector<std::string>
-      + span: std::pair<int, int>
-      + dividers: std::vector<std::pair<int, std::string>>
-      // whether a section of a box holds members, written as signatures; any other holds what a closed box
-      // offers, all of one kind (DS-244)
-      + static holdsMembers(sectionKind: std::string) -> bool {
-        @requirement REQ-00064-5
-      }
-      + static badgeOf(classifier: std::string, abstract: bool) -> std::string {   // the same letter in every drawing (DS-118)
-        @requirement REQ-00006-1
-      }
-    }
-
-    dataclass IrEdge {
-      @requirement REQ-00006-1
-      + from: std::string
-      + to: std::string
-      + kind: std::string
-      + label: std::string
-      + title: std::string
-      + href: std::string
-      + part: std::string                   // the part of the drawing it belongs to, in a drawing made of several
-      + dashed: bool
-      + order: int
-      + refs: std::map<std::string, std::string>
-      + static between(from: std::string, to: std::string, kind: std::string) -> IrEdge   // an edge saying nothing else yet (DS-418)
-    }
-
-    // a drawing that is a table (DS-251): a corner, the headings of its columns, and its rows; a cell
-    // says what it is, and the renderers draw each kind its own way
-    dataclass IrCell {
-      @requirement REQ-00006-1
-      + text: std::string
-      + kind: std::string
-      + title: std::string
-    }
-
-    dataclass IrRow {
-      @requirement REQ-00006-1
-      + label: std::string
-      + title: std::string
-      + owns many cells: std::vector<IrCell>
-    }
-
-    dataclass IrTable {
-      @requirement REQ-00006-1
-      + corner: std::string
-      + columns: std::vector<std::string>
-      + owns many rows: std::vector<IrRow>
-    }
-
-    dataclass IrDocument {
-      @requirement REQ-00006-1
-      @requirement REQ-00251-1
-      + kind: std::string                    // the diagram's kind, how it is drawn (DS-443)
-      + title: std::string
-      + notice: std::string
-      + table: std::optional<IrTable>        // when written and with columns, the document is drawn as this table (DS-418)
-      + owns many nodes: std::vector<IrNode>
-      + owns many edges: std::vector<IrEdge>
-      // a drawing made of several, each drawn as itself and placed beside the last: a tour (DS-245)
-      + parts: std::vector<std::string>
-      + static parse(json: std::string) -> IrDocument
-      + part(name: std::string) -> IrDocument
-      + bundled() -> IrDocument
-      - static refsOf(j: nlohmann::json) -> std::map<std::string, std::string>   // what parse reads of a node or an edge (DS-477)
-      - static text(j: nlohmann::json, key: const char*) -> std::string
-    }
-
-    // All of it is JSON reads and field writes, so only what it creates can be told.
-    sequence IrDocument::parse {
-      local doc: IrDocument
-      loop each node of the JSON {
-        local node: IrNode
-      }
-      loop each edge of the JSON {
-        local edge: IrEdge
-      }
-      return doc
-    }
-
-    sequence IrDocument::bundled {
-      local out: IrDocument                  // title, notice and nodes copied
-      loop each edge {
-        alt same ends, kind, dash and link as an earlier edge {
-          // its label and title are joined to the first one's, a line each
-        } else {
-          // kept as it is
-        }
-      }
-      return out
-    }
 
     // ---- render's architecture (DS-372): what holds it together, each decision a rule that fires when it is broken ----
 
@@ -297,23 +189,23 @@ package driftspec@ds {
     // what draws a diagram: the SVG and the terminal drawings (DS-464)
     definition draws(c) {
       title: c is one of the drawings, which draw a composed figure
-      if c = driftspec@ds@render::Svg
-      if c = driftspec@ds@render::Text
+      if c = driftcore@drift@core::render::Svg
+      if c = driftcore@drift@core::render::Text
     }
 
     // what places a diagram, below the drawings: a composer, render's box projection, the sequence projection (DS-464)
     definition places(x) {
       title: x composes a figure, or projects the IR into what the layout's engines place
-      if x inherits driftspec@ds@render::IComposer
-      if x = driftspec@ds@render::Layout
-      if x = driftspec@ds@render::SequenceProjection
-      if x = driftspec@ds@render::TableProjection
+      if x inherits driftcore@drift@core::render::IComposer
+      if x = driftcore@drift@core::render::Layout
+      if x = driftcore@drift@core::render::SequenceProjection
+      if x = driftcore@drift@core::render::TableProjection
     }
 
     rule the-drawings-place-nothing {
       title: no drawing depends on a composer or a projection, so a drawing reaches what places only through IComposer
       @requirement REQ-00217-1
-      for class c in driftspec@ds@render, class x in driftspec@ds@render
+      for class c, class x
       where draws(c), places(x)
       never depends(c, x)
     }
@@ -321,12 +213,19 @@ package driftspec@ds {
     rule the-drawings-know-no-layout {
       title: no drawing depends on the layout module, so where a diagram's parts land is the engines', below the drawing
       @requirement REQ-00217-1
-      for class c in driftspec@ds@render
+      for class c
       where draws(c)
       never depends(c, x), x in driftcore@drift@core::layout
     }
 
     // what projects a diagram: the export, the projectors and what they are built of (DS-372)
+    // render's classes: driftspec's own and the part of driftcore's render it declares (DS-647)
+    definition of-render(c) {
+      title: c is a class of render, driftspec's or the part of driftcore's render driftspec draws with
+      if c in driftspec@ds@render
+      if c in driftcore@drift@core::render
+    }
+
     definition projects(c) {
       title: c is the export, a projector, the one that names them, what a projector is built of, or the drawings of a model's diagrams through the export
       if c = driftspec@ds@render::IrExport
@@ -355,24 +254,24 @@ package driftspec@ds {
     rule the-drawings-read-only-the-ir {
       title: no class of render that draws depends on the model, so the drawings read the IR alone
       @requirement REQ-00216-1
-      for class c in driftspec@ds@render
-      where not projects(c)
+      for class c
+      where of-render(c), not projects(c)
       never depends(c, x), x in driftspec@ds@model
     }
 
     rule the-drawings-ask-no-query {
       title: no class of render that draws depends on the query, so what a drawing shows is what its IR says
       @requirement REQ-00216-1
-      for class c in driftspec@ds@render
-      where not projects(c)
+      for class c
+      where of-render(c), not projects(c)
       never depends(c, x), x in driftspec@ds@query
     }
 
     rule the-drawings-know-no-cut {
       title: no class of render that draws depends on the axis, so a cut is the projection's and the drawing sees what it lifted
       @requirement REQ-00216-1
-      for class c in driftspec@ds@render
-      where not projects(c)
+      for class c
+      where of-render(c), not projects(c)
       never depends(c, x), x in driftspec@ds@axis
     }
 
@@ -381,8 +280,8 @@ package driftspec@ds {
     // it, its IR exported from the model and drawn by Svg
     class Drawings {
       @requirement REQ-00244-1
-      + static svg(model: model::Model, metamodel: model::Metamodel, theme: theme::Theme, diagram: std::string, width: int) -> std::string
-      + static of(model: model::Model, metamodel: model::Metamodel, theme: theme::Theme) -> std::map<std::string, std::string>
+      + static svg(model: model::Model, metamodel: model::Metamodel, look: Look, diagram: std::string, width: int) -> std::string
+      + static of(model: model::Model, metamodel: model::Metamodel, look: Look) -> std::map<std::string, std::string>
     }
 
     // the projection (DS-369): the projector of a diagram's kind draws its body, from what the query's filter of the
@@ -395,10 +294,10 @@ package driftspec@ds {
       - refs metamodel_: model::Metamodel     // the language of the model: the kinds it draws by name (DS-351)
       + IrExport(model: model::Model, metamodel: model::Metamodel)
       + diagrams() -> std::vector<std::string>
-      + document(diagramId: std::string) -> std::optional<IrDocument> {
+      + document(diagramId: std::string) -> std::optional<driftcore@drift@core::render::IrDocument> {
         @requirement REQ-00057-1
       }
-      - static documentHead(diagram: model::Entity, out_document: IrDocument) -> void   // the diagram's kind and title, filled in one place (DS-443)
+      - static documentHead(diagram: model::Entity, out_document: driftcore@drift@core::render::IrDocument) -> void   // the diagram's kind and title, filled in one place (DS-443)
     }
 
     sequence IrExport::diagrams {
@@ -425,7 +324,7 @@ package driftspec@ds {
     class IProjector {
       @requirement REQ-00006-1
       + ~IProjector()
-      + abstract project(diagram: model::Entity) -> IrDocument   // the body, as a document IrDescription writes (DS-418)
+      + abstract project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument   // the body, as a document IrDescription writes (DS-418)
     }
 
     // the one place that names the projectors, by the kind of diagram they draw: a class diagram for any other kind
@@ -465,10 +364,10 @@ package driftspec@ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       + ClassProjector(model: model::Model, metamodel: model::Metamodel)
-      + project(diagram: model::Entity) -> IrDocument {
+      + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
         @requirement REQ-00057-1
       }
-      - closeBoxes(doc: IrDocument, cut: axis::Cut) -> IrDocument {
+      - closeBoxes(doc: driftcore@drift@core::render::IrDocument, cut: axis::Cut) -> driftcore@drift@core::render::IrDocument {
         @requirement REQ-00064-5
         @requirement REQ-00126-1
         @requirement REQ-00137-1
@@ -537,7 +436,7 @@ package driftspec@ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       + SequenceProjector(model: model::Model, metamodel: model::Metamodel)
-      + project(diagram: model::Entity) -> IrDocument {
+      + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
         @requirement REQ-00049-3
         @requirement REQ-00056-1
         @requirement REQ-00129-1
@@ -557,8 +456,8 @@ package driftspec@ds {
     // follows the calls
     class SequenceBuilder {
       @requirement REQ-00049-3
-      + owns many nodes: std::vector<IrNode>   // the lifelines, in the order they are met
-      + owns many edges: std::vector<IrEdge>   // the messages, each with its order
+      + owns many nodes: std::vector<driftcore@drift@core::render::IrNode>   // the lifelines, in the order they are met
+      + owns many edges: std::vector<driftcore@drift@core::render::IrEdge>   // the messages, each with its order
       + order: int                             // the order the next message takes
       - refs model_: model::Model
       - refs cut_: axis::Cut                   // the cut the lifelines stand on, and the calls it follows (DS-231)
@@ -581,7 +480,7 @@ package driftspec@ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       + TourProjector(model: model::Model, metamodel: model::Metamodel)
-      + project(diagram: model::Entity) -> IrDocument {
+      + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
         @requirement REQ-00139-1
       }
     }
@@ -605,7 +504,7 @@ package driftspec@ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       + StateProjector(model: model::Model, metamodel: model::Metamodel)
-      + project(diagram: model::Entity) -> IrDocument {
+      + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
         @requirement REQ-00062-1
         @requirement REQ-00144-1
         @requirement REQ-00146-1
@@ -617,7 +516,7 @@ package driftspec@ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       + TableProjector(model: model::Model, metamodel: model::Metamodel)
-      + project(diagram: model::Entity) -> IrDocument {
+      + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
         @requirement REQ-00006-1
       }
     }
@@ -627,7 +526,7 @@ package driftspec@ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       + RequirementProjector(model: model::Model, metamodel: model::Metamodel)
-      + project(diagram: model::Entity) -> IrDocument {
+      + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
         @requirement REQ-00050-1
         @requirement REQ-00131-1
       }
@@ -636,317 +535,23 @@ package driftspec@ds {
 
     // ---- the layout: geometry the two drawings share ----
 
-    dataclass Point {
-      @requirement REQ-00007-1
-      + x: int
-      + y: int
-    }
-
-    dataclass Rect {
-      @requirement REQ-00007-1
-      + x: int
-      + y: int
-      + w: int
-      + h: int
-    }
-
-    dataclass Route {
-      @requirement REQ-00007-1
-      @requirement REQ-00251-1
-      + owns many points: std::vector<Point>
-      + curve: bool                          // a smooth curve through the points (DS-443)
-      + label: std::optional<Point>          // where its label goes, when the router chose
-    }
-
-    dataclass Placed {
-      @requirement REQ-00007-1
-      + refs node: IrNode
-      + owns rect: Rect
-    }
-
-    dataclass LayoutResult {
-      @requirement REQ-00007-1
-      + owns many placed: std::vector<Placed>
-      + owns many routes: std::map<size_t, Route>
-    }
-
     // ---- what a drawing draws: a figure composed below it (DS-400) ------------------------------------------------
-
-    // a diagram composed: the document it draws and where each node and route lands, in the metrics of the technology
-    // that draws it; a drawing draws a figure and places nothing. It owns a document composing made, and refers to one
-    // it draws as it is, which outlives it; where a node lands points into that document, so a figure is moved, never
-    // copied
-    dataclass Figure {
-      @requirement REQ-00007-1
-      + owns owned: IrDocument               // the document composing made, when it made one: boxes bundle what a closed box holds
-      + refs source: IrDocument              // the document composed from, when it is drawn as it is; it outlives the figure
-      + owns layout: LayoutResult
-      + owns sequence: std::optional<SequenceLayout>   // a sequence's lanes, rows and frames, when the figure is one
-      + owns table: std::optional<TableLayout>   // a table's columns, rows and lines, when the figure is one
-      + Figure()
-      + document() -> IrDocument             // the one it was composed from, or the one composing made
-    }
-
-    // what composes one kind of diagram for one technology: a document in, its figure out, within a width
-    class IComposer {
-      @requirement REQ-00007-1
-      + ~IComposer()
-      + abstract compose(doc: IrDocument, width: int) -> Figure
-    }
-
-    // a box diagram composed for SVG: in pixels, its edges routed as its kind is drawn (DS-443)
-    class BoxesSvgComposer : IComposer {
-      @requirement REQ-00007-1
-      - owns metrics_: Metrics
-      + BoxesSvgComposer(metrics: Metrics)
-      + compose(doc: IrDocument, width: int) -> Figure
-    }
-
-    // a box diagram composed for a terminal: in cells, its edges orthogonal, as a terminal draws every kind
-    class BoxesTextComposer : IComposer {
-      @requirement REQ-00007-1
-      - owns metrics_: Metrics
-      + BoxesTextComposer(metrics: Metrics)
-      + compose(doc: IrDocument, width: int) -> Figure
-    }
-
-    sequence BoxesSvgComposer::compose {
-      local figure: Figure
-      local layout: Layout
-      self -> doc.bundled() -> bundled
-      self -> layout.place(bundled, width, true) -> placed           // routed as its kind is drawn (DS-443)
-      return figure
-    }
-
-    sequence BoxesTextComposer::compose {
-      local figure: Figure
-      local layout: Layout
-      self -> doc.bundled() -> bundled
-      self -> layout.place(bundled, width, false) -> placed
-      return figure
-    }
-
-    // the one place that names the composers, one per kind of diagram and technology
-    class ComposerFactory {
-      @requirement REQ-00007-1
-      + static of(kind: std::string, technology: std::string, metrics: Metrics) -> std::unique_ptr<IComposer>
-    }
-
-    sequence ComposerFactory::of {
-      local svg: BoxesSvgComposer
-      local text: BoxesTextComposer
-      local sequence: SequenceComposer
-      local table: TableComposer
-      opt boxes drawn in SVG / boxes-svg {
-        return svg
-      }
-      opt boxes drawn in a terminal / boxes-text {
-        return text
-      }
-      opt a sequence, in SVG or in a terminal / sequence {
-        return sequence                      // one engine: the sink's metrics make the difference (DS-464)
-      }
-      opt a table, in SVG or in a terminal / table {
-        return table
-      }
-      fail std::invalid_argument
-    }
-
-    // a sequence of the render-IR as the layout's sequence graph: lifelines as lanes, messages between two of them by
-    // row, frames that span rows as blocks; what each stands for kept beside it, in the same order (DS-464)
-    class SequenceProjection {
-      @requirement REQ-00007-1
-      - owns graph_: driftcore@drift@core::layout::SequenceGraph
-      - refs many lanes_: std::vector<const IrNode*>
-      - refs many messages_: std::vector<const IrEdge*>
-      - refs many blocks_: std::vector<const IrNode*>
-      - laneOf_: std::map<std::string, std::size_t>
-      + SequenceProjection(doc: IrDocument)
-      + graph() -> driftcore@drift@core::layout::SequenceGraph
-      + lanes() -> std::vector<const IrNode*>
-      + messages() -> std::vector<const IrEdge*>
-      + blocks() -> std::vector<const IrNode*>
-      + laneOf() -> std::map<std::string, std::size_t>   // a lifeline's lane, by its id
-      + takeLaneOf() -> std::map<std::string, std::size_t>   // handed over: the projection keeps none after
-    }
-
-    // a table of the render-IR as the layout's table graph: each text as the sink writes it, measured word by word in
-    // characters (DS-466); a sink that marks a cell in its text is measured with its marks (DS-464)
-    class TableProjection {
-      @requirement REQ-00007-1
-      - owns graph_: driftcore@drift@core::layout::TableGraph
-      - words_: std::vector<std::vector<std::string>>
-      + TableProjection(doc: IrDocument, marked: bool)
-      + graph() -> driftcore@drift@core::layout::TableGraph
-      + words() -> std::vector<std::vector<std::string>>   // each text's words, in the graph's reading order
-      - measured(text: std::string) -> driftcore@drift@core::layout::TableText
-    }
-
-    // a table composed for a sink: projected as the sink writes its cells and placed by the layout's table engine
-    // with the sink's metrics, the same proportions in pixels or in cells (DS-464)
-    class TableComposer : IComposer {
-      @requirement REQ-00007-1
-      - owns metrics_: Metrics
-      + TableComposer(metrics: Metrics)
-      + compose(doc: IrDocument, width: int) -> Figure
-    }
-
-    // each text read back in the lines the engine broke it into
-    sequence TableComposer::compose {
-      local projection: TableProjection
-      local engine: driftcore@drift@core::layout::ITableEngine
-      -> driftcore@drift@core::layout::TableSpacing::of(advance, lineHeight) -> spacing
-      -> driftcore@drift@core::layout::EngineFactory::table(spacing) -> made
-      -> engine.place(graph) -> placed
-      return figure
-    }
-
-    // where a table lands, composed for one technology: each column's edge and width, the headings' height, each row's
-    // top and height, and each text in the lines it is written on, as the sink writes it
-    dataclass TableLayout {
-      @requirement REQ-00007-1
-      + columnX: std::vector<int>
-      + columnWidth: std::vector<int>
-      + headHeight: int
-      + rowY: std::vector<int>
-      + rowHeight: std::vector<int>
-      + width: int
-      + height: int
-      + padX: int
-      + lineHeight: int
-      + corner: std::vector<std::string>
-      + headings: std::vector<std::vector<std::string>>
-      + labels: std::vector<std::vector<std::string>>
-      + cells: std::vector<std::vector<std::vector<std::string>>>
-    }
-
-    // a sequence composed for a sink: projected into the layout's graph and placed by its sequence engine with the
-    // sink's metrics, the same proportions in pixels or in cells, its marks given the least room they need (DS-464)
-    class SequenceComposer : IComposer {
-      @requirement REQ-00007-1
-      - owns metrics_: Metrics
-      + SequenceComposer(metrics: Metrics)
-      + compose(doc: IrDocument, width: int) -> Figure
-    }
-
-    // what each place stands for read back from the projection
-    sequence SequenceComposer::compose {
-      local projection: SequenceProjection
-      local engine: driftcore@drift@core::layout::ISequenceEngine
-      opt there is no lifeline / no-lane {
-        return figure
-      }
-      -> driftcore@drift@core::layout::SequenceSpacing::of(advance, lineHeight, smallAdvance, least) -> spacing
-      -> driftcore@drift@core::layout::EngineFactory::sequence(spacing) -> made
-      -> engine.place(graph) -> placed
-      return figure
-    }
-
-    // where a sequence lands, composed for one technology: its lanes, its messages in order and the row each lands on,
-    // its frames, its size and the proportions its marks are drawn with; everything points into the figure's document
-    dataclass SequenceLayout {
-      @requirement REQ-00007-1
-      + owns many lanes: std::vector<Lane>
-      + laneOf: std::map<std::string, size_t>
-      + refs many messages: std::vector<const IrEdge*>
-      + owns many rows: std::vector<SequenceRow>
-      + owns many frames: std::vector<SequenceFrame>
-      + width: int
-      + height: int
-      + margin: int                          // around the drawing, above the heads
-      + headHeight: int
-      + selfWidth: int                       // how far a message to its own lane loops out
-    }
-
-    // where one message of a sequence lands: the top of its row, the line its arrow runs on, the bottom of its row
-    dataclass SequenceRow {
-      @requirement REQ-00007-1
-      + top: int
-      + line: int
-      + bottom: int
-    }
-
-    // where a frame of a sequence lands: the messages it spans, its four sides and its elses
-    dataclass SequenceFrame {
-      @requirement REQ-00007-1
-      + refs node: IrNode
-      + first: int
-      + last: int
-      + top: int
-      + bottom: int
-      + left: int
-      + right: int
-      + owns many dividers: std::vector<SequenceDivider>
-    }
-
-    // an else of a frame: the message it comes before, where its line lands, and the condition it says
-    dataclass SequenceDivider {
-      @requirement REQ-00007-1
-      + row: int
-      + y: int
-      + label: std::string
-    }
-
-    dataclass Metrics {                      // the runtime table of sizes: one for SVG pixels, one for terminal cells
-      @requirement REQ-00007-1
-      @requirement REQ-00231-1              // its text measures are the theme's (DS-393)
-      + CHAR_W: int
-      + LINE_H: int
-      + SMALL_W: int                         // a character of small text: the theme's measures (DS-464)
-      + SEQ_PAD_LEAST: int                   // the least room around a sequence head's label: a terminal's box needs 4
-      + SEQ_HEAD_LEAST: int                  // the least room a head is drawn in: a terminal's box, 3 rows
-      + SEQ_SELF_LEAST: int                  // the least room a message to its own lane is drawn in: a terminal's loop, 3 rows
-      + SEQ_FRAME_LEAST: int                 // the least room between a frame's edge and the next: a terminal's row
-      + TABLE_MARKS: int                     // whether a table's cells are marked in their text: a terminal's "! " and "·"
-      + PAD_X: int
-      + PAD_Y: int
-      + SECTION_GAP: int
-      + BADGE_W: int
-      + DOT_W: int
-      + NOTE_FOLD: int
-      + GAP_X: int
-      + GAP_Y: int
-      + LANE: int
-      + LANE_PAD: int
-      + CONTAINER_PAD: int
-      + CONTAINER_LABEL_H: int
-      + ASPECT: double
-      + static svg(text: theme::Measures) -> Metrics
-      + static text(text: theme::Measures) -> Metrics
-    }
-
-    // The layout itself, in one table of metrics (DS-185).
-    class Layout {
-      @requirement REQ-00007-1
-      - m_: Metrics
-      + Layout(m: Metrics)
-      + sizeOf(node: IrNode) -> Rect                                  // from its text alone
-      + place(doc: IrDocument, maxWidth: int, asItsKind: bool) -> LayoutResult {   // layered, wrapped to the width, routed as its kind asks (DS-443)
-        @requirement REQ-00210-1                 // the drawing's nested boxes placed by driftcore's layout (DS-603)
-        @requirement REQ-00211-1                 // the layout is used here and knows nothing of the model
-        @requirement REQ-00212-1                 // the layout is used here and knows nothing of render
-        @requirement REQ-00213-1                 // the engine and the router reached through IEngine and IRouter, from their factories
-      }
-      - static longest(lines: std::vector<std::string>) -> size_t
-      - static isHierarchy(kind: std::string) -> bool   // inheritance or realization: a base above what derives (DS-477)
-    }
-
-    // the IR as a graph for the layout's layered engine (DS-392): each node a frame under its parent, a container
-    // layered with the width of its label, any other node sized from its text, every edge told whether it points up;
-    // the places come back in whole units
-    sequence Layout::place {
-      local node: IrNode
-      local engine: driftcore@drift@core::layout::IEngine           // from the layout's EngineFactory
-      local graph: driftcore@drift@core::layout::Graph
-      loop each node of the document {
-        -> sizeOf(node) -> size
-      }
-      -> engine.place(graph) -> placed
-      return result
-    }
 
     // How driftcore draws DriftSpec's words (DS-613): each classifier's badge, each node kind's shape, each edge kind's
     // tips, the actor, the member sections and the state diagram's curves, as ds's render names them in code today.
+    // how driftspec draws (DS-647): its palette as driftcore's theme and its notation, what driftcore's renderer reads,
+    // built once where a door starts and handed on by reference
+    class Look {
+      @requirement REQ-00007-1
+      @requirement REQ-00231-1
+      - owns palette_: theme::DrawingPalette
+      - owns theme_: driftcore@drift@core::theme::Theme
+      - owns notation_: DrawingNotation
+      + Look()
+      + const theme() -> driftcore@drift@core::theme::Theme
+      + const notation() -> driftcore@drift@core::render::Notation
+    }
+
     class DrawingNotation {
       @requirement REQ-00007-1
       - notation_: drift::core::render::Notation
@@ -954,219 +559,376 @@ package driftspec@ds {
       + const notation() -> drift::core::render::Notation
     }
 
-    class Svg {                              // the SVG drawing, with its links, tooltips and script
-      @requirement REQ-00007-1
-      @requirement REQ-00251-1               // a curve drawn as a smooth path, its label where its router put it
-      @requirement REQ-00234-1
-      @requirement REQ-00231-1
-      - owns metrics_: Metrics                 // in pixels, its text measured as the theme measures it
-      - style_: std::string                    // the stylesheet every drawing carries, written from the theme
-      - sequenceStyle_: std::string            // what a sequence adds to it
-      + Svg(theme: theme::Theme)
-      + render(doc: IrDocument, maxWidth: int) -> std::string   // a box diagram through the composer of boxes in SVG
-      + draw(figure: Figure) -> std::string                          // a figure as it is composed: nothing placed here (DS-400)
-      - kMarkerByKind: std::map<std::string, std::string>   // the marker an edge of each kind ends in
-      - kSeqScript: char                     // the script a sequence carries, so it folds and links wherever it is shown
-      - static idPrefix(title: std::string) -> std::string           // FNV-1a of the title in base 36: several drawings share a page
-      - static markers(px: std::string) -> std::string               // the arrowheads and diamonds, defined once per drawing
-      - static splitParams(text: std::string) -> std::vector<std::string>   // on top-level commas
-      - static typed(type: std::string) -> std::string
-      - static memberMarkup(line: std::string) -> std::pair<std::string, std::string>   // a member's line as coloured tspans
-      - static num(v: int) -> std::string                            // and a double: whole pixels
-      - emitNode(p: Placed, px: std::string) -> std::string          // a box, a container or a note where it was placed
-      - static emitEdge(e: IrEdge, route: Route, px: std::string) -> EdgeMarkup
-      - static dataAttrs(refs: std::map<std::string, std::string>) -> std::string
-      - sequenceSvg(figure: Figure) -> std::string                   // a sequence where its figure placed it
-      - tableSvg(figure: Figure) -> std::string                      // a table where its figure placed it (DS-251, DS-464)
-      - static besideEachOther(drawings: std::vector<std::pair<std::string, std::string>>, maxWidth: int) -> std::string   // the parts of a drawing (DS-245)
-    }
-
-    // an edge drawn in SVG: its path, and its label written apart so every label goes above every path
-    - dataclass EdgeMarkup {
-      @requirement REQ-00007-1
-      + path: std::string
-      + label: std::string
-    }
-
-    // a lifeline of a sequence drawn in SVG: its node, the x of its centre and the width of its head
-    dataclass Lane {                         // a lifeline's lane: in a sequence's composed layout (DS-400)
-      @requirement REQ-00007-1
-      + refs node: IrNode
-      + cx: int
-      + headW: int
-    }
-
-    class Text {                             // the terminal drawing, box characters and optional colour
-      @requirement REQ-00007-1
-      @requirement REQ-00234-1
-      @requirement REQ-00231-1
-      - owns pen_: TextPen
-      + Text(theme: theme::Theme)
-      + render(doc: IrDocument, color: bool, maxWidth: int) -> std::string   // a box diagram through the composer of boxes in text
-      + draw(figure: Figure, color: bool) -> std::string             // a figure as it is composed: nothing placed here (DS-400)
-      + cells(doc: IrDocument, maxWidth: int, out_sink: driftcore@drift@core::emit::ISink) -> void   // as one value where the sink lent stands (DS-397)
-      - member(g: Grid, x: int, y: int, line: std::string) -> void       // a member's line: visibility and types coloured
-      - box(g: Grid, p: Placed) -> void                                 // its frame, its header and its sections
-      - container(g: Grid, p: Placed) -> void                           // its frame and its label
-      - static marker(kind: std::string, dx: int, dy: int) -> std::string   // the glyph of an edge entering its target moving in (dx, dy)
-      - edge(g: Grid, e: IrEdge, route: Route, byId: std::map<std::string, const Placed*>) -> void
-      - sequenceGrid(figure: Figure) -> Grid                            // lifelines as columns, messages as rows, where its figure placed them
-      - classGrid(figure: Figure) -> Grid                              // the boxes and edges where the figure placed them
-      - static isSequence(doc: IrDocument) -> bool                      // a node of it is a lifeline
-      - static contentWidth(maxWidth: int) -> int                       // the grid keeps a one-cell margin on each side
-      - tableGrid(figure: Figure) -> Grid                               // a row of headings, a rule, the rows, where its figure placed them
-      - partsGrid(doc: IrDocument, maxWidth: int) -> Grid               // the parts one under the other (DS-245)
-    }
-
-    // What a change a diff marks is drawn as in a terminal (DS-419): its mark and its colour.
-    dataclass ChangeMark {
-      @requirement REQ-00007-1
-      + mark: std::string
-      + colour: std::string
-    }
-
-    // What the terminal drawing draws with (DS-393): the metrics in cells and each role's colour, read from the theme once.
-    dataclass TextPen {
-      @requirement REQ-00007-1
-      @requirement REQ-00231-1
-      + owns M: Metrics
-      + muted: std::string
-      + name: std::string
-      + type: std::string
-      + publicMember: std::string
-      + privateMember: std::string
-      + protectedMember: std::string
-      + badge: std::string
-      + note: std::string
-      + container: std::string
-      + edge: std::string
-      + against: std::string
-      + owns added: ChangeMark
-      + owns removed: ChangeMark
-      + owns renamed: ChangeMark
-      + owns changed: ChangeMark
-      + cellColours: std::map<std::string, std::uint32_t>   // what a host that paints cells gives each colour
-      + badges: std::map<std::string, std::string>          // a badge's colour by its classifier, one per kind (DS-441)
-      + abstractBadge: std::string
-      + TextPen(t: theme::Theme)
-      + changeMarkOf(change: std::string) -> ChangeMark      // one it does not name is drawn as changed
-      + badgeColour(classifier: std::string, abstract: bool) -> std::string   // its kind's, an abstract class's, or the badge's
-    }
-
     // ---- what the drawings keep to their source files ----
 
+  }
+}
 
-    // the character grid Text fills, cell by cell (DS-371): each cell a glyph, its colour and what an edge drew there
-    - class Grid {
-      @requirement REQ-00007-1
-      - minX_: int
-      - minY_: int
-      - w_: int
-      - h_: int
-      - cells_: std::vector<Cell>
-      - palette_: std::vector<std::string>   // the colours the cells name, "" first: the default
-      - long_: std::vector<std::string>      // the glyphs longer than one code point
-      - kMaxCells: std::size_t               // the most it holds, some 128 million characters (DS-350)
-      + Grid(minX: int, minY: int, w: int, h: int)
-      + at(x: int, y: int) -> Cell              // none outside the grid
-      + put(x: int, y: int, glyph: std::string_view, color: std::string_view) -> void   // a glyph read where it is, never copied first
-      + text(x: int, y: int, s: std::string, color: std::string_view) -> void   // one code point per cell
-      + line(x: int, y: int, horizontal: bool, dashed: bool, color: std::string_view) -> void   // joins with what another edge drew
-      + encode(rgb: std::map<std::string, std::uint32_t>) -> std::string
-      + columns() -> int
-      + rows() -> int
-      + paste(other: Grid, row: int) -> void    // another grid copied onto this one, its first row at row
-      + dump(color: bool) -> std::string
-      + frame(r: Rect, rounded: bool, color: std::string_view) -> void
-      + clear(r: Rect) -> void                  // what a box covers is not drawn through
-      - static sized(w: int, h: int) -> std::size_t   // a drawing too large to hold as text is refused (DS-350)
-      - paint(color: std::string_view) -> std::uint8_t     // the colour's index in the palette, added the first time
-      - setGlyph(c: Cell, glyph: std::string_view) -> void
-      - glyphOf(c: Cell) -> std::string_view
-    }
+// The part of driftcore's render (drift::core::render) that driftspec uses, as a consumer may know it: its
+// types and their public operations; no sequence, no rule, nothing private (DS-647). The design of render itself is
+// driftcore's; tools/check_core_surface.py keeps every name here in it.
+package driftcore {
+  package drift {
+    module core {
+      module render {
+        dataclass IrNode {
+          + id: std::string
+          + kind: std::string
+          + label: std::string
+          + classifier: std::string
+          + stereotype: std::string
+          + parent: std::string
+          + title: std::string
+          + href: std::string
+          + part: std::string                   // the part of the drawing it belongs to, in a drawing made of several
+          + abstract: std::optional<bool>        // said of a class or an interface, either way; of anything else not said (DS-418)
+          + refs: std::map<std::string, std::string>
+          + sections: std::vector<std::vector<std::string>>
+          + sectionKinds: std::vector<std::string>
+          + span: std::pair<int, int>
+          + dividers: std::vector<std::pair<int, std::string>>
+        }
 
-    // one character of the drawing, in 7 bytes (DS-350): its UTF-8 bytes inline, the index of its colour in the grid's
-    // palette and what an edge drew there; a longer glyph is kept in the grid's list and found by its index
-    - dataclass Cell {
-      @requirement REQ-00007-1
-      + kLong: std::uint8_t                   // the size that says glyph holds the index of a long glyph
-      + glyph: std::array<char, 4>
-      + size: std::uint8_t
-      + colour: std::uint8_t
-      + line: std::uint8_t                    // 1 horizontal, 2 vertical, 3 both
-    }
+        dataclass IrEdge {
+          + from: std::string
+          + to: std::string
+          + kind: std::string
+          + label: std::string
+          + title: std::string
+          + href: std::string
+          + part: std::string                   // the part of the drawing it belongs to, in a drawing made of several
+          + dashed: bool
+          + order: int
+          + refs: std::map<std::string, std::string>
+          + static between(from: std::string, to: std::string, kind: std::string) -> IrEdge   // an edge saying nothing else yet (DS-418)
+        }
 
-    // a lifeline of a sequence drawn as text: its id, its label, the column of its centre and its width
-    - dataclass SeqLine {
-      @requirement REQ-00007-1
-      + id: std::string
-      + label: std::string
-      + centre: int
-      + width: int
-    }
+        // a drawing that is a table (DS-251): a corner, the headings of its columns, and its rows; a cell
+        // says what it is, and the renderers draw each kind its own way
+        dataclass IrCell {
+          + text: std::string
+          + kind: std::string
+          + title: std::string
+        }
 
-    // metrics is the pixel table, made from the theme's measures with the Svg. A box diagram is composed below
-    // and drawn as it is composed (DS-400); the drawing comes back as a name.
-    sequence Svg::render {
-      local composer: IComposer
-      opt the document is a table / table-document {
-        -> ComposerFactory::of(kind, technology, metrics_) -> table       // a table, in SVG (DS-464)
-        -> composer.compose(doc, maxWidth) -> composedTable
-        -> draw(composedTable) -> drawing
-        return drawing
+        dataclass IrRow {
+          + label: std::string
+          + title: std::string
+          + owns many cells: std::vector<IrCell>
+        }
+
+        dataclass IrTable {
+          + corner: std::string
+          + columns: std::vector<std::string>
+          + owns many rows: std::vector<IrRow>
+        }
+
+        dataclass IrDocument {
+          + kind: std::string                    // the diagram's kind, how it is drawn (DS-443)
+          + title: std::string
+          + notice: std::string
+          + table: std::optional<IrTable>        // when written and with columns, the document is drawn as this table (DS-418)
+          + owns many nodes: std::vector<IrNode>
+          + owns many edges: std::vector<IrEdge>
+          // a drawing made of several, each drawn as itself and placed beside the last: a tour (DS-245)
+          + parts: std::vector<std::string>
+          + static parse(json: std::string) -> IrDocument
+          + part(name: std::string) -> IrDocument
+          + bundled() -> IrDocument
+        }
+
+        dataclass Point {
+          + x: int
+          + y: int
+        }
+
+        dataclass Rect {
+          + x: int
+          + y: int
+          + w: int
+          + h: int
+        }
+
+        dataclass Route {
+          + owns many points: std::vector<Point>
+          + curve: bool                          // a smooth curve through the points (DS-443)
+          + label: std::optional<Point>          // where its label goes, when the router chose
+        }
+
+        dataclass Placed {
+          + refs node: IrNode
+          + owns rect: Rect
+        }
+
+        dataclass LayoutResult {
+          + owns many placed: std::vector<Placed>
+          + owns many routes: std::map<size_t, Route>
+          + owns bounds: Rect                     // the canvas: the origin and everything placed and routed (DS-524)
+        }
+
+        // a diagram composed: the document it draws and where each node and route lands, in the metrics of the technology
+        // that draws it; a drawing draws a figure and places nothing. It owns a document composing made, and refers to one
+        // it draws as it is, which outlives it; where a node lands points into that document, so a figure is moved, never
+        // copied
+        dataclass Figure {
+          + owns owned: IrDocument               // the document composing made, when it made one: boxes bundle what a closed box holds
+          + refs source: IrDocument              // the document composed from, when it is drawn as it is; it outlives the figure
+          + owns layout: LayoutResult
+          + owns sequence: std::optional<SequenceLayout>   // a sequence's lanes, rows and frames, when the figure is one
+          + owns table: std::optional<TableLayout>   // a table's columns, rows and lines, when the figure is one
+          + owns canvas: std::optional<Rect>   // the frame a box drawing takes when its caller gives one: a pair drawn alike (DS-549)
+          + Figure()
+          + document() -> IrDocument             // the one it was composed from, or the one composing made
+        }
+
+        // what composes one kind of diagram for one technology: a document in, its figure out, within a width
+        class IComposer {
+          + ~IComposer()
+          + abstract compose(doc: IrDocument, width: int) -> Figure
+        }
+
+        // a box diagram composed for SVG: in pixels, its edges routed as its kind is drawn (DS-443)
+        // ---- the language's words, as the drawing reads them (driftcore L4 to L7, DS-499) ------------------------------
+        // The IR names a node's drawing, an edge's kind, a box's classifier and a diagram's kind in the language's words; the
+        // language fills one Notation where it starts and hands it to what draws. A word it does not hold is drawn plainly.
+        class Notation {
+          + badge(classifier: std::string, letter: std::string) -> Notation
+          + plainBadge(letter: std::string, abstractLetter: std::string) -> Notation
+          + shape(kind: std::string, shape: Shape) -> Notation
+          + edge(kind: std::string, edge: EdgeStyle) -> Notation
+          + actor(classifier: std::string) -> Notation
+          + members(sectionKind: std::string) -> Notation
+          + curved(diagramKind: std::string) -> Notation
+          + badged(kind: std::string) -> Notation
+          + dashed(kind: std::string) -> Notation
+          + leastWidth(units: int) -> Notation
+          + kindClasses(kind: std::string, classes: std::string) -> Notation
+          + classifierPrefix(prefix: std::string) -> Notation
+          + badgeOf(classifier: std::string, abstract: bool) -> std::string   // its letter, the plain one, or its initial
+          + shapeOf(kind: std::string) -> Shape                               // plain for a kind it does not hold
+          + edgeOf(kind: std::string) -> EdgeStyle                            // a text arrow, no SVG tip, for one it does not hold
+          + isActor(classifier: std::string) -> bool
+          + holdsMembers(sectionKind: std::string) -> bool
+          + routesCurved(diagramKind: std::string) -> bool
+          + isLane(kind: std::string) -> bool
+          + isBadged(kind: std::string) -> bool
+          + isDashed(kind: std::string) -> bool
+          + leastWidthOf() -> int
+          + classesOf(kind: std::string) -> std::string                       // the classes it names, or pr-<kind>
+          + classifierClassOf(classifier: std::string) -> std::string         // its prefix and the classifier
+        }
+
+        // the tips the core draws at an edge's end
+        enum EdgeTip {
+          none, triangle, diamondFilled, diamond, arrow
+        }
+
+        // how an edge of one kind is drawn: its tips in SVG and in text, and what it means to the layout
+        dataclass EdgeStyle {
+          + svg: EdgeTip
+          + text: EdgeTip
+          + dashed: bool
+          + hierarchy: bool                      // its target above its source
+          + atSource: bool                       // its tip sits on its source, the whole
+          + bothEnds: bool                       // a tip at each end, the source's pointing out of it (DS-524)
+          + outsideLayers: bool                  // it orders no layer, routed between them anyway (DS-525)
+        }
+
+        class BoxesSvgComposer : IComposer {
+          + BoxesSvgComposer(metrics: Metrics, notation: Notation)
+          + compose(doc: IrDocument, width: int) -> Figure
+        }
+
+        // a box diagram composed for a terminal: in cells, its edges orthogonal, as a terminal draws every kind
+        class BoxesTextComposer : IComposer {
+          + BoxesTextComposer(metrics: Metrics, notation: Notation)
+          + compose(doc: IrDocument, width: int) -> Figure
+        }
+
+        // the one place that names the composers, one per kind of diagram and technology
+        class ComposerFactory {
+          + static of(kind: std::string, technology: std::string, metrics: Metrics, notation: Notation) -> std::unique_ptr<IComposer> fails std::invalid_argument
+        }
+
+        // a sequence of the render-IR as the layout's sequence graph: lifelines as lanes, messages between two of them by
+        // row, frames that span rows as blocks; what each stands for kept beside it, in the same order (DS-464)
+        class SequenceProjection {
+          + SequenceProjection(doc: IrDocument, notation: Notation)   // its lifelines and actors as the notation reads them
+          + graph() -> layout::SequenceGraph
+          + lanes() -> std::vector<const IrNode*>
+          + messages() -> std::vector<const IrEdge*>
+          + blocks() -> std::vector<const IrNode*>
+          + laneOf() -> std::map<std::string, std::size_t>   // a lifeline's lane, by its id
+          + takeLaneOf() -> std::map<std::string, std::size_t>   // handed over: the projection keeps none after
+        }
+
+        // a table of the render-IR as the layout's table graph: each text as the sink writes it, measured word by word in
+        // characters (DS-466); a sink that marks a cell in its text is measured with its marks (DS-464)
+        class TableProjection {
+          + TableProjection(doc: IrDocument, marked: bool)
+          + graph() -> layout::TableGraph
+          + words() -> std::vector<std::vector<std::string>>   // each text's words, in the graph's reading order
+        }
+
+        // a table composed for a sink: projected as the sink writes its cells and placed by the layout's table engine
+        // with the sink's metrics, the same proportions in pixels or in cells (DS-464)
+        class TableComposer : IComposer {
+          + TableComposer(metrics: Metrics)
+          + compose(doc: IrDocument, width: int) -> Figure
+        }
+
+        // where a table lands, composed for one technology: each column's edge and width, the headings' height, each row's
+        // top and height, and each text in the lines it is written on, as the sink writes it
+        dataclass TableLayout {
+          + columnX: std::vector<int>
+          + columnWidth: std::vector<int>
+          + headHeight: int
+          + rowY: std::vector<int>
+          + rowHeight: std::vector<int>
+          + width: int
+          + height: int
+          + padX: int
+          + lineHeight: int
+          + corner: std::vector<std::string>
+          + headings: std::vector<std::vector<std::string>>
+          + labels: std::vector<std::vector<std::string>>
+          + cells: std::vector<std::vector<std::vector<std::string>>>
+        }
+
+        // a sequence composed for a sink: projected into the layout's graph and placed by its sequence engine with the
+        // sink's metrics, the same proportions in pixels or in cells, its marks given the least room they need (DS-464)
+        class SequenceComposer : IComposer {
+          + SequenceComposer(metrics: Metrics, notation: Notation)
+          + compose(doc: IrDocument, width: int) -> Figure
+        }
+
+        // where a sequence lands, composed for one technology: its lanes, its messages in order and the row each lands on,
+        // its frames, its size and the proportions its marks are drawn with; everything points into the figure's document
+        dataclass SequenceLayout {
+          + owns many lanes: std::vector<Lane>
+          + laneOf: std::map<std::string, size_t>
+          + refs many messages: std::vector<const IrEdge*>
+          + owns many rows: std::vector<SequenceRow>
+          + owns many frames: std::vector<SequenceFrame>
+          + width: int
+          + height: int
+          + margin: int                          // around the drawing, above the heads
+          + headHeight: int
+          + selfWidth: int                       // how far a message to its own lane loops out
+        }
+
+        // where one message of a sequence lands: the top of its row, the line its arrow runs on, the bottom of its row
+        dataclass SequenceRow {
+          + top: int
+          + line: int
+          + bottom: int
+        }
+
+        // where a frame of a sequence lands: the messages it spans, its four sides and its elses
+        dataclass SequenceFrame {
+          + refs node: IrNode
+          + first: int
+          + last: int
+          + top: int
+          + bottom: int
+          + left: int
+          + right: int
+          + owns many dividers: std::vector<SequenceDivider>
+        }
+
+        // an else of a frame: the message it comes before, where its line lands, and the condition it says
+        dataclass SequenceDivider {
+          + row: int
+          + y: int
+          + label: std::string
+        }
+
+        dataclass Metrics {                      // the runtime table of sizes: one for SVG pixels, one for terminal cells
+          + CHAR_W: int
+          + LINE_H: int
+          + SMALL_W: int                         // a character of small text: the theme's measures (DS-464)
+          + SEQ_PAD_LEAST: int                   // the least room around a sequence head's label: a terminal's box needs 4
+          + SEQ_HEAD_LEAST: int                  // the least room a head is drawn in: a terminal's box, 3 rows
+          + SEQ_SELF_LEAST: int                  // the least room a message to its own lane is drawn in: a terminal's loop, 3 rows
+          + SEQ_FRAME_LEAST: int                 // the least room between a frame's edge and the next: a terminal's row
+          + TABLE_MARKS: int                     // whether a table's cells are marked in their text: a terminal's "! " and "·"
+          + PAD_X: int
+          + PAD_Y: int
+          + SECTION_GAP: int
+          + BADGE_W: int
+          + DOT_W: int
+          + NOTE_FOLD: int
+          + GAP_X: int
+          + GAP_Y: int
+          + LANE: int
+          + LANE_PAD: int
+          + CONTAINER_PAD: int
+          + CONTAINER_LABEL_H: int
+          + ASPECT: double
+          + static svg(text: theme::Measures) -> Metrics
+          + static text(text: theme::Measures) -> Metrics
+        }
+
+        // The layout itself, in one table of metrics (DS-185).
+        class Layout {
+          + Layout(m: Metrics, notation: Notation)
+          + sizeOf(node: IrNode) -> Rect                                  // from its text alone
+          + place(doc: IrDocument, maxWidth: int, asItsKind: bool) -> LayoutResult   // layered, wrapped to the width, routed as its kind asks (DS-443)
+        }
+
+        class Svg {                              // the SVG drawing, with its links, tooltips and script
+          + Svg(theme: theme::Theme, notation: Notation)
+          + render(doc: IrDocument, maxWidth: int) -> std::string fails std::invalid_argument   // a box diagram through the composer of boxes in SVG
+          + draw(figure: Figure) -> std::string                          // a figure as it is composed: nothing placed here (DS-400)
+        }
+
+        // a lifeline of a sequence drawn in SVG: its node, the x of its centre and the width of its head
+        dataclass Lane {                         // a lifeline's lane: in a sequence's composed layout (DS-400)
+          + refs node: IrNode
+          + cx: int
+          + headW: int
+        }
+
+        class Text {                             // the terminal drawing, box characters and optional colour
+          + Text(theme: theme::Theme, notation: Notation)
+          + render(doc: IrDocument, color: bool, maxWidth: int) -> std::string fails std::invalid_argument   // a box diagram through the composer of boxes in text
+          + draw(figure: Figure, color: bool) -> std::string             // a figure as it is composed: nothing placed here (DS-400)
+          + cells(doc: IrDocument, maxWidth: int, out_sink: emit::ISink) -> void fails std::invalid_argument   // as one value where the sink lent stands (DS-397)
+        }
+
+        // What a change a diff marks is drawn as in a terminal (DS-419): its mark and its colour.
+        dataclass ChangeMark {
+          + mark: std::string
+          + colour: std::string
+        }
+
+        // What the terminal drawing draws with (DS-393): the metrics in cells and each role's colour, read from the theme once.
+        dataclass TextPen {
+          + owns M: Metrics
+          + muted: std::string
+          + name: std::string
+          + type: std::string
+          + publicMember: std::string
+          + privateMember: std::string
+          + protectedMember: std::string
+          + badge: std::string
+          + note: std::string
+          + container: std::string
+          + edge: std::string
+          + against: std::string
+          + owns added: ChangeMark
+          + owns removed: ChangeMark
+          + owns renamed: ChangeMark
+          + owns changed: ChangeMark
+          + cellColours: std::map<std::string, std::uint32_t>   // what a host that paints cells gives each colour
+          + badges: std::map<std::string, std::string>          // a badge's colour by its classifier: the language's palette (DS-509)
+          + abstractBadge: std::string
+          + abstractKinds: std::set<std::string>                // the classifiers whose abstract box takes abstractBadge
+          + TextPen(t: theme::Theme)
+          + changeMarkOf(change: std::string) -> ChangeMark      // one it does not name is drawn as changed
+          + badgeColour(classifier: std::string, abstract: bool) -> std::string   // its kind's, an abstract class's, or the badge's
+        }
       }
-      opt a node of the document is a lifeline / sequence-document {
-        -> ComposerFactory::of(kind, technology, metrics_) -> sequence   // a sequence, in SVG (DS-400)
-        -> composer.compose(doc, maxWidth) -> composed
-        -> draw(composed) -> drawn
-        return drawn
-      }
-      -> ComposerFactory::of(kind, technology, metrics_) -> made     // boxes, in SVG (DS-400)
-      -> composer.compose(doc, maxWidth) -> figure
-      -> draw(figure) -> drawing
-      return drawing
-    }
-
-    // metrics is the cell table, the pen's, and width is maxWidth less the grid's margin. A box diagram is composed
-    // below and drawn as it is composed (DS-400).
-    sequence Text::render {
-      local composer: IComposer
-      opt the document is a table / table-document {
-        -> ComposerFactory::of(kind, technology, pen_.M) -> table         // a table, in text (DS-464)
-        -> composer.compose(doc, width) -> composedTable
-        -> draw(composedTable, color) -> drawing
-        return drawing
-      }
-      opt a node of the document is a lifeline / sequence-document {
-        -> ComposerFactory::of(kind, technology, pen_.M) -> sequence     // a sequence, in text (DS-400)
-        -> composer.compose(doc, width) -> composed
-        -> draw(composed, color) -> drawn
-        return drawn
-      }
-      -> ComposerFactory::of(kind, technology, pen_.M) -> made       // boxes, in text (DS-400)
-      -> composer.compose(doc, width) -> figure
-      -> draw(figure, color) -> drawing
-      return drawing
-    }
-
-    // The grid is written into the sink lent, its fields in byte order; nothing comes back (DS-397).
-    sequence Text::cells {
-      local composer: IComposer
-      alt a node of the document is a lifeline / sequence-document {
-        -> ComposerFactory::of(kind, technology, pen_.M) -> sequence     // a sequence, in text (DS-400)
-        -> composer.compose(doc, width) -> composed
-        -> sequenceGrid(composed) -> grid
-      } else {
-        -> ComposerFactory::of(kind, technology, pen_.M) -> made     // boxes, in text (DS-400)
-        -> composer.compose(doc, width) -> figure
-        -> classGrid(figure) -> grid
-      }
-      self -> grid.encode(pen_.cellColours) -> encoded
-      self -> grid.columns() -> columns
-      self -> grid.rows() -> rows
-      self -> grid.dump(false) -> text
-      -> out_sink.beginRecord()
-      -> out_sink.endRecord()
     }
   }
 }

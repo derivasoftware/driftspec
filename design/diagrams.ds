@@ -83,7 +83,7 @@ diagram how-a-diagram-picks-what-it-shows {       // include, depth and the cut,
   include: driftspec@ds@axis::Cut, driftspec@ds@query::Pattern, driftspec@ds@render::ProjectorFactory
   include: driftspec@ds@render::IProjector, driftspec@ds@render::ClassProjector, driftspec@ds@render::SequenceProjector
   include: driftspec@ds@render::StateProjector, driftspec@ds@render::TableProjector, driftspec@ds@render::IrExport
-  include: driftspec@ds@render::IrDocument, driftspec@ds@render::IrNode, driftspec@ds@render::IrEdge
+  include: driftcore@drift@core::render::IrDocument, driftcore@drift@core::render::IrNode, driftcore@drift@core::render::IrEdge
   hide: fields, methods
 }
 
@@ -95,7 +95,7 @@ diagram how-a-diagram-is-drawn {                  // the drawing asked for: its 
 
 diagram how-a-diagram-is-laid-out {               // the engine each kind of drawing is placed by, and the routers for its arrows
   kind: class
-  include: driftspec@ds@scene::Layout, driftspec@ds@render::Layout   // driftspec's placers, which ask driftcore's layout (DS-603)
+  include: driftspec@ds@scene::Layout, driftcore@drift@core::render::Layout   // driftspec's placers, which ask driftcore's layout (DS-603)
   include: driftcore@drift@core::layout::EngineFactory, driftcore@drift@core::layout::IEngine, driftcore@drift@core::layout::LayeredEngine
   include: driftcore@drift@core::layout::GridEngine, driftcore@drift@core::layout::PackingEngine, driftcore@drift@core::layout::StackedEngine
   include: driftcore@drift@core::layout::Graph, driftcore@drift@core::layout::Placement, driftcore@drift@core::layout::RouterFactory
@@ -105,10 +105,10 @@ diagram how-a-diagram-is-laid-out {               // the engine each kind of dra
 
 diagram where-the-look-comes-from {               // the theme's tokens, and the writers that turn them into pages
   kind: class
-  include: driftspec@ds@theme::Theme, driftspec@ds@theme::Token, driftspec@ds@theme::Role
-  include: driftspec@ds@theme::Font, driftspec@ds@theme::Measures, driftspec@ds@theme::Terminal
-  include: driftspec@ds@theme::ThemeWriterFactory, driftspec@ds@theme::IThemeWriter, driftspec@ds@theme::SvgStyleSheet
-  include: driftspec@ds@theme::ViewerVariables, driftspec@ds@theme::PlaygroundVariables, driftspec@ds@theme::DesignPageVariables
+  include: driftcore@drift@core::theme::Theme, driftcore@drift@core::theme::Token, driftcore@drift@core::theme::Role
+  include: driftcore@drift@core::theme::Font, driftcore@drift@core::theme::Measures, driftcore@drift@core::theme::Terminal
+  include: driftcore@drift@core::theme::ThemeWriterFactory, driftcore@drift@core::theme::IThemeWriter, driftcore@drift@core::theme::SvgStyleSheet
+  include: driftcore@drift@core::theme::PageVariables, driftcore@drift@core::theme::Palette, driftspec@ds@theme::DrawingPalette
   hide: fields, methods
 }
 

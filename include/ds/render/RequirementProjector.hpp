@@ -1,10 +1,10 @@
 #ifndef DRIFTSPEC_RENDER_REQUIREMENTPROJECTOR_HPP
 #define DRIFTSPEC_RENDER_REQUIREMENTPROJECTOR_HPP
 
+#include "drift/core/render/Ir.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
 #include "ds/render/IProjector.hpp"
-#include "ds/render/Ir.hpp"
 
 namespace ds {
 namespace render {
@@ -13,7 +13,7 @@ namespace render {
 class RequirementProjector : public IProjector {
  public:
   RequirementProjector(const model::Model& model, const model::Metamodel& metamodel) : model_(model), metamodel_(metamodel) {}
-  IrDocument project(const model::Entity& diagram) const override;
+  drift::core::render::IrDocument project(const model::Entity& diagram) const override;
 
  private:
   static bool isArtefact(const model::Entity& e);

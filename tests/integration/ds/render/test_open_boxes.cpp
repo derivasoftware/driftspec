@@ -8,25 +8,27 @@
 #include <vector>
 
 #include "IrJson.hpp"
+#include "drift/core/render/Ir.hpp"
+#include "drift/core/render/Svg.hpp"
+#include "drift/core/theme/Theme.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
 #include "ds/parse/Parser.hpp"
-#include "ds/render/Ir.hpp"
 #include "ds/render/IrExport.hpp"
-#include "ds/render/Svg.hpp"
-#include "ds/theme/Theme.hpp"
+#include "ds/render/Look.hpp"
 
 namespace {
 
 /// The style the drawings are written in, made once for the file (DS-393).
 // built on first use, not when the executable starts: a test reaches the theme only if it uses it (DS-473)
-const ds::theme::Theme& theme() {
-  static const ds::theme::Theme built;
+const ds::render::Look& look() {
+  static const ds::render::Look built;
   return built;
 }
+const drift::core::theme::Theme& theme() { return look().theme(); }
 
 /// A diagram opens the boxes it names and closes the rest, over tests/corpus/visibility.
 class TestOpenBoxes : public ::testing::Test {
@@ -354,7 +356,7 @@ class TestPastTheReach : public ::testing::Test {
     Drawn out;
     const auto start = std::chrono::steady_clock::now();
     out.ir = ds::test::irJson(ds::render::IrExport(model, metamodel), "diagram:" + diagram);
-    out.svg = ds::render::Svg(theme()).render(ds::render::IrDocument::parse(out.ir));
+    out.svg = drift::core::render::Svg(theme(), look().notation()).render(drift::core::render::IrDocument::parse(out.ir));
     out.ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
     return out;
   }

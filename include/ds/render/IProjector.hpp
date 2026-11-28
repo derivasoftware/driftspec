@@ -1,8 +1,8 @@
 #ifndef DRIFTSPEC_RENDER_IPROJECTOR_HPP
 #define DRIFTSPEC_RENDER_IPROJECTOR_HPP
 
+#include "drift/core/render/Ir.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/render/Ir.hpp"
 
 namespace ds {
 namespace render {
@@ -14,7 +14,7 @@ class IProjector {
  public:
   virtual ~IProjector() = default;
   /// The body of `diagram`'s render-IR: everything but the head IrExport writes.
-  virtual IrDocument project(const model::Entity& diagram) const = 0;
+  virtual drift::core::render::IrDocument project(const model::Entity& diagram) const = 0;
 };
 
 }  // namespace render

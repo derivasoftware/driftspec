@@ -90,7 +90,7 @@ TEST_F(TestEmitPrinciples, AnExporterThatHoldsTheJsonSinkIsTold) {
 
 TEST_F(TestEmitPrinciples, ABehaviourOfTheRenderThatBuildsTheJsonSinkIsTold) {
   const std::vector<std::string> rules =
-      broken({{"ds/render.ds", "    sequence Text::cells {", "      local sink: driftcore@drift@core::emit::JsonSink\n"}});
+      broken({{"ds/render.ds", "    sequence IrExport::document {", "      local sink: driftcore@drift@core::emit::JsonSink\n"}});
   EXPECT_TRUE(has(rules, throughInterface));
 }
 

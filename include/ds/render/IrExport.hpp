@@ -5,9 +5,9 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/render/Ir.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/render/Ir.hpp"
 
 namespace ds {
 namespace render {
@@ -26,13 +26,13 @@ class IrExport {
 
   /// The render-IR document of `diagramId` ("diagram:CL_Model"), headed, as a value (DS-418): none when the model
   /// declares no such diagram. format::IrDescription writes it into whatever sink its door lends.
-  std::optional<IrDocument> document(const std::string& diagramId) const;
+  std::optional<drift::core::render::IrDocument> document(const std::string& diagramId) const;
 
  private:
   /// What heads every render-IR document, and the one place it is filled (DS-443, DS-418): the diagram's kind, so a
   /// drawing can tell how to draw it without guessing from its nodes (a box diagram that says no kind is a class
   /// diagram), and its title. The contract's version is the description's to write.
-  static void documentHead(const model::Entity& diagram, IrDocument& out_document);
+  static void documentHead(const model::Entity& diagram, drift::core::render::IrDocument& out_document);
 
   const model::Model& model_;
   const model::Metamodel& metamodel_;

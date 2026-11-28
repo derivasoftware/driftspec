@@ -136,7 +136,7 @@ TEST_F(TestDoorPrinciples, ACommandThatReachesTheEngineAroundTheWorkspaceIsTold)
 TEST_F(TestDoorPrinciples, TheDrawingOfARenderIrDocumentIsTheCommandLinesOwn) {
   EXPECT_FALSE(has(broken({}), throughWorkspace));
   const std::vector<std::string> laid =
-      broken({{"ds/app.ds", "    sequence RenderCommand::draw {", "      local placed: render::Layout\n"}});
+      broken({{"ds/app.ds", "    sequence RenderCommand::draw {", "      local placed: driftcore@drift@core::render::Layout\n"}});
   EXPECT_TRUE(has(laid, throughWorkspace));
   EXPECT_FALSE(has(laid, knowNoModel));
 }

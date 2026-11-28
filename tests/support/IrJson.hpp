@@ -14,7 +14,7 @@ namespace test {
 /// The render-IR of `diagramId`, as a door writes it (DS-418): the document IrExport makes, described into a compact
 /// JSON sink whose key-order check is on; empty when the model declares no such diagram.
 inline std::string irJson(const ds::render::IrExport& exporter, const std::string& diagramId) {
-  const std::optional<ds::render::IrDocument> document = exporter.document(diagramId);
+  const std::optional<drift::core::render::IrDocument> document = exporter.document(diagramId);
   if (!document) return "";
   drift::core::emit::JsonSink sink(false, true);
   ds::format::DescriptionFactory::ir(*document)->describe(sink);

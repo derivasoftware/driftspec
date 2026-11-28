@@ -11,6 +11,9 @@
 
 #include "drift/core/emit/JsonSink.hpp"
 #include "drift/core/emit/SinkFactory.hpp"
+#include "drift/core/render/Svg.hpp"
+#include "drift/core/render/Text.hpp"
+#include "drift/core/theme/Theme.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/api/Workspace.hpp"
 #include "ds/check/Report.hpp"
@@ -19,19 +22,18 @@
 #include "ds/model/Metamodel.hpp"
 #include "ds/parse/Parser.hpp"
 #include "ds/query/Query.hpp"
-#include "ds/render/Svg.hpp"
-#include "ds/render/Text.hpp"
+#include "ds/render/Look.hpp"
 #include "ds/scene/Scene.hpp"
-#include "ds/theme/Theme.hpp"
 
 namespace {
 
 /// The style the drawings are written in, made once for the file (DS-393).
 // built on first use, not when the executable starts: a test reaches the theme only if it uses it (DS-473)
-const ds::theme::Theme& theme() {
-  static const ds::theme::Theme built;
+const ds::render::Look& look() {
+  static const ds::render::Look built;
   return built;
 }
+const drift::core::theme::Theme& theme() { return look().theme(); }
 
 /// Every output of ds is a document (REQ-00106-4), here over examples/hola: the document comes from the design; it
 /// is described into the sink of the technology named, or written by the writer named, and neither reads the model.
@@ -105,11 +107,11 @@ TEST_F(TestDiagramFormatsOfADesign, EachDrawingFormatDrawsTheSameDiagramItsIrDes
   const std::string text = ds::api::Api(metamodel).render(files, "CL_Hola", "ir", 0);
   const auto ir = nlohmann::json::parse(text);
   ASSERT_FALSE(ir["nodes"].empty());
-  const ds::render::IrDocument diagram = ds::render::IrDocument::parse(text);  // read once, as a door reads an IR file
-  const std::string svg = ds::render::Svg(theme()).render(diagram, 0);
+  const drift::core::render::IrDocument diagram = drift::core::render::IrDocument::parse(text);  // read once, as a door reads an IR file
+  const std::string svg = drift::core::render::Svg(theme(), look().notation()).render(diagram, 0);
   EXPECT_NE(svg.find("<svg"), std::string::npos);
   EXPECT_NE(svg.find("Greeter"), std::string::npos);
-  const std::string drawn = ds::render::Text(theme()).render(diagram, false, 0);
+  const std::string drawn = drift::core::render::Text(theme(), look().notation()).render(diagram, false, 0);
   EXPECT_NE(drawn.find("Greeter"), std::string::npos);
   EXPECT_EQ(svg, ds::api::Api(metamodel).render(files, "CL_Hola", "svg", 0));  // what ds render writes
   EXPECT_EQ(drawn, ds::api::Api(metamodel).render(files, "CL_Hola", "text", 0));

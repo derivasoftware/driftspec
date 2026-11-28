@@ -3,7 +3,7 @@
 
 Each page DriftSpec writes keeps its colours between two markers,
 `/* theme: <page>, written from the theme ... */` and `/* end theme: <page> */`; what lies between is what
-the theme's writer for that page writes (ds_theme <page>). The values live once, in src/ds/theme/Theme.cpp.
+the theme's writer for that page writes (ds_theme <page>). The values live once, in src/ds/theme/DrawingPalette.cpp (DS-647).
 
     python3 tools/theme.py --ds-theme build/ds_theme --check    # every region as the theme writes it, or exit 1
     python3 tools/theme.py --ds-theme build/ds_theme --write    # rewrite every region from the theme

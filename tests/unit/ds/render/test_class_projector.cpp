@@ -24,7 +24,7 @@ class TestClassProjector : public ::testing::Test {
     return *model.find("diagram:" + name);
   }
 
-  static const ds::render::IrNode* node(const ds::render::IrDocument& body, const std::string& id) {
+  static const drift::core::render::IrNode* node(const drift::core::render::IrDocument& body, const std::string& id) {
     for (const auto& n : body.nodes) {
       if (n.id == id) return &n;
     }
@@ -36,7 +36,7 @@ class TestClassProjector : public ::testing::Test {
 };
 
 TEST_F(TestClassProjector, TheBoxesADiagramIncludesAreItsNodesInTheirModule) {
-  const ds::render::IrDocument body = ds::render::ClassProjector(model, metamodel).project(diagram("static", "CL_Model"));
+  const drift::core::render::IrDocument body = ds::render::ClassProjector(model, metamodel).project(diagram("static", "CL_Model"));
   ASSERT_NE(node(body, "ds@ds"), nullptr);
   EXPECT_EQ(node(body, "ds@ds")->kind, "container");
   ASSERT_NE(node(body, "ds@ds::Check"), nullptr);
@@ -46,7 +46,7 @@ TEST_F(TestClassProjector, TheBoxesADiagramIncludesAreItsNodesInTheirModule) {
 }
 
 TEST_F(TestClassProjector, ACutWrittenClosesTheBoxesItSaysAndWhatTheyHoldIsNotDrawn) {
-  const ds::render::IrDocument body = ds::render::ClassProjector(model, metamodel).project(diagram("cut", "HLD_Open"));
+  const drift::core::render::IrDocument body = ds::render::ClassProjector(model, metamodel).project(diagram("cut", "HLD_Open"));
   ASSERT_NE(node(body, "shop@bank"), nullptr);
   EXPECT_EQ(node(body, "shop@bank")->kind, "box");  // closed: one box, its classifier its kind
   EXPECT_EQ(node(body, "shop@bank")->classifier, "package");

@@ -19,8 +19,9 @@ of colour was a hunt through five files in four vocabularies.
 
 ## What the theme holds
 
-`ds::theme::Theme`, in `src/ds/theme/Theme.cpp`, is the one place a value is
-written:
+`ds::theme::DrawingPalette`, in `src/ds/theme/DrawingPalette.cpp`, is the one
+place a value is written (since DS-647 driftspec draws with driftcore's theme,
+which it hands this palette):
 
 - every token of the `--pr-*` contract that the SVG shares with
   plantuml-render, with its light value and its dark one;
@@ -60,9 +61,9 @@ and outside a page's region.
 
 ## Adding or changing a colour
 
-- **A colour the drawings use:** a token in `Theme.cpp`, light and dark, and
+- **A colour the drawings use:** a token in `DrawingPalette.cpp`, light and dark, and
   its place in the writer's stylesheet.
-- **A colour a page uses:** a token in that page's table in `Theme.cpp`, and
+- **A colour a page uses:** a token in that page's table in `DrawingPalette.cpp`, and
   its place in the page's writer. Then run `tools/theme.py --write`, and the
   page uses `var(--name)`.
 - **A script that draws on a canvas:** it reads the variable from the page,

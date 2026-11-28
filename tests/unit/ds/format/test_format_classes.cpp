@@ -8,31 +8,33 @@
 
 #include "drift/core/emit/JsonSink.hpp"
 #include "drift/core/emit/TextSink.hpp"
+#include "drift/core/theme/Theme.hpp"
 #include "ds/check/Report.hpp"
 #include "ds/format/Descriptions.hpp"
 #include "ds/format/ViewerPage.hpp"
 #include "ds/query/Query.hpp"
+#include "ds/render/Look.hpp"
 #include "ds/scene/Document.hpp"
-#include "ds/theme/Theme.hpp"
 
 namespace {
 
 /// The style the drawings are written in, made once for the file (DS-393).
 // built on first use, not when the executable starts: a test reaches the theme only if it uses it (DS-473)
-const ds::theme::Theme& theme() {
-  static const ds::theme::Theme built;
+const ds::render::Look& look() {
+  static const ds::render::Look built;
   return built;
 }
+const drift::core::theme::Theme& theme() { return look().theme(); }
 
 /// Each writer and each description on its own (DS-186, DS-398): the viewer's page, the one writer left (DS-474), its
 /// name and what it writes from the document it is given; what a description writes into the sink it is lent.
 
 // built on first use, not when the executable starts (DS-473)
-const ds::render::IrDocument& diagram() {
-  static const ds::render::IrDocument built =
-      ds::render::IrDocument::parse(R"({"ir":1,"title":"T","nodes":[{"id":"p@m::A","kind":"box","label":"A","classifier":"class"},)"
-                                    R"({"id":"p@m::B","kind":"box","label":"B","classifier":"class"}],)"
-                                    R"("edges":[{"from":"p@m::A","to":"p@m::B","kind":"dependency"}]})");
+const drift::core::render::IrDocument& diagram() {
+  static const drift::core::render::IrDocument built = drift::core::render::IrDocument::parse(
+      R"({"ir":1,"title":"T","nodes":[{"id":"p@m::A","kind":"box","label":"A","classifier":"class"},)"
+      R"({"id":"p@m::B","kind":"box","label":"B","classifier":"class"}],)"
+      R"("edges":[{"from":"p@m::A","to":"p@m::B","kind":"dependency"}]})");
   return built;
 }
 
@@ -40,14 +42,14 @@ const ds::render::IrDocument& diagram() {
 /// otherwise), a key written when it says something: a node's label even when empty, abstract when said either way,
 /// a message's order from 0, every key of a table's records; an empty text, list or map not at all.
 TEST(TestIrDescription, EveryKeyInByteOrderAndWrittenWhenItSaysSomething) {
-  ds::render::IrDocument doc;
+  drift::core::render::IrDocument doc;
   doc.kind = "class";
   doc.title = "T";
-  ds::render::IrNode dot;
+  drift::core::render::IrNode dot;
   dot.id = "p@m::A::initial";
   dot.kind = "initial";
   dot.classifier = "initial";
-  ds::render::IrNode box;
+  drift::core::render::IrNode box;
   box.id = "p@m::A";
   box.kind = "box";
   box.label = "A";
@@ -57,11 +59,11 @@ TEST(TestIrDescription, EveryKeyInByteOrderAndWrittenWhenItSaysSomething) {
   box.sectionKinds = {"attributes"};
   box.refs = {{"location", "a.ds:3"}, {"change", "added"}};
   doc.nodes = {dot, box};
-  ds::render::IrEdge first = ds::render::IrEdge::between("p@m::A", "p@m::B", "message");
+  drift::core::render::IrEdge first = drift::core::render::IrEdge::between("p@m::A", "p@m::B", "message");
   first.order = 0;
   first.dashed = true;
   doc.edges = {first};
-  doc.table = ds::render::IrTable{"Order", {"Open"}, {{"pay", "", {{"", "none", ""}}}}};
+  doc.table = drift::core::render::IrTable{"Order", {"Open"}, {{"pay", "", {{"", "none", ""}}}}};
   drift::core::emit::JsonSink sink(false, true);  // checked: a key out of byte order or repeated throws
   ds::format::IrDescription(doc).describe(sink);
   EXPECT_EQ(
@@ -76,7 +78,7 @@ TEST(TestIrDescription, EveryKeyInByteOrderAndWrittenWhenItSaysSomething) {
 
 TEST(TestLayoutDescription, EveryNodePlacedAndEveryEdgeRouted) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
-  ds::format::LayoutDescription(diagram(), theme(), 0).describe(sink);
+  ds::format::LayoutDescription(diagram(), look(), 0).describe(sink);
   const auto json = nlohmann::json::parse(sink.result());
   EXPECT_EQ(json["nodes"].size(), 2u);
   EXPECT_EQ(json["routes"].size(), 1u);
@@ -84,7 +86,7 @@ TEST(TestLayoutDescription, EveryNodePlacedAndEveryEdgeRouted) {
 
 TEST(TestCellsDescription, TheGridAsJson) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
-  ds::format::CellsDescription(diagram(), theme(), 60).describe(sink);
+  ds::format::CellsDescription(diagram(), look(), 60).describe(sink);
   const auto json = nlohmann::json::parse(sink.result());
   EXPECT_FALSE(json.empty());
 }

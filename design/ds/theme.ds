@@ -91,159 +91,147 @@ package driftspec@ds {
     verification VER-00388-1 {
       status: draft
       @requirement REQ-00231-1
-      title: Integration tests confirm driftcore's theme, handed DriftSpec's drawing palette, writes every form ds's theme writes, with its tokens and cell colours, and DriftSpec's drawing notation badges, holds members and orders hierarchies as ds's render does
-      text: DS-613 (C2 of driftspec 0.3). DriftSpec's palette and notation for driftcore are DriftSpec's own, kept in step with ds's theme and render until those are driftcore's (M5). driftcore's tests keep a copy of both as their DriftSpec fixture.
+      title: Integration tests confirm driftcore's theme, handed DriftSpec's drawing palette, writes each page the colours it carries and a drawing the pinned stylesheets and badges, and DriftSpec's drawing notation badges, holds members, orders hierarchies and curves as DriftSpec draws
+      text: DS-613 (C2 of driftspec 0.3), revised by DS-647 (M5): DriftSpec draws with driftcore's renderer and theme, and its palette and notation are the one source of its look; the pages' regions, the pinned stylesheets and the notation's letters hold it.
       method: test
       tests:
-        tests/integration/ds/theme/test_drawing_palette.cpp::TestDrawingPalette.DriftcoresThemeWritesEveryFormAsDsThemeDoes
-        tests/integration/ds/theme/test_drawing_palette.cpp::TestDrawingPalette.ItsTokensAndCellColoursAreDsThemes
-        tests/integration/ds/render/test_drawing_notation.cpp::TestDrawingNotation.ItBadgesEveryClassifierAsDsRenderDoes
-        tests/integration/ds/render/test_drawing_notation.cpp::TestDrawingNotation.ItsMembersSectionsAndHierarchiesAreDsRenders
+        tests/integration/ds/theme/test_drawing_palette.cpp::TestDrawingPalette.DriftcoresThemeWritesEachPageTheColoursItCarries
+        tests/integration/ds/theme/test_drawing_palette.cpp::TestDrawingPalette.ItsDrawingsCarryThePinnedStyleSheetsAndBadges
+        tests/integration/ds/render/test_drawing_notation.cpp::TestDrawingNotation.ItBadgesEveryClassifierWithItsLetter
+        tests/integration/ds/render/test_drawing_notation.cpp::TestDrawingNotation.ItsMembersSectionsHierarchiesActorAndCurves
     }
 
     // What DriftSpec brings to driftcore's theme (DS-613): ds's theme as driftcore's palette, its values and where each
     // goes, so DriftSpec's look keeps one source (CST-00012-1); its five pages' stylesheets and each kind's terminal badge.
     class DrawingPalette {
       @requirement REQ-00231-1
+      @requirement REQ-00332-1                 // a drawing's tokens are the playground's colours its rules give them (DS-490)
+      @requirement REQ-00333-1                 // the viewer's tokens are the playground's for the same role (DS-495)
       - palette_: drift::core::theme::Palette
       + DrawingPalette()
       + const palette() -> drift::core::theme::Palette
       - static made() -> drift::core::theme::Palette
     }
 
-    // How text measures on one sink: the advance of a character and the height of a line, in that sink's units. A plain
-    // value: who sizes a box from its text takes it, and geometry never sees the font (DS-392).
-    dataclass Measures {
-      @requirement REQ-00231-1
-      + advance: int
-      + lineHeight: int
-      + smallAdvance: int                    // a character of the small text labels are written in (DS-464)
-    }
+  }
+}
 
-    // where a drawing goes: a page, in pixels, or a terminal, in cells
-    enum Sink {
-      @requirement REQ-00231-1
-      svg, text
-    }
+// The part of driftcore's theme (drift::core::theme) that driftspec uses, as a consumer may know it: its
+// types and their public operations; no sequence, no rule, nothing private (DS-647). The design of theme itself is
+// driftcore's; tools/check_core_surface.py keeps every name here in it.
+package driftcore {
+  package drift {
+    module core {
+      module theme {
+        // How text measures on one sink: the advance of a character and the height of a line, in that sink's units. A plain
+        // value: who sizes a box from its text takes it, and geometry never sees the font (DS-392).
+        dataclass Measures {
+          + advance: int
+          + lineHeight: int
+          + smallAdvance: int                    // a character of the small text labels are written in (DS-464)
+        }
 
-    dataclass Font {
-      @requirement REQ-00231-1
-      + family: std::string
-      + sizePx: int
-      + owns svg: Measures
-      + owns text: Measures
-    }
+        // where a drawing goes: a page, in pixels, or a terminal, in cells
+        enum Sink {
+          svg, text
+        }
 
-    // One token of the --pr-* contract: its light value and its dark one ("" when a dark page uses the light one).
-    dataclass Token {
-      @requirement REQ-00231-1
-      + name: std::string
-      + light: std::string
-      + dark: std::string
-    }
+        dataclass Font {
+          + family: std::string
+          + sizePx: int
+          + owns svg: Measures
+          + owns text: Measures
+        }
 
-    enum Role {                              // what the terminal drawing colours
-      @requirement REQ-00231-1
-      muted, name, type, publicMember, privateMember, protectedMember, badge, note, container, edge, added, removed, renamed, changed, against,
-      classBadge, interfaceBadge, enumBadge, dataclassBadge, functionBadge, abstractBadge, requirementBadge, verificationBadge, constraintBadge
-    }
+        // One token of the --pr-* contract: its light value and its dark one ("" when a dark page uses the light one).
+        dataclass Token {
+          + name: std::string
+          + light: std::string
+          + dark: std::string
+        }
 
-    // A role's terminal colour, and the token whose light value a host that paints cells gives it.
-    dataclass Terminal {
-      @requirement REQ-00231-1
-      + role: Role
-      + sgr: std::string
-      + token: std::string
-    }
+        enum Role {                              // what the terminal drawing colours
+          muted, name, type, publicMember, privateMember, protectedMember, badge, note, container, edge, added, removed, renamed, changed, against
+        }
 
-    // Made once where the engine starts (the command line, a Workspace) and handed by const reference to what draws.
-    class Theme {
-      @requirement REQ-00231-1
-      - owns many tokens_: std::vector<Token>
-      - owns many pages_: std::map<std::string, std::vector<Token>>   // each page's variables, in its own vocabulary
-      - owns font_: Font
-      - owns many terminal_: std::vector<Terminal>
-      - cellColours_: std::map<std::string, std::uint32_t>
-      + Theme()
-      + tokens() -> std::vector<Token>
-      + page(name: std::string) -> std::vector<Token>   // a page it lacks is a logic error
-      + token(name: std::string) -> Token     // a name it lacks is a logic error
-      + font() -> Font
-      + measures(sink: Sink) -> Measures
-      + terminal() -> std::vector<Terminal>
-      + sgr(role: Role) -> std::string
-      + cellColours() -> std::map<std::string, std::uint32_t>   // the light value of the first role that names each code
-      + filled(stylesheet: std::string, tokens: std::vector<Token>) -> std::string   // a stylesheet with this theme's values put in (DS-477)
-      // each drawing token as the playground's colour its rules gave it: the playground's palette, the one source (DS-490)
-      - drawnAsThePlayground() -> void {
-        @requirement REQ-00332-1
+        // A role's terminal colour, and the token whose light value a host that paints cells gives it.
+        dataclass Terminal {
+          + role: Role
+          + sgr: std::string
+          + token: std::string
+        }
+
+        // What a language brings to the theme (DS-509): its tokens and its pages' tokens, the stylesheet every drawing carries,
+        // each kind's badge colour in a terminal, the kinds whose abstract box wears the abstract badge, and the stylesheet
+        // of each of its pages by the page's name (DS-592; none for a language with no page of its own).
+        class Palette {
+          + Palette(tokens: std::vector<Token>, pages: std::map<std::string, std::vector<Token>>, drawingStyleSheet: std::string, badges: std::vector<KindBadge>, abstractBadge: std::string, abstractKinds: std::set<std::string>, pageStyleSheets: std::map<std::string, std::string>)   // pageStyleSheets defaults to none
+          + static plain() -> Palette               // plantuml-render's contract with no rule, token or badge by kind
+          + tokens() -> std::vector<Token>
+          + pages() -> std::map<std::string, std::vector<Token>>
+          + drawingStyleSheet() -> std::string
+          + badges() -> std::vector<KindBadge>
+          + abstractBadge() -> std::string
+          + abstractKinds() -> std::set<std::string>
+          + pageStyleSheets() -> std::map<std::string, std::string>
+        }
+
+        // A kind's badge in a terminal: the classifier the IR names ("" for a box that names none) and its SGR parameter.
+        dataclass KindBadge {
+          + kind: std::string
+          + sgr: std::string
+        }
+
+        // Made once where the engine starts (the command line, a Workspace) and handed by const reference to what draws.
+        class Theme {
+          + Theme()                                // the plain one: Palette::plain()
+          + Theme(palette: Palette)                // what a language's palette says (DS-509)
+          + tokens() -> std::vector<Token>
+          + drawingStyleSheet() -> std::string
+          + badges() -> std::map<std::string, std::string>
+          + abstractBadge() -> std::string
+          + abstractKinds() -> std::set<std::string>
+          + page(name: std::string) -> std::vector<Token>   // a page it lacks is a logic error
+          + pageStyleSheet(name: std::string) -> std::string   // a page the language hands no stylesheet for is a logic error
+          + pageStyleSheets() -> std::map<std::string, std::string>
+          + token(name: std::string) -> Token     // a name it lacks is a logic error
+          + font() -> Font
+          + measures(sink: Sink) -> Measures
+          + terminal() -> std::vector<Terminal>
+          + sgr(role: Role) -> std::string
+          + cellColours() -> std::map<std::string, std::uint32_t>   // the light value of the first role that names each code
+          + filled(stylesheet: std::string, tokens: std::vector<Token>) -> std::string   // a stylesheet with this theme's values put in (DS-477)
+        }
+
+        // What writes the theme in one form a drawing or a page reads: it holds where the values go, never a value.
+        class IThemeWriter {
+          + ~IThemeWriter()
+          + abstract write(theme: Theme) -> std::string
+        }
+
+        // The stylesheet every SVG carries: the contract, light, and dark twice (a page that follows the system, one that sets
+        // data-theme), then the rules that read the tokens.
+        class SvgStyleSheet : IThemeWriter {
+          + write(theme: Theme) -> std::string   // the theme's drawing stylesheet, its values put in (DS-509)
+        }
+
+        class SequenceStyleSheet : IThemeWriter {  // what a sequence's SVG adds: lifelines, rows, frames and their tokens
+          + write(theme: Theme) -> std::string
+        }
+
+        // A page's variables (DS-592): the stylesheet the language hands for the page, the page's tokens put in. The page is
+        // the language's (a viewer, a live page, a playground); the core keeps only the filling.
+        class PageVariables : IThemeWriter {
+          + PageVariables(page: std::string)
+          + write(theme: Theme) -> std::string   // a page the theme has no stylesheet or tokens for is a logic error
+          + page() -> std::string
+        }
+
+        class ThemeWriterFactory {                // the one place naming the writers, by the form they write
+          + static of() -> std::map<std::string, std::unique_ptr<IThemeWriter>>   // the drawing's: svg and sequence
+          + static of(theme: Theme) -> std::map<std::string, std::unique_ptr<IThemeWriter>>   // and a PageVariables per page the theme has a stylesheet for
+        }
       }
-      // the viewer's palette as the playground's colours for the same roles (DS-495)
-      - viewedAsThePlayground() -> void {
-        @requirement REQ-00333-1
-      }
     }
-
-    // What writes the theme in one form a drawing or a page reads: it holds where the values go, never a value.
-    class IThemeWriter {
-      @requirement REQ-00231-1
-      + ~IThemeWriter()
-      + abstract write(theme: Theme) -> std::string
-    }
-
-    // The stylesheet every SVG carries: the contract, light, and dark twice (a page that follows the system, one that sets
-    // data-theme), then the rules that read the tokens.
-    class SvgStyleSheet : IThemeWriter {
-      @requirement REQ-00231-1
-      + write(theme: Theme) -> std::string
-      - kStylesheet: const char*        // where each value goes; the values are the theme's
-    }
-
-    class SequenceStyleSheet : IThemeWriter {  // what a sequence's SVG adds: lifelines, rows, frames and their tokens
-      @requirement REQ-00231-1
-      + write(theme: Theme) -> std::string
-      - kStylesheet: const char*        // where each value goes; the values are the theme's
-    }
-
-    class ViewerVariables : IThemeWriter {               // the viewer page's variables (viewer/scene.html): light, and dark when the system is
-      @requirement REQ-00231-1
-      @constraint CST-00012-1
-      + write(theme: Theme) -> std::string
-      - kStylesheet: const char*        // where each value goes; the values are the theme's
-    }
-
-    class ViewerNightVariables : IThemeWriter {               // the viewer's night theme (viewer/themes/night.css), a stylesheet a reader lays over the viewer
-      @requirement REQ-00231-1
-      @constraint CST-00012-1
-      + write(theme: Theme) -> std::string
-      - kStylesheet: const char*        // where each value goes; the values are the theme's
-    }
-
-    class LivePageVariables : IThemeWriter {               // the live page's variables (python/driftspec/live_page.py): light, and dark when the system is
-      @requirement REQ-00231-1
-      @constraint CST-00012-1
-      + write(theme: Theme) -> std::string
-      - kStylesheet: const char*        // where each value goes; the values are the theme's
-    }
-
-    class PlaygroundVariables : IThemeWriter {               // the playground's variables (playground/web/index.html): dark first, light where a page sets it
-      @requirement REQ-00231-1
-      @constraint CST-00012-1
-      + write(theme: Theme) -> std::string
-      - kStylesheet: const char*        // where each value goes; the values are the theme's
-    }
-
-    class DesignPageVariables : IThemeWriter {               // the design page's variables (tools/design_page.py): light, and dark twice
-      @requirement REQ-00231-1
-      @constraint CST-00012-1
-      + write(theme: Theme) -> std::string
-      - kStylesheet: const char*        // where each value goes; the values are the theme's
-    }
-
-    class ThemeWriterFactory {                // the one place naming the writers, by the form they write
-      @requirement REQ-00231-1
-      + static of() -> std::map<std::string, std::unique_ptr<IThemeWriter>>
-    }
-
   }
 }

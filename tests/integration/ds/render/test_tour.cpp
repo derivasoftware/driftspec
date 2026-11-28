@@ -6,6 +6,10 @@
 #include <vector>
 
 #include "IrJson.hpp"
+#include "drift/core/render/Ir.hpp"
+#include "drift/core/render/Svg.hpp"
+#include "drift/core/render/Text.hpp"
+#include "drift/core/theme/Theme.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
@@ -13,20 +17,18 @@
 #include "ds/model/Model.hpp"
 #include "ds/parse/Parser.hpp"
 #include "ds/query/Filter.hpp"
-#include "ds/render/Ir.hpp"
 #include "ds/render/IrExport.hpp"
-#include "ds/render/Svg.hpp"
-#include "ds/render/Text.hpp"
-#include "ds/theme/Theme.hpp"
+#include "ds/render/Look.hpp"
 
 namespace {
 
 /// The style the drawings are written in, made once for the file (DS-393).
 // built on first use, not when the executable starts: a test reaches the theme only if it uses it (DS-473)
-const ds::theme::Theme& theme() {
-  static const ds::theme::Theme built;
+const ds::render::Look& look() {
+  static const ds::render::Look built;
   return built;
 }
+const drift::core::theme::Theme& theme() { return look().theme(); }
 
 /// A tour (DS-245): one drawing that holds the boxes that take part in a behaviour and the sequence between
 /// them, on one cut. Over tests/corpus/cut, a purchase with its detail, and tests/corpus/levels, the same purchase
@@ -123,13 +125,13 @@ TEST_F(TestTour, TheQueryShowsWhoTakesPart) {
 }
 
 TEST_F(TestTour, ItsPartsAreDrawnSideBySideAndOneUnderTheOtherWhenTheWidthAsksForIt) {
-  const auto doc = ds::render::IrDocument::parse(ir(detail, "TOUR_Packages"));
-  const std::string wide = ds::render::Svg(theme()).render(doc);
+  const auto doc = drift::core::render::IrDocument::parse(ir(detail, "TOUR_Packages"));
+  const std::string wide = drift::core::render::Svg(theme(), look().notation()).render(doc);
   EXPECT_NE(wide.find("data-part=\"boxes\""), std::string::npos);
   const auto sequence = wide.find("data-part=\"sequence\"");
   ASSERT_NE(sequence, std::string::npos);
   EXPECT_NE(wide.rfind(" y=\"0\" ", sequence), std::string::npos);  // beside the boxes: at the top
-  const std::string narrow = ds::render::Svg(theme()).render(doc, 600);
+  const std::string narrow = drift::core::render::Svg(theme(), look().notation()).render(doc, 600);
   const auto under = narrow.find("data-part=\"sequence\"");
   ASSERT_NE(under, std::string::npos);
   EXPECT_NE(narrow.rfind("x=\"0\" y=\"", under), std::string::npos);  // under them: at the left, further down
@@ -137,7 +139,8 @@ TEST_F(TestTour, ItsPartsAreDrawnSideBySideAndOneUnderTheOtherWhenTheWidthAsksFo
 }
 
 TEST_F(TestTour, InATerminalTheBoxesComeAboveTheSequence) {
-  const std::string text = ds::render::Text(theme()).render(ds::render::IrDocument::parse(ir(detail, "TOUR_Packages")), false);
+  const std::string text = drift::core::render::Text(theme(), look().notation())
+                               .render(drift::core::render::IrDocument::parse(ir(detail, "TOUR_Packages")), false);
   const auto box = text.find("P sales"), lifeline = text.find("caller");
   ASSERT_NE(box, std::string::npos);
   ASSERT_NE(lifeline, std::string::npos);

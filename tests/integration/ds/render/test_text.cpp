@@ -1,25 +1,27 @@
 #include <gtest/gtest.h>
 
 #include "IrJson.hpp"
+#include "drift/core/render/Ir.hpp"
+#include "drift/core/render/Text.hpp"
+#include "drift/core/theme/Theme.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
 #include "ds/parse/Parser.hpp"
-#include "ds/render/Ir.hpp"
 #include "ds/render/IrExport.hpp"
-#include "ds/render/Text.hpp"
-#include "ds/theme/Theme.hpp"
+#include "ds/render/Look.hpp"
 
 namespace {
 
 /// The style the drawings are written in, made once for the file (DS-393).
 // built on first use, not when the executable starts: a test reaches the theme only if it uses it (DS-473)
-const ds::theme::Theme& theme() {
-  static const ds::theme::Theme built;
+const ds::render::Look& look() {
+  static const ds::render::Look built;
   return built;
 }
+const drift::core::theme::Theme& theme() { return look().theme(); }
 
 /// The terminal drawing: the same layout on a character grid.
 class TestText : public ::testing::Test {
@@ -35,8 +37,8 @@ class TestText : public ::testing::Test {
   }
 
   std::string draw(const std::string& diagram, bool color = false) {
-    const auto doc = ds::render::IrDocument::parse(ds::test::irJson(ds::render::IrExport(model, metamodel), "diagram:" + diagram));
-    return ds::render::Text(theme()).render(doc, color);
+    const auto doc = drift::core::render::IrDocument::parse(ds::test::irJson(ds::render::IrExport(model, metamodel), "diagram:" + diagram));
+    return drift::core::render::Text(theme(), look().notation()).render(doc, color);
   }
 };
 
@@ -57,31 +59,33 @@ TEST_F(TestText, MarksAChangeOnARelationOrAMessageAsOnABox) {
   const std::pair<const char*, const char*> changes[] = {
       {"added", "+ uses"}, {"removed", "- uses"}, {"renamed", "> uses"}, {"changed", "~ uses"}};
   for (const auto& [change, marked] : changes) {
-    const auto doc = ds::render::IrDocument::parse(
+    const auto doc = drift::core::render::IrDocument::parse(
         std::string(
             R"J({"ir": 1, "title": "diff", "nodes": [{"id": "A", "kind": "box", "label": "A"}, {"id": "B", "kind": "box", "label": "B"}],
     "edges": [{"from": "A", "to": "B", "kind": "dependency", "label": "uses", "refs": {"change": ")J") +
         change + R"J("}}]})J");
-    const std::string plain = ds::render::Text(theme()).render(doc, false);
+    const std::string plain = drift::core::render::Text(theme(), look().notation()).render(doc, false);
     EXPECT_NE(plain.find(marked), std::string::npos) << change << "\n" << plain;
     EXPECT_EQ(plain.find("- uses") != std::string::npos, std::string(change) == "removed") << change;
   }
   // the line of the relation in its change's colour: added, removed, renamed, changed
   const std::string colours[] = {"\x1b[32m", "\x1b[31m", "\x1b[34m", "\x1b[33m"};
   for (std::size_t k = 0; k < 4; ++k) {
-    const auto doc = ds::render::IrDocument::parse(
+    const auto doc = drift::core::render::IrDocument::parse(
         std::string(
             R"J({"ir": 1, "title": "diff", "nodes": [{"id": "A", "kind": "box", "label": "A"}, {"id": "B", "kind": "box", "label": "B"}],
     "edges": [{"from": "A", "to": "B", "kind": "dependency", "label": "uses", "refs": {"change": ")J") +
         changes[k].first + R"J("}}]})J");
-    EXPECT_NE(ds::render::Text(theme()).render(doc, true).find(colours[k]), std::string::npos) << changes[k].first;
+    EXPECT_NE(drift::core::render::Text(theme(), look().notation()).render(doc, true).find(colours[k]), std::string::npos)
+        << changes[k].first;
   }
 
   const std::string messages = R"J({"ir": 1, "title": "diff", "nodes": [{"id": "a", "kind": "lifeline", "label": "a"},
     {"id": "b", "kind": "lifeline", "label": "b"}],
     "edges": [{"from": "a", "to": "b", "kind": "message", "label": "run()", "order": 0, "refs": {"change": "renamed"}},
               {"from": "b", "to": "a", "kind": "message", "label": "done()", "order": 1, "refs": {"change": "changed"}}]})J";
-  const std::string sequence = ds::render::Text(theme()).render(ds::render::IrDocument::parse(messages), false);
+  const std::string sequence =
+      drift::core::render::Text(theme(), look().notation()).render(drift::core::render::IrDocument::parse(messages), false);
   EXPECT_NE(sequence.find("> run()"), std::string::npos) << sequence;
   EXPECT_NE(sequence.find("~ done()"), std::string::npos) << sequence;
 }
@@ -131,8 +135,8 @@ TEST_F(TestText, FramesOpeningAtTheSameMessageStackTheirHeaders) {
                                "  include: app@m::A::run::sequence/nested\n"
                                "}\n"));
   ds::check::CheckerFactory::make(nested, metamodel)->run(binder.notes());
-  const auto doc = ds::render::IrDocument::parse(ds::test::irJson(ds::render::IrExport(nested, metamodel), "diagram:SEQ_Nested"));
-  const std::string out = ds::render::Text(theme()).render(doc, false);
+  const auto doc = drift::core::render::IrDocument::parse(ds::test::irJson(ds::render::IrExport(nested, metamodel), "diagram:SEQ_Nested"));
+  const std::string out = drift::core::render::Text(theme(), look().notation()).render(doc, false);
   const auto outer = out.find("loop N"), inner = out.find("loop M");
   ASSERT_NE(outer, std::string::npos);
   ASSERT_NE(inner, std::string::npos);
