@@ -407,16 +407,18 @@ package driftspec {
     tags: release, licence
   }
 
-  constraint CST-00001-1 {
+  constraint CST-00001-2 {
     status: approved
     category: performance
     bok: BOK-00002-1
     title: Every command of the tool shall complete in under one hundred milliseconds on a workspace of a hundred classes
     text:
-      Loading, checking, exporting, diffing and drawing a workspace of a
-      hundred classes with their relations, behaviours and diagrams completes
-      in under one hundred milliseconds on a development machine, so that an
-      editor preview or an agent loop can redraw on every change.
+      Loading, checking, exporting and drawing a workspace of a hundred
+      classes with their relations, behaviours and diagrams completes in under
+      one hundred milliseconds on a development machine, so that an editor
+      preview or an agent loop can redraw on every change. Revises
+      CST-00001-1, which named diffing, a command the tool no longer has
+      (DS-277, DS-631).
     rationale:
       Measured at the proof of concept: five milliseconds for the engine's own
       design, eight for a synthetic hundred-class document. A budget keeps the
