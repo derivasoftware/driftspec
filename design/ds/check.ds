@@ -323,6 +323,9 @@ package driftspec@ds {
       + overloadsOf(type: std::string, name: std::string, argc: int) -> std::vector<std::string> {   // DS-455
         @requirement REQ-00253-1
       }
+      + functionOverloads(name: std::string, scope: std::string, argc: int, owner: std::string) -> std::vector<std::string> {   // DS-580
+        @requirement REQ-00253-1
+      }
       + resolveTypeText(text: std::string, scope: std::string) -> std::string {
         @requirement REQ-00023-1
         @requirement REQ-00058-3
@@ -576,6 +579,10 @@ package driftspec@ds {
       }
       - callStatic(seq: model::Entity, msg: model::Entity, message: bind::Message, home: std::string) -> bool {
         @requirement REQ-00108-1
+      }
+      // a call to a function with overloads, by its arguments (DS-580)
+      - callOverloaded(seq: model::Entity, msg: model::Entity, message: bind::Message, home: std::string) -> bool {
+        @requirement REQ-00253-1
       }
       // a participant named as what it is: a box, an interface or a class the behaviour sees (DS-232)
       - namedEntity(name: std::string, home: std::string) -> std::string {

@@ -66,8 +66,14 @@ TEST_F(TestOverloads, ACallIsNarrowedByItsArgumentsAndOneThatTwoStillMatchIsAmbi
   const auto behaviourOf = model.index().fromOfKind("shop@catalogue::Factory::of(Scene)::sequence", "behaviour-of");
   ASSERT_EQ(behaviourOf.size(), 1u);
   EXPECT_EQ(behaviourOf.front().to, "shop@catalogue::Factory::of(Scene)");
+  // a module's functions alike (DS-580): two of one name were never linked, and nothing said so
+  EXPECT_EQ(called("shop@catalogue::sums::sequence"),
+            (std::vector<std::string>{"shop@catalogue::joined(int)", "shop@catalogue::joined(int, int)"}));
+  const auto undeclared = said("W-MSG-UNDECLARED");
+  ASSERT_EQ(undeclared.size(), 1u);
+  EXPECT_NE(undeclared.front().find("with 3 arguments"), std::string::npos) << undeclared.front();
   const auto ambiguous = said("W-NAME-AMBIGUOUS");
-  ASSERT_EQ(ambiguous.size(), 2u);
+  ASSERT_EQ(ambiguous.size(), 3u);
   EXPECT_TRUE(std::any_of(ambiguous.begin(), ambiguous.end(),
                           [](const std::string& m) { return m.find("3 operations of that name") != std::string::npos; }));
   EXPECT_TRUE(std::any_of(ambiguous.begin(), ambiguous.end(),
