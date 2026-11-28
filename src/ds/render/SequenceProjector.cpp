@@ -1,15 +1,15 @@
 #include "ds/render/SequenceProjector.hpp"
 
+#include "drift/core/text/Text.hpp"
 #include "ds/axis/Cut.hpp"
 #include "ds/query/Filter.hpp"
 #include "ds/query/Walk.hpp"
 #include "ds/render/SequenceBuilder.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace render {
 
-using text::splitTrimmed;
+using drift::core::text::splitTrimmed;
 
 IrDocument SequenceProjector::project(const model::Entity& diagram) const {
   const int depth = query::SequenceFilter::levelsOf(diagram);

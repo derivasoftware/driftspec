@@ -3,16 +3,16 @@
 #include <algorithm>
 #include <cstring>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::text::join;
 using parse::Field;
 using parse::TreeReader;
-using text::join;
 
 std::vector<std::string> EnumBinder::kinds() const { return {"enum"}; }
 
@@ -31,7 +31,7 @@ void EnumBinder::bind(TSNode node, const BindContext& ctx) const {
   const uint32_t n = ts_node_named_child_count(node);
   for (uint32_t j = 0; j < n; ++j) {
     TSNode v = ts_node_named_child(node, j);
-    if (TreeReader::is(v, "enum_value")) values.push_back(std::string(text::trimWhitespace(ctx.reader.textOf(v))));
+    if (TreeReader::is(v, "enum_value")) values.push_back(std::string(drift::core::text::trimWhitespace(ctx.reader.textOf(v))));
   }
   e.fields["values"] = join(values, ", ");
   ctx.declare(e);

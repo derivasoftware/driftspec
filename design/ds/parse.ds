@@ -36,6 +36,30 @@ package driftspec@ds {
       tags: parse, workspace
     }
 
+    // ---- UTF-8, what the parser holds a file to before it reads it (DS-411) ---------------------------------------
+    requirement REQ-00201-1 {
+      tags: text, encoding
+      status: approved
+      @refines REQ-00008-2
+      title: The text module shall find the first byte of a text that is not part of a well-formed UTF-8 character
+      text:
+        UTF-8 as the Unicode standard writes it (table 3-7): ASCII and every well-formed character of two, three
+        or four bytes pass; a continuation byte nothing leads, a byte that leads nothing (0xC0, 0xC1, 0xF5 to
+        0xFF), and the lead of a character cut short, written in an overlong form, a surrogate or above U+10FFFF
+        stop it, at that byte. One pass over the bytes, and nothing allocated.
+      rationale:
+        Owner, 2026-11-24 (DS-411): the parser holds each file to UTF-8 before it reads it (REQ-00008-2), and
+        telling where a text stops being UTF-8 is text work, the member of a named class of text. One pass with
+        no allocation keeps a valid design as fast to read as before.
+      verification VER-00221-1 {
+        status: approved
+        title: Integration tests confirm every well-formed character is read, and a character cut short, an overlong form, a surrogate, a code point above U+10FFFF, a byte that leads nothing and a lone continuation byte are each E-ENCODING at that byte
+        method: test
+        tests:
+          tests/integration/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.EveryFormUtf8RefusesIsReportedAtItsByteAndEveryWellFormedOneIsRead
+      }
+    }
+
     verification VER-00008-3 {
       status: approved
       @requirement REQ-00008-2
@@ -161,7 +185,11 @@ package driftspec@ds {
       + Parser()
       + ~Parser()
       + language() -> TSLanguage             // the grammar it reads with; a parsed file carries it in its tree (DS-374)
-      + parseText(path: std::string, text: std::string) -> ParsedFile   // a text that is not UTF-8 is read no further (DS-411)
+      + parseText(path: std::string, text: std::string) -> ParsedFile {   // a text that is not UTF-8 is read no further (DS-411)
+        @requirement REQ-00201-1                 // where the text stops being UTF-8, asked of driftcore's text (DS-602)
+        @requirement REQ-00178-1                 // text is used here and uses nothing of driftspec
+        @requirement REQ-00179-1                 // text answers from what it is given
+      }
       + parseFile(path: std::string) -> ParsedFile
       + parseDirectory(directory: std::string) -> std::vector<ParsedFile>
       + expectedAt(text: std::string, line: int, column: int) -> std::vector<std::string> {
@@ -194,7 +222,7 @@ package driftspec@ds {
     // that is not UTF-8 is marked at its first such byte and read no further (DS-411): its file has
     // no text and the empty tree, so nothing of it reaches the model.
     sequence Parser::parseText {
-      -> text::Utf8::invalidAt(text) -> bad
+      -> driftcore@drift@core::text::Utf8::invalidAt(text) -> bad
       local file: ParsedFile
       opt the text is not UTF-8 {
         // its line and its column in bytes, from 1, as a syntax error's

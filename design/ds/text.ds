@@ -1,121 +1,121 @@
-// LLD of the text namespace (ds::text, DS-344): what every module of the engine splits, joins, trims and escapes,
-// in one place instead of a copy in each. None of it knows the model.
+// What every module of the engine splits, joins, trims and escapes, in one place instead of a copy in each (DS-344):
+// driftcore's text (drift::core::text), which driftspec takes since DS-602 instead of a module of its own. None of it
+// knows the model. What driftspec asks of it stays here, as its requirements and the rules that hold them; below them,
+// the part of driftcore's text that driftspec uses. The UTF-8 check the parser holds a file to is required in parse
+// (REQ-00201-1), beside the requirement it details.
 
 package driftspec@ds {
-  module text {
-    @requirement REQ-00178-1                 // text depends on no other module of the engine (DS-374)
-    @requirement REQ-00179-1                 // text holds no state (DS-374)
-    // ---- what text is, as requirements and the rules that hold them (DS-374) ----------------------------------------
-    requirement REQ-00178-1 {
-      tags: architecture, text
+  // ---- what text is, as requirements and the rules that hold them (DS-374) ----------------------------------------
+  requirement REQ-00178-1 {
+    tags: architecture, text
+    status: approved
+    @refines REQ-00028-2
+    title: The text module shall depend on no other module of the engine
+    text:
+      What splits, joins, trims and escapes text takes text and gives text. It reads no model, no tree and no
+      document, so every module of the engine can use it and it uses none of them.
+    rationale:
+      Owner, 2026-11-24 (DS-344, DS-374): text is a module of functions by design, the one level under every other;
+      a dependence on another module would make it a level of its own.
+    verification VER-00195-1 {
       status: approved
-      @refines REQ-00028-2
-      title: The text module shall depend on no other module of the engine
-      text:
-        What splits, joins, trims and escapes text takes text and gives text. It reads no model, no tree and no
-        document, so every module of the engine can use it and it uses none of them.
-      rationale:
-        Owner, 2026-11-24 (DS-344, DS-374): text is a module of functions by design, the one level under every other;
-        a dependence on another module would make it a level of its own.
-      verification VER-00195-1 {
-        status: approved
-        title: Integration tests confirm the design of text depends on no other module of the engine, and is told when a function of text does
-        method: test
-        tests:
-          tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.TheDesignOfDsKeepsTheRulesOfParseAndText
-          tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.AFunctionOfTextThatKnowsTheModelIsTold
-      }
+      title: Integration tests confirm the design of text depends on no other module of the engine, and is told when a function of text does
+      method: test
+      tests:
+        tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.TheDesignOfDsKeepsTheRulesOfParseAndText
+        tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.AFunctionOfTextThatKnowsTheModelIsTold
     }
+  }
 
-    requirement REQ-00179-1 {
-      tags: architecture, text
+  requirement REQ-00179-1 {
+    tags: architecture, text
+    status: approved
+    @refines REQ-00028-2
+    title: The text module shall hold no state
+    text:
+      Each function of text answers from what it is given: no attribute of the module keeps anything between two
+      calls, so a call reads the same in any order and from any module.
+    rationale:
+      Owner, 2026-11-24 (DS-344, DS-374): a module of functions is sound only while it holds nothing; state would
+      need a class that owns it and says why.
+    verification VER-00196-1 {
       status: approved
-      @refines REQ-00028-2
-      title: The text module shall hold no state
-      text:
-        Each function of text answers from what it is given: no attribute of the module keeps anything between two
-        calls, so a call reads the same in any order and from any module.
-      rationale:
-        Owner, 2026-11-24 (DS-344, DS-374): a module of functions is sound only while it holds nothing; state would
-        need a class that owns it and says why.
-      verification VER-00196-1 {
-        status: approved
-        title: Integration tests confirm the design of text holds no attribute, and is told when one is written
-        method: test
-        tests:
-          tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.TheDesignOfDsKeepsTheRulesOfParseAndText
-          tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.StateInTextIsTold
+      title: Integration tests confirm the design of text holds no attribute, and is told when one is written
+      method: test
+      tests:
+        tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.TheDesignOfDsKeepsTheRulesOfParseAndText
+        tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.StateInTextIsTold
+    }
+  }
+
+  // ---- the principles of text, as rules (DS-374) ------------------------------------------------------------
+  rule text-depends-on-no-engine-module {
+    title: nothing of driftcore's text that driftspec declares depends on anything of driftspec, so every module may use it and it uses none
+    @requirement REQ-00178-1
+    for function f in driftcore@drift@core::text
+    never depends(f, x), x in driftspec@ds
+  }
+
+  rule text-holds-no-state {
+    title: no attribute is written in the module of text, so its functions answer from what they are given
+    @requirement REQ-00179-1
+    for attribute a in driftcore@drift@core::text
+    never a in driftcore@drift@core::text
+  }
+
+}
+
+// The part of driftcore's text (drift::core::text) that driftspec names: its types, their public
+// operations, its functions and the failures they say, as a consumer may know them; no sequence, no rule and
+// nothing private. The design of text itself is driftcore's; tools/check_core_surface.py keeps every name
+// here in it.
+package driftcore {
+  package drift {
+    module core {
+      module text {
+        @requirement REQ-00178-1                 // text depends on no other module of the engine (DS-374)
+        @requirement REQ-00179-1                 // text holds no state (DS-374)
+
+        // a list written in a field, taken apart and put back (DS-185); the name says the items are trimmed
+        function splitTrimmed(text: std::string, sep: char) -> std::vector<std::string> {
+          @requirement REQ-00028-2
+        }
+
+        function join(items: std::vector<std::string>, sep: std::string) -> std::string {    // sep between every two, an empty item included
+          @requirement REQ-00028-2
+        }
+
+        function linesOf(label: std::string) -> std::vector<std::string>                    // a new line or a written \n ends one
+
+        function trimWhitespace(text: std::string_view) -> std::string_view {                 // spaces, tabs and new lines at either end
+          @requirement REQ-00028-2
+        }
+
+        function trimSpaces(text: std::string_view) -> std::string_view                     // only spaces at either end
+
+        function base64(data: unsigned char, size: std::size_t) -> std::string {
+          @requirement REQ-00075-5
+        }
+
+        function fromBase64(text: std::string) -> std::string {
+          @requirement REQ-00075-5
+        }
+
+        function escapeXml(text: std::string) -> std::string                               // & < > " as entities
+
+        function characters(text: std::string) -> std::size_t                             // each UTF-8 code point once (DS-390)
+
+        function wrap(text: std::string, width: std::size_t) -> std::vector<std::string>   // the words in lines no longer than width (DS-369)
+
+        // UTF-8 as the Unicode standard writes it: one pass over the bytes, nothing allocated; it holds nothing.
+        class Utf8 {
+          @requirement REQ-00201-1
+          // the offset of the first byte that is not part of a well-formed character, npos when there is none: a
+          // continuation byte nothing leads, a byte that leads nothing, or the lead of a character cut short, overlong,
+          // a surrogate or above U+10FFFF
+          + static invalidAt(text: std::string_view) -> std::size_t
+        }
       }
-    }
-
-    // ---- the principles of text, as rules (DS-374) ------------------------------------------------------------
-    rule text-depends-on-no-engine-module {
-      title: a function of text depends on nothing of the engine outside text, so every module may use it and it uses none
-      @requirement REQ-00178-1
-      for function f in driftspec@ds@text
-      never depends(f, x), x in driftspec@ds, not x in driftspec@ds@text
-    }
-
-    rule text-holds-no-state {
-      title: no attribute is written in the module of text, so its functions answer from what they are given
-      @requirement REQ-00179-1
-      for attribute a in driftspec@ds@text
-      never a in driftspec@ds@text
-    }
-
-    // a list written in a field, taken apart and put back (DS-185); the name says the items are trimmed
-    function splitTrimmed(text: std::string, sep: char) -> std::vector<std::string> {
-      @requirement REQ-00028-2
-    }
-    function join(items: std::vector<std::string>, sep: std::string) -> std::string {    // sep between every two, an empty item included
-      @requirement REQ-00028-2
-    }
-    function linesOf(label: std::string) -> std::vector<std::string>                    // a new line or a written \n ends one
-    function trimWhitespace(text: std::string_view) -> std::string_view {                 // spaces, tabs and new lines at either end
-      @requirement REQ-00028-2
-    }
-    function trimSpaces(text: std::string_view) -> std::string_view                     // only spaces at either end
-    function base64(data: unsigned char, size: std::size_t) -> std::string {
-      @requirement REQ-00075-5
-    }
-    function fromBase64(text: std::string) -> std::string {
-      @requirement REQ-00075-5
-    }
-    function escapeXml(text: std::string) -> std::string                               // & < > " as entities
-    function characters(text: std::string) -> std::size_t                             // each UTF-8 code point once (DS-390)
-    function wrap(text: std::string, width: std::size_t) -> std::vector<std::string>   // the words in lines no longer than width (DS-369)
-
-    // ---- UTF-8, what the parser holds a file to before it reads it (DS-411) ---------------------------------------
-    requirement REQ-00201-1 {
-      tags: text, encoding
-      status: approved
-      @refines REQ-00008-2
-      title: The text module shall find the first byte of a text that is not part of a well-formed UTF-8 character
-      text:
-        UTF-8 as the Unicode standard writes it (table 3-7): ASCII and every well-formed character of two, three
-        or four bytes pass; a continuation byte nothing leads, a byte that leads nothing (0xC0, 0xC1, 0xF5 to
-        0xFF), and the lead of a character cut short, written in an overlong form, a surrogate or above U+10FFFF
-        stop it, at that byte. One pass over the bytes, and nothing allocated.
-      rationale:
-        Owner, 2026-11-24 (DS-411): the parser holds each file to UTF-8 before it reads it (REQ-00008-2), and
-        telling where a text stops being UTF-8 is text work, the member of a named class of text. One pass with
-        no allocation keeps a valid design as fast to read as before.
-      verification VER-00221-1 {
-        status: approved
-        title: Integration tests confirm every well-formed character is read, and a character cut short, an overlong form, a surrogate, a code point above U+10FFFF, a byte that leads nothing and a lone continuation byte are each E-ENCODING at that byte
-        method: test
-        tests:
-          tests/integration/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.EveryFormUtf8RefusesIsReportedAtItsByteAndEveryWellFormedOneIsRead
-      }
-    }
-
-    // UTF-8 as the Unicode standard writes it: one pass over the bytes, nothing allocated; it holds nothing.
-    class Utf8 {
-      @requirement REQ-00201-1
-      // the offset of the first byte that is not part of a well-formed character, npos when there is none: a
-      // continuation byte nothing leads, a byte that leads nothing, or the lead of a character cut short, overlong,
-      // a surrogate or above U+10FFFF
-      + static invalidAt(text: std::string_view) -> std::size_t
     }
   }
 }

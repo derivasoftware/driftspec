@@ -2,7 +2,7 @@
 
 #include <cctype>
 
-#include "ds/text/Text.hpp"
+#include "drift/core/text/Text.hpp"
 
 namespace ds {
 namespace bind {
@@ -56,12 +56,13 @@ std::vector<TypeToken> TypeToken::scan(const std::string& text) {
         }
         if (c == '>' || c == ']' || c == ')') {
           if (--depth == 0) {
-            if (!std::string(text::trimWhitespace(arg)).empty()) token.args.push_back(std::string(text::trimWhitespace(arg)));
+            if (!std::string(drift::core::text::trimWhitespace(arg)).empty())
+              token.args.push_back(std::string(drift::core::text::trimWhitespace(arg)));
             break;
           }
         }
         if (c == ',' && depth == 1) {
-          token.args.push_back(std::string(text::trimWhitespace(arg)));
+          token.args.push_back(std::string(drift::core::text::trimWhitespace(arg)));
           arg.clear();
           continue;
         }
