@@ -408,7 +408,7 @@ package driftspec {
   }
 
   constraint CST-00001-2 {
-    status: draft
+    status: approved
     category: performance
     bok: BOK-00002-1
     title: Every command of the tool shall complete in under one hundred milliseconds on a workspace of a hundred classes

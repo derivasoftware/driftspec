@@ -189,7 +189,7 @@ package driftspec {
   }
 
   verification SVER-00011-3 {
-    status: draft
+    status: approved
     @constraint CST-00001-2
     title: System tests confirm a hundred classes check, export and draw in under a hundred milliseconds
     text:
