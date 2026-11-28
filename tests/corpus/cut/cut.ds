@@ -174,16 +174,16 @@ diagram HLD_BorrowedAndMore {            // and what it writes itself is added t
   open: shop@warehouse@stock
 }
 
-diagram HLD_Lost {
+diagram HLD_Lost {                       // ! W-DIAGRAM-UNDECLARED: its cut: names no diagram
   kind: class
   include: shop@*
-  cut: HLD_Nowhere                       // ! W-DIAGRAM-UNDECLARED: no diagram of that name
+  cut: HLD_Nowhere                       // no diagram of that name
 }
 
-diagram HLD_Cellar {
+diagram HLD_Cellar {                     // ! W-DIAGRAM-UNDECLARED: its close: names no box
   kind: class
   include: shop@*
-  close: shop@cellar                     // ! W-DIAGRAM-UNDECLARED: no box cellar in the shop
+  close: shop@cellar                     // no box cellar in the shop
 }
 
 // ---- behaviour: the same purchase, on the same cuts ------------------------------------------------
@@ -248,16 +248,16 @@ diagram SEQ_OneLevel {                   // depth: is the uniform case
   depth: 1
 }
 
-diagram SEQ_Cellar {
+diagram SEQ_Cellar {                     // ! W-DIAGRAM-UNDECLARED: its unfold: names no box
   kind: sequence
   include: shop@shell::buy
-  unfold: shop@cellar                    // ! W-DIAGRAM-UNDECLARED: no box cellar in the shop
+  unfold: shop@cellar                    // no box cellar in the shop
 }
 
-diagram SEQ_Level {
+diagram SEQ_Level {                      // ! W-FIELD-UNKNOWN: its level: field
   kind: sequence
   include: shop@shell::buy
-  level: module                          // ! W-FIELD-UNKNOWN: a cut is written with close: module
+  level: module                          // a cut is written with close: module
 }
 
 // ---- requirements: what answers to each, on the same cut -------------------------------------------
