@@ -25,6 +25,7 @@ class SvgStyleSheet : public IThemeWriter {
 
  private:
   static const char* const kStylesheet;  ///< where each value goes; the values are the theme's (DS-477)
+  friend class DrawingPalette;           ///< hands where each value goes to driftcore's theme (DS-613)
 };
 
 /// What a sequence's SVG adds to it: lifelines, rows, frames and their tokens.
@@ -43,6 +44,7 @@ class ViewerVariables : public IThemeWriter {
 
  private:
   static const char* const kStylesheet;  ///< where each value goes; the values are the theme's (DS-477)
+  friend class DrawingPalette;           ///< hands where each value goes to driftcore's theme (DS-613)
 };
 
 /// The viewer's night theme (viewer/themes/night.css), a stylesheet a reader lays over the viewer.
@@ -52,6 +54,7 @@ class ViewerNightVariables : public IThemeWriter {
 
  private:
   static const char* const kStylesheet;  ///< where each value goes; the values are the theme's (DS-477)
+  friend class DrawingPalette;           ///< hands where each value goes to driftcore's theme (DS-613)
 };
 
 /// The live page's variables (python/driftspec/live_page.py): light, and dark when the system is.
@@ -61,6 +64,7 @@ class LivePageVariables : public IThemeWriter {
 
  private:
   static const char* const kStylesheet;  ///< where each value goes; the values are the theme's (DS-477)
+  friend class DrawingPalette;           ///< hands where each value goes to driftcore's theme (DS-613)
 };
 
 /// The playground's variables (playground/web/index.html): dark first, and light when a page sets it.
@@ -70,6 +74,7 @@ class PlaygroundVariables : public IThemeWriter {
 
  private:
   static const char* const kStylesheet;  ///< where each value goes; the values are the theme's (DS-477)
+  friend class DrawingPalette;           ///< hands where each value goes to driftcore's theme (DS-613)
 };
 
 /// The design page's variables (tools/design_page.py): light, and dark twice, as the SVG's.
@@ -79,6 +84,7 @@ class DesignPageVariables : public IThemeWriter {
 
  private:
   static const char* const kStylesheet;  ///< where each value goes; the values are the theme's (DS-477)
+  friend class DrawingPalette;           ///< hands where each value goes to driftcore's theme (DS-613)
 };
 
 /// The one place that names the writers, by the form they write: "svg", "sequence", and each page by its name.
