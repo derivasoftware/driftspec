@@ -167,8 +167,9 @@ driftspec-lsp
 
 Any editor that speaks the Language Server Protocol can start it for files ending in `.ds`.
 
-It keeps each design loaded and loads it again on a change, reading again only the files that
-changed: the diagnostics of an edit arrive in under 200 ms on driftspec's own design. The first
+It keeps each design loaded and loads it again once the typing pauses, reading again only the
+files that changed: the diagnostics of an edit arrive in under a second on driftspec's own design.
+Each one spans the name or the stretch of text the finding is about. The first
 hover, definition or completion after a change takes longer, since it reads the whole model
 again. An error shows as an error and a warning as a warning.
 

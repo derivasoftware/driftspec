@@ -1,10 +1,11 @@
-"""driftspec-lsp: a language server for .ds files, on the Python face (DS-85, a spike).
+"""driftspec-lsp: a language server for .ds files, on the Python face (DS-85).
 
     python -m driftspec.lsp        # speaks LSP on stdin/stdout
 
 The workspace is every .ds file under the root the editor opens, with the buffers it holds on
 top: unsaved text is what is checked. On every change the workspace is loaded again in place and
-each file gets its diagnostics. A word under the cursor leads to the entities so named; hover says
+each file gets its diagnostics, once the typing pauses (DS-628); each diagnostic spans what the finding
+is about, not one character. A word under the cursor leads to the entities so named; hover says
 what one is; completion offers what the grammar takes at the cursor and the names the model declares.
 
 The server is a door (DS-422): a DesignServer owns the protocol and one Editor per design, and every
@@ -13,6 +14,7 @@ feature is a method. Nothing is kept at the module's level but what never change
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import re
@@ -25,6 +27,13 @@ import driftspec
 from driftspec.browser import open_in_browser
 
 WORD = re.compile(r"[A-Za-z_][\w-]*(?:(?:::|@)[A-Za-z_][\w-]*)*")
+
+# What a diagnostic spans when the engine gives no end on the finding's line: the name at its column, or the one
+# character there (a brace, an arrow), in the bytes the engine counts columns in.
+SPAN = re.compile(rb"[\w@:.-]+|\S")
+
+# How long an edit waits for the next before the design is checked again (DS-628): typing checks once per pause.
+DEBOUNCE = 0.15
 
 # What an editor shows a finding as, read from the severity table (DS-386): each severity by its editor mapping, so
 # no severity is named here; the words on the right are the protocol's own.
@@ -66,6 +75,26 @@ def location_of(e: driftspec.Entity) -> lsp.Location:
     return lsp.Location(uri=uri_of(e.location.file), range=lsp.Range(p, p))
 
 
+def range_of(location: driftspec.Location, source: str | bytes) -> lsp.Range:
+    """Where a diagnostic is drawn: the finding's own span when the engine gives one that ends on its line, else what
+    starts at its column (SPAN); never a lone character in front of a name. The engine counts columns in bytes, the
+    range in characters."""
+    lines = (source.encode() if isinstance(source, str) else source or b"").splitlines()
+    line = max(location.line - 1, 0)
+    raw = lines[line] if line < len(lines) else b""
+    start = max(location.column - 1, 0)
+    if location.end_line == location.line and location.end_column > location.column:
+        end = location.end_column - 1
+    else:
+        m = SPAN.match(raw, start)
+        end = m.end() if m else start + 1
+
+    def chars(at: int) -> int:
+        return len(raw[:at].decode("utf-8", "replace")) + max(at - len(raw), 0)
+
+    return lsp.Range(lsp.Position(line, chars(start)), lsp.Position(line, max(chars(end), chars(start) + 1)))
+
+
 def optional(rest: tuple) -> tuple[int, str]:
     """The width to draw at and the word the editor sees under the cursor, from what pygls passes on."""
     width = int(rest[0]) if len(rest) > 0 and rest[0] else 0
@@ -103,10 +132,9 @@ class Editor:
         self.model = None
         by_file: dict[str, list[lsp.Diagnostic]] = {path: [] for path in files}
         for f in self.workspace.report().findings:
-            line, col = max(f.location.line - 1, 0), max(f.location.column - 1, 0)
             by_file.setdefault(f.location.file, []).append(
                 lsp.Diagnostic(
-                    range=lsp.Range(lsp.Position(line, col), lsp.Position(line, col + 1)),
+                    range=range_of(f.location, files.get(f.location.file, "")),
                     message=f.message,
                     severity=SEVERITY[f.severity],
                     code=f.code,
@@ -186,10 +214,12 @@ class DesignServer:
     each finds the Editor of its document and answers from it."""
 
     def __init__(self):
-        self.ls = LanguageServer("driftspec-lsp", "0.0.1")
+        self.ls = LanguageServer("driftspec-lsp", driftspec.__version__)
         self.editors: dict[str, Editor] = {}  # every design open, by its folder
-        for feature in (lsp.TEXT_DOCUMENT_DID_OPEN, lsp.TEXT_DOCUMENT_DID_CHANGE, lsp.TEXT_DOCUMENT_DID_SAVE):
+        self.pending: dict[str, asyncio.TimerHandle] = {}  # the check an edit waits on, by design (DS-628)
+        for feature in (lsp.TEXT_DOCUMENT_DID_OPEN, lsp.TEXT_DOCUMENT_DID_SAVE):
             self.ls.feature(feature)(self.handler(self.changed))
+        self.ls.feature(lsp.TEXT_DOCUMENT_DID_CHANGE)(self.handler(self.edited))
         self.ls.feature(lsp.TEXT_DOCUMENT_DEFINITION)(self.handler(self.definition))
         self.ls.feature(lsp.TEXT_DOCUMENT_REFERENCES)(self.handler(self.references))
         self.ls.feature(lsp.TEXT_DOCUMENT_HOVER)(self.handler(self.hover))
@@ -257,8 +287,22 @@ class DesignServer:
         return "", self.word_at(ls, uri, lsp.Position(line, character)) or typed
 
     # ---- the features
+    def edited(self, ls: LanguageServer, params) -> None:
+        """An edit: the design checked once the typing pauses for DEBOUNCE, each edit putting off the check the one
+        before it asked; with no event loop running (a caller of its own), at once."""
+        ws = self.workspace_of(ls, path_of(params.text_document.uri))
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            return self.changed(ls, params)
+        if ws in self.pending:
+            self.pending.pop(ws).cancel()
+        self.pending[ws] = loop.call_later(DEBOUNCE, self.changed, ls, params)
+
     def changed(self, ls: LanguageServer, params) -> None:
         ws = self.workspace_of(ls, path_of(params.text_document.uri))
+        if ws in self.pending:  # checked now: what an edit waited on is done too
+            self.pending.pop(ws).cancel()
         if ws not in self.editors:
             self.editors[ws] = Editor(ws)
         self.editors[ws].refresh(ls)

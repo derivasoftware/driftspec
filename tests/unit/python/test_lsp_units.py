@@ -1,6 +1,7 @@
 """driftspec.lsp, unit by unit: each feature of the DesignServer and each question of an Editor asked directly, the
 editor's side stood in for by a client double that holds the buffers and records what is published."""
 
+import asyncio
 import os
 from types import SimpleNamespace
 
@@ -9,9 +10,9 @@ from lsprotocol import types as lsp
 
 import driftspec
 import driftspec.lsp as server
-from driftspec.lsp import DesignServer, Editor, Kinds, holds_ds, location_of, main, optional, path_of, uri_of
+from driftspec.lsp import DesignServer, Editor, Kinds, holds_ds, location_of, main, optional, path_of, range_of, uri_of
 
-__covers__ = (DesignServer, Editor, Kinds, path_of, uri_of, holds_ds, location_of, optional, main)
+__covers__ = (DesignServer, Editor, Kinds, path_of, uri_of, holds_ds, location_of, range_of, optional, main)
 
 DESIGN = (
     "package p {\n"
@@ -130,6 +131,71 @@ class TestRefresh:
         srv.changed(client, at(path, 0, 0))
         assert editor.workspace is kept and editor.model is None  # reloaded in place, the model not read
         assert editor.typed() is editor.model  # read when a request asks
+
+
+class TestRange:
+    """What a diagnostic spans (DS-628): never one character in front of a name."""
+
+    SOURCE = "package p {\n  class Dup { }\n  rel ação -> X\n}\n"
+
+    def span(self, line, column, end_line=0, end_column=0):
+        r = range_of(driftspec.Location("f.ds", line, column, end_line, end_column), self.SOURCE)
+        return (r.start.line, r.start.character, r.end.line, r.end.character)
+
+    def test_the_name_at_the_column_when_the_engine_gives_no_end(self):
+        assert self.span(2, 3) == (1, 2, 1, 7)  # class
+        assert self.span(2, 9) == (1, 8, 1, 11)  # Dup
+
+    def test_a_brace_or_an_arrow_is_one_character(self):
+        assert self.span(1, 11) == (0, 10, 0, 11)
+
+    def test_the_engine_s_span_when_it_ends_on_the_finding_s_line(self):
+        assert self.span(2, 3, 2, 16) == (1, 2, 1, 15)
+
+    def test_a_span_over_several_lines_is_the_name_it_starts_with(self):
+        assert self.span(1, 1, 4, 2) == (0, 0, 0, 7)
+
+    def test_columns_count_bytes_and_the_range_counts_characters(self):
+        assert self.span(3, 14) == (2, 11, 2, 12)  # the arrow after ação: byte 13, character 11
+
+    def test_a_place_past_the_text_is_still_one_character(self):
+        assert self.span(9, 4) == (8, 3, 8, 4)
+
+
+class TestEdited:
+    """An edit waits for the typing to pause (DS-628)."""
+
+    def test_with_no_event_loop_an_edit_is_checked_at_once(self, project, srv):
+        _, design, client = project
+        srv.edited(client, at(os.path.join(design, "p.ds"), 0, 0))
+        assert client.published and not srv.pending
+
+    def test_edits_in_a_row_are_checked_once_after_the_pause(self, project, srv):
+        _, design, client = project
+        path = os.path.join(design, "p.ds")
+        checked = []
+        srv.changed = lambda ls, params: checked.append(params)  # what the pause leads to, recorded
+
+        async def type_three():
+            for _ in range(3):
+                srv.edited(client, at(path, 0, 0))
+            assert checked == [] and len(srv.pending) == 1
+            await asyncio.sleep(server.DEBOUNCE * 3)
+
+        asyncio.run(type_three())
+        assert len(checked) == 1
+
+    def test_a_save_checks_at_once_and_drops_what_an_edit_waited_on(self, project, srv):
+        _, design, client = project
+        path = os.path.join(design, "p.ds")
+
+        async def edit_then_save():
+            srv.edited(client, at(path, 0, 0))
+            assert srv.pending
+            srv.changed(client, at(path, 0, 0))
+            assert not srv.pending and client.published
+
+        asyncio.run(edit_then_save())
 
 
 class TestNames:
