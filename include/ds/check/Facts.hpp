@@ -98,7 +98,7 @@ class Facts {
   /// The scope an entity is declared in; "" when the model holds none of that identity.
   std::string scopeOf(const std::string& id) const;
   /// Where an entity is written; empty when the model holds none of that identity.
-  model::Location locationOf(const std::string& id) const;
+  drift::core::finding::Location locationOf(const std::string& id) const;
   /// A field of an entity: its name, its identity or a field it writes; "" when the model holds none.
   std::string fieldOf(const std::string& id, const std::string& field) const;
   /// What an entity is, as a rule reads it with name(x), id(x) or kind(x): its name, its identity or the name of its

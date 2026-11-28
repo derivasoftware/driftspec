@@ -60,14 +60,6 @@ struct KindSpec {
   Category category = Category::Structure;  ///< what it is part of (DS-427)
 };
 
-/// A finding code ds reports, as a row of driftcore's catalogue: its printed code, its severity, what it means and what
-/// to do about it. The catalogue holds one per Code, in its order (DS-604).
-using CodeSpec = drift::core::finding::CodeRow<Code>;
-
-/// What a severity means (DS-379), as a row of driftcore's severity table: the table holds one per Severity, in its
-/// order, and every reader asks a row instead of naming a severity (DS-604).
-using SeveritySpec = drift::core::finding::SeverityRow;
-
 /// An annotation that means something, and the relation it makes; any other @word refers to nothing in particular.
 /// The binder reads this table: what an annotation means is declared here once, and an annotation binds
 /// the same written in its entity or in an extension block anywhere else.
@@ -113,18 +105,21 @@ class Metamodel {
   const RelationSpec* relationOf(const std::string& kind) const;
   /// Whether a relation of this kind may go from one kind to another.
   bool joins(const RelationSpec& relation, Kind from, Kind to) const;
-  const std::vector<CodeSpec>& codes() const { return catalogue_.rows(); }
+  const std::vector<drift::core::finding::CodeRow<ds::model::Code>>& codes() const { return catalogue_.rows(); }
   /// A code as the catalogue describes it: one slot, by its place in Code.
-  const CodeSpec& rowOf(Code code) const { return catalogue_.rowOf(code); }
+  const drift::core::finding::CodeRow<ds::model::Code>& rowOf(Code code) const { return catalogue_.rowOf(code); }
   /// A code by its printed name, as a reader asks for it (ds manual E-SYNTAX); nullptr when the catalogue lacks it.
-  const CodeSpec* codeOf(const std::string& code) const { return catalogue_.codeOf(code); }
-  const std::vector<SeveritySpec>& severities() const { return catalogue_.severities().rows(); }
+  const drift::core::finding::CodeRow<ds::model::Code>* codeOf(const std::string& code) const { return catalogue_.codeOf(code); }
+  const std::vector<drift::core::finding::SeverityRow>& severities() const { return catalogue_.severities().rows(); }
   /// What a severity means: one slot, by its place in Severity.
-  const SeveritySpec& severityOf(SeverityId severity) const { return catalogue_.severityOf(severity); }
+  const drift::core::finding::SeverityRow& severityOf(drift::core::finding::SeverityId severity) const {
+    return catalogue_.severityOf(severity);
+  }
   /// The finding of `code` (DS-379): its printed code and its severity read from the catalogue, so nobody writes a
   /// severity and a code the catalogue lacks does not compile. `subject` is the entity it is about, by identity, or ""
   /// for a file or a word (DS-426); between two entities, it is the one where it is written.
-  Finding finding(Code code, std::string message, Location location, std::string subject = "") const {
+  drift::core::finding::Finding finding(Code code, std::string message, drift::core::finding::Location location,
+                                        std::string subject = "") const {
     return catalogue_.finding(code, std::move(message), std::move(location), std::move(subject));
   }
   /// Every row the manual lists: the annotations that mean something, then any other word and the use case an
@@ -184,9 +179,9 @@ class Metamodel {
   /// How each kind is written and a minimal workspace that declares one, by kind (WrittenForms.cpp).
   static std::map<Kind, std::pair<std::string, std::string>> writtenForms();
   /// The catalogue of finding codes (Codes.cpp), checked to hold one row per Code in its order.
-  static std::vector<CodeSpec> buildCodes();
+  static std::vector<drift::core::finding::CodeRow<ds::model::Code>> buildCodes();
   /// The severity table (Codes.cpp), checked to hold one row per Severity in its order.
-  static std::vector<SeveritySpec> buildSeverities();
+  static std::vector<drift::core::finding::SeverityRow> buildSeverities();
   /// The annotations that mean something.
   static std::vector<AnnotationSpec> buildKnownAnnotations();
   /// What any other word binds as: a link the language gives no meaning to.

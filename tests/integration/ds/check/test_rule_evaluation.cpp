@@ -235,7 +235,7 @@ const char* const kLink =
 
 TEST_F(TestRuleEvaluation, ARuleOfAMemberIsKeptOrBrokenByTheLiteralsItsCallsPass) {
   load(kLink);
-  std::vector<ds::model::Finding> broken;
+  std::vector<drift::core::finding::Finding> broken;
   for (const auto& f : model.findings())
     if (f.code == "E-RULE-BROKEN") broken.push_back(f);
   // 50 keeps in-range, 150 breaks it, n is a name: left out, undecided in the design;

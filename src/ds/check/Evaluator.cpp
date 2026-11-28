@@ -23,12 +23,12 @@ std::string Evaluator::describe(const std::vector<std::pair<std::string, std::st
   return out;
 }
 
-void Evaluator::report(model::Code code, const std::string& owner, const std::string& message, const model::Location& at) {
+void Evaluator::report(model::Code code, const std::string& owner, const std::string& message, const drift::core::finding::Location& at) {
   // the rule or definition is its subject, a breach too: the breach itself carries the entities it binds (DS-426)
   found_.push_back(metamodel_.finding(code, owner + " " + message, at, owner));
 }
 
-std::vector<model::Finding> Evaluator::run() {
+std::vector<drift::core::finding::Finding> Evaluator::run() {
   if (facts_.formulas().empty()) return {};
   facts_.index();
   for (const auto& f : facts_.formulas()) variables_.emplace(f.first, Variables(f.second));  // their slots, once (DS-381)
@@ -48,7 +48,7 @@ std::vector<model::Finding> Evaluator::run() {
     if (facts_.kindIs(f.first, model::Kind::Rule) && !invalid_.count(f.first)) evaluateRule(f.first, f.second);
   for (const auto& f : facts_.formulas())  // after the rules: a table may say which of them hold
     if (facts_.kindIs(f.first, model::Kind::Diagram) && !invalid_.count(f.first)) tabulate(f.first, f.second);
-  std::vector<model::Finding> out;
+  std::vector<drift::core::finding::Finding> out;
   out.swap(found_);
   return out;
 }
@@ -192,7 +192,7 @@ std::string Evaluator::through(const std::string& owner, const std::vector<model
 
 void Evaluator::evaluateRule(const std::string& id, const model::Formula& formula) {
   if (formula.claims.size() != 1) return;  // the checker says so (W-RULE-NO-CLAIM)
-  const model::Location ruleAt = facts_.locationOf(id);
+  const drift::core::finding::Location ruleAt = facts_.locationOf(id);
   const auto& claim = formula.claims.front();
   const Variables& variables = variables_.at(id);
   const auto order = [&variables](const Bindings& a, const Bindings& b) { return variables.before(a, b); };
@@ -232,9 +232,10 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
         if (!subject[s]) witness[s] = found.front()[s];
     const std::vector<std::pair<std::string, std::string>> named = variables.pairs(subject);
     const std::vector<std::pair<std::string, std::string>> beyond = variables.pairs(witness);
-    const model::Location first =
-        formula.ranges.empty() ? model::Location{} : facts_.locationOf(*subject[variables.slotOf(formula.ranges.front().variable)]);
-    const model::Location at = !first.file.empty() ? first : ruleAt;
+    const drift::core::finding::Location first = formula.ranges.empty()
+                                                     ? drift::core::finding::Location{}
+                                                     : facts_.locationOf(*subject[variables.slotOf(formula.ranges.front().variable)]);
+    const drift::core::finding::Location at = !first.file.empty() ? first : ruleAt;
     model_.breach(id, {named, formula.never ? beyond : std::vector<std::pair<std::string, std::string>>{},
                        at});  // every breach is kept, the findings stop at a few
     if (++broken > kReportsPerRule) continue;

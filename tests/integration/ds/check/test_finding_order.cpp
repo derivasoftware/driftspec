@@ -18,8 +18,8 @@ class TestFindingOrder : public ::testing::Test {
   const ds::model::Metamodel metamodel;
 
   using Key = std::tuple<std::string, int, std::string, std::string>;
-  static Key keyOf(const ds::model::Finding& f) { return {f.location.file, f.location.line, f.code, f.message}; }
-  static bool ordered(const std::vector<ds::model::Finding>& list) {
+  static Key keyOf(const drift::core::finding::Finding& f) { return {f.location.file, f.location.line, f.code, f.message}; }
+  static bool ordered(const std::vector<drift::core::finding::Finding>& list) {
     for (std::size_t i = 1; i < list.size(); ++i)
       if (keyOf(list[i]) < keyOf(list[i - 1])) return false;
     return true;
@@ -39,8 +39,8 @@ TEST_F(TestFindingOrder, TheFindingsAndTheCoverageOfADesignAreInTheOrderOfWhereA
 }
 
 TEST_F(TestFindingOrder, TheOrderTheyWereReportedInLeavesNoTrace) {
-  const ds::model::Location line{"a.ds", 3, 1};
-  const std::vector<ds::model::Finding> reported{
+  const drift::core::finding::Location line{"a.ds", 3, 1};
+  const std::vector<drift::core::finding::Finding> reported{
       metamodel.finding(ds::model::Code::W_FIELD_UNKNOWN, "b", line), metamodel.finding(ds::model::Code::E_SYNTAX, "x", {"a.ds", 4, 1}),
       metamodel.finding(ds::model::Code::W_FIELD_UNKNOWN, "a", line), metamodel.finding(ds::model::Code::E_DUPLICATE_IDENTITY, "z", line)};
   std::vector<Key> orders[2];

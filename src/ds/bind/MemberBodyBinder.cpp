@@ -20,7 +20,7 @@ void MemberBodyBinder::bind(TSNode member, const BindContext& ctx, model::Entity
   if (!ts_node_is_null(body)) fields_.bind(body, ctx, out_entity);
   const model::Entity* declared = ctx.find(out_entity.id);
   // only the declaration the model kept takes the fields: a duplicate is reported and leaves the first as it was
-  const model::Location& at = declared ? declared->location : out_entity.location;
+  const drift::core::finding::Location& at = declared ? declared->location : out_entity.location;
   if (declared && at.file == out_entity.location.file && at.line == out_entity.location.line && at.column == out_entity.location.column)
     for (const auto& f : out_entity.fields) ctx.annotate(out_entity.id, f.first, f.second);
   if (ts_node_is_null(body)) return;

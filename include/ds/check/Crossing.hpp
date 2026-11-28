@@ -16,7 +16,7 @@ struct Crossing {
   std::string to;
   std::string op;     ///< the operation it calls; empty for a label
   std::string label;  ///< the operation as written
-  model::Location location;
+  drift::core::finding::Location location;
 };
 
 }  // namespace check

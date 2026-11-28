@@ -96,7 +96,7 @@ TEST_F(TestFindingPrinciples, EveryFindingOfADesignCarriesTheSeverityOfItsCode) 
   ASSERT_FALSE(model.coverage().empty());
   for (const auto* list : {&model.findings(), &model.coverage()}) {
     for (const auto& f : *list) {
-      const ds::model::CodeSpec* spec = metamodel.codeOf(f.code);
+      const drift::core::finding::CodeRow<ds::model::Code>* spec = metamodel.codeOf(f.code);
       ASSERT_NE(spec, nullptr) << f.code;
       EXPECT_EQ(f.severity, spec->severity) << f.code;
       EXPECT_EQ(metamodel.severityOf(f.severity).keptApart, list == &model.coverage()) << f.code;

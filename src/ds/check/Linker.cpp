@@ -22,7 +22,7 @@ std::vector<std::string> Linker::needs() const { return {}; }
 Linker::Linker(Context& context)
     : context_(&context), model_(&context.model()), metamodel_(&context.metamodel()), resolver_(&context.resolver()) {}
 
-std::vector<model::Finding> Linker::run() {
+std::vector<drift::core::finding::Finding> Linker::run() {
   defineLoneExtensions();
   // a name read out of a type, a base or a bound relates only to what the design declares; any other name is
   // text, with no expected node and no finding: allow incompleteness, say incoherence (DS-18)
@@ -46,7 +46,7 @@ bool Linker::reportAmbiguous(const bind::Reference& reference) {
   const std::vector<std::string> candidates = resolver_->ambiguous(reference.target, reference.scope);
   if (candidates.empty()) return false;
   const std::string written = reference.target.substr(0, reference.target.find('<'));
-  const model::Location& at = reference.location;
+  const drift::core::finding::Location& at = reference.location;
   const std::string use = at.file + ":" + std::to_string(at.line) + ":" + std::to_string(at.column) + " " + reference.from + " " + written;
   if (!context_->reported().insert("ambiguous " + use).second) return true;
   std::string names;

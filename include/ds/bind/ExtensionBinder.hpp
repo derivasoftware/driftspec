@@ -19,7 +19,7 @@ class ExtensionBinder {
   static bool extends(TSNode body, TSNode idNode = TSNode{});
   /// The annotations of `node` added to `id`, which is expected when nothing has defined it yet.
   void bind(TSNode node, const BindContext& ctx, const std::string& id, model::Kind kind, const std::string& name, const std::string& scope,
-            const model::Location& loc) const;
+            const drift::core::finding::Location& loc) const;
 
  private:
   const AnnotationBinder& annotations_;

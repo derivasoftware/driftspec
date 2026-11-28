@@ -10,8 +10,8 @@
 namespace ds {
 namespace model {
 
-std::vector<SeveritySpec> Metamodel::buildSeverities() {
-  std::vector<SeveritySpec> out{
+std::vector<drift::core::finding::SeverityRow> Metamodel::buildSeverities() {
+  std::vector<drift::core::finding::SeverityRow> out{
       {"error", true, false, "error"},           // Severity::error
       {"warning", false, false, "warning"},      // Severity::warning
       {"coverage", false, true, "information"},  // Severity::coverage
@@ -19,8 +19,8 @@ std::vector<SeveritySpec> Metamodel::buildSeverities() {
   return out;  // a row is its place: driftcore's catalogue checks one per Severity
 }
 
-std::vector<CodeSpec> Metamodel::buildCodes() {
-  std::vector<CodeSpec> out{
+std::vector<drift::core::finding::CodeRow<ds::model::Code>> Metamodel::buildCodes() {
+  std::vector<drift::core::finding::CodeRow<ds::model::Code>> out{
       {Code::E_SYNTAX, "E-SYNTAX", Severity::error,
        "A file does not parse at the place shown; a block left open is shown where it opens. What parses around it still reaches "
        "the model, and until the file parses the findings that only echo the cut are left out: the rest of that file's, and "

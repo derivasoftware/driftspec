@@ -46,7 +46,7 @@ void SequenceBinder::bindSteps(const BindContext& ctx, TSNode node, const model:
       }
       continue;
     }
-    const model::Location loc = ctx.locationOf(c);
+    const drift::core::finding::Location loc = ctx.locationOf(c);
     if (TreeReader::is(c, "message") || TreeReader::is(c, "return") || TreeReader::is(c, "fail")) {
       model::Entity m;
       m.kind = model::Kind::Message;
@@ -131,7 +131,7 @@ std::string SequenceBinder::branch(const BindContext& ctx, TSNode at, const std:
 void SequenceBinder::bind(TSNode c, const BindContext& ctx) const {
   const std::string& scope = ctx.scope;
   const std::string& owner = ctx.owner;
-  const model::Location loc = ctx.locationOf(c);
+  const drift::core::finding::Location loc = ctx.locationOf(c);
   std::string subject = ctx.reader.fieldText(c, Field::subject);
   const TSNode overload = ctx.reader.child(c, Field::overload);
   if (!ts_node_is_null(overload)) {  // the overload it is the behaviour of, by its parameter types (DS-455)

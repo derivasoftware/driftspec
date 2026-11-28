@@ -17,8 +17,8 @@
 namespace ds {
 namespace machine {
 
-model::Location Machine::at(const model::Entity& machine, int line) {
-  model::Location where = machine.location;
+drift::core::finding::Location Machine::at(const model::Entity& machine, int line) {
+  drift::core::finding::Location where = machine.location;
   if (line > 0) {
     where.line = line;
     where.endLine = line;
@@ -81,8 +81,8 @@ std::string Machine::initial() const {
   return starts.size() == 1 ? starts[0] : "";
 }
 
-std::vector<model::Finding> Machine::faults(const model::Metamodel& metamodel) const {
-  std::vector<model::Finding> found;
+std::vector<drift::core::finding::Finding> Machine::faults(const model::Metamodel& metamodel) const {
+  std::vector<drift::core::finding::Finding> found;
   const model::Entity* owner = model_.find(subject_);
   const std::string who = owner ? owner->name : machine_.name;
   const std::vector<StateRule> all = StateRule::of(machine_);

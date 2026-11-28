@@ -15,8 +15,8 @@ namespace {
 /// The answers of a query and the report of a check are documents (DS-126): each described once into the sink it
 /// is lent (DS-398), in both halves, so the JSON sink writes their structure and the text sink what ds prints
 /// (DS-399); the report is built once from the model and written without it.
-ds::model::Finding finding(const std::string& code, ds::model::SeverityId severity) {
-  ds::model::Finding f{"", ds::model::Severity::error, "", {}, ""};  // driftcore's finding has no default severity
+drift::core::finding::Finding finding(const std::string& code, drift::core::finding::SeverityId severity) {
+  drift::core::finding::Finding f{"", ds::model::Severity::error, "", {}, ""};  // driftcore's finding has no default severity
   f.code = code;
   f.severity = severity;
   f.message = "said";

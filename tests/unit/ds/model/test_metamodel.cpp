@@ -134,7 +134,7 @@ TEST_F(TestCodeSpec, EveryCodeHasItsRowInTheOrderOfCode) {
 
 /// A finding is made from its code: the printed code and the severity come from the catalogue (DS-379).
 TEST_F(TestCodeSpec, AFindingIsMadeFromItsCode) {
-  const ds::model::Finding f = metamodel.finding(ds::model::Code::W_REQ_NO_VERIFICATION, "said", {"a.ds", 3, 5});
+  const drift::core::finding::Finding f = metamodel.finding(ds::model::Code::W_REQ_NO_VERIFICATION, "said", {"a.ds", 3, 5});
   EXPECT_EQ(f.code, "W-REQ-NO-VERIFICATION");
   EXPECT_EQ(f.severity, ds::model::Severity::coverage);
   EXPECT_EQ(f.message, "said");

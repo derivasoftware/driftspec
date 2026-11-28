@@ -24,10 +24,10 @@ std::vector<std::string> DependencyCheck::needs() const {
 
 DependencyCheck::DependencyCheck(const Context& context) : context_(&context), model_(&context.model()), resolver_(&context.resolver()) {}
 
-std::vector<model::Finding> DependencyCheck::check() {
+std::vector<drift::core::finding::Finding> DependencyCheck::check() {
   found_.clear();
   checkDependencies();
-  std::vector<model::Finding> out;
+  std::vector<drift::core::finding::Finding> out;
   out.swap(found_);
   return out;
 }
@@ -40,7 +40,7 @@ std::vector<model::Finding> DependencyCheck::check() {
 // calling an interface it offers itself depends on nothing.
 void DependencyCheck::checkDependencies() {
   std::map<std::string, std::set<std::string>> declared;  // a box and the interfaces it uses
-  std::map<std::pair<std::string, std::string>, model::Location> written;
+  std::map<std::pair<std::string, std::string>, drift::core::finding::Location> written;
   std::map<std::string, std::string> offeredBy;           // an interface and the box that offers it
   std::map<std::string, std::set<std::string>> realised;  // a class and the interfaces it realises
   for (const auto& r : model_->index().ofKinds({"consumes", "exposes", "realises"})) {
@@ -85,7 +85,7 @@ void DependencyCheck::checkDependencies() {
       }
       if (outside) continue;
     }
-    const model::Location location = msg ? msg->location : r.location;
+    const drift::core::finding::Location location = msg ? msg->location : r.location;
     if (op->kind == model::Kind::Operation) {
       const std::string& iface = op->scope;
       bool declares = false;

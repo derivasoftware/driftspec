@@ -36,7 +36,7 @@ TEST(TestBindContext, ANodeIsLocatedAsTheModelKeepsIt) {
   const ds::parse::TreeReader reader(file);
   const ds::bind::Dispatch dispatch(parser.language(), {});
   const ds::bind::BindContext ctx{model, notes, reader, metamodel, dispatch, "", ""};
-  const ds::model::Location at = ctx.locationOf(reader.root());
+  const drift::core::finding::Location at = ctx.locationOf(reader.root());
   const ds::parse::Span span = reader.spanOf(reader.root());
   EXPECT_EQ(at.file, "a.ds");
   EXPECT_EQ(at.line, span.line);

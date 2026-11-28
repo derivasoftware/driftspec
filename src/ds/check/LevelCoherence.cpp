@@ -92,10 +92,10 @@ std::vector<int> LevelCoherence::placed(const std::vector<Crossing>& said, const
 
 LevelCoherence::LevelCoherence(const Context& context) : context_(&context) {}
 
-std::vector<model::Finding> LevelCoherence::check() {
+std::vector<drift::core::finding::Finding> LevelCoherence::check() {
   const model::Model& model = context_->model();
   const model::Paths paths(model);
-  std::vector<model::Finding> found;
+  std::vector<drift::core::finding::Finding> found;
   for (const auto& pair : model.entities()) {
     const model::Entity& scenario = pair.second;
     if (scenario.kind != model::Kind::Sequence || scenario.expected) continue;

@@ -54,9 +54,9 @@ std::string Facts::scopeOf(const std::string& id) const {
   return e ? e->scope : "";
 }
 
-model::Location Facts::locationOf(const std::string& id) const {
+drift::core::finding::Location Facts::locationOf(const std::string& id) const {
   const model::Entity* e = model_.find(id);
-  return e ? e->location : model::Location{};
+  return e ? e->location : drift::core::finding::Location{};
 }
 
 std::string Facts::fieldOf(const std::string& id, const std::string& field) const {

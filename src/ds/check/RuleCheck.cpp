@@ -25,7 +25,7 @@ std::vector<std::string> RuleCheck::needs() const {
 RuleCheck::RuleCheck(Context& context)
     : context_(&context), model_(&context.model()), metamodel_(&context.metamodel()), resolver_(&context.resolver()) {}
 
-std::vector<model::Finding> RuleCheck::run() {
+std::vector<drift::core::finding::Finding> RuleCheck::run() {
   checkRules();
   return context_->take();
 }

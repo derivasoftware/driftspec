@@ -6,7 +6,7 @@
 namespace ds {
 namespace exporter {
 
-void JsonExport::location(const model::Location& l, emit::ISink& out_sink) {
+void JsonExport::location(const drift::core::finding::Location& l, emit::ISink& out_sink) {
   out_sink.beginRecord().field("column").integer(l.column);
   if (l.endLine > 0) out_sink.field("end").beginRecord().field("column").integer(l.endColumn).field("line").integer(l.endLine).endRecord();
   out_sink.field("file").value(l.file).field("line").integer(l.line).endRecord();
@@ -87,7 +87,7 @@ void JsonExport::relations(const std::vector<model::Relation>& relations, emit::
   out_sink.endList();
 }
 
-void JsonExport::findings(const std::vector<model::Finding>& findings, emit::ISink& out_sink) const {
+void JsonExport::findings(const std::vector<drift::core::finding::Finding>& findings, emit::ISink& out_sink) const {
   out_sink.beginList();
   for (const auto& f : findings) {
     out_sink.beginRecord().field("code").value(f.code).field("location");

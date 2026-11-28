@@ -3,7 +3,7 @@
 namespace ds {
 namespace check {
 
-std::vector<model::Finding> ACheck::run() { return check(); }  // read only: it was given the context const
+std::vector<drift::core::finding::Finding> ACheck::run() { return check(); }  // read only: it was given the context const
 
 // the one place that names each step: it pairs each with what it does, makes the ones a selection names and the
 // ones they need, and keys them by name; the checker runs them through IStep, knowing none of them

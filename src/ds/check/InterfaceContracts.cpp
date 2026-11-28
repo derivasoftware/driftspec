@@ -29,11 +29,11 @@ std::vector<std::string> InterfaceContracts::needs() const {
 InterfaceContracts::InterfaceContracts(const Context& context)
     : context_(&context), model_(&context.model()), metamodel_(&context.metamodel()), resolver_(&context.resolver()) {}
 
-std::vector<model::Finding> InterfaceContracts::check() {
+std::vector<drift::core::finding::Finding> InterfaceContracts::check() {
   found_.clear();
   checkInterfaces();
   checkRealisations();
-  std::vector<model::Finding> out;
+  std::vector<drift::core::finding::Finding> out;
   out.swap(found_);
   return out;
 }

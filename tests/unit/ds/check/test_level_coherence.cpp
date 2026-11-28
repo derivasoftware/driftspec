@@ -98,7 +98,7 @@ class TestLevelCoherence : public ::testing::Test {
   }
 
   /// The findings (or the coverage) of one code about one scenario.
-  static int count(const std::vector<ds::model::Finding>& in, const std::string& code, const std::string& scenario) {
+  static int count(const std::vector<drift::core::finding::Finding>& in, const std::string& code, const std::string& scenario) {
     int n = 0;
     for (const auto& f : in) n += f.code == code && f.message.rfind(scenario + " has ", 0) == 0;
     return n;

@@ -247,7 +247,7 @@ std::string Manual::page(const std::string& topic) const {
     if (guide.first == topic) return guide.second;
   if (topic == "grammar") return grammarPage();
   if (const KindSpec* k = metamodel_.specNamed(topic)) return kindPage(*k);
-  if (const CodeSpec* c = metamodel_.codeOf(topic))
+  if (const drift::core::finding::CodeRow<ds::model::Code>* c = metamodel_.codeOf(topic))
     return c->code + " (" + metamodel_.severityOf(c->severity).name + ")\n\n" + c->meaning + "\n\nWhat to do: " + c->fix + "\n";
   if (topic == "commands") {
     std::string out;

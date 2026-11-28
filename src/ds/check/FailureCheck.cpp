@@ -29,7 +29,7 @@ std::vector<std::string> FailureCheck::needs() const {
 FailureCheck::FailureCheck(const Context& context)
     : context_(&context), model_(&context.model()), metamodel_(&context.metamodel()), resolver_(&context.resolver()) {}
 
-std::vector<model::Finding> FailureCheck::check() {
+std::vector<drift::core::finding::Finding> FailureCheck::check() {
   found_.clear();
   checkHandlers();
   for (const auto& pair : model_->entities()) {
@@ -41,7 +41,7 @@ std::vector<model::Finding> FailureCheck::check() {
   const std::set<std::string> named = failureNames();
   for (const auto& pair : model_->entities())
     if (pair.second.kind == model::Kind::UseCase && !pair.second.expected) checkOutcomes(pair.second, named);
-  std::vector<model::Finding> out;
+  std::vector<drift::core::finding::Finding> out;
   out.swap(found_);
   return out;
 }
@@ -123,7 +123,7 @@ void FailureCheck::checkFailures(const model::Entity& op) {
 // A use case has no signature to promise failures in (DS-434): what a call of its scenario fails with is handled
 // there, or it escapes the use case, said at the scenario.
 void FailureCheck::checkScenario(const model::Entity& usecase) {
-  model::Location at = usecase.location;
+  drift::core::finding::Location at = usecase.location;
   for (const auto& r : model_->index().toOfKind(usecase.id, "behaviour-of")) {
     const model::Entity* seq = model_->find(r.from);
     if (seq && model::Identity(seq->id).scenario().empty()) at = seq->location;

@@ -26,7 +26,8 @@ class ClassBinder : public INodeBinder {
 
  private:
   /// An operator of the class's header set, declared in it.
-  void declareOperator(const BindContext& ctx, const model::Entity& cls, const std::string& symbol, const model::Location& location) const;
+  void declareOperator(const BindContext& ctx, const model::Entity& cls, const std::string& symbol,
+                       const drift::core::finding::Location& location) const;
   const FieldBinder& fields_;
   const AnnotationBinder& annotations_;
   const ExtensionBinder& extensions_;

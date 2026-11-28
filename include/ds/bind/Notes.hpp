@@ -16,7 +16,7 @@ struct Reference {
   std::string scope;         ///< qualified scope where it was written (R4)
   std::string relation;      ///< inherits, uses, verifies, refines, realises, exercises, refers
   model::Kind expectedKind;  ///< what to create when nobody declares it (R6)
-  model::Location location;
+  drift::core::finding::Location location;
   std::string multiplicity;       ///< for owns/refs/shares (R16)
   std::vector<std::string> args;  ///< template arguments as written, for Repository<Finding> (R15)
   /// a name read out of a type, a base or a bound: it relates only to what the design declares, and is
@@ -32,7 +32,7 @@ struct Message {
   std::string to;        ///< participant name as written; "self" when omitted
   std::string op;
   int argc = 0;
-  model::Location location;
+  drift::core::finding::Location location;
   bool returns = false;  ///< a `return` of the behaviour, not a call
 };
 
@@ -43,7 +43,7 @@ struct Event {
   std::string scope;
   std::string event;
   bool action = false;  ///< `/ action` rather than `on event`
-  model::Location location;
+  drift::core::finding::Location location;
 };
 
 /// What binding leaves for the checker to resolve and check (DS-354): the names written, the messages of the

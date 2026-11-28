@@ -19,8 +19,8 @@ class TestWorkspaceParsing : public ::testing::Test {
   const ds::model::Metamodel metamodel;
   ds::parse::Parser parser;
 
-  static std::vector<ds::model::Finding> syntax(const ds::model::Model& model) {
-    std::vector<ds::model::Finding> out;
+  static std::vector<drift::core::finding::Finding> syntax(const ds::model::Model& model) {
+    std::vector<drift::core::finding::Finding> out;
     for (const auto& f : model.findings())
       if (f.code == "E-SYNTAX") out.push_back(f);
     return out;
@@ -80,7 +80,7 @@ TEST_F(TestWorkspaceParsing, AFileThatIsNotUtf8IsReportedOnceAtItsFirstSuchByteA
   const ds::model::Model model = ds::api::Api(metamodel).load(
       {parser.parseText("good.ds", "package a {\n  module m {\n    class A { }\n  }\n}\n"),
        parser.parseText("latin1.ds", "package b {\n  requirement REQ-00001-1 {\n    status: draft\n    title: caf\xe9 latin1\n  }\n}\n")});
-  std::vector<ds::model::Finding> encoding;
+  std::vector<drift::core::finding::Finding> encoding;
   for (const auto& f : model.findings())
     if (f.code == "E-ENCODING") encoding.push_back(f);
   ASSERT_EQ(encoding.size(), 1u);

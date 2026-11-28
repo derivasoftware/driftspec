@@ -16,7 +16,7 @@ using text::join;
 
 void MemberBinder::bind(TSNode m, const BindContext& ctx, const model::Entity& cls, const std::vector<std::string>& params,
                         const std::set<std::string>& operators) const {
-  const model::Location loc = ctx.locationOf(m);
+  const drift::core::finding::Location loc = ctx.locationOf(m);
   const std::string scope = cls.scope;
   model::Entity member;
   member.scope = cls.id;

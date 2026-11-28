@@ -19,8 +19,8 @@ std::string CallOrder::either(const std::vector<std::string>& names) {
 
 CallOrder::CallOrder(const Context& context) : context_(&context) {}
 
-std::vector<model::Finding> CallOrder::check() {
-  std::vector<model::Finding> found;
+std::vector<drift::core::finding::Finding> CallOrder::check() {
+  std::vector<drift::core::finding::Finding> found;
   const model::Model& model = context_->model();
   for (const auto& pair : model.entities()) {
     const model::Entity& e = pair.second;

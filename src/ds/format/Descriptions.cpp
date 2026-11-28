@@ -14,7 +14,7 @@ ReportDescription::ReportDescription(const check::Report& report, const std::str
 
 std::string ReportDescription::name() const { return "report"; }
 
-void ReportDescription::findings(const std::vector<model::Finding>& findings, emit::ISink& out_sink) const {
+void ReportDescription::findings(const std::vector<drift::core::finding::Finding>& findings, emit::ISink& out_sink) const {
   out_sink.beginList();
   for (const auto& f : findings) {
     out_sink.beginRecord().field("code").value(f.code).field("location").beginRecord();
@@ -26,7 +26,7 @@ void ReportDescription::findings(const std::vector<model::Finding>& findings, em
   out_sink.endList();
 }
 
-std::string ReportDescription::where(const model::Finding& finding) {
+std::string ReportDescription::where(const drift::core::finding::Finding& finding) {
   return finding.location.file + ":" + std::to_string(finding.location.line) + ":" + std::to_string(finding.location.column);
 }
 

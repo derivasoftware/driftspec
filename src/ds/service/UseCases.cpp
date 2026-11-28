@@ -204,7 +204,7 @@ Outcome LearnLanguage::run(const model::Model&, const Request& request, emit::IS
     return {"no-topic", "no page '" + topic + "' in the manual; there are:" + topics};
   }
   sink.beginRecord();
-  if (const model::CodeSpec* c = metamodel_.codeOf(topic)) {
+  if (const drift::core::finding::CodeRow<ds::model::Code>* c = metamodel_.codeOf(topic)) {
     sink.field("code").beginRecord().field("code").value(c->code).field("fix").value(c->fix).field("meaning").value(c->meaning);
     sink.field("severity").value(metamodel_.severityOf(c->severity).name).endRecord();
   }

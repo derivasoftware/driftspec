@@ -16,9 +16,6 @@
 namespace ds {
 namespace model {
 
-/// Where something is written: driftcore's place, which a finding carries too (DS-604).
-using Location = drift::core::finding::Location;
-
 /// The kinds of entity the language declares.
 enum class Kind {
   Package,
@@ -64,7 +61,7 @@ struct WrittenTransition {
   std::string event;
   std::string guard;   ///< the condition between [ ], without them
   std::string action;  ///< the event it sends: / action
-  Location location;
+  drift::core::finding::Location location;
 };
 
 /// One literal of a state's rule as it is written: a name of the context, alone or compared with a value; not turns it.
@@ -79,7 +76,7 @@ struct RuleLiteral {
 struct WrittenRule {
   std::string state;
   std::vector<RuleLiteral> literals;
-  Location location;
+  drift::core::finding::Location location;
 };
 
 struct Entity {
@@ -96,7 +93,7 @@ struct Entity {
   /// (DS-384); never joined into a field and split again
   std::vector<WrittenTransition> transitions;
   std::vector<WrittenRule> rules;
-  Location location;
+  drift::core::finding::Location location;
   bool expected = false;  ///< referenced somewhere but declared nowhere
 
   bool has(const std::string& flag) const;
@@ -113,7 +110,7 @@ struct Relation {
   std::string kind;  ///< contains, refines, verifies, realises, inherits, uses, owns, refs, shares, instantiates, ...
   std::string from;
   std::string to;
-  Location location;
+  drift::core::finding::Location location;
   std::string multiplicity;  ///< for owns/refs/shares: "1", "0..1" or "*" (R16); empty otherwise
 };
 
@@ -122,12 +119,8 @@ struct Relation {
 struct Breach {
   std::vector<std::pair<std::string, std::string>> bindings;
   std::vector<std::pair<std::string, std::string>> witness;
-  Location location;
+  drift::core::finding::Location location;
 };
-
-/// One diagnostic of the engine: driftcore's finding, made only by Metamodel::finding from its code, which gives the
-/// printed code and the severity (DS-379, DS-604); `subject` is the entity it is about, by identity (DS-426).
-using Finding = drift::core::finding::Finding;
 
 /// One term of a literal: a variable (a bare name), an entity (a qualified name) or a value (a number
 /// or a string), as written.
@@ -150,7 +143,7 @@ struct Literal {
   bool negated = false;
   std::string name;  ///< the relation, the kind, the definition or the parameter (arg), as written
   std::vector<Term> terms;
-  Location location;
+  drift::core::finding::Location location;
 };
 
 /// What a range of `for` binds: every entity of a kind, optionally inside a box.
@@ -158,7 +151,7 @@ struct Range {
   std::string kind;
   std::string variable;
   std::string scope;  ///< as written; "" for the whole model
-  Location location;
+  drift::core::finding::Location location;
 };
 
 /// One column of a table (DS-268): a field of the row, what is related to the row, or a yes/no.
@@ -169,7 +162,7 @@ struct Column {
   std::string field;     ///< the field read
   std::string property;  ///< what is read of the entity, as a rule reads it: name, id or kind (DS-437)
   std::vector<Literal> body;
-  Location location;
+  drift::core::finding::Location location;
 };
 
 /// A table as the model answers it: the headings and, per row, a cell under each.
@@ -207,15 +200,15 @@ class Model {
   /// one is written; nothing it is indexed by changes (DS-346).
   void refine(const Entity& later);
   void relate(const Relation& relation);
-  void report(const Finding& finding);
+  void report(const drift::core::finding::Finding& finding);
   /// Give an entity a new identity, carrying its members (scope) and relations along.
   /// Returns false, reporting E-DUPLICATE-IDENTITY, when the new identity is already declared.
   bool rename(const std::string& from, const std::string& to);
 
   const std::map<std::string, Entity>& entities() const { return entities_; }
-  const std::vector<Finding>& findings() const { return findings_; }
+  const std::vector<drift::core::finding::Finding>& findings() const { return findings_; }
   /// What is not yet written, kept apart from the findings: absence is no finding (DS-216); ds query coverage asks it.
-  const std::vector<Finding>& coverage() const { return coverage_; }
+  const std::vector<drift::core::finding::Finding>& coverage() const { return coverage_; }
   /// Every finding whose code the metamodel calls coverage leaves the findings for the coverage, marked so, each
   /// list in the order reported (DS-216).
   void cover();
@@ -257,8 +250,8 @@ class Model {
   const Metamodel* metamodel_;
   std::map<std::string, Entity> entities_;
   std::vector<Relation> relations_;
-  std::vector<Finding> findings_;
-  std::vector<Finding> coverage_;
+  std::vector<drift::core::finding::Finding> findings_;
+  std::vector<drift::core::finding::Finding> coverage_;
   std::map<std::string, Formula> formulas_;
   std::map<std::string, std::vector<Breach>> breaches_;
   std::map<std::string, Tabulated> tables_;

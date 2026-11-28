@@ -18,7 +18,7 @@ using text::join;
 std::vector<std::string> DiagramBinder::kinds() const { return {"diagram"}; }
 
 void DiagramBinder::bind(TSNode node, const BindContext& ctx) const {
-  const model::Location loc = ctx.locationOf(node);
+  const drift::core::finding::Location loc = ctx.locationOf(node);
   model::Entity e;
   e.kind = model::Kind::Diagram;
   e.name = ctx.reader.fieldText(node, Field::name);

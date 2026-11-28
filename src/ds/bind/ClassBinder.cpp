@@ -17,7 +17,7 @@ using text::join;
 std::vector<std::string> ClassBinder::kinds() const { return {"class"}; }
 
 void ClassBinder::declareOperator(const BindContext& ctx, const model::Entity& cls, const std::string& symbol,
-                                  const model::Location& location) const {
+                                  const drift::core::finding::Location& location) const {
   model::Entity op;
   op.kind = model::Kind::Operator;
   op.name = "operator" + symbol;
@@ -32,7 +32,7 @@ void ClassBinder::declareOperator(const BindContext& ctx, const model::Entity& c
 void ClassBinder::bind(TSNode node, const BindContext& ctx) const {
   const std::string& scope = ctx.scope;
   const std::string& owner = ctx.owner;
-  const model::Location loc = ctx.locationOf(node);
+  const drift::core::finding::Location loc = ctx.locationOf(node);
   if (ctx.reader.fieldText(node, Field::visibility).empty() && ts_node_is_null(ctx.reader.child(node, Field::params)) &&
       ctx.reader.childrenNamed(node, Field::base).empty() && ts_node_is_null(ctx.reader.child(node, Field::operators)) &&
       ExtensionBinder::extends(ctx.reader.child(node, Field::body))) {

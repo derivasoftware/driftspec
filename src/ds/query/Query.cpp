@@ -85,7 +85,7 @@ std::string Query::refused(const model::Question& question, const std::string& s
 
 bool Query::isFile(const std::string& subject) { return endsWith(subject, ".ds"); }
 
-bool Query::within(const model::Location& at, const std::string& id) const {
+bool Query::within(const drift::core::finding::Location& at, const std::string& id) const {
   // the entity's span or a span of what it holds, down every level: a package's modules may sit in many files
   const model::Index index = model_.index();
   std::vector<std::string> pending{id};
@@ -95,7 +95,7 @@ bool Query::within(const model::Location& at, const std::string& id) const {
     pending.pop_back();
     if (!seen.insert(next).second) continue;
     if (const model::Entity* e = model_.find(next)) {
-      const model::Location& span = e->location;
+      const drift::core::finding::Location& span = e->location;
       if (span.file == at.file && at.line >= span.line && at.line <= std::max(span.line, span.endLine)) return true;
     }
     for (const auto& r : index.fromOfKind(next, "contains")) pending.push_back(r.to);

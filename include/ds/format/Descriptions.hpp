@@ -67,9 +67,9 @@ class ReportDescription : public ADescription {
  private:
   void say(emit::ISink& out_sink) const override;
   /// Findings or coverage: code, location, message and the severity's name in the report's table.
-  void findings(const std::vector<model::Finding>& findings, emit::ISink& out_sink) const;
+  void findings(const std::vector<drift::core::finding::Finding>& findings, emit::ISink& out_sink) const;
   /// Where a finding is, as a reader finds it: file:line:column.
-  static std::string where(const model::Finding& finding);
+  static std::string where(const drift::core::finding::Finding& finding);
   /// The counts of the model as a sentence: one is said in the singular (1 finding, DS-435), and the open coverage
   /// ends it (DS-431).
   std::string counts() const;
