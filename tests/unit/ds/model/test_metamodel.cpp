@@ -146,7 +146,6 @@ TEST_F(TestCodeSpec, AFindingIsMadeFromItsCode) {
 /// kept apart, and what an editor shows it as (DS-379).
 TEST_F(TestCodeSpec, EverySeverityIsARowThatSaysWhatItMeans) {
   ASSERT_EQ(metamodel.severities().size(), 3u);
-  for (std::size_t i = 0; i < metamodel.severities().size(); ++i) EXPECT_EQ(static_cast<std::size_t>(metamodel.severities()[i].id), i);
   const auto& error = metamodel.severityOf(ds::model::Severity::error);
   const auto& warning = metamodel.severityOf(ds::model::Severity::warning);
   const auto& coverage = metamodel.severityOf(ds::model::Severity::coverage);

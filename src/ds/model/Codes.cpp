@@ -12,14 +12,11 @@ namespace model {
 
 std::vector<SeveritySpec> Metamodel::buildSeverities() {
   std::vector<SeveritySpec> out{
-      {Severity::error, "error", true, false, "error"},
-      {Severity::warning, "warning", false, false, "warning"},
-      {Severity::coverage, "coverage", false, true, "information"},
+      {"error", true, false, "error"},           // Severity::error
+      {"warning", false, false, "warning"},      // Severity::warning
+      {"coverage", false, true, "information"},  // Severity::coverage
   };
-  for (std::size_t i = 0; i < out.size(); ++i)  // a row out of its place would describe another severity
-    if (static_cast<std::size_t>(out[i].id) != i)
-      throw std::logic_error("the severity table is out of the order of Severity at " + out[i].name);
-  return out;
+  return out;  // a row is its place: driftcore's catalogue checks one per Severity
 }
 
 std::vector<CodeSpec> Metamodel::buildCodes() {
@@ -285,12 +282,6 @@ std::vector<CodeSpec> Metamodel::buildCodes() {
   if (out.size() != static_cast<std::size_t>(Code::W_OUTCOME_FAILURE_TWICE) + 1)
     throw std::logic_error("the catalogue does not hold one row per Code");
   return out;
-}
-
-const CodeSpec* Metamodel::codeOf(const std::string& code) const {
-  for (const auto& c : codes_)
-    if (c.code == code) return &c;
-  return nullptr;
 }
 
 }  // namespace model

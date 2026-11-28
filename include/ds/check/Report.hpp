@@ -24,7 +24,7 @@ struct Report {
   /// The report of a checked model, written in `metamodel`.
   static Report of(const model::Model& model, const model::Metamodel& metamodel);
   /// What a severity means, as the metamodel the report was built in says.
-  const model::SeveritySpec& severityOf(model::Severity severity) const { return severities[static_cast<std::size_t>(severity)]; }
+  const model::SeveritySpec& severityOf(model::SeverityId severity) const { return severities[severity.index()]; }
 };
 
 }  // namespace check

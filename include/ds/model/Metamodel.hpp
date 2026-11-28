@@ -6,6 +6,10 @@
 #include <utility>
 #include <vector>
 
+#include "drift/core/finding/Catalogue.hpp"
+#include "drift/core/finding/CodeRow.hpp"
+#include "drift/core/finding/SeverityRow.hpp"
+#include "drift/core/finding/SeverityTable.hpp"
 #include "ds/model/Model.hpp"
 
 namespace ds {
@@ -56,24 +60,13 @@ struct KindSpec {
   Category category = Category::Structure;  ///< what it is part of (DS-427)
 };
 
-/// A finding code ds reports: what it means and what to do about it. The catalogue holds one per Code, in its order.
-struct CodeSpec {
-  Code id;
-  std::string code;   ///< as it is printed: E-SYNTAX
-  Severity severity;  ///< error, warning, or coverage: something not yet written, answered when asked (DS-216)
-  std::string meaning;
-  std::string fix;
-};
+/// A finding code ds reports, as a row of driftcore's catalogue: its printed code, its severity, what it means and what
+/// to do about it. The catalogue holds one per Code, in its order (DS-604).
+using CodeSpec = drift::core::finding::CodeRow<Code>;
 
-/// What a severity means (DS-379): the severity table holds one per Severity, in its order, and every reader asks a
-/// row instead of naming a severity.
-struct SeveritySpec {
-  Severity id;
-  std::string name;    ///< as it is printed: error, warning, coverage
-  bool fails;          ///< a finding of it fails the check: it counts for the exit code
-  bool keptApart;      ///< it is no finding but coverage: kept apart and answered when asked (DS-216)
-  std::string editor;  ///< what an editor shows it as: error, warning, information or hint
-};
+/// What a severity means (DS-379), as a row of driftcore's severity table: the table holds one per Severity, in its
+/// order, and every reader asks a row instead of naming a severity (DS-604).
+using SeveritySpec = drift::core::finding::SeverityRow;
 
 /// An annotation that means something, and the relation it makes; any other @word refers to nothing in particular.
 /// The binder reads this table: what an annotation means is declared here once, and an annotation binds
@@ -120,20 +113,19 @@ class Metamodel {
   const RelationSpec* relationOf(const std::string& kind) const;
   /// Whether a relation of this kind may go from one kind to another.
   bool joins(const RelationSpec& relation, Kind from, Kind to) const;
-  const std::vector<CodeSpec>& codes() const { return codes_; }
+  const std::vector<CodeSpec>& codes() const { return catalogue_.rows(); }
   /// A code as the catalogue describes it: one slot, by its place in Code.
-  const CodeSpec& rowOf(Code code) const { return codes_[static_cast<std::size_t>(code)]; }
+  const CodeSpec& rowOf(Code code) const { return catalogue_.rowOf(code); }
   /// A code by its printed name, as a reader asks for it (ds manual E-SYNTAX); nullptr when the catalogue lacks it.
-  const CodeSpec* codeOf(const std::string& code) const;
-  const std::vector<SeveritySpec>& severities() const { return severities_; }
+  const CodeSpec* codeOf(const std::string& code) const { return catalogue_.codeOf(code); }
+  const std::vector<SeveritySpec>& severities() const { return catalogue_.severities().rows(); }
   /// What a severity means: one slot, by its place in Severity.
-  const SeveritySpec& severityOf(Severity severity) const { return severities_[static_cast<std::size_t>(severity)]; }
+  const SeveritySpec& severityOf(SeverityId severity) const { return catalogue_.severityOf(severity); }
   /// The finding of `code` (DS-379): its printed code and its severity read from the catalogue, so nobody writes a
   /// severity and a code the catalogue lacks does not compile. `subject` is the entity it is about, by identity, or ""
   /// for a file or a word (DS-426); between two entities, it is the one where it is written.
   Finding finding(Code code, std::string message, Location location, std::string subject = "") const {
-    const CodeSpec& spec = rowOf(code);
-    return {spec.code, spec.severity, std::move(message), std::move(location), std::move(subject)};
+    return catalogue_.finding(code, std::move(message), std::move(location), std::move(subject));
   }
   /// Every row the manual lists: the annotations that mean something, then any other word and the use case an
   /// operation names after a colon, which only document.
@@ -211,8 +203,7 @@ class Metamodel {
   std::vector<KindSpec> kinds_;
   std::vector<std::string> identityFields_;  ///< the fields that hold an identity, from the kinds
   std::vector<RelationSpec> relations_;
-  std::vector<CodeSpec> codes_;
-  std::vector<SeveritySpec> severities_;
+  drift::core::finding::Catalogue<Code> catalogue_;  ///< the codes and the severity table, checked by driftcore (DS-604)
   std::vector<AnnotationSpec> known_;
   AnnotationSpec other_;
   std::vector<AnnotationSpec> annotations_;

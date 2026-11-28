@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/finding/Finding.hpp"
+#include "drift/core/finding/Location.hpp"
 #include "ds/model/Code.hpp"
 #include "ds/model/Identity.hpp"
 #include "ds/model/Index.hpp"
@@ -14,16 +16,8 @@
 namespace ds {
 namespace model {
 
-/// Where something was read from: the file, and where it starts and ends, 1-based (DS-172). The end
-/// is the place right after its last character; 0 when it is not known (a node nothing wrote). Columns
-/// count bytes, as the parser does.
-struct Location {
-  std::string file;
-  int line = 0;
-  int column = 0;
-  int endLine = 0;
-  int endColumn = 0;
-};
+/// Where something is written: driftcore's place, which a finding carries too (DS-604).
+using Location = drift::core::finding::Location;
 
 /// The kinds of entity the language declares.
 enum class Kind {
@@ -131,15 +125,9 @@ struct Breach {
   Location location;
 };
 
-/// One diagnostic of the engine.
-/// A finding: made only by Metamodel::finding from its code, which gives the printed code and the severity (DS-379).
-struct Finding {
-  std::string code;
-  Severity severity;  ///< what the catalogue says of the code; the metamodel's severity table says what it means
-  std::string message;
-  Location location;
-  std::string subject = {};  ///< the identity of the entity it is about (DS-426); "" for a file or a word, or not yet said
-};
+/// One diagnostic of the engine: driftcore's finding, made only by Metamodel::finding from its code, which gives the
+/// printed code and the severity (DS-379, DS-604); `subject` is the entity it is about, by identity (DS-426).
+using Finding = drift::core::finding::Finding;
 
 /// One term of a literal: a variable (a bare name), an entity (a qualified name) or a value (a number
 /// or a string), as written.
