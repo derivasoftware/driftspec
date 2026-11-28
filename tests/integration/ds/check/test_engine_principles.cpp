@@ -75,11 +75,11 @@ class TestEnginePrinciples : public ::testing::Test {
   const std::string sceneClasses = "driftspec@ds@scene::scene-operations-belong-to-classes";
   const std::string sceneReads = "driftspec@ds@scene::the-scene-reads-the-model";
   const std::string layerLayout = "driftspec@ds@scene::no-layer-knows-the-layout";
-  const std::string packerModel = "driftspec@ds@layout::layout-knows-no-model";
-  const std::string layoutRender = "driftspec@ds@layout::layout-knows-no-render";
-  const std::string layoutScene = "driftspec@ds@layout::layout-knows-no-scene";
-  const std::string sceneEngine = "driftspec@ds@layout::the-scene-places-through-iengine";
-  const std::string renderEngine = "driftspec@ds@layout::render-places-through-iengine";
+  const std::string packerModel = "driftspec@ds@layout-knows-no-model";
+  const std::string layoutRender = "driftspec@ds@layout-knows-no-render";
+  const std::string layoutScene = "driftspec@ds@layout-knows-no-scene";
+  const std::string sceneEngine = "driftspec@ds@the-scene-places-through-iengine";
+  const std::string renderEngine = "driftspec@ds@render-places-through-iengine";
   const std::string renderClasses = "driftspec@ds@render::render-operations-belong-to-classes";
   const std::string projectors = "driftspec@ds@render::projectors-reach-each-other-through-iprojector";
   const std::string drawingsModel = "driftspec@ds@render::the-drawings-read-only-the-ir";
@@ -292,13 +292,13 @@ TEST_F(TestEnginePrinciples, ALayerThatKnowsTheLayoutIsTold) {
   EXPECT_TRUE(has(rules, layerLayout));
   EXPECT_FALSE(has(rules, layersAlone));  // the layout is no layer
   const std::vector<std::string> engine =
-      broken({{"ds/scene.ds", "    class StructureLayer : ILayer {", "      - refs engine_: layout::IEngine\n"}});
+      broken({{"ds/scene.ds", "    class StructureLayer : ILayer {", "      - refs engine_: driftcore@drift@core::layout::IEngine\n"}});
   EXPECT_TRUE(has(engine, layerLayout));  // every class of the layout module places boxes
 }
 
 TEST_F(TestEnginePrinciples, APackerThatKnowsTheModelIsTold) {
   const std::vector<std::string> rules =
-      broken({{"ds/layout.ds", "    class PackingEngine : IEngine {", "      - refs model_: model::Model\n"}});
+      broken({{"ds/layout.ds", "        class PackingEngine : IEngine {", "          - refs model_: driftspec@ds@model::Model\n"}});
   EXPECT_TRUE(has(rules, packerModel));
   EXPECT_FALSE(has(rules, sceneReads));  // holding the model is not changing it
 }
@@ -380,12 +380,12 @@ TEST_F(TestEnginePrinciples, AReferenceNoConstructorGivesIsTold) {
 /// The layout depends on nothing of render or the scene (DS-392): a class of the layout that knows either is told.
 TEST_F(TestEnginePrinciples, ALayoutThatKnowsRenderOrTheSceneIsTold) {
   const std::vector<std::string> render =
-      broken({{"ds/layout.ds", "    class PackingEngine : IEngine {", "      - refs ir_: render::IrDocument\n"}});
+      broken({{"ds/layout.ds", "        class PackingEngine : IEngine {", "          - refs ir_: driftspec@ds@render::IrDocument\n"}});
   EXPECT_TRUE(has(render, layoutRender));
   EXPECT_FALSE(has(render, layoutScene));
   EXPECT_FALSE(has(render, packerModel));  // the IR is no part of the model
   const std::vector<std::string> scene =
-      broken({{"ds/layout.ds", "    class PackingEngine : IEngine {", "      - refs doc_: scene::SceneDocument\n"}});
+      broken({{"ds/layout.ds", "        class PackingEngine : IEngine {", "          - refs doc_: driftspec@ds@scene::SceneDocument\n"}});
   EXPECT_TRUE(has(scene, layoutScene));
   EXPECT_FALSE(has(scene, layoutRender));
 }
@@ -393,10 +393,12 @@ TEST_F(TestEnginePrinciples, ALayoutThatKnowsRenderOrTheSceneIsTold) {
 /// Whoever places reaches an engine only through IEngine (DS-392): the scene holding a concrete engine is told, and
 /// so is render holding a phase of the layered engine, which no family names.
 TEST_F(TestEnginePrinciples, APlacerThatHoldsAnEngineOrAPhaseIsTold) {
-  const std::vector<std::string> engine = broken({{"ds/scene.ds", "    class Layout {", "      - refs engine_: layout::PackingEngine\n"}});
+  const std::vector<std::string> engine =
+      broken({{"ds/scene.ds", "    class Layout {", "      - refs engine_: driftcore@drift@core::layout::PackingEngine\n"}});
   EXPECT_TRUE(has(engine, sceneEngine));
   EXPECT_FALSE(has(engine, renderEngine));
-  const std::vector<std::string> phase = broken({{"ds/render.ds", "    class Layout {", "      - refs framer_: layout::Framer\n"}});
+  const std::vector<std::string> phase =
+      broken({{"ds/render.ds", "    class Layout {", "      - refs framer_: driftcore@drift@core::layout::Framer\n"}});
   EXPECT_TRUE(has(phase, renderEngine));
   EXPECT_FALSE(has(phase, throughInterface));  // a phase is in no family: only the layout's rule sees it
 }
@@ -448,7 +450,8 @@ TEST_F(TestEnginePrinciples, ADrawingThatPlacesIsTold) {
   EXPECT_FALSE(has(projection, throughInterface));  // a projection is in no family
   const std::vector<std::string> composer = broken({{"ds/render.ds", text, "      - owns composer_: SequenceComposer\n"}});
   EXPECT_TRUE(has(composer, drawingsPlace));
-  const std::vector<std::string> placement = broken({{"ds/render.ds", text, "      - owns placed_: layout::SequencePlacement\n"}});
+  const std::vector<std::string> placement =
+      broken({{"ds/render.ds", text, "      - owns placed_: driftcore@drift@core::layout::SequencePlacement\n"}});
   EXPECT_TRUE(has(placement, drawingsLayout));
   EXPECT_FALSE(has(placement, drawingsPlace));
 }

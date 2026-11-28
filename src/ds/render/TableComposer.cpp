@@ -2,9 +2,9 @@
 
 #include <utility>
 
-#include "ds/layout/EngineFactory.hpp"
-#include "ds/layout/TablePlacement.hpp"
-#include "ds/layout/TableSpacing.hpp"
+#include "drift/core/layout/EngineFactory.hpp"
+#include "drift/core/layout/TablePlacement.hpp"
+#include "drift/core/layout/TableSpacing.hpp"
 #include "ds/render/TableLayout.hpp"
 #include "ds/render/TableProjection.hpp"
 
@@ -17,8 +17,9 @@ Figure TableComposer::compose(const IrDocument& input, int) const {
   Figure figure;
   figure.source = &input;  // drawn as it is
   const TableProjection projection(input, metrics_.TABLE_MARKS != 0);
-  const layout::TablePlacement placed =
-      layout::EngineFactory::table(layout::TableSpacing::of(metrics_.CHAR_W, metrics_.LINE_H))->place(projection.graph());
+  const drift::core::layout::TablePlacement placed =
+      drift::core::layout::EngineFactory::table(drift::core::layout::TableSpacing::of(metrics_.CHAR_W, metrics_.LINE_H))
+          ->place(projection.graph());
   std::size_t next = 0;  // the text being read back, in the graph's reading order
   const auto lines = [&]() {
     const std::vector<std::string>& words = projection.words()[next];
@@ -43,12 +44,12 @@ Figure TableComposer::compose(const IrDocument& input, int) const {
   t.rowHeight = placed.rowHeight;
   t.width = placed.width;
   t.height = placed.height;
-  const layout::TableSpacing spacing = layout::TableSpacing::of(metrics_.CHAR_W, metrics_.LINE_H);
+  const drift::core::layout::TableSpacing spacing = drift::core::layout::TableSpacing::of(metrics_.CHAR_W, metrics_.LINE_H);
   t.padX = spacing.padX;
   t.lineHeight = spacing.lineHeight;
   t.corner = lines();
   for (std::size_t c = 0; c < projection.graph().columns.size(); ++c) t.headings.push_back(lines());
-  for (const layout::TableRow& row : projection.graph().rows) {
+  for (const drift::core::layout::TableRow& row : projection.graph().rows) {
     t.labels.push_back(lines());
     std::vector<std::vector<std::string>> cells;
     for (std::size_t c = 0; c < row.cells.size(); ++c) cells.push_back(lines());

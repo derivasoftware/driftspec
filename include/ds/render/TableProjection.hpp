@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "ds/layout/TableGraph.hpp"
+#include "drift/core/layout/TableGraph.hpp"
 #include "ds/render/Ir.hpp"
 
 namespace ds {
@@ -17,15 +17,15 @@ class TableProjection {
  public:
   TableProjection(const IrDocument& doc, bool marked);
 
-  const layout::TableGraph& graph() const { return graph_; }
+  const drift::core::layout::TableGraph& graph() const { return graph_; }
   /// The words of each text, as written, in the graph's reading order: the corner, the headings, then each row's
   /// label and every cell of it.
   const std::vector<std::vector<std::string>>& words() const { return words_; }
 
  private:
-  layout::TableText measured(const std::string& text);
+  drift::core::layout::TableText measured(const std::string& text);
 
-  layout::TableGraph graph_;
+  drift::core::layout::TableGraph graph_;
   std::vector<std::vector<std::string>> words_;
 };
 

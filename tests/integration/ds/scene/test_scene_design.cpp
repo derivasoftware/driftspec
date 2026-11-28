@@ -37,11 +37,11 @@ class TestSceneOfTheDesign : public ::testing::Test {
     for (const auto& n : nodes) byId[n.id] = &n;
   }
 
-  static bool inside(const ds::layout::Box& in, const ds::layout::Box& out) {
+  static bool inside(const drift::core::layout::Box& in, const drift::core::layout::Box& out) {
     const double e = 0.01;
     return in.x >= out.x - e && in.y >= out.y - e && in.x + in.w <= out.x + out.w + e && in.y + in.h <= out.y + out.h + e;
   }
-  static bool apart(const ds::layout::Box& a, const ds::layout::Box& b) {
+  static bool apart(const drift::core::layout::Box& a, const drift::core::layout::Box& b) {
     return a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
   }
 
@@ -49,7 +49,7 @@ class TestSceneOfTheDesign : public ::testing::Test {
     std::map<std::string, std::vector<const ds::scene::Node*>> siblings;
     for (const auto& n : nodes) {
       if (lean && !n.lean) continue;
-      const ds::layout::Box& box = lean ? n.leanBox : n.full;
+      const drift::core::layout::Box& box = lean ? n.leanBox : n.full;
       if (!n.parent.empty() && n.kind != "interface") {  // an interface sits on its package's border, as a port
         const ds::scene::Node* p = byId.at(n.parent);
         EXPECT_TRUE(inside(box, lean ? p->leanBox : p->full)) << n.id << (lean ? " (lean)" : "");

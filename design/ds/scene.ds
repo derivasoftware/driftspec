@@ -144,7 +144,7 @@ package driftspec@ds {
     title: b is one of the pieces that place the boxes of the scene: its layout and projection, and the layout's engines and their boxes (DS-391, DS-392)
     if b = driftspec@ds@scene::Layout
     if b = driftspec@ds@scene::Projection
-    if b in driftspec@ds@layout
+    if b in driftcore@drift@core::layout
   }
 
   module scene {
@@ -687,9 +687,9 @@ package driftspec@ds {
       + stereotype: std::string
       + visibility: std::string
       + requirements: std::vector<std::string>
-      + owns full: layout::Box
+      + owns full: driftcore@drift@core::layout::Box
       + lean: bool
-      + owns leanBox: layout::Box
+      + owns leanBox: driftcore@drift@core::layout::Box
     }
 
     dataclass SceneDocument {                // the scene: its nodes in drawing order and the world each variant spans
@@ -697,8 +697,8 @@ package driftspec@ds {
       @requirement REQ-00264-1
       + many categories: std::vector<std::pair<std::string, std::string>>   // each kind's category, for the viewer to group by (DS-427)
       + many nodes: std::vector<Node>
-      + owns world: layout::Box
-      + owns leanWorld: layout::Box
+      + owns world: driftcore@drift@core::layout::Box
+      + owns leanWorld: driftcore@drift@core::layout::Box
       + owns many links: std::vector<Link>
       + owns many diagrams: std::vector<DiagramView>
       + titles: std::map<std::string, std::string>
@@ -761,7 +761,7 @@ package driftspec@ds {
     rule no-layer-knows-the-layout {
       title: no layer depends on what places the boxes, so a layer reaches them only through the map and the document
       @requirement REQ-00188-1
-      for class a in driftspec@ds@scene, class b in driftspec@ds
+      for class a in driftspec@ds@scene, class b
       where a inherits driftspec@ds@scene::ILayer, lays-out(b)
       never depends(a, b)
     }
@@ -777,8 +777,13 @@ package driftspec@ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel     // the language of the model: the kind of each box by name (DS-351)
       + Layout(model: model::Model, metamodel: model::Metamodel)
-      + place() -> SceneDocument
-      - static bounds(nodes: std::vector<Node>, lean: bool) -> layout::Box
+      + place() -> SceneDocument {
+        @requirement REQ-00210-1                 // the scene's nested boxes placed by driftcore's layout (DS-603)
+        @requirement REQ-00211-1                 // the layout is used here and knows nothing of the model
+        @requirement REQ-00212-1                 // the layout is used here and knows nothing of the scene
+        @requirement REQ-00213-1                 // the engine reached through IEngine, from the factory
+      }
+      - static bounds(nodes: std::vector<Node>, lean: bool) -> driftcore@drift@core::layout::Box
     }
 
     // the model projected and packed once per variant: the lean packing follows the widths the full one kept, so
@@ -786,9 +791,9 @@ package driftspec@ds {
     sequence Layout::place {
       local full: Projection
       local lean: Projection
-      local engine: layout::IEngine           // from the layout's EngineFactory
-      local fullGraph: layout::Graph
-      local leanGraph: layout::Graph
+      local engine: driftcore@drift@core::layout::IEngine           // from the layout's EngineFactory
+      local fullGraph: driftcore@drift@core::layout::Graph
+      local leanGraph: driftcore@drift@core::layout::Graph
       -> full.root() -> fullRoot
       -> engine.place(fullGraph) -> fullPlaced
       -> lean.root() -> leanRoot
@@ -810,21 +815,21 @@ package driftspec@ds {
       - linked_: std::map<std::string, std::vector<std::string>>   // requirements and constraints, by what is linked to them
       - bases_: std::map<std::string, std::vector<std::string>>    // what each class inherits from or realises
       - owns nodes_: std::map<std::string, Node>
-      - owns root_: layout::Frame
+      - owns root_: driftcore@drift@core::layout::Frame
       + Projection(model: model::Model, metamodel: model::Metamodel, lean: bool)
-      + root() -> layout::Frame
+      + root() -> driftcore@drift@core::layout::Frame
       + nodes() -> std::map<std::string, Node>
-      - package(e: model::Entity, parent: std::string) -> layout::Frame
-      - module(e: model::Entity, parent: std::string) -> layout::Frame
-      - interface(e: model::Entity, parent: std::string) -> layout::Frame
-      - unit(e: model::Entity, parent: std::string) -> layout::Frame
-      - tree(base: layout::Frame, units: std::map<std::string, layout::Frame>, below: std::map<std::string, std::vector<std::string>>) -> layout::Frame
-      - taxonomy(units: std::vector<layout::Frame>) -> std::map<std::string, std::string>
-      - order(boxes: std::vector<layout::Frame>) -> void
+      - package(e: model::Entity, parent: std::string) -> driftcore@drift@core::layout::Frame
+      - module(e: model::Entity, parent: std::string) -> driftcore@drift@core::layout::Frame
+      - interface(e: model::Entity, parent: std::string) -> driftcore@drift@core::layout::Frame
+      - unit(e: model::Entity, parent: std::string) -> driftcore@drift@core::layout::Frame
+      - tree(base: driftcore@drift@core::layout::Frame, units: std::map<std::string, driftcore@drift@core::layout::Frame>, below: std::map<std::string, std::vector<std::string>>) -> driftcore@drift@core::layout::Frame
+      - taxonomy(units: std::vector<driftcore@drift@core::layout::Frame>) -> std::map<std::string, std::string>
+      - order(boxes: std::vector<driftcore@drift@core::layout::Frame>) -> void
       - children(scope: std::string) -> std::vector<const model::Entity*>
       - node(id: std::string, kind: std::string, parent: std::string, label: std::string, stereotype: std::string, vis: std::string, linkedFrom: std::string) -> Node
       - stereotypeOf(e: model::Entity) -> std::string
-      - static leaf(id: std::string, w: double, h: double) -> layout::Frame
+      - static leaf(id: std::string, w: double, h: double) -> driftcore@drift@core::layout::Frame
       - static visibility(e: model::Entity) -> std::string
       - static signature(name: std::string, params: std::vector<model::Param>, returns: std::string) -> std::string
       // its sizes in scene units, members since DS-477

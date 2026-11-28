@@ -33,7 +33,7 @@ int SceneDescription::behaviourOf(const std::string& sequence) const {
   return at == behaviourAt_.end() ? -1 : at->second;
 }
 
-void SceneDescription::box(const layout::Box& b, emit::ISink& out_sink) {
+void SceneDescription::box(const drift::core::layout::Box& b, emit::ISink& out_sink) {
   out_sink.beginList().integer(std::lround(b.x)).integer(std::lround(b.y)).integer(std::lround(b.w)).integer(std::lround(b.h)).endList();
 }
 

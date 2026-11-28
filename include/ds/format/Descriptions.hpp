@@ -8,10 +8,10 @@
 #include <utility>
 #include <vector>
 
+#include "drift/core/layout/Box.hpp"
 #include "ds/check/Report.hpp"
 #include "ds/emit/Sink.hpp"
 #include "ds/format/Description.hpp"
-#include "ds/layout/Box.hpp"
 #include "ds/query/Query.hpp"
 #include "ds/render/Ir.hpp"
 #include "ds/render/Layout.hpp"
@@ -43,7 +43,7 @@ class SceneDescription : public ADescription {
   /// says; -1 when none.
   int behaviourOf(const std::string& sequence) const;
   /// A box as its four whole numbers: x, y, w, h.
-  static void box(const layout::Box& b, emit::ISink& out_sink);
+  static void box(const drift::core::layout::Box& b, emit::ISink& out_sink);
   static void texts(const std::vector<std::string>& texts, emit::ISink& out_sink);
   static void pairs(const std::vector<std::pair<std::string, std::string>>& pairs, emit::ISink& out_sink);
 
