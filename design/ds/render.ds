@@ -940,6 +940,15 @@ package driftspec@ds {
       return result
     }
 
+    // How driftcore draws DriftSpec's words (DS-613): each classifier's badge, each node kind's shape, each edge kind's
+    // tips, the actor, the member sections and the state diagram's curves, as ds's render names them in code today.
+    class DrawingNotation {
+      @requirement REQ-00007-1
+      - notation_: drift::core::render::Notation
+      + DrawingNotation()
+      + const notation() -> drift::core::render::Notation
+    }
+
     class Svg {                              // the SVG drawing, with its links, tooltips and script
       @requirement REQ-00007-1
       @requirement REQ-00251-1               // a curve drawn as a smooth path, its label where its router put it
