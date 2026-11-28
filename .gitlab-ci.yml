@@ -103,7 +103,8 @@ cpp-test:
 argos-diagnose:
   needs: [python-wheel, cpp-evidence, pre-commit]
   script:
-    - pip install --no-deps --upgrade "argos-design-driftspec" dist/driftspec-*.whl
+    - pip install --no-deps -r ci/argos-plugins.txt  # the plugins, pinned (DS-645)
+    - pip install --no-deps --upgrade dist/driftspec-*.whl  # this pipeline's own wheel
     - !reference [.argos-diagnose-gate, script]
 
 # the driftspec package, the Python face (DS-84, DS-288): the engine built as its CPython extension and

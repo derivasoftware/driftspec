@@ -88,7 +88,7 @@ package driftspec@ds {
     // a query, the viewer (its page or its scene) or one diagram drawn (svg, text, cells, the IR or its layout).
     enum Output {
       @requirement REQ-00085-2
-      @constraint CST-00001-1
+      @constraint CST-00001-2
       Findings, Model, Answers, Viewer, Drawing
     }
 
@@ -371,7 +371,7 @@ package driftspec@ds {
       // the one place that chooses the steps of the check a load runs, for what it is to give (DS-376)
       + static stepsFor(output: Output, bound: model::Model, diagram: std::string) -> check::Selection {
         @requirement REQ-00085-2
-        @constraint CST-00001-1
+        @constraint CST-00001-2
       }
       + report(model: model::Model, pretty: bool) -> std::string   // reads the severity table of its metamodel (DS-379); its description in a JSON sink (DS-398)
       + exportModel(files: Files) -> std::string
