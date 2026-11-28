@@ -148,7 +148,7 @@ TEST(TestAnswersDescription, AListOfTheSameThreeFields) {
 
 ds::check::Report aReport() {
   ds::check::Report r;
-  ds::model::Finding f;
+  drift::core::finding::Finding f{"", ds::model::Severity::error, "", {}, ""};  // driftcore's finding has no default severity
   f.code = "W-Y";
   f.severity = ds::model::Severity::warning;
   f.message = "odd";

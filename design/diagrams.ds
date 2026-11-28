@@ -41,7 +41,7 @@ diagram how-a-name-binds {                        // a node to its binder, a wri
 diagram what-the-model-holds {                    // the model: entities of kinds, relations between them, findings
   kind: class
   include: driftspec@ds@model::Model, driftspec@ds@model::Entity, driftspec@ds@model::Relation
-  include: driftspec@ds@model::Finding, driftspec@ds@model::Identity, driftspec@ds@model::Location
+  include: driftcore@drift@core::finding::Finding, driftspec@ds@model::Identity, driftcore@drift@core::finding::Location
   include: driftspec@ds@model::Index, driftspec@ds@model::Metamodel, driftspec@ds@model::KindSpec
   include: driftspec@ds@model::RelationSpec, driftspec@ds@model::FieldSpec, driftspec@ds@model::Severity
   show: ownership

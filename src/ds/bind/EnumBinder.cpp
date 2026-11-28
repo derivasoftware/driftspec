@@ -19,7 +19,7 @@ std::vector<std::string> EnumBinder::kinds() const { return {"enum"}; }
 void EnumBinder::bind(TSNode node, const BindContext& ctx) const {
   const std::string& scope = ctx.scope;
   const std::string& owner = ctx.owner;
-  const model::Location loc = ctx.locationOf(node);
+  const drift::core::finding::Location loc = ctx.locationOf(node);
   model::Entity e;
   e.kind = model::Kind::Enum;
   e.name = ctx.reader.fieldText(node, Field::name);

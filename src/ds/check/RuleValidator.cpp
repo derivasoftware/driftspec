@@ -10,7 +10,8 @@ namespace check {
 
 using Form = model::LiteralForm;
 
-void RuleValidator::report(model::Code code, const std::string& owner, const std::string& message, const model::Location& at) {
+void RuleValidator::report(model::Code code, const std::string& owner, const std::string& message,
+                           const drift::core::finding::Location& at) {
   found_.push_back(metamodel_.finding(code, owner + " " + message, at, owner));  // the formula is its subject (DS-426)
 }
 
@@ -20,8 +21,8 @@ std::vector<std::pair<std::string, std::regex>> RuleValidator::takePatterns() {
   return out;
 }
 
-std::vector<model::Finding> RuleValidator::take() {
-  std::vector<model::Finding> out;
+std::vector<drift::core::finding::Finding> RuleValidator::take() {
+  std::vector<drift::core::finding::Finding> out;
   out.swap(found_);
   return out;
 }

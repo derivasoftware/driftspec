@@ -13,7 +13,7 @@ std::string Context::current(const std::string& id) const {
   return id;
 }
 
-void Context::checkVisibility(const std::string& from, const std::string& target, const model::Location& location) {
+void Context::checkVisibility(const std::string& from, const std::string& target, const drift::core::finding::Location& location) {
   const std::string hidden = resolver_.privateOnTheWay(from, target);
   if (hidden.empty()) return;
   const model::Entity* h = model_.find(hidden);
@@ -24,7 +24,7 @@ void Context::checkVisibility(const std::string& from, const std::string& target
       from));
 }
 
-void Context::checkLeak(const std::string& from, const std::string& target, const model::Location& location) {
+void Context::checkLeak(const std::string& from, const std::string& target, const drift::core::finding::Location& location) {
   const model::Entity* type = model_.find(target);
   const model::Entity* member = model_.find(from);
   if (!type || !member || type->expected) return;
@@ -46,8 +46,8 @@ void Context::checkLeak(const std::string& from, const std::string& target, cons
   report(metamodel_.finding(model::Code::W_PRIVATE_LEAK, from + " is public and shows " + target + ", which is private", location, from));
 }
 
-std::vector<model::Finding> Context::take() {
-  std::vector<model::Finding> out;
+std::vector<drift::core::finding::Finding> Context::take() {
+  std::vector<drift::core::finding::Finding> out;
   out.swap(found_);
   return out;
 }

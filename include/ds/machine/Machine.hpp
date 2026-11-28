@@ -41,7 +41,7 @@ class Machine {
   /// What the rules say that cannot be: an attribute the subject does not hold, a value its type does not
   /// have, a rule that excludes itself, and two states that can hold at once, with a context in which they do.
   /// Each is made by `metamodel` from its code (DS-379).
-  std::vector<model::Finding> faults(const model::Metamodel& metamodel) const;
+  std::vector<drift::core::finding::Finding> faults(const model::Metamodel& metamodel) const;
   /// The events its jumps are made on, in the order written.
   std::vector<std::string> events() const;
   /// What the machine is of: the identity of its subject.
@@ -60,7 +60,7 @@ class Machine {
 
  private:
   /// Where a line of the machine is written: the machine's place, on that line when it is known.
-  static model::Location at(const model::Entity& machine, int line);
+  static drift::core::finding::Location at(const model::Entity& machine, int line);
   /// A name added once, in the order met; an empty one adds nothing.
   static void note(std::vector<std::string>& all, const std::string& name);
 

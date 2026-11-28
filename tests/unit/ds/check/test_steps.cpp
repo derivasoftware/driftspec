@@ -35,7 +35,7 @@ class FakeStep : public ds::check::IStep {
       : name_(std::move(name)), needs_(std::move(needs)), log_(log) {}
   std::string name() const override { return name_; }
   std::vector<std::string> needs() const override { return needs_; }
-  std::vector<ds::model::Finding> run() override {
+  std::vector<drift::core::finding::Finding> run() override {
     log_.push_back(name_);
     return {{"W-" + name_, ds::model::Severity::warning, name_ + " ran", {}}};
   }

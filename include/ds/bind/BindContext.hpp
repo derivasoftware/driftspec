@@ -42,7 +42,7 @@ struct BindContext {
     return {model, notes, reader, metamodel, dispatch, inner, holder};
   }
   /// Where a node is written, as the model keeps it.
-  model::Location locationOf(TSNode node) const {
+  drift::core::finding::Location locationOf(TSNode node) const {
     const parse::Span s = reader.spanOf(node);
     return {reader.file().path, s.line, s.column, s.endLine, s.endColumn};  // the path copied once, as before DS-354
   }
@@ -51,7 +51,7 @@ struct BindContext {
 
   const model::Entity& declare(const model::Entity& entity) const { return model.declare(entity); }
   void relate(const model::Relation& relation) const { model.relate(relation); }
-  void report(const model::Finding& finding) const { model.report(finding); }
+  void report(const drift::core::finding::Finding& finding) const { model.report(finding); }
   /// An entity already declared; null when there is none.
   const model::Entity* find(const std::string& id) const { return model.find(id); }
   /// A field of an entity the model keeps (DS-346).

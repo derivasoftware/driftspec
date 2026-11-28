@@ -30,7 +30,7 @@ class RuleValidator {
   /// A relation literal whose bound end is a kind the relation never joins there (W-RULE-NEVER-MATCHES, DS-213).
   void checkVacuity(const std::string& id, const model::Formula& formula);
   /// What it has found so far, in the order found; the list is left empty.
-  std::vector<model::Finding> take();
+  std::vector<drift::core::finding::Finding> take();
   /// The patterns the formula it last validated matches against, each as written and compiled once (DS-403); the list
   /// is left empty.
   std::vector<std::pair<std::string, std::regex>> takePatterns();
@@ -40,14 +40,14 @@ class RuleValidator {
                     std::vector<std::pair<std::string, std::string>>& out_resolved);
   /// Whether the pattern a literal matches against is a string that compiles; kept compiled when it does (DS-403).
   bool validatePattern(const std::string& id, const model::Literal& l);
-  void report(model::Code code, const std::string& owner, const std::string& message, const model::Location& at);
+  void report(model::Code code, const std::string& owner, const std::string& message, const drift::core::finding::Location& at);
   /// Whether a relation of the metamodel may leave (or reach) an entity of a kind.
   static bool joinsAtEnd(const model::RelationSpec& spec, model::Kind kind, bool from);
 
   const model::Metamodel& metamodel_;
   const Resolver& resolver_;
   const Facts& facts_;
-  std::vector<model::Finding> found_;
+  std::vector<drift::core::finding::Finding> found_;
   std::vector<std::pair<std::string, std::regex>> patterns_;  ///< compiled since the last takePatterns
 };
 

@@ -134,7 +134,7 @@ TEST_F(TestCodeSpec, EveryCodeHasItsRowInTheOrderOfCode) {
 
 /// A finding is made from its code: the printed code and the severity come from the catalogue (DS-379).
 TEST_F(TestCodeSpec, AFindingIsMadeFromItsCode) {
-  const ds::model::Finding f = metamodel.finding(ds::model::Code::W_REQ_NO_VERIFICATION, "said", {"a.ds", 3, 5});
+  const drift::core::finding::Finding f = metamodel.finding(ds::model::Code::W_REQ_NO_VERIFICATION, "said", {"a.ds", 3, 5});
   EXPECT_EQ(f.code, "W-REQ-NO-VERIFICATION");
   EXPECT_EQ(f.severity, ds::model::Severity::coverage);
   EXPECT_EQ(f.message, "said");
@@ -146,7 +146,6 @@ TEST_F(TestCodeSpec, AFindingIsMadeFromItsCode) {
 /// kept apart, and what an editor shows it as (DS-379).
 TEST_F(TestCodeSpec, EverySeverityIsARowThatSaysWhatItMeans) {
   ASSERT_EQ(metamodel.severities().size(), 3u);
-  for (std::size_t i = 0; i < metamodel.severities().size(); ++i) EXPECT_EQ(static_cast<std::size_t>(metamodel.severities()[i].id), i);
   const auto& error = metamodel.severityOf(ds::model::Severity::error);
   const auto& warning = metamodel.severityOf(ds::model::Severity::warning);
   const auto& coverage = metamodel.severityOf(ds::model::Severity::coverage);

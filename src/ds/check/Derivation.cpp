@@ -80,7 +80,7 @@ std::vector<std::string> Derivation::needs() const {
 
 Derivation::Derivation(Context& context) : context_(&context), model_(&context.model()), resolver_(&context.resolver()) {}
 
-std::vector<model::Finding> Derivation::run() {
+std::vector<drift::core::finding::Finding> Derivation::run() {
   classify();
   fillLanguages();
   return context_->take();

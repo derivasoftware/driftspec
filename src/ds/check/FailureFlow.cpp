@@ -19,7 +19,7 @@ std::vector<std::string> FailureFlow::needs() const { return {"linker", "behavio
 
 FailureFlow::FailureFlow(Context& context) : context_(&context), model_(&context.model()) {}
 
-std::vector<model::Finding> FailureFlow::run() {
+std::vector<drift::core::finding::Finding> FailureFlow::run() {
   std::map<std::string, std::map<std::string, Escape>> escapes;  // operation -> failure -> how it escapes
   while (pass(escapes)) {
   }

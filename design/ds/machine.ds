@@ -103,7 +103,7 @@ package driftspec@ds {
       + initial() -> std::string
       + finals() -> std::vector<std::string>   // the states it ends in, as its final lines name them (DS-442)
       // an attribute the subject lacks, a value its type lacks, a rule that excludes itself, two states at once
-      + faults(metamodel: model::Metamodel) -> std::vector<model::Finding>   // each made by the metamodel from its code (DS-379)
+      + faults(metamodel: model::Metamodel) -> std::vector<driftcore@drift@core::finding::Finding>   // each made by the metamodel from its code (DS-379)
       // what it is of, by identity
       + subject() -> std::string
       // where the jumps on an event lead from a state, each with its guard
@@ -113,7 +113,7 @@ package driftspec@ds {
       + sources(event: std::string) -> std::vector<std::string>
       // every call of one of its events in the behaviours written, each behaviour in the order written
       + calls() -> std::vector<Call>
-      - static at(machine: model::Entity, line: int) -> model::Location
+      - static at(machine: model::Entity, line: int) -> driftcore@drift@core::finding::Location
       - static note(all: std::vector<std::string>, name: std::string) -> void
     }
 

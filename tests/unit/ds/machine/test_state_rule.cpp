@@ -11,7 +11,7 @@ namespace {
 /// The rules of a state machine, from the records the binder reads them into (DS-249, DS-384).
 TEST(TestStateRule, EachRuleIsAStateItsLiteralsAndItsLine) {
   ds::model::Entity machine;
-  ds::model::Location at12, at14;
+  drift::core::finding::Location at12, at14;
   at12.line = 12;
   at14.line = 14;
   machine.rules = {{"Open", {{false, "status", "=", "Open"}, {true, "cancelled", "", ""}}, at12},

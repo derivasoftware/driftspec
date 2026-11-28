@@ -15,7 +15,8 @@ class TypeBinder {
  public:
   /// Relates `from` to every name of `type` the design declares; the type's text, trimmed.
   std::string bind(TSNode type, const BindContext& ctx, const std::string& scope, const std::string& from, const std::string& relation,
-                   const std::string& multiplicity, const std::vector<std::string>& params, const model::Location& location) const;
+                   const std::string& multiplicity, const std::vector<std::string>& params,
+                   const drift::core::finding::Location& location) const;
   /// The names of a template parameter list, <F, G: Bound>.
   static std::vector<std::string> params(const parse::TreeReader& reader, TSNode node);
 

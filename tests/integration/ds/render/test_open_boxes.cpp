@@ -292,8 +292,8 @@ class TestDepthTooLarge : public ::testing::Test {
   }
 
   /// The W-DIAGRAM-DEPTH findings that name a diagram.
-  std::vector<ds::model::Finding> depthOf(const std::string& diagram) const {
-    std::vector<ds::model::Finding> out;
+  std::vector<drift::core::finding::Finding> depthOf(const std::string& diagram) const {
+    std::vector<drift::core::finding::Finding> out;
     for (const auto& f : model.findings()) {
       if (f.code == "W-DIAGRAM-DEPTH" && f.message.rfind(diagram + " ", 0) == 0) out.push_back(f);
     }
@@ -312,7 +312,7 @@ TEST_F(TestDepthTooLarge, ADepthTooLargeForAnIntIsTheFindingOfADepthThatIsNoNumb
   EXPECT_EQ(deep[0].severity, lots[0].severity);
   EXPECT_EQ(deep[0].message, "SEQ_Deep asks for depth '99999999999': a number, or * for every level");
   // where the diagram is written, as for a depth that is a word
-  const ds::model::Location& at = model.find("diagram:SEQ_Deep")->location;
+  const drift::core::finding::Location& at = model.find("diagram:SEQ_Deep")->location;
   EXPECT_EQ(deep[0].location.file, "deep.ds");
   EXPECT_EQ(deep[0].location.line, at.line);
   EXPECT_EQ(deep[0].location.column, at.column);
@@ -400,8 +400,8 @@ class TestNeighboursPastTheReach : public TestPastTheReach {
   }
 
   /// The W-DIAGRAM-NEIGHBOURS findings that name a diagram.
-  std::vector<ds::model::Finding> neighboursOf(const std::string& diagram) const {
-    std::vector<ds::model::Finding> out;
+  std::vector<drift::core::finding::Finding> neighboursOf(const std::string& diagram) const {
+    std::vector<drift::core::finding::Finding> out;
     for (const auto& f : model.findings()) {
       if (f.code == "W-DIAGRAM-NEIGHBOURS" && f.message.rfind(diagram + " ", 0) == 0) out.push_back(f);
     }
@@ -434,7 +434,7 @@ TEST_F(TestNeighboursPastTheReach, NeighboursThatAreNoNumberAreAFindingAtTheDiag
   EXPECT_EQ(lots[0].message, "CL_Lots asks for neighbours 'lots': a number of steps");
   EXPECT_EQ(wide[0].message, "CL_Wide asks for neighbours '99999999999': a number of steps");  // too large for an int
   // where the diagram is written, as for a depth
-  const ds::model::Location& at = model.find("diagram:CL_Lots")->location;
+  const drift::core::finding::Location& at = model.find("diagram:CL_Lots")->location;
   EXPECT_EQ(lots[0].location.file, "near.ds");
   EXPECT_EQ(lots[0].location.line, at.line);
   EXPECT_EQ(lots[0].location.column, at.column);

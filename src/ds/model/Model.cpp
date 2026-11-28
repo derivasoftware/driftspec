@@ -206,12 +206,12 @@ bool Model::rename(const std::string& from, const std::string& to) {
   return true;
 }
 
-void Model::report(const Finding& finding) { findings_.push_back(finding); }
+void Model::report(const drift::core::finding::Finding& finding) { findings_.push_back(finding); }
 
 void Model::cover() {
   // what is not yet written is no finding (Owner, 2026-11-15; DS-216): it is kept apart, as coverage
-  std::vector<Finding> findings;
-  for (Finding& f : findings_) {
+  std::vector<drift::core::finding::Finding> findings;
+  for (drift::core::finding::Finding& f : findings_) {
     if (metamodel_->severityOf(f.severity).keptApart) {  // born with the severity the catalogue gives its code (DS-379)
       coverage_.push_back(std::move(f));
     } else {
@@ -224,7 +224,7 @@ void Model::cover() {
 void Model::withdrawEchoes(const std::set<std::string>& broken) {
   if (broken.empty()) return;
   findings_.erase(std::remove_if(findings_.begin(), findings_.end(),
-                                 [&](const Finding& f) {
+                                 [&](const drift::core::finding::Finding& f) {
                                    // what says a file is broken stays: it does not parse, or it is not UTF-8 (DS-411)
                                    return f.code != "E-SYNTAX" && f.code != "E-ENCODING" &&
                                           (broken.count(f.location.file) || f.code == "W-REF-UNDECLARED");
@@ -234,7 +234,7 @@ void Model::withdrawEchoes(const std::set<std::string>& broken) {
 
 void Model::sortFindings() {
   // where it is written, then what it says: two findings on one line keep no order of the steps that found them (DS-382)
-  const auto before = [](const Finding& a, const Finding& b) {
+  const auto before = [](const drift::core::finding::Finding& a, const drift::core::finding::Finding& b) {
     if (a.location.file != b.location.file) return a.location.file < b.location.file;
     if (a.location.line != b.location.line) return a.location.line < b.location.line;
     if (a.code != b.code) return a.code < b.code;

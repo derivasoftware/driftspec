@@ -22,7 +22,7 @@ std::vector<std::string> BehaviourTyping::needs() const { return {"linker"}; }
 
 BehaviourTyping::BehaviourTyping(Context& context) : context_(&context), model_(&context.model()), resolver_(&context.resolver()) {}
 
-std::vector<model::Finding> BehaviourTyping::run() {
+std::vector<drift::core::finding::Finding> BehaviourTyping::run() {
   for (const auto& m : context_->notes().messages) {
     checkMessage(m);
     rememberResult(m);  // in order: a result exists for the messages after it

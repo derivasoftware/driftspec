@@ -32,7 +32,7 @@ bool ExtensionBinder::extends(TSNode body, TSNode idNode) {
 }
 
 void ExtensionBinder::bind(TSNode node, const BindContext& ctx, const std::string& id, model::Kind kind, const std::string& name,
-                           const std::string& scope, const model::Location& loc) const {
+                           const std::string& scope, const drift::core::finding::Location& loc) const {
   if (!ctx.find(id)) {
     // nobody has defined it yet (or ever): an expected node that a definition replaces (R6)
     model::Entity expected;

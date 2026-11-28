@@ -45,12 +45,12 @@ class Context {
   std::set<std::string>& reported() { return reported_; }
   const std::set<std::string>& reported() const { return reported_; }
   /// A finding of the step that is running; take() hands them back when it ends.
-  void report(const model::Finding& finding) { found_.push_back(finding); }
-  std::vector<model::Finding> take();
+  void report(const drift::core::finding::Finding& finding) { found_.push_back(finding); }
+  std::vector<drift::core::finding::Finding> take();
   /// A reach from `from` down to `target` that crosses something private (W-NOT-VISIBLE).
-  void checkVisibility(const std::string& from, const std::string& target, const model::Location& location);
+  void checkVisibility(const std::string& from, const std::string& target, const drift::core::finding::Location& location);
   /// A public member that shows a private type (W-PRIVATE-LEAK).
-  void checkLeak(const std::string& from, const std::string& target, const model::Location& location);
+  void checkLeak(const std::string& from, const std::string& target, const drift::core::finding::Location& location);
 
  private:
   model::Model& model_;
@@ -59,7 +59,7 @@ class Context {
   const bind::Notes* notes_ = nullptr;  ///< the run's, set by reset
   std::map<std::string, std::string> renamed_;
   std::set<std::string> reported_;
-  std::vector<model::Finding> found_;
+  std::vector<drift::core::finding::Finding> found_;
 };
 
 }  // namespace check

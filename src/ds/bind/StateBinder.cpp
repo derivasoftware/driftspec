@@ -18,7 +18,7 @@ std::vector<std::string> StateBinder::kinds() const { return {"state"}; }
 
 void StateBinder::bind(TSNode node, const BindContext& ctx) const {
   const std::string& scope = ctx.scope;
-  const model::Location loc = ctx.locationOf(node);
+  const drift::core::finding::Location loc = ctx.locationOf(node);
   const std::string entityName = ctx.reader.fieldText(node, Field::entity);
   model::Entity e;
   e.kind = model::Kind::State;

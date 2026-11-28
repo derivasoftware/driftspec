@@ -68,7 +68,7 @@ class Query : public IQuery {
  private:
   bool known(const std::string& id) const;                                                 // an entity, or a scope something is declared in
   std::string refused(const model::Question& question, const std::string& subject) const;  // why the subject is of no kind it takes; ""
-  bool within(const model::Location& at, const std::string& id) const;                     // on the entity or on anything it holds
+  bool within(const drift::core::finding::Location& at, const std::string& id) const;      // on the entity or on anything it holds
   static bool isFile(const std::string& subject);                                          // a subject that names a file: ends in .ds
   std::vector<std::string> nearTo(const std::string& name) const;                          // identities ending in the name, for a hint
   Answer entityAnswer(const model::Entity& entity, const std::string& detail) const;       // an entity, its kind by name

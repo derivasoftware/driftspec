@@ -15,8 +15,7 @@ Metamodel::Metamodel()
       kinds_(describe(build())),
       identityFields_(buildIdentityFields()),
       relations_(buildRelations()),
-      codes_(buildCodes()),
-      severities_(buildSeverities()),
+      catalogue_(buildCodes(), drift::core::finding::SeverityTable(buildSeverities())),
       known_(buildKnownAnnotations()),
       other_(buildOtherAnnotation()),
       annotations_(buildAnnotations()) {}

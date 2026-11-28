@@ -31,7 +31,7 @@ class Evaluator {
 
   /// Validate every formula, compute the definitions and report each rule that the model breaks.
   /// Evaluate every rule: breaches go into the model, findings come back to the step that runs it.
-  std::vector<model::Finding> run();
+  std::vector<drift::core::finding::Finding> run();
 
  private:
   /// How many findings a broken rule gets before the rest are counted in one; every breach is kept.
@@ -41,7 +41,7 @@ class Evaluator {
   void evaluateRule(const std::string& id, const model::Formula& formula);
   /// A table (DS-268): a row per binding of its ranges that passes its where, a cell per column.
   void tabulate(const std::string& id, const model::Formula& formula);
-  void report(model::Code code, const std::string& owner, const std::string& message, const model::Location& at);
+  void report(model::Code code, const std::string& owner, const std::string& message, const drift::core::finding::Location& at);
   /// What a never's answer went through in each definition its claim applies (DS-438): the first case of the
   /// definition that holds for the arguments the answer gives, as the bindings that case adds, "(depends: m = a::k)";
   /// "" when no definition is applied, or the case that holds binds nothing beyond its parameters.
@@ -56,7 +56,7 @@ class Evaluator {
   RuleValidator validator_;
   Strata strata_;
   Solver solver_;
-  std::vector<model::Finding> found_;
+  std::vector<drift::core::finding::Finding> found_;
   std::set<std::string> invalid_;               ///< formulas with an error: not evaluated
   std::map<std::string, Variables> variables_;  ///< each formula's variables and their slots (DS-381)
 };

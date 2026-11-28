@@ -29,10 +29,10 @@ std::vector<std::string> UseCaseContracts::needs() const {
 UseCaseContracts::UseCaseContracts(const Context& context)
     : context_(&context), model_(&context.model()), metamodel_(&context.metamodel()), resolver_(&context.resolver()) {}
 
-std::vector<model::Finding> UseCaseContracts::check() {
+std::vector<drift::core::finding::Finding> UseCaseContracts::check() {
   found_.clear();
   checkUseCases();
-  std::vector<model::Finding> out;
+  std::vector<drift::core::finding::Finding> out;
   out.swap(found_);
   return out;
 }

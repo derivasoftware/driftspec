@@ -19,7 +19,7 @@ std::vector<std::string> PackageBinder::kinds() const { return {"package"}; }
 void PackageBinder::bind(TSNode node, const BindContext& ctx) const {
   const std::string& scope = ctx.scope;
   const std::string& owner = ctx.owner;
-  const model::Location loc = ctx.locationOf(node);
+  const drift::core::finding::Location loc = ctx.locationOf(node);
   // the flat form `package app@render {` reopens render inside app: the prefixes are the scope
   std::string prefix;
   const uint32_t parts = ts_node_named_child_count(node);

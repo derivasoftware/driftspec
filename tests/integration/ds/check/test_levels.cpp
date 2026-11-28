@@ -44,7 +44,7 @@ class TestLevels : public ::testing::Test {
     return false;
   }
 
-  int found(const std::vector<ds::model::Finding>& in, const std::string& code, const std::string& about) const {
+  int found(const std::vector<drift::core::finding::Finding>& in, const std::string& code, const std::string& about) const {
     int n = 0;
     for (const auto& f : in) n += f.code == code && f.message.find(about) != std::string::npos;
     return n;

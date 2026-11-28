@@ -23,7 +23,7 @@ std::vector<std::string> WalkthroughCheck::needs() const {
 WalkthroughCheck::WalkthroughCheck(const Context& context)
     : context_(&context), model_(&context.model()), metamodel_(&context.metamodel()), resolver_(&context.resolver()) {}
 
-std::vector<model::Finding> WalkthroughCheck::check() {
+std::vector<drift::core::finding::Finding> WalkthroughCheck::check() {
   found_.clear();
   for (const auto& pair : model_->entities()) {
     const model::Entity& e = pair.second;
@@ -36,7 +36,7 @@ std::vector<model::Finding> WalkthroughCheck::check() {
     }
     if (e.kind == model::Kind::Step) checkStep(e);
   }
-  std::vector<model::Finding> out;
+  std::vector<drift::core::finding::Finding> out;
   out.swap(found_);
   return out;
 }

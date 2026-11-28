@@ -15,7 +15,7 @@ package driftspec@ds {
       + scope: std::string
       + relation: std::string
       + expectedKind: model::Kind
-      + owns location: model::Location
+      + owns location: driftcore@drift@core::finding::Location
       + multiplicity: std::string
       + args: std::vector<std::string>
       + soft: bool                           // read out of a type, a base or a bound: text when nobody designs it (DS-18)
@@ -40,7 +40,7 @@ package driftspec@ds {
       + to: std::string
       + op: std::string
       + argc: int
-      + owns location: model::Location
+      + owns location: driftcore@drift@core::finding::Location
       + returns: bool
     }
 
@@ -51,7 +51,7 @@ package driftspec@ds {
       + scope: std::string
       + event: std::string
       + action: bool
-      + owns location: model::Location
+      + owns location: driftcore@drift@core::finding::Location
     }
 
     // ---- what the binder is, as requirements and the rules that hold them (DS-365) ---------------------------
@@ -369,13 +369,13 @@ package driftspec@ds {
       + scope: std::string
       + owner: std::string
       + within(inner: std::string, holder: std::string) -> BindContext
-      + locationOf(node: TSNode) -> model::Location
+      + locationOf(node: TSNode) -> driftcore@drift@core::finding::Location
       + refs metamodel: model::Metamodel
       + refs dispatch: Dispatch
       + children(node: TSNode) -> void
       + declare(entity: model::Entity) -> model::Entity
       + relate(relation: model::Relation) -> void
-      + report(finding: model::Finding) -> void
+      + report(finding: driftcore@drift@core::finding::Finding) -> void
       + find(id: std::string) -> model::Entity
       + annotate(id: std::string, key: std::string, value: std::string) -> void
       + refine(later: model::Entity) -> void
@@ -464,7 +464,7 @@ package driftspec@ds {
       - refs annotations_: AnnotationBinder
       + ExtensionBinder(annotations: AnnotationBinder)
       + static extends(body: TSNode, idNode: TSNode) -> bool
-      + bind(node: TSNode, ctx: BindContext, id: std::string, kind: model::Kind, name: std::string, scope: std::string, loc: model::Location) -> void {
+      + bind(node: TSNode, ctx: BindContext, id: std::string, kind: model::Kind, name: std::string, scope: std::string, loc: driftcore@drift@core::finding::Location) -> void {
         @constraint CST-00003-2
       }
     }
@@ -539,7 +539,7 @@ package driftspec@ds {
       }
     }
     class TypeBinder {                       // a type as the code writes it: each name it declares related from the holder (DS-356)
-      + bind(type: TSNode, ctx: BindContext, scope: std::string, from: std::string, relation: std::string, multiplicity: std::string, params: std::vector<std::string>, location: model::Location) -> std::string {
+      + bind(type: TSNode, ctx: BindContext, scope: std::string, from: std::string, relation: std::string, multiplicity: std::string, params: std::vector<std::string>, location: driftcore@drift@core::finding::Location) -> std::string {
         @requirement REQ-00028-2
         @requirement REQ-00024-3
       }
@@ -581,7 +581,7 @@ package driftspec@ds {
         @requirement REQ-00029-2
         @requirement REQ-00033-1
       }
-      - declareOperator(ctx: BindContext, cls: model::Entity, symbol: std::string, location: model::Location) -> void {
+      - declareOperator(ctx: BindContext, cls: model::Entity, symbol: std::string, location: driftcore@drift@core::finding::Location) -> void {
         @requirement REQ-00030-1
       }
     }

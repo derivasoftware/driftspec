@@ -25,7 +25,7 @@ std::vector<std::string> StructureCheck::needs() const {
 StructureCheck::StructureCheck(const Context& context)
     : context_(&context), model_(&context.model()), metamodel_(&context.metamodel()), resolver_(&context.resolver()) {}
 
-std::vector<model::Finding> StructureCheck::check() {
+std::vector<drift::core::finding::Finding> StructureCheck::check() {
   found_.clear();
   checkOwnershipCycles();
   checkCycles("refines", model::Code::E_REFINES_CYCLE, "refines");
@@ -35,7 +35,7 @@ std::vector<model::Finding> StructureCheck::check() {
   checkArtefacts();
   checkExtensions();
   checkFields();
-  std::vector<model::Finding> out;
+  std::vector<drift::core::finding::Finding> out;
   out.swap(found_);
   return out;
 }
@@ -44,7 +44,7 @@ std::vector<model::Finding> StructureCheck::check() {
 void StructureCheck::checkOwnershipCycles() {
   struct Edge {
     std::string to;
-    model::Location location;
+    drift::core::finding::Location location;
   };
   std::map<std::string, std::vector<Edge>> owns;
   for (const auto& r : model_->index().ofKind("owns")) {
@@ -88,7 +88,7 @@ void StructureCheck::checkOwnershipCycles() {
 // A requirement that refines itself through others, a class that derives from itself: a chain of the relation
 // that comes back to where it starts is a contradiction between written things (DS-214). Reported once per cycle.
 void StructureCheck::checkCycles(const std::string& relation, model::Code code, const std::string& verb) {
-  std::map<std::string, std::vector<std::pair<std::string, model::Location>>> next;
+  std::map<std::string, std::vector<std::pair<std::string, drift::core::finding::Location>>> next;
   for (const auto& r : model_->index().ofKind(relation)) {
     const model::Entity* to = model_->find(r.to);
     if (!to || to->expected || r.from == r.to) continue;
@@ -180,7 +180,7 @@ void StructureCheck::checkSatisfiesHome() {
   }
   struct Outside {
     const model::Entity* piece;
-    model::Location location;
+    drift::core::finding::Location location;
   };
   std::map<std::string, std::vector<Outside>> outside;
   std::map<std::string, std::vector<std::vector<std::string>>> realisers;

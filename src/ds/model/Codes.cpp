@@ -10,20 +10,17 @@
 namespace ds {
 namespace model {
 
-std::vector<SeveritySpec> Metamodel::buildSeverities() {
-  std::vector<SeveritySpec> out{
-      {Severity::error, "error", true, false, "error"},
-      {Severity::warning, "warning", false, false, "warning"},
-      {Severity::coverage, "coverage", false, true, "information"},
+std::vector<drift::core::finding::SeverityRow> Metamodel::buildSeverities() {
+  std::vector<drift::core::finding::SeverityRow> out{
+      {"error", true, false, "error"},           // Severity::error
+      {"warning", false, false, "warning"},      // Severity::warning
+      {"coverage", false, true, "information"},  // Severity::coverage
   };
-  for (std::size_t i = 0; i < out.size(); ++i)  // a row out of its place would describe another severity
-    if (static_cast<std::size_t>(out[i].id) != i)
-      throw std::logic_error("the severity table is out of the order of Severity at " + out[i].name);
-  return out;
+  return out;  // a row is its place: driftcore's catalogue checks one per Severity
 }
 
-std::vector<CodeSpec> Metamodel::buildCodes() {
-  std::vector<CodeSpec> out{
+std::vector<drift::core::finding::CodeRow<ds::model::Code>> Metamodel::buildCodes() {
+  std::vector<drift::core::finding::CodeRow<ds::model::Code>> out{
       {Code::E_SYNTAX, "E-SYNTAX", Severity::error,
        "A file does not parse at the place shown; a block left open is shown where it opens. What parses around it still reaches "
        "the model, and until the file parses the findings that only echo the cut are left out: the rest of that file's, and "
@@ -285,12 +282,6 @@ std::vector<CodeSpec> Metamodel::buildCodes() {
   if (out.size() != static_cast<std::size_t>(Code::W_OUTCOME_FAILURE_TWICE) + 1)
     throw std::logic_error("the catalogue does not hold one row per Code");
   return out;
-}
-
-const CodeSpec* Metamodel::codeOf(const std::string& code) const {
-  for (const auto& c : codes_)
-    if (c.code == code) return &c;
-  return nullptr;
 }
 
 }  // namespace model

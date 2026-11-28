@@ -25,10 +25,10 @@ namespace check {
 /// by that guarantee (GUIDE-cpp-design).
 class ACheck : public IStep {
  public:
-  std::vector<model::Finding> run() final;
+  std::vector<drift::core::finding::Finding> run() final;
 
  private:
-  virtual std::vector<model::Finding> check() = 0;
+  virtual std::vector<drift::core::finding::Finding> check() = 0;
 };
 
 /// References become relations, behaviours take their subject's identity.
@@ -38,7 +38,7 @@ class Linker : public IStep {
   explicit Linker(Context& context);
   std::string name() const override;
   std::vector<std::string> needs() const override;
-  std::vector<model::Finding> run() override;
+  std::vector<drift::core::finding::Finding> run() override;
 
  private:
   void resolveReference(const bind::Reference& reference);
@@ -63,7 +63,7 @@ class BehaviourTyping : public IStep {
   explicit BehaviourTyping(Context& context);
   std::string name() const override;
   std::vector<std::string> needs() const override;
-  std::vector<model::Finding> run() override;
+  std::vector<drift::core::finding::Finding> run() override;
 
  private:
   /// The class a behaviour is about, and whether its subject is a method.
@@ -116,7 +116,7 @@ class InterfaceContracts : public ACheck {
   std::vector<std::string> needs() const override;
 
  private:
-  std::vector<model::Finding> check() override;
+  std::vector<drift::core::finding::Finding> check() override;
   /// The literal a behaviour ends in, following the scenarios its calls enter; empty when it cannot be told.
   std::string outcomeOf(const std::string& sequence, const std::string& path, std::set<std::string>* seen) const;
   void checkInterfaces();
@@ -128,7 +128,7 @@ class InterfaceContracts : public ACheck {
   const Context* context_ = nullptr;
   const model::Model* model_ = nullptr;
   const model::Metamodel* metamodel_ = nullptr;
-  std::vector<model::Finding> found_;
+  std::vector<drift::core::finding::Finding> found_;
   const Resolver* resolver_ = nullptr;
 };
 
@@ -141,12 +141,12 @@ class UseCaseContracts : public ACheck {
   std::vector<std::string> needs() const override;
 
  private:
-  std::vector<model::Finding> check() override;
+  std::vector<drift::core::finding::Finding> check() override;
   void checkUseCases();  // a use case is a contract its operations realise, outcomes included (DS-77)
   const Context* context_ = nullptr;
   const model::Model* model_ = nullptr;
   const model::Metamodel* metamodel_ = nullptr;
-  std::vector<model::Finding> found_;
+  std::vector<drift::core::finding::Finding> found_;
   const Resolver* resolver_ = nullptr;
 };
 
@@ -159,7 +159,7 @@ class DiagramCheck : public ACheck {
   std::vector<std::string> needs() const override;
 
  private:
-  std::vector<model::Finding> check() override;
+  std::vector<drift::core::finding::Finding> check() override;
   /// Whether a pattern a diagram writes names something the model declares: itself, a prefix ending in *, or a
   /// template of it; a scenario by its behaviour's subject.
   bool namesSomething(const std::string& written) const;
@@ -167,7 +167,7 @@ class DiagramCheck : public ACheck {
   const Context* context_ = nullptr;
   const model::Model* model_ = nullptr;
   const model::Metamodel* metamodel_ = nullptr;
-  std::vector<model::Finding> found_;
+  std::vector<drift::core::finding::Finding> found_;
   const Resolver* resolver_ = nullptr;
 };
 
@@ -182,7 +182,7 @@ class WalkthroughCheck : public ACheck {
   std::vector<std::string> needs() const override;
 
  private:
-  std::vector<model::Finding> check() override;
+  std::vector<drift::core::finding::Finding> check() override;
   /// One step: the diagram it shows and the scenario of it, what it lights and where its callout points.
   void checkStep(const model::Entity& step);
   /// Whether `id`, or a box that holds it, is among what a diagram draws.
@@ -191,7 +191,7 @@ class WalkthroughCheck : public ACheck {
   const Context* context_ = nullptr;
   const model::Model* model_ = nullptr;
   const model::Metamodel* metamodel_ = nullptr;
-  std::vector<model::Finding> found_;
+  std::vector<drift::core::finding::Finding> found_;
   const Resolver* resolver_ = nullptr;
 };
 
@@ -204,12 +204,12 @@ class ScenarioCheck : public ACheck {
   std::vector<std::string> needs() const override;
 
  private:
-  std::vector<model::Finding> check() override;
+  std::vector<drift::core::finding::Finding> check() override;
   void checkScenarios();
   const Context* context_ = nullptr;
   const model::Model* model_ = nullptr;
   const model::Metamodel* metamodel_ = nullptr;
-  std::vector<model::Finding> found_;
+  std::vector<drift::core::finding::Finding> found_;
   const Resolver* resolver_ = nullptr;
 };
 
@@ -223,7 +223,7 @@ class FailureCheck : public ACheck {
   std::vector<std::string> needs() const override;
 
  private:
-  std::vector<model::Finding> check() override;
+  std::vector<drift::core::finding::Finding> check() override;
   /// A handler of a failure no step of its attempt can fail with.
   void checkHandlers();
   /// What an operation lets escape against what its signature promises, and at a boundary (DS-189).
@@ -238,7 +238,7 @@ class FailureCheck : public ACheck {
   const Context* context_ = nullptr;
   const model::Model* model_ = nullptr;
   const model::Metamodel* metamodel_ = nullptr;
-  std::vector<model::Finding> found_;
+  std::vector<drift::core::finding::Finding> found_;
   const Resolver* resolver_ = nullptr;
 };
 
@@ -249,7 +249,7 @@ class Derivation : public IStep {
   explicit Derivation(Context& context);
   std::string name() const override;
   std::vector<std::string> needs() const override;
-  std::vector<model::Finding> run() override;
+  std::vector<drift::core::finding::Finding> run() override;
 
   /// Why a box's language is worth a finding: "" for any well-formed name, also one ds does not read yet; a reason
   /// for a name no language has, or one a letter off a well-known language (DS-584).
@@ -279,7 +279,7 @@ class FailureFlow : public IStep {
   explicit FailureFlow(Context& context);
   std::string name() const override;
   std::vector<std::string> needs() const override;
-  std::vector<model::Finding> run() override;
+  std::vector<drift::core::finding::Finding> run() override;
 
  private:
   /// The failures the attempts around a step handle: a step in an attempt's steps, not in its handlers.
@@ -309,7 +309,7 @@ class LevelCoherence : public ACheck {
   std::vector<std::string> needs() const override;
 
  private:
-  std::vector<model::Finding> check() override;
+  std::vector<drift::core::finding::Finding> check() override;
   /// The operation a message calls; "" when it calls none.
   static std::string calleeOf(const model::Model& model, const std::string& message);
   /// The behaviour a scenario's entry runs below it, and the scenario of it: the scenario's own, else the shared one
@@ -339,7 +339,7 @@ class StateRules : public ACheck {
   std::vector<std::string> needs() const override;
 
  private:
-  std::vector<model::Finding> check() override;
+  std::vector<drift::core::finding::Finding> check() override;
   const Context* context_ = nullptr;  ///< what it reads, given at construction (DS-425)
 };
 
@@ -354,7 +354,7 @@ class CallOrder : public ACheck {
   std::vector<std::string> needs() const override;
 
  private:
-  std::vector<model::Finding> check() override;
+  std::vector<drift::core::finding::Finding> check() override;
   /// The states a call could have come from, as the message says them: Open or Paid.
   static std::string either(const std::vector<std::string>& names);
   const Context* context_ = nullptr;  ///< what it reads, given at construction (DS-425)
@@ -369,7 +369,7 @@ class StructureCheck : public ACheck {
   std::vector<std::string> needs() const override;
 
  private:
-  std::vector<model::Finding> check() override;
+  std::vector<drift::core::finding::Finding> check() override;
   void checkOwnershipCycles();
   /// A chain of one relation that comes back to where it starts (refines, inherits).
   void checkCycles(const std::string& relation, model::Code code, const std::string& verb);
@@ -386,7 +386,7 @@ class StructureCheck : public ACheck {
   const Context* context_ = nullptr;
   const model::Model* model_ = nullptr;
   const model::Metamodel* metamodel_ = nullptr;
-  std::vector<model::Finding> found_;
+  std::vector<drift::core::finding::Finding> found_;
   const Resolver* resolver_ = nullptr;
 };
 
@@ -399,11 +399,11 @@ class DependencyCheck : public ACheck {
   std::vector<std::string> needs() const override;
 
  private:
-  std::vector<model::Finding> check() override;
+  std::vector<drift::core::finding::Finding> check() override;
   void checkDependencies();  // what a box declares it uses against what its behaviours call (DS-96)
   const Context* context_ = nullptr;
   const model::Model* model_ = nullptr;
-  std::vector<model::Finding> found_;
+  std::vector<drift::core::finding::Finding> found_;
   const Resolver* resolver_ = nullptr;
 };
 
@@ -414,7 +414,7 @@ class RuleCheck : public IStep {
   explicit RuleCheck(Context& context);
   std::string name() const override;
   std::vector<std::string> needs() const override;
-  std::vector<model::Finding> run() override;
+  std::vector<drift::core::finding::Finding> run() override;
 
  private:
   void checkRules();  // a rule answers to a requirement and says what holds; a definition what it ranges over (DS-94)
