@@ -244,7 +244,7 @@
       },
       "text": {
         "en": "Where a requirement lives in the model comes from where it is written, the package or a module, never from its file. So all of them can move to one file, `requirements.ds`, for whoever reads them as a list: `module store { }` inside it keeps the store's requirement the store's. Same tree, same table, same links.",
-        "es": "Dónde vive un requisito en el modelo sale de dónde se escribe, el paquete o un módulo, nunca de su fichero. Así que todos pueden ir a un solo fichero, `requirements.ds`, para quien los lee como una lista: `module store { }` dentro de él mantiene el requisito del almacén como del almacén. El mismo árbol, la misma tabla, los mismos enlaces."
+        "es": "Dónde vive un requisito en el modelo sale de dónde se escribe, el paquete o un módulo, nunca de su fichero. Así que todos pueden ir a un solo fichero, `requirements.ds`, para quien los lee como una lista: `module store { }` dentro de él deja el requisito del almacén en `store`. El mismo árbol, la misma tabla, los mismos enlaces."
       },
       "done": {
         "ack": {
@@ -259,7 +259,7 @@
       },
       "text": {
         "en": "Promises, who keeps them, and which revision each one has reviewed. Next: how each promise is proved.",
-        "es": "Las promesas, quién las cumple y qué revisión ha revisado cada uno. Lo siguiente: cómo se prueba cada promesa."
+        "es": "Las promesas, quién las cumple y con qué revisión está al día cada uno. Lo siguiente: cómo se prueba cada promesa."
       },
       "done": {
         "ack": {

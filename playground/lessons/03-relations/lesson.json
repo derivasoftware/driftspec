@@ -138,8 +138,8 @@
         "panel": "problems"
       },
       "text": {
-        "en": "An error: the cart owns its lines and now a line owns the cart, so each would outlive the other. Ownership has to be a tree. A line only points at its cart: change `owns` to `refs` in that member.",
-        "es": "Un error: el carrito es dueño de sus líneas y ahora una línea es dueña del carrito, así que cada uno sobreviviría al otro. La propiedad tiene que ser un árbol. Una línea solo apunta a su carrito: cambia `owns` por `refs` en ese miembro."
+        "en": "An error: the cart owns its lines and now a line owns the cart, so each would have to outlive the other, which is impossible. Ownership has to be a tree. A line only points at its cart: change `owns` to `refs` in that member.",
+        "es": "Un error: el carrito es dueño de sus líneas y ahora una línea es dueña del carrito, así que cada uno tendría que sobrevivir al otro, y eso es imposible. La propiedad tiene que ser un árbol. Una línea solo apunta a su carrito: cambia `owns` por `refs` en ese miembro."
       },
       "solution": {
         "file": "shop.ds",

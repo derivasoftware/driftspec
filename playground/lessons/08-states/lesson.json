@@ -19,7 +19,7 @@
       },
       "text": {
         "en": "A state machine says how a cart changes over its life. It starts `Open`; it moves to `Paid` on `checkout`, when the card accepts. The guard in brackets is prose, like a branch; the event is an operation of the class.",
-        "es": "Una máquina de estados dice cómo cambia un carrito a lo largo de su vida. Empieza en `Open`; pasa a `Paid` con `checkout`, cuando la tarjeta acepta. La guarda entre corchetes es prosa, como una rama; el evento es una operación de la clase."
+        "es": "Una máquina de estados dice cómo cambia un carrito a lo largo de su vida. Empieza en `Open`; pasa a `Paid` con `checkout`, cuando la tarjeta autoriza el pago. La guarda entre corchetes es prosa, como una rama; el evento es una operación de la clase."
       },
       "done": {
         "ack": {

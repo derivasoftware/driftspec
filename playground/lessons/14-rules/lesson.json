@@ -211,7 +211,7 @@
       },
       "text": {
         "en": "Some rules are worth keeping for every project. This file is a library of design rules: a package of its own, written once and copied into any workspace. Its rule speaks about every module there is, whatever the package, through two definitions it brings along: no two modules depend on each other both ways. The shop obeys it already: that is the work of this lesson.",
-        "es": "Algunas reglas merecen conservarse para todos los proyectos. Este fichero es una librería de reglas de diseño: un paquete propio, escrito una vez y copiado en cualquier workspace. Su regla habla de todos los módulos que haya, sea cual sea el paquete, a través de dos definiciones que trae consigo: dos módulos nunca dependen el uno del otro en los dos sentidos. La tienda ya la cumple: es el trabajo de esta lección."
+        "es": "Algunas reglas merecen conservarse para todos los proyectos. Este fichero es una biblioteca de reglas de diseño: un paquete propio, escrito una vez y copiado en cualquier workspace. Su regla habla de todos los módulos que haya, sea cual sea el paquete, a través de dos definiciones que trae consigo: dos módulos nunca dependen el uno del otro en los dos sentidos. La tienda ya la cumple: es el trabajo de esta lección."
       },
       "done": {
         "ack": {
@@ -263,7 +263,7 @@
       },
       "text": {
         "en": "Last, say that the shop adopts the library's rule: link to its requirement from the shop's own package, as to any artefact. At the top of `package shop` in `shop.ds`, write:\n`@requirement LIB-00001-1`",
-        "es": "Por último, di que la tienda adopta la regla de la librería: enlaza con su requisito desde el propio paquete de la tienda, como con cualquier artefacto. Al principio de `package shop` en `shop.ds`, escribe:\n`@requirement LIB-00001-1`"
+        "es": "Por último, di que la tienda adopta la regla de la biblioteca: enlaza con su requisito desde el propio paquete de la tienda, como con cualquier artefacto. Al principio de `package shop` en `shop.ds`, escribe:\n`@requirement LIB-00001-1`"
       },
       "solution": {
         "file": "shop.ds",
@@ -286,7 +286,7 @@
       },
       "text": {
         "en": "The table shows the library's requirement satisfied by the shop. Rules about this project and rules you carry from project to project, all proved over the same model, every time you type.",
-        "es": "La tabla muestra el requisito de la librería cumplido por la tienda. Reglas sobre este proyecto y reglas que llevas de proyecto en proyecto, todas demostradas sobre el mismo modelo, cada vez que escribes."
+        "es": "La tabla muestra el requisito de la biblioteca cumplido por la tienda. Reglas sobre este proyecto y reglas que llevas de proyecto en proyecto, todas demostradas sobre el mismo modelo, cada vez que escribes."
       },
       "done": {
         "ack": {

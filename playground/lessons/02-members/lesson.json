@@ -129,7 +129,7 @@
       },
       "text": {
         "en": "A `dataclass` only carries data: no behaviour of its own, and the diagram marks it apart.",
-        "es": "Una `dataclass` solo lleva datos: no tiene comportamiento propio, y el diagrama la marca aparte."
+        "es": "Una `dataclass` solo lleva datos: no tiene comportamiento propio, y el diagrama la distingue."
       },
       "done": {
         "ack": {
@@ -170,7 +170,7 @@
       },
       "text": {
         "en": "How many is written in front of the name, never read from the type: `many` is any number, `optional` zero or one, and nothing exactly one. The type stays as your code writes it. `refs` means the cart points at a coupon it does not own.",
-        "es": "El cuántos se escribe delante del nombre y nunca se lee del tipo: `many` es cualquier número, `optional` cero o uno, y nada exactamente uno. El tipo queda como lo escribe tu código. `refs` significa que el carrito apunta a un cupón que no es suyo."
+        "es": "La multiplicidad se escribe delante del nombre y nunca se lee del tipo: `many` es cualquier número, `optional` cero o uno, y nada exactamente uno. El tipo queda como lo escribe tu código. `refs` significa que el carrito apunta a un cupón que no es suyo."
       },
       "done": {
         "ack": {

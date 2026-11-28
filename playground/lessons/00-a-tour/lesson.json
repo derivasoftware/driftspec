@@ -73,7 +73,7 @@
       },
       "text": {
         "en": "The real driftspec is written in C++ and comes with what you need to fit it into your own environment: a command line, a Python library, a language server for your editor and a grammar for highlighting.",
-        "es": "El driftspec de verdad está escrito en C++ y trae lo necesario para meterlo en tu entorno de desarrollo: línea de comandos, librería de Python, servidor de lenguaje para tu editor y gramática para el resaltado."
+        "es": "El driftspec de verdad está escrito en C++ y trae lo necesario para meterlo en tu entorno de desarrollo: línea de comandos, biblioteca de Python, servidor de lenguaje para tu editor y gramática para el resaltado."
       },
       "done": {
         "ack": {
