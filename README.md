@@ -38,7 +38,7 @@ package shop {
 ```console
 $ ds check shop
 shop/shop.ds:19:7  E-MSG-ARITY  shop@store::Card::pay takes 1 parameter, 0 given
-12 entities · 0 expected · 16 relations · 1 findings
+12 entities · 0 expected · 16 relations · 1 finding
 ```
 
 ## What it does
