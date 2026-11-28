@@ -76,6 +76,7 @@ fetched by the build):
 ```bash
 pip install ".[lsp]"                                  # ds and the Python package
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j --target ds   # ds alone
+cmake --install build --prefix ~/.local                # ds into ~/.local/bin
 ```
 
 Every push is built and tested on Linux, Windows and macOS. The
