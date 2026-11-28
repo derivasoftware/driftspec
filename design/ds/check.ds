@@ -650,7 +650,7 @@ package driftspec@ds {
     }
 
     class UseCaseContracts : ACheck {      // a use case as a contract its operations realise, outcome by outcome (DS-77, DS-382)
-      @requirement REQ-00082-1
+      @requirement REQ-00082-2
       + UseCaseContracts(context: Context)                 // given what it reads once, when it is made (DS-425)
       - refs context_: Context
       - refs model_: model::Model
@@ -661,7 +661,7 @@ package driftspec@ds {
       + needs() -> std::vector<std::string>
       - check() -> std::vector<driftcore@drift@core::finding::Finding>
       - checkUseCases() -> void {
-        @requirement REQ-00082-1
+        @requirement REQ-00082-2
       }
     }
 

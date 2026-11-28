@@ -17,15 +17,15 @@ package driftspec {
       tests/system/ds/test_qualification.cpp::TestQualification.AWorkspaceLoadsIntoOneModelWithOneIdentityPerEntity
   }
 
-  verification SVER-00002-6 {
+  verification SVER-00002-7 {
     status: approved
     @requirement SREQ-00002-1
-    title: System tests confirm every incoherence is a finding with code, severity and location, a file that is not UTF-8 among them, and a path that is no workspace is bad usage
+    title: System tests confirm every incoherence is a finding with code, severity and location, a file that is not UTF-8 among them, and a path that is not a workspace is bad usage
     text:
       ds check prints file:line:column, code and message per finding and
       exits with 1 when an error is among them; a workspace with an
       undeclared reference still exports whole, with the warning. A path
-      that is no workspace (none there, or no .ds file under it) exits with
+      that is not a workspace (none there, or no .ds file under it) exits with
       2 on every command, as a command line to correct. A file that does not
       parse comes back the same way, whatever the text its message quotes
       (revision 4, DS-334). A file that is not UTF-8 is E-ENCODING at the
@@ -285,10 +285,10 @@ package driftspec {
       tests/system/python/test_live_session.py::TestLiveSessionFromOutside::test_the_agent_points_and_annotates_and_the_reader_sees_it_and_answers
       tests/system/python/test_live_session.py::TestLiveSessionFromOutside::test_the_agent_finds_every_tool_of_the_contract
   }
-  verification SVER-00023-5 {
+  verification SVER-00023-6 {
     status: approved
     @requirement SREQ-00019-1
-    title: System tests replay the twenty lessons of the playground against the engine to a clean end, and find each of them in English and Spanish
+    title: System tests replay every lesson of the playground against the engine to a clean end, and find each of them in English and Spanish
     method: test
     tests:
       tests/system/python/test_playground.py::TestPlayground::test_every_lesson_plays_to_a_clean_end
@@ -345,10 +345,10 @@ package driftspec {
       tests/system/python/test_playground.py::TestPlayground::test_the_home_page_plays_the_live_clip_and_the_clip_can_be_made_again
   }
 
-  verification SVER-00022-1 {
+  verification SVER-00022-2 {
     status: approved
     @requirement SREQ-00018-2
-    title: System tests drive the ds binary by its verbs and read its exit codes
+    title: System tests run each command of the ds binary and check the exit code it returns
     method: test
     tests:
       tests/system/ds/test_qualification.cpp::TestQualification.EveryCommandTreatsAPathThatIsNoWorkspaceAsBadUsage

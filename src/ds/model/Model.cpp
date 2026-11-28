@@ -59,7 +59,7 @@ const Entity& Model::declare(const Entity& entity) {
   if (behaviour(entity.kind) != behaviour(existing.kind)) {
     const Entity& member = behaviour(entity.kind) ? existing : entity;
     report(metamodel_->finding(Code::E_NAME_RESERVED,
-                               metamodel_->nameOf(member.kind) + " '" + member.id + "' takes the identity of the " +
+                               metamodel_->nameOf(member.kind) + " " + Identity(member.id).diagramName() + " takes the identity of the " +
                                    ((behaviour(entity.kind) ? entity.kind : existing.kind) == Kind::State ? "state machine" : "sequence") +
                                    " written for what holds it: rename the " + metamodel_->nameOf(member.kind),
                                member.location, member.id));
@@ -77,8 +77,8 @@ const Entity& Model::declare(const Entity& entity) {
 
 void Model::reportDuplicate(const Entity& entity, const std::string& id, const Entity& first) {
   report(metamodel_->finding(Code::E_DUPLICATE_IDENTITY,
-                             metamodel_->nameOf(entity.kind) + " '" + id + "' is declared twice (first at " + first.location.file + ":" +
-                                 std::to_string(first.location.line) + ")",
+                             metamodel_->nameOf(entity.kind) + " " + Identity(id).diagramName() + " is declared twice (first at " +
+                                 first.location.file + ":" + std::to_string(first.location.line) + ")",
                              entity.location, id));
 }
 

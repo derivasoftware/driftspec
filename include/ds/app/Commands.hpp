@@ -44,7 +44,7 @@ class ExportCommand : public ICommand {
   std::string workspace_;
 };
 
-/// ds render <workspace|ir.json> [diagram] [-f ...] (UC-00002-1): the workspace opened for what the format shows of
+/// ds render <workspace|ir.json> [diagram] [-f ...] (UC-00002-2): the workspace opened for what the format shows of
 /// it (the viewer reads every step of the check, a drawing only what it draws, DS-376) and see-design run on it for
 /// every format: the scene and the page, a diagram's IR, layout and cells, and its drawings in svg and text, each in
 /// the sink of its technology, with every option the command line was given (DS-474). The door draws nothing of a

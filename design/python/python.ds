@@ -128,7 +128,7 @@ package driftspec@driftspec {
 
     operation check(source: driftspec::Source) -> driftspec::Report : UC-00001-1
     operation load(source: driftspec::Source) -> driftspec::Model : UC-00005-1
-    operation render(source: driftspec::Source, diagram: string) -> string fails NotImplemented : UC-00002-1   // a pair the engine does not write (DS-398)
+    operation render(source: driftspec::Source, diagram: string) -> string fails NotImplemented : UC-00002-2   // a pair the engine does not write (DS-398)
   }
 
   sequence python::check {

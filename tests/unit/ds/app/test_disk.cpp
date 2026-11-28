@@ -43,7 +43,7 @@ TEST_F(TestDisk, ADirectoryHoldsADesignWhenADsFileLiesUnderIt) {
 TEST_F(TestDisk, WhyAPathIsNoWorkspaceIsSaidAndAWorkspaceHasNoWhy) {
   EXPECT_EQ(ds::app::Disk::whyNoWorkspace(hola), "");
   EXPECT_EQ(ds::app::Disk::whyNoWorkspace(file), "cannot read " + file + ": not a directory");
-  EXPECT_EQ(ds::app::Disk::whyNoWorkspace(empty), "no .ds file under " + empty + ": it is no workspace");
+  EXPECT_EQ(ds::app::Disk::whyNoWorkspace(empty), "no .ds file under " + empty + ": it is not a workspace");
 }
 
 TEST_F(TestDisk, TheFilesOfAWorkspaceAreEveryDsFileUnderItReadWholeByItsPath) {

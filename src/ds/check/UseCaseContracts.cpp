@@ -57,14 +57,14 @@ void UseCaseContracts::checkUseCases() {
         base[r.from] = r.to;
       else
         found_.push_back(context_->metamodel().finding(model::Code::W_USECASE_UNDECLARED,
-                                                       r.from + " specialises '" + r.to + "', which is no use case of the workspace",
+                                                       r.from + " specialises '" + r.to + "', which is not a use case of the workspace",
                                                        r.location, r.from));
     } else if (r.kind == "realises" && from->kind == model::Kind::Operation) {
       if (isUseCase(r.to))
         realisedBy[r.to].push_back(r);
       else
         found_.push_back(context_->metamodel().finding(model::Code::W_USECASE_UNDECLARED,
-                                                       r.from + " realises '" + r.to + "', which is no use case of the workspace",
+                                                       r.from + " realises '" + r.to + "', which is not a use case of the workspace",
                                                        r.location, r.from));
     }
   }

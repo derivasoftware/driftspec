@@ -160,7 +160,7 @@ TEST_F(TestUseCases, EachUseCaseEndsInAnOutcomeItsUseCaseDeclares) {
   ds::parse::Parser parser;
   const ds::model::Model design =
       ds::api::Api(metamodel).load(parser.parseDirectory(std::string(DRIFTSPEC_SOURCE_DIR) + "/design"), ds::api::Output::Model);
-  const std::map<std::string, std::string> uc = {{"check-design", "UC-00001-1"},   {"see-design", "UC-00002-1"},
+  const std::map<std::string, std::string> uc = {{"check-design", "UC-00001-1"},   {"see-design", "UC-00002-2"},
                                                  {"ask-model", "UC-00004-1"},      {"hand-model", "UC-00005-1"},
                                                  {"learn-language", "UC-00006-1"}, {"edit-design", "UC-00007-1"}};
   const auto declared = [&](const std::string& name) {

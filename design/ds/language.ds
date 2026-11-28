@@ -518,12 +518,12 @@ package driftspec@ds {
               tests/integration/ds/check/test_usecases.cpp::TestUseCases.ADesignWithoutUseCasesOwesNone
           }
         }
-        requirement REQ-00082-1 {
+        requirement REQ-00082-2 {
           tags: language, hld, usecase, check
           status: approved
           title: The check shall hold every operation that realises a use case to its contract, outcome by outcome
           text:
-            An operation that takes or gives something else than the use case it realises, or a
+            An operation that takes or gives something other than the use case it realises, or a
             specific use case that does so against its generic, is W-USECASE-SIGNATURE. An
             outcome, its own or inherited, that the operation handles with no scenario is
             W-USECASE-OUTCOME-UNHANDLED; a scenario the operation handles that no outcome names

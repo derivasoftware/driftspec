@@ -22,8 +22,8 @@ package driftspec {
     outcome bad-usage: the command is not understood, or the path holds no design; nothing is read   // the door's: no model exists yet (DS-407)
   }
 
-  usecase UC-00002-1 {
-    title: See the design: the whole model as one viewer, or one diagram drawn
+  usecase UC-00002-2 {
+    title: See the design: the whole model in one viewer, or one diagram drawn
     status: approved
     @requirement SREQ-00005-1
     @requirement SREQ-00010-1

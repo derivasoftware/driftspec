@@ -25,7 +25,7 @@ bool Disk::holdsDesign(const std::string& dir) {
 std::string Disk::whyNoWorkspace(const std::string& dir) {
   // every command then ends in the door's outcome, exit 2: the command line names no design (DS-83)
   if (!isDirectory(dir)) return "cannot read " + dir + ": not a directory";
-  if (!holdsDesign(dir)) return "no .ds file under " + dir + ": it is no workspace";
+  if (!holdsDesign(dir)) return "no .ds file under " + dir + ": it is not a workspace";
   return "";
 }
 

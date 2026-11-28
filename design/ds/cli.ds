@@ -13,7 +13,7 @@ package driftspec@ds {
       @requirement SREQ-00002-1
       command: ds check <workspace> [--json]
       stdout: one line per finding, then the counts of the model; with --json, both as JSON
-      stderr: why nothing was read: a path that is no workspace (exit 2)
+      stderr: why nothing was read: a path that is not a workspace (exit 2)
       exit 0: default
       exit 1: errors
       exit 2: bad-usage
@@ -27,7 +27,7 @@ package driftspec@ds {
       exit 2: no-workspace
     }
 
-    operation render(input: path, diagram: string) -> none : UC-00002-1 {
+    operation render(input: path, diagram: string) -> none : UC-00002-2 {
       @requirement SREQ-00005-1
       @requirement SREQ-00010-1
       @requirement SREQ-00013-1

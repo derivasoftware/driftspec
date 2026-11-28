@@ -283,10 +283,10 @@ void StructureCheck::checkExtensions() {
   for (const auto& pair : model_->entities()) {
     const model::Entity& e = pair.second;
     if (e.expected && e.has("extension") && !context_->reported().count(e.id) && said.insert(e.id).second) {
-      found_.push_back(context_->metamodel().finding(
-          model::Code::W_REF_UNDECLARED,
-          metamodel_->nameOf(e.kind) + " '" + e.id + "' is extended with annotations but defined nowhere in the workspace", e.location,
-          e.id));
+      found_.push_back(context_->metamodel().finding(model::Code::W_REF_UNDECLARED,
+                                                     metamodel_->nameOf(e.kind) + " " + model::Identity(e.id).diagramName() +
+                                                         " is extended with annotations but defined nowhere in the workspace",
+                                                     e.location, e.id));
     }
   }
 }
@@ -308,14 +308,16 @@ void StructureCheck::checkFields() {
           for (const auto& v : written)
             if (!v.empty() && !takes(v))
               found_.push_back(context_->metamodel().finding(model::Code::W_FIELD_VALUE,
-                                                             metamodel_->nameOf(e.kind) + " '" + e.id + "' has " + f.first + ": " + v +
-                                                                 ", which is none of " + join(spec->values, ", "),
+                                                             metamodel_->nameOf(e.kind) + " " + model::Identity(e.id).diagramName() +
+                                                                 " has " + f.first + ": " + v + ", which is none of " +
+                                                                 join(spec->values, ", "),
                                                              e.location, e.id));
         continue;
       }
       found_.push_back(context_->metamodel().finding(model::Code::W_FIELD_UNKNOWN,
-                                                     metamodel_->nameOf(e.kind) + " '" + e.id + "' has a field '" + f.first + "' that a " +
-                                                         metamodel_->nameOf(e.kind) + " does not declare",
+                                                     metamodel_->nameOf(e.kind) + " " + model::Identity(e.id).diagramName() +
+                                                         " has a field '" + f.first + "' that a " + metamodel_->nameOf(e.kind) +
+                                                         " does not declare",
                                                      e.location, e.id));
     }
   }

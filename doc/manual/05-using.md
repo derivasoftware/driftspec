@@ -44,7 +44,7 @@ W-REF-UNDECLARED` says what one means and what to do about it; `ds manual codes`
 all.
 
 ```
-store/Cart.ds:4:7  W-REF-UNDECLARED  class 'Line' is referenced by shop@store::Cart::lines but declared nowhere in the workspace
+store/Cart.ds:4:7  W-REF-UNDECLARED  class Line is referenced by shop@store::Cart::lines but declared nowhere in the workspace
 ```
 
 The last line of `ds check` counts the model: its entities, the names it uses and nobody
