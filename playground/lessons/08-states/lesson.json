@@ -53,7 +53,7 @@
         "find": "Open -> Paid"
       },
       "text": {
-        "en": "Once paid, a cart is shipped. Add a move inside `state Cart`:\n`Paid -> Shipped on ship`",
+        "en": "Once paid, a cart is shipped. Add a transition inside `state Cart`:\n`Paid -> Shipped on ship`",
         "es": "Una vez pagado, un carrito se envía. Añade una transición dentro de `state Cart`:\n`Paid -> Shipped on ship`"
       },
       "solution": {
@@ -71,7 +71,7 @@
         "panel": "problems"
       },
       "text": {
-        "en": "A move fires on something the cart can do, and `Cart` has no `ship`. The machine just found a gap in the class. Declare it in `Cart`:\n`+ ship() -> void`",
+        "en": "A transition fires on something the cart can do, and `Cart` has no `ship`. The machine just found a gap in the class. Declare it in `Cart`:\n`+ ship() -> void`",
         "es": "Una transición se dispara con algo que el carrito sabe hacer, y `Cart` no tiene `ship`. La máquina acaba de encontrar un hueco en la clase. Decláralo en `Cart`:\n`+ ship() -> void`"
       },
       "solution": {
@@ -90,8 +90,8 @@
         "find": "Paid -> Shipped"
       },
       "text": {
-        "en": "A move can also do something. While open, adding a line makes the cart recalculate: after `/` comes the operation it runs. Add:\n`Open -> Open on add / recalculate`",
-        "es": "Una transición también puede hacer algo. Mientras está abierto, añadir una línea hace que el carrito recalcule: después de `/` va la operación que ejecuta. Añade:\n`Open -> Open on add / recalculate`"
+        "en": "A transition can also do something. While open, adding a line makes the cart recalculate: after `/` comes the operation it runs. Here `/` introduces the action, not a scenario as in lesson 7. Add:\n`Open -> Open on add / recalculate`",
+        "es": "Una transición también puede hacer algo. Mientras está abierto, añadir una línea hace que el carrito recalcule: después de `/` va la operación que ejecuta. Aquí `/` introduce la acción, no un escenario como en la lección 7. Añade:\n`Open -> Open on add / recalculate`"
       },
       "solution": {
         "into": {
@@ -112,8 +112,8 @@
         "pane": "ST_Cart"
       },
       "text": {
-        "en": "The enum `Status` is the data a cart keeps; the machine is the rule for how it may change. Events and actions are operations of the class, so the machine and the class can never drift apart.",
-        "es": "El enumerado `Status` son los datos que guarda un carrito; la máquina es la regla de cómo pueden cambiar. Los eventos y las acciones son operaciones de la clase, así que la máquina y la clase nunca pueden separarse."
+        "en": "The enum `Status` is the data a cart keeps; the machine is the rule for how it may change. Events and actions are operations of the class, so the machine cannot use an event or an action the class does not offer.",
+        "es": "El enumerado `Status` es el dato que guarda un carrito; la máquina es la regla de cómo puede cambiar. Los eventos y las acciones son operaciones de la clase, así que la máquina no puede usar un evento ni una acción que la clase no ofrece."
       },
       "done": {
         "ack": {

@@ -3,7 +3,7 @@
     "en": "12 · Verifications and use cases",
     "es": "12 · Verificaciones y casos de uso"
   },
-  "version": 5,
+  "version": 6,
   "open": "shop.ds",
   "steps": [
     {
@@ -106,7 +106,7 @@
       },
       "text": {
         "en": "A use case is the contract of a goal: what goes in, what comes out, and every outcome it can end in. It names no interface: whoever drives the shop, the contract is the same. The problems notice that nothing carries it out yet.",
-        "es": "Un caso de uso es el contrato de un objetivo: lo que entra, lo que sale y cada desenlace en el que puede terminar. No nombra ninguna interfaz: lleve quien lleve la tienda, el contrato es el mismo. Los problemas avisan de que todavía nada lo lleva a cabo."
+        "es": "Un caso de uso es el contrato de un objetivo: lo que entra, lo que sale y cada desenlace en el que puede terminar. No nombra ninguna interfaz: la use quien la use, el contrato es el mismo. Los problemas avisan de que todavía nada lo lleva a cabo."
       },
       "done": {
         "ack": {
@@ -121,7 +121,7 @@
       },
       "text": {
         "en": "The shell's `buy` is how it is carried out. Name the use case after the operation's signature:\n`operation buy(item: string) -> int : UC-00001-1 {`",
-        "es": "El `buy` del shell es cómo se lleva a cabo. Nombra el caso de uso después de la firma de la operación:\n`operation buy(item: string) -> int : UC-00001-1 {`"
+        "es": "El `buy` del shell es cómo se lleva a cabo. Escribe el caso de uso detrás de la firma de la operación:\n`operation buy(item: string) -> int : UC-00001-1 {`"
       },
       "solution": {
         "replace": "operation buy(item: string) -> int {",
@@ -156,7 +156,7 @@
       },
       "text": {
         "en": "Every outcome of the contract needs a path through the operation that realises it. Give `buy` its exit code, `exit 3: sold-out`, and its path, which follows the sold-out branch of `add`:\n`sequence shell::buy / sold-out {`\n`  local cart: store::Cart`\n`  local line: store::Line`\n`  self -> cart.add(line) / sold-out`\n`  return 3`\n`}`",
-        "es": "Cada desenlace del contrato necesita un camino por la operación que lo realiza. Dale a `buy` su código de salida, `exit 3: sold-out`, y su camino, que sigue la rama agotada de `add`:\n`sequence shell::buy / sold-out {`\n`  local cart: store::Cart`\n`  local line: store::Line`\n`  self -> cart.add(line) / sold-out`\n`  return 3`\n`}`"
+        "es": "Cada desenlace del contrato necesita un camino por la operación que lo realiza. Dale a `buy` su código de salida, `exit 3: sold-out`, y su camino, que sigue la rama `sold-out` de `add`:\n`sequence shell::buy / sold-out {`\n`  local cart: store::Cart`\n`  local line: store::Line`\n`  self -> cart.add(line) / sold-out`\n`  return 3`\n`}`"
       },
       "solution": [
         {

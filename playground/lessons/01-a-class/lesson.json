@@ -73,8 +73,8 @@
         "pane": "CL_Store"
       },
       "text": {
-        "en": "`Line` is in the diagram already. Now say that a cart holds its lines: add this member inside `Cart`:\n`- owns many lines: std::vector<Line>`\nThe type is written as your code writes it; `many` says how many.",
-        "es": "`Line` ya está en el diagrama. Ahora di que un carrito tiene sus líneas: añade este miembro dentro de `Cart`:\n`- owns many lines: std::vector<Line>`\nEl tipo se escribe como lo escribe tu código; `many` dice cuántas."
+        "en": "`Line` is in the diagram already. Now say that a cart holds its lines: add this member inside `Cart`:\n`- owns many lines: std::vector<Line>`\nThe type is written as your code writes it; `many` says how many, and `-` makes the member private to the class (with `+`, or no sign, it is public).",
+        "es": "`Line` ya está en el diagrama. Ahora di que un carrito tiene sus líneas: añade este miembro dentro de `Cart`:\n`- owns many lines: std::vector<Line>`\nEl tipo se escribe como lo escribe tu código; `many` dice cuántas, y `-` hace el miembro privado de la clase (con `+`, o sin signo, es público)."
       },
       "solution": {
         "file": "shop.ds",
@@ -98,8 +98,8 @@
         "select": "shop@store::Cart"
       },
       "text": {
-        "en": "A filled diamond: `owns` is composition, the cart's lines live and die with it. `refs` would draw a hollow one. The relation comes from the member, not from an arrow you draw.",
-        "es": "Un rombo relleno: `owns` es composición, las líneas del carrito nacen y mueren con él. `refs` dibujaría uno hueco. La relación sale del miembro, no de una flecha que dibujes tú."
+        "en": "A filled diamond: `owns` is composition, the cart's lines live and die with it. `refs` would draw a hollow one. The relation comes from the member, not from an arrow you draw. Without `owns`, `refs` or `shares`, a member of a class type is owned: `owns` is the default.",
+        "es": "Un rombo relleno: `owns` es composición, las líneas del carrito nacen y mueren con él. `refs` dibujaría uno hueco. La relación sale del miembro, no de una flecha que dibujes tú. Sin `owns`, `refs` ni `shares`, un miembro de tipo clase se posee: `owns` es el valor por defecto."
       },
       "done": {
         "ack": {
@@ -160,8 +160,8 @@
         "select": "shop@store::Line"
       },
       "text": {
-        "en": "Clean again, and `Money` joined the diagram on its own. That is the whole idea of driftspec: you write the model, and the drawings and the checks follow it.",
-        "es": "Limpio otra vez, y `Money` ha entrado solo en el diagrama. Esa es toda la idea de driftspec: tú escribes el modelo, y los dibujos y las comprobaciones lo siguen."
+        "en": "Clean again, and `Money` joined the diagram on its own. A `dataclass` is a value: two with the same fields are the same. That is the whole idea of driftspec: you write the model, and the drawings and the checks follow it.",
+        "es": "Limpio otra vez, y `Money` ha entrado solo en el diagrama. Una `dataclass` es un valor: dos con los mismos campos son el mismo. Esa es toda la idea de driftspec: tú escribes el modelo, y los dibujos y las comprobaciones lo siguen."
       },
       "done": {
         "ack": {

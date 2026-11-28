@@ -3,7 +3,7 @@
     "en": "13 · Failures",
     "es": "13 · Fallos"
   },
-  "version": 4,
+  "version": 5,
   "open": "store/Stock.ds",
   "steps": [
     {
@@ -40,7 +40,7 @@
       },
       "text": {
         "en": "The engine follows the failure up every caller that does not handle it: `reserve`, then `add`, then `buy`, out through the shell. An interface is a boundary, and what escapes it must be said. Better to handle it in `add`: wrap the reservation in an `attempt` that returns on `SoldOut`:\n`attempt {`\n`  self -> stock.reserve(line)`\n`} on SoldOut {`\n`  return`\n`}`",
-        "es": "El motor sigue el fallo por cada llamante que no lo atiende: `reserve`, luego `add`, luego `buy`, y sale por el shell. Una interfaz es una frontera, y lo que escapa por ella hay que decirlo. Mejor atenderlo en `add`: envuelve la reserva en un `attempt` que vuelve con `SoldOut`:\n`attempt {`\n`  self -> stock.reserve(line)`\n`} on SoldOut {`\n`  return`\n`}`"
+        "es": "El motor sigue el fallo por cada llamante que no lo atiende: `reserve`, luego `add`, luego `buy`, y sale por el shell. Una interfaz es una frontera, y lo que escapa por ella hay que decirlo. Mejor atenderlo en `add`: envuelve la reserva en un `attempt` que, si falla con `SoldOut`, termina con `return`:\n`attempt {`\n`  self -> stock.reserve(line)`\n`} on SoldOut {`\n`  return`\n`}`"
       },
       "solution": {
         "replace": "      self -> stock.reserve(line)\n",

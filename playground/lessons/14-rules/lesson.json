@@ -3,7 +3,7 @@
     "en": "14 · Rules",
     "es": "14 · Reglas"
   },
-  "version": 5,
+  "version": 6,
   "open": "shop.ds",
   "steps": [
     {
@@ -165,8 +165,8 @@
         "find": "requirement REQ-00002-1"
       },
       "text": {
-        "en": "Put the first one to the test. The cart should also keep its coupon: inside `module store` in `requirements.ds`, add a requirement nobody keeps yet:\n`requirement REQ-00005-1: The cart shall keep at most one coupon`",
-        "es": "Pon a prueba la primera. El carrito también debería guardar su cupón: dentro de `module store` en `requirements.ds`, añade un requisito que todavía no cumple nadie:\n`requirement REQ-00005-1: The cart shall keep at most one coupon`"
+        "en": "Put the first one to the test with a requirement nothing satisfies yet. Inside `module store` in `requirements.ds`, add:\n`requirement REQ-00005-1: The cart shall keep at most one coupon`",
+        "es": "Pon a prueba la primera con un requisito que todavía no cumple nada. Dentro de `module store` en `requirements.ds`, añade:\n`requirement REQ-00005-1: The cart shall keep at most one coupon`"
       },
       "solution": {
         "file": "requirements.ds",
@@ -245,8 +245,8 @@
         "panel": "problems"
       },
       "text": {
-        "en": "Two rules object: the shop's own, about attributes, and the library's, which knows nothing about this shop. Delete that member again.",
-        "es": "Protestan dos reglas: la de la propia tienda, sobre atributos, y la de la librería, que no sabe nada de esta tienda. Borra ese miembro otra vez."
+        "en": "Two rules object: the shop's own, about attributes, and the library's, which speaks about every module, this shop's too, adopted or not. Delete that member again.",
+        "es": "Protestan dos reglas: la de la propia tienda, sobre atributos, y la de la biblioteca, que habla de todos los módulos, también de los de esta tienda, la haya adoptado o no. Borra ese miembro otra vez."
       },
       "solution": {
         "replace": "      - refs invoice: billing::Invoice\n",
