@@ -69,15 +69,17 @@ TEST_F(TestFormatPrinciples, TheDesignOfDsKeepsTheRulesOfFormat) {
 }
 
 TEST_F(TestFormatPrinciples, ADescriptionThatNamesTheJsonSinkIsTold) {
-  const std::vector<std::string> rules = broken({{"ds/format.ds", "    class SceneDescription : ADescription {",
-                                                  "      + dump(out_sink: driftcore@drift@core::emit::JsonSink) -> void\n"}});
+  const std::vector<std::string> rules =
+      broken({{"ds/format.ds", "    class SceneDescription : driftcore@drift@core::format::ADescription {",
+               "      + dump(out_sink: driftcore@drift@core::emit::JsonSink) -> void\n"}});
   EXPECT_TRUE(has(rules, noTechnology));
 }
 
 TEST_F(TestFormatPrinciples, ADescriptionThatMakesItsOwnSinkIsTold) {
   // the factory of the sinks is no sink, so only format's rule tells it: a description is lent its sink
-  const std::vector<std::string> rules = broken({{"ds/format.ds", "    class AnswersDescription : ADescription {",
-                                                  "      - owns factory_: driftcore@drift@core::emit::SinkFactory\n"}});
+  const std::vector<std::string> rules =
+      broken({{"ds/format.ds", "    class AnswersDescription : driftcore@drift@core::format::ADescription {",
+               "      - owns factory_: driftcore@drift@core::emit::SinkFactory\n"}});
   EXPECT_TRUE(has(rules, noTechnology));
   EXPECT_FALSE(has(rules, "driftspec@ds@sinks-are-reached-through-their-interface"));
 }
@@ -109,22 +111,25 @@ TEST_F(TestFormatPrinciples, AClassThatNamesAWriterIsTold) {
 
 TEST_F(TestFormatPrinciples, AFunctionInFormatIsTold) {
   const std::vector<std::string> rules =
-      broken({{"ds/format.ds", "    module common {", "      function pack(text: std::string) -> std::string\n"}});
+      broken({{"ds/format.ds", "  module format {", "    function pack(text: std::string) -> std::string\n"}});
   EXPECT_TRUE(has(rules, inClasses));
 }
 
 TEST_F(TestFormatPrinciples, ADescriptionThatUsesAnotherIsTold) {
   const std::vector<std::string> rules =
-      broken({{"ds/format.ds", "    class CellsDescription : ADescription {", "      - owns layout_: LayoutDescription\n"}});
+      broken({{"ds/format.ds", "    class CellsDescription : driftcore@drift@core::format::ADescription {",
+               "      - owns layout_: LayoutDescription\n"}});
   EXPECT_TRUE(has(rules, siblings));
   EXPECT_TRUE(has(rules, descriptionsByFactory));
 }
 
 TEST_F(TestFormatPrinciples, AWriterThatReadsTheModelIsTold) {
   const std::vector<std::string> rules =
-      broken({{"ds/format.ds", "    class ViewerPage : IFormat<scene::SceneDocument> {", "      + read(model: model::Model) -> void\n"}});
+      broken({{"ds/format.ds", "    class ViewerPage : driftcore@drift@core::format::IFormat<scene::SceneDocument> {",
+               "      + read(model: model::Model) -> void\n"}});
   EXPECT_TRUE(has(rules, readsNoModel));
-  const std::vector<std::string> shared = broken({{"ds/format.ds", "      class Packing {", "        - owns page_: ViewerPage\n"}});
+  const std::vector<std::string> shared =
+      broken({{"ds/format.ds", "          class Packing {", "            - owns page_: driftspec@ds@format::ViewerPage\n"}});
   EXPECT_TRUE(has(shared, commonAlone));
 }
 

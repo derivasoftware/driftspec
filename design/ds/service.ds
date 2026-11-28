@@ -467,7 +467,7 @@ package driftspec@ds {
     // written into a sink of their own, and the page, written whole, is handed to the sink lent as it is
     sequence SeeDesign::page {
       local query: query::IQuery
-      local html: format::IFormat<scene::SceneDocument>   // the page FormatFactory finds by name
+      local html: driftcore@drift@core::format::IFormat<scene::SceneDocument>   // the page FormatFactory finds by name
       -> request.lines(focus) -> framed
       opt framed on a diagram / framed {
         -> query::QueryFactory::of(model, metamodel_) -> query
