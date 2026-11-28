@@ -62,8 +62,8 @@
         "find": "self -> method.pay(amount) -> paid"
       },
       "text": {
-        "en": "Bill the cart once it is paid. In `sequence Cart::checkout`, below the payment, call the function of the other module:\n`-> billing::invoice(self) -> bill`",
-        "es": "Factura el carrito una vez pagado. En `sequence Cart::checkout`, debajo del pago, llama a la función del otro módulo:\n`-> billing::invoice(self) -> bill`"
+        "en": "Then bill the cart. In `sequence Cart::checkout`, below the payment, call the function of the other module:\n`-> billing::invoice(self) -> bill`",
+        "es": "Después, factura el carrito. En `sequence Cart::checkout`, debajo del pago, llama a la función del otro módulo:\n`-> billing::invoice(self) -> bill`"
       },
       "solution": {
         "below": {

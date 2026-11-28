@@ -3,7 +3,7 @@
     "en": "19 · A machine that is checked",
     "es": "19 · Una máquina que se comprueba"
   },
-  "version": 3,
+  "version": 4,
   "open": "store/Cart.ds",
   "steps": [
     {

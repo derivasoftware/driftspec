@@ -12,8 +12,8 @@
         "find": "package shop"
       },
       "text": {
-        "en": "Four lessons in, one file holds everything, and it will only grow. Before the shop gets behaviour, give it a shape you can find your way in: one class per file, the diagrams apart. Nothing in the model changes, and no diagram moves.",
-        "es": "Llevamos cuatro lecciones, un solo fichero lo guarda todo y no va a dejar de crecer. Antes de que la tienda tenga comportamiento, dale una forma en la que orientarse: una clase por fichero y los diagramas aparte. En el modelo no cambia nada, y ningún diagrama se mueve."
+        "en": "Four lessons in, one file holds everything, and it will only grow. Before the shop gets behaviour, give it a shape you can find your way in: one class per file, the diagrams in a folder of their own. Nothing in the model changes, and no drawing changes.",
+        "es": "Llevamos cuatro lecciones, un solo fichero lo guarda todo y no va a dejar de crecer. Antes de que la tienda tenga comportamiento, dale una forma en la que orientarse: una clase por fichero y los diagramas en su propia carpeta. En el modelo no cambia nada, y ningún dibujo cambia."
       },
       "done": {
         "ack": {
@@ -55,8 +55,8 @@
         "panel": "tree"
       },
       "text": {
-        "en": "Your turn with `Line`. Create `store/Line.ds` with the + of the tree, write the package and the module around the class, and delete the class from `shop.ds`:\n`package shop {`\n`  module store {`\n`    class Line { ... }`\n`  }`\n`}`",
-        "es": "Te toca con `Line`. Crea `store/Line.ds` con el + del árbol, escribe el paquete y el módulo alrededor de la clase, y borra la clase de `shop.ds`:\n`package shop {`\n`  module store {`\n`    class Line { ... }`\n`  }`\n`}`"
+        "en": "Your turn with `Line`. Create `store/Line.ds` with the + of the tree. Cut the whole `class Line` block from `shop.ds` and paste it into the new file, inside the package and the module (`{ ... }` stands for the class's members as they are):\n`package shop {`\n`  module store {`\n`    class Line { ... }`\n`  }`\n`}`",
+        "es": "Te toca con `Line`. Crea `store/Line.ds` con el + del árbol. Corta el bloque entero de `class Line` de `shop.ds` y pégalo en el fichero nuevo, dentro del paquete y del módulo (`{ ... }` son los miembros de la clase tal como están):\n`package shop {`\n`  module store {`\n`    class Line { ... }`\n`  }`\n`}`"
       },
       "solution": [
         {

@@ -11,8 +11,8 @@
         "select": "shop@store::Cart"
       },
       "text": {
-        "en": "Every line of this diagram comes from something you wrote. `owns` is composition, a filled diamond. `refs` is a reference, a hollow one. A parameter or a return is a use, a dashed arrow. The diagram has grown: the ⤢ at the top right of its pane shows it alone, and the same mark brings the others back.",
-        "es": "Cada línea de este diagrama sale de algo que has escrito. `owns` es composición, un rombo relleno. `refs` es una referencia, uno hueco. Un parámetro o un valor devuelto es un uso, una flecha discontinua. El diagrama ha crecido: el ⤢ de la esquina superior derecha de su panel lo muestra solo, y la misma marca devuelve los demás."
+        "en": "Every line of this diagram comes from something you wrote. `owns` is composition, a filled diamond. `refs` is aggregation, a hollow one. A parameter or a return is a use, a dashed arrow. The diagram has grown: the ⤢ at the top right of its pane shows it alone, and the same mark brings the others back.",
+        "es": "Cada línea de este diagrama sale de algo que has escrito. `owns` es composición, un rombo relleno. `refs` es agregación, uno hueco. Un parámetro o un valor devuelto es un uso, una flecha discontinua. El diagrama ha crecido: el ⤢ de la esquina superior derecha de su panel lo muestra solo, y la misma marca devuelve los demás."
       },
       "done": {
         "ack": {
@@ -77,8 +77,8 @@
         "find": "class Stock"
       },
       "text": {
-        "en": "Here is the shop's stock. Every cart looks at the same one, and none of them owns it.",
-        "es": "Aquí está el almacén de la tienda. Todos los carritos miran el mismo, y ninguno es su dueño."
+        "en": "Here is the shop's stock. Every cart works with the same one.",
+        "es": "Aquí está el almacén de la tienda. Todos los carritos trabajan con el mismo."
       },
       "done": {
         "ack": {
@@ -93,8 +93,8 @@
         "find": "class Cart"
       },
       "text": {
-        "en": "Give `Cart` a share of it, at the top of the class:\n`- shares stock: Stock`",
-        "es": "Dale a `Cart` una parte de él, al principio de la clase:\n`- shares stock: Stock`"
+        "en": "`shares` says that several holders own a value together: it lives as long as one of them does, and it draws like `refs`. Make `Cart` share the stock, at the top of the class:\n`- shares stock: Stock`",
+        "es": "`shares` dice que varios dueños comparten un valor, que vive mientras quede alguno, y se dibuja igual que `refs`. Haz que `Cart` lo comparta, al principio de la clase:\n`- shares stock: Stock`"
       },
       "solution": {
         "file": "shop.ds",
