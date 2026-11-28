@@ -419,4 +419,18 @@ package driftspec {
     tests:
       tests/system/ds/test_qualification.cpp::TestQualification.TheCheckSaysHowMuchCoverageIsOpenAndWhereItIsListed
   }
+
+  verification VER-00354-1 {
+    status: approved
+    @requirement SREQ-00012-1
+    title: System tests confirm the README's example prints exactly the console block the README shows
+    text:
+      The first example a newcomer reads, checked by the ds under test, writes the lines the README
+      shows after it, so the README cannot say one thing while ds prints another (DS-621: it showed
+      "1 findings" where ds prints "1 finding").
+    method: test
+    tests:
+      tests/system/python/test_readme.py::TestReadme::test_the_example_prints_what_the_readme_shows
+  }
+
 }

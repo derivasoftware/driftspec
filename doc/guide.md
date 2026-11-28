@@ -91,8 +91,10 @@ them.*
   never touches the definition. A box writes its requirements without
   knowing who consumes them; the wiring to the system's SREQ lives in the
   consumer's file and leaves with it. A second definition is still
-  `E-DUPLICATE-IDENTITY`; an extension of something defined nowhere is an
-  expected node, `W-REF-UNDECLARED`. Corpus: `tests/corpus/packages/wiring.ds`.
+  `E-DUPLICATE-IDENTITY`. A class that nothing else defines is that class,
+  empty, carrying only its annotations (CST-00003-2); a requirement, a
+  verification or a constraint that nothing else defines is an expected node,
+  `W-REF-UNDECLARED`. Corpus: `tests/corpus/packages/wiring.ds`.
 - **No extern (2026-11-20, DS-18).** The extern catalogue of 2026-10-26 is
   gone with `extern`: a name the design does not declare is text, and a bare
   name no scope declares resolves to the one class of that name in the
@@ -283,9 +285,10 @@ them.*
   package's public children are its interfaces and modules, a module's its classes
   and functions, a class's its methods and attributes. There is no port concept:
   a port is a public child, and an interface is one that crosses a process.
-- A child is public unless it says `-`: `- module internal { }`, `- class Helper { }`,
-  `- function round(n: int) -> int`, `- margin() -> int`. It is seen from inside its
-  parent, so siblings see each other.
+- A module, a class or a function is public unless it says `-`: `- module internal { }`,
+  `- class Helper { }`, `- function round(n: int) -> int`. A member of a class always says
+  which it is, `+ width() -> int` or `- margin() -> int`; without its mark it does not parse.
+  A private child is seen from inside its parent, so siblings see each other.
 - A call or a type that crosses anything private on its way down is `W-NOT-VISIBLE`.
   A public member showing a private type is `W-PRIVATE-LEAK`. Dependencies between
   boxes stay derived from calls and types (`ds query <workspace> coupling`).

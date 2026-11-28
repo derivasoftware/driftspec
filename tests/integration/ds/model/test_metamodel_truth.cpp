@@ -19,7 +19,7 @@ namespace {
 
 using ds::model::Kind;
 
-/// The metamodel states what the language does (REQ-00066-1, DS-121): where each kind may be written is
+/// The metamodel states what the language does (REQ-00066-2, DS-121): where each kind may be written is
 /// where the grammar lets it be written, and every flag the binder sets is one its kind declares. The
 /// export publishes the metamodel, so a reader that trusts it is not misled.
 class TestMetamodelTruth : public ::testing::Test {

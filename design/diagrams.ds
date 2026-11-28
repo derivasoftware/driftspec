@@ -307,7 +307,7 @@ diagram state-and-table-diagrams {                // the states and jumps a stat
 
 diagram the-metamodel-and-the-rules {             // the language declared once as a metamodel, and the rules the checker decides
   kind: requirement
-  include: REQ-00066-1, REQ-00095-2, REQ-00096-1, REQ-00097-1
+  include: REQ-00066-2, REQ-00095-2, REQ-00096-1, REQ-00097-1
   include: REQ-00098-1, REQ-00117-1, REQ-00196-1
   show: requirements
 }
