@@ -13,8 +13,8 @@ std::string ViewerPage::page(const scene::SceneDocument& document, const std::st
                              const std::vector<std::string>& focus, const std::map<std::string, std::string>& drawings,
                              drift::core::emit::ISink& out_sink) {
   DescriptionFactory::scene(document)->describe(out_sink);
-  const std::string json =
-      common::Packing::pack(out_sink.result());  // base64 holds no quote and no tag: nothing closes the script, nothing to escape
+  const std::string json = drift::core::format::common::Packing::pack(
+      out_sink.result());  // base64 holds no quote and no tag: nothing closes the script, nothing to escape
   std::string safe;
   for (const char c : title) safe += c == '<' ? "&lt;" : c == '>' ? "&gt;" : c == '&' ? "&amp;" : std::string(1, c);
   std::string out = viewerTemplate();
@@ -63,7 +63,7 @@ std::string ViewerPage::page(const scene::SceneDocument& document, const std::st
     out_sink.beginRecord();
     for (const auto& d : drawings) out_sink.field(d.first).value(d.second);  // a std::map: in byte order
     out_sink.endRecord();
-    drawn = "const DRAWINGS='" + common::Packing::pack(out_sink.result()) + "';\n";
+    drawn = "const DRAWINGS='" + drift::core::format::common::Packing::pack(out_sink.result()) + "';\n";
   }
   const size_t codeFrom = out.find(open, out.find("<body>")), codeTo = out.rfind(close);
   const std::string inflate =
@@ -75,8 +75,8 @@ std::string ViewerPage::page(const scene::SceneDocument& document, const std::st
       "(()=>{const r=document.documentElement;let t=null;try{t=localStorage.getItem('ds-viewer-theme');}catch(e){}"
       "r.dataset.theme=t==='light'||t==='dark'?t:(r.dataset.theme==='light'?'light':'dark');})();";
   const std::string loader =
-      "\n" + theme + "\n" + mark + "\n" + aim + "\n" + drawn + "const STYLE='" + common::Packing::pack(own) + "';\nconst VIEWER='" +
-      common::Packing::pack(code) + "';\n(async()=>{try{" + inflate +
+      "\n" + theme + "\n" + mark + "\n" + aim + "\n" + drawn + "const STYLE='" + drift::core::format::common::Packing::pack(own) +
+      "';\nconst VIEWER='" + drift::core::format::common::Packing::pack(code) + "';\n(async()=>{try{" + inflate +
       "const st=document.createElement('style');st.textContent=await "
       "inflate(STYLE);document.head.insertBefore(st,document.getElementById('theme'));"
       "const t=await inflate(VIEWER);"
@@ -101,7 +101,7 @@ std::string ViewerPage::frame(const std::string& page, const std::string& title,
 
 std::string ViewerPage::name() const { return "html"; }
 
-std::string ViewerPage::write(const scene::SceneDocument& document, const FormatOptions& options,
+std::string ViewerPage::write(const scene::SceneDocument& document, const drift::core::format::FormatOptions& options,
                               drift::core::emit::ISink& out_sink) const {
   const std::string written = page(document, options.title, options.css, options.focus, options.drawings, out_sink);
   return options.embed ? frame(written, options.title, options.height) : written;

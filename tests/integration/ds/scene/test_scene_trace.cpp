@@ -49,7 +49,7 @@ class TestSceneTrace : public ::testing::Test {
 
   static std::string packedIn(const std::string& page) {
     const auto at = page.find("const PACKED='") + std::string("const PACKED='").size();
-    return ds::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at));
+    return drift::core::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at));
   }
 };
 

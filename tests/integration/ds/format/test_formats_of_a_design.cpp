@@ -72,7 +72,7 @@ TEST_F(TestSceneFormatsOfADesign, EachFormatFoundByItsNameWritesTheSceneOfTheDes
 
 TEST_F(TestSceneFormatsOfADesign, ThePageOfTheDesignIsAFrameCarryingItWholeWhenAskedToEmbed) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
-  ds::format::FormatOptions options;
+  drift::core::format::FormatOptions options;
   options.title = "hola";
   options.embed = true;
   options.height = 300;

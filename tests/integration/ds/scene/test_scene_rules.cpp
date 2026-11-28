@@ -118,7 +118,7 @@ TEST_F(TestSceneRules, TheDocumentCarriesTheRulesAndThePageItsThreePerspectives)
   for (const char* p : {"data-p=\"structure\"", "data-p=\"behaviour\"", "data-p=\"logic\""})
     EXPECT_NE(page.find(p), std::string::npos) << p;
   const auto at = page.find("const VIEWER='") + std::string("const VIEWER='").size();
-  const std::string viewer = ds::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at));
+  const std::string viewer = drift::core::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at));
   for (const char* part : {"function setPersp(", "function route(", "function spreadLanes(", "function drawLogic(", "lightRule(id){"})
     EXPECT_NE(viewer.find(part), std::string::npos) << part;  // the strokes of each perspective, and a host lights one rule
 }
