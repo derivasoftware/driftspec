@@ -5,7 +5,7 @@
 #include <utility>
 #include <vector>
 
-#include "ds/emit/Sink.hpp"
+#include "drift/core/emit/Sink.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
 #include "ds/model/Walkthrough.hpp"
@@ -21,34 +21,34 @@ class JsonExport {
   /// Writes in the language of `metamodel`: the kinds by their names, and the metamodel itself (DS-341).
   explicit JsonExport(const model::Metamodel& metamodel) : metamodel_(metamodel) {}
   /// The whole model as one document, indented or compact as the sink writes.
-  void render(const model::Model& model, emit::ISink& out_sink) const;
+  void render(const model::Model& model, drift::core::emit::ISink& out_sink) const;
   /// One entity, as the export writes it.
-  void entity(const model::Entity& entity, emit::ISink& out_sink) const;
+  void entity(const model::Entity& entity, drift::core::emit::ISink& out_sink) const;
   /// Relations, as the export writes them, in the order given.
-  void relations(const std::vector<model::Relation>& relations, emit::ISink& out_sink) const;
+  void relations(const std::vector<model::Relation>& relations, drift::core::emit::ISink& out_sink) const;
 
  private:
   /// Where a model element is written, and where it ends when known: the place right after its last character (DS-172).
-  static void location(const model::Location& l, emit::ISink& out_sink);
+  static void location(const model::Location& l, drift::core::emit::ISink& out_sink);
   /// One relation: its kind, ends, location and multiplicity when set.
-  static void relation(const model::Relation& r, emit::ISink& out_sink);
+  static void relation(const model::Relation& r, drift::core::emit::ISink& out_sink);
   /// A machine's transitions and rules as records, each field in byte order, what is not written left out (DS-384).
-  static void machineTransitions(const std::vector<model::WrittenTransition>& transitions, emit::ISink& out_sink);
-  static void machineRules(const std::vector<model::WrittenRule>& rules, emit::ISink& out_sink);
+  static void machineTransitions(const std::vector<model::WrittenTransition>& transitions, drift::core::emit::ISink& out_sink);
+  static void machineRules(const std::vector<model::WrittenRule>& rules, drift::core::emit::ISink& out_sink);
   /// Findings or coverage: code, location, message and severity.
-  void findings(const std::vector<model::Finding>& findings, emit::ISink& out_sink) const;
+  void findings(const std::vector<model::Finding>& findings, drift::core::emit::ISink& out_sink) const;
   /// What breaks each rule, structured (DS-108): its bindings, its witness and where.
-  static void breaches(const model::Model& model, emit::ISink& out_sink);
+  static void breaches(const model::Model& model, drift::core::emit::ISink& out_sink);
   /// The names of kinds, in the order given.
-  void kindNames(const std::vector<model::Kind>& kinds, emit::ISink& out_sink) const;
+  void kindNames(const std::vector<model::Kind>& kinds, drift::core::emit::ISink& out_sink) const;
   /// The language the model is written in: every kind with its fields, flags and parents, every relation with its ends.
-  void metamodel(emit::ISink& out_sink) const;
+  void metamodel(drift::core::emit::ISink& out_sink) const;
   /// Text pairs, each a list of two: the bindings and the witness of a breach.
-  static void pairs(const std::vector<std::pair<std::string, std::string>>& pairs, emit::ISink& out_sink);
+  static void pairs(const std::vector<std::pair<std::string, std::string>>& pairs, drift::core::emit::ISink& out_sink);
   /// Texts, as a list.
-  static void texts(const std::vector<std::string>& texts, emit::ISink& out_sink);
+  static void texts(const std::vector<std::string>& texts, drift::core::emit::ISink& out_sink);
   /// Every walkthrough, by identity, its steps in order (DS-471).
-  static void walkthroughs(const std::vector<model::Walkthrough>& walks, emit::ISink& out_sink);
+  static void walkthroughs(const std::vector<model::Walkthrough>& walks, drift::core::emit::ISink& out_sink);
 
   const model::Metamodel& metamodel_;
 };

@@ -130,8 +130,8 @@ diagram how-ds-query-answers {                    // a question asked of the mod
 
 diagram how-output-is-written {                   // a document described into a sink, in the format asked for
   kind: class
-  include: driftspec@ds@emit::ISink, driftspec@ds@emit::JsonSink, driftspec@ds@emit::TextSink
-  include: driftspec@ds@emit::SinkFactory, driftspec@ds@emit::NotImplemented, driftspec@ds@format::FormatFactory
+  include: driftcore@drift@core::emit::ISink, driftcore@drift@core::emit::JsonSink, driftcore@drift@core::emit::TextSink
+  include: driftcore@drift@core::emit::SinkFactory, driftcore@drift@core::emit::NotImplemented, driftspec@ds@format::FormatFactory
   include: driftspec@ds@format::DescriptionFactory, driftspec@ds@format::ADescription, driftspec@ds@format::ReportDescription
   include: driftspec@ds@format::SceneDescription, driftspec@ds@format::FormatOptions, driftspec@driftspec@_native::PySink
   hide: fields, methods

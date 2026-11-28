@@ -3,8 +3,8 @@
 #include <nlohmann/json.hpp>
 #include <string>
 
+#include "drift/core/emit/SinkFactory.hpp"
 #include "ds/api/Workspace.hpp"
-#include "ds/emit/SinkFactory.hpp"
 #include "ds/service/UseCase.hpp"
 
 namespace ds {
@@ -12,7 +12,7 @@ namespace api {
 
 // the playground's door (DS-460): the request read, the design (or the manual) answered by the use case play-design
 // through the workspace, as every door asks the engine; it draws nothing and reads no model
-void Browser::respond(const std::string& request, emit::ISink& out_sink) const {
+void Browser::respond(const std::string& request, drift::core::emit::ISink& out_sink) const {
   const auto in = nlohmann::json::parse(request);  // the request is read; the answer is written by the sink
   service::Request asked;
   Files files;
@@ -29,11 +29,11 @@ void Browser::respond(const std::string& request, emit::ISink& out_sink) const {
 std::string Browser::answer(const std::string& request) const {
   // the answer is written by a JSON sink asked for here, at the engine's edge, and taken whole (DS-397)
   try {
-    const auto sink = emit::SinkFactory::json(false);
+    const auto sink = drift::core::emit::SinkFactory::json(false);
     respond(request, *sink);
     return sink->result();
   } catch (const std::exception& ex) {
-    const auto sink = emit::SinkFactory::json(false);
+    const auto sink = drift::core::emit::SinkFactory::json(false);
     sink->beginRecord().field("error").value(ex.what()).endRecord();
     return sink->result();
   }

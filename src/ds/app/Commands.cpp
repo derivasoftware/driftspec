@@ -10,9 +10,9 @@
 
 #include <CLI/CLI.hpp>
 
+#include "drift/core/emit/SinkFactory.hpp"
 #include "ds/app/Disk.hpp"
 #include "ds/app/Output.hpp"
-#include "ds/emit/SinkFactory.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Manual.hpp"
 #include "ds/render/Svg.hpp"
@@ -37,7 +37,7 @@ service::Outcome CheckCommand::run() const {
   // the one report of a check, described into the sink of its technology (DS-399): with --json the JSON sink, indented
   // as ds check --json has always printed it (DS-398), else the text sink; the workspace as it was given is where the
   // report says the open coverage is listed (DS-431)
-  const auto sink = emit::SinkFactory::of(json_ ? "json" : "text", true);
+  const auto sink = drift::core::emit::SinkFactory::of(json_ ? "json" : "text", true);
   const service::Outcome outcome = workspace.run("check-design", {{{"workspace", workspace_}}}, *sink);
   Output().write(sink->result(), json_ ? "\n" : "");
   return {outcome.name};  // an error is said by the report, on stdout: ds check has never said it again on stderr
@@ -53,7 +53,8 @@ service::Outcome ExportCommand::run() const {
   const std::string why = Disk::whyNoWorkspace(workspace_);
   if (!why.empty()) return {"no-workspace", why};
   api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::files(workspace_), api::Output::Model);
-  const auto sink = emit::SinkFactory::json(true);  // indented, as ds export has always printed it; written whole or not at all
+  const auto sink =
+      drift::core::emit::SinkFactory::json(true);  // indented, as ds export has always printed it; written whole or not at all
   const service::Outcome outcome = workspace.run("hand-model", {}, *sink);
   Output().write(sink->result(), "\n");
   return outcome;
@@ -92,7 +93,7 @@ service::Outcome RenderCommand::run() const {
   // layout and its cells compact, a line after (DS-398); a drawing in svg or text and the page in the text sink, as
   // they are drawn, with no text between (DS-458)
   const bool structure = format_ == "json" || format_ == "ir" || format_ == "layout" || format_ == "cells";
-  const auto sink = emit::SinkFactory::of(structure ? "json" : "text", format_ == "json" || format_ == "ir");
+  const auto sink = drift::core::emit::SinkFactory::of(structure ? "json" : "text", format_ == "json" || format_ == "ir");
   const service::Outcome outcome = workspace.run("see-design", request(), *sink);
   if (outcome.name != "default") return outcome;  // no diagram, or one that did not read whole: said, nothing written
   return written(sink->result(), structure ? "\n" : "", outcome);
@@ -129,7 +130,7 @@ service::Outcome RenderCommand::document() const {
 // each handed the document (DS-458)
 std::string RenderCommand::draw(const render::IrDocument& ir) const {
   if (format_ == "layout" || format_ == "cells") {
-    const auto sink = emit::SinkFactory::json(false);
+    const auto sink = drift::core::emit::SinkFactory::json(false);
     const auto description = format_ == "layout" ? format::DescriptionFactory::layout(ir, theme_, width_)
                                                  : format::DescriptionFactory::cells(ir, theme_, width_);
     description->describe(*sink);
@@ -164,7 +165,7 @@ service::Outcome QueryCommand::run() const {
   api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::files(workspace_), api::Output::Answers);
   // the answers (DS-126), described into the sink of their technology (DS-399): with --json the JSON sink (DS-398),
   // else the text sink
-  const auto sink = emit::SinkFactory::of(json_ ? "json" : "text", false);
+  const auto sink = drift::core::emit::SinkFactory::of(json_ ? "json" : "text", false);
   const service::Outcome outcome = workspace.run("ask-model", {{{"question", question_}, {"subject", subject_}}}, *sink);
   const std::string answers = sink->result();
   // asked for JSON, the error is an answer too; as text, it is only said, on stderr
@@ -185,7 +186,7 @@ service::Outcome ManualCommand::run() const {
   // the manual is in the tool: the workspace holds no design, and learn-language reads none
   api::Workspace workspace = api::Workspace::madeFor(metamodel_, {});
   // the page as it is printed, in the text sink, or as JSON, indented, in the JSON sink (DS-397)
-  const auto sink = emit::SinkFactory::of(json_ ? "json" : "text", true);
+  const auto sink = drift::core::emit::SinkFactory::of(json_ ? "json" : "text", true);
   const service::Outcome outcome = workspace.run("learn-language", {{{"topic", topic_}}}, *sink);
   if (outcome.name == "default") Output().write(sink->result(), json_ ? "\n" : "");
   return outcome;

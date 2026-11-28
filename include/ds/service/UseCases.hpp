@@ -25,7 +25,7 @@ class CheckDesign : public IUseCase {
   check::Report report(const model::Model& model) const;
   std::string name() const override { return "check-design"; }
   check::Selection needs(const model::Model& bound, const Request& request) const override;
-  Outcome run(const model::Model& model, const Request& request, emit::ISink& sink) const override;
+  Outcome run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const override;
 
  private:
   const model::Metamodel& metamodel_;
@@ -47,16 +47,16 @@ class SeeDesign : public IUseCase {
   std::string unread(const model::Model& model, const std::string& name, const std::string& workspace) const;
   std::string name() const override { return "see-design"; }
   check::Selection needs(const model::Model& bound, const Request& request) const override;
-  Outcome run(const model::Model& model, const Request& request, emit::ISink& sink) const override;
+  Outcome run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const override;
 
  private:
   /// The viewer as one page around the scene (DS-126), handed to the sink as a verbatim text: framed on what the
   /// diagram asked shows (no-diagram when there is none) or on the identities of focus, titled, with a reader's
   /// stylesheet, embedded and how tall as the request says.
-  Outcome page(const model::Model& model, const Request& request, emit::ISink& sink) const;
+  Outcome page(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const;
   /// One diagram in the format asked: its IR, layout and cells described into the sink, its drawing in svg or text
   /// handed to it as a verbatim text. Asked whole, one that reads a file that did not read whole is not drawn (DS-433).
-  Outcome drawn(const model::Model& model, const std::string& format, const Request& request, emit::ISink& sink) const;
+  Outcome drawn(const model::Model& model, const std::string& format, const Request& request, drift::core::emit::ISink& sink) const;
   /// A diagram drawn in svg, through render's Drawings (DS-470), or in text, wrapped to the width asked and in colour
   /// when asked; none when the workspace has no diagram of that name.
   std::optional<std::string> picture(const model::Model& model, const std::string& format, const std::string& name,
@@ -75,7 +75,7 @@ class AskModel : public IUseCase {
   std::vector<query::Answer> ask(const model::Model& model, const std::string& question, const std::string& subject) const;
   std::string name() const override { return "ask-model"; }
   check::Selection needs(const model::Model& bound, const Request& request) const override;
-  Outcome run(const model::Model& model, const Request& request, emit::ISink& sink) const override;
+  Outcome run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const override;
 
  private:
   const model::Metamodel& metamodel_;
@@ -87,7 +87,7 @@ class HandModel : public IUseCase {
   explicit HandModel(const model::Metamodel& metamodel) : metamodel_(metamodel) {}
   std::string name() const override { return "hand-model"; }
   check::Selection needs(const model::Model& bound, const Request& request) const override;
-  Outcome run(const model::Model& model, const Request& request, emit::ISink& sink) const override;
+  Outcome run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const override;
 
  private:
   const model::Metamodel& metamodel_;
@@ -102,7 +102,7 @@ class LearnLanguage : public IUseCase {
   std::string page(const std::string& topic) const;
   std::string name() const override { return "learn-language"; }
   check::Selection needs(const model::Model& bound, const Request& request) const override;
-  Outcome run(const model::Model& model, const Request& request, emit::ISink& sink) const override;
+  Outcome run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const override;
 
  private:
   const model::Metamodel& metamodel_;
@@ -115,7 +115,7 @@ class EditDesign : public IUseCase {
   std::vector<std::string> expectedAt(const std::string& text, int line, int column) const;
   std::string name() const override { return "edit-design"; }
   check::Selection needs(const model::Model& bound, const Request& request) const override;
-  Outcome run(const model::Model& model, const Request& request, emit::ISink& sink) const override;
+  Outcome run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const override;
 };
 
 /// UC-00008-1, play a design in the browser (DS-460): what the playground receives for each edit, one document. Asked
@@ -128,15 +128,15 @@ class PlayDesign : public IUseCase {
   explicit PlayDesign(const model::Metamodel& metamodel) : metamodel_(metamodel) {}
   std::string name() const override { return "play-design"; }
   check::Selection needs(const model::Model& bound, const Request& request) const override;
-  Outcome run(const model::Model& model, const Request& request, emit::ISink& sink) const override;
+  Outcome run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const override;
 
  private:
   /// A page of the manual, or with "" its guides and topics, as the playground reads it (DS-272).
-  void manual(const std::string& topic, emit::ISink& sink) const;
+  void manual(const std::string& topic, drift::core::emit::ISink& sink) const;
   /// The artefacts as rows: what each one refines, what keeps it, what proves it; each kind named by the metamodel.
-  void artefacts(const model::Model& model, emit::ISink& sink) const;
+  void artefacts(const model::Model& model, drift::core::emit::ISink& sink) const;
   /// The diagrams in the order they are written, file then line, each drawn as svg with what it takes.
-  void diagrams(const model::Model& model, int width, emit::ISink& sink) const;
+  void diagrams(const model::Model& model, int width, drift::core::emit::ISink& sink) const;
 
   const model::Metamodel& metamodel_;
   const theme::Theme theme_;  ///< the style its drawings are drawn in, made once with it (DS-393)
@@ -149,7 +149,7 @@ class UseCaseFactory {
  public:
   /// Over `metamodel`, which outlives it and every use case it makes.
   explicit UseCaseFactory(const model::Metamodel& metamodel) : metamodel_(metamodel) {}
-  /// The use case of that name; emit::NotImplemented when there is none.
+  /// The use case of that name; drift::core::emit::NotImplemented when there is none.
   std::unique_ptr<IUseCase> of(const std::string& name) const;
   /// The metamodel its use cases are written in.
   const model::Metamodel& metamodel() const { return metamodel_; }

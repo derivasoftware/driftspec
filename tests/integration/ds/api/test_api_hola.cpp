@@ -7,8 +7,8 @@
 #include <sstream>
 #include <string>
 
+#include "drift/core/emit/NotImplemented.hpp"
 #include "ds/api/Api.hpp"
-#include "ds/emit/NotImplemented.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/parse/Parser.hpp"
 
@@ -88,7 +88,7 @@ TEST_F(TestApiOverHola, ADiagramAskedInAFormatItHasNoWriterForFailsNotImplemente
     try {
       (void)ds::api::Api(metamodel).render(files, diagram, "yaml", 0);
       FAIL() << diagram << " was drawn in yaml";
-    } catch (const ds::emit::NotImplemented& e) {
+    } catch (const drift::core::emit::NotImplemented& e) {
       EXPECT_EQ(e.document(), "diagram") << diagram;
       EXPECT_EQ(e.technology(), "yaml") << diagram;
       EXPECT_EQ(std::string(e.what()), "the diagram is not written in yaml; there is: cells ir layout svg text") << diagram;

@@ -3,10 +3,10 @@
 #include <stdexcept>
 #include <string>
 
+#include "drift/core/emit/JsonSink.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
-#include "ds/emit/JsonSink.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/format/ViewerPage.hpp"
 #include "ds/model/Metamodel.hpp"
@@ -107,7 +107,7 @@ TEST_F(TestSceneRules, WhatBreaksARuleIsPlacedOnTheMapWithTheAnswerThatBreaksIt)
 }
 
 TEST_F(TestSceneRules, TheDocumentCarriesTheRulesAndThePageItsThreePerspectives) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const ds::scene::SceneDocument document = ds::scene::Scene(model, metamodel).build();
   ds::format::DescriptionFactory::scene(document)->describe(sink);
   const std::string json = sink.result();

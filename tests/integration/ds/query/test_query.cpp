@@ -3,11 +3,11 @@
 #include <nlohmann/json.hpp>
 #include <set>
 
+#include "drift/core/emit/JsonSink.hpp"
+#include "drift/core/emit/SinkFactory.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
-#include "ds/emit/JsonSink.hpp"
-#include "ds/emit/SinkFactory.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Manual.hpp"
 #include "ds/model/Metamodel.hpp"
@@ -184,9 +184,9 @@ TEST_F(TestQuery, AnUnknownQuestionIsAnError) {
 }
 
 TEST_F(TestQuery, AnswersAsTextAndAsJson) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const std::vector<Answer> answers = {{"class", "a@b::C", "x"}, {"package", "a", ""}};
-  const auto text = ds::emit::SinkFactory::of("text", false);  // as text: the same description in the text sink (DS-399)
+  const auto text = drift::core::emit::SinkFactory::of("text", false);  // as text: the same description in the text sink (DS-399)
   ds::format::DescriptionFactory::answers(answers)->describe(*text);
   EXPECT_EQ(text->result(), "class  a@b::C  x\npackage  a\n");
   ds::format::DescriptionFactory::answers(answers)->describe(sink);  // as JSON: their description in the sink (DS-398)

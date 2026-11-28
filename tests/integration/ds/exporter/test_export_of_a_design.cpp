@@ -3,8 +3,8 @@
 #include <nlohmann/json.hpp>
 #include <string>
 
+#include "drift/core/emit/JsonSink.hpp"
 #include "ds/api/Api.hpp"
-#include "ds/emit/JsonSink.hpp"
 #include "ds/export/JsonExport.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/parse/Parser.hpp"
@@ -72,7 +72,7 @@ TEST_F(TestExportOfADesign, TheThreeArraysCarryWhatTheTextDeclaresRelatesAndGets
 TEST_F(TestExportOfADesign, TheCompactFormSaysTheSameOnOneLine) {
   ds::parse::Parser parser;
   const ds::model::Model model = ds::api::Api(metamodel).load({parser.parseText("a.ds", kDesign)});
-  ds::emit::JsonSink indented(true, true), flat(false, true);
+  drift::core::emit::JsonSink indented(true, true), flat(false, true);
   ds::exporter::JsonExport(metamodel).render(model, indented);
   ds::exporter::JsonExport(metamodel).render(model, flat);
   const std::string pretty = indented.result();

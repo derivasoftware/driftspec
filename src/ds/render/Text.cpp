@@ -423,7 +423,7 @@ std::string Text::draw(const Figure& figure, bool color) const {
   return (figure.table ? tableGrid(figure) : figure.sequence ? sequenceGrid(figure) : classGrid(figure)).dump(color);
 }
 
-void Text::cells(const IrDocument& doc, int maxWidth, emit::ISink& out_sink) const {
+void Text::cells(const IrDocument& doc, int maxWidth, drift::core::emit::ISink& out_sink) const {
   const Grid g = doc.table && !doc.table->columns.empty() ? tableGrid(ComposerFactory::of("table", "text", pen_.M)->compose(doc, 0))
                  : !doc.parts.empty()                     ? partsGrid(doc, maxWidth)
                  : isSequence(doc)                        ? sequenceGrid(ComposerFactory::of("sequence", "text", pen_.M)->compose(doc, 0))

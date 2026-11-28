@@ -221,9 +221,9 @@ package driftspec@ds {
       if x = driftspec@ds@service::Request
       if x = driftspec@ds@service::Outcome
       if x = driftspec@ds@service::BadRequest
-      if x = driftspec@ds@emit::SinkFactory
-      if x = driftspec@ds@emit::ISink
-      if x = driftspec@ds@emit::NotImplemented
+      if x = driftcore@drift@core::emit::SinkFactory
+      if x = driftcore@drift@core::emit::ISink
+      if x = driftcore@drift@core::emit::NotImplemented
       if x = driftspec@ds@model::Metamodel
       if x = driftspec@ds@model::Manual
       if x in driftspec@ds@theme
@@ -268,7 +268,7 @@ package driftspec@ds {
       + abstract name() -> std::string
       + abstract summary() -> std::string             // the line ds --help lists it with
       + abstract declare(sub: CLI::App) -> void       // its options added to its subcommand, parsed into its members
-      + abstract run() -> service::Outcome fails std::runtime_error, BadRequest, NotImplemented, emit::NotImplemented   // its use case's outcome, or the door's; it knows no exit code
+      + abstract run() -> service::Outcome fails std::runtime_error, BadRequest, NotImplemented, driftcore@drift@core::emit::NotImplemented   // its use case's outcome, or the door's; it knows no exit code
     }
 
     // THE ONE PLACE THAT NAMES THE VERBS, as UseCaseFactory names the use cases: a new verb is a class and a line here
@@ -277,7 +277,7 @@ package driftspec@ds {
       - refs metamodel_: model::Metamodel
       - refs theme_: theme::Theme
       + CommandFactory(metamodel: model::Metamodel, theme: theme::Theme)
-      + of(name: std::string) -> std::unique_ptr<ICommand> fails emit::NotImplemented
+      + of(name: std::string) -> std::unique_ptr<ICommand> fails driftcore@drift@core::emit::NotImplemented
       + static names() -> std::vector<std::string>   // in the order ds --help lists them
     }
 
@@ -290,7 +290,7 @@ package driftspec@ds {
       + name() -> std::string
       + summary() -> std::string
       + declare(sub: CLI::App) -> void
-      + run() -> service::Outcome fails std::runtime_error, BadRequest, NotImplemented, emit::NotImplemented
+      + run() -> service::Outcome fails std::runtime_error, BadRequest, NotImplemented, driftcore@drift@core::emit::NotImplemented
     }
 
     class ExportCommand : ICommand {                 // ds export: UC-00005-1 through hand-model
@@ -301,7 +301,7 @@ package driftspec@ds {
       + name() -> std::string
       + summary() -> std::string
       + declare(sub: CLI::App) -> void
-      + run() -> service::Outcome fails std::runtime_error, BadRequest, emit::NotImplemented
+      + run() -> service::Outcome fails std::runtime_error, BadRequest, driftcore@drift@core::emit::NotImplemented
     }
 
     // ds render: UC-00002-1 through see-design for every format, the scene and the page, a diagram's IR, layout and
@@ -325,7 +325,7 @@ package driftspec@ds {
       + summary() -> std::string
       + declare(sub: CLI::App) -> void
       // a render-IR document of a kind render does not draw is std::invalid_argument, said as bad input, exit 2
-      + run() -> service::Outcome fails std::runtime_error, std::invalid_argument, BadRequest, NotImplemented, emit::NotImplemented
+      + run() -> service::Outcome fails std::runtime_error, std::invalid_argument, BadRequest, NotImplemented, driftcore@drift@core::emit::NotImplemented
       - document() -> service::Outcome                          // a render-IR document: no workspace, so no viewer
       - request() -> service::Request                           // what see-design is asked: the format and every option given
       - draw(ir: render::IrDocument) -> std::string             // a render-IR document drawn, handed the document (DS-458)
@@ -343,7 +343,7 @@ package driftspec@ds {
       + name() -> std::string
       + summary() -> std::string
       + declare(sub: CLI::App) -> void
-      + run() -> service::Outcome fails std::runtime_error, BadRequest, NotImplemented, emit::NotImplemented
+      + run() -> service::Outcome fails std::runtime_error, BadRequest, NotImplemented, driftcore@drift@core::emit::NotImplemented
     }
 
     class ManualCommand : ICommand {                 // ds manual: UC-00006-1 through learn-language; no design is read
@@ -355,7 +355,7 @@ package driftspec@ds {
       + name() -> std::string
       + summary() -> std::string
       + declare(sub: CLI::App) -> void
-      + run() -> service::Outcome fails BadRequest, NotImplemented, emit::NotImplemented
+      + run() -> service::Outcome fails BadRequest, NotImplemented, driftcore@drift@core::emit::NotImplemented
     }
 
     // what the command line reads from the disk: whether a path is a workspace, its files as the Api takes them, a
@@ -412,7 +412,7 @@ package driftspec@ds {
         opt the command line is wrong, or the verb ended in the door's bad-usage or no-workspace / bad-usage {
           return code
         }
-      } on emit::NotImplemented {
+      } on driftcore@drift@core::emit::NotImplemented {
         return 2
       } on NotImplemented {
         return 2
@@ -465,7 +465,7 @@ package driftspec@ds {
         return manual
       }
       -> names() -> there
-      fail emit::NotImplemented
+      fail driftcore@drift@core::emit::NotImplemented
     }
 
     // the one report of a check, described into the sink of the technology asked for (DS-399): with --json the JSON
@@ -478,7 +478,7 @@ package driftspec@ds {
       -> Disk::whyNoWorkspace(workspace_) -> why
       -> Disk::files(workspace_) -> files
       -> api::Workspace::madeFor(metamodel_, files, findings, diagram) -> workspace
-      -> emit::SinkFactory::of(technology, true) -> sink
+      -> driftcore@drift@core::emit::SinkFactory::of(technology, true) -> sink
       -> loaded.run(checkDesign, request, sink) -> outcome
       -> sink.result() -> report
       -> output.write(report, end) -> written
@@ -507,7 +507,7 @@ package driftspec@ds {
       -> Disk::whyNoWorkspace(workspace_) -> why
       -> Disk::files(workspace_) -> files
       -> api::Workspace::madeFor(metamodel_, files, whole, diagram) -> workspace
-      -> emit::SinkFactory::json(true) -> sink
+      -> driftcore@drift@core::emit::SinkFactory::json(true) -> sink
       -> loaded.run(handModel, request, sink) -> outcome
       -> sink.result() -> model
       -> output.write(model, end) -> written
@@ -537,7 +537,7 @@ package driftspec@ds {
       opt a diagram's format, with no diagram named / bad-usage {
         return badUsage
       }
-      -> emit::SinkFactory::of(technology, indented) -> sink
+      -> driftcore@drift@core::emit::SinkFactory::of(technology, indented) -> sink
       -> request() -> asked
       -> loaded.run(seeDesign, asked, sink) -> outcome
       -> sink.result() -> drawn
@@ -611,7 +611,7 @@ package driftspec@ds {
       local svg: render::Svg
       local text: render::Text
       opt its layout or its cells / described {
-        -> emit::SinkFactory::json(false) -> sink
+        -> driftcore@drift@core::emit::SinkFactory::json(false) -> sink
         alt its layout / layout {
           -> format::DescriptionFactory::layout(ir, theme_, width_) -> description
         } else / cells {
@@ -660,7 +660,7 @@ package driftspec@ds {
       -> Disk::whyNoWorkspace(workspace_) -> why
       -> Disk::files(workspace_) -> files
       -> api::Workspace::madeFor(metamodel_, files, answers, diagram) -> workspace
-      -> emit::SinkFactory::of(technology, false) -> sink
+      -> driftcore@drift@core::emit::SinkFactory::of(technology, false) -> sink
       -> loaded.run(askModel, request, sink) -> outcome
       -> sink.result() -> answers
       -> output.write(answers, end) -> written
@@ -694,7 +694,7 @@ package driftspec@ds {
       local workspace: api::Workspace
       local output: Output
       -> api::Workspace::madeFor(metamodel_, nothing, whole, diagram) -> workspace
-      -> emit::SinkFactory::of(technology, true) -> sink
+      -> driftcore@drift@core::emit::SinkFactory::of(technology, true) -> sink
       -> loaded.run(learnLanguage, request, sink) -> outcome
       -> sink.result() -> page
       -> output.write(page, end) -> written

@@ -7,10 +7,10 @@
 #include <string_view>
 #include <vector>
 
+#include "drift/core/emit/NotImplemented.hpp"
+#include "drift/core/emit/SinkFactory.hpp"
+#include "drift/core/emit/TextSink.hpp"
 #include "ds/api/Api.hpp"
-#include "ds/emit/NotImplemented.hpp"
-#include "ds/emit/SinkFactory.hpp"
-#include "ds/emit/TextSink.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/parse/Parser.hpp"
 #include "ds/render/Svg.hpp"
@@ -38,38 +38,38 @@ const char* const kDesign =
 
 /// A sink that writes into another and says whether anything was written (DS-462): a use case that ends in an outcome
 /// such as no-diagram writes nothing, since an outcome is returned, not written, and nothing written has no result.
-class Counted : public ds::emit::ISink {
+class Counted : public drift::core::emit::ISink {
  public:
-  explicit Counted(ds::emit::ISink& to) : to_(to) {}
+  explicit Counted(drift::core::emit::ISink& to) : to_(to) {}
   bool written() const { return written_; }
-  ds::emit::ISink& beginRecord() override { return mark(to_.beginRecord()); }
-  ds::emit::ISink& endRecord() override { return mark(to_.endRecord()); }
-  ds::emit::ISink& field(std::string_view name) override { return mark(to_.field(name)); }
-  ds::emit::ISink& beginList() override { return mark(to_.beginList()); }
-  ds::emit::ISink& endList() override { return mark(to_.endList()); }
-  ds::emit::ISink& value(std::string_view text) override { return mark(to_.value(text)); }
-  ds::emit::ISink& integer(std::int64_t value) override { return mark(to_.integer(value)); }
-  ds::emit::ISink& number(double value) override { return mark(to_.number(value)); }
-  ds::emit::ISink& boolean(bool value) override { return mark(to_.boolean(value)); }
-  ds::emit::ISink& null() override { return mark(to_.null()); }
-  ds::emit::ISink& paragraph(std::string_view text) override { return mark(to_.paragraph(text)); }
-  ds::emit::ISink& table(const std::vector<std::string_view>& columns) override { return mark(to_.table(columns)); }
-  ds::emit::ISink& row(const std::vector<std::string_view>& cells) override { return mark(to_.row(cells)); }
-  ds::emit::ISink& endTable() override { return mark(to_.endTable()); }
-  ds::emit::ISink& verbatim(std::string_view text) override { return mark(to_.verbatim(text)); }
+  drift::core::emit::ISink& beginRecord() override { return mark(to_.beginRecord()); }
+  drift::core::emit::ISink& endRecord() override { return mark(to_.endRecord()); }
+  drift::core::emit::ISink& field(std::string_view name) override { return mark(to_.field(name)); }
+  drift::core::emit::ISink& beginList() override { return mark(to_.beginList()); }
+  drift::core::emit::ISink& endList() override { return mark(to_.endList()); }
+  drift::core::emit::ISink& value(std::string_view text) override { return mark(to_.value(text)); }
+  drift::core::emit::ISink& integer(std::int64_t value) override { return mark(to_.integer(value)); }
+  drift::core::emit::ISink& number(double value) override { return mark(to_.number(value)); }
+  drift::core::emit::ISink& boolean(bool value) override { return mark(to_.boolean(value)); }
+  drift::core::emit::ISink& null() override { return mark(to_.null()); }
+  drift::core::emit::ISink& paragraph(std::string_view text) override { return mark(to_.paragraph(text)); }
+  drift::core::emit::ISink& table(const std::vector<std::string_view>& columns) override { return mark(to_.table(columns)); }
+  drift::core::emit::ISink& row(const std::vector<std::string_view>& cells) override { return mark(to_.row(cells)); }
+  drift::core::emit::ISink& endTable() override { return mark(to_.endTable()); }
+  drift::core::emit::ISink& verbatim(std::string_view text) override { return mark(to_.verbatim(text)); }
   /// The end of a description writes nothing: the sink it writes into says whether it accepted any of it (DS-399).
-  ds::emit::ISink& described(std::string_view document) override {
+  drift::core::emit::ISink& described(std::string_view document) override {
     to_.described(document);
     return *this;
   }
   std::string result() override { return to_.result(); }
 
  private:
-  ds::emit::ISink& mark(ds::emit::ISink&) {
+  drift::core::emit::ISink& mark(drift::core::emit::ISink&) {
     written_ = true;
     return *this;
   }
-  ds::emit::ISink& to_;
+  drift::core::emit::ISink& to_;
   bool written_ = false;
 };
 
@@ -85,7 +85,7 @@ class Fixture : public ::testing::Test {
 
   /// What a use case describes into a compact JSON sink ("" when it wrote nothing), and how it ended.
   std::pair<std::string, std::string> run(const ds::service::IUseCase& use, const Request& request) const {
-    const auto sink = ds::emit::SinkFactory::json(false);
+    const auto sink = drift::core::emit::SinkFactory::json(false);
     Counted counted(*sink);
     const ds::service::Outcome outcome = use.run(model, request, counted);
     return {counted.written() ? sink->result() : std::string(), outcome.name};
@@ -135,7 +135,7 @@ TEST_F(TestBadRequest, ABadRequestIsAnInvalidArgumentThatSaysWhatIsMissing) {
 
 TEST_F(TestUseCaseFactory, ItMakesEachUseCaseByItsNameAndNoOther) {
   for (const auto& name : ds::service::UseCaseFactory::names()) EXPECT_EQ(ds::service::UseCaseFactory(metamodel).of(name)->name(), name);
-  EXPECT_THROW(ds::service::UseCaseFactory(metamodel).of("teleport"), ds::emit::NotImplemented);
+  EXPECT_THROW(ds::service::UseCaseFactory(metamodel).of("teleport"), drift::core::emit::NotImplemented);
 }
 
 TEST_F(TestCheckDesign, AWorkspaceThatChecksCleanEndsInDefaultWithItsReport) {
@@ -151,7 +151,8 @@ TEST_F(TestSeeDesign, ADiagramIsDrawnAsItsLayoutAndOneTheWorkspaceLacksIsNoDiagr
   EXPECT_TRUE(see.diagram(model, "CL_P").has_value());
   EXPECT_EQ(run(see, {{{"format", "layout"}, {"diagram", "CL_P"}}}).second, "default");
   EXPECT_EQ(run(see, {{{"format", "layout"}, {"diagram", "CL_Nope"}}}), (std::pair<std::string, std::string>{"", "no-diagram"}));
-  EXPECT_THROW(run(see, {{{"format", "svg"}, {"diagram", "CL_P"}}}), ds::emit::NotImplemented);  // no JSON: its sink says so (DS-474)
+  EXPECT_THROW(run(see, {{{"format", "svg"}, {"diagram", "CL_P"}}}),
+               drift::core::emit::NotImplemented);  // no JSON: its sink says so (DS-474)
   EXPECT_FALSE(see.needs(model, {{{"format", "layout"}, {"diagram", "CL_P"}}}).has(ds::check::Step::Rules));  // a class diagram
   EXPECT_TRUE(see.needs(model, {{{"format", "json"}}}).has(ds::check::Step::Rules));                          // the viewer reads every step
 }
@@ -192,7 +193,7 @@ TEST_F(TestSeeDesign, ADrawingIsHandedToTheSinkAsOneVerbatimTextAsRenderDrawsIt)
   const ds::service::SeeDesign see(metamodel);
   const ds::theme::Theme theme;
   const ds::render::IrDocument ir = *see.diagram(model, "CL_P");
-  ds::emit::TextSink sink;
+  drift::core::emit::TextSink sink;
   EXPECT_EQ(see.run(model, {{{"format", "svg"}, {"diagram", "CL_P"}, {"width", "300"}}}, sink).name, "default");
   EXPECT_EQ(sink.result(), ds::render::Svg(theme).render(ir, 300));
   for (const bool color : {false, true}) {
@@ -204,14 +205,14 @@ TEST_F(TestSeeDesign, ADrawingIsHandedToTheSinkAsOneVerbatimTextAsRenderDrawsIt)
   EXPECT_THROW(see.run(model, {{{"format", "text"}, {"diagram", "CL_P"}}}, sink), std::logic_error);
   sink.result();
   // the IR is described, as the structure it is: the text sink writes nothing of it
-  EXPECT_THROW(see.run(model, {{{"format", "ir"}, {"diagram", "CL_P"}}}, sink), ds::emit::NotImplemented);
+  EXPECT_THROW(see.run(model, {{{"format", "ir"}, {"diagram", "CL_P"}}}, sink), drift::core::emit::NotImplemented);
   EXPECT_EQ(run(see, {{{"format", "text"}, {"diagram", "CL_Nope"}}}), (std::pair<std::string, std::string>{"", "no-diagram"}));
   EXPECT_THROW(run(see, {{{"format", "svg"}, {"diagram", "CL_P"}, {"width", "wide"}}}), ds::service::BadRequest);
 }
 
 TEST_F(TestSeeDesign, ThePageIsFramedOnWhatTheDiagramShowsAndOneTheWorkspaceLacksIsNoDiagram) {
   const ds::service::SeeDesign see(metamodel);
-  ds::emit::TextSink sink;
+  drift::core::emit::TextSink sink;
   EXPECT_EQ(see.run(model, {{{"format", "html"}, {"title", "the <p> design"}, {"diagram", "CL_P"}}}, sink).name, "default");
   const std::string page = sink.result();
   EXPECT_NE(page.find("<html"), std::string::npos);
@@ -234,7 +235,7 @@ TEST_F(TestSeeDesign, AFormatItDoesNotWriteIsNotImplemented) {
   try {
     run(see, {{{"format", "yaml"}, {"diagram", "CL_P"}}});
     FAIL() << "a format see-design does not write was written";
-  } catch (const ds::emit::NotImplemented& e) {
+  } catch (const drift::core::emit::NotImplemented& e) {
     EXPECT_EQ(e.document(), "diagram");
     EXPECT_EQ(e.technology(), "yaml");
     EXPECT_EQ(std::string(e.what()), "the diagram is not written in yaml; there is: cells html ir json layout svg text");
@@ -243,24 +244,24 @@ TEST_F(TestSeeDesign, AFormatItDoesNotWriteIsNotImplemented) {
 
 /// A sink that builds what it is given elsewhere and has no text to give back, as a Python sink builds objects (DS-459):
 /// its result() is empty. What was written through it is taken from where it went.
-class NoText : public ds::emit::ISink {
+class NoText : public drift::core::emit::ISink {
  public:
-  ds::emit::ISink& beginRecord() override { return keep(to_.beginRecord()); }
-  ds::emit::ISink& endRecord() override { return keep(to_.endRecord()); }
-  ds::emit::ISink& field(std::string_view name) override { return keep(to_.field(name)); }
-  ds::emit::ISink& beginList() override { return keep(to_.beginList()); }
-  ds::emit::ISink& endList() override { return keep(to_.endList()); }
-  ds::emit::ISink& value(std::string_view text) override { return keep(to_.value(text)); }
-  ds::emit::ISink& integer(std::int64_t value) override { return keep(to_.integer(value)); }
-  ds::emit::ISink& number(double value) override { return keep(to_.number(value)); }
-  ds::emit::ISink& boolean(bool value) override { return keep(to_.boolean(value)); }
-  ds::emit::ISink& null() override { return keep(to_.null()); }
-  ds::emit::ISink& paragraph(std::string_view text) override { return keep(to_.paragraph(text)); }
-  ds::emit::ISink& table(const std::vector<std::string_view>& columns) override { return keep(to_.table(columns)); }
-  ds::emit::ISink& row(const std::vector<std::string_view>& cells) override { return keep(to_.row(cells)); }
-  ds::emit::ISink& endTable() override { return keep(to_.endTable()); }
-  ds::emit::ISink& verbatim(std::string_view text) override { return keep(to_.verbatim(text)); }
-  ds::emit::ISink& described(std::string_view document) override {
+  drift::core::emit::ISink& beginRecord() override { return keep(to_.beginRecord()); }
+  drift::core::emit::ISink& endRecord() override { return keep(to_.endRecord()); }
+  drift::core::emit::ISink& field(std::string_view name) override { return keep(to_.field(name)); }
+  drift::core::emit::ISink& beginList() override { return keep(to_.beginList()); }
+  drift::core::emit::ISink& endList() override { return keep(to_.endList()); }
+  drift::core::emit::ISink& value(std::string_view text) override { return keep(to_.value(text)); }
+  drift::core::emit::ISink& integer(std::int64_t value) override { return keep(to_.integer(value)); }
+  drift::core::emit::ISink& number(double value) override { return keep(to_.number(value)); }
+  drift::core::emit::ISink& boolean(bool value) override { return keep(to_.boolean(value)); }
+  drift::core::emit::ISink& null() override { return keep(to_.null()); }
+  drift::core::emit::ISink& paragraph(std::string_view text) override { return keep(to_.paragraph(text)); }
+  drift::core::emit::ISink& table(const std::vector<std::string_view>& columns) override { return keep(to_.table(columns)); }
+  drift::core::emit::ISink& row(const std::vector<std::string_view>& cells) override { return keep(to_.row(cells)); }
+  drift::core::emit::ISink& endTable() override { return keep(to_.endTable()); }
+  drift::core::emit::ISink& verbatim(std::string_view text) override { return keep(to_.verbatim(text)); }
+  drift::core::emit::ISink& described(std::string_view document) override {
     to_.described(document);
     return *this;
   }
@@ -269,9 +270,9 @@ class NoText : public ds::emit::ISink {
   std::string taken() { return to_.result(); }
 
  private:
-  ds::emit::ISink& keep(ds::emit::ISink&) { return *this; }
-  const std::unique_ptr<ds::emit::ISink> owned_ = ds::emit::SinkFactory::json(false);
-  ds::emit::ISink& to_ = *owned_;
+  drift::core::emit::ISink& keep(drift::core::emit::ISink&) { return *this; }
+  const std::unique_ptr<drift::core::emit::ISink> owned_ = drift::core::emit::SinkFactory::json(false);
+  drift::core::emit::ISink& to_ = *owned_;
 };
 
 /// A use case describes into the sink it is lent and never reads it back (DS-458): seeing a diagram's layout or cells

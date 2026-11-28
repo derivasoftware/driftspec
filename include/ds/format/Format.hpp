@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "ds/emit/Sink.hpp"
+#include "drift/core/emit/Sink.hpp"
 
 namespace ds {
 namespace format {
@@ -31,7 +31,7 @@ class IFormat {
  public:
   virtual ~IFormat() = default;
   virtual std::string name() const = 0;
-  virtual std::string write(const D& document, const FormatOptions& options, emit::ISink& out_sink) const = 0;
+  virtual std::string write(const D& document, const FormatOptions& options, drift::core::emit::ISink& out_sink) const = 0;
 };
 
 /// What the writers share: it knows no description and no writer, and never reads the model.
