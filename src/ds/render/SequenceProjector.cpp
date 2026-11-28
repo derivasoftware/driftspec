@@ -11,7 +11,7 @@ namespace render {
 
 using text::splitTrimmed;
 
-IrDocument SequenceProjector::project(const model::Entity& diagram) const {
+drift::core::render::IrDocument SequenceProjector::project(const model::Entity& diagram) const {
   const int depth = query::SequenceFilter::levelsOf(diagram);
   // the behaviours selected, by subject id, by sequence id, or a namespace: the query's filter (DS-127)
   std::vector<const model::Entity*> selected;
@@ -24,7 +24,7 @@ IrDocument SequenceProjector::project(const model::Entity& diagram) const {
   // the lifelines stand on the cut the diagram writes, and the calls followed are the ones it says (DS-231)
   const axis::Cut cut(model_, metamodel_, diagram);
   SequenceBuilder b(model_, cut);
-  IrDocument out;
+  drift::core::render::IrDocument out;
   std::set<std::string> subjects;  // the lifelines of the boxes and use cases whose scenarios are drawn
   for (const model::Entity* seq : selected) {
     const std::string subjectId = model::Identity(seq->id).subject().text();
@@ -46,7 +46,7 @@ IrDocument SequenceProjector::project(const model::Entity& diagram) const {
                                                : b.lifeline(cls ? cls->id : subjectId, selfLabel, "participant", cls ? cls->id : "");
     if (written) subjects.insert(self);
     if (method) {
-      IrEdge call = IrEdge::between(caller, self, "message");
+      drift::core::render::IrEdge call = drift::core::render::IrEdge::between(caller, self, "message");
       call.order = b.order++;
       call.label = (around.empty() || around == cls->id ? "" : cls->name + "::") + subject->name + "(" + subject->field("params") + ")";
       call.title = subject->id;
@@ -64,7 +64,7 @@ IrDocument SequenceProjector::project(const model::Entity& diagram) const {
         const model::Entity* m = model_.find(taken.message);
         if (m->field("return") == "true" && !m->field("result").empty()) given = m->field("result");
       }
-      IrEdge back = IrEdge::between(self, caller, "message");
+      drift::core::render::IrEdge back = drift::core::render::IrEdge::between(self, caller, "message");
       back.order = b.order++;
       back.label = given;
       back.dashed = true;
@@ -74,11 +74,11 @@ IrDocument SequenceProjector::project(const model::Entity& diagram) const {
   // a scenario written between boxes may never send from its own subject: that lifeline is drawn when a message
   // touches it (DS-232)
   std::set<std::string> touched;
-  for (const IrEdge& e : b.edges) {
+  for (const drift::core::render::IrEdge& e : b.edges) {
     touched.insert(e.from);
     touched.insert(e.to);
   }
-  for (const IrNode& n : b.nodes)
+  for (const drift::core::render::IrNode& n : b.nodes)
     if (!subjects.count(n.id) || touched.count(n.id)) out.nodes.push_back(n);
   if (b.edges.empty()) out.notice = "No behaviour selected: include names a subject (ds::Checker::run), a behaviour or a namespace.";
   out.edges = b.edges;

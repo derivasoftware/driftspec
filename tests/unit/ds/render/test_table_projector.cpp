@@ -24,7 +24,7 @@ class TestTableProjector : public ::testing::Test {
     return *model.find("diagram:" + name);
   }
 
-  static const ds::render::IrNode* node(const ds::render::IrDocument& body, const std::string& id) {
+  static const drift::core::render::IrNode* node(const drift::core::render::IrDocument& body, const std::string& id) {
     for (const auto& n : body.nodes) {
       if (n.id == id) return &n;
     }
@@ -36,7 +36,7 @@ class TestTableProjector : public ::testing::Test {
 };
 
 TEST_F(TestTableProjector, TheTableHoldsTheMachineAndTheDrawingNoNode) {
-  const ds::render::IrDocument body = ds::render::TableProjector(model, metamodel).project(diagram("states", "TB_Order"));
+  const drift::core::render::IrDocument body = ds::render::TableProjector(model, metamodel).project(diagram("states", "TB_Order"));
   ASSERT_TRUE(body.table.has_value());
   EXPECT_FALSE(body.table->columns.empty());
   EXPECT_FALSE(body.table->rows.empty());

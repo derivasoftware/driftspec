@@ -12,12 +12,13 @@
 #include "drift/core/emit/NotImplemented.hpp"
 #include "drift/core/emit/Sink.hpp"
 #include "drift/core/emit/SinkFactory.hpp"
+#include "drift/core/theme/Theme.hpp"
 #include "ds/check/Report.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/query/Query.hpp"
+#include "ds/render/Look.hpp"
 #include "ds/scene/Document.hpp"
-#include "ds/theme/Theme.hpp"
 
 namespace {
 
@@ -71,11 +72,13 @@ class TestDescriptionFactory : public ::testing::Test {
     ISink& beginList() override { throw drift::core::emit::NotImplemented("", "nothing", {}); }
   };
 
-  const ds::theme::Theme theme;
-  const ds::render::IrDocument diagram =
-      ds::render::IrDocument::parse(R"({"ir":1,"title":"T","nodes":[{"id":"p@m::A","kind":"box","label":"A","classifier":"class"},)"
-                                    R"({"id":"p@m::B","kind":"box","label":"B","classifier":"class"}],)"
-                                    R"("edges":[{"from":"p@m::A","to":"p@m::B","kind":"dependency"}]})");
+  const ds::render::Look look;
+
+  const drift::core::theme::Theme& theme = look.theme();
+  const drift::core::render::IrDocument diagram = drift::core::render::IrDocument::parse(
+      R"({"ir":1,"title":"T","nodes":[{"id":"p@m::A","kind":"box","label":"A","classifier":"class"},)"
+      R"({"id":"p@m::B","kind":"box","label":"B","classifier":"class"}],)"
+      R"("edges":[{"from":"p@m::A","to":"p@m::B","kind":"dependency"}]})");
   const std::vector<ds::query::Answer> answers{{"class", "p@m::A", "a class"}};
   ds::check::Report report;
   ds::scene::SceneDocument scene;
@@ -95,8 +98,8 @@ class TestDescriptionFactory : public ::testing::Test {
     out.emplace_back("scene", ds::format::DescriptionFactory::scene(scene));
     out.emplace_back("report", ds::format::DescriptionFactory::report(report));
     out.emplace_back("answers", ds::format::DescriptionFactory::answers(answers));
-    out.emplace_back("layout", ds::format::DescriptionFactory::layout(diagram, theme, 0));
-    out.emplace_back("cells", ds::format::DescriptionFactory::cells(diagram, theme, 0));
+    out.emplace_back("layout", ds::format::DescriptionFactory::layout(diagram, look, 0));
+    out.emplace_back("cells", ds::format::DescriptionFactory::cells(diagram, look, 0));
     return out;
   }
 };

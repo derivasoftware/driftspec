@@ -6,29 +6,31 @@
 
 #include "IrJson.hpp"
 #include "drift/core/emit/JsonSink.hpp"
+#include "drift/core/render/Ir.hpp"
+#include "drift/core/render/Layout.hpp"
+#include "drift/core/render/Svg.hpp"
+#include "drift/core/render/Text.hpp"
+#include "drift/core/theme/Theme.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
 #include "ds/parse/Parser.hpp"
-#include "ds/render/Ir.hpp"
 #include "ds/render/IrExport.hpp"
-#include "ds/render/Layout.hpp"
-#include "ds/render/Svg.hpp"
-#include "ds/render/Text.hpp"
-#include "ds/theme/Theme.hpp"
+#include "ds/render/Look.hpp"
 
 namespace {
 
 /// The style the drawings are written in, made once for the file (DS-393).
 // built on first use, not when the executable starts: a test reaches the theme only if it uses it (DS-473)
-const ds::theme::Theme& theme() {
-  static const ds::theme::Theme built;
+const ds::render::Look& look() {
+  static const ds::render::Look built;
   return built;
 }
+const drift::core::theme::Theme& theme() { return look().theme(); }
 
-using ds::render::IrDocument;
+using drift::core::render::IrDocument;
 
 /// Each piece of the drawing on its own (DS-186): the IR a diagram exports, the document it parses
 /// into, the metrics of each surface, and the two drawings.
@@ -67,8 +69,8 @@ TEST(TestIrDocument, ItParsesItsContractAndBundlesRelationsThatDifferOnlyInText)
 }
 
 TEST(TestMetrics, AScreenCellIsOneCharacterWhereAPixelTableIsWider) {
-  const auto svg = ds::render::Metrics::svg(theme().measures(ds::theme::Sink::svg));
-  const auto text = ds::render::Metrics::text(theme().measures(ds::theme::Sink::text));
+  const auto svg = drift::core::render::Metrics::svg(theme().measures(drift::core::theme::Sink::svg));
+  const auto text = drift::core::render::Metrics::text(theme().measures(drift::core::theme::Sink::text));
   EXPECT_EQ(text.CHAR_W, 1);
   EXPECT_EQ(text.LINE_H, 1);
   EXPECT_GT(svg.CHAR_W, text.CHAR_W);
@@ -76,14 +78,14 @@ TEST(TestMetrics, AScreenCellIsOneCharacterWhereAPixelTableIsWider) {
 }
 
 TEST(TestSvg, AnSvgOfTheDocumentWithEveryBox) {
-  const std::string svg = ds::render::Svg(theme()).render(IrDocument::parse(kIr), 0);
+  const std::string svg = drift::core::render::Svg(theme(), look().notation()).render(IrDocument::parse(kIr), 0);
   EXPECT_NE(svg.find("<svg"), std::string::npos);
   EXPECT_NE(svg.find(">A<"), std::string::npos);
   EXPECT_NE(svg.find(">B<"), std::string::npos);
 }
 
 TEST(TestText, TheDocumentInBoxCharactersAndAsCells) {
-  const ds::render::Text text(theme());
+  const drift::core::render::Text text(theme(), look().notation());
   const std::string drawn = text.render(IrDocument::parse(kIr), false, 0);
   EXPECT_NE(drawn.find('A'), std::string::npos);
   EXPECT_NE(drawn.find('B'), std::string::npos);
@@ -111,7 +113,7 @@ TEST(TestIrDocument, ADocumentMadeOfPartsGivesEachAsADocumentOfItsOwn) {
 }
 
 TEST(TestSvg, ADocumentMadeOfPartsIsOneSvgThatHoldsOneForEachPart) {
-  const std::string svg = ds::render::Svg(theme()).render(IrDocument::parse(kParts));
+  const std::string svg = drift::core::render::Svg(theme(), look().notation()).render(IrDocument::parse(kParts));
   EXPECT_EQ(svg.find("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox="), 0u);
   EXPECT_NE(svg.find("data-part=\"boxes\""), std::string::npos);
   EXPECT_NE(svg.find("data-part=\"again\""), std::string::npos);
@@ -119,30 +121,30 @@ TEST(TestSvg, ADocumentMadeOfPartsIsOneSvgThatHoldsOneForEachPart) {
 
 TEST(TestText, ADocumentMadeOfPartsIsDrawnOnePartUnderTheOther) {
   const IrDocument doc = IrDocument::parse(kParts);
-  const std::string text = ds::render::Text(theme()).render(doc, false);
+  const std::string text = drift::core::render::Text(theme(), look().notation()).render(doc, false);
   const auto first = text.find("C A");
   ASSERT_NE(first, std::string::npos);
   EXPECT_NE(text.find("C A", first + 1), std::string::npos);  // the same box twice: once for each part
   drift::core::emit::JsonSink sink(false, true);
-  ds::render::Text(theme()).cells(doc, 0, sink);
+  drift::core::render::Text(theme(), look().notation()).cells(doc, 0, sink);
   EXPECT_NE(sink.result().find("\"rows\""), std::string::npos);
 }
 
 /// What the terminal drawing draws with is read from the theme (DS-393): its cells and each role's colour.
 TEST(TestTextPen, ItReadsItsMetricsAndColoursFromTheTheme) {
-  const ds::render::TextPen pen(theme());
-  EXPECT_EQ(pen.M.CHAR_W, theme().measures(ds::theme::Sink::text).advance);
-  EXPECT_EQ(pen.type, theme().sgr(ds::theme::Role::type));
+  const drift::core::render::TextPen pen(theme());
+  EXPECT_EQ(pen.M.CHAR_W, theme().measures(drift::core::theme::Sink::text).advance);
+  EXPECT_EQ(pen.type, theme().sgr(drift::core::theme::Role::type));
   EXPECT_EQ(pen.changeMarkOf("renamed").mark, std::string(">"));
-  EXPECT_EQ(pen.changeMarkOf("renamed").colour, theme().sgr(ds::theme::Role::renamed));
+  EXPECT_EQ(pen.changeMarkOf("renamed").colour, theme().sgr(drift::core::theme::Role::renamed));
   EXPECT_EQ(pen.changeMarkOf("anything else").mark, std::string("~"));
   EXPECT_EQ(pen.cellColours, theme().cellColours());
   // a badge in its kind's colour (DS-441): an abstract class its own, a classifier the palette does not name the badge's
-  EXPECT_EQ(pen.badgeColour("interface", false), theme().sgr(ds::theme::Role::interfaceBadge));
-  EXPECT_EQ(pen.badgeColour("dataclass", false), theme().sgr(ds::theme::Role::dataclassBadge));
-  EXPECT_EQ(pen.badgeColour("", true), theme().sgr(ds::theme::Role::abstractBadge));
-  EXPECT_EQ(pen.badgeColour("verification", false), theme().sgr(ds::theme::Role::verificationBadge));
-  EXPECT_EQ(pen.badgeColour("struct", false), theme().sgr(ds::theme::Role::badge));
+  EXPECT_EQ(pen.badgeColour("interface", false), theme().badges().at("interface"));
+  EXPECT_EQ(pen.badgeColour("dataclass", false), theme().badges().at("dataclass"));
+  EXPECT_EQ(pen.badgeColour("", true), theme().abstractBadge());
+  EXPECT_EQ(pen.badgeColour("verification", false), theme().badges().at("verification"));
+  EXPECT_EQ(pen.badgeColour("struct", false), theme().sgr(drift::core::theme::Role::badge));
 }
 
 }  // namespace

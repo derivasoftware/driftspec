@@ -1,11 +1,11 @@
 #ifndef DRIFTSPEC_RENDER_CLASSPROJECTOR_HPP
 #define DRIFTSPEC_RENDER_CLASSPROJECTOR_HPP
 
+#include "drift/core/render/Ir.hpp"
 #include "ds/axis/Cut.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
 #include "ds/render/IProjector.hpp"
-#include "ds/render/Ir.hpp"
 
 namespace ds {
 namespace render {
@@ -14,11 +14,11 @@ namespace render {
 class ClassProjector : public IProjector {
  public:
   ClassProjector(const model::Model& model, const model::Metamodel& metamodel) : model_(model), metamodel_(metamodel) {}
-  IrDocument project(const model::Entity& diagram) const override;
+  drift::core::render::IrDocument project(const model::Entity& diagram) const override;
 
  private:
   /// The boxes lifted onto a cut written: what it closes stands for what it holds (DS-229).
-  IrDocument closeBoxes(IrDocument doc, const axis::Cut& cut) const;
+  drift::core::render::IrDocument closeBoxes(drift::core::render::IrDocument doc, const axis::Cut& cut) const;
   /// What a class diagram draws as a box: a class, an enum, or a function of a module (one box each, «function»).
   static bool isBox(const model::Entity& e);
   /// `Repository<1>` → `Repository<T>`, from the params field.

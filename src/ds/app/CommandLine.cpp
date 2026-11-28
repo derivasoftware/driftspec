@@ -12,7 +12,7 @@
 namespace ds {
 namespace app {
 
-CommandLine::CommandLine() : manual_(metamodel_), commands_(metamodel_, theme_) {}
+CommandLine::CommandLine() : manual_(metamodel_), commands_(metamodel_, look_) {}
 
 int CommandLine::run(const std::vector<std::string>& argv) const {
   try {

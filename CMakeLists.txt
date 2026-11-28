@@ -365,11 +365,11 @@ target_link_libraries(
   PUBLIC driftspec CLI11::CLI11 # a verb declares itself on a CLI11 subcommand
   PRIVATE Threads::Threads)
 add_executable(ds app/ds/main.cpp)
-# what one writer of the theme writes (DS-393): built from the theme alone,
-# never shipped; the pages carry it
-add_executable(ds_theme app/theme/main.cpp src/ds/theme/Theme.cpp
-                        src/ds/theme/Writers.cpp)
+# what one writer of the theme writes (DS-393): driftcore's writers filled with
+# driftspec's palette (DS-647), never shipped; the pages carry it
+add_executable(ds_theme app/theme/main.cpp src/ds/theme/DrawingPalette.cpp)
 target_include_directories(ds_theme PRIVATE include)
+target_link_libraries(ds_theme PRIVATE driftcore::driftcore)
 target_link_libraries(ds PRIVATE ds_app)
 if(SKBUILD) # pip install driftspec gives the ds command too, beside the package
             # (DS-303)

@@ -353,10 +353,10 @@ package driftspec@ds {
       @requirement REQ-00261-1
       @requirement REQ-00301-1
       - refs metamodel_: model::Metamodel
-      - owns theme_: theme::Theme                       // the style its drawings are measured and drawn in (DS-393)
+      - owns look_: render::Look                       // the style and notation its drawings are measured and drawn in (DS-393, DS-647)
       + SeeDesign(metamodel: model::Metamodel)
       + viewer(model: model::Model) -> scene::SceneDocument
-      + diagram(model: model::Model, name: std::string) -> std::optional<render::IrDocument>   // the IR as a value; none when no such diagram (DS-418)
+      + diagram(model: model::Model, name: std::string) -> std::optional<driftcore@drift@core::render::IrDocument>   // the IR as a value; none when no such diagram (DS-418)
       + unread(model: model::Model, name: std::string, workspace: std::string) -> std::string   // what it reads that did not read whole (DS-433); "" when it read whole
       + name() -> std::string
       + needs(bound: model::Model, request: Request) -> check::Selection
@@ -397,7 +397,7 @@ package driftspec@ds {
       @interface play-design
       @requirement REQ-00261-1
       - refs metamodel_: model::Metamodel
-      - theme_: theme::Theme
+      - owns look_: render::Look
       + PlayDesign(metamodel: model::Metamodel)
       + name() -> std::string
       + needs(bound: model::Model, request: Request) -> check::Selection
@@ -417,7 +417,7 @@ package driftspec@ds {
     sequence PlayDesign::diagrams {
       -> query::QueryFactory::of(model, metamodel_) -> questions   // what each diagram takes
       loop each diagram, in the order written {
-        -> render::Drawings::svg(model, metamodel_, theme_, diagram, width) -> drawing   // as render draws it (DS-474)
+        -> render::Drawings::svg(model, metamodel_, look_, diagram, width) -> drawing   // as render draws it (DS-474)
         -> questions.ask(shows, diagram) -> shown
       }
     }
@@ -480,7 +480,7 @@ package driftspec@ds {
       -> request.number(height, fallback) -> tall
       -> viewer(model) -> document
       opt its scene has a walkthrough: the cards its steps show, drawn as render draws them (DS-470) / walked {
-        -> render::Drawings::of(model, metamodel_, theme_) -> drawings
+        -> render::Drawings::of(model, metamodel_, look_) -> drawings
       }
       -> driftcore@drift@core::emit::SinkFactory::json(false) -> inside
       -> format::FormatFactory::scene() -> writers
@@ -507,7 +507,7 @@ package driftspec@ds {
           -> description.describe(sink)
         } else {
           -> request.number(width, fallback) -> wide
-          -> format::DescriptionFactory::layout(ir, theme_, wide) -> description
+          -> format::DescriptionFactory::layout(ir, look_, wide) -> description
           -> description.describe(sink)
         }
       }
@@ -516,10 +516,10 @@ package driftspec@ds {
 
     // svg through render's Drawings, the one path a walkthrough's cards take too (DS-470); text through render's Text
     sequence SeeDesign::picture {
-      local text: render::Text
+      local text: driftcore@drift@core::render::Text
       alt in svg / svg {
         -> request.number(width, fallback) -> wide
-        -> render::Drawings::svg(model, metamodel_, theme_, name, wide) -> drawing
+        -> render::Drawings::svg(model, metamodel_, look_, name, wide) -> drawing
       } else {
         -> diagram(model, name) -> ir
         -> request.flag(color) -> coloured

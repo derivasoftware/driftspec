@@ -2,10 +2,11 @@
 
 #include <string>
 
+#include "drift/core/theme/Theme.hpp"
 #include "ds/api/Workspace.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/render/Drawings.hpp"
-#include "ds/theme/Theme.hpp"
+#include "ds/render/Look.hpp"
 
 namespace {
 
@@ -33,13 +34,14 @@ const char* const kDesign =
 /// and nothing for a name that is no diagram.
 TEST(TestDrawings, EveryDiagramButAWalkthroughIsDrawnAsItIsDrawnAlone) {
   const ds::model::Metamodel metamodel;
-  const ds::theme::Theme theme;
+  const ds::render::Look look;
+  const drift::core::theme::Theme& theme = look.theme();
   const auto ws = ds::api::Workspace::madeFor(metamodel, {{"p.ds", kDesign}});
-  const auto all = ds::render::Drawings::of(ws.model(), metamodel, theme);
+  const auto all = ds::render::Drawings::of(ws.model(), metamodel, look);
   ASSERT_EQ(all.size(), 1u);
-  EXPECT_EQ(all.at("CL_P"), ds::render::Drawings::svg(ws.model(), metamodel, theme, "CL_P", 0));
+  EXPECT_EQ(all.at("CL_P"), ds::render::Drawings::svg(ws.model(), metamodel, look, "CL_P", 0));
   EXPECT_EQ(all.at("CL_P").rfind("<svg", 0), 0u);
-  EXPECT_EQ(ds::render::Drawings::svg(ws.model(), metamodel, theme, "CL_None", 0), "");
+  EXPECT_EQ(ds::render::Drawings::svg(ws.model(), metamodel, look, "CL_None", 0), "");
 }
 
 }  // namespace

@@ -3,12 +3,12 @@
 
 #include <string>
 
+#include "drift/core/render/Ir.hpp"
 #include "ds/api/Workspace.hpp"
 #include "ds/app/ICommand.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/render/Ir.hpp"
+#include "ds/render/Look.hpp"
 #include "ds/service/UseCase.hpp"
-#include "ds/theme/Theme.hpp"
 
 namespace ds {
 namespace app {
@@ -52,7 +52,7 @@ class ExportCommand : public ICommand {
 /// workspace and no use case. -o writes to a file.
 class RenderCommand : public ICommand {
  public:
-  RenderCommand(const model::Metamodel& metamodel, const theme::Theme& theme) : metamodel_(metamodel), theme_(theme) {}
+  RenderCommand(const model::Metamodel& metamodel, const render::Look& look) : metamodel_(metamodel), look_(look) {}
   std::string name() const override { return "render"; }
   std::string summary() const override;
   void declare(CLI::App& sub) override;
@@ -66,12 +66,12 @@ class RenderCommand : public ICommand {
   /// stylesheet and whether it is embedded and how tall.
   service::Request request() const;
   /// A render-IR document drawn as -f names: its layout, its cells, or a drawing in svg or text (DS-458).
-  std::string draw(const render::IrDocument& ir) const;
+  std::string draw(const drift::core::render::IrDocument& ir) const;
   /// The outcome, once the text is written where -o says; unwritten when the file cannot be.
   service::Outcome written(const std::string& text, const std::string& end, const service::Outcome& outcome) const;
 
   const model::Metamodel& metamodel_;
-  const theme::Theme& theme_;  ///< the style a render-IR document is drawn in, made once where the command starts (DS-393)
+  const render::Look& look_;  ///< the style and notation a render-IR document is drawn in, made once where the command starts (DS-393)
   std::string input_;
   std::string diagram_;
   std::string format_ = "html";

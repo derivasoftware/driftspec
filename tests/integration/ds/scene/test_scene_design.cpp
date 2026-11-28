@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "drift/core/emit/JsonSink.hpp"
+#include "drift/core/theme/Theme.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
@@ -14,8 +15,8 @@
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
 #include "ds/parse/Parser.hpp"
+#include "ds/render/Look.hpp"
 #include "ds/scene/Scene.hpp"
-#include "ds/theme/Theme.hpp"
 
 namespace {
 
@@ -143,7 +144,8 @@ TEST_F(TestSceneOfTheDesign, AReadersStylesheetLandsAfterTheViewersAndCannotClos
   const auto at = page.find("const STYLE='") + std::string("const STYLE='").size();
   // the viewer's own class colour, as its theme writes it (DS-393)
   std::string own;
-  const ds::theme::Theme style;
+  const ds::render::Look look;
+  const drift::core::theme::Theme& style = look.theme();
   for (const auto& t : style.page("viewer"))
     if (t.name == "k-class") own = "--k-class:" + t.light;
   ASSERT_FALSE(own.empty());

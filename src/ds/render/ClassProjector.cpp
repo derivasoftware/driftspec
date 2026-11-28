@@ -12,7 +12,7 @@ namespace render {
 
 using text::splitTrimmed;
 
-IrDocument ClassProjector::project(const model::Entity& entity) const {
+drift::core::render::IrDocument ClassProjector::project(const model::Entity& entity) const {
   const model::Entity* diagram = &entity;
   // `show` adds optional detail (ownership, multiplicity, operators, notes, derived-stereotypes);
   // `hide` removes compartments (fields, methods). Nothing written = members only.
@@ -29,7 +29,7 @@ IrDocument ClassProjector::project(const model::Entity& entity) const {
   const std::set<std::string> containers = query::ClassBoxes::containers(model_, selected);
   auto up = [](const std::string& s) { return model::Scope(model::Scope(s).outer().text()).box().text(); };
 
-  IrDocument out;
+  drift::core::render::IrDocument out;
   std::set<std::string> placed;
 
   const model::Index tree = model_.index();
@@ -48,7 +48,7 @@ IrDocument ClassProjector::project(const model::Entity& entity) const {
   for (const auto& id : containers) {
     const model::Entity& m = *model_.find(id);
     const std::string label = id.substr(id.find_last_of('@') == std::string::npos ? 0 : id.find_last_of('@') + 1);  // without its packages
-    IrNode node;
+    drift::core::render::IrNode node;
     node.id = id;
     node.kind = "container";
     node.label = label;
@@ -61,7 +61,7 @@ IrDocument ClassProjector::project(const model::Entity& entity) const {
   for (const auto& id : selected) {
     const model::Entity& e = *model_.find(id);
     if (!isBox(e)) continue;
-    IrNode node;
+    drift::core::render::IrNode node;
     node.id = id;
     node.kind = "box";
     node.label = displayName(e);
@@ -127,12 +127,12 @@ IrDocument ClassProjector::project(const model::Entity& entity) const {
     out.nodes.push_back(node);
     placed.insert(id);
     if (shows("notes") && !note.empty()) {
-      IrNode n;
+      drift::core::render::IrNode n;
       n.id = id + "::note";
       n.kind = "note";
       n.label = note;
       out.nodes.push_back(n);
-      out.edges.push_back(IrEdge::between(id + "::note", id, "attachment"));
+      out.edges.push_back(drift::core::render::IrEdge::between(id + "::note", id, "attachment"));
     }
     if (shows("requirements")) {
       // the artefacts this entity realises or is bound by, one note
@@ -146,13 +146,13 @@ IrDocument ClassProjector::project(const model::Entity& entity) const {
       if (!lines.empty()) {
         std::string text;
         for (const auto& l : lines) text += (text.empty() ? "" : "\n") + l;
-        IrNode n;
+        drift::core::render::IrNode n;
         n.id = id + "::artefacts";
         n.kind = "note";
         n.label = text;
         n.classifier = "requirement";
         out.nodes.push_back(n);
-        out.edges.push_back(IrEdge::between(id + "::artefacts", id, "attachment"));
+        out.edges.push_back(drift::core::render::IrEdge::between(id + "::artefacts", id, "attachment"));
       }
     }
   }
@@ -177,7 +177,7 @@ IrDocument ClassProjector::project(const model::Entity& entity) const {
     }
     const std::string key = fromClass + "|" + r.to + "|" + kind + "|" + label;
     if (!drawn.insert(key).second) continue;
-    IrEdge edge = IrEdge::between(fromClass, r.to, kind);
+    drift::core::render::IrEdge edge = drift::core::render::IrEdge::between(fromClass, r.to, kind);
     edge.label = label;
     edge.refs["bond"] = axis::Cut::bondOf(r.kind);  // what it reads as between boxes, once lifted (DS-230)
     out.edges.push_back(edge);
@@ -194,7 +194,7 @@ IrDocument ClassProjector::project(const model::Entity& entity) const {
     const auto at = drawn.lower_bound(pair);
     if (at != drawn.end() && at->compare(0, pair.size(), pair) == 0) continue;
     drawn.insert(pair + "dependency||");
-    IrEdge edge = IrEdge::between(owner, r.to, "dependency");
+    drift::core::render::IrEdge edge = drift::core::render::IrEdge::between(owner, r.to, "dependency");
     edge.refs["bond"] = axis::Cut::bondOf(r.kind);
     out.edges.push_back(edge);
   }
@@ -204,12 +204,12 @@ IrDocument ClassProjector::project(const model::Entity& entity) const {
   return out;
 }
 
-IrDocument ClassProjector::closeBoxes(IrDocument doc, const axis::Cut& cut) const {
+drift::core::render::IrDocument ClassProjector::closeBoxes(drift::core::render::IrDocument doc, const axis::Cut& cut) const {
   // which boxes close and what stands for an id are the query's, as for what the diagram shows (DS-127)
   auto visible = [&](const std::string& id) { return cut.standsFor(id); };
 
-  std::vector<IrNode> nodes;
-  for (IrNode n : doc.nodes) {
+  std::vector<drift::core::render::IrNode> nodes;
+  for (drift::core::render::IrNode n : doc.nodes) {
     const std::string id = n.id;
     if (visible(id) != id) continue;
     if (cut.closed(id)) {
@@ -252,11 +252,11 @@ IrDocument ClassProjector::closeBoxes(IrDocument doc, const axis::Cut& cut) cons
   }
 
   // an edge that loses an end to a closed box is lifted to it, and says which of the two bonds it is
-  std::vector<IrEdge> edges;
+  std::vector<drift::core::render::IrEdge> edges;
   std::set<std::string> lifted;
   // what two drawn things already say of each other as they are is not said again by what is lifted to them: a
   // message written between two boxes and a call of the detail below are one use (DS-246)
-  for (const IrEdge& e : doc.edges) {
+  for (const drift::core::render::IrEdge& e : doc.edges) {
     const auto bond = e.refs.find("bond");
     if (visible(e.from) == e.from && visible(e.to) == e.to && bond != e.refs.end()) lifted.insert(e.from + "|" + e.to + "|" + bond->second);
   }
@@ -285,11 +285,11 @@ IrDocument ClassProjector::closeBoxes(IrDocument doc, const axis::Cut& cut) cons
     }
     return said;
   };
-  const auto bondOf = [](const IrEdge& e, const std::string& otherwise) {
+  const auto bondOf = [](const drift::core::render::IrEdge& e, const std::string& otherwise) {
     const auto bond = e.refs.find("bond");
     return bond == e.refs.end() ? otherwise : bond->second;
   };
-  for (IrEdge e : doc.edges) {
+  for (drift::core::render::IrEdge e : doc.edges) {
     const std::string from = visible(e.from);
     const std::string to = visible(e.to);
     if (from == to) continue;  // what happens inside a closed box stays inside it
@@ -297,7 +297,7 @@ IrDocument ClassProjector::closeBoxes(IrDocument doc, const axis::Cut& cut) cons
       // lifted, a relation is one of two things, a use or a structural bond: one arrow of each at most (DS-230)
       const std::string bond = bondOf(e, "uses");
       if (!lifted.insert(from + "|" + to + "|" + bond).second) continue;
-      e = IrEdge::between(from, to, bond == "structural" ? "association" : "dependency");
+      e = drift::core::render::IrEdge::between(from, to, bond == "structural" ? "association" : "dependency");
       e.refs["bond"] = bond;
     }
     // between two boxes, a use says which interfaces it goes through, lifted or written between them as they are

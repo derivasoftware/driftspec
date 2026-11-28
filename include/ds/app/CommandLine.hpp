@@ -7,8 +7,8 @@
 #include "ds/app/CommandFactory.hpp"
 #include "ds/model/Manual.hpp"
 #include "ds/model/Metamodel.hpp"
+#include "ds/render/Look.hpp"
 #include "ds/service/UseCase.hpp"
-#include "ds/theme/Theme.hpp"
 
 namespace ds {
 namespace app {
@@ -36,7 +36,7 @@ class CommandLine {
 
   const model::Metamodel metamodel_;
   const model::Manual manual_;
-  const theme::Theme theme_;
+  const render::Look look_;
   const CommandFactory commands_;
 };
 

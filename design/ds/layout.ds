@@ -121,7 +121,7 @@ package driftspec@ds {
     title: no class of the layout depends on render, so render reaches the geometry and the geometry serves every drawing
     @requirement REQ-00212-1
     for class c in driftcore@drift@core::layout
-    never depends(c, x), x in driftspec@ds@render
+    never depends(c, x), driftspec@ds@render::of-render(x)
   }
 
   rule layout-knows-no-scene {
@@ -141,7 +141,8 @@ package driftspec@ds {
   rule render-places-through-iengine {
     title: no class of render depends on an engine, a router or a phase of the layered engine, so it places through IEngine
     @requirement REQ-00213-1
-    for class c in driftspec@ds@render
+    for class c
+    where driftspec@ds@render::of-render(c)
     never depends(c, x), engine-part(x)
   }
 }

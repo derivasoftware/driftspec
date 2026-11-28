@@ -9,8 +9,8 @@ namespace render {
 
 using text::splitTrimmed;
 
-IrDocument TableProjector::project(const model::Entity& diagram) const {
-  IrDocument out;
+drift::core::render::IrDocument TableProjector::project(const model::Entity& diagram) const {
+  drift::core::render::IrDocument out;
   const auto listed = [](const std::vector<std::string>& names) {
     std::string all;
     for (const std::string& name : names) all += (all.empty() ? "" : ", ") + name;
@@ -20,9 +20,9 @@ IrDocument TableProjector::project(const model::Entity& diagram) const {
   if (written != model_.tables().end() && !written->second.columns.empty()) {
     // written with its rows and columns (DS-268): the first column heads each row
     const model::Tabulated& t = written->second;
-    IrTable table{t.columns[0], std::vector<std::string>(t.columns.begin() + 1, t.columns.end()), {}};
+    drift::core::render::IrTable table{t.columns[0], std::vector<std::string>(t.columns.begin() + 1, t.columns.end()), {}};
     for (std::size_t r = 0; r < t.rows.size(); ++r) {
-      IrRow row{t.rows[r][0], "", {}};
+      drift::core::render::IrRow row{t.rows[r][0], "", {}};
       for (std::size_t c = 1; c < t.rows[r].size(); ++c)
         row.cells.push_back({t.rows[r][c], t.kinds[r][c].empty() ? "jump" : t.kinds[r][c], ""});
       table.rows.push_back(row);
@@ -32,9 +32,9 @@ IrDocument TableProjector::project(const model::Entity& diagram) const {
   }
   for (const auto& id : query::StateFilter(splitTrimmed(diagram.field("include"), ',')).machines(model_)) {
     const machine::Table table(model_, *model_.find(id));
-    IrTable drawn{table.subject(), table.states(), {}};
+    drift::core::render::IrTable drawn{table.subject(), table.states(), {}};
     for (const machine::Row& row : table.rows()) {
-      std::vector<IrCell> cells;
+      std::vector<drift::core::render::IrCell> cells;
       for (std::size_t i = 0; i < row.cells.size(); ++i) {
         const machine::Cell& cell = row.cells[i];
         const std::string& state = table.states()[i];

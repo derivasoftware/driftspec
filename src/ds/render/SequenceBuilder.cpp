@@ -45,7 +45,7 @@ std::string SequenceBuilder::lifeline(const std::string& key, const std::string&
                                       const std::string& typeId) {
   auto it = lifelineOf_.find(key);
   if (it != lifelineOf_.end()) return it->second;
-  IrNode node;
+  drift::core::render::IrNode node;
   node.id = key;
   node.kind = "lifeline";
   node.label = label;
@@ -92,7 +92,7 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
   auto flushEmpty = [&](int before) {
     for (; nextEmpty < empty.size() && tree.at(empty[nextEmpty]->id) <= before; ++nextEmpty) {
       const model::Entity& f = *empty[nextEmpty];
-      IrEdge gap = IrEdge::between(selfLine, selfLine, "message");
+      drift::core::render::IrEdge gap = drift::core::render::IrEdge::between(selfLine, selfLine, "message");
       gap.order = order;
       gap.label = "...";
       gap.dashed = true;
@@ -120,7 +120,7 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
         if (tree.elseOf(f) == m->id) elseOrder[f] = order;
       }
       const std::string value = m->field("result");
-      IrEdge back = IrEdge::between(selfLine, backLine, "message");
+      drift::core::render::IrEdge back = drift::core::render::IrEdge::between(selfLine, backLine, "message");
       back.order = order++;
       back.label = !fails.empty() ? "fail " + fails : value.empty() ? "return" : "return " + value;
       back.dashed = true;
@@ -173,7 +173,7 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
       if (tree.elseOf(f) == m->id) elseOrder[f] = order;
     }
     const int row = order++;
-    IrEdge edge = IrEdge::between(from, target, "message");
+    drift::core::render::IrEdge edge = drift::core::render::IrEdge::between(from, target, "message");
     edge.order = row;
     // a message to a closed box says which of its children takes it
     edge.label = (box.empty() || box == typeId ? "" : model::Identity(typeId).lastName() + "::") + m->field("op") + "(" + m->field("args") +
@@ -204,7 +204,7 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
     edges[at].refs = refs;
     const std::string result = m->field("result");
     if (!result.empty()) {
-      IrEdge answer = IrEdge::between(target, from, "message");
+      drift::core::render::IrEdge answer = drift::core::render::IrEdge::between(target, from, "message");
       answer.order = order++;
       answer.label = result;
       answer.dashed = true;
@@ -216,7 +216,7 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
   flushEmpty(std::numeric_limits<int>::max());
   for (const auto& f : firstOrder) {
     const model::Entity* fe = model_.find(f.first);
-    IrNode frame;
+    drift::core::render::IrNode frame;
     frame.id = f.first;
     frame.kind = "frame";
     frame.label = fe->field("kind") == "handler" ? "on " + fe->field("failure") : fe->field("kind") + " " + fe->field("condition");

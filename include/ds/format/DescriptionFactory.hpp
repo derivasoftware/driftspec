@@ -5,12 +5,12 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/render/Ir.hpp"
 #include "ds/check/Report.hpp"
 #include "ds/format/Description.hpp"
 #include "ds/query/Query.hpp"
-#include "ds/render/Ir.hpp"
+#include "ds/render/Look.hpp"
 #include "ds/scene/Document.hpp"
-#include "ds/theme/Theme.hpp"
 
 namespace ds {
 namespace format {
@@ -28,11 +28,11 @@ class DescriptionFactory {
   /// A query's answers.
   static std::unique_ptr<ADescription> answers(const std::vector<query::Answer>& answers);
   /// A diagram's render-IR (DS-418): the document IrExport made, as plantuml-render's contract writes it.
-  static std::unique_ptr<ADescription> ir(const render::IrDocument& document);
+  static std::unique_ptr<ADescription> ir(const drift::core::render::IrDocument& document);
   /// Where each node and route of a diagram goes, in cells measured as the theme measures a terminal's text.
-  static std::unique_ptr<ADescription> layout(const render::IrDocument& document, const theme::Theme& theme, int width);
+  static std::unique_ptr<ADescription> layout(const drift::core::render::IrDocument& document, const render::Look& look, int width);
   /// A diagram as the terminal's coloured cells, drawn in the theme.
-  static std::unique_ptr<ADescription> cells(const render::IrDocument& document, const theme::Theme& theme, int width);
+  static std::unique_ptr<ADescription> cells(const drift::core::render::IrDocument& document, const render::Look& look, int width);
 };
 
 }  // namespace format

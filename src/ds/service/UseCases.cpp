@@ -5,6 +5,7 @@
 
 #include "drift/core/emit/NotImplemented.hpp"
 #include "drift/core/emit/SinkFactory.hpp"
+#include "drift/core/render/Text.hpp"
 #include "ds/export/JsonExport.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/format/FormatFactory.hpp"
@@ -12,7 +13,6 @@
 #include "ds/model/Manual.hpp"
 #include "ds/parse/Parser.hpp"
 #include "ds/render/Drawings.hpp"
-#include "ds/render/Text.hpp"
 
 namespace ds {
 namespace service {
@@ -35,7 +35,7 @@ Outcome CheckDesign::run(const model::Model& model, const Request& request, drif
 
 scene::SceneDocument SeeDesign::viewer(const model::Model& model) const { return scene::Scene(model, metamodel_).build(); }
 
-std::optional<render::IrDocument> SeeDesign::diagram(const model::Model& model, const std::string& name) const {
+std::optional<drift::core::render::IrDocument> SeeDesign::diagram(const model::Model& model, const std::string& name) const {
   return render::IrExport(model, metamodel_).document(model::Identity::ofDiagram(name).text());
 }
 
@@ -112,7 +112,7 @@ Outcome SeeDesign::page(const model::Model& model, const Request& request, drift
   // a page whose scene has a walkthrough carries every diagram drawn as render draws it in svg, the cards its steps
   // show (DS-470); any other page is written as it was
   const scene::SceneDocument document = viewer(model);
-  if (!document.walkthroughs.empty()) options.drawings = render::Drawings::of(model, metamodel_, theme_);
+  if (!document.walkthroughs.empty()) options.drawings = render::Drawings::of(model, metamodel_, look_);
   // the page is the scene in JSON inside its template: the scene and the focus travel compact inside it, written into
   // a sink of their own; the page, written whole, is handed to the sink lent
   const auto inside = drift::core::emit::SinkFactory::json(false);
@@ -134,7 +134,7 @@ Outcome SeeDesign::drawn(const model::Model& model, const std::string& format, c
     sink.verbatim(*drawing);
     return {"default"};
   }
-  const std::optional<render::IrDocument> document = diagram(model, name);
+  const std::optional<drift::core::render::IrDocument> document = diagram(model, name);
   if (!document) return {"no-diagram", "no diagram named " + name};
   // each is handed the document (DS-458): the sink lent receives the drawing alone, never read back
   if (format == "ir") {
@@ -142,8 +142,8 @@ Outcome SeeDesign::drawn(const model::Model& model, const std::string& format, c
     return {"default"};
   }
   const int width = request.number("width", "0");
-  const auto description = format == "layout" ? format::DescriptionFactory::layout(*document, theme_, width)
-                                              : format::DescriptionFactory::cells(*document, theme_, width);
+  const auto description = format == "layout" ? format::DescriptionFactory::layout(*document, look_, width)
+                                              : format::DescriptionFactory::cells(*document, look_, width);
   description->describe(sink);
   return {"default"};
 }
@@ -151,13 +151,13 @@ Outcome SeeDesign::drawn(const model::Model& model, const std::string& format, c
 std::optional<std::string> SeeDesign::picture(const model::Model& model, const std::string& format, const std::string& name,
                                               const Request& request) const {
   if (format == "svg") {  // the one path from a diagram to its svg, as a walkthrough's cards take it (DS-470)
-    const std::string drawing = render::Drawings::svg(model, metamodel_, theme_, name, request.number("width", "0"));
+    const std::string drawing = render::Drawings::svg(model, metamodel_, look_, name, request.number("width", "0"));
     if (drawing.empty()) return std::nullopt;
     return drawing;
   }
-  const std::optional<render::IrDocument> document = diagram(model, name);
+  const std::optional<drift::core::render::IrDocument> document = diagram(model, name);
   if (!document) return std::nullopt;
-  return render::Text(theme_).render(*document, request.flag("color"), request.number("width", "0"));
+  return drift::core::render::Text(look_.theme(), look_.notation()).render(*document, request.flag("color"), request.number("width", "0"));
 }
 
 // ---- UC-00004-1 ------------------------------------------------------------------------------------------------
@@ -330,7 +330,7 @@ void PlayDesign::diagrams(const model::Model& model, int width, drift::core::emi
     std::string svg, error;
     bool failed = false;
     try {
-      svg = render::Drawings::svg(model, metamodel_, theme_, id, width);  // as render draws it (DS-470, DS-474)
+      svg = render::Drawings::svg(model, metamodel_, look_, id, width);  // as render draws it (DS-470, DS-474)
     } catch (const std::exception& ex) {
       error = ex.what();
       failed = true;

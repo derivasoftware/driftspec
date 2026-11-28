@@ -10,15 +10,15 @@
 
 #include "drift/core/emit/Sink.hpp"
 #include "drift/core/layout/Box.hpp"
+#include "drift/core/render/Ir.hpp"
+#include "drift/core/render/Layout.hpp"
+#include "drift/core/render/Text.hpp"
 #include "ds/check/Report.hpp"
 #include "ds/format/Description.hpp"
 #include "ds/query/Query.hpp"
-#include "ds/render/Ir.hpp"
-#include "ds/render/Layout.hpp"
-#include "ds/render/Text.hpp"
+#include "ds/render/Look.hpp"
 #include "ds/scene/Document.hpp"
 #include "ds/scene/Map.hpp"
-#include "ds/theme/Theme.hpp"
 
 namespace ds {
 namespace format {
@@ -101,17 +101,18 @@ class AnswersDescription : public ADescription {
 class LayoutDescription : public ADescription {
  public:
   /// `width` wraps the drawing, in columns; 0 lets it be.
-  LayoutDescription(const render::IrDocument& document, const theme::Theme& theme, int width);
+  LayoutDescription(const drift::core::render::IrDocument& document, const render::Look& look, int width);
   std::string name() const override;
 
  private:
   void say(drift::core::emit::ISink& out_sink) const override;
   /// The placed rectangles and routes of one drawing, in cells, as one record; of a drawing made of parts, those
   /// of each part; `part`, when given, is the name of the part it is.
-  void placed(const render::IrDocument& document, const std::string* part, drift::core::emit::ISink& out_sink) const;
+  void placed(const drift::core::render::IrDocument& document, const std::string* part, drift::core::emit::ISink& out_sink) const;
 
-  const render::IrDocument& document_;  ///< the diagram, as a document (DS-458): no text read back
-  const render::Metrics metrics_;
+  const drift::core::render::IrDocument& document_;  ///< the diagram, as a document (DS-458): no text read back
+  const render::Look& look_;                         ///< its notation, which the composer reads (DS-647)
+  const drift::core::render::Metrics metrics_;
   const int width_;
 };
 
@@ -121,14 +122,14 @@ class LayoutDescription : public ADescription {
 /// from 0, every key of a table's records; any other only when it holds something.
 class IrDescription : public ADescription {
  public:
-  explicit IrDescription(const render::IrDocument& document) : document_(document) {}
+  explicit IrDescription(const drift::core::render::IrDocument& document) : document_(document) {}
   std::string name() const override;
 
  private:
   void say(drift::core::emit::ISink& out_sink) const override;
-  static void node(const render::IrNode& node, drift::core::emit::ISink& out_sink);
-  static void edge(const render::IrEdge& edge, drift::core::emit::ISink& out_sink);
-  static void table(const render::IrTable& table, drift::core::emit::ISink& out_sink);
+  static void node(const drift::core::render::IrNode& node, drift::core::emit::ISink& out_sink);
+  static void edge(const drift::core::render::IrEdge& edge, drift::core::emit::ISink& out_sink);
+  static void table(const drift::core::render::IrTable& table, drift::core::emit::ISink& out_sink);
   /// A text field, written only when it holds something.
   static void text(std::string_view name, const std::string& value, drift::core::emit::ISink& out_sink);
   /// Named references, in their map's (byte) order; written only when there are any.
@@ -136,20 +137,20 @@ class IrDescription : public ADescription {
   /// A list of texts, written only when it holds any.
   static void texts(std::string_view name, const std::vector<std::string>& values, drift::core::emit::ISink& out_sink);
 
-  const render::IrDocument& document_;
+  const drift::core::render::IrDocument& document_;
 };
 
 /// A diagram as the terminal's coloured cells (-f cells), drawn in the theme (DS-393).
 class CellsDescription : public ADescription {
  public:
   /// `width` wraps the drawing, in columns; 0 lets it be.
-  CellsDescription(const render::IrDocument& document, const theme::Theme& theme, int width);
+  CellsDescription(const drift::core::render::IrDocument& document, const render::Look& look, int width);
   std::string name() const override;
 
  private:
   void say(drift::core::emit::ISink& out_sink) const override;
-  const render::IrDocument& document_;  ///< the diagram, as a document (DS-458): no text read back
-  const render::Text text_;
+  const drift::core::render::IrDocument& document_;  ///< the diagram, as a document (DS-458): no text read back
+  const drift::core::render::Text text_;
   const int width_;
 };
 

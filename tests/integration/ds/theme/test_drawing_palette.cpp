@@ -1,44 +1,58 @@
 #include <gtest/gtest.h>
 
+#include <fstream>
+#include <map>
+#include <sstream>
 #include <string>
 
 #include "drift/core/theme/Theme.hpp"
 #include "drift/core/theme/Writers.hpp"
 #include "ds/theme/DrawingPalette.hpp"
-#include "ds/theme/Theme.hpp"
-#include "ds/theme/Writers.hpp"
 
 namespace {
 
-/// DriftSpec's palette handed to driftcore's theme (DS-613) is DriftSpec's look: every form driftcore's writers write
-/// from it is what ds::theme writes today, byte for byte, so the palette and ds's own theme are kept in step until the
-/// theme is driftcore's (M5).
-TEST(TestDrawingPalette, DriftcoresThemeWritesEveryFormAsDsThemeDoes) {
-  const ds::theme::DrawingPalette palette;
-  const drift::core::theme::Theme core{palette.palette()};
-  const ds::theme::Theme own;
-  const auto coreWriters = drift::core::theme::ThemeWriterFactory::of(core);
-  const auto ownWriters = ds::theme::ThemeWriterFactory::of();
-  ASSERT_EQ(coreWriters.size(), ownWriters.size());
-  for (const auto& w : ownWriters) {
-    ASSERT_TRUE(coreWriters.count(w.first)) << w.first;
-    EXPECT_EQ(coreWriters.at(w.first)->write(core), w.second->write(own)) << w.first;
-  }
+std::string read(const std::string& path) {
+  std::ifstream in(std::string(DRIFTSPEC_SOURCE_DIR) + "/" + path, std::ios::binary);
+  std::ostringstream text;
+  text << in.rdbuf();
+  return text.str();
 }
 
-/// The values themselves, not only where they go: each drawing token, light and dark, is ds's, and a host that paints
-/// a terminal's cells gives each code the colour ds gives it.
-TEST(TestDrawingPalette, ItsTokensAndCellColoursAreDsThemes) {
+/// What a page holds between its theme markers (tools/theme.py): the colours it was written with.
+std::string region(const std::string& text, const std::string& page) {
+  const std::string open = "/* theme: " + page + ", ";
+  const std::size_t at = text.find(open);
+  if (at == std::string::npos) return "no markers";
+  const std::size_t begin = text.find("*/\n", at) + 3;
+  return text.substr(begin, text.find("/* end theme: " + page + " */", begin) - begin);
+}
+
+/// DriftSpec's look has one source, its drawing palette (CST-00012-1, DS-647): driftcore's theme, handed it, writes
+/// each of DriftSpec's pages the colours that page carries, so a value moved or lost in the palette shows here.
+TEST(TestDrawingPalette, DriftcoresThemeWritesEachPageTheColoursItCarries) {
   const ds::theme::DrawingPalette palette;
-  const drift::core::theme::Theme core{palette.palette()};
-  const ds::theme::Theme own;
-  ASSERT_EQ(core.tokens().size(), own.tokens().size());
-  for (std::size_t i = 0; i < own.tokens().size(); ++i) {
-    EXPECT_EQ(core.tokens()[i].name, own.tokens()[i].name);
-    EXPECT_EQ(core.tokens()[i].light, own.tokens()[i].light) << own.tokens()[i].name;
-    EXPECT_EQ(core.tokens()[i].dark, own.tokens()[i].dark) << own.tokens()[i].name;
-  }
-  EXPECT_EQ(core.cellColours(), own.cellColours());
+  const drift::core::theme::Theme theme{palette.palette()};
+  const std::map<std::string, std::string> pages{{"viewer", "viewer/scene.html"},
+                                                 {"viewer-night", "viewer/themes/night.css"},
+                                                 {"live", "python/driftspec/live_page.py"},
+                                                 {"playground", "playground/web/index.html"},
+                                                 {"design-page", "tools/design_page.py"}};
+  for (const auto& [page, file] : pages)
+    EXPECT_EQ(drift::core::theme::PageVariables(page).write(theme), region(read(file), page)) << page << " in " << file;
+}
+
+/// And its drawings: the stylesheet a drawing carries and what a sequence adds to it are the pinned ones (DS-393,
+/// DS-490), and each kind's terminal badge is DriftSpec's (DS-441).
+TEST(TestDrawingPalette, ItsDrawingsCarryThePinnedStyleSheetsAndBadges) {
+  const ds::theme::DrawingPalette palette;
+  const drift::core::theme::Theme theme{palette.palette()};
+  EXPECT_EQ(drift::core::theme::SvgStyleSheet().write(theme), read("tests/unit/ds/theme/fixtures/style.css"));
+  EXPECT_EQ(drift::core::theme::SequenceStyleSheet().write(theme), read("tests/unit/ds/theme/fixtures/sequence.css"));
+  const std::map<std::string, std::string> badges{{"class", "34"},     {"", "34"},        {"interface", "35"},   {"enum", "32"},
+                                                  {"dataclass", "33"}, {"function", "2"}, {"requirement", "35"}, {"verification", "32"},
+                                                  {"constraint", "33"}};
+  EXPECT_EQ(theme.badges(), badges);
+  EXPECT_EQ(theme.abstractBadge(), "35");
 }
 
 }  // namespace

@@ -9,13 +9,13 @@ namespace format {
 std::string IrDescription::name() const { return "ir"; }
 
 void IrDescription::say(drift::core::emit::ISink& out_sink) const {
-  const render::IrDocument& d = document_;
+  const drift::core::render::IrDocument& d = document_;
   out_sink.beginRecord().field("edges").beginList();
-  for (const render::IrEdge& e : d.edges) edge(e, out_sink);
+  for (const drift::core::render::IrEdge& e : d.edges) edge(e, out_sink);
   out_sink.endList().field("ir").integer(1);  // the contract's version
   text("kind", d.kind, out_sink);
   out_sink.field("nodes").beginList();
-  for (const render::IrNode& n : d.nodes) node(n, out_sink);
+  for (const drift::core::render::IrNode& n : d.nodes) node(n, out_sink);
   out_sink.endList();
   text("notice", d.notice, out_sink);
   texts("parts", d.parts, out_sink);
@@ -27,7 +27,7 @@ void IrDescription::say(drift::core::emit::ISink& out_sink) const {
   out_sink.endRecord();
 }
 
-void IrDescription::node(const render::IrNode& n, drift::core::emit::ISink& out_sink) {
+void IrDescription::node(const drift::core::render::IrNode& n, drift::core::emit::ISink& out_sink) {
   out_sink.beginRecord();
   if (n.abstract) out_sink.field("abstract").boolean(*n.abstract);
   text("classifier", n.classifier, out_sink);
@@ -59,7 +59,7 @@ void IrDescription::node(const render::IrNode& n, drift::core::emit::ISink& out_
   out_sink.endRecord();
 }
 
-void IrDescription::edge(const render::IrEdge& e, drift::core::emit::ISink& out_sink) {
+void IrDescription::edge(const drift::core::render::IrEdge& e, drift::core::emit::ISink& out_sink) {
   out_sink.beginRecord();
   if (e.dashed) out_sink.field("dashed").boolean(true);
   out_sink.field("from").value(e.from);
@@ -74,13 +74,13 @@ void IrDescription::edge(const render::IrEdge& e, drift::core::emit::ISink& out_
   out_sink.endRecord();
 }
 
-void IrDescription::table(const render::IrTable& t, drift::core::emit::ISink& out_sink) {
+void IrDescription::table(const drift::core::render::IrTable& t, drift::core::emit::ISink& out_sink) {
   out_sink.beginRecord().field("columns").beginList();
   for (const std::string& column : t.columns) out_sink.value(column);
   out_sink.endList().field("corner").value(t.corner).field("rows").beginList();
-  for (const render::IrRow& row : t.rows) {
+  for (const drift::core::render::IrRow& row : t.rows) {
     out_sink.beginRecord().field("cells").beginList();
-    for (const render::IrCell& c : row.cells)
+    for (const drift::core::render::IrCell& c : row.cells)
       out_sink.beginRecord().field("kind").value(c.kind).field("text").value(c.text).field("title").value(c.title).endRecord();
     out_sink.endList().field("label").value(row.label).field("title").value(row.title).endRecord();
   }

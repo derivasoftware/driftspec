@@ -10,13 +10,14 @@
 #include "drift/core/emit/NotImplemented.hpp"
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/emit/TextSink.hpp"
+#include "drift/core/render/Svg.hpp"
+#include "drift/core/render/Text.hpp"
+#include "drift/core/theme/Theme.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/parse/Parser.hpp"
-#include "ds/render/Svg.hpp"
-#include "ds/render/Text.hpp"
+#include "ds/render/Look.hpp"
 #include "ds/service/UseCases.hpp"
-#include "ds/theme/Theme.hpp"
 
 namespace {
 
@@ -191,14 +192,15 @@ TEST_F(TestEditDesign, TheWordsThatMayComeAtAPlaceAreDescribedAndALineThatIsNoNu
 /// so a door draws nothing; the text sink writes it as it is.
 TEST_F(TestSeeDesign, ADrawingIsHandedToTheSinkAsOneVerbatimTextAsRenderDrawsIt) {
   const ds::service::SeeDesign see(metamodel);
-  const ds::theme::Theme theme;
-  const ds::render::IrDocument ir = *see.diagram(model, "CL_P");
+  const ds::render::Look look;
+  const drift::core::theme::Theme& theme = look.theme();
+  const drift::core::render::IrDocument ir = *see.diagram(model, "CL_P");
   drift::core::emit::TextSink sink;
   EXPECT_EQ(see.run(model, {{{"format", "svg"}, {"diagram", "CL_P"}, {"width", "300"}}}, sink).name, "default");
-  EXPECT_EQ(sink.result(), ds::render::Svg(theme).render(ir, 300));
+  EXPECT_EQ(sink.result(), drift::core::render::Svg(theme, look.notation()).render(ir, 300));
   for (const bool color : {false, true}) {
     EXPECT_EQ(see.run(model, {{{"format", "text"}, {"diagram", "CL_P"}, {"color", color ? "true" : "false"}}}, sink).name, "default");
-    EXPECT_EQ(sink.result(), ds::render::Text(theme).render(ir, color, 0)) << color;
+    EXPECT_EQ(sink.result(), drift::core::render::Text(theme, look.notation()).render(ir, color, 0)) << color;
   }
   // one verbatim text a document: the sink refuses a second, so a drawing is never two
   EXPECT_EQ(see.run(model, {{{"format", "text"}, {"diagram", "CL_P"}}}, sink).name, "default");

@@ -24,7 +24,7 @@ class TestSequenceProjector : public ::testing::Test {
     return *model.find("diagram:" + name);
   }
 
-  static const ds::render::IrNode* node(const ds::render::IrDocument& body, const std::string& id) {
+  static const drift::core::render::IrNode* node(const drift::core::render::IrDocument& body, const std::string& id) {
     for (const auto& n : body.nodes) {
       if (n.id == id) return &n;
     }
@@ -36,7 +36,7 @@ class TestSequenceProjector : public ::testing::Test {
 };
 
 TEST_F(TestSequenceProjector, TheCallerAndTheSubjectAreLifelinesAndTheMessagesAreOrdered) {
-  const ds::render::IrDocument body = ds::render::SequenceProjector(model, metamodel).project(diagram("behaviour", "SEQ_Run"));
+  const drift::core::render::IrDocument body = ds::render::SequenceProjector(model, metamodel).project(diagram("behaviour", "SEQ_Run"));
   ASSERT_NE(node(body, "caller"), nullptr);
   EXPECT_EQ(node(body, "caller")->classifier, "actor");
   ASSERT_NE(node(body, "ds@ds::Checker"), nullptr);

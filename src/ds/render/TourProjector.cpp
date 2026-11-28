@@ -10,9 +10,9 @@ namespace render {
 using text::join;
 using text::splitTrimmed;
 
-IrDocument TourProjector::project(const model::Entity& tour) const {
+drift::core::render::IrDocument TourProjector::project(const model::Entity& tour) const {
   // the sequence, as a sequence diagram of the same fields draws it
-  const IrDocument sequence = ProjectorFactory::of("sequence", model_, metamodel_)->project(tour);
+  const drift::core::render::IrDocument sequence = ProjectorFactory::of("sequence", model_, metamodel_)->project(tour);
   // who takes part, drawn as boxes on the same cut: each lifeline is one box, with the relations between them
   const std::set<std::string> who =
       query::SequenceFilter(metamodel_, splitTrimmed(tour.field("include"), ','), query::SequenceFilter::levelsOf(tour), tour.id)
@@ -35,18 +35,18 @@ IrDocument TourProjector::project(const model::Entity& tour) const {
   boxes.fields.erase("close");
   if (!closed.empty()) boxes.fields["close"] = join(closed, ", ");
   if (!tour.fields.count("hide") && !tour.fields.count("show")) boxes.fields["hide"] = "fields, methods";
-  const IrDocument drawn = ProjectorFactory::of("class", model_, metamodel_)->project(boxes);
+  const drift::core::render::IrDocument drawn = ProjectorFactory::of("class", model_, metamodel_)->project(boxes);
   // one document: its parts named in the order they are drawn, each node and edge saying which one it is of
-  IrDocument out;
+  drift::core::render::IrDocument out;
   out.parts = {"boxes", "sequence"};
   for (const auto& part : {std::make_pair("boxes", &drawn), std::make_pair("sequence", &sequence)}) {
-    for (IrNode node : part.second->nodes) {
+    for (drift::core::render::IrNode node : part.second->nodes) {
       node.part = part.first;
       out.nodes.push_back(node);
     }
   }
   for (const auto& part : {std::make_pair("boxes", &drawn), std::make_pair("sequence", &sequence)}) {
-    for (IrEdge edge : part.second->edges) {
+    for (drift::core::render::IrEdge edge : part.second->edges) {
       edge.part = part.first;
       out.edges.push_back(edge);
     }

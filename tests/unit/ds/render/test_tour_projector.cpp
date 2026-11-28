@@ -25,7 +25,7 @@ class TestTourProjector : public ::testing::Test {
     return *model.find("diagram:" + name);
   }
 
-  static const ds::render::IrNode* node(const ds::render::IrDocument& body, const std::string& id) {
+  static const drift::core::render::IrNode* node(const drift::core::render::IrDocument& body, const std::string& id) {
     for (const auto& n : body.nodes) {
       if (n.id == id) return &n;
     }
@@ -37,7 +37,7 @@ class TestTourProjector : public ::testing::Test {
 };
 
 TEST_F(TestTourProjector, EveryNodeSaysWhichOfTheTwoPartsItIsOf) {
-  const ds::render::IrDocument body = ds::render::TourProjector(model, metamodel).project(diagram("cut", "TOUR_Modules"));
+  const drift::core::render::IrDocument body = ds::render::TourProjector(model, metamodel).project(diagram("cut", "TOUR_Modules"));
   EXPECT_EQ(body.parts, (std::vector<std::string>{"boxes", "sequence"}));
   int boxes = 0, lifelines = 0;
   for (const auto& n : body.nodes) {

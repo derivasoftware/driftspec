@@ -4,26 +4,28 @@
 #include <string>
 
 #include "IrJson.hpp"
+#include "drift/core/render/Ir.hpp"
+#include "drift/core/render/Layout.hpp"
+#include "drift/core/render/Svg.hpp"
+#include "drift/core/theme/Theme.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
 #include "ds/parse/Parser.hpp"
-#include "ds/render/Ir.hpp"
 #include "ds/render/IrExport.hpp"
-#include "ds/render/Layout.hpp"
-#include "ds/render/Svg.hpp"
-#include "ds/theme/Theme.hpp"
+#include "ds/render/Look.hpp"
 
 namespace {
 
 /// The style the drawings are written in, made once for the file (DS-393).
 // built on first use, not when the executable starts: a test reaches the theme only if it uses it (DS-473)
-const ds::theme::Theme& theme() {
-  static const ds::theme::Theme built;
+const ds::render::Look& look() {
+  static const ds::render::Look built;
   return built;
 }
+const drift::core::theme::Theme& theme() { return look().theme(); }
 
 /// A state machine drawn, of an interface (its navigation) and of a class.
 class TestStateView : public ::testing::Test {
@@ -96,17 +98,19 @@ TEST_F(TestStateView, TheMachineOfAClassIsDrawnFromItsTransitionsAlone) {
 }
 
 TEST(TestSelfLoop, ARelationOfABoxWithItselfIsRoutedOutOfItsSideAndBack) {
-  ds::render::IrDocument doc;
+  drift::core::render::IrDocument doc;
   doc.nodes.push_back({});
   doc.nodes[0].id = "a";
   doc.nodes[0].kind = "box";
   doc.nodes[0].label = "a";
-  ds::render::IrEdge loop;
+  drift::core::render::IrEdge loop;
   loop.from = "a";
   loop.to = "a";
   loop.kind = "association";
   doc.edges.push_back(loop);
-  const ds::render::LayoutResult out = ds::render::Layout(ds::render::Metrics::svg(theme().measures(ds::theme::Sink::svg))).place(doc);
+  const drift::core::render::LayoutResult out =
+      drift::core::render::Layout(drift::core::render::Metrics::svg(theme().measures(drift::core::theme::Sink::svg)), look().notation())
+          .place(doc);
   ASSERT_EQ(out.routes.count(0), 1U);
   ASSERT_EQ(out.routes.at(0).points.size(), 4U);
   EXPECT_EQ(out.routes.at(0).points.front().x, out.routes.at(0).points.back().x);
@@ -119,7 +123,7 @@ TEST(TestSelfLoop, ARelationOfABoxWithItselfIsRoutedOutOfItsSideAndBack) {
 TEST_F(TestStateView, TheTransitionsAreCurvesAndALoopSitsBesideItsStateWhileOtherDiagramsStayOrthogonal) {
   const auto ir = draw("states", "STM_Ticket");
   EXPECT_EQ(ir["kind"], "state");
-  const auto doc = ds::render::IrDocument::parse(ir.dump());
+  const auto doc = drift::core::render::IrDocument::parse(ir.dump());
   // how many edges the drawing draws as curves: paths whose course has a cubic stretch
   const auto curves = [](const std::string& svg) {
     int n = 0;
@@ -130,26 +134,26 @@ TEST_F(TestStateView, TheTransitionsAreCurvesAndALoopSitsBesideItsStateWhileOthe
     }
     return n;
   };
-  EXPECT_GT(curves(ds::render::Svg(theme()).render(doc)), 0);
-  const auto metrics = ds::render::Metrics::svg(theme().measures(ds::theme::Sink::svg));
-  const ds::render::LayoutResult curved = ds::render::Layout(metrics).place(doc.bundled(), 0, true);
-  const ds::render::LayoutResult straight = ds::render::Layout(metrics).place(doc, 0);
+  EXPECT_GT(curves(drift::core::render::Svg(theme(), look().notation()).render(doc)), 0);
+  const auto metrics = drift::core::render::Metrics::svg(theme().measures(drift::core::theme::Sink::svg));
+  const drift::core::render::LayoutResult curved = drift::core::render::Layout(metrics, look().notation()).place(doc.bundled(), 0, true);
+  const drift::core::render::LayoutResult straight = drift::core::render::Layout(metrics, look().notation()).place(doc, 0);
   ASSERT_FALSE(curved.routes.empty());
   for (const auto& r : curved.routes) {
     EXPECT_TRUE(r.second.curve);
     EXPECT_TRUE(r.second.label.has_value());
   }
   for (const auto& r : straight.routes) EXPECT_FALSE(r.second.curve);
-  ds::render::IrDocument boxes;
+  drift::core::render::IrDocument boxes;
   boxes.kind = "class";
   boxes.nodes.push_back({});
   boxes.nodes.push_back({});
   boxes.nodes[0].id = "a", boxes.nodes[0].kind = "box", boxes.nodes[0].label = "a";
   boxes.nodes[1].id = "b", boxes.nodes[1].kind = "box", boxes.nodes[1].label = "b";
-  ds::render::IrEdge e;
+  drift::core::render::IrEdge e;
   e.from = "a", e.to = "b", e.kind = "association";
   boxes.edges.push_back(e);
-  EXPECT_EQ(curves(ds::render::Svg(theme()).render(boxes)), 0);
+  EXPECT_EQ(curves(drift::core::render::Svg(theme(), look().notation()).render(boxes)), 0);
 }
 
 // DS-249: a state a rule computes is drawn with its rule

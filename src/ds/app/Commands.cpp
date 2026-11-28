@@ -11,12 +11,12 @@
 #include <CLI/CLI.hpp>
 
 #include "drift/core/emit/SinkFactory.hpp"
+#include "drift/core/render/Svg.hpp"
+#include "drift/core/render/Text.hpp"
 #include "ds/app/Disk.hpp"
 #include "ds/app/Output.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Manual.hpp"
-#include "ds/render/Svg.hpp"
-#include "ds/render/Text.hpp"
 
 namespace ds {
 namespace app {
@@ -122,22 +122,22 @@ service::Outcome RenderCommand::document() const {
     return {"bad-usage", "a render-IR document draws as svg, text, cells or layout; the viewer needs a workspace"};
   if (format_ == "ir") return written(doc, "", {"default"});  // the IR as it came
   // read once, here where the text arrives (DS-458): what draws it is handed the document
-  return written(draw(render::IrDocument::parse(doc)), "", {"default"});
+  return written(draw(drift::core::render::IrDocument::parse(doc)), "", {"default"});
 }
 
 // a render-IR document is drawn here, the one drawing the command line makes itself, since it has no workspace: its
 // layout and its cells described in compact JSON, a line after (DS-398); a drawing in svg or text as render draws it,
 // each handed the document (DS-458)
-std::string RenderCommand::draw(const render::IrDocument& ir) const {
+std::string RenderCommand::draw(const drift::core::render::IrDocument& ir) const {
   if (format_ == "layout" || format_ == "cells") {
     const auto sink = drift::core::emit::SinkFactory::json(false);
-    const auto description = format_ == "layout" ? format::DescriptionFactory::layout(ir, theme_, width_)
-                                                 : format::DescriptionFactory::cells(ir, theme_, width_);
+    const auto description =
+        format_ == "layout" ? format::DescriptionFactory::layout(ir, look_, width_) : format::DescriptionFactory::cells(ir, look_, width_);
     description->describe(*sink);
     return sink->result() + "\n";
   }
-  if (format_ == "svg") return render::Svg(theme_).render(ir, width_);
-  return render::Text(theme_).render(ir, DS_ISATTY(1), width_);
+  if (format_ == "svg") return drift::core::render::Svg(look_.theme(), look_.notation()).render(ir, width_);
+  return drift::core::render::Text(look_.theme(), look_.notation()).render(ir, DS_ISATTY(1), width_);
 }
 
 service::Outcome RenderCommand::written(const std::string& text, const std::string& end, const service::Outcome& outcome) const {

@@ -7,7 +7,7 @@
 
 #include "ds/app/ICommand.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/theme/Theme.hpp"
+#include "ds/render/Look.hpp"
 
 namespace ds {
 namespace app {
@@ -18,7 +18,7 @@ namespace app {
 class CommandFactory {
  public:
   /// Over the language and the style of the drawings, which outlive it and every command it makes.
-  CommandFactory(const model::Metamodel& metamodel, const theme::Theme& theme) : metamodel_(metamodel), theme_(theme) {}
+  CommandFactory(const model::Metamodel& metamodel, const render::Look& look) : metamodel_(metamodel), look_(look) {}
   /// The verb of that name; drift::core::emit::NotImplemented when ds has none.
   std::unique_ptr<ICommand> of(const std::string& name) const;
   /// Every verb, in the order ds --help lists them.
@@ -26,7 +26,7 @@ class CommandFactory {
 
  private:
   const model::Metamodel& metamodel_;
-  const theme::Theme& theme_;
+  const render::Look& look_;
 };
 
 }  // namespace app

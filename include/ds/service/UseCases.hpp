@@ -6,14 +6,14 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/render/Ir.hpp"
 #include "ds/check/Report.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/query/Query.hpp"
-#include "ds/render/Ir.hpp"
 #include "ds/render/IrExport.hpp"
+#include "ds/render/Look.hpp"
 #include "ds/scene/Scene.hpp"
 #include "ds/service/UseCase.hpp"
-#include "ds/theme/Theme.hpp"
 
 namespace ds {
 namespace service {
@@ -41,7 +41,7 @@ class SeeDesign : public IUseCase {
   explicit SeeDesign(const model::Metamodel& metamodel) : metamodel_(metamodel) {}
   scene::SceneDocument viewer(const model::Model& model) const;
   /// The diagram's render-IR; empty when the workspace has no diagram of that name.
-  std::optional<render::IrDocument> diagram(const model::Model& model, const std::string& name) const;
+  std::optional<drift::core::render::IrDocument> diagram(const model::Model& model, const std::string& name) const;
   /// What the diagram reads that did not read whole (DS-433), said finding by finding and then why it is not drawn,
   /// naming `workspace` as it was given; "" when it read whole.
   std::string unread(const model::Model& model, const std::string& name, const std::string& workspace) const;
@@ -65,7 +65,7 @@ class SeeDesign : public IUseCase {
   static std::vector<std::string> formats();
 
   const model::Metamodel& metamodel_;
-  const theme::Theme theme_;  ///< the style its drawings are measured and drawn in, made once with it (DS-393)
+  const render::Look look_;  ///< the style and notation its drawings are measured and drawn in, made once with it (DS-393, DS-647)
 };
 
 /// UC-00004-1, ask the model: the answers to a question about a subject, as interface ask-model's ask() promises.
@@ -139,7 +139,7 @@ class PlayDesign : public IUseCase {
   void diagrams(const model::Model& model, int width, drift::core::emit::ISink& sink) const;
 
   const model::Metamodel& metamodel_;
-  const theme::Theme theme_;  ///< the style its drawings are drawn in, made once with it (DS-393)
+  const render::Look look_;  ///< the style and notation its drawings are drawn in, made once with it (DS-393, DS-647)
 };
 
 /// The one place that names the use cases (DS-407): made over the metamodel the use cases are written in and handed,

@@ -6,7 +6,7 @@
 
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/theme/Theme.hpp"
+#include "ds/render/Look.hpp"
 
 namespace ds {
 namespace render {
@@ -17,10 +17,10 @@ namespace render {
 class Drawings {
  public:
   /// One diagram, by name, drawn in svg and wrapped to `width` pixels (0: none); "" when there is no such diagram.
-  static std::string svg(const model::Model& model, const model::Metamodel& metamodel, const theme::Theme& theme,
-                         const std::string& diagram, int width);
+  static std::string svg(const model::Model& model, const model::Metamodel& metamodel, const Look& look, const std::string& diagram,
+                         int width);
   /// Every diagram of the workspace but a walkthrough, by name, each drawn as svg draws it alone.
-  static std::map<std::string, std::string> of(const model::Model& model, const model::Metamodel& metamodel, const theme::Theme& theme);
+  static std::map<std::string, std::string> of(const model::Model& model, const model::Metamodel& metamodel, const Look& look);
 };
 
 }  // namespace render
