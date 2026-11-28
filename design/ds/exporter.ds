@@ -126,11 +126,11 @@ package driftspec@ds {
       + render(model: model::Model, out_sink: emit::ISink) -> void
       + entity(entity: model::Entity, out_sink: emit::ISink) -> void     // one entity, as the whole model writes it (DS-173)
       + relations(relations: std::vector<model::Relation>, out_sink: emit::ISink) -> void
-      - static location(l: model::Location, out_sink: emit::ISink) -> void
+      - static location(l: driftcore@drift@core::finding::Location, out_sink: emit::ISink) -> void
       - static relation(r: model::Relation, out_sink: emit::ISink) -> void
       - static machineTransitions(transitions: std::vector<model::WrittenTransition>, out_sink: emit::ISink) -> void   // as records (DS-384)
       - static machineRules(rules: std::vector<model::WrittenRule>, out_sink: emit::ISink) -> void
-      - findings(findings: std::vector<model::Finding>, out_sink: emit::ISink) -> void
+      - findings(findings: std::vector<driftcore@drift@core::finding::Finding>, out_sink: emit::ISink) -> void
       - static breaches(model: model::Model, out_sink: emit::ISink) -> void
       - kindNames(kinds: std::vector<model::Kind>, out_sink: emit::ISink) -> void
       - metamodel(out_sink: emit::ISink) -> void

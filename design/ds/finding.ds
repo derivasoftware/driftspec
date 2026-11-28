@@ -1,0 +1,86 @@
+// The part of driftcore's finding (drift::core::finding, DS-522) that driftspec names: its types, their public
+// operations and the failures they say, as a consumer may know them; no sequence, no rule and nothing private (DS-604).
+// driftspec's catalogue is a Catalogue<Code> of these rows, its three severities places in this severity table
+// (model's Severity), and every finding of the engine one of these. The design of finding itself is driftcore's;
+// tools/check_core_surface.py keeps every name here in it. What driftspec asks of its findings stays its own: the
+// requirements below are driftspec's, carried here because these types now meet them.
+package driftcore {
+  package drift {
+    module core {
+      module finding {
+        // A severity: its place in the language's table. A language names its own as constants; what one means is its row.
+        class SeverityId <<==, !=>> {
+          @requirement REQ-00191-1
+          + SeverityId(index: std::size_t)
+          + index() -> std::size_t
+          operator ==(other: SeverityId) -> bool
+          operator !=(other: SeverityId) -> bool
+        }
+
+        // what one severity means: its name, whether it fails, whether it is kept apart, how an editor shows it
+        dataclass SeverityRow {
+          @requirement REQ-00191-1
+          + name: std::string
+          + fails: bool
+          + keptApart: bool
+          + editor: std::string                  // error, warning, information or hint
+        }
+
+        // A language's severities, checked when made: at least one, each named, no two of one name.
+        class SeverityTable {
+          @requirement REQ-00191-1
+          + SeverityTable(rows: std::vector<SeverityRow>)
+          + rows() -> std::vector<SeverityRow>
+          + size() -> std::size_t
+          + holds(id: SeverityId) -> bool
+          + rowOf(id: SeverityId) -> SeverityRow // one it does not hold is a logic error (std::out_of_range)
+        }
+
+        // a finding code: what it means and what to do about it, over the language's Code enum
+        dataclass CodeRow<Code> {
+          @requirement REQ-00079-2
+          @requirement REQ-00190-1
+          + id: Code
+          + code: std::string                    // as it is printed: E-SYNTAX
+          + severity: SeverityId
+          + meaning: std::string
+          + fix: std::string
+        }
+
+        // where something was read from: the file, where it starts and where it ends, 1-based
+        dataclass Location {
+          @requirement REQ-00001-1
+          + file: std::string
+          + line: int
+          + column: int
+          + endLine: int                         // the place right after its last character; 0 when not known (DS-172)
+          + endColumn: int
+        }
+
+        // one diagnostic of the engine, made by the catalogue (Metamodel::finding asks it, DS-379)
+        dataclass Finding {
+          @requirement REQ-00001-1
+          @requirement REQ-00240-1
+          + code: std::string
+          + severity: SeverityId
+          + message: std::string
+          + owns location: Location
+          + subject: std::string                 // the entity it is about, by identity; "" for a file or a word (DS-426)
+        }
+
+        // One language's catalogue: one Row per value of Code in its order (Code::last_ its last), checked when made.
+        class Catalogue<Code, Row> {
+          @requirement REQ-00079-2
+          @requirement REQ-00190-1
+          + Catalogue(rows: std::vector<Row>, severities: SeverityTable)
+          + rows() -> std::vector<Row>
+          + rowOf(code: Code) -> Row             // one slot, by its place in Code
+          + codeOf(code: std::string) -> Row     // by its printed code; nullptr when it holds none
+          + severities() -> SeverityTable
+          + severityOf(severity: SeverityId) -> SeverityRow
+          + finding(code: Code, message: std::string, location: Location, subject: std::string) -> Finding   // the one maker of a finding
+        }
+      }
+    }
+  }
+}

@@ -137,18 +137,18 @@ package driftspec@ds {
       - owns validator_: RuleValidator
       - owns strata_: Strata
       - owns solver_: Solver
-      - owns many found_: std::vector<model::Finding>
+      - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       - owns invalid_: std::set<std::string>
       - owns variables_: std::map<std::string, Variables>   // each formula's variables and their slots (DS-381)
       - kReportsPerRule: std::size_t            // how many findings a broken rule gets; the rest are counted in one
       + Evaluator(model: model::Model, metamodel: model::Metamodel, resolver: Resolver)
-      + run() -> std::vector<model::Finding>
+      + run() -> std::vector<driftcore@drift@core::finding::Finding>
       - computeDefinitions() -> void
       - evaluateRule(id: std::string, formula: model::Formula) -> void
       - tabulate(id: std::string, formula: model::Formula) -> void {
         @requirement REQ-00154-1
       }
-      - report(code: model::Code, owner: std::string, message: std::string, at: model::Location) -> void
+      - report(code: model::Code, owner: std::string, message: std::string, at: driftcore@drift@core::finding::Location) -> void
       - through(owner: std::string, claim: std::vector<model::Literal>, variables: Variables, answer: std::vector<const std::string*>) -> std::string {
         @requirement REQ-00096-1
       }
@@ -192,7 +192,7 @@ package driftspec@ds {
       + kindOf(id: std::string, out_kind: model::Kind) -> bool
       + isOfKind(id: std::string, kind: std::string) -> bool
       + scopeOf(id: std::string) -> std::string
-      + locationOf(id: std::string) -> model::Location
+      + locationOf(id: std::string) -> driftcore@drift@core::finding::Location
       + fieldOf(id: std::string, field: std::string) -> std::string
       + propertyOf(id: std::string, property: std::string) -> std::string {     // name(x), id(x), kind(x) (DS-403)
         @requirement REQ-00196-1
@@ -219,14 +219,14 @@ package driftspec@ds {
       - refs metamodel_: model::Metamodel
       - refs resolver_: Resolver
       - refs facts_: Facts
-      - owns many found_: std::vector<model::Finding>
+      - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       - owns many patterns_: std::vector<std::pair<std::string, std::regex>>      // compiled since the last takePatterns (DS-403)
       + RuleValidator(metamodel: model::Metamodel, resolver: Resolver, facts: Facts)
       + validate(id: std::string, formula: model::Formula, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
       + checkVacuity(id: std::string, formula: model::Formula) -> void {
         @requirement REQ-00117-1
       }
-      + take() -> std::vector<model::Finding>
+      + take() -> std::vector<driftcore@drift@core::finding::Finding>
       + takePatterns() -> std::vector<std::pair<std::string, std::regex>> {     // each compiled once (DS-403)
         @requirement REQ-00196-1
       }
@@ -234,7 +234,7 @@ package driftspec@ds {
       - validatePattern(id: std::string, l: model::Literal) -> bool {          // a string that compiles (DS-403)
         @requirement REQ-00196-1
       }
-      - report(code: model::Code, owner: std::string, message: std::string, at: model::Location) -> void
+      - report(code: model::Code, owner: std::string, message: std::string, at: driftcore@drift@core::finding::Location) -> void
       - static joinsAtEnd(spec: model::RelationSpec, kind: model::Kind, from: bool) -> bool
     }
 
@@ -346,15 +346,15 @@ package driftspec@ds {
     // built once from the model, written by its formats without it (DS-126)
     dataclass Report {
       @requirement REQ-00106-4
-      + many findings: std::vector<model::Finding>
-      + many coverage: std::vector<model::Finding>
+      + many findings: std::vector<driftcore@drift@core::finding::Finding>
+      + many coverage: std::vector<driftcore@drift@core::finding::Finding>
       + entities: int
       + expected: int
       + relations: int
       + errors: int                          // findings of a severity that fails
-      + many severities: std::vector<model::SeveritySpec>   // what each severity means, copied from the metamodel (DS-379)
+      + many severities: std::vector<driftcore@drift@core::finding::SeverityRow>   // what each severity means, copied from the metamodel (DS-379)
       + static of(model: model::Model, metamodel: model::Metamodel) -> Report  // the report of a checked model
-      + severityOf(severity: model::Severity) -> model::SeveritySpec          // what the formats ask (DS-379)
+      + severityOf(severity: driftcore@drift@core::finding::SeverityId) -> driftcore@drift@core::finding::SeverityRow          // what the formats ask (DS-379)
     }
 
 
@@ -365,15 +365,15 @@ package driftspec@ds {
       + ~IStep()
       + abstract name() -> std::string
       + abstract needs() -> std::vector<std::string>
-      + abstract run() -> std::vector<model::Finding>   // over the context it was made with (DS-425)
+      + abstract run() -> std::vector<driftcore@drift@core::finding::Finding>   // over the context it was made with (DS-425)
     }
 
     // A step that only checks (DS-138): run hands check the context to read, whose model is const,
     // so no check can change the model; what it finds it gives back. The one abstract class here.
     class ACheck : IStep {
       @requirement REQ-00012-1
-      + run() -> std::vector<model::Finding>
-      - abstract check() -> std::vector<model::Finding>
+      + run() -> std::vector<driftcore@drift@core::finding::Finding>
+      - abstract check() -> std::vector<driftcore@drift@core::finding::Finding>
     }
 
     // What every step of one check is given: the model, the metamodel it is written in, what the binder
@@ -387,7 +387,7 @@ package driftspec@ds {
       - owns resolver_: Resolver              // made once with the context, for every run (DS-425)
       - owns renamed_: std::map<std::string, std::string>
       - owns reported_: std::set<std::string>
-      - owns many found_: std::vector<model::Finding>
+      - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       + Context(model: model::Model, metamodel: model::Metamodel)   // once, for every run of one checker (DS-425)
       + reset(notes: bind::Notes) -> void {   // a run starts over: its notes, and nothing of the run before (DS-425)
         @requirement REQ-00012-1
@@ -400,12 +400,12 @@ package driftspec@ds {
       }
       + renamed() -> std::map<std::string, std::string>
       + reported() -> std::set<std::string>
-      + report(finding: model::Finding) -> void
-      + take() -> std::vector<model::Finding>
-      + checkVisibility(from: std::string, target: std::string, location: model::Location) -> void {
+      + report(finding: driftcore@drift@core::finding::Finding) -> void
+      + take() -> std::vector<driftcore@drift@core::finding::Finding>
+      + checkVisibility(from: std::string, target: std::string, location: driftcore@drift@core::finding::Location) -> void {
         @requirement REQ-00063-1
       }
-      + checkLeak(from: std::string, target: std::string, location: model::Location) -> void {
+      + checkLeak(from: std::string, target: std::string, location: driftcore@drift@core::finding::Location) -> void {
         @requirement REQ-00063-1
       }
       - refs notes_: bind::Notes
@@ -512,7 +512,7 @@ package driftspec@ds {
       - refs resolver_: Resolver
       + name() -> std::string
       + needs() -> std::vector<std::string>
-      + run() -> std::vector<model::Finding>
+      + run() -> std::vector<driftcore@drift@core::finding::Finding>
       - resolveReference(reference: bind::Reference) -> void {
         @requirement REQ-00043-1
         @requirement REQ-00053-3
@@ -553,7 +553,7 @@ package driftspec@ds {
       - owns results_: std::map<std::string, std::map<std::string, std::pair<std::string, std::string>>>
       + name() -> std::string
       + needs() -> std::vector<std::string>
-      + run() -> std::vector<model::Finding>
+      + run() -> std::vector<driftcore@drift@core::finding::Finding>
       - subjectClass(sequence: model::Entity, subject: model::Entity) -> model::Entity {
         @requirement REQ-00036-2
       }
@@ -628,10 +628,10 @@ package driftspec@ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       - refs resolver_: Resolver
-      - owns many found_: std::vector<model::Finding>
+      - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       + name() -> std::string
       + needs() -> std::vector<std::string>
-      - check() -> std::vector<model::Finding>
+      - check() -> std::vector<driftcore@drift@core::finding::Finding>
       - outcomeOf(sequence: std::string, path: std::string, seen: std::set<std::string>) -> std::string {
         @requirement REQ-00060-1
       }
@@ -656,10 +656,10 @@ package driftspec@ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       - refs resolver_: Resolver
-      - owns many found_: std::vector<model::Finding>
+      - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       + name() -> std::string
       + needs() -> std::vector<std::string>
-      - check() -> std::vector<model::Finding>
+      - check() -> std::vector<driftcore@drift@core::finding::Finding>
       - checkUseCases() -> void {
         @requirement REQ-00082-1
       }
@@ -673,10 +673,10 @@ package driftspec@ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       - refs resolver_: Resolver
-      - owns many found_: std::vector<model::Finding>
+      - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       + name() -> std::string
       + needs() -> std::vector<std::string>
-      - check() -> std::vector<model::Finding>
+      - check() -> std::vector<driftcore@drift@core::finding::Finding>
       - checkHandlers() -> void {
         @requirement REQ-00123-1
       }
@@ -706,10 +706,10 @@ package driftspec@ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       - refs resolver_: Resolver
-      - owns many found_: std::vector<model::Finding>
+      - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       + name() -> std::string
       + needs() -> std::vector<std::string>
-      - check() -> std::vector<model::Finding>
+      - check() -> std::vector<driftcore@drift@core::finding::Finding>
       - checkStep(step: model::Entity) -> void
       - drawn(id: std::string, shown: std::set<std::string>) -> bool    // a box taken, or a member in the box taken
       - report(code: model::Code, step: model::Entity, message: std::string) -> void
@@ -731,10 +731,10 @@ package driftspec@ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       - refs resolver_: Resolver
-      - owns many found_: std::vector<model::Finding>
+      - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       + name() -> std::string
       + needs() -> std::vector<std::string>
-      - check() -> std::vector<model::Finding>
+      - check() -> std::vector<driftcore@drift@core::finding::Finding>
       - checkScenarios() -> void {
         @requirement REQ-00065-1
       }
@@ -747,10 +747,10 @@ package driftspec@ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       - refs resolver_: Resolver
-      - owns many found_: std::vector<model::Finding>
+      - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       + name() -> std::string
       + needs() -> std::vector<std::string>
-      - check() -> std::vector<model::Finding>
+      - check() -> std::vector<driftcore@drift@core::finding::Finding>
       - checkDiagrams() -> void {
         @requirement REQ-00049-3
       }
@@ -766,7 +766,7 @@ package driftspec@ds {
       - refs resolver_: Resolver
       + name() -> std::string
       + needs() -> std::vector<std::string>
-      + run() -> std::vector<model::Finding>
+      + run() -> std::vector<driftcore@drift@core::finding::Finding>
       - classify() -> void {
         @requirement REQ-00031-2
         @requirement REQ-00101-1                 // a destructor is no part of the contract
@@ -791,10 +791,10 @@ package driftspec@ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       - refs resolver_: Resolver
-      - owns many found_: std::vector<model::Finding>
+      - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       + name() -> std::string
       + needs() -> std::vector<std::string>
-      - check() -> std::vector<model::Finding>
+      - check() -> std::vector<driftcore@drift@core::finding::Finding>
       - checkOwnershipCycles() -> void {
         @requirement REQ-00028-2
       }
@@ -831,7 +831,7 @@ package driftspec@ds {
       - refs context_: Context                // what it reads, given at construction (DS-425)
       + name() -> std::string
       + needs() -> std::vector<std::string>
-      - check() -> std::vector<model::Finding>
+      - check() -> std::vector<driftcore@drift@core::finding::Finding>
       - static calleeOf(model: model::Model, message: std::string) -> std::string     // the operation a message calls (DS-382)
       - static behaviourBelow(model: model::Model, scenario: model::Entity, entry: model::Entity) -> std::pair<std::string, std::string>
       - static collect(model: model::Model, sequence: std::string, path: std::string, on: On, stack: std::set<std::string>, out: Below) -> void
@@ -845,7 +845,7 @@ package driftspec@ds {
       + to: std::string
       + op: std::string                      // the operation it calls; empty for a label
       + label: std::string                   // the operation as written
-      + owns location: model::Location
+      + owns location: driftcore@drift@core::finding::Location
     }
 
     dataclass Below {                        // what happens below a scenario's entries (DS-382)
@@ -864,7 +864,7 @@ package driftspec@ds {
       - refs context_: Context                // what it reads, given at construction (DS-425)
       + name() -> std::string
       + needs() -> std::vector<std::string>
-      - check() -> std::vector<model::Finding>
+      - check() -> std::vector<driftcore@drift@core::finding::Finding>
     }
 
     // the calls of the behaviours written, held to the machine of what they are made on (DS-250)
@@ -874,7 +874,7 @@ package driftspec@ds {
       - refs context_: Context                // what it reads, given at construction (DS-425)
       + name() -> std::string
       + needs() -> std::vector<std::string>
-      - check() -> std::vector<model::Finding>
+      - check() -> std::vector<driftcore@drift@core::finding::Finding>
       - static either(names: std::vector<std::string>) -> std::string   // the states a call could come from: Open or Paid (DS-382)
     }
 
@@ -884,10 +884,10 @@ package driftspec@ds {
       - refs context_: Context
       - refs model_: model::Model
       - refs resolver_: Resolver
-      - owns many found_: std::vector<model::Finding>
+      - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       + name() -> std::string
       + needs() -> std::vector<std::string>
-      - check() -> std::vector<model::Finding>
+      - check() -> std::vector<driftcore@drift@core::finding::Finding>
       - checkDependencies() -> void {
         @requirement REQ-00094-2
       }
@@ -902,7 +902,7 @@ package driftspec@ds {
       - refs resolver_: Resolver
       + name() -> std::string
       + needs() -> std::vector<std::string>
-      + run() -> std::vector<model::Finding>
+      + run() -> std::vector<driftcore@drift@core::finding::Finding>
       - checkRules() -> void {
         @requirement REQ-00095-2
       }
@@ -922,7 +922,7 @@ package driftspec@ds {
       - refs model_: model::Model
       + name() -> std::string
       + needs() -> std::vector<std::string>
-      + run() -> std::vector<model::Finding>
+      + run() -> std::vector<driftcore@drift@core::finding::Finding>
       - handledAround(step: std::string) -> std::set<std::string>
       - originOf(step: std::string, sequence: std::string) -> std::string
       - hasBehaviour(operation: std::string) -> bool
@@ -1106,7 +1106,7 @@ package driftspec@ds {
       local home: std::string
       local typeId: std::string
       local opId: std::string
-      local finding: model::Finding
+      local finding: driftcore@drift@core::finding::Finding
 
       opt it is a return of the behaviour, not a call / a-return {
         -> checkReturn(message)

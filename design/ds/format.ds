@@ -234,8 +234,8 @@ package driftspec@ds {
       + ReportDescription(report: check::Report, workspace: std::string)
       + name() -> std::string
       - say(out_sink: emit::ISink) -> void
-      - findings(findings: std::vector<model::Finding>, out_sink: emit::ISink) -> void   // code, location, message, the severity's name
-      - static where(finding: model::Finding) -> std::string   // file:line:column
+      - findings(findings: std::vector<driftcore@drift@core::finding::Finding>, out_sink: emit::ISink) -> void   // code, location, message, the severity's name
+      - static where(finding: driftcore@drift@core::finding::Finding) -> std::string   // file:line:column
       - counts() -> std::string                      // one in the singular (DS-435), the open coverage last (DS-431)
       - listing() -> std::string                     // the query that lists the open coverage, over the workspace (DS-431)
       - static count(n: std::size_t, one: std::string_view, many: std::string_view) -> std::string

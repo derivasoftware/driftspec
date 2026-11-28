@@ -77,13 +77,15 @@ TEST_F(TestFindingPrinciples, TheDesignOfDsKeepsTheRulesOfFindings) {
 }
 
 TEST_F(TestFindingPrinciples, AClassOutsideTheModelThatReadsTheCatalogueIsTold) {
-  const std::vector<std::string> rules = broken({{"ds/check.ds", "    class Linker", "      - refs codes_: model::CodeSpec\n"}});
+  const std::vector<std::string> rules = broken(
+      {{"ds/check.ds", "    class Linker", "      - refs codes_: driftcore@drift@core::finding::CodeRow<driftspec@ds@model::Code>\n"}});
   EXPECT_TRUE(has(rules, fromCatalogue));
   EXPECT_FALSE(has(rules, askedOfTable));
 }
 
 TEST_F(TestFindingPrinciples, AClassThatHoldsASeverityRowIsTold) {
-  const std::vector<std::string> rules = broken({{"ds/check.ds", "    class Linker", "      - refs weight_: model::SeveritySpec\n"}});
+  const std::vector<std::string> rules =
+      broken({{"ds/check.ds", "    class Linker", "      - refs weight_: driftcore@drift@core::finding::SeverityRow\n"}});
   EXPECT_TRUE(has(rules, askedOfTable));
   EXPECT_FALSE(has(rules, fromCatalogue));
 }

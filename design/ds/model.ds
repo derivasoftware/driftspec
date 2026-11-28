@@ -520,7 +520,7 @@ package driftspec@ds {
       @refines REQ-00079-2
       title: What a severity means shall be a row of the metamodel's severity table, which every reader asks
       text:
-        Severity is a value, and its row says its printed name, whether a finding of it fails the check, whether it
+        driftcore@drift@core::finding::SeverityId is a value, and its row says its printed name, whether a finding of it fails the check, whether it
         is kept apart as coverage and what an editor shows it as. The check counts what fails, the model keeps apart
         what is kept apart, and the exports, the formats and the manual print the name. A report carries the table it
         was built in, so a format asks it without the metamodel. A new severity is one value and one row.
@@ -543,7 +543,7 @@ package driftspec@ds {
       @requirement REQ-00190-1
       for class c in driftspec@ds
       where not c in driftspec@ds@model
-      never depends(c, driftspec@ds@model::CodeSpec)
+      never depends(c, r), r in driftcore@drift@core::finding, name(r) matches "^CodeRow$"   // a rule names no template by its identity
     }
 
     rule severities-are-asked-of-their-table {
@@ -551,7 +551,7 @@ package driftspec@ds {
       @requirement REQ-00191-1
       for class c in driftspec@ds
       where not c in driftspec@ds@model, c != driftspec@ds@check::Report
-      never depends(c, driftspec@ds@model::SeveritySpec)
+      never depends(c, driftcore@drift@core::finding::SeverityRow)
     }
 
     enum Code {                              // a finding code of the catalogue, in its order: E-SYNTAX is E_SYNTAX (DS-379)
@@ -573,28 +573,11 @@ package driftspec@ds {
       W_CST_NO_VERIFICATION, W_WALK_UNDECLARED, W_WALK_NOT_SHOWN, W_WALK_AT, W_WALK_EMPTY
     }
 
-    enum Severity {                          // how much a finding weighs; what it means is its row of the severity table (DS-379)
+    class Severity {                         // driftspec's three severities, as places in driftcore's severity table (DS-379, DS-604)
       @requirement REQ-00191-1
-      error, warning, coverage
-    }
-
-    dataclass CodeSpec {                     // a finding code: what it means and what to do about it
-      @requirement REQ-00079-2
-      @requirement REQ-00190-1
-      + id: Code
-      + code: std::string                    // as it is printed: E-SYNTAX
-      + severity: Severity
-      + meaning: std::string
-      + fix: std::string
-    }
-
-    dataclass SeveritySpec {                 // what a severity means: its name, whether it fails, whether it is kept apart, how an editor shows it
-      @requirement REQ-00191-1
-      + id: Severity
-      + name: std::string
-      + fails: bool
-      + keptApart: bool
-      + editor: std::string                  // error, warning, information or hint
+      + error: driftcore@drift@core::finding::SeverityId
+      + warning: driftcore@drift@core::finding::SeverityId
+      + coverage: driftcore@drift@core::finding::SeverityId                // something not yet written: answered when asked, kept apart (DS-216)
     }
 
     dataclass AnnotationSpec {               // an annotation that means something, and the relation it makes
@@ -678,8 +661,7 @@ package driftspec@ds {
       - owns many kinds_: std::vector<KindSpec>
       - owns many identityFields_: std::vector<std::string>             // the fields that hold an identity, from the kinds
       - owns many relations_: std::vector<RelationSpec>
-      - owns many codes_: std::vector<CodeSpec>
-      - owns many severities_: std::vector<SeveritySpec>
+      - owns catalogue_: driftcore@drift@core::finding::Catalogue<Code, driftcore@drift@core::finding::CodeRow<Code>>   // the codes and the severity table, checked by driftcore (DS-604)
       - owns many known_: std::vector<AnnotationSpec>
       - owns other_: AnnotationSpec
       - owns many annotations_: std::vector<AnnotationSpec>
@@ -702,16 +684,16 @@ package driftspec@ds {
       + identityFields() -> std::vector<std::string>                 // the fields that hold an identity, each once: what a rename carries
       + relationOf(kind: std::string) -> RelationSpec
       + joins(relation: RelationSpec, from: Kind, to: Kind) -> bool
-      + codes() -> std::vector<CodeSpec>
-      + codeOf(code: std::string) -> CodeSpec                       // by its printed name, as a reader asks for it
-      + rowOf(code: Code) -> CodeSpec {                             // a code's row: one slot, by its place in Code (DS-379)
+      + codes() -> std::vector<driftcore@drift@core::finding::CodeRow<driftspec@ds@model::Code>>
+      + codeOf(code: std::string) -> driftcore@drift@core::finding::CodeRow<driftspec@ds@model::Code>                       // by its printed name, as a reader asks for it
+      + rowOf(code: Code) -> driftcore@drift@core::finding::CodeRow<driftspec@ds@model::Code> {                             // a code's row: one slot, by its place in Code (DS-379)
         @requirement REQ-00190-1
       }
-      + severities() -> std::vector<SeveritySpec>
-      + severityOf(severity: Severity) -> SeveritySpec {            // one slot, by its place in Severity (DS-379)
+      + severities() -> std::vector<driftcore@drift@core::finding::SeverityRow>
+      + severityOf(severity: driftcore@drift@core::finding::SeverityId) -> driftcore@drift@core::finding::SeverityRow {            // one slot, by its place in Severity (DS-379)
         @requirement REQ-00191-1
       }
-      + finding(code: Code, message: std::string, location: Location, subject: std::string) -> Finding {   // the one maker of a finding (DS-379)
+      + finding(code: Code, message: std::string, location: driftcore@drift@core::finding::Location, subject: std::string) -> driftcore@drift@core::finding::Finding {   // the one maker of a finding (DS-379)
         @requirement REQ-00190-1
       }
       + annotations() -> std::vector<AnnotationSpec>                // the rows the manual lists: the known, any other word, the colon after an operation
@@ -758,8 +740,8 @@ package driftspec@ds {
       - static among(kinds: std::vector<Kind>, kind: Kind) -> bool
       - static matches(name: std::string, key: std::string) -> bool
       - static writtenForms() -> std::map<Kind, std::pair<std::string, std::string>>
-      - static buildCodes() -> std::vector<CodeSpec>
-      - static buildSeverities() -> std::vector<SeveritySpec>
+      - static buildCodes() -> std::vector<driftcore@drift@core::finding::CodeRow<driftspec@ds@model::Code>>
+      - static buildSeverities() -> std::vector<driftcore@drift@core::finding::SeverityRow>
       - static buildKnownAnnotations() -> std::vector<AnnotationSpec>
       - static buildOtherAnnotation() -> AnnotationSpec
       - buildAnnotations() -> std::vector<AnnotationSpec>
@@ -1010,15 +992,6 @@ package driftspec@ds {
       Package, Module, Requirement, Verification, Interface, Operation, View, Constraint, Class, Enum, Function, Method, Attribute, Operator, Sequence, Message, Frame, State, Diagram, UseCase, Outcome, Rule, Definition, Step
     }
 
-    dataclass Location {                     // where something was read from: the file, where it starts and where it ends, 1-based
-      @requirement REQ-00001-1
-      + file: std::string
-      + line: int
-      + column: int
-      + endLine: int                         // the place right after its last character; 0 when not known (DS-172)
-      + endColumn: int
-    }
-
     dataclass Param {                        // one parameter as the binder read it: name and type (a template's: name and bound)
       @requirement REQ-00066-1
       + name: std::string
@@ -1033,7 +1006,7 @@ package driftspec@ds {
       + event: std::string
       + guard: std::string                   // between [ ], without them
       + action: std::string                  // the event it sends: / action
-      + owns location: Location
+      + owns location: driftcore@drift@core::finding::Location
     }
 
     dataclass RuleLiteral {                  // a name of the context, alone or compared with a value; not turns it
@@ -1048,7 +1021,7 @@ package driftspec@ds {
       @requirement REQ-00039-1
       + state: std::string
       + owns many literals: std::vector<RuleLiteral>
-      + owns location: Location
+      + owns location: driftcore@drift@core::finding::Location
     }
 
     dataclass Entity {                       // one declared (or expected, R6) entity of the workspace
@@ -1063,7 +1036,7 @@ package driftspec@ds {
       + args: std::vector<std::string>
       + owns many transitions: std::vector<WrittenTransition>   // a state machine's, never joined text (DS-384)
       + owns many rules: std::vector<WrittenRule>
-      + owns location: Location
+      + owns location: driftcore@drift@core::finding::Location
       + expected: bool
       + has(flag: std::string) -> bool
       + field(key: std::string) -> std::string
@@ -1084,7 +1057,7 @@ package driftspec@ds {
       + kind: std::string
       + from: std::string
       + to: std::string
-      + owns location: Location
+      + owns location: driftcore@drift@core::finding::Location
       + multiplicity: std::string
     }
 
@@ -1110,7 +1083,7 @@ package driftspec@ds {
       + negated: bool
       + name: std::string
       + owns many terms: std::vector<Term>
-      + owns location: Location
+      + owns location: driftcore@drift@core::finding::Location
     }
 
     dataclass Range {                        // what a range of for binds: every entity of a kind, optionally inside a box
@@ -1118,7 +1091,7 @@ package driftspec@ds {
       + kind: std::string
       + variable: std::string
       + scope: std::string
-      + owns location: Location
+      + owns location: driftcore@drift@core::finding::Location
     }
 
     dataclass Column {                       // one column of a table: a field of the row, what it is, what is related to it, or a yes/no
@@ -1130,7 +1103,7 @@ package driftspec@ds {
       + field: std::string
       + property: std::string                // name, id or kind, as a rule reads it (DS-437)
       + owns many body: std::vector<Literal>
-      + owns location: Location
+      + owns location: driftcore@drift@core::finding::Location
     }
 
     dataclass Tabulated {                    // a table as the model answers it: the headings and, per row, a cell under each
@@ -1155,17 +1128,7 @@ package driftspec@ds {
       @requirement REQ-00098-1
       + bindings: std::vector<std::pair<std::string, std::string>>
       + witness: std::vector<std::pair<std::string, std::string>>
-      + owns location: Location
-    }
-
-    dataclass Finding {                      // one diagnostic of the engine, made by Metamodel::finding (DS-379)
-      @requirement REQ-00001-1
-      @requirement REQ-00240-1
-      + code: std::string
-      + severity: Severity
-      + message: std::string
-      + owns location: Location
-      + subject: std::string                 // the entity it is about, by identity; "" for a file or a word (DS-426)
+      + owns location: driftcore@drift@core::finding::Location
     }
 
     dataclass Indexed {                      // what the model keeps so a question by identity needs no pass over it (DS-171)
@@ -1277,8 +1240,8 @@ package driftspec@ds {
       - refs metamodel_: Metamodel             // the language it is written in, made outside it and outliving it (DS-341); for its own work, never handed out (DS-351)
       - owns many entities_: std::map<std::string, Entity>
       - owns many relations_: std::vector<Relation>
-      - owns many findings_: std::vector<Finding>
-      - owns many coverage_: std::vector<Finding>
+      - owns many findings_: std::vector<driftcore@drift@core::finding::Finding>
+      - owns many coverage_: std::vector<driftcore@drift@core::finding::Finding>
       - owns many formulas_: std::map<std::string, Formula>
       - owns many breaches_: std::map<std::string, std::vector<Breach>>
       - owns many tables_: std::map<std::string, Tabulated>
@@ -1295,12 +1258,12 @@ package driftspec@ds {
       + annotate(id: std::string, key: std::string, value: std::string) -> void   // one field; nothing an entity is indexed by (DS-346)
       + refine(later: Entity) -> void        // the body of a class on an operator its header set declared: fields, flags, parameters, where
       + relate(relation: Relation) -> void
-      + report(finding: Finding) -> void
+      + report(finding: driftcore@drift@core::finding::Finding) -> void
       + rename(from: std::string, to: std::string) -> bool
       + entities() -> std::map<std::string, Entity>
       - relations() -> std::vector<Relation>
-      + findings() -> std::vector<Finding>
-      + coverage() -> std::vector<Finding> {
+      + findings() -> std::vector<driftcore@drift@core::finding::Finding>
+      + coverage() -> std::vector<driftcore@drift@core::finding::Finding> {
         @requirement REQ-00124-3
       }
       + cover() -> void {                     // what the metamodel calls coverage leaves the findings (DS-216)

@@ -361,7 +361,7 @@ package driftspec@ds {
       - refused(question: model::Question, subject: std::string) -> std::string {   // why a subject is of no kind the question takes
         @requirement REQ-00260-1
       }
-      - within(at: model::Location, id: std::string) -> bool {   // on the entity or on anything it holds
+      - within(at: driftcore@drift@core::finding::Location, id: std::string) -> bool {   // on the entity or on anything it holds
         @requirement REQ-00260-1
       }
       - static isFile(subject: std::string) -> bool              // a subject that names a file: ends in .ds
