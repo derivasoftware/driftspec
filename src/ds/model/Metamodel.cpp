@@ -234,14 +234,15 @@ std::vector<KindSpec> Metamodel::build() {
                {Cl}});
   k.push_back({Kind::Operator, "an operator of a class", {syntax("symbol", FieldType::Name, "the operator"), kParams, kReturns}, {}, {Cl}});
   k.push_back({Kind::Sequence,
-               "the behaviour of an operation, a function or a class, as messages in order",
+               "the behaviour of a class, a method, a function, an interface, an operation, a package, a module or a use case, as "
+               "messages in order",
                {syntax("subject", FieldType::Name, "whose behaviour it is"),
                 syntax("scenario", FieldType::Name, "the scenario, when written apart"),
                 syntax("local.*", FieldType::Type, "a local and its type")},
                {},
                {P, M}});
   k.push_back({Kind::Message,
-               "one call of a sequence",
+               "one step of a sequence: a call, a return or a fail",
                {syntax("from", FieldType::Name, "who sends it"), syntax("to", FieldType::Name, "who receives it"),
                 syntax("op", FieldType::Name, "the operation called"), syntax("args", FieldType::Names, "the arguments"),
                 syntax("argc", FieldType::Number, "how many arguments"), syntax("result", FieldType::Name, "the value it produces"),
@@ -564,7 +565,7 @@ std::vector<AnnotationSpec> Metamodel::buildKnownAnnotations() {
       {"@requirement", "satisfies", "the entity answers to the requirement; on a verification, verifies it", "verifies", Kind::Requirement},
       {"@constraint", "constrained-by", "the entity obeys the constraint; on a verification, verifies it", "verifies", Kind::Constraint},
       {"@refines", "refines", "the requirement details the one named (nesting says the same)", "", Kind::Requirement},
-      {"@interface", "realises", "the class or verification carries out the interface", "", Kind::Interface},
+      {"@interface", "realises", "the class carries out the interface", "", Kind::Interface},
       {"@consumes", "consumes", "the package, module or class depends on an interface another box offers", "", Kind::Interface},
       {"@verification", "exercised-by", "the sequence is run by the verification", "", Kind::Verification},
   };

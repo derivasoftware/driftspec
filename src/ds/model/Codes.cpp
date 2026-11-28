@@ -200,7 +200,8 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
       {Code::W_DEFINITION_NO_CASE, "W-DEFINITION-NO-CASE", Severity::warning,
        "A definition says no case in which it holds: nothing ever belongs to it.", "Write if <literals>."},
       {Code::E_RULE_BROKEN, "E-RULE-BROKEN", Severity::error,
-       "The model breaks a rule: a binding of its ranges with no answer to holds, or with one to never.",
+       "The design breaks a rule: a binding of its ranges with no answer to holds, or with one to never. A rule judges "
+       "the design as it is written, never the code.",
        "Change the design so the rule holds, or the rule if it says what nobody meant."},
       {Code::E_RULE_UNKNOWN, "E-RULE-UNKNOWN", Severity::error,
        "A rule or a definition names a kind, a relation, an entity or a definition that the language or the model does not declare.",
