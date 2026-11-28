@@ -14,7 +14,7 @@ ReportDescription::ReportDescription(const check::Report& report, const std::str
 
 std::string ReportDescription::name() const { return "report"; }
 
-void ReportDescription::findings(const std::vector<model::Finding>& findings, emit::ISink& out_sink) const {
+void ReportDescription::findings(const std::vector<model::Finding>& findings, drift::core::emit::ISink& out_sink) const {
   out_sink.beginList();
   for (const auto& f : findings) {
     out_sink.beginRecord().field("code").value(f.code).field("location").beginRecord();
@@ -49,7 +49,7 @@ std::string ReportDescription::listing() const {
          (workspace_.empty() ? "<workspace>" : workspace_) + " coverage lists them";
 }
 
-void ReportDescription::say(emit::ISink& out_sink) const {
+void ReportDescription::say(drift::core::emit::ISink& out_sink) const {
   // the structure: one record of the findings, the coverage and the counts
   out_sink.beginRecord().field("coverage");
   findings(report_.coverage, out_sink);
@@ -68,7 +68,7 @@ AnswersDescription::AnswersDescription(const std::vector<query::Answer>& answers
 
 std::string AnswersDescription::name() const { return "answers"; }
 
-void AnswersDescription::say(emit::ISink& out_sink) const {
+void AnswersDescription::say(drift::core::emit::ISink& out_sink) const {
   out_sink.beginList();
   for (const auto& a : answers_) {
     // a relation's two ends when the answer has them (DS-445); every other answer is written as it was
@@ -95,7 +95,7 @@ LayoutDescription::LayoutDescription(const render::IrDocument& document, const t
 
 // The placed rectangles and routes of one drawing, in cells; of a drawing made of parts, those of each part. A
 // part is named after the fields its drawing gives: part before parts, nodes before part before routes.
-void LayoutDescription::placed(const render::IrDocument& document, const std::string* part, emit::ISink& out_sink) const {
+void LayoutDescription::placed(const render::IrDocument& document, const std::string* part, drift::core::emit::ISink& out_sink) const {
   out_sink.beginRecord();
   if (!document.parts.empty()) {
     if (part) out_sink.field("part").value(*part);
@@ -126,14 +126,14 @@ void LayoutDescription::placed(const render::IrDocument& document, const std::st
 
 std::string LayoutDescription::name() const { return "layout"; }
 
-void LayoutDescription::say(emit::ISink& out_sink) const { placed(document_, nullptr, out_sink); }
+void LayoutDescription::say(drift::core::emit::ISink& out_sink) const { placed(document_, nullptr, out_sink); }
 
 CellsDescription::CellsDescription(const render::IrDocument& document, const theme::Theme& theme, int width)
     : document_(document), text_(theme), width_(width) {}
 
 std::string CellsDescription::name() const { return "cells"; }
 
-void CellsDescription::say(emit::ISink& out_sink) const { text_.cells(document_, width_, out_sink); }
+void CellsDescription::say(drift::core::emit::ISink& out_sink) const { text_.cells(document_, width_, out_sink); }
 
 }  // namespace format
 }  // namespace ds

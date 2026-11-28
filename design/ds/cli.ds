@@ -69,7 +69,7 @@ package driftspec@ds {
       return 2
     } on NotImplemented {
       return 2
-    } on emit::NotImplemented {
+    } on driftcore@drift@core::emit::NotImplemented {
       return 2
     }
   }
@@ -84,7 +84,7 @@ package driftspec@ds {
       return 2
     } on NotImplemented {
       return 2
-    } on emit::NotImplemented {
+    } on driftcore@drift@core::emit::NotImplemented {
       return 2
     }
   }
@@ -99,7 +99,7 @@ package driftspec@ds {
       return 2
     } on NotImplemented {
       return 2
-    } on emit::NotImplemented {
+    } on driftcore@drift@core::emit::NotImplemented {
       return 2
     }
   }
@@ -112,7 +112,7 @@ package driftspec@ds {
       return 2
     } on BadRequest {
       return 2
-    } on emit::NotImplemented {
+    } on driftcore@drift@core::emit::NotImplemented {
       return 2
     }
   }
@@ -125,7 +125,7 @@ package driftspec@ds {
       return 2
     } on BadRequest {
       return 2
-    } on emit::NotImplemented {
+    } on driftcore@drift@core::emit::NotImplemented {
       return 2
     }
   }
@@ -142,7 +142,7 @@ package driftspec@ds {
       return 2
     } on NotImplemented {
       return 2
-    } on emit::NotImplemented {
+    } on driftcore@drift@core::emit::NotImplemented {
       return 2
     }
   }
@@ -159,7 +159,7 @@ package driftspec@ds {
       return 2
     } on NotImplemented {
       return 2
-    } on emit::NotImplemented {
+    } on driftcore@drift@core::emit::NotImplemented {
       return 2
     }
   }
@@ -176,7 +176,7 @@ package driftspec@ds {
       return 2
     } on NotImplemented {
       return 2
-    } on emit::NotImplemented {
+    } on driftcore@drift@core::emit::NotImplemented {
       return 2
     }
   }
@@ -191,7 +191,7 @@ package driftspec@ds {
       return 2
     } on NotImplemented {
       return 2
-    } on emit::NotImplemented {
+    } on driftcore@drift@core::emit::NotImplemented {
       return 2
     }
   }
@@ -206,7 +206,7 @@ package driftspec@ds {
       return 2
     } on NotImplemented {
       return 2
-    } on emit::NotImplemented {
+    } on driftcore@drift@core::emit::NotImplemented {
       return 2
     }
   }
@@ -221,7 +221,7 @@ package driftspec@ds {
       return 2
     } on NotImplemented {
       return 2
-    } on emit::NotImplemented {
+    } on driftcore@drift@core::emit::NotImplemented {
       return 2
     }
   }
@@ -234,7 +234,7 @@ package driftspec@ds {
       return 2
     } on NotImplemented {
       return 2
-    } on emit::NotImplemented {
+    } on driftcore@drift@core::emit::NotImplemented {
       return 2
     }
   }
@@ -247,7 +247,7 @@ package driftspec@ds {
       return 2
     } on NotImplemented {
       return 2
-    } on emit::NotImplemented {
+    } on driftcore@drift@core::emit::NotImplemented {
       return 2
     }
   }

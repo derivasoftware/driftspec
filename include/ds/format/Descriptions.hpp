@@ -8,8 +8,8 @@
 #include <utility>
 #include <vector>
 
+#include "drift/core/emit/Sink.hpp"
 #include "ds/check/Report.hpp"
-#include "ds/emit/Sink.hpp"
 #include "ds/format/Description.hpp"
 #include "ds/layout/Box.hpp"
 #include "ds/query/Query.hpp"
@@ -35,7 +35,7 @@ class SceneDescription : public ADescription {
   std::string name() const override;
 
  private:
-  void say(emit::ISink& out_sink) const override;
+  void say(drift::core::emit::ISink& out_sink) const override;
   /// The index of a node, of a requirement; -1 when there is none.
   int node(const std::string& id) const;
   int requirement(const std::string& id) const;
@@ -43,9 +43,9 @@ class SceneDescription : public ADescription {
   /// says; -1 when none.
   int behaviourOf(const std::string& sequence) const;
   /// A box as its four whole numbers: x, y, w, h.
-  static void box(const layout::Box& b, emit::ISink& out_sink);
-  static void texts(const std::vector<std::string>& texts, emit::ISink& out_sink);
-  static void pairs(const std::vector<std::pair<std::string, std::string>>& pairs, emit::ISink& out_sink);
+  static void box(const layout::Box& b, drift::core::emit::ISink& out_sink);
+  static void texts(const std::vector<std::string>& texts, drift::core::emit::ISink& out_sink);
+  static void pairs(const std::vector<std::pair<std::string, std::string>>& pairs, drift::core::emit::ISink& out_sink);
 
   const scene::SceneDocument& document_;
   std::map<std::string, int> nodeAt_;         ///< each node's index
@@ -65,9 +65,9 @@ class ReportDescription : public ADescription {
   std::string name() const override;
 
  private:
-  void say(emit::ISink& out_sink) const override;
+  void say(drift::core::emit::ISink& out_sink) const override;
   /// Findings or coverage: code, location, message and the severity's name in the report's table.
-  void findings(const std::vector<model::Finding>& findings, emit::ISink& out_sink) const;
+  void findings(const std::vector<model::Finding>& findings, drift::core::emit::ISink& out_sink) const;
   /// Where a finding is, as a reader finds it: file:line:column.
   static std::string where(const model::Finding& finding);
   /// The counts of the model as a sentence: one is said in the singular (1 finding, DS-435), and the open coverage
@@ -91,7 +91,7 @@ class AnswersDescription : public ADescription {
   std::string name() const override;
 
  private:
-  void say(emit::ISink& out_sink) const override;
+  void say(drift::core::emit::ISink& out_sink) const override;
 
   const std::vector<query::Answer>& answers_;
 };
@@ -105,10 +105,10 @@ class LayoutDescription : public ADescription {
   std::string name() const override;
 
  private:
-  void say(emit::ISink& out_sink) const override;
+  void say(drift::core::emit::ISink& out_sink) const override;
   /// The placed rectangles and routes of one drawing, in cells, as one record; of a drawing made of parts, those
   /// of each part; `part`, when given, is the name of the part it is.
-  void placed(const render::IrDocument& document, const std::string* part, emit::ISink& out_sink) const;
+  void placed(const render::IrDocument& document, const std::string* part, drift::core::emit::ISink& out_sink) const;
 
   const render::IrDocument& document_;  ///< the diagram, as a document (DS-458): no text read back
   const render::Metrics metrics_;
@@ -125,16 +125,16 @@ class IrDescription : public ADescription {
   std::string name() const override;
 
  private:
-  void say(emit::ISink& out_sink) const override;
-  static void node(const render::IrNode& node, emit::ISink& out_sink);
-  static void edge(const render::IrEdge& edge, emit::ISink& out_sink);
-  static void table(const render::IrTable& table, emit::ISink& out_sink);
+  void say(drift::core::emit::ISink& out_sink) const override;
+  static void node(const render::IrNode& node, drift::core::emit::ISink& out_sink);
+  static void edge(const render::IrEdge& edge, drift::core::emit::ISink& out_sink);
+  static void table(const render::IrTable& table, drift::core::emit::ISink& out_sink);
   /// A text field, written only when it holds something.
-  static void text(std::string_view name, const std::string& value, emit::ISink& out_sink);
+  static void text(std::string_view name, const std::string& value, drift::core::emit::ISink& out_sink);
   /// Named references, in their map's (byte) order; written only when there are any.
-  static void refs(const std::map<std::string, std::string>& refs, emit::ISink& out_sink);
+  static void refs(const std::map<std::string, std::string>& refs, drift::core::emit::ISink& out_sink);
   /// A list of texts, written only when it holds any.
-  static void texts(std::string_view name, const std::vector<std::string>& values, emit::ISink& out_sink);
+  static void texts(std::string_view name, const std::vector<std::string>& values, drift::core::emit::ISink& out_sink);
 
   const render::IrDocument& document_;
 };
@@ -147,7 +147,7 @@ class CellsDescription : public ADescription {
   std::string name() const override;
 
  private:
-  void say(emit::ISink& out_sink) const override;
+  void say(drift::core::emit::ISink& out_sink) const override;
   const render::IrDocument& document_;  ///< the diagram, as a document (DS-458): no text read back
   const render::Text text_;
   const int width_;

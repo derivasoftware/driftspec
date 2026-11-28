@@ -11,7 +11,7 @@ namespace format {
 // the viewer as one self-contained page with the scene inside, titled after the workspace
 std::string ViewerPage::page(const scene::SceneDocument& document, const std::string& title, const std::string& css,
                              const std::vector<std::string>& focus, const std::map<std::string, std::string>& drawings,
-                             emit::ISink& out_sink) {
+                             drift::core::emit::ISink& out_sink) {
   DescriptionFactory::scene(document)->describe(out_sink);
   const std::string json =
       common::Packing::pack(out_sink.result());  // base64 holds no quote and no tag: nothing closes the script, nothing to escape
@@ -101,7 +101,8 @@ std::string ViewerPage::frame(const std::string& page, const std::string& title,
 
 std::string ViewerPage::name() const { return "html"; }
 
-std::string ViewerPage::write(const scene::SceneDocument& document, const FormatOptions& options, emit::ISink& out_sink) const {
+std::string ViewerPage::write(const scene::SceneDocument& document, const FormatOptions& options,
+                              drift::core::emit::ISink& out_sink) const {
   const std::string written = page(document, options.title, options.css, options.focus, options.drawings, out_sink);
   return options.embed ? frame(written, options.title, options.height) : written;
 }

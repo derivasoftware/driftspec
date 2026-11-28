@@ -4,9 +4,9 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/emit/JsonSink.hpp"
+#include "drift/core/emit/TextSink.hpp"
 #include "ds/check/Report.hpp"
-#include "ds/emit/JsonSink.hpp"
-#include "ds/emit/TextSink.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Metamodel.hpp"
 
@@ -43,8 +43,8 @@ TEST(TestTextFormats, AReportIsBuiltOnceFromTheModelAndCountsWhatItSays) {
 }
 
 TEST(TestTextFormats, AReportReadsTheSameAsTextAndAsJson) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
-  ds::emit::TextSink text;
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::TextSink text;
   const auto written = [&text](const ds::check::Report& report, const std::string& workspace) {
     ds::format::DescriptionFactory::report(report, workspace)->describe(text);
     return text.result();
@@ -81,7 +81,7 @@ TEST(TestTextFormats, AReportReadsTheSameAsTextAndAsJson) {
 }
 
 TEST(TestTextFormats, TheAnswersAsTextAreALineEachWithTheirDetailWhenTheyHaveOne) {
-  ds::emit::TextSink text;
+  drift::core::emit::TextSink text;
   const std::vector<ds::query::Answer> answers{{"class", "a@b::C", "x"}, {"package", "a", ""}, {"error", "", ""}};
   ds::format::DescriptionFactory::answers(answers)->describe(text);
   EXPECT_EQ(text.result(), "class  a@b::C  x\npackage  a\nerror  \n");  // an empty identity is a cell: kind, two spaces

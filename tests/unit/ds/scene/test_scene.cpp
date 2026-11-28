@@ -6,7 +6,7 @@
 #include <set>
 #include <string>
 
-#include "ds/emit/JsonSink.hpp"
+#include "drift/core/emit/JsonSink.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/format/ViewerPage.hpp"
 #include "ds/model/Metamodel.hpp"
@@ -109,7 +109,7 @@ TEST_F(TestSceneDocument, TheWorldHoldsEveryNodeInBothVariants) {
 }
 
 TEST_F(TestScene, TheDocumentIsCompactAndSaysHowToReadItself) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const ds::scene::SceneDocument document = ds::scene::Scene(model, metamodel).build();
   ds::format::DescriptionFactory::scene(document)->describe(sink);
   const auto doc = nlohmann::json::parse(sink.result());
@@ -133,7 +133,7 @@ TEST_F(TestScene, TheDocumentIsCompactAndSaysHowToReadItself) {
 }
 
 TEST_F(TestScene, ThePageIsTheViewerWithTheSceneAndTheTitleInside) {
-  ds::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
+  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const std::string page = ds::format::ViewerPage().write(ds::scene::Scene(model, metamodel).build(), {"a<b"}, sink);
   EXPECT_EQ(page.rfind("<!doctype html>", 0), 0u);
   EXPECT_NE(page.find("<canvas"), std::string::npos);

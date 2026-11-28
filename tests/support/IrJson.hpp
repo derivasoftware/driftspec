@@ -4,7 +4,7 @@
 #include <optional>
 #include <string>
 
-#include "ds/emit/JsonSink.hpp"
+#include "drift/core/emit/JsonSink.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/render/IrExport.hpp"
 
@@ -16,7 +16,7 @@ namespace test {
 inline std::string irJson(const ds::render::IrExport& exporter, const std::string& diagramId) {
   const std::optional<ds::render::IrDocument> document = exporter.document(diagramId);
   if (!document) return "";
-  ds::emit::JsonSink sink(false, true);
+  drift::core::emit::JsonSink sink(false, true);
   ds::format::DescriptionFactory::ir(*document)->describe(sink);
   return sink.result();
 }

@@ -8,11 +8,11 @@
 #include <vector>
 
 #include "IrJson.hpp"
+#include "drift/core/emit/JsonSink.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/api/Browser.hpp"
 #include "ds/api/Workspace.hpp"
 #include "ds/check/Report.hpp"
-#include "ds/emit/JsonSink.hpp"
 #include "ds/export/JsonExport.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/format/FormatFactory.hpp"
@@ -77,7 +77,7 @@ TEST_F(TestJsonOfADesign, EveryWriterLentACheckedSinkWritesWhatNlohmannWrote) {
     const ds::model::Model& model = loaded.workspace->model();
     const ds::exporter::JsonExport exporter(metamodel());
     for (bool pretty : {false, true}) {
-      ds::emit::JsonSink sink(pretty, true);
+      drift::core::emit::JsonSink sink(pretty, true);
       exporter.render(model, sink);
       asNlohmannWrites(sink.result(), pretty, loaded.name + " export");
       const ds::scene::SceneDocument scene = ds::scene::Scene(model, metamodel()).build();
@@ -87,7 +87,7 @@ TEST_F(TestJsonOfADesign, EveryWriterLentACheckedSinkWritesWhatNlohmannWrote) {
       ds::format::DescriptionFactory::report(report)->describe(sink);
       asNlohmannWrites(sink.result(), pretty, loaded.name + " report");
     }
-    ds::emit::JsonSink sink(false, true);
+    drift::core::emit::JsonSink sink(false, true);
     int written = 0;
     for (const auto& e : model.entities()) {
       if (++written > 300) break;  // enough of every kind, in the order of identities; the export above holds them all
@@ -175,7 +175,7 @@ TEST_F(TestJsonOfADesign, AWriteThatFailsHalfWayWritesNothingOfTheDocument) {
   EXPECT_THROW((void)ws.find("zz"), std::runtime_error);
   asNlohmannWrites(ws.find(workspaces().front().workspace->model().entities().begin()->first), false, "a sound entity");
   // the same document written into a sink: the sink holds what was written before the refusal, and nobody takes it
-  ds::emit::JsonSink sink(true, true);
+  drift::core::emit::JsonSink sink(true, true);
   EXPECT_THROW(ds::exporter::JsonExport(metamodel()).render(ws.model(), sink), std::runtime_error);
 }
 
