@@ -317,7 +317,9 @@ package driftspec@ds {
       @requirement REQ-00320-1
       + static drawingsTemplate() -> std::string  // viewer/drawings.js compiled in (DS-491), carried beside the walkthroughs' mode
       // the scene described and the identities it opens framed on, written one after the other into the compact sink lent
-      - static page(document: scene::SceneDocument, title: std::string, css: std::string, focus: std::vector<std::string>, drawings: std::map<std::string, std::string>, out_sink: driftcore@drift@core::emit::ISink) -> std::string
+      - static page(document: scene::SceneDocument, title: std::string, css: std::string, focus: std::vector<std::string>, drawings: std::map<std::string, std::string>, out_sink: driftcore@drift@core::emit::ISink) -> std::string {
+        @requirement REQ-00075-5                 // the page carries its scene and the viewer packed by driftcore's Packing (DS-648)
+      }
       - static frame(page: std::string, title: std::string, height: int) -> std::string
     }
 
