@@ -630,7 +630,7 @@ TEST_F(TestQualification, ALargeClassDiagramIsDrawnAsTextWithinBoundedMemory) {
 #endif
 }
 
-// CST-00001-1: every command under a hundred milliseconds on a hundred classes
+// CST-00001-2: every command under a hundred milliseconds on a hundred classes, with behaviours and diagrams
 TEST_F(TestQualification, AHundredClassesCheckAndDrawInUnderAHundredMilliseconds) {
 #ifdef DS_EVIDENCE_BUILD
   // DS-480: the evidence build is -O0 and instrumented, and its tests run side by side; a time measured there says
@@ -643,11 +643,14 @@ TEST_F(TestQualification, AHundredClassesCheckAndDrawInUnderAHundredMilliseconds
   for (int i = 0; i < 100; ++i) {
     ws << "    class C" << i << (i > 0 ? " : C" + std::to_string((i - 1) / 3) : "") << " {\n      - owns next: C" << (i + 1) % 100
        << "\n      + run(a: int) -> C" << (i + 7) % 100 << "\n    }\n";
+    if (i % 10 == 0) ws << "    sequence C" << i << "::run {\n      self -> next.run(a)\n    }\n";  // behaviours (DS-631)
   }
   ws << "  }\n}\ndiagram CL_Big {\n  kind: class\n  include: big@*\n}\n";
+  ws << "diagram SEQ_Run {\n  kind: sequence\n  include: big@m::C0::run\n  depth: *\n}\n";
   ws.close();
-  for (const std::string& args : {"check " + tmp, "export " + tmp, "render " + tmp + " CL_Big -f svg", "render " + tmp}) {
-    const std::string command = args.substr(0, args.find(' ')) + (args.find("CL_Big") != std::string::npos ? " (svg)" : " (html)");
+  for (const std::string& args :
+       {"check " + tmp, "export " + tmp, "render " + tmp + " CL_Big -f svg", "render " + tmp + " SEQ_Run -f svg", "render " + tmp}) {
+    const std::string command = args.substr(0, args.find(' ')) + (args.find(" -f svg") != std::string::npos ? " (svg)" : " (html)");
     // the fastest of five runs (DS-363): load on the machine, other pipelines on a runner, only ever adds to a run's time,
     // so the minimum is the work's own time, and that is what the budget bounds
     Outcome run;
