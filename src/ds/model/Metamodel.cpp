@@ -308,7 +308,7 @@ std::vector<KindSpec> Metamodel::build() {
                 syntax("for", FieldType::Text, "what it speaks about: for <kind> <variable> [in <box>], ..."),
                 syntax("where", FieldType::Text, "which of them: literals over the model"),
                 syntax("holds", FieldType::Text, "what holds for each of them: literals over the model"),
-                syntax("never", FieldType::Text, "what must never happen, instead of holds: literals over the model"),
+                syntax("never", FieldType::Text, "what must never happen, instead of holds <literals> over the model"),
                 writtenField("verified-by", FieldType::Names, "the tests that prove a rule the model cannot evaluate"),
                 writtenField("rationale", FieldType::Text, "why it is so")},
                {},

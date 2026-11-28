@@ -3,16 +3,16 @@
 #include <algorithm>
 #include <cstring>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::text::join;
 using parse::Field;
 using parse::TreeReader;
-using text::join;
 
 /// An extension block: the same id declared again with annotations only (decided 2026-10-26).
 /// It adds relations to an entity defined elsewhere; a definition field, member or

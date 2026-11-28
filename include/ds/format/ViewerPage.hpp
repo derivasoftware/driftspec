@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "drift/core/emit/Sink.hpp"
-#include "ds/format/Format.hpp"
+#include "drift/core/format/Format.hpp"
 #include "ds/scene/Document.hpp"
 
 namespace ds {
@@ -16,10 +16,11 @@ namespace format {
 /// asks (ds render -f html). It is no technology (DS-398): it is the scene in JSON inside its template. The scene
 /// is described into the sink the page is lent, which is compact, and so are the identities it opens framed on,
 /// one after the other; FormatFactory names it.
-class ViewerPage : public IFormat<scene::SceneDocument> {
+class ViewerPage : public drift::core::format::IFormat<scene::SceneDocument> {
  public:
   std::string name() const override;
-  std::string write(const scene::SceneDocument& document, const FormatOptions& options, drift::core::emit::ISink& out_sink) const override;
+  std::string write(const scene::SceneDocument& document, const drift::core::format::FormatOptions& options,
+                    drift::core::emit::ISink& out_sink) const override;
   /// The page ds carries inside: viewer/scene.html, compiled into ds by CMake, with the places the scene fills.
   static const std::string& viewerTemplate();
   /// The walkthroughs' mode of the viewer: viewer/walk.js, compiled into ds by CMake, put into a page only when its

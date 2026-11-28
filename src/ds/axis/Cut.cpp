@@ -2,9 +2,9 @@
 
 #include <vector>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/model/Identity.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace axis {
@@ -42,8 +42,8 @@ bool Cut::reaches(const std::vector<std::string>& patterns, const std::string& o
 }
 
 Cut::Cut(const model::Model& model, const model::Metamodel& metamodel, const model::Entity& diagram)
-    : unfold_(text::splitTrimmed(diagram.field("unfold"), ',')),
-      fold_(text::splitTrimmed(diagram.field("fold"), ',')),
+    : unfold_(drift::core::text::splitTrimmed(diagram.field("unfold"), ',')),
+      fold_(drift::core::text::splitTrimmed(diagram.field("fold"), ',')),
       unfolds_(diagram.fields.count("unfold") > 0),
       folds_(diagram.fields.count("fold") > 0),
       deep_(diagram.fields.count("depth") > 0) {
@@ -55,8 +55,8 @@ Cut::Cut(const model::Model& model, const model::Metamodel& metamodel, const mod
        d = d->fields.count("cut") ? model.find("diagram:" + d->field("cut")) : nullptr) {
     opens = opens || d->fields.count("open") > 0;
     closesSome = closesSome || d->fields.count("close") > 0;
-    for (const auto& p : text::splitTrimmed(d->field("open"), ',')) open.push_back(p);
-    for (const auto& p : text::splitTrimmed(d->field("close"), ',')) close.push_back(p);
+    for (const auto& p : drift::core::text::splitTrimmed(d->field("open"), ',')) open.push_back(p);
+    for (const auto& p : drift::core::text::splitTrimmed(d->field("close"), ',')) close.push_back(p);
   }
   written_ = opens || closesSome;
   if (!written_) return;

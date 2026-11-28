@@ -3,16 +3,16 @@
 #include <algorithm>
 #include <cstring>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::text::join;
 using parse::Field;
 using parse::TreeReader;
-using text::join;
 
 std::string AnnotationBinder::relationOf(model::Kind from, const model::AnnotationSpec& spec) {
   return from == model::Kind::Verification && !spec.onVerification.empty() ? spec.onVerification : spec.relation;

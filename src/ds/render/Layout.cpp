@@ -10,7 +10,7 @@
 #include "drift/core/layout/Frame.hpp"
 #include "drift/core/layout/Graph.hpp"
 #include "drift/core/layout/RouterFactory.hpp"
-#include "ds/text/Text.hpp"
+#include "drift/core/text/Text.hpp"
 
 namespace ds {
 namespace render {
@@ -42,7 +42,7 @@ Rect Layout::sizeOf(const IrNode& node) const {
     return r;
   }
   if (node.kind == "note") {
-    const auto lines = text::linesOf(node.label);
+    const auto lines = drift::core::text::linesOf(node.label);
     r.w = static_cast<int>(std::max<size_t>(1, longest(lines))) * M.CHAR_W + 2 * M.PAD_X + M.NOTE_FOLD;
     r.h = 2 * M.PAD_Y + static_cast<int>(lines.size()) * M.LINE_H;
     return r;

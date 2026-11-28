@@ -2,7 +2,7 @@
 
 #include <sstream>
 
-#include "ds/text/Text.hpp"
+#include "drift/core/text/Text.hpp"
 
 namespace ds {
 namespace render {
@@ -13,7 +13,7 @@ drift::core::layout::TableText TableProjection::measured(const std::string& text
   std::istringstream in(text);
   std::string word;
   while (in >> word) {
-    t.words.push_back(text::characters(word));  // in characters: ≠ is one, though UTF-8 writes it in three bytes (DS-466)
+    t.words.push_back(drift::core::text::characters(word));  // in characters: ≠ is one, though UTF-8 writes it in three bytes (DS-466)
     words.push_back(word);
   }
   words_.push_back(std::move(words));

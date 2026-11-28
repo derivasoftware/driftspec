@@ -40,7 +40,7 @@ package driftspec@ds {
         Beside entities, relations and findings, the document holds
         metamodel: kinds (kind, meaning, fields with name, type, source and
         meaning, flags, parents, top) and relations (kind, meaning, from, to),
-        as the metamodel declares them (REQ-00066-1).
+        as the metamodel declares them (REQ-00066-2).
       rationale:
         A host reading the export (argos, folio, the render of DS-67) needs
         the shape of what it reads; carried in the document, it cannot drift

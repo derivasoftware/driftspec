@@ -3,21 +3,21 @@
 #include <algorithm>
 #include <cstring>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Identity.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::text::join;
 using parse::Field;
 using parse::TreeReader;
-using text::join;
 
 std::string SignatureBinder::normalised(std::string_view type) {
   std::string written;
-  for (const char c : text::trimWhitespace(type)) {  // a run of whitespace is one space
+  for (const char c : drift::core::text::trimWhitespace(type)) {  // a run of whitespace is one space
     const bool space = c == ' ' || c == '\t' || c == '\n' || c == '\r';
     if (space && (written.empty() || written.back() == ' ')) continue;
     written += space ? ' ' : c;
@@ -58,10 +58,10 @@ void SignatureBinder::bind(TSNode node, const BindContext& ctx, model::Entity& o
     const uint32_t n = ts_node_named_child_count(parameters);
     for (uint32_t i = 0; i < n; ++i) {
       TSNode p = ts_node_named_child(parameters, i);
-      paramTexts.push_back(std::string(text::trimWhitespace(ctx.reader.textOf(p))));
+      paramTexts.push_back(std::string(drift::core::text::trimWhitespace(ctx.reader.textOf(p))));
       TSNode type = ctx.reader.child(p, Field::type);
-      out_entity.params.push_back(
-          {ctx.reader.fieldText(p, Field::name), ts_node_is_null(type) ? "" : std::string(text::trimWhitespace(ctx.reader.textOf(type)))});
+      out_entity.params.push_back({ctx.reader.fieldText(p, Field::name),
+                                   ts_node_is_null(type) ? "" : std::string(drift::core::text::trimWhitespace(ctx.reader.textOf(type)))});
       types_.bind(ctx.reader.child(p, Field::type), ctx, scope, out_entity.id, "uses", "", params, ctx.locationOf(p));
     }
   }
@@ -73,7 +73,7 @@ void SignatureBinder::bind(TSNode node, const BindContext& ctx, model::Entity& o
   if (!ts_node_is_null(fails)) {
     std::vector<std::string> names;
     for (uint32_t i = 0; i < ts_node_named_child_count(fails); ++i)
-      names.push_back(std::string(text::trimWhitespace(ctx.reader.textOf(ts_node_named_child(fails, i)))));
+      names.push_back(std::string(drift::core::text::trimWhitespace(ctx.reader.textOf(ts_node_named_child(fails, i)))));
     out_entity.fields["fails"] = join(names, ", ");
   }
 }

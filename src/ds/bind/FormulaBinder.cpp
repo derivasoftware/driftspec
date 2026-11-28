@@ -3,16 +3,16 @@
 #include <algorithm>
 #include <cstring>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::text::join;
 using parse::Field;
 using parse::TreeReader;
-using text::join;
 
 model::Term FormulaBinder::termOf(const parse::TreeReader& reader, TSNode node) {
   const std::string text = reader.textOf(node);
@@ -28,7 +28,7 @@ model::Term FormulaBinder::termOf(const parse::TreeReader& reader, TSNode node) 
 std::string FormulaBinder::clauseText(const parse::TreeReader& reader, TSNode clause) {
   const std::string text = reader.textOf(clause);
   const auto space = text.find_first_of(" \t\r\n");
-  return space == std::string::npos ? "" : std::string(text::trimWhitespace(text.substr(space)));
+  return space == std::string::npos ? "" : std::string(drift::core::text::trimWhitespace(text.substr(space)));
 }
 
 void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out_entity) const {

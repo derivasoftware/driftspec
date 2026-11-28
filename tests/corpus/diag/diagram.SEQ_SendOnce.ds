@@ -1,4 +1,4 @@
-diagram SEQ_SendOnce {
+diagram SEQ_SendOnce {  // ! W-FIELD-VALUE: show: returns is no option of a diagram
   kind: sequence
   include: ds@lsp::SendOnce
   show: returns

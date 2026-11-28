@@ -3961,7 +3961,7 @@
             "values": []
           },
           {
-            "meaning": "what must never happen, instead of holds: literals over the model",
+            "meaning": "what must never happen, instead of holds <literals> over the model",
             "name": "never",
             "source": "syntax",
             "type": "text",

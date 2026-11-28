@@ -3,16 +3,16 @@
 #include <algorithm>
 #include <cstring>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::text::join;
 using parse::Field;
 using parse::TreeReader;
-using text::join;
 
 std::vector<std::string> TypeBinder::params(const parse::TreeReader& reader, TSNode node) {
   std::vector<std::string> out;
@@ -34,7 +34,7 @@ std::string TypeBinder::bind(TSNode type, const BindContext& ctx, const std::str
                              const std::string& relation, const std::string& multiplicity, const std::vector<std::string>& params,
                              const model::Location& location) const {
   if (ts_node_is_null(type)) return "";
-  const std::string text = std::string(text::trimWhitespace(ctx.reader.textOf(type)));
+  const std::string text = std::string(drift::core::text::trimWhitespace(ctx.reader.textOf(type)));
   for (const TypeToken& token : TypeToken::scan(text)) {
     if (contains(params, token.name)) continue;  // a template parameter may be anything (R15)
     Reference ref;

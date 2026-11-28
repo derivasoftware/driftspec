@@ -96,7 +96,7 @@ package shop {
       Dark   if lever = Rest, not hazard
       Left   if lever = Left
       Right  if lever = Right
-      Both   if hazard                                // ! W-STATE-OVERLAP: with the lever to one side and the hazard on, it is two states
+      Both   if hazard                                // ! W-STATE-OVERLAP x2: with the lever to one side and the hazard on, it is two states
     }
 
     class Door {
@@ -135,12 +135,12 @@ package shop {
       + reopen() -> void
     }
 
-    state Ticket {
+    state Ticket {                                    // ! W-STATE-LEAVES-FINAL: Closed -> Open, below
       initial Open
       final Closed, Rejected
       Open -> Closed on close
       Open -> Rejected on close
-      Closed -> Open on reopen                        // ! W-STATE-LEAVES-FINAL: Closed is final
+      Closed -> Open on reopen                        // Closed is final
     }
 
     class Kettle {

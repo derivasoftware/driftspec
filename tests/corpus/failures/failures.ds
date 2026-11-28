@@ -91,7 +91,7 @@ package shelf {
   interface library {
     kind: library
     operation show(path: string) -> string
-    operation open(path: string) -> books::Book   // ! W-FAILURE-UNDECLARED: a boundary says what escapes it
+    operation open(path: string) -> books::Book   // ! W-FAILURE-UNDECLARED x2: a boundary says what escapes it
   }
 
   sequence library::show {
@@ -110,7 +110,7 @@ package shelf {
   usecase UC-00001-1 {         // ? W-USECASE-UNREALISED
     title: Read a book
   }
-  sequence UC-00001-1 {        // ! W-FAILURE-UNDECLARED: the loader's LoadError and ParseError escape it
+  sequence UC-00001-1 {        // ! W-FAILURE-UNDECLARED x2: the loader's LoadError and ParseError escape it
     -> Loader.load(path) -> book
     return book
   }

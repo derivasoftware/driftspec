@@ -3,17 +3,17 @@
 #include <algorithm>
 #include <cstring>
 
+#include "drift/core/text/Text.hpp"
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Identity.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/text/Text.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::text::join;
 using parse::Field;
 using parse::TreeReader;
-using text::join;
 
 std::vector<std::string> DiagramBinder::kinds() const { return {"diagram"}; }
 
@@ -41,7 +41,7 @@ void DiagramBinder::bindSteps(TSNode node, const BindContext& ctx, const model::
     model::Entity step;
     step.kind = model::Kind::Step;
     step.id = diagram.id + "::" + std::to_string(++n);
-    step.name = std::string(text::trimWhitespace(ctx.reader.fieldText(s, Field::title)));
+    step.name = std::string(drift::core::text::trimWhitespace(ctx.reader.fieldText(s, Field::title)));
     step.scope = diagram.id;
     step.location = ctx.locationOf(s);
     fields_.bind(s, ctx, step);
@@ -49,8 +49,8 @@ void DiagramBinder::bindSteps(TSNode node, const BindContext& ctx, const model::
     const std::string shown = step.field("show");
     const auto slash = shown.find('/');
     if (slash != std::string::npos) {
-      step.fields["show"] = std::string(text::trimWhitespace(shown.substr(0, slash)));
-      step.fields["scenario"] = std::string(text::trimWhitespace(shown.substr(slash + 1)));
+      step.fields["show"] = std::string(drift::core::text::trimWhitespace(shown.substr(0, slash)));
+      step.fields["scenario"] = std::string(drift::core::text::trimWhitespace(shown.substr(slash + 1)));
     }
     ctx.declare(step);
     ctx.relate({"contains", diagram.id, step.id, step.location, ""});
@@ -61,8 +61,8 @@ void DiagramBinder::bindSteps(TSNode node, const BindContext& ctx, const model::
       ctx.refer(r);
     };
     if (!step.field("show").empty()) refer(model::Identity::ofDiagram(step.field("show")).text(), "shows", model::Kind::Diagram);
-    for (const auto& id : text::splitTrimmed(step.field("focus"), ',')) refer(id, "focuses", model::Kind::Class);
-    for (const auto& id : text::splitTrimmed(step.field("highlight"), ',')) refer(id, "highlights", model::Kind::Class);
+    for (const auto& id : drift::core::text::splitTrimmed(step.field("focus"), ',')) refer(id, "focuses", model::Kind::Class);
+    for (const auto& id : drift::core::text::splitTrimmed(step.field("highlight"), ',')) refer(id, "highlights", model::Kind::Class);
     refer(step.field("at"), "points-at", model::Kind::Class);
   }
 }

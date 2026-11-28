@@ -93,6 +93,85 @@ TEST_F(TestManual, EveryExampleOfAGuideChecksCleanAndOneMarkedWrongHasItsFinding
   EXPECT_GT(examples, 0U);
 }
 
+/// A hint that teaches a form teaches one the grammar parses (DS-621, audit A8: SIN-04, DOC-02). Each row is a code,
+/// the form as its "what to do" writes it (so the row fails when the hint changes), and that form written out, which
+/// must parse. W-RULE-NO-CLAIM taught holds: and W-WALK-EMPTY a step on one line, and neither parsed.
+TEST_F(TestManual, EveryFormAHintTeachesParses) {
+  struct Form {
+    std::string code;
+    std::vector<std::string> taught;  ///< as the hint writes it
+    std::string written;              ///< a workspace that writes it out
+  };
+  const std::vector<Form> forms = {
+      {"W-PARENT-IGNORED",
+       {"write @refines <ID>"},
+       "package p {\n  module m {\n    requirement REQ-00001-1 {\n      title: A shall be\n    }\n"
+       "    requirement REQ-00002-1 {\n      title: B shall be\n      @refines REQ-00001-1\n    }\n  }\n}\n"},
+      {"W-OPERATION-NO-BEHAVIOUR",
+       {"sequence <interface>::<operation> { ... }"},
+       "package p {\n  interface api {\n    operation go() -> void\n  }\n  sequence api::go { }\n}\n"},
+      {"W-RULE-NO-CLAIM",
+       {"holds <condition>", "never <condition>"},
+       "package p {\n  module m {\n    class A {\n    }\n    rule r1 {\n      for class c in p@m\n      holds c = p@m::A\n    }\n"
+       "    rule r2 {\n      for class c in p@m\n      never c = p@m::A\n    }\n  }\n}\n"},
+      {"W-DEFINITION-NO-CASE",
+       {"if <literals>"},
+       "package p {\n  module m {\n    class A {\n    }\n    definition d(x) {\n      if x = p@m::A\n    }\n  }\n}\n"},
+      {"W-USECASE-OUTCOME-UNHANDLED",
+       {"sequence <interface>::<operation> / <outcome>"},
+       "package p {\n  interface api {\n    operation go() -> void\n  }\n  sequence api::go / refused { }\n}\n"},
+      {"W-SCENARIO-UNDECLARED",
+       {"sequence X / name"},
+       "package p {\n  module m {\n    class A {\n      + run() -> void\n    }\n    sequence A::run / failed { }\n  }\n}\n"},
+      {"E-RULE-PATTERN",
+       {"name(c) matches \"^I[A-Z]\""},
+       "package p {\n  module m {\n    rule r {\n      for class c in p@m\n      never name(c) matches \"^I[A-Z]\"\n    }\n  }\n}\n"},
+      {"W-WALK-UNDECLARED",
+       {"show:", "focus:", "highlight:", "at:"},
+       "package p {\n  module m {\n    class A {\n    }\n  }\n}\ndiagram CL_A {\n  kind: class\n  include: p@*\n}\n"
+       "diagram WALK_A {\n  kind: walkthrough\n  step First {\n    show: CL_A\n    focus: p@m::A\n    highlight: p@m::A\n"
+       "    at: p@m::A\n    text: The class A.\n  }\n}\n"},
+      {"W-WALK-EMPTY",
+       {"step <title> { }", "show: <diagram>", "text: <a sentence>", "each on a line of its own"},
+       "package p {\n  module m {\n    class A {\n    }\n  }\n}\ndiagram CL_A {\n  kind: class\n  include: p@*\n}\n"
+       "diagram WALK_A {\n  kind: walkthrough\n  step First {\n    show: CL_A\n    text: The class A.\n  }\n}\n"},
+  };
+  ds::parse::Parser parser;
+  for (const auto& form : forms) {
+    const auto* row = metamodel.codeOf(form.code);
+    ASSERT_NE(row, nullptr) << form.code;
+    for (const auto& taught : form.taught)
+      EXPECT_NE(row->fix.find(taught), std::string::npos) << form.code << " no longer teaches " << taught << ": " << row->fix;
+    const ds::parse::ParsedFile file = parser.parseText("form.ds", form.written);
+    EXPECT_FALSE(file.hasSyntaxErrors) << form.code << ": what it teaches does not parse at " << file.errorLine << ":" << file.errorColumn
+                                       << "\n"
+                                       << form.written;
+  }
+}
+
+/// Every code the documents name is one the engine reports (DS-621, audit A8: MET-12): the README, CONTRIBUTING and
+/// every page under doc/ cite no code the catalogue lacks.
+TEST_F(TestManual, EveryCodeTheDocumentsNameIsInTheCatalogue) {
+  const std::string root(DRIFTSPEC_SOURCE_DIR);
+  std::vector<std::filesystem::path> documents = {root + "/README.md", root + "/CONTRIBUTING.md"};
+  for (const auto& entry : std::filesystem::recursive_directory_iterator(root + "/doc"))
+    if (entry.is_regular_file() && entry.path().extension() == ".md") documents.push_back(entry.path());
+  const std::regex code("\\b[EW]-[A-Z0-9]+(-[A-Z0-9]+)+\\b");
+  std::size_t named = 0;
+  for (const auto& path : documents) {
+    std::ifstream in(path);
+    std::stringstream text;
+    text << in.rdbuf();
+    const std::string s = text.str();
+    for (std::sregex_iterator it(s.begin(), s.end(), code), end; it != end; ++it) {
+      ++named;
+      EXPECT_NE(metamodel.codeOf(it->str()), nullptr)
+          << path.filename().string() << " names " << it->str() << ", which the catalogue does not hold";
+    }
+  }
+  EXPECT_GT(named, 0U);
+}
+
 TEST_F(TestManual, TheCatalogueHoldsExactlyTheCodesTheEngineReports) {
   std::set<std::string> catalogued;
   for (const auto& c : metamodel.codes()) {

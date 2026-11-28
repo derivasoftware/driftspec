@@ -69,7 +69,22 @@ class TestMcp:
         assert {t["name"] for t in replies[2]["result"]["tools"]} >= {"live_open", "live_state", "live_comments"}
         assert json.loads(replies[3]["result"]["content"][0]["text"])["version"] == 1
         assert json.loads(replies[4]["result"]["content"][0]["text"]) == {"notes": 1} and session.annotations.notes[0]["id"] == "x"
-        assert replies[5]["error"]["message"] == "no tool live_nothing" and replies[6]["result"] == {}
+        assert replies[5]["error"] == {"code": -32602, "message": "no tool live_nothing"} and replies[6]["result"] == {}
+
+    def test_it_answers_the_json_rpc_error_codes(self, free_port):
+        lines = [
+            {"jsonrpc": "2.0", "id": 1, "method": "no/such"},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "live_open"}},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call"},
+            {"jsonrpc": "2.0", "method": "no/such/notification"},
+        ]
+        out = io.StringIO()
+        mcp(free_port, io.StringIO("".join(json.dumps(m) + "\n" for m in lines)), out)
+        replies = {r["id"]: r for r in map(json.loads, out.getvalue().splitlines())}
+        assert sorted(replies) == [1, 2, 3]
+        assert replies[1]["error"] == {"code": -32601, "message": "no method no/such"}
+        assert replies[2]["error"] == {"code": -32602, "message": "live_open needs workspace"}
+        assert replies[3]["error"] == {"code": -32602, "message": "tools/call names no tool"}
 
     def test_a_tool_that_fails_answers_an_error_result(self, free_port):
         out = io.StringIO()

@@ -1,6 +1,6 @@
 #include "ds/bind/ArtefactBinder.hpp"
 
-#include "ds/text/Text.hpp"
+#include "drift/core/text/Text.hpp"
 
 namespace ds {
 namespace bind {
@@ -31,7 +31,7 @@ void ArtefactBinder::bind(TSNode node, const BindContext& ctx) const {
   e.location = loc;
   fields_.bind(node, ctx, e);
   const std::string title = ctx.reader.fieldText(node, Field::title);
-  if (!title.empty()) e.fields["title"] = std::string(text::trimWhitespace(title));  // the one-line form
+  if (!title.empty()) e.fields["title"] = std::string(drift::core::text::trimWhitespace(title));  // the one-line form
   ctx.declare(e);
   if (!owner.empty()) {
     // nesting gives the relation (R3): a verification verifies the requirement it is in,
