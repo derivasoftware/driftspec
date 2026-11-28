@@ -894,7 +894,7 @@ package driftspec@ds {
     }
 
     verification VER-00355-1 {
-      status: draft
+      status: approved
       @requirement REQ-00079-2
       title: Integration tests confirm every form a code's hint teaches parses when written out, and every code the documents name is in the catalogue
       text:

@@ -413,7 +413,7 @@ package driftspec {
   }
 
   verification VER-00354-1 {
-    status: draft
+    status: approved
     @requirement SREQ-00012-1
     title: System tests confirm the README's example prints exactly the console block the README shows
     text:
