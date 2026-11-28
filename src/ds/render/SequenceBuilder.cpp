@@ -58,6 +58,7 @@ std::string SequenceBuilder::lifeline(const std::string& key, const std::string&
   }
   nodes.push_back(node);
   lifelineOf_[key] = key;
+  typeOf_[key] = typeId;
   return key;
 }
 
@@ -137,7 +138,11 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
         sender.empty() || sender == "self" || m->field("from-type").empty() ? selfLine : lineOf(m->field("from-type"), sender, seq.id);
     std::string target = selfLine;
     const std::string box = closedAround(typeId);
-    if (to == "self" && box.empty() && !typeId.empty() && typeId != selfLine) {
+    // a call on self from a method drawn on an object's lifeline (server: pool_server) stays on that lifeline: it is
+    // the same object, not a second one of its class (DS-585)
+    const auto selfType = typeOf_.find(selfLine);
+    const bool sameObject = typeId == selfLine || (selfType != typeOf_.end() && selfType->second == typeId);
+    if (to == "self" && box.empty() && !typeId.empty() && !sameObject) {
       // a function of another module (or of the class's module, called from a method) runs on that module's lifeline
       target = lifeline(typeId, shortName(typeId.substr(typeId.find_last_of('@') == std::string::npos ? 0 : typeId.find_last_of('@') + 1)),
                         "participant", typeId);

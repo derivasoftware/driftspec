@@ -65,11 +65,11 @@
         "location": "kinds/core/Greeter.ds:19"
       },
       "title": "hola@core::Greeter::format",
-      "to": "hola@core::Greeter"
+      "to": "hola@core::Greeter|greeter"
     },
     {
       "dashed": true,
-      "from": "hola@core::Greeter",
+      "from": "hola@core::Greeter|greeter",
       "kind": "message",
       "label": "text",
       "order": 6,
@@ -156,17 +156,6 @@
       "id": "hola@core::Greeter|greeter",
       "kind": "lifeline",
       "label": "greeter: Greeter",
-      "refs": {
-        "location": "kinds/core/Greeter.ds:7"
-      },
-      "title": "hola@core::Greeter"
-    },
-    {
-      "classifier": "participant",
-      "href": "#hola@core::Greeter",
-      "id": "hola@core::Greeter",
-      "kind": "lifeline",
-      "label": "Greeter",
       "refs": {
         "location": "kinds/core/Greeter.ds:7"
       },
