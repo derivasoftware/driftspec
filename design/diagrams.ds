@@ -8,7 +8,7 @@
 diagram engine-modules {                          // what the engine is made of: its modules, and which reads which
   kind: class                                     // each module's classes, closed into their module: argos reads them
   include: driftspec@ds@parse::*, driftspec@ds@bind::*, driftspec@ds@model::*, driftspec@ds@check::*
-  include: driftspec@ds@render::*, driftspec@ds@layout::*, driftspec@ds@scene::*, driftspec@ds@exporter::*
+  include: driftspec@ds@render::*, driftcore@drift@core::layout::*, driftspec@ds@scene::*, driftspec@ds@exporter::*
   open: driftspec@ds                              // the doors and the api: doors-and-use-cases, the-engine-in-process
 }
 
@@ -95,10 +95,11 @@ diagram how-a-diagram-is-drawn {                  // the drawing asked for: its 
 
 diagram how-a-diagram-is-laid-out {               // the engine each kind of drawing is placed by, and the routers for its arrows
   kind: class
-  include: driftspec@ds@layout::EngineFactory, driftspec@ds@layout::IEngine, driftspec@ds@layout::LayeredEngine
-  include: driftspec@ds@layout::GridEngine, driftspec@ds@layout::PackingEngine, driftspec@ds@layout::StackedEngine
-  include: driftspec@ds@layout::Graph, driftspec@ds@layout::Placement, driftspec@ds@layout::RouterFactory
-  include: driftspec@ds@layout::IRouter, driftspec@ds@layout::OrthogonalRouter, driftspec@ds@layout::CurvedRouter
+  include: driftspec@ds@scene::Layout, driftspec@ds@render::Layout   // driftspec's placers, which ask driftcore's layout (DS-603)
+  include: driftcore@drift@core::layout::EngineFactory, driftcore@drift@core::layout::IEngine, driftcore@drift@core::layout::LayeredEngine
+  include: driftcore@drift@core::layout::GridEngine, driftcore@drift@core::layout::PackingEngine, driftcore@drift@core::layout::StackedEngine
+  include: driftcore@drift@core::layout::Graph, driftcore@drift@core::layout::Placement, driftcore@drift@core::layout::RouterFactory
+  include: driftcore@drift@core::layout::IRouter, driftcore@drift@core::layout::OrthogonalRouter, driftcore@drift@core::layout::CurvedRouter
   hide: fields, methods
 }
 

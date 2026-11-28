@@ -7,7 +7,7 @@
 #include <utility>
 #include <vector>
 
-#include "ds/layout/SequenceGraph.hpp"
+#include "drift/core/layout/SequenceGraph.hpp"
 #include "ds/render/Ir.hpp"
 
 namespace ds {
@@ -20,7 +20,7 @@ class SequenceProjection {
  public:
   explicit SequenceProjection(const IrDocument& doc);
 
-  const layout::SequenceGraph& graph() const { return graph_; }
+  const drift::core::layout::SequenceGraph& graph() const { return graph_; }
   const std::vector<const IrNode*>& lanes() const { return lanes_; }            ///< the lifeline of each lane
   const std::vector<const IrEdge*>& messages() const { return messages_; }      ///< the edge of each message
   const std::vector<const IrNode*>& blocks() const { return blocks_; }          ///< the frame of each block
@@ -29,7 +29,7 @@ class SequenceProjection {
   std::map<std::string, std::size_t> takeLaneOf() { return std::move(laneOf_); }
 
  private:
-  layout::SequenceGraph graph_;
+  drift::core::layout::SequenceGraph graph_;
   std::vector<const IrNode*> lanes_;
   std::vector<const IrEdge*> messages_;
   std::vector<const IrNode*> blocks_;

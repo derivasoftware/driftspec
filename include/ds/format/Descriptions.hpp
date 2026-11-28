@@ -10,8 +10,8 @@
 
 #include "drift/core/emit/Sink.hpp"
 #include "drift/core/format/Description.hpp"
+#include "drift/core/layout/Box.hpp"
 #include "ds/check/Report.hpp"
-#include "ds/layout/Box.hpp"
 #include "ds/query/Query.hpp"
 #include "ds/render/Ir.hpp"
 #include "ds/render/Layout.hpp"
@@ -43,7 +43,7 @@ class SceneDescription : public drift::core::format::ADescription {
   /// says; -1 when none.
   int behaviourOf(const std::string& sequence) const;
   /// A box as its four whole numbers: x, y, w, h.
-  static void box(const layout::Box& b, drift::core::emit::ISink& out_sink);
+  static void box(const drift::core::layout::Box& b, drift::core::emit::ISink& out_sink);
   static void texts(const std::vector<std::string>& texts, drift::core::emit::ISink& out_sink);
   static void pairs(const std::vector<std::pair<std::string, std::string>>& pairs, drift::core::emit::ISink& out_sink);
 

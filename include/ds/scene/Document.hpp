@@ -7,7 +7,7 @@
 #include <utility>
 #include <vector>
 
-#include "ds/layout/Box.hpp"
+#include "drift/core/layout/Box.hpp"
 #include "ds/model/Model.hpp"
 
 namespace ds {
@@ -25,9 +25,9 @@ struct Node {
   std::string stereotype;  ///< the model kind it stands for: class, dataclass, function, enum, method, attribute, operation...
   std::string visibility;  ///< + or -
   std::vector<std::string> requirements;  ///< the requirements and constraints it is linked to
-  layout::Box full;                       ///< its place with every member drawn
+  drift::core::layout::Box full;          ///< its place with every member drawn
   bool lean = false;                      ///< whether it keeps a place when private members are hidden
-  layout::Box leanBox;                    ///< its place with private members hidden
+  drift::core::layout::Box leanBox;       ///< its place with private members hidden
 };
 
 /// A relation between two nodes of the scene, of one kind, with what produces it: the
@@ -155,8 +155,8 @@ struct RuleView {
 struct SceneDocument {
   std::vector<std::pair<std::string, std::string>> categories;  ///< each kind's category, for the viewer to group by (DS-427)
   std::vector<Node> nodes;
-  layout::Box world;
-  layout::Box leanWorld;
+  drift::core::layout::Box world;
+  drift::core::layout::Box leanWorld;
   std::vector<Link> links;
   std::vector<DiagramView> diagrams;
   std::map<std::string, std::string> titles;  ///< the title of every requirement and constraint a node links

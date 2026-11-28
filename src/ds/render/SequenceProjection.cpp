@@ -24,7 +24,7 @@ SequenceProjection::SequenceProjection(const IrDocument& doc) {
   for (const auto& n : doc.nodes) {
     if (n.kind != "frame" || n.span.first < 0) continue;
     blocks_.push_back(&n);
-    layout::SequenceBlock b{n.span.first, n.span.second, n.classifier.size(), n.label.size(), {}};
+    drift::core::layout::SequenceBlock b{n.span.first, n.span.second, n.classifier.size(), n.label.size(), {}};
     for (const auto& d : n.dividers) b.dividers.push_back(d.first);
     graph_.blocks.push_back(b);
   }

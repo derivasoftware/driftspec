@@ -323,7 +323,7 @@ package driftspec@ds {
       @requirement REQ-00217-1
       for class c in driftspec@ds@render
       where draws(c)
-      never depends(c, x), x in driftspec@ds@layout
+      never depends(c, x), x in driftcore@drift@core::layout
     }
 
     // what projects a diagram: the export, the projectors and what they are built of (DS-372)
@@ -756,13 +756,13 @@ package driftspec@ds {
     // row, frames that span rows as blocks; what each stands for kept beside it, in the same order (DS-464)
     class SequenceProjection {
       @requirement REQ-00007-1
-      - owns graph_: layout::SequenceGraph
+      - owns graph_: driftcore@drift@core::layout::SequenceGraph
       - refs many lanes_: std::vector<const IrNode*>
       - refs many messages_: std::vector<const IrEdge*>
       - refs many blocks_: std::vector<const IrNode*>
       - laneOf_: std::map<std::string, std::size_t>
       + SequenceProjection(doc: IrDocument)
-      + graph() -> layout::SequenceGraph
+      + graph() -> driftcore@drift@core::layout::SequenceGraph
       + lanes() -> std::vector<const IrNode*>
       + messages() -> std::vector<const IrEdge*>
       + blocks() -> std::vector<const IrNode*>
@@ -774,12 +774,12 @@ package driftspec@ds {
     // characters (DS-466); a sink that marks a cell in its text is measured with its marks (DS-464)
     class TableProjection {
       @requirement REQ-00007-1
-      - owns graph_: layout::TableGraph
+      - owns graph_: driftcore@drift@core::layout::TableGraph
       - words_: std::vector<std::vector<std::string>>
       + TableProjection(doc: IrDocument, marked: bool)
-      + graph() -> layout::TableGraph
+      + graph() -> driftcore@drift@core::layout::TableGraph
       + words() -> std::vector<std::vector<std::string>>   // each text's words, in the graph's reading order
-      - measured(text: std::string) -> layout::TableText
+      - measured(text: std::string) -> driftcore@drift@core::layout::TableText
     }
 
     // a table composed for a sink: projected as the sink writes its cells and placed by the layout's table engine
@@ -794,9 +794,9 @@ package driftspec@ds {
     // each text read back in the lines the engine broke it into
     sequence TableComposer::compose {
       local projection: TableProjection
-      local engine: layout::ITableEngine
-      -> layout::TableSpacing::of(advance, lineHeight) -> spacing
-      -> layout::EngineFactory::table(spacing) -> made
+      local engine: driftcore@drift@core::layout::ITableEngine
+      -> driftcore@drift@core::layout::TableSpacing::of(advance, lineHeight) -> spacing
+      -> driftcore@drift@core::layout::EngineFactory::table(spacing) -> made
       -> engine.place(graph) -> placed
       return figure
     }
@@ -832,12 +832,12 @@ package driftspec@ds {
     // what each place stands for read back from the projection
     sequence SequenceComposer::compose {
       local projection: SequenceProjection
-      local engine: layout::ISequenceEngine
+      local engine: driftcore@drift@core::layout::ISequenceEngine
       opt there is no lifeline / no-lane {
         return figure
       }
-      -> layout::SequenceSpacing::of(advance, lineHeight, smallAdvance, least) -> spacing
-      -> layout::EngineFactory::sequence(spacing) -> made
+      -> driftcore@drift@core::layout::SequenceSpacing::of(advance, lineHeight, smallAdvance, least) -> spacing
+      -> driftcore@drift@core::layout::EngineFactory::sequence(spacing) -> made
       -> engine.place(graph) -> placed
       return figure
     }
@@ -921,7 +921,12 @@ package driftspec@ds {
       - m_: Metrics
       + Layout(m: Metrics)
       + sizeOf(node: IrNode) -> Rect                                  // from its text alone
-      + place(doc: IrDocument, maxWidth: int, asItsKind: bool) -> LayoutResult   // layered, wrapped to the width, routed as its kind asks (DS-443)
+      + place(doc: IrDocument, maxWidth: int, asItsKind: bool) -> LayoutResult {   // layered, wrapped to the width, routed as its kind asks (DS-443)
+        @requirement REQ-00210-1                 // the drawing's nested boxes placed by driftcore's layout (DS-603)
+        @requirement REQ-00211-1                 // the layout is used here and knows nothing of the model
+        @requirement REQ-00212-1                 // the layout is used here and knows nothing of render
+        @requirement REQ-00213-1                 // the engine and the router reached through IEngine and IRouter, from their factories
+      }
       - static longest(lines: std::vector<std::string>) -> size_t
       - static isHierarchy(kind: std::string) -> bool   // inheritance or realization: a base above what derives (DS-477)
     }
@@ -931,8 +936,8 @@ package driftspec@ds {
     // the places come back in whole units
     sequence Layout::place {
       local node: IrNode
-      local engine: layout::IEngine           // from the layout's EngineFactory
-      local graph: layout::Graph
+      local engine: driftcore@drift@core::layout::IEngine           // from the layout's EngineFactory
+      local graph: driftcore@drift@core::layout::Graph
       loop each node of the document {
         -> sizeOf(node) -> size
       }

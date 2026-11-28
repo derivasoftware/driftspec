@@ -4,32 +4,32 @@
 #include <map>
 #include <string>
 
-#include "ds/layout/EngineFactory.hpp"
-#include "ds/layout/Frame.hpp"
-#include "ds/layout/Graph.hpp"
-#include "ds/layout/Placement.hpp"
+#include "drift/core/layout/EngineFactory.hpp"
+#include "drift/core/layout/Frame.hpp"
+#include "drift/core/layout/Graph.hpp"
+#include "drift/core/layout/Placement.hpp"
 
 namespace {
 
 /// The boxes of a placement by the identities of their frames, which the engine numbers in the order the graph is read:
 /// the root first, then each frame followed by its kids and its ports.
-std::map<std::string, ds::layout::Box> byId(const ds::layout::Frame& root, const ds::layout::Placement& placed) {
-  std::map<std::string, ds::layout::Box> out;
+std::map<std::string, drift::core::layout::Box> byId(const drift::core::layout::Frame& root, const drift::core::layout::Placement& placed) {
+  std::map<std::string, drift::core::layout::Box> out;
   std::size_t n = 0;
-  std::function<void(const ds::layout::Frame&)> walk = [&](const ds::layout::Frame& f) {
+  std::function<void(const drift::core::layout::Frame&)> walk = [&](const drift::core::layout::Frame& f) {
     if (n < placed.boxes.size()) out[f.id] = placed.boxes[n];
     ++n;
-    for (const ds::layout::Frame& k : f.kids) walk(k);
-    for (const ds::layout::Frame& p : f.ports) walk(p);
+    for (const drift::core::layout::Frame& k : f.kids) walk(k);
+    for (const drift::core::layout::Frame& p : f.ports) walk(p);
   };
   walk(root);
   return out;
 }
 
-using ds::layout::Box;
-using ds::layout::Frame;
-using ds::layout::Graph;
-using ds::layout::Placement;
+using drift::core::layout::Box;
+using drift::core::layout::Frame;
+using drift::core::layout::Graph;
+using drift::core::layout::Placement;
 
 /// The layout places nested boxes of given sizes, knowing nothing of what they stand for (REQ-00210-1): a graph of
 /// frames, packed by the engine the factory hands out, as the scene hands it a package of modules and units.
@@ -76,7 +76,7 @@ class TestLayoutPlacement : public ::testing::Test {
     graph.root = &root;
     graph.widths = kept;
     graph.following = following;
-    return ds::layout::EngineFactory::packing()->place(graph);
+    return drift::core::layout::EngineFactory::packing()->place(graph);
   }
   static bool inside(const Box& in, const Box& out) {
     return in.x >= out.x && in.y >= out.y && in.x + in.w <= out.x + out.w && in.y + in.h <= out.y + out.h;

@@ -6,14 +6,24 @@
 #include <limits>
 #include <set>
 
+#include "drift/core/layout/EngineFactory.hpp"
+#include "drift/core/layout/Frame.hpp"
+#include "drift/core/layout/Graph.hpp"
+#include "drift/core/layout/RouterFactory.hpp"
 #include "drift/core/text/Text.hpp"
-#include "ds/layout/EngineFactory.hpp"
-#include "ds/layout/Frame.hpp"
-#include "ds/layout/Graph.hpp"
-#include "ds/layout/RouterFactory.hpp"
 
 namespace ds {
 namespace render {
+
+namespace {
+
+// a state diagram's edges curve, any other's run orthogonally (DS-443): driftspec's choice, which driftcore's layout
+// leaves to the language; M5 hands it over as the Notation's (DS-603)
+std::unique_ptr<drift::core::layout::IRouter> routerOf(const std::string& kind, const drift::core::layout::Spacing& spacing) {
+  return kind == "state" ? drift::core::layout::RouterFactory::curved(spacing) : drift::core::layout::RouterFactory::orthogonal(spacing);
+}
+
+}  // namespace
 
 size_t Layout::longest(const std::vector<std::string>& lines) {
   size_t n = 0;
@@ -72,14 +82,14 @@ LayoutResult Layout::place(const IrDocument& doc, int maxWidth, bool asItsKind) 
     }
   }
   // the number each node takes in the order the graph is read (the root is 0); a node no root reaches has none
-  std::vector<std::size_t> number(n, layout::Edge::none);
+  std::vector<std::size_t> number(n, drift::core::layout::Edge::none);
   std::size_t next = 1;
-  std::function<layout::Frame(int)> frameOf = [&](int i) {
+  std::function<drift::core::layout::Frame(int)> frameOf = [&](int i) {
     const IrNode& node = doc.nodes[i];
     number[i] = next++;
-    layout::Frame f;
+    drift::core::layout::Frame f;
     if (node.kind == "container") {
-      f.arrangement = layout::Frame::Arrangement::Layered;
+      f.arrangement = drift::core::layout::Frame::Arrangement::Layered;
       f.label = static_cast<double>(static_cast<int>(node.label.size()) * m_.CHAR_W);
     } else {
       const Rect r = sizeOf(node);
@@ -89,17 +99,17 @@ LayoutResult Layout::place(const IrDocument& doc, int maxWidth, bool asItsKind) 
     for (int c : children[i]) f.kids.push_back(frameOf(c));
     return f;
   };
-  layout::Frame root;
+  drift::core::layout::Frame root;
   for (int r : roots) root.kids.push_back(frameOf(r));
-  layout::Graph graph;
+  drift::core::layout::Graph graph;
   graph.root = &root;
   graph.maxWidth = maxWidth;
   const auto numberOf = [&](const std::string& id) {
     const auto it = index.find(id);
-    return it == index.end() ? layout::Edge::none : number[it->second];
+    return it == index.end() ? drift::core::layout::Edge::none : number[it->second];
   };
   for (const IrEdge& e : doc.edges) graph.edges.push_back({numberOf(e.from), numberOf(e.to), isHierarchy(e.kind)});
-  layout::Spacing spacing;
+  drift::core::layout::Spacing spacing;
   spacing.channel = m_.CHAR_W;
   spacing.gapX = m_.GAP_X;
   spacing.gapY = m_.GAP_Y;
@@ -108,14 +118,14 @@ LayoutResult Layout::place(const IrDocument& doc, int maxWidth, bool asItsKind) 
   spacing.containerPad = m_.CONTAINER_PAD;
   spacing.containerLabelH = m_.CONTAINER_LABEL_H;
   spacing.aspect = m_.ASPECT;
-  const layout::Placement placed =
-      layout::EngineFactory::layered(spacing, asItsKind ? layout::RouterFactory::of(doc.kind, spacing) : nullptr)->place(graph);
+  const drift::core::layout::Placement placed =
+      drift::core::layout::EngineFactory::layered(spacing, asItsKind ? routerOf(doc.kind, spacing) : nullptr)->place(graph);
   LayoutResult out;
   out.placed.reserve(n);
   for (size_t i = 0; i < n; ++i) {
     Rect r;
     if (number[i] < placed.boxes.size()) {
-      const layout::Box& b = placed.boxes[number[i]];
+      const drift::core::layout::Box& b = placed.boxes[number[i]];
       r = {static_cast<int>(b.x), static_cast<int>(b.y), static_cast<int>(b.w), static_cast<int>(b.h)};
     }
     out.placed.push_back({&doc.nodes[i], r});
@@ -123,7 +133,7 @@ LayoutResult Layout::place(const IrDocument& doc, int maxWidth, bool asItsKind) 
   for (const auto& route : placed.routes) {
     Route& to = out.routes[route.first];
     for (const auto& p : route.second.points) to.points.push_back({static_cast<int>(p.first), static_cast<int>(p.second)});
-    to.curve = route.second.shape == layout::Route::Shape::curve;
+    to.curve = route.second.shape == drift::core::layout::Route::Shape::curve;
     if (route.second.label) to.label = Point{static_cast<int>(route.second.label->first), static_cast<int>(route.second.label->second)};
   }
   return out;

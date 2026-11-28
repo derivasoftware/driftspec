@@ -7,8 +7,8 @@
 namespace ds {
 namespace render {
 
-layout::TableText TableProjection::measured(const std::string& text) {
-  layout::TableText t;
+drift::core::layout::TableText TableProjection::measured(const std::string& text) {
+  drift::core::layout::TableText t;
   std::vector<std::string> words;
   std::istringstream in(text);
   std::string word;
@@ -29,7 +29,7 @@ TableProjection::TableProjection(const IrDocument& doc, bool marked) {
   graph_.corner = measured(t.corner);
   for (const std::string& heading : t.columns) graph_.columns.push_back(measured(heading));
   for (const IrRow& row : t.rows) {
-    layout::TableRow r;
+    drift::core::layout::TableRow r;
     r.label = measured(row.label);
     for (const IrCell& cell : row.cells) r.cells.push_back(measured(shown(cell)));
     graph_.rows.push_back(std::move(r));

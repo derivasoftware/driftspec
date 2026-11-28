@@ -4,11 +4,11 @@
 #include <map>
 #include <string>
 
+#include "drift/core/layout/EngineFactory.hpp"
+#include "drift/core/layout/Graph.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
-#include "ds/layout/EngineFactory.hpp"
-#include "ds/layout/Graph.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
 #include "ds/parse/Parser.hpp"
@@ -19,14 +19,14 @@ namespace {
 
 /// The boxes of a placement by the identities of their frames, which the engine numbers in the order the graph is read:
 /// the root first, then each frame followed by its kids and its ports.
-std::map<std::string, ds::layout::Box> byId(const ds::layout::Frame& root, const ds::layout::Placement& placed) {
-  std::map<std::string, ds::layout::Box> out;
+std::map<std::string, drift::core::layout::Box> byId(const drift::core::layout::Frame& root, const drift::core::layout::Placement& placed) {
+  std::map<std::string, drift::core::layout::Box> out;
   std::size_t n = 0;
-  std::function<void(const ds::layout::Frame&)> walk = [&](const ds::layout::Frame& f) {
+  std::function<void(const drift::core::layout::Frame&)> walk = [&](const drift::core::layout::Frame& f) {
     if (n < placed.boxes.size()) out[f.id] = placed.boxes[n];
     ++n;
-    for (const ds::layout::Frame& k : f.kids) walk(k);
-    for (const ds::layout::Frame& p : f.ports) walk(p);
+    for (const drift::core::layout::Frame& k : f.kids) walk(k);
+    for (const drift::core::layout::Frame& p : f.ports) walk(p);
   };
   walk(root);
   return out;
@@ -52,9 +52,9 @@ class TestScenePlacement : public ::testing::Test {
 TEST_F(TestScenePlacement, EveryBoxOfTheSceneIsWhereThePackingEnginePlacesTheProjectionsFrames) {
   const ds::scene::SceneDocument doc = ds::scene::Layout(model, metamodel).place();
   const ds::scene::Projection full(model, metamodel, false);
-  ds::layout::Graph graph;
+  drift::core::layout::Graph graph;
   graph.root = &full.root();
-  const auto boxes = byId(full.root(), ds::layout::EngineFactory::packing()->place(graph));
+  const auto boxes = byId(full.root(), drift::core::layout::EngineFactory::packing()->place(graph));
   ASSERT_FALSE(doc.nodes.empty());
   for (const auto& n : doc.nodes) {
     const auto it = boxes.find(n.id);

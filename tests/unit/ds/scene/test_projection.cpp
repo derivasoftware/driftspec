@@ -4,10 +4,10 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/layout/Frame.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
-#include "ds/layout/Frame.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
 #include "ds/parse/Parser.hpp"
@@ -15,7 +15,7 @@
 
 namespace {
 
-using ds::layout::Frame;
+using drift::core::layout::Frame;
 using ds::scene::Projection;
 
 /// What the scene places, before it is placed (DS-389): the model as nested frames, each sized by what it shows,
