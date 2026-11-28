@@ -188,15 +188,16 @@ package driftspec {
       tests/system/ds/test_qualification.cpp::TestQualification.EveryKindOfDiagramIsAViewOfTheModel
   }
 
-  verification SVER-00011-2 {
-    status: approved
-    @constraint CST-00001-1
+  verification SVER-00011-3 {
+    status: draft
+    @constraint CST-00001-2
     title: System tests confirm a hundred classes check, export and draw in under a hundred milliseconds
     text:
-      A generated workspace of a hundred classes with inheritance, ownership
-      and dependencies runs ds check, ds export and ds render -f svg each in
-      under one hundred milliseconds. Revises SVER-00011-1, which named
-      --svg (DS-80).
+      A generated workspace of a hundred classes with inheritance, ownership,
+      dependencies and ten behaviours, a class diagram and a sequence diagram,
+      runs ds check, ds export, ds render of each diagram as svg and of the
+      whole model each in under one hundred milliseconds. Revises
+      SVER-00011-2, whose workspace had no behaviour (DS-631).
     method: test
     tests:
       tests/system/ds/test_qualification.cpp::TestQualification.AHundredClassesCheckAndDrawInUnderAHundredMilliseconds
