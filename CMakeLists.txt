@@ -123,20 +123,21 @@ if(EMSCRIPTEN)
 else()
   FetchContent_MakeAvailable(nlohmann_json googletest cli11 miniz)
 endif()
-FetchContent_GetProperties(tree_sitter)
-if(NOT tree_sitter_POPULATED)
-  FetchContent_Populate(tree_sitter)
-endif()
-add_library(tree_sitter_runtime STATIC ${tree_sitter_SOURCE_DIR}/lib/src/lib.c)
-target_include_directories(
-  tree_sitter_runtime
-  PUBLIC ${tree_sitter_SOURCE_DIR}/lib/include
-  PRIVATE ${tree_sitter_SOURCE_DIR}/lib/src)
+
+# ---- driftcore: the fleet's language-free core (DS-569) ----------------------
+
+# Asked for by name, never pinned (cmake/fleet.cmake): a local copy when
+# FETCHCONTENT_SOURCE_DIR_DRIFTCORE names one, else the same change's branch,
+# else main. It builds the process's one tree-sitter runtime,
+# driftcore::tree_sitter, from the pin declared above, and its own build options
+# stay its own. Linked and not yet used (BUILD.md, B2): nothing driftspec draws
+# or writes changes.
+fleet_package(driftcore)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
 target_include_directories(driftspec_grammar PRIVATE grammar/src)
-target_link_libraries(driftspec_grammar PUBLIC tree_sitter_runtime)
+target_link_libraries(driftspec_grammar PUBLIC driftcore::tree_sitter)
 
 # ---- the engine --------------------------------------------------------------
 file(GLOB_RECURSE driftspec_SOURCES CONFIGURE_DEPENDS "src/ds/*.cpp")
@@ -266,7 +267,7 @@ add_library(
 target_include_directories(driftspec PUBLIC include)
 target_link_libraries(
   driftspec
-  PUBLIC driftspec_grammar nlohmann_json::nlohmann_json
+  PUBLIC driftspec_grammar nlohmann_json::nlohmann_json driftcore::driftcore
   PRIVATE miniz)
 
 # ---- the engine for a page in a browser (REQ-00113-1): ds.js and ds.wasm
