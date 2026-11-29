@@ -2,7 +2,7 @@
 // operations and the failures they say, as a consumer may know them; no sequence, no rule and nothing private (DS-604).
 // driftspec's catalogue is a Catalogue<Code> of these rows, its three severities places in this severity table
 // (model's Severity), and every finding of the engine one of these. The design of finding itself is driftcore's;
-// tools/check_core_surface.py keeps every name here in it. What driftspec asks of its findings stays its own: the
+// driftcore's tools/check_core_surface.py keeps every name here in it. What driftspec asks of its findings stays its own: the
 // requirements below are driftspec's, carried here because these types now meet them.
 package driftcore {
   package drift {

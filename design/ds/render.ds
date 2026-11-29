@@ -568,7 +568,7 @@ module ds {
 
 // The part of driftcore's render (drift::core::render) that driftspec uses, as a consumer may know it: its
 // types and their public operations; no sequence, no rule, nothing private (DS-647). The design of render itself is
-// driftcore's; tools/check_core_surface.py keeps every name here in it.
+// driftcore's; driftcore's tools/check_core_surface.py keeps every name here in it.
 package driftcore {
   package drift {
     module core {

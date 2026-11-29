@@ -3,7 +3,7 @@
 // where the boxes land and how the edges run come out, knowing nothing of what a box stands for. The scene and render
 // project their content into boxes and read the places back, through an IEngine the factory hands them. What
 // driftspec promises of its layout stays here, as its requirements and the rules its own modules keep; below them,
-// the part of driftcore's layout that driftspec uses, which tools/check_core_surface.py keeps equal to driftcore's
+// the part of driftcore's layout that driftspec uses, which driftcore's tools/check_core_surface.py keeps equal to driftcore's
 // design.
 
 package driftspec@drift {
@@ -151,7 +151,7 @@ module ds {
 
 // The part of driftcore's layout (drift::core::layout) that driftspec names: its types, their public
 // operations, its functions and the failures they say, as a consumer may know them; no sequence, no rule and
-// nothing private. The design of layout itself is driftcore's; tools/check_core_surface.py keeps every name
+// nothing private. The design of layout itself is driftcore's; driftcore's tools/check_core_surface.py keeps every name
 // here in it.
 package driftcore {
   package drift {

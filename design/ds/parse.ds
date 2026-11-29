@@ -202,7 +202,7 @@ module ds {
 
 // The part of driftcore's parse (drift::core::parse) that driftspec names: its types, their public
 // operations, its functions and the failures they say, as a consumer may know them; no sequence, no rule and
-// nothing private. The design of parse itself is driftcore's; tools/check_core_surface.py keeps every name
+// nothing private. The design of parse itself is driftcore's; driftcore's tools/check_core_surface.py keeps every name
 // here in it.
 package driftcore {
   package drift {
