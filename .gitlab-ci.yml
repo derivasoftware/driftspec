@@ -274,12 +274,12 @@ identity:
   script:
     - |
       set -euo pipefail
-      base="${CI_MERGE_REQUEST_DIFF_BASE_SHA:?the merge request's base}"
+      base="${CI_MERGE_REQUEST_DIFF_BASE_SHA:?no merge request base}"
       wt="$CI_PROJECT_DIR/../identity-base-$CI_JOB_ID"
       git fetch -q --depth=1 origin "$base"
       git worktree add -q --detach "$wt" "$base"
       (
-        unset FLEET_CHANGE CI_MERGE_REQUEST_SOURCE_BRANCH_NAME  # the base takes driftcore's main (cmake/fleet.cmake)
+        unset FLEET_CHANGE CI_MERGE_REQUEST_SOURCE_BRANCH_NAME  # the base takes the main of driftcore (cmake/fleet.cmake)
         export CCACHE_BASEDIR="$wt" CFLAGS="-ffile-prefix-map=$wt/=" CXXFLAGS="-ffile-prefix-map=$wt/="
         cmake -S "$wt" -B "$wt/build-ci" -DCMAKE_BUILD_TYPE=Release
         cmake --build "$wt/build-ci" --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}" --target ds

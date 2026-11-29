@@ -82,7 +82,7 @@ class Gate:
         with tempfile.TemporaryDirectory() as t:
             tmp = pathlib.Path(t)
             css = tmp / "reader.css"
-            css.write_text(":root{--ink:#123456}</style><script>alert(1)</script>\n")
+            css.write_text(":root{--ink:black}</style><script>alert(1)</script>\n")  # a reader's stylesheet that tries to leave its tag
             self.same(f"{ws} check", ["check", ws], ws)
             self.same(f"{ws} check --json", ["check", ws, "--json"], ws)
             self.same(f"{ws} export", ["export", ws], ws)
