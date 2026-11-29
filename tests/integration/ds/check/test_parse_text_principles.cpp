@@ -3,12 +3,13 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/parse/Parser.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
@@ -27,7 +28,7 @@ class TestParseTextPrinciples : public ::testing::Test {
   static std::vector<std::string> broken(const std::vector<Edit>& edits) {
     const ds::model::Metamodel metamodel;
     ds::model::Model model{metamodel};
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     for (auto file : parser.parseDirectory(std::string(DRIFTSPEC_SOURCE_DIR) + "/design")) {
       for (const Edit& edit : edits) {
@@ -53,28 +54,47 @@ class TestParseTextPrinciples : public ::testing::Test {
     return false;
   }
 
-  const std::string noModel = "driftspec@ds@parse::parse-knows-no-model";
-  const std::string parseClasses = "driftspec@ds@parse::parse-operations-belong-to-classes";
+  const std::string noModel = "driftspec@ds@parse-knows-no-model";
+  const std::string parseClasses = "driftspec@ds@parse-operations-belong-to-classes";
+  const std::string languageNoModel = "driftspec@ds@parse-language-knows-no-model";
+  const std::string languageClasses = "driftspec@ds@parse-language-operations-belong-to-classes";
   const std::string textAlone = "driftspec@ds@text-depends-on-no-engine-module";
   const std::string textStateless = "driftspec@ds@text-holds-no-state";
 };
 
 TEST_F(TestParseTextPrinciples, TheDesignOfDsKeepsTheRulesOfParseAndText) {
   const std::vector<std::string> rules = broken({});
-  for (const std::string& rule : {noModel, parseClasses, textAlone, textStateless}) EXPECT_FALSE(has(rules, rule)) << rule;
+  for (const std::string& rule : {noModel, parseClasses, languageNoModel, languageClasses, textAlone, textStateless})
+    EXPECT_FALSE(has(rules, rule)) << rule;
 }
 
 TEST_F(TestParseTextPrinciples, AClassOfParseThatKnowsTheModelIsTold) {
-  const std::vector<std::string> rules = broken({{"ds/parse.ds", "    class TreeReader {", "      - refs model_: model::Model\n"}});
+  const std::vector<std::string> rules =
+      broken({{"ds/parse.ds", "        class TreeReader {", "          - refs model_: driftspec@ds@model::Model\n"}});
   EXPECT_TRUE(has(rules, noModel));
   EXPECT_FALSE(has(rules, parseClasses));
 }
 
 TEST_F(TestParseTextPrinciples, AFunctionOfParseIsTold) {
   const std::vector<std::string> rules =
-      broken({{"ds/parse.ds", "  module parse {", "    function loose(text: std::string) -> std::string\n"}});
+      broken({{"ds/parse.ds", "      module parse {", "        function loose(text: std::string) -> std::string\n"}});
   EXPECT_TRUE(has(rules, parseClasses));
   EXPECT_FALSE(has(rules, noModel));
+}
+
+/// driftspec's own parse, its language, keeps the same two rules (DS-649).
+TEST_F(TestParseTextPrinciples, ALanguageOfParseThatKnowsTheModelIsTold) {
+  const std::vector<std::string> rules =
+      broken({{"ds/parse.ds", "    class DriftSpecLanguage {", "      - refs model_: driftspec@ds@model::Model\n"}});
+  EXPECT_TRUE(has(rules, languageNoModel));
+  EXPECT_FALSE(has(rules, languageClasses));
+}
+
+TEST_F(TestParseTextPrinciples, AFunctionOfDriftSpecsOwnParseIsTold) {
+  const std::vector<std::string> rules =
+      broken({{"ds/parse.ds", "  module parse {", "    function loose(text: std::string) -> std::string\n"}});
+  EXPECT_TRUE(has(rules, languageClasses));
+  EXPECT_FALSE(has(rules, languageNoModel));
 }
 
 TEST_F(TestParseTextPrinciples, AFunctionOfTextThatKnowsTheModelIsTold) {

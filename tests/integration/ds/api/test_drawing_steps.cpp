@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "IrJson.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/api/Workspace.hpp"
 #include "ds/bind/Binder.hpp"
@@ -15,7 +16,7 @@
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 #include "ds/render/IrExport.hpp"
 
 namespace {
@@ -58,7 +59,7 @@ class TestDrawingSteps : public ::testing::Test {
   std::string irWith(const ds::api::Files& files, const std::string& diagram, const ds::check::Selection& selection) const {
     ds::model::Model model{metamodel};
     ds::bind::Binder binder(model, metamodel);
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     for (const auto& f : files) binder.bind(parser.parseText(f.first, f.second));
     ds::check::CheckerFactory::make(model, metamodel, selection)->run(binder.notes());
     return ds::test::irJson(ds::render::IrExport(model, metamodel), "diagram:" + diagram);

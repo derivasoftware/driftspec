@@ -2,13 +2,14 @@
 
 #include "drift/core/emit/NotImplemented.hpp"
 #include "drift/core/emit/SinkFactory.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/check/Report.hpp"
 #include "ds/export/JsonExport.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Identity.hpp"
 #include "ds/model/SequenceTree.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 #include "ds/query/Query.hpp"
 #include "ds/query/Walk.hpp"
 
@@ -41,8 +42,8 @@ void Workspace::reload(const Files& files) {
 }
 
 void Workspace::parse(const Files& files) {
-  parse::Parser parser;
-  std::map<std::string, parse::ParsedFile> kept;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
+  std::map<std::string, drift::core::parse::ParsedFile> kept;
   for (const auto& [path, text] : files) {
     const auto held = parsed_.find(path);
     kept[path] = held != parsed_.end() && held->second.text == text ? held->second : parser.parseText(path, text);
@@ -50,8 +51,8 @@ void Workspace::parse(const Files& files) {
   parsed_ = std::move(kept);
 }
 
-std::vector<parse::ParsedFile> Workspace::files() const {
-  std::vector<parse::ParsedFile> out;
+std::vector<drift::core::parse::ParsedFile> Workspace::files() const {
+  std::vector<drift::core::parse::ParsedFile> out;
   for (const auto& p : parsed_) out.push_back(p.second);
   return out;
 }

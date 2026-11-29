@@ -4,6 +4,7 @@
 #include <string>
 
 #include "IrJson.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "drift/core/render/Ir.hpp"
 #include "drift/core/render/Layout.hpp"
 #include "drift/core/render/Svg.hpp"
@@ -13,7 +14,7 @@
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 #include "ds/render/IrExport.hpp"
 #include "ds/render/Look.hpp"
 
@@ -31,7 +32,7 @@ const drift::core::theme::Theme& theme() { return look().theme(); }
 class TestStateView : public ::testing::Test {
  protected:
   nlohmann::json draw(const std::string& corpus, const std::string& diagram) {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_CORPUS_DIR) + "/" + corpus)) binder.bind(f);
     ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());

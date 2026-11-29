@@ -21,7 +21,7 @@ class SignatureBinder {
   /// The identity an operation written in `node` takes (DS-455): `bare` (owner::name), or, when another operation of
   /// its owner is written with the same name, `bare(T1, T2)`, its parameter types as written, whitespace normalised.
   /// Decided where it is bound, from what is written beside it, so nothing is renamed after.
-  static std::string identityOf(const parse::TreeReader& reader, TSNode node, const std::string& bare);
+  static std::string identityOf(const drift::core::parse::TreeReader& reader, TSNode node, const std::string& bare);
   /// A type as an overload's identity writes it (DS-455): trimmed, each run of whitespace one space.
   static std::string normalised(std::string_view type);
 

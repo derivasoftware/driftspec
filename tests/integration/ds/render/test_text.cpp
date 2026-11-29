@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include "IrJson.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "drift/core/render/Ir.hpp"
 #include "drift/core/render/Text.hpp"
 #include "drift/core/theme/Theme.hpp"
@@ -9,7 +10,7 @@
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 #include "ds/render/IrExport.hpp"
 #include "ds/render/Look.hpp"
 
@@ -30,7 +31,7 @@ class TestText : public ::testing::Test {
   ds::model::Model model{metamodel};
 
   void SetUp() override {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_CORPUS_DIR) + "/static")) binder.bind(f);
     ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
@@ -107,7 +108,7 @@ TEST_F(TestText, BoxesDoNotCollideOnTheGrid) {
 TEST_F(TestText, FramesOpeningAtTheSameMessageStackTheirHeaders) {
   // DS-13: a loop whose first step is a loop drew both headers on one row (┌ l┌ loop N)
   ds::model::Model nested{metamodel};  // a workspace of its own, not the static corpus
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(nested, metamodel);
   binder.bind(parser.parseText("l.ds",
                                "package app {\n"

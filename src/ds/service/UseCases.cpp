@@ -5,13 +5,14 @@
 
 #include "drift/core/emit/NotImplemented.hpp"
 #include "drift/core/emit/SinkFactory.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "drift/core/render/Text.hpp"
 #include "ds/export/JsonExport.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/format/FormatFactory.hpp"
 #include "ds/model/Identity.hpp"
 #include "ds/model/Manual.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 #include "ds/render/Drawings.hpp"
 
 namespace ds {
@@ -248,7 +249,7 @@ Outcome LearnLanguage::run(const model::Model&, const Request& request, drift::c
 // ---- UC-00007-1 ------------------------------------------------------------------------------------------------
 
 std::vector<std::string> EditDesign::expectedAt(const std::string& text, int line, int column) const {
-  parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   return parser.expectedAt(text, line, column);
 }
 

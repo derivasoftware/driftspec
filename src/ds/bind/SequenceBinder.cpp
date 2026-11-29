@@ -8,14 +8,15 @@
 #include "drift/core/text/Text.hpp"
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Metamodel.hpp"
+#include "ds/parse/Field.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::parse::TreeReader;
 using drift::core::text::join;
 using drift::core::text::splitTrimmed;
 using parse::Field;
-using parse::TreeReader;
 
 // ---- process artefacts: requirement, verification, constraint (R5, R18) ------
 

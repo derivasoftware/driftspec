@@ -3,13 +3,14 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/parse/Parser.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
 #include "ds/machine/Subject.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
@@ -18,7 +19,7 @@ class TestSubject : public ::testing::Test {
  protected:
   /// The model of a module `m` of a package `p` that holds the text given.
   void load(const std::string& body) {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     binder.bind(parser.parseText("a.ds", "package p {\n  module m {\n" + body + "  }\n}\n"));
     ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());

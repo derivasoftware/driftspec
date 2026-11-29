@@ -6,13 +6,14 @@
 #include "drift/core/text/Text.hpp"
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Metamodel.hpp"
+#include "ds/parse/Field.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::parse::TreeReader;
 using drift::core::text::join;
 using parse::Field;
-using parse::TreeReader;
 
 std::string AnnotationBinder::relationOf(model::Kind from, const model::AnnotationSpec& spec) {
   return from == model::Kind::Verification && !spec.onVerification.empty() ? spec.onVerification : spec.relation;

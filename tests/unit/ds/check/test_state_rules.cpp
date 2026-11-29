@@ -3,12 +3,13 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/parse/Parser.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
@@ -19,7 +20,7 @@ class TestStateRules : public ::testing::Test {
   std::vector<std::string> codes(const std::string& body) {
     const ds::model::Metamodel metamodel;
     ds::model::Model model{metamodel};
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     binder.bind(parser.parseText("a.ds", "package p {\n  module m {\n" + body + "  }\n}\n"));
     ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());

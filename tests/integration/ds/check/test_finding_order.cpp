@@ -4,10 +4,11 @@
 #include <tuple>
 #include <vector>
 
+#include "drift/core/parse/Parser.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
@@ -27,7 +28,7 @@ class TestFindingOrder : public ::testing::Test {
 };
 
 TEST_F(TestFindingOrder, TheFindingsAndTheCoverageOfADesignAreInTheOrderOfWhereAndWhat) {
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   // the audit and the levels corpora have findings and coverage from several steps, some on one line
   for (const char* corpus : {"/audit", "/levels"}) {
     const ds::model::Model model = ds::api::Api(metamodel).load(parser.parseDirectory(std::string(DRIFTSPEC_CORPUS_DIR) + corpus));

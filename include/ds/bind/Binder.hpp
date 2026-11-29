@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/parse/Parser.hpp"
 #include "ds/bind/AnnotationBinder.hpp"
 #include "ds/bind/BindContext.hpp"
 #include "ds/bind/Dispatch.hpp"
@@ -21,7 +22,6 @@
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
 
 namespace ds {
 namespace bind {
@@ -34,7 +34,7 @@ class Binder {
   /// Binds into `model`, reading the language from `metamodel` (DS-341): what an annotation means, which ones it knows.
   Binder(model::Model& model, const model::Metamodel& metamodel);
   Binder(const Binder&) = delete;  // the binders hold the parts it owns, and the table points at the binders
-  void bind(const parse::ParsedFile& file);
+  void bind(const drift::core::parse::ParsedFile& file);
 
   /// What binding leaves for the checker (DS-354): the checker reads this, never the binder.
   const Notes& notes() const { return notes_; }

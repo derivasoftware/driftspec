@@ -3,6 +3,8 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/parse/Parser.hpp"
+#include "drift/core/parse/TreeReader.hpp"
 #include "ds/bind/AnnotationBinder.hpp"
 #include "ds/bind/BindContext.hpp"
 #include "ds/bind/ClassBinder.hpp"
@@ -18,13 +20,12 @@
 #include "ds/bind/TypeBinder.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
-#include "ds/parse/TreeReader.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
+using drift::core::parse::TreeReader;
 using ds::parse::Field;
-using ds::parse::TreeReader;
 
 /// The parts every construct shares and a file read, for one binder's tests.
 class TestClassBinder : public ::testing::Test {
@@ -32,7 +33,7 @@ class TestClassBinder : public ::testing::Test {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
   ds::bind::Notes notes;
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   const ds::bind::FieldBinder fields{};
   const ds::bind::AnnotationBinder annotations{};
   const ds::bind::ExtensionBinder extensions{annotations};
@@ -45,7 +46,7 @@ class TestClassBinder : public ::testing::Test {
   const ds::bind::ModuleBinder modules{fields, annotations};
   const ds::bind::ClassBinder classes{fields, annotations, extensions, members};
   const ds::bind::Dispatch dispatch{parser.language(), {&packages, &modules, &classes}};
-  ds::parse::ParsedFile file;
+  drift::core::parse::ParsedFile file;
 
   /// The first node of `type` under `node`, depth first.
   static TSNode find(TSNode node, const char* type) {
@@ -59,7 +60,7 @@ class TestClassBinder : public ::testing::Test {
   /// Binds `text` with the binders of the table, from its root.
   void bindText(const std::string& text) {
     file = parser.parseText("a.ds", text);
-    const ds::parse::TreeReader reader(file);
+    const drift::core::parse::TreeReader reader(file);
     const ds::bind::BindContext ctx{model, notes, reader, metamodel, dispatch, "", ""};
     ctx.children(reader.root());
   }

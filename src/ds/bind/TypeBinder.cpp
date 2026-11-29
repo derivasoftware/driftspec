@@ -6,15 +6,16 @@
 #include "drift/core/text/Text.hpp"
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Metamodel.hpp"
+#include "ds/parse/Field.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::parse::TreeReader;
 using drift::core::text::join;
 using parse::Field;
-using parse::TreeReader;
 
-std::vector<std::string> TypeBinder::params(const parse::TreeReader& reader, TSNode node) {
+std::vector<std::string> TypeBinder::params(const drift::core::parse::TreeReader& reader, TSNode node) {
   std::vector<std::string> out;
   if (ts_node_is_null(node)) return out;
   for (uint32_t i = 0; i < ts_node_named_child_count(node); ++i) out.push_back(reader.fieldText(ts_node_named_child(node, i), Field::name));

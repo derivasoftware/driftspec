@@ -4,10 +4,11 @@
 #include <string>
 
 #include "drift/core/emit/JsonSink.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/export/JsonExport.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
@@ -70,7 +71,7 @@ TEST_F(TestExportOfADesign, TheThreeArraysCarryWhatTheTextDeclaresRelatesAndGets
 }
 
 TEST_F(TestExportOfADesign, TheCompactFormSaysTheSameOnOneLine) {
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   const ds::model::Model model = ds::api::Api(metamodel).load({parser.parseText("a.ds", kDesign)});
   drift::core::emit::JsonSink indented(true, true), flat(false, true);
   ds::exporter::JsonExport(metamodel).render(model, indented);

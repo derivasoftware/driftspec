@@ -3,13 +3,14 @@
 #include <set>
 #include <string>
 
+#include "drift/core/parse/Parser.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Report.hpp"
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 #include "ds/query/Query.hpp"
 
 namespace {
@@ -21,7 +22,7 @@ class TestCoverage : public ::testing::Test {};
 TEST_F(TestCoverage, AnAbsenceIsNoFindingAndTheQueryAnswersIt) {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds",
                                "package shop {\n"
@@ -55,7 +56,7 @@ TEST_F(TestCoverage, AnAbsenceIsNoFindingAndTheQueryAnswersIt) {
 TEST_F(TestCoverage, AnApprovedRequirementNothingRealisesAndAConstraintNothingVerifiesAreCoverage) {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds",
                                "package p {\n"
@@ -120,7 +121,7 @@ TEST_F(TestCoverage, AnApprovedRequirementNothingRealisesAndAConstraintNothingVe
 TEST_F(TestCoverage, ARuleThatHoldsAConstraintAnswersForItAndIsAnsweredByIt) {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds",
                                "package p {\n"

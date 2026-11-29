@@ -7,10 +7,10 @@
 #include <vector>
 
 #include "drift/core/emit/Sink.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "ds/check/Selection.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
 #include "ds/query/Query.hpp"
 #include "ds/service/UseCases.hpp"
 
@@ -99,7 +99,7 @@ class Workspace {
   /// The files given parsed, each one the workspace holds with the same text kept as it was parsed (DS-420).
   void parse(const Files& files);
   /// The files it holds, as parsed, in the order of their paths.
-  std::vector<parse::ParsedFile> files() const;
+  std::vector<drift::core::parse::ParsedFile> files() const;
   /// Texts as a JSON list; one text as a JSON string; relations as the export writes them.
   static std::string texts(const std::vector<std::string>& list);
   static std::string text(const std::string& value);
@@ -115,9 +115,9 @@ class Workspace {
   Output output_;
   std::string diagram_;
   bool given_ = false;  ///< made for an output (the doors before DS-409): every reload checks what that output reads
-  std::map<std::string, parse::ParsedFile> parsed_;        ///< each file as it was last parsed, by its path
-  check::Selection selection_ = check::Selection::of({});  ///< the steps its model is checked with
-  bool stale_ = true;                                      ///< the files changed since its model was checked, or it was never checked
+  std::map<std::string, drift::core::parse::ParsedFile> parsed_;  ///< each file as it was last parsed, by its path
+  check::Selection selection_ = check::Selection::of({});         ///< the steps its model is checked with
+  bool stale_ = true;  ///< the files changed since its model was checked, or it was never checked
   std::size_t loads_ = 0;
   model::Model model_;
 };

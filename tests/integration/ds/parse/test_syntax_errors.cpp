@@ -2,7 +2,8 @@
 
 #include <string>
 
-#include "ds/parse/Parser.hpp"
+#include "drift/core/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
@@ -11,7 +12,7 @@ namespace {
 class TestSyntaxErrors : public ::testing::Test {
  protected:
   static std::string detailOf(const std::string& text) {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     const auto file = parser.parseText("x.ds", text);
     EXPECT_TRUE(file.hasSyntaxErrors);
     return file.errorDetail;

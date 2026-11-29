@@ -17,9 +17,9 @@ class FormulaBinder {
 
  private:
   /// A term of a literal: a field of an entity, a variable or a value, as the form writes it.
-  static model::Term termOf(const parse::TreeReader& reader, TSNode node);
+  static model::Term termOf(const drift::core::parse::TreeReader& reader, TSNode node);
   /// The text of a clause after its keyword, for the card and the export.
-  static std::string clauseText(const parse::TreeReader& reader, TSNode clause);
+  static std::string clauseText(const drift::core::parse::TreeReader& reader, TSNode clause);
 };
 
 }  // namespace bind

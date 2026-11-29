@@ -173,7 +173,7 @@ package driftspec@ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel     // what an annotation means, and which ones it knows (DS-341)
       + Binder(model: model::Model, metamodel: model::Metamodel)
-      + bind(file: parse::ParsedFile) -> void
+      + bind(file: driftcore@drift@core::parse::ParsedFile) -> void
       - owns notes_: Notes
       + notes() -> Notes
       - owns fields_: FieldBinder
@@ -193,7 +193,7 @@ package driftspec@ds {
     // writing through one context into the model and the notes (DS-354). The table sends each to the binder of its
     // kind (DS-355, DS-356), which the binder knows as INodeBinder (DS-365).
     sequence Binder::bind {
-      local reader: parse::TreeReader
+      local reader: driftcore@drift@core::parse::TreeReader
       local ctx: BindContext
       self -> reader.root() -> root
       self -> ctx.children(root)
@@ -362,10 +362,10 @@ package driftspec@ds {
       @requirement REQ-00199-1
       @requirement REQ-00172-1
       @requirement REQ-00053-3
-      + BindContext(model: model::Model, notes: Notes, reader: parse::TreeReader, metamodel: model::Metamodel, dispatch: Dispatch, scope: std::string, owner: std::string)   // given whole (DS-424)
+      + BindContext(model: model::Model, notes: Notes, reader: driftcore@drift@core::parse::TreeReader, metamodel: model::Metamodel, dispatch: Dispatch, scope: std::string, owner: std::string)   // given whole (DS-424)
       + refs model: model::Model
       + refs notes: Notes
-      + refs reader: parse::TreeReader
+      + refs reader: driftcore@drift@core::parse::TreeReader
       + scope: std::string
       + owner: std::string
       + within(inner: std::string, holder: std::string) -> BindContext
@@ -477,8 +477,8 @@ package driftspec@ds {
       + bind(node: TSNode, ctx: BindContext, out_entity: model::Entity) -> void {
         @requirement REQ-00095-2
       }
-      - static termOf(reader: parse::TreeReader, node: TSNode) -> model::Term
-      - static clauseText(reader: parse::TreeReader, clause: TSNode) -> std::string
+      - static termOf(reader: driftcore@drift@core::parse::TreeReader, node: TSNode) -> model::Term
+      - static clauseText(reader: driftcore@drift@core::parse::TreeReader, clause: TSNode) -> std::string
     }
     class InterfaceBinder : INodeBinder {    // an interface of a box and its operations (DS-356)
       - refs fields_: FieldBinder
@@ -531,7 +531,7 @@ package driftspec@ds {
         @requirement REQ-00112-1
       }
       // the identity an operation takes: bare, or with its parameter types when its owner writes another of the name (DS-455)
-      + static identityOf(reader: parse::TreeReader, node: TSNode, bare: std::string) -> std::string {
+      + static identityOf(reader: driftcore@drift@core::parse::TreeReader, node: TSNode, bare: std::string) -> std::string {
         @requirement REQ-00252-1
       }
       + static normalised(type: std::string_view) -> std::string {   // a type as an overload's identity writes it
@@ -543,7 +543,7 @@ package driftspec@ds {
         @requirement REQ-00028-2
         @requirement REQ-00024-3
       }
-      + static params(reader: parse::TreeReader, node: TSNode) -> std::vector<std::string>
+      + static params(reader: driftcore@drift@core::parse::TreeReader, node: TSNode) -> std::vector<std::string>
       - static isOwnership(relation: std::string) -> bool
       - static contains(items: std::vector<std::string>, item: std::string) -> bool
     }

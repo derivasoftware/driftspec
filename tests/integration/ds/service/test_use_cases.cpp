@@ -11,10 +11,11 @@
 
 #include "drift/core/emit/NotImplemented.hpp"
 #include "drift/core/emit/SinkFactory.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 #include "ds/service/UseCases.hpp"
 
 namespace {
@@ -51,7 +52,7 @@ class TestUseCases : public ::testing::Test {
   ds::model::Model load(const std::string& ws, ds::api::Output output, const std::string& diagram = "") const {
     const fs::path here = fs::current_path();
     fs::current_path(kGolden + "/workspaces");
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::model::Model model = ds::api::Api(metamodel).load(parser.parseDirectory(ws), output, diagram);
     fs::current_path(here);
     return model;
@@ -157,7 +158,7 @@ TEST_F(TestUseCases, EachUseCaseDescribesWhatItsDoorWritesByteForByte) {
 
 TEST_F(TestUseCases, EachUseCaseEndsInAnOutcomeItsUseCaseDeclares) {
   // the outcomes design/usecases.ds declares, by use case; the door's own (bad-usage, no-workspace) are left to it
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   const ds::model::Model design =
       ds::api::Api(metamodel).load(parser.parseDirectory(std::string(DRIFTSPEC_SOURCE_DIR) + "/design"), ds::api::Output::Model);
   const std::map<std::string, std::string> uc = {{"check-design", "UC-00001-1"},   {"see-design", "UC-00002-2"},
@@ -267,8 +268,8 @@ TEST_F(TestUseCases, SeeDesignWritesTheViewersPageFramedOnADiagram) {
 /// by finding, and not drawn; one that is missing while files do not read whole names them all. Not asked whole, as an
 /// editor asks, it draws what it can.
 TEST_F(TestUseCases, SeeDesignAskedWholeSaysADiagramThatDidNotReadWhole) {
-  ds::parse::Parser parser;
-  const std::vector<ds::parse::ParsedFile> files = {
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
+  const std::vector<drift::core::parse::ParsedFile> files = {
       parser.parseText("broken/a.ds",
                        "package p {\n  module m {\n    class A {\n    }\n  }\n}\ndiagram CL_A {\n  kind: class\n  include: p@m::*\n}\n"),
       parser.parseText("broken/b.ds", "package p {\n  module m {\n    class B {\n"),

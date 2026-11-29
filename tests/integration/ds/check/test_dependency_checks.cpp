@@ -3,12 +3,13 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/parse/Parser.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
@@ -19,7 +20,7 @@ class TestDependencyChecks : public ::testing::Test {
   ds::model::Model model{metamodel};
 
   void load(const std::string& consumer) {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     const auto file = parser.parseText("a.ds",
                                        "package p {\n"
@@ -97,7 +98,7 @@ TEST_F(TestDependencyChecks, CallingTheClassBehindAnInterfaceFromOutsideGoesArou
 TEST_F(TestDependencyChecks, AMethodTheInterfaceDoesNotOfferIsNoBypass) {
   // Api realises engine, and reset is not one of engine's operations: it cannot be called through it (DS-106)
   model = ds::model::Model(metamodel);
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(model, metamodel);
   const auto file = parser.parseText("a.ds",
                                      "package p {\n"
@@ -133,7 +134,7 @@ TEST_F(TestDependencyChecks, AnInterfacesOwnSequenceRealisesItAndNothingIsReport
 TEST(TestRealisation, AMethodThatAnswersAnInterfaceOperationWithAnotherSignatureIsReported) {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds",
                                "package zoo {\n"

@@ -5,11 +5,12 @@
 #include <string>
 
 #include "drift/core/emit/SinkFactory.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/export/JsonExport.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 #include "ds/scene/Scene.hpp"
 
 namespace {
@@ -21,7 +22,7 @@ class TestKindCategories : public ::testing::Test {
   ds::model::Model model = load();
 
   ds::model::Model load() const {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     return ds::api::Api(metamodel).load(parser.parseDirectory(std::string(DRIFTSPEC_EXAMPLES_DIR) + "/hola"));
   }
 };

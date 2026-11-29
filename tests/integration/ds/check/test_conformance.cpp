@@ -5,12 +5,13 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/parse/Parser.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
@@ -21,7 +22,7 @@ class TestMetamodelConformance : public ::testing::Test {
   const ds::model::Metamodel metamodel;
   ds::model::Model load(const std::string& dir) const {
     ds::model::Model model{metamodel};
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     for (const auto& f : parser.parseDirectory(dir)) binder.bind(f);
     ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
@@ -116,7 +117,7 @@ TEST_F(TestMetamodelConformance, ParametersAndArgumentsAreReadOnceAndAgreeWithTh
 TEST_F(TestMetamodelConformance, AFieldItsKindDoesNotDeclareIsReportedAndADeclaredOneIsNot) {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds",
                                "package p {\n"
@@ -140,7 +141,7 @@ TEST_F(TestMetamodelConformance, AFieldItsKindDoesNotDeclareIsReportedAndADeclar
 TEST_F(TestMetamodelConformance, EachNameOfAClosedListIsTakenOrSaid) {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds",
                                "package p {\n"
@@ -175,7 +176,7 @@ TEST_F(TestMetamodelConformance, EachNameOfAClosedListIsTakenOrSaid) {
 TEST_F(TestMetamodelConformance, AClosedFieldWithAValueItDoesNotTakeIsReportedAndOneItTakesIsNot) {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds",
                                "package p {\n"
@@ -212,7 +213,7 @@ TEST_F(TestMetamodelConformance, AClosedFieldWithAValueItDoesNotTakeIsReportedAn
 TEST_F(TestMetamodelConformance, ARelationTheLanguageDoesNotAllowIsReportedAndNotBound) {
   const auto check = [this](const std::string& base) {
     ds::model::Model model{metamodel};
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     binder.bind(parser.parseText(
         "a.ds", "package p {\n  interface engine {\n    kind: library\n  }\n  module m {\n    class Api" + base + "\n  }\n}\n"));
@@ -236,7 +237,7 @@ TEST_F(TestMetamodelConformance, ARelationTheLanguageDoesNotAllowIsReportedAndNo
   // DS-226: each relation joins exact pairs of kinds, never any of its sources to any of its targets
   const auto findings = [this](const std::string& text) {
     ds::model::Model model{metamodel};
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     binder.bind(parser.parseText("b.ds", text));
     ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());

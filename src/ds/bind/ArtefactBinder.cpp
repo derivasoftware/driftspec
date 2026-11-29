@@ -1,12 +1,13 @@
 #include "ds/bind/ArtefactBinder.hpp"
 
 #include "drift/core/text/Text.hpp"
+#include "ds/parse/Field.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::parse::TreeReader;
 using parse::Field;
-using parse::TreeReader;
 
 std::vector<std::string> ArtefactBinder::kinds() const { return {"requirement", "verification", "constraint"}; }
 

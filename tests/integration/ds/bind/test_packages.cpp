@@ -3,12 +3,13 @@
 #include <nlohmann/json.hpp>
 
 #include "IrJson.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 #include "ds/render/IrExport.hpp"
 
 namespace {
@@ -20,7 +21,7 @@ class TestPackages : public ::testing::Test {
   ds::model::Model model{metamodel};
 
   void SetUp() override {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_CORPUS_DIR) + "/packages")) {
       EXPECT_FALSE(f.hasSyntaxErrors) << f.path;
@@ -149,7 +150,7 @@ namespace {
 /// DS-20: a class written with its requirements and no members, where no other block defines it.
 ds::model::Model loneClass(const ds::model::Metamodel& metamodel) {
   ds::model::Model model{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("errors.ds",
                                "package app {\n"

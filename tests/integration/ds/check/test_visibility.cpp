@@ -4,12 +4,13 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/parse/Parser.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
@@ -17,7 +18,7 @@ namespace {
 class TestVisibility : public ::testing::Test {
  protected:
   void SetUp() override {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_CORPUS_DIR) + "/visibility")) {
       syntaxErrors += f.hasSyntaxErrors ? 1 : 0;
@@ -81,7 +82,7 @@ TEST(TestVisibilityAlone, APublicOperatorThatShowsAPrivateTypeIsALeak) {
   // an operator is a member with a signature like a method: what it takes and gives is shown (DS-117)
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(model, metamodel);
   const auto file = parser.parseText("a.ds",
                                      "package p {\n"

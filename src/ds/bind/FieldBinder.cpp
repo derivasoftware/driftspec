@@ -6,13 +6,14 @@
 #include "drift/core/text/Text.hpp"
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Metamodel.hpp"
+#include "ds/parse/Field.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::parse::TreeReader;
 using drift::core::text::join;
 using parse::Field;
-using parse::TreeReader;
 
 void FieldBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out_entity) const {
   if (ts_node_is_null(node)) return;

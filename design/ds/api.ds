@@ -124,7 +124,7 @@ package driftspec@ds {
       - output_: Output                       // what it is loaded to give, kept for each reload (DS-420)
       - diagram_: std::string
       - given_: bool                          // made for an output: every reload checks what it reads
-      - owns many parsed_: std::map<std::string, parse::ParsedFile>  // each file as last parsed: a reload parses only what changed
+      - owns many parsed_: std::map<std::string, driftcore@drift@core::parse::ParsedFile>  // each file as last parsed: a reload parses only what changed
       - owns selection_: check::Selection     // the steps its model is checked with: all its use cases asked (DS-408)
       - stale_: bool
       - loads_: std::size_t
@@ -144,7 +144,7 @@ package driftspec@ds {
       + selection() -> check::Selection
       + loads() -> std::size_t
       - parse(files: Files) -> void
-      - files() -> std::vector<parse::ParsedFile>
+      - files() -> std::vector<driftcore@drift@core::parse::ParsedFile>
       + model() -> model::Model
       + exportModel() -> std::string
       + report() -> std::string
@@ -357,12 +357,12 @@ package driftspec@ds {
       - refs metamodel_: model::Metamodel
       + Api(metamodel: model::Metamodel)
       + check(files: Files) -> std::string
-      + load(files: std::vector<parse::ParsedFile>, output: Output, diagram: std::string) -> model::Model {
+      + load(files: std::vector<driftcore@drift@core::parse::ParsedFile>, output: Output, diagram: std::string) -> model::Model {
         @requirement REQ-00167-1
         @requirement REQ-00085-2
       }
       // a load's two halves (DS-408): bound, so a use case can say what it reads, then checked with that
-      + bound(files: std::vector<parse::ParsedFile>) -> Bound {
+      + bound(files: std::vector<driftcore@drift@core::parse::ParsedFile>) -> Bound {
         @requirement REQ-00262-1
       }
       + checked(bound: Bound, selection: check::Selection) -> model::Model {
@@ -474,7 +474,7 @@ package driftspec@ds {
     }
 
     sequence Api::expectedAt {
-      local parser: parse::Parser
+      local parser: driftcore@drift@core::parse::Parser
       -> driftcore@drift@core::emit::SinkFactory::json(false) -> sink
       -> parser.expectedAt(text, line, column) -> words
       -> sink.result() -> json

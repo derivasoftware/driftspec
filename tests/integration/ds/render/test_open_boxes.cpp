@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "IrJson.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "drift/core/render/Ir.hpp"
 #include "drift/core/render/Svg.hpp"
 #include "drift/core/theme/Theme.hpp"
@@ -16,7 +17,7 @@
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 #include "ds/render/IrExport.hpp"
 #include "ds/render/Look.hpp"
 
@@ -34,7 +35,7 @@ const drift::core::theme::Theme& theme() { return look().theme(); }
 class TestOpenBoxes : public ::testing::Test {
  protected:
   void SetUp() override {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_CORPUS_DIR) + "/visibility")) binder.bind(f);
     ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
@@ -103,7 +104,7 @@ TEST_F(TestOpenBoxes, AnEdgeReachesInsideAnOpenBoxFromAClosedOne) {
 
 TEST_F(TestOpenBoxes, ADiagramThatDoesNotSayOpenDrawsEverythingOpen) {
   ds::model::Model plain{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(plain, metamodel);
   for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_CORPUS_DIR) + "/static")) binder.bind(f);
   ds::check::CheckerFactory::make(plain, metamodel)->run(binder.notes());
@@ -114,7 +115,7 @@ TEST_F(TestOpenBoxes, ADiagramThatDoesNotSayOpenDrawsEverythingOpen) {
 TEST(TestOpenBoxesBehaviour, ABehaviourThatCrossesBoxesIsAnEdgeOfTheClosedDrawing) {
   const ds::model::Metamodel metamodel;
   ds::model::Model shop{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(shop, metamodel);
   for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_CORPUS_DIR) + "/interfaces")) binder.bind(f);
   ds::check::CheckerFactory::make(shop, metamodel)->run(binder.notes());
@@ -146,7 +147,7 @@ TEST_F(TestOpenBoxes, APatternThatNamesWhatNothingDeclaresIsAFinding) {
 TEST(TestDiagramPatterns, ARequirementDiagramReadsAModulePatternAsAClassDiagramDoes) {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds",
                                "package shop {\n"
@@ -177,7 +178,7 @@ TEST(TestDiagramPatterns, ARequirementDiagramReadsAModulePatternAsAClassDiagramD
 TEST(TestEveryBox, ABoxIsDrawnWithOrWithoutChildren) {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds",
                                "package shop {\n"
@@ -208,7 +209,7 @@ TEST(TestEveryBox, ABoxIsDrawnWithOrWithoutChildren) {
 TEST(TestDependencyDrawing, OneDependencyIsDrawnAlikeWithOrWithoutOpenAndADeclaredUseIsDrawn) {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds",
                                "package shop {\n"
@@ -264,7 +265,7 @@ TEST(TestDependencyDrawing, OneDependencyIsDrawnAlikeWithOrWithoutOpenAndADeclar
 class TestDepthTooLarge : public ::testing::Test {
  protected:
   void SetUp() override {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     const auto file = parser.parseText("deep.ds",
                                        "package p {\n"
@@ -344,7 +345,7 @@ struct Drawn {
 class TestPastTheReach : public ::testing::Test {
  protected:
   void load(const std::string& file, const std::string& text) {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     const auto parsed = parser.parseText(file, text);
     ASSERT_FALSE(parsed.hasSyntaxErrors) << parsed.errorDetail;

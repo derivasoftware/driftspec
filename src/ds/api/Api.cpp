@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "drift/core/emit/SinkFactory.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Report.hpp"
@@ -11,7 +12,7 @@
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Identity.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace ds {
 namespace api {
@@ -58,13 +59,13 @@ check::Selection Api::stepsFor(Output output, const model::Model& bound, const s
   return bound.formulas().count(model::Identity::ofDiagram(diagram).text()) ? drawing.with(check::Step::Rules) : drawing;
 }
 
-model::Model Api::load(const std::vector<parse::ParsedFile>& files, Output output, const std::string& diagram) const {
+model::Model Api::load(const std::vector<drift::core::parse::ParsedFile>& files, Output output, const std::string& diagram) const {
   Bound b = bound(files);
   const check::Selection selection = stepsFor(output, b.model, diagram);
   return checked(std::move(b), selection);
 }
 
-Bound Api::bound(const std::vector<parse::ParsedFile>& files) const {
+Bound Api::bound(const std::vector<drift::core::parse::ParsedFile>& files) const {
   model::Model model(metamodel_);
   bind::Binder binder(model, metamodel_);
   std::set<std::string> broken;
@@ -156,7 +157,7 @@ std::string Api::severities() const {
 }
 
 std::string Api::expectedAt(const std::string& text, int line, int column) {
-  parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   const auto sink = drift::core::emit::SinkFactory::json(false);
   sink->beginList();
   for (const auto& word : parser.expectedAt(text, line, column)) sink->value(word);

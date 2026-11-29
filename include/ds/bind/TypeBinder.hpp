@@ -18,7 +18,7 @@ class TypeBinder {
                    const std::string& multiplicity, const std::vector<std::string>& params,
                    const drift::core::finding::Location& location) const;
   /// The names of a template parameter list, <F, G: Bound>.
-  static std::vector<std::string> params(const parse::TreeReader& reader, TSNode node);
+  static std::vector<std::string> params(const drift::core::parse::TreeReader& reader, TSNode node);
 
  private:
   /// Whether a relation holds what it names: owns, refs or shares.

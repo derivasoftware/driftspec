@@ -11,6 +11,7 @@
 
 #include "drift/core/emit/JsonSink.hpp"
 #include "drift/core/emit/SinkFactory.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "drift/core/render/Svg.hpp"
 #include "drift/core/render/Text.hpp"
 #include "drift/core/theme/Theme.hpp"
@@ -20,7 +21,7 @@
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/format/FormatFactory.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 #include "ds/query/Query.hpp"
 #include "ds/render/Look.hpp"
 #include "ds/scene/Scene.hpp"
@@ -52,7 +53,7 @@ class TestFormatsOfADesign : public ::testing::Test {
       text << in.rdbuf();
       files[entry.path().string()] = text.str();
     }
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     model = ds::api::Api(metamodel).load(parser.parseDirectory(root));
   }
 };
