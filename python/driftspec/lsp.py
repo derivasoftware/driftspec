@@ -258,10 +258,14 @@ class DesignServer:
             here = up
 
     def editor_of(self, ls: LanguageServer, uri: str) -> Editor:
-        """The Editor of the design a document belongs to, loaded if it is not yet."""
+        """The Editor of the design a document belongs to, loaded if it is not yet; a check an edit waits on runs first,
+        so a request reads what was typed (DS-628)."""
         ws = self.workspace_of(ls, path_of(uri))
         if ws not in self.editors:
             self.editors[ws] = Editor(ws)
+            self.editors[ws].refresh(ls)
+        elif ws in self.pending:
+            self.pending.pop(ws).cancel()
             self.editors[ws].refresh(ls)
         return self.editors[ws]
 

@@ -54,6 +54,7 @@ class TestEditorSession:
             ("textDocument/didOpen", {"textDocument": {**doc, "languageId": "driftspec", "version": 1, "text": text}}, False),
             ("textDocument/didChange", {"textDocument": {**doc, "version": 2},
                                         "contentChanges": [{"text": text.replace("class Api {", "clas Api {")}]}, False),
+            ("textDocument/didSave", {"textDocument": doc}, False),  # an edit waits for a pause (DS-628); a save checks at once
             ("textDocument/didChange", {"textDocument": {**doc, "version": 3}, "contentChanges": [{"text": text}]}, False),
             ("workspace/executeCommand", {"command": "driftspec.draw",
                                           "arguments": [uri(path), line, lines[line].index("Api") + 1]}, True),
@@ -69,5 +70,5 @@ class TestEditorSession:
         mine = [m["params"]["diagnostics"] for m in replies
                 if m.get("method") == "textDocument/publishDiagnostics" and m["params"]["uri"] == uri(path)]
         assert any(d["code"] == "E-SYNTAX" for d in mine[1]) and mine[-1] == []  # typed wrong, then right again
-        drawn = next(m["result"] for m in replies if m.get("id") == 5)
+        drawn = next(m["result"] for m in replies if m.get("id") == 6)
         assert drawn["title"] == "driftspec@ds@api::Api" and "check" in drawn["text"]

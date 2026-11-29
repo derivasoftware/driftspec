@@ -185,6 +185,21 @@ class TestEdited:
         asyncio.run(type_three())
         assert len(checked) == 1
 
+    def test_a_request_reads_what_was_typed_and_runs_the_check_an_edit_waits_on(self, project, srv):
+        _, design, client = project
+        path = os.path.join(design, "p.ds")
+        editor = srv.editor_of(client, uri_of(path))
+
+        async def edit_then_ask():
+            client.workspace.text_documents[uri_of(path)] = Doc("package p {\n")
+            client.published.clear()
+            srv.edited(client, at(path, 0, 0))
+            assert srv.pending and not client.published
+            assert srv.editor_of(client, uri_of(path)) is editor
+            assert not srv.pending and [p for p in client.published if p.uri == uri_of(path)][-1].diagnostics
+
+        asyncio.run(edit_then_ask())
+
     def test_a_save_checks_at_once_and_drops_what_an_edit_waited_on(self, project, srv):
         _, design, client = project
         path = os.path.join(design, "p.ds")
