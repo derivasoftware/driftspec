@@ -16,22 +16,22 @@
 
 #include "drift/core/emit/NotImplemented.hpp"
 #include "drift/core/emit/Sink.hpp"
-#include "ds/api/Api.hpp"
-#include "ds/api/Workspace.hpp"
-#include "ds/model/Metamodel.hpp"
-#include "ds/service/UseCase.hpp"
+#include "drift/ds/api/Api.hpp"
+#include "drift/ds/api/Workspace.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/service/UseCase.hpp"
 
 namespace {
 
 // the language, made once where the module starts and handed by const reference to every Workspace and
 // to the engine's functions of text to JSON (DS-341); it lives as long as the module
-const ds::model::Metamodel kMetamodel;
-const ds::api::Api kApi(kMetamodel);
+const drift::ds::model::Metamodel kMetamodel;
+const drift::ds::api::Api kApi(kMetamodel);
 
 // a dict {path: text} as the engine's files, each text a str or the file's bytes as they are, so a file that is not
 // UTF-8 reaches the engine and is its finding, as on the command line (DS-411); false, with a Python error set, when
 // it is not one
-bool filesOf(PyObject* dict, ds::api::Files* out) {
+bool filesOf(PyObject* dict, drift::ds::api::Files* out) {
   if (!PyDict_Check(dict)) {
     PyErr_SetString(PyExc_TypeError, "files must be a dict of path -> text or bytes");
     return false;
@@ -95,14 +95,14 @@ PyObject* severities(PyObject*, PyObject*) {
 
 PyObject* check(PyObject*, PyObject* args) {
   PyObject* dict = nullptr;
-  ds::api::Files files;
+  drift::ds::api::Files files;
   if (!PyArg_ParseTuple(args, "O", &dict) || !filesOf(dict, &files)) return nullptr;
   return run([&files] { return kApi.check(files); });
 }
 
 PyObject* exportModel(PyObject*, PyObject* args) {
   PyObject* dict = nullptr;
-  ds::api::Files files;
+  drift::ds::api::Files files;
   if (!PyArg_ParseTuple(args, "O", &dict) || !filesOf(dict, &files)) return nullptr;
   return run([&files] { return kApi.exportModel(files); });
 }
@@ -112,14 +112,14 @@ PyObject* expectedAt(PyObject*, PyObject* args) {
   int line = 0, column = 0;
   if (!PyArg_ParseTuple(args, "sii", &text, &line, &column)) return nullptr;
   const std::string source(text);
-  return run([&source, line, column] { return ds::api::Api::expectedAt(source, line, column); });
+  return run([&source, line, column] { return drift::ds::api::Api::expectedAt(source, line, column); });
 }
 
 PyObject* render(PyObject*, PyObject* args) {
   PyObject* dict = nullptr;
   const char *diagram = nullptr, *format = nullptr;
   int width = 0;
-  ds::api::Files files;
+  drift::ds::api::Files files;
   if (!PyArg_ParseTuple(args, "Ossi", &dict, &diagram, &format, &width) || !filesOf(dict, &files)) return nullptr;
   const std::string d(diagram), f(format);
   return run([&files, d, f, width] { return kApi.render(files, d, f, width); });
@@ -128,7 +128,7 @@ PyObject* render(PyObject*, PyObject* args) {
 PyObject* page(PyObject*, PyObject* args) {
   PyObject *dict = nullptr, *ids = nullptr;
   const char* title = nullptr;
-  ds::api::Files files;
+  drift::ds::api::Files files;
   if (!PyArg_ParseTuple(args, "OsO", &dict, &title, &ids) || !filesOf(dict, &files)) return nullptr;
   std::vector<std::string> focus;
   PyObject* it = PyObject_GetIter(ids);
@@ -151,7 +151,7 @@ PyObject* page(PyObject*, PyObject* args) {
 // ---- a workspace loaded once (DS-173) ------------------------------------------------------------
 
 struct WorkspaceObject {
-  PyObject_HEAD ds::api::Workspace* workspace;
+  PyObject_HEAD drift::ds::api::Workspace* workspace;
 };
 
 PyTypeObject* workspaceType = nullptr;
@@ -176,12 +176,12 @@ bool stringsOf(PyObject* iterable, std::vector<std::string>* out) {
 
 PyObject* workspaceNew(PyTypeObject* type, PyObject* args, PyObject*) {
   PyObject* dict = nullptr;
-  ds::api::Files files;
+  drift::ds::api::Files files;
   if (!PyArg_ParseTuple(args, "O", &dict) || !filesOf(dict, &files)) return nullptr;
-  ds::api::Workspace* loaded = nullptr;
+  drift::ds::api::Workspace* loaded = nullptr;
   std::string failure;
   Py_BEGIN_ALLOW_THREADS try {
-    loaded = new ds::api::Workspace(ds::api::Workspace::madeFor(kMetamodel, files));
+    loaded = new drift::ds::api::Workspace(drift::ds::api::Workspace::madeFor(kMetamodel, files));
   } catch (const std::exception& e) {
     failure = e.what();
   }
@@ -207,15 +207,15 @@ void workspaceDealloc(PyObject* self) {
   Py_DECREF(type);
 }
 
-const ds::api::Workspace& held(PyObject* self) { return *reinterpret_cast<WorkspaceObject*>(self)->workspace; }
+const drift::ds::api::Workspace& held(PyObject* self) { return *reinterpret_cast<WorkspaceObject*>(self)->workspace; }
 
 // a question of no argument, of one string, of two strings, or of two strings and an int
-template <std::string (ds::api::Workspace::*Q)() const>
+template <std::string (drift::ds::api::Workspace::*Q)() const>
 PyObject* ask0(PyObject* self, PyObject*) {
   return run([self] { return (held(self).*Q)(); });
 }
 
-template <std::string (ds::api::Workspace::*Q)(const std::string&) const>
+template <std::string (drift::ds::api::Workspace::*Q)(const std::string&) const>
 PyObject* ask1(PyObject* self, PyObject* args) {
   const char* a = nullptr;
   if (!PyArg_ParseTuple(args, "s", &a)) return nullptr;
@@ -223,7 +223,7 @@ PyObject* ask1(PyObject* self, PyObject* args) {
   return run([self, x] { return (held(self).*Q)(x); });
 }
 
-template <std::string (ds::api::Workspace::*Q)(const std::string&, const std::string&) const>
+template <std::string (drift::ds::api::Workspace::*Q)(const std::string&, const std::string&) const>
 PyObject* ask2(PyObject* self, PyObject* args) {
   const char *a = nullptr, *b = nullptr;
   if (!PyArg_ParseTuple(args, "ss", &a, &b)) return nullptr;
@@ -231,7 +231,7 @@ PyObject* ask2(PyObject* self, PyObject* args) {
   return run([self, x, y] { return (held(self).*Q)(x, y); });
 }
 
-template <std::string (ds::api::Workspace::*Q)(const std::string&, const std::string&, int) const>
+template <std::string (drift::ds::api::Workspace::*Q)(const std::string&, const std::string&, int) const>
 PyObject* ask3(PyObject* self, PyObject* args) {
   const char *a = nullptr, *b = nullptr;
   int n = 0;
@@ -334,7 +334,7 @@ class PySink : public drift::core::emit::ISink {
 };
 
 // a request as a use case reads it: its arguments by name, each a text
-bool requestOf(PyObject* dict, ds::service::Request* out) {
+bool requestOf(PyObject* dict, drift::ds::service::Request* out) {
   if (!PyDict_Check(dict)) {
     PyErr_SetString(PyExc_TypeError, "a request is a dict of name -> text");
     return false;
@@ -358,17 +358,17 @@ bool requestOf(PyObject* dict, ds::service::Request* out) {
 PyObject* workspaceRun(PyObject* self, PyObject* args) {
   const char* name = nullptr;
   PyObject* dict = nullptr;
-  ds::service::Request request;
+  drift::ds::service::Request request;
   if (!PyArg_ParseTuple(args, "sO", &name, &dict) || !requestOf(dict, &request)) return nullptr;
   const std::string use(name);
-  ds::api::Workspace* workspace = reinterpret_cast<WorkspaceObject*>(self)->workspace;
+  drift::ds::api::Workspace* workspace = reinterpret_cast<WorkspaceObject*>(self)->workspace;
   std::string failure, document, technology;
   enum class Failed { none, request, notImplemented, other } failed = Failed::none;
   const auto said = [&](const std::exception& e, Failed kind) {
     failure = e.what();
     failed = kind;
   };
-  Py_BEGIN_ALLOW_THREADS try { workspace->prepare(use, request); } catch (const ds::service::BadRequest& e) {
+  Py_BEGIN_ALLOW_THREADS try { workspace->prepare(use, request); } catch (const drift::ds::service::BadRequest& e) {
     said(e, Failed::request);
   } catch (const drift::core::emit::NotImplemented& e) {
     said(e, Failed::notImplemented);
@@ -378,11 +378,11 @@ PyObject* workspaceRun(PyObject* self, PyObject* args) {
     said(e, Failed::other);
   }
   Py_END_ALLOW_THREADS PySink sink;
-  ds::service::Outcome outcome;
+  drift::ds::service::Outcome outcome;
   if (failed == Failed::none) {
     try {
       outcome = workspace->run(use, request, sink);
-    } catch (const ds::service::BadRequest& e) {
+    } catch (const drift::ds::service::BadRequest& e) {
       said(e, Failed::request);
     } catch (const drift::core::emit::NotImplemented& e) {
       said(e, Failed::notImplemented);
@@ -416,10 +416,10 @@ PyObject* workspaceRun(PyObject* self, PyObject* args) {
 // reload(files): the workspace loaded again from the files given, in place (DS-420)
 PyObject* workspaceReload(PyObject* self, PyObject* args) {
   PyObject* dict = nullptr;
-  ds::api::Files files;
+  drift::ds::api::Files files;
   if (!PyArg_ParseTuple(args, "O", &dict) || !filesOf(dict, &files)) return nullptr;
   std::string failure;
-  ds::api::Workspace* workspace = reinterpret_cast<WorkspaceObject*>(self)->workspace;
+  drift::ds::api::Workspace* workspace = reinterpret_cast<WorkspaceObject*>(self)->workspace;
   Py_BEGIN_ALLOW_THREADS try { workspace->reload(files); } catch (const std::exception& e) {
     failure = e.what();
   } catch (...) {
@@ -442,22 +442,23 @@ PyObject* workspacePage(PyObject* self, PyObject* args) {
 }
 
 PyMethodDef kWorkspaceMethods[] = {
-    {"export", ask0<&ds::api::Workspace::exportModel>, METH_NOARGS, "export() -> str: the model, as ds export"},
-    {"report", ask0<&ds::api::Workspace::report>, METH_NOARGS, "report() -> str: the findings and counts, as ds check --json"},
-    {"find", ask1<&ds::api::Workspace::find>, METH_VARARGS, "find(id) -> str: one entity, or null"},
-    {"relations_from", ask1<&ds::api::Workspace::from>, METH_VARARGS, "relations_from(id) -> str: what leaves it, in the order stated"},
-    {"relations_to", ask1<&ds::api::Workspace::to>, METH_VARARGS, "relations_to(id) -> str: what reaches it, in the order stated"},
-    {"touching", ask1<&ds::api::Workspace::touching>, METH_VARARGS, "touching(id) -> str: what leaves or reaches it, each once"},
-    {"members", ask1<&ds::api::Workspace::members>, METH_VARARGS, "members(scope) -> str: the identities it declares"},
-    {"parent", ask1<&ds::api::Workspace::parent>, METH_VARARGS, "parent(id) -> str: what holds it"},
-    {"children", ask1<&ds::api::Workspace::children>, METH_VARARGS, "children(id) -> str: what it holds, in order"},
-    {"revision_of", ask1<&ds::api::Workspace::revisionOf>, METH_VARARGS, "revision_of(artefact) -> str: the declared revision"},
-    {"tree", ask1<&ds::api::Workspace::tree>, METH_VARARGS, "tree(sequence) -> str: its messages and frames, as written"},
-    {"steps", ask2<&ds::api::Workspace::steps>, METH_VARARGS, "steps(sequence, path) -> str: what a scenario's path takes"},
-    {"walk", ask3<&ds::api::Workspace::walk>, METH_VARARGS, "walk(sequence, path, depth) -> str: into what it calls"},
-    {"ask", ask2<&ds::api::Workspace::ask>, METH_VARARGS, "ask(question, subject) -> str: as ds query --json"},
-    {"shows", ask1<&ds::api::Workspace::shows>, METH_VARARGS, "shows(diagram) -> str: what a diagram takes"},
-    {"render", ask3<&ds::api::Workspace::render>, METH_VARARGS, "render(diagram, format, width) -> str: '' when none"},
+    {"export", ask0<&drift::ds::api::Workspace::exportModel>, METH_NOARGS, "export() -> str: the model, as ds export"},
+    {"report", ask0<&drift::ds::api::Workspace::report>, METH_NOARGS, "report() -> str: the findings and counts, as ds check --json"},
+    {"find", ask1<&drift::ds::api::Workspace::find>, METH_VARARGS, "find(id) -> str: one entity, or null"},
+    {"relations_from", ask1<&drift::ds::api::Workspace::from>, METH_VARARGS,
+     "relations_from(id) -> str: what leaves it, in the order stated"},
+    {"relations_to", ask1<&drift::ds::api::Workspace::to>, METH_VARARGS, "relations_to(id) -> str: what reaches it, in the order stated"},
+    {"touching", ask1<&drift::ds::api::Workspace::touching>, METH_VARARGS, "touching(id) -> str: what leaves or reaches it, each once"},
+    {"members", ask1<&drift::ds::api::Workspace::members>, METH_VARARGS, "members(scope) -> str: the identities it declares"},
+    {"parent", ask1<&drift::ds::api::Workspace::parent>, METH_VARARGS, "parent(id) -> str: what holds it"},
+    {"children", ask1<&drift::ds::api::Workspace::children>, METH_VARARGS, "children(id) -> str: what it holds, in order"},
+    {"revision_of", ask1<&drift::ds::api::Workspace::revisionOf>, METH_VARARGS, "revision_of(artefact) -> str: the declared revision"},
+    {"tree", ask1<&drift::ds::api::Workspace::tree>, METH_VARARGS, "tree(sequence) -> str: its messages and frames, as written"},
+    {"steps", ask2<&drift::ds::api::Workspace::steps>, METH_VARARGS, "steps(sequence, path) -> str: what a scenario's path takes"},
+    {"walk", ask3<&drift::ds::api::Workspace::walk>, METH_VARARGS, "walk(sequence, path, depth) -> str: into what it calls"},
+    {"ask", ask2<&drift::ds::api::Workspace::ask>, METH_VARARGS, "ask(question, subject) -> str: as ds query --json"},
+    {"shows", ask1<&drift::ds::api::Workspace::shows>, METH_VARARGS, "shows(diagram) -> str: what a diagram takes"},
+    {"render", ask3<&drift::ds::api::Workspace::render>, METH_VARARGS, "render(diagram, format, width) -> str: '' when none"},
     {"page", workspacePage, METH_VARARGS, "page(title, focus) -> str: the viewer, framed on the identities given"},
     {"reload", workspaceReload, METH_VARARGS, "reload(files) -> None: loaded again from the files given, in place"},
     {"run", workspaceRun, METH_VARARGS,
@@ -487,18 +488,21 @@ PyObject* qualify(PyObject*, PyObject* args) {
   const char *scope = nullptr, *name = nullptr;
   if (!PyArg_ParseTuple(args, "ss", &scope, &name)) return nullptr;
   const std::string s(scope), n(name);
-  return run([s, n] { return ds::api::Identity::qualify(s, n); });
+  return run([s, n] { return drift::ds::api::Identity::qualify(s, n); });
 }
 
 PyMethodDef kMethods[] = {
     {"qualify", qualify, METH_VARARGS, "qualify(scope, name) -> str: a name written in a scope, as an identity"},
-    {"outer", identity1<&ds::api::Identity::outer>, METH_VARARGS, "outer(scope) -> str: the scope around it"},
-    {"box_of", identity1<&ds::api::Identity::boxOf>, METH_VARARGS, "box_of(scope) -> str: the box a scope names"},
-    {"package_of", identity1<&ds::api::Identity::packageOf>, METH_VARARGS, "package_of(scope) -> str: its innermost package scope"},
-    {"behaviour_of", identity1<&ds::api::Identity::behaviourOf>, METH_VARARGS, "behaviour_of(id) -> str: the behaviour it is or lies in"},
-    {"subject_of", identity1<&ds::api::Identity::subjectOf>, METH_VARARGS, "subject_of(id) -> str: the subject of a behaviour"},
-    {"scenario_of", identity1<&ds::api::Identity::scenarioOf>, METH_VARARGS, "scenario_of(id) -> str: the scenario a behaviour names"},
-    {"without_revision", identity1<&ds::api::Identity::withoutRevision>, METH_VARARGS, "without_revision(id) -> str: an artefact id bare"},
+    {"outer", identity1<&drift::ds::api::Identity::outer>, METH_VARARGS, "outer(scope) -> str: the scope around it"},
+    {"box_of", identity1<&drift::ds::api::Identity::boxOf>, METH_VARARGS, "box_of(scope) -> str: the box a scope names"},
+    {"package_of", identity1<&drift::ds::api::Identity::packageOf>, METH_VARARGS, "package_of(scope) -> str: its innermost package scope"},
+    {"behaviour_of", identity1<&drift::ds::api::Identity::behaviourOf>, METH_VARARGS,
+     "behaviour_of(id) -> str: the behaviour it is or lies in"},
+    {"subject_of", identity1<&drift::ds::api::Identity::subjectOf>, METH_VARARGS, "subject_of(id) -> str: the subject of a behaviour"},
+    {"scenario_of", identity1<&drift::ds::api::Identity::scenarioOf>, METH_VARARGS,
+     "scenario_of(id) -> str: the scenario a behaviour names"},
+    {"without_revision", identity1<&drift::ds::api::Identity::withoutRevision>, METH_VARARGS,
+     "without_revision(id) -> str: an artefact id bare"},
     {"version", version, METH_NOARGS, "version() -> str: the version of the engine, as ds --version says it"},
     {"severities", severities, METH_NOARGS, "severities() -> str: the severity table, as JSON (DS-386)"},
     {"check", check, METH_VARARGS, "check(files: dict[str, str | bytes]) -> str: the findings and counts, as ds check --json"},

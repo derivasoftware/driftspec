@@ -1,9 +1,10 @@
-#include "ds/parse/DriftSpecLanguage.hpp"
+#include "drift/ds/parse/DriftSpecLanguage.hpp"
 
 #include <cstddef>
 
 extern "C" const TSLanguage* tree_sitter_driftspec(void);
 
+namespace drift {
 namespace ds {
 namespace parse {
 
@@ -42,3 +43,4 @@ std::shared_ptr<const drift::core::parse::Language> DriftSpecLanguage::language(
 
 }  // namespace parse
 }  // namespace ds
+}  // namespace drift

@@ -1,7 +1,8 @@
-#include "ds/scene/Scene.hpp"
+#include "drift/ds/scene/Scene.hpp"
 
-#include "ds/scene/Layout.hpp"
+#include "drift/ds/scene/Layout.hpp"
 
+namespace drift {
 namespace ds {
 namespace scene {
 
@@ -22,3 +23,4 @@ SceneDocument Scene::build() const {
 
 }  // namespace scene
 }  // namespace ds
+}  // namespace drift

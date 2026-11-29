@@ -3,9 +3,10 @@
 #include <set>
 #include <utility>
 
-#include "ds/query/Walk.hpp"
-#include "ds/scene/Layers.hpp"
+#include "drift/ds/query/Walk.hpp"
+#include "drift/ds/scene/Layers.hpp"
 
+namespace drift {
 namespace ds {
 namespace scene {
 
@@ -95,3 +96,4 @@ int BehaviourLayer::behaviourOf(const std::string& sequence, const std::string& 
 
 }  // namespace scene
 }  // namespace ds
+}  // namespace drift

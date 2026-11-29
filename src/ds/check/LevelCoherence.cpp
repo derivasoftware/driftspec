@@ -4,12 +4,13 @@
 #include <utility>
 #include <vector>
 
-#include "ds/axis/Cut.hpp"
-#include "ds/check/Steps.hpp"
-#include "ds/model/Identity.hpp"
-#include "ds/model/Model.hpp"
-#include "ds/model/Paths.hpp"
+#include "drift/ds/axis/Cut.hpp"
+#include "drift/ds/check/Steps.hpp"
+#include "drift/ds/model/Identity.hpp"
+#include "drift/ds/model/Model.hpp"
+#include "drift/ds/model/Paths.hpp"
 
+namespace drift {
 namespace ds {
 namespace check {
 
@@ -178,3 +179,4 @@ std::vector<drift::core::finding::Finding> LevelCoherence::check() {
 
 }  // namespace check
 }  // namespace ds
+}  // namespace drift

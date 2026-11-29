@@ -1,11 +1,12 @@
-#include "ds/bind/Dispatch.hpp"
+#include "drift/ds/bind/Dispatch.hpp"
 
 #include <cstring>
 #include <stdexcept>
 #include <string>
 
-#include "ds/bind/BindContext.hpp"
+#include "drift/ds/bind/BindContext.hpp"
 
+namespace drift {
 namespace ds {
 namespace bind {
 
@@ -33,3 +34,4 @@ void Dispatch::bindChildren(TSNode node, const BindContext& ctx) const {
 
 }  // namespace bind
 }  // namespace ds
+}  // namespace drift

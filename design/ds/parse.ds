@@ -5,7 +5,8 @@
 // Below them, the part of driftcore's parse that driftspec uses. The tree-sitter C API is borrowed
 // through the extern catalogue; its names stay as the code writes them.
 
-package driftspec@ds {
+package driftspec@drift {
+module ds {
 
 
 
@@ -54,7 +55,7 @@ package driftspec@ds {
       title: Integration tests confirm every well-formed character is read, and a character cut short, an overlong form, a surrogate, a code point above U+10FFFF, a byte that leads nothing and a lone continuation byte are each E-ENCODING at that byte
       method: test
       tests:
-        tests/integration/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.EveryFormUtf8RefusesIsReportedAtItsByteAndEveryWellFormedOneIsRead
+        tests/integration/drift/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.EveryFormUtf8RefusesIsReportedAtItsByteAndEveryWellFormedOneIsRead
     }
   }
 
@@ -95,9 +96,9 @@ package driftspec@ds {
       title: Integration tests confirm the design of parse depends on no part of the model, and is told when a class of parse does
       method: test
       tests:
-        tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.TheDesignOfDsKeepsTheRulesOfParseAndText
-        tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.AClassOfParseThatKnowsTheModelIsTold
-        tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.ALanguageOfParseThatKnowsTheModelIsTold
+        tests/integration/drift/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.TheDesignOfDsKeepsTheRulesOfParseAndText
+        tests/integration/drift/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.AClassOfParseThatKnowsTheModelIsTold
+        tests/integration/drift/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.ALanguageOfParseThatKnowsTheModelIsTold
     }
   }
 
@@ -118,9 +119,9 @@ package driftspec@ds {
       title: Integration tests confirm the design of parse holds no function of the module, and is told when one is written
       method: test
       tests:
-        tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.TheDesignOfDsKeepsTheRulesOfParseAndText
-        tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.AFunctionOfParseIsTold
-        tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.AFunctionOfDriftSpecsOwnParseIsTold
+        tests/integration/drift/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.TheDesignOfDsKeepsTheRulesOfParseAndText
+        tests/integration/drift/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.AFunctionOfParseIsTold
+        tests/integration/drift/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.AFunctionOfDriftSpecsOwnParseIsTold
     }
   }
 
@@ -129,7 +130,7 @@ package driftspec@ds {
     title: no class of parse depends on the model, so parsing reads syntax and what it means is the binder's
     @requirement REQ-00176-1
     for class c in driftcore@drift@core::parse
-    never depends(c, x), x in driftspec@ds@model
+    never depends(c, x), x in driftspec@drift@ds::model
   }
 
   rule parse-operations-belong-to-classes {
@@ -142,15 +143,15 @@ package driftspec@ds {
   rule parse-language-knows-no-model {
     title: driftspec's own parse, its language, depends on no class of the model either
     @requirement REQ-00176-1
-    for class c in driftspec@ds@parse
-    never depends(c, x), x in driftspec@ds@model
+    for class c in driftspec@drift@ds::parse
+    never depends(c, x), x in driftspec@drift@ds::model
   }
 
   rule parse-language-operations-belong-to-classes {
     title: no function is written in driftspec's own parse either: its language is a class
     @requirement REQ-00177-1
-    for function f in driftspec@ds@parse
-    never f in driftspec@ds@parse
+    for function f in driftspec@drift@ds::parse
+    never f in driftspec@drift@ds::parse
   }
 
   verification VER-00008-3 {
@@ -163,9 +164,9 @@ package driftspec@ds {
       model; the file beside it is read as before.
     method: test
     tests:
-      tests/integration/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.AWholeWorkspaceIsReadWithoutSyntaxErrors
-      tests/integration/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.ASyntaxErrorIsReportedWhereTheFileStopsParsing
-      tests/integration/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.AFileThatIsNotUtf8IsReportedOnceAtItsFirstSuchByteAndTheOthersLoad
+      tests/integration/drift/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.AWholeWorkspaceIsReadWithoutSyntaxErrors
+      tests/integration/drift/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.ASyntaxErrorIsReportedWhereTheFileStopsParsing
+      tests/integration/drift/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.AFileThatIsNotUtf8IsReportedOnceAtItsFirstSuchByteAndTheOthersLoad
   }
 
   verification VER-00089-1 {
@@ -174,8 +175,8 @@ package driftspec@ds {
     title: Integration tests confirm a syntax error names the declaration it is in and what the grammar takes there
     method: test
     tests:
-      tests/integration/ds/parse/test_syntax_errors.cpp::TestSyntaxErrors.AWordTheGrammarDoesNotTakeNamesWhatTheModuleTakes
-      tests/integration/ds/parse/test_syntax_errors.cpp::TestSyntaxErrors.ADeclarationAnInterfaceDoesNotHoldNamesWhatItHolds
+      tests/integration/drift/ds/parse/test_syntax_errors.cpp::TestSyntaxErrors.AWordTheGrammarDoesNotTakeNamesWhatTheModuleTakes
+      tests/integration/drift/ds/parse/test_syntax_errors.cpp::TestSyntaxErrors.ADeclarationAnInterfaceDoesNotHoldNamesWhatItHolds
   }
 
   // What driftspec keeps of parse (DS-649, M4): its language, which driftcore's parser reads. The parser itself is
@@ -196,6 +197,7 @@ package driftspec@ds {
     }
   }
 
+}
 }
 
 // The part of driftcore's parse (drift::core::parse) that driftspec names: its types, their public

@@ -1,12 +1,13 @@
-#include "ds/scene/Projection.hpp"
+#include "drift/ds/scene/Projection.hpp"
 
 #include <algorithm>
 #include <set>
 #include <unordered_map>
 
 #include "drift/core/text/Text.hpp"
-#include "ds/model/WrittenType.hpp"
+#include "drift/ds/model/WrittenType.hpp"
 
+namespace drift {
 namespace ds {
 namespace scene {
 
@@ -307,3 +308,4 @@ std::string Projection::signature(const std::string& name, const std::vector<mod
 
 }  // namespace scene
 }  // namespace ds
+}  // namespace drift

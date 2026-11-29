@@ -1,12 +1,13 @@
-#include "ds/render/StateProjector.hpp"
+#include "drift/ds/render/StateProjector.hpp"
 
 #include <algorithm>
 #include <sstream>
 
 #include "drift/core/text/Text.hpp"
-#include "ds/machine/Machine.hpp"
-#include "ds/query/Filter.hpp"
+#include "drift/ds/machine/Machine.hpp"
+#include "drift/ds/query/Filter.hpp"
 
+namespace drift {
 namespace ds {
 namespace render {
 
@@ -118,3 +119,4 @@ drift::core::render::IrDocument StateProjector::project(const model::Entity& dia
 
 }  // namespace render
 }  // namespace ds
+}  // namespace drift

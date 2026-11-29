@@ -1,8 +1,9 @@
-#include "ds/check/Variables.hpp"
+#include "drift/ds/check/Variables.hpp"
 
 #include <algorithm>
 #include <utility>
 
+namespace drift {
 namespace ds {
 namespace check {
 
@@ -76,3 +77,4 @@ int Variables::slotOf(const std::string& name) const {
 
 }  // namespace check
 }  // namespace ds
+}  // namespace drift

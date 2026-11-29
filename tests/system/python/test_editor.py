@@ -71,4 +71,4 @@ class TestEditorSession:
                 if m.get("method") == "textDocument/publishDiagnostics" and m["params"]["uri"] == uri(path)]
         assert any(d["code"] == "E-SYNTAX" for d in mine[1]) and mine[-1] == []  # typed wrong, then right again
         drawn = next(m["result"] for m in replies if m.get("id") == 6)
-        assert drawn["title"] == "driftspec@ds@api::Api" and "check" in drawn["text"]
+        assert drawn["title"] == "driftspec@drift@ds::api::Api" and "check" in drawn["text"]

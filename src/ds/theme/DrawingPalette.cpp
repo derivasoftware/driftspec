@@ -1,4 +1,4 @@
-#include "ds/theme/DrawingPalette.hpp"
+#include "drift/ds/theme/DrawingPalette.hpp"
 
 #include <cstdint>
 #include <map>
@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+namespace drift {
 namespace ds {
 namespace theme {
 
@@ -633,3 +634,4 @@ DrawingPalette::DrawingPalette() : palette_(made()) {}
 
 }  // namespace theme
 }  // namespace ds
+}  // namespace drift

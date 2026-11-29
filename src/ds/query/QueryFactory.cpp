@@ -1,5 +1,6 @@
-#include "ds/query/Query.hpp"
+#include "drift/ds/query/Query.hpp"
 
+namespace drift {
 namespace ds {
 namespace query {
 
@@ -9,3 +10,4 @@ std::unique_ptr<IQuery> QueryFactory::of(const model::Model& model, const model:
 
 }  // namespace query
 }  // namespace ds
+}  // namespace drift

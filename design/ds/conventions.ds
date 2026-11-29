@@ -1,7 +1,8 @@
 // The Owner's design conventions, held over every box of the engine (DS-402, DS-405): what a class is named says
 // what it is, a family of classes is reached through its interface, and what a class refers to is given to it.
 
-package driftspec@ds {
+package driftspec@drift {
+module ds {
 
   requirement REQ-00197-1 {
     tags: architecture, conventions
@@ -20,10 +21,10 @@ package driftspec@ds {
       title: Integration tests confirm ds's design names its interfaces, abstract classes and factories by what they are, and is told when one is named otherwise
       method: test
       tests:
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AnInterfaceNamedOtherwiseIsTold
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AnAbstractClassNamedOtherwiseIsTold
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFactoryNamedOtherwiseIsTold
+        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AnInterfaceNamedOtherwiseIsTold
+        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AnAbstractClassNamedOtherwiseIsTold
+        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFactoryNamedOtherwiseIsTold
     }
   }
 
@@ -44,9 +45,9 @@ package driftspec@ds {
       title: Integration tests confirm ds's design reaches every family through its interface, and is told when a class outside it names one of its classes
       method: test
       tests:
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AConcreteClassOfAFamilyReachedFromOutsideIsTold
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.OneConcreteNamedByAClassThatIsNoFactoryIsTold
+        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AConcreteClassOfAFamilyReachedFromOutsideIsTold
+        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.OneConcreteNamedByAClassThatIsNoFactoryIsTold
     }
   }
 
@@ -69,8 +70,8 @@ package driftspec@ds {
       title: Integration tests confirm every class of ds's design is given what it refers to at construction, and is told when one is not
       method: test
       tests:
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AReferenceNoConstructorGivesIsTold
+        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AReferenceNoConstructorGivesIsTold
     }
   }
 
@@ -110,7 +111,7 @@ package driftspec@ds {
   rule pure-interfaces-are-named-i {
     title: a pure interface is named I and a capital
     @requirement REQ-00197-1
-    for class c in driftspec@ds
+    for class c in driftspec@drift@ds
     where pure-interface(c)
     holds name(c) matches "^I[A-Z]"
   }
@@ -118,7 +119,7 @@ package driftspec@ds {
   rule abstract-classes-are-named-a {
     title: a class with abstract and concrete members is named A and a capital
     @requirement REQ-00197-1
-    for class c in driftspec@ds
+    for class c in driftspec@drift@ds
     where has-abstract(c), has-concrete(c)
     holds name(c) matches "^A[A-Z]"
   }
@@ -126,7 +127,7 @@ package driftspec@ds {
   rule factories-are-named-factory {
     title: the one place that makes the classes of a family is named after what it makes and Factory
     @requirement REQ-00197-1
-    for class f in driftspec@ds
+    for class f in driftspec@drift@ds
     where factory(f)
     holds name(f) matches "Factory$"
   }
@@ -134,7 +135,7 @@ package driftspec@ds {
   rule families-are-reached-through-their-interface {
     title: a class of a family is reached through its interface by every class but its own family and the factories, which are named ...Factory
     @requirement REQ-00198-1
-    for class c in driftspec@ds, class x in driftspec@ds
+    for class c in driftspec@drift@ds, class x in driftspec@drift@ds
     where implements(x, i), c != x, not implements(c, i), not factory(c), not name(c) matches "Factory$"
     never depends(c, x)
   }
@@ -155,8 +156,9 @@ package driftspec@ds {
   rule what-a-class-refers-to-is-given-to-it {
     title: what a class refers to is given to its constructor, itself or inside what it is given, or to the reset that starts it over; never set by any other call
     @requirement REQ-00199-1
-    for class c in driftspec@ds
+    for class c in driftspec@drift@ds
     where not c is dataclass, a in c, a is attribute, a refs t
     holds k in c, gives-what-it-holds(k), gives(k, t)
   }
+}
 }

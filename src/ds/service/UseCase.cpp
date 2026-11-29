@@ -1,5 +1,6 @@
-#include "ds/service/UseCase.hpp"
+#include "drift/ds/service/UseCase.hpp"
 
+namespace drift {
 namespace ds {
 namespace service {
 
@@ -44,3 +45,4 @@ std::vector<std::string> Request::lines(const std::string& name) const {
 
 }  // namespace service
 }  // namespace ds
+}  // namespace drift

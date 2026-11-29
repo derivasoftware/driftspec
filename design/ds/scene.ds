@@ -4,7 +4,8 @@
 // grouped by their taxonomy, bases above heirs; the layout runs twice, with every member
 // and with public members only, and nothing moves between zooms.
 
-package driftspec@ds {
+package driftspec@drift {
+module ds {
 
   // the page ds writes and the tours it plays: scene builds them, format writes the page, query walks the
   // behaviour; the package's, not one module's. The viewer's own code realises the page's interaction.
@@ -142,8 +143,8 @@ package driftspec@ds {
   // what places the boxes: the scene's layout and projection, and everything of the layout module (DS-391, DS-392)
   definition lays-out(b) {
     title: b is one of the pieces that place the boxes of the scene: its layout and projection, and the layout's engines and their boxes (DS-391, DS-392)
-    if b = driftspec@ds@scene::Layout
-    if b = driftspec@ds@scene::Projection
+    if b = driftspec@drift@ds::scene::Layout
+    if b = driftspec@drift@ds::scene::Projection
     if b in driftcore@drift@core::layout
   }
 
@@ -168,8 +169,8 @@ package driftspec@ds {
         title: Integration tests confirm the design of ds keeps it, and is told when a function of scene is written
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheSceneIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheSceneIsTold
       }
     }
 
@@ -189,8 +190,8 @@ package driftspec@ds {
         title: Integration tests confirm the design of ds keeps it, and is told when a behaviour of scene changes the model
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ASceneThatChangesTheModelIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ASceneThatChangesTheModelIsTold
       }
     }
 
@@ -211,8 +212,8 @@ package driftspec@ds {
         title: Integration tests confirm the design of ds keeps it, and is told when a layer depends on what places the boxes
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ALayerThatKnowsTheLayoutIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ALayerThatKnowsTheLayoutIsTold
       }
     }
 
@@ -233,8 +234,8 @@ package driftspec@ds {
         title: Integration tests confirm the design of ds keeps it, and every box of the scene is where the layout's packing engine places the projection's frames
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/scene/test_scene_placement.cpp::TestScenePlacement.EveryBoxOfTheSceneIsWhereThePackingEnginePlacesTheProjectionsFrames
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/scene/test_scene_placement.cpp::TestScenePlacement.EveryBoxOfTheSceneIsWhereThePackingEnginePlacesTheProjectionsFrames
       }
     }
 
@@ -255,8 +256,8 @@ package driftspec@ds {
         title: Integration tests confirm the design of ds keeps it, and is told when a layer knows another or the scene names a concrete layer
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ALayerThatKnowsAnotherOrASceneThatNamesOneIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ALayerThatKnowsAnotherOrASceneThatNamesOneIsTold
       }
     }
 
@@ -287,9 +288,9 @@ package driftspec@ds {
       title: Integration tests confirm every class, function and member of ds's design has a place, nested and apart, in both variants
       method: test
       tests:
-        tests/integration/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.EveryClassFunctionAndMemberOfTheModelHasAPlace
-        tests/integration/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.EveryBoxNestsInItsParentApartFromItsSiblings
-        tests/integration/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.WithPrivateMembersHiddenEveryBoxStillNestsAndKeepsApart
+        tests/integration/drift/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.EveryClassFunctionAndMemberOfTheModelHasAPlace
+        tests/integration/drift/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.EveryBoxNestsInItsParentApartFromItsSiblings
+        tests/integration/drift/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.WithPrivateMembersHiddenEveryBoxStillNestsAndKeepsApart
     }
 
     verification VER-00077-1 {
@@ -298,7 +299,7 @@ package driftspec@ds {
       title: Integration tests confirm the page of ds's design carries every node of its scene and one script only
       method: test
       tests:
-        tests/integration/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.ThePageOfTheDesignCarriesEveryNodeAndNothingClosesItsScript
+        tests/integration/drift/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.ThePageOfTheDesignCarriesEveryNodeAndNothingClosesItsScript
     }
 
     verification VER-00078-2 {
@@ -307,10 +308,10 @@ package driftspec@ds {
       title: Integration tests confirm ds's design embeds as one frame carrying the whole page, and a reader's stylesheet lands after the viewer's
       method: test
       tests:
-        tests/integration/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.TheDesignEmbedsAsOneFrameCarryingTheWholePage
-        tests/integration/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.AReadersStylesheetLandsAfterTheViewersAndCannotCloseIt
-        tests/integration/ds/scene/test_themes.cpp::TestThemes.TheNightThemeSetsEveryVariableTheViewerDrawsWith
-        tests/integration/ds/scene/test_themes.cpp::TestThemes.TheNoteToThemeAuthorsNamesEveryVariable
+        tests/integration/drift/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.TheDesignEmbedsAsOneFrameCarryingTheWholePage
+        tests/integration/drift/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.AReadersStylesheetLandsAfterTheViewersAndCannotCloseIt
+        tests/integration/drift/ds/scene/test_themes.cpp::TestThemes.TheNightThemeSetsEveryVariableTheViewerDrawsWith
+        tests/integration/drift/ds/scene/test_themes.cpp::TestThemes.TheNoteToThemeAuthorsNamesEveryVariable
     }
 
     verification VER-00101-2 {
@@ -319,7 +320,7 @@ package driftspec@ds {
       title: Integration tests confirm the viewer of ds's design carries the hook a page steers it with, and says when it is ready and what the reader selects
       method: test
       tests:
-        tests/integration/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.AnEmbeddingPageSteersTheViewerAndHearsTheReader
+        tests/integration/drift/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.AnEmbeddingPageSteersTheViewerAndHearsTheReader
     }
 
     requirement REQ-00072-2 {
@@ -362,10 +363,10 @@ package driftspec@ds {
       title: Integration tests confirm every link of ds's design joins two nodes in a kind the viewer knows, every diagram lists nodes of the scene, every requirement has its title, inheriting from an interface realises it, and the page lights relations up instead of drawing them
       method: test
       tests:
-        tests/integration/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.EveryLinkJoinsTwoNodesOfTheSceneInOneOfTheKindsItDraws
-        tests/integration/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.EveryDiagramListsTheNodesItShowsAndEveryRequirementHasItsTitle
-        tests/integration/ds/scene/test_scene_taxonomy.cpp::TestSceneOfTheTaxonomy.AClassThatInheritsIsDrawnInheritingWhateverItsBase
-        tests/integration/ds/scene/test_scene_taxonomy.cpp::TestSceneOfTheTaxonomy.TheViewerLightsRelationsUpAndDocksItsPanels
+        tests/integration/drift/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.EveryLinkJoinsTwoNodesOfTheSceneInOneOfTheKindsItDraws
+        tests/integration/drift/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.EveryDiagramListsTheNodesItShowsAndEveryRequirementHasItsTitle
+        tests/integration/drift/ds/scene/test_scene_taxonomy.cpp::TestSceneOfTheTaxonomy.AClassThatInheritsIsDrawnInheritingWhateverItsBase
+        tests/integration/drift/ds/scene/test_scene_taxonomy.cpp::TestSceneOfTheTaxonomy.TheViewerLightsRelationsUpAndDocksItsPanels
     }
 
     requirement REQ-00076-1 {
@@ -395,13 +396,13 @@ package driftspec@ds {
       title: Integration tests confirm the classes of examples/hola sit under their bases in both variants, with derived stereotypes, and core comes before the modules that inherit from it; in a package a chain of bases is placed base first, a module that inherits nothing keeps its place, and modules that inherit from each other keep their order
       method: test
       tests:
-        tests/integration/ds/scene/test_scene_taxonomy.cpp::TestSceneOfTheTaxonomy.HeirsSitInARowBelowTheirBaseCentredOverThem
-        tests/integration/ds/scene/test_scene_taxonomy.cpp::TestSceneOfTheTaxonomy.AbstractIsTheStereotypeTheCheckerDerives
-        tests/integration/ds/scene/test_scene_taxonomy.cpp::TestSceneOfTheTaxonomy.TheModuleThatHoldsTheBasesComesBeforeTheModulesThatInherit
-        tests/integration/ds/scene/test_scene_taxonomy.cpp::TestSceneOfTheTaxonomy.AHeaderThatNamesABaseInAnotherModuleIsWideEnoughForIt
-        tests/integration/ds/scene/test_scene_module_order.cpp::TestSceneOrderOfModules.AChainOfBasesIsPlacedBaseFirstThoughItsHeirsComeFirst
-        tests/integration/ds/scene/test_scene_module_order.cpp::TestSceneOrderOfModules.OnlyABaseMovesAModuleThatInheritsNothingKeepsItsPlace
-        tests/integration/ds/scene/test_scene_module_order.cpp::TestSceneOrderOfModules.ModulesThatInheritFromEachOtherKeepTheirOrderAfterTheirBase
+        tests/integration/drift/ds/scene/test_scene_taxonomy.cpp::TestSceneOfTheTaxonomy.HeirsSitInARowBelowTheirBaseCentredOverThem
+        tests/integration/drift/ds/scene/test_scene_taxonomy.cpp::TestSceneOfTheTaxonomy.AbstractIsTheStereotypeTheCheckerDerives
+        tests/integration/drift/ds/scene/test_scene_taxonomy.cpp::TestSceneOfTheTaxonomy.TheModuleThatHoldsTheBasesComesBeforeTheModulesThatInherit
+        tests/integration/drift/ds/scene/test_scene_taxonomy.cpp::TestSceneOfTheTaxonomy.AHeaderThatNamesABaseInAnotherModuleIsWideEnoughForIt
+        tests/integration/drift/ds/scene/test_scene_module_order.cpp::TestSceneOrderOfModules.AChainOfBasesIsPlacedBaseFirstThoughItsHeirsComeFirst
+        tests/integration/drift/ds/scene/test_scene_module_order.cpp::TestSceneOrderOfModules.OnlyABaseMovesAModuleThatInheritsNothingKeepsItsPlace
+        tests/integration/drift/ds/scene/test_scene_module_order.cpp::TestSceneOrderOfModules.ModulesThatInheritFromEachOtherKeepTheirOrderAfterTheirBase
     }
 
     verification VER-00086-1 {
@@ -410,7 +411,7 @@ package driftspec@ds {
       title: Integration tests confirm the page of examples/hola docks its card on the right and plays its tour along the bottom
       method: test
       tests:
-        tests/integration/ds/scene/test_scene_taxonomy.cpp::TestSceneOfTheTaxonomy.TheViewerLightsRelationsUpAndDocksItsPanels
+        tests/integration/drift/ds/scene/test_scene_taxonomy.cpp::TestSceneOfTheTaxonomy.TheViewerLightsRelationsUpAndDocksItsPanels
     }
 
     verification VER-00081-1 {
@@ -419,7 +420,7 @@ package driftspec@ds {
       title: Integration tests confirm hiding private members makes no box of ds's design wider
       method: test
       tests:
-        tests/integration/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.HidingPrivateMembersMakesNoBoxWider
+        tests/integration/drift/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.HidingPrivateMembersMakesNoBoxWider
     }
 
     verification VER-00082-3 {
@@ -464,8 +465,8 @@ package driftspec@ds {
       title: Integration tests confirm ds's design writes each behaviour once, a caller adds to the page its call and not the steps it replays, and a behaviour written once is replayed by every tour that calls it
       method: test
       tests:
-        tests/integration/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.EachBehaviourOfTheDesignIsWrittenOnce
-        tests/integration/ds/scene/test_scene_page_size.cpp::TestScenePageOfACalledBehaviour.CallersAddTheirCallsToThePageNotTheStepsTheyReplay
+        tests/integration/drift/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.EachBehaviourOfTheDesignIsWrittenOnce
+        tests/integration/drift/ds/scene/test_scene_page_size.cpp::TestScenePageOfACalledBehaviour.CallersAddTheirCallsToThePageNotTheStepsTheyReplay
         tests/integration/viewer/tours.test.ts::a behaviour written once is replayed by every tour that calls it
     }
 
@@ -475,10 +476,10 @@ package driftspec@ds {
       title: Integration tests confirm ds's design page and frame carry packs that unpack to the whole scene and to the viewer's code, within their size bounds
       method: test
       tests:
-        tests/integration/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.ThePageOfTheDesignCarriesEveryNodeAndNothingClosesItsScript
-        tests/integration/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.TheDesignEmbedsAsOneFrameCarryingTheWholePage
-        tests/integration/ds/scene/test_scene_taxonomy.cpp::TestSceneOfTheTaxonomy.TheViewerLightsRelationsUpAndDocksItsPanels
-        tests/integration/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.AReadersStylesheetLandsAfterTheViewersAndCannotCloseIt
+        tests/integration/drift/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.ThePageOfTheDesignCarriesEveryNodeAndNothingClosesItsScript
+        tests/integration/drift/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.TheDesignEmbedsAsOneFrameCarryingTheWholePage
+        tests/integration/drift/ds/scene/test_scene_taxonomy.cpp::TestSceneOfTheTaxonomy.TheViewerLightsRelationsUpAndDocksItsPanels
+        tests/integration/drift/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.AReadersStylesheetLandsAfterTheViewersAndCannotCloseIt
     }
 
     requirement REQ-00078-1 {
@@ -512,10 +513,10 @@ package driftspec@ds {
       title: Integration tests confirm examples/hola lists its requirements with what they refine, what answers to them and what proves them, and its page lists them beside the tours
       method: test
       tests:
-        tests/integration/ds/scene/test_scene_trace.cpp::TestSceneTrace.EveryRequirementAndConstraintIsListedWithTheOneItRefines
-        tests/integration/ds/scene/test_scene_trace.cpp::TestSceneTrace.WhatAnswersToARequirementIsTheNodeThatStandsForIt
-        tests/integration/ds/scene/test_scene_trace.cpp::TestSceneTrace.AVerificationCarriesItsMethodItsTestsAndWhatItProves
-        tests/integration/ds/scene/test_scene_trace.cpp::TestSceneTrace.ThePageListsTheRequirementsInTheBottomPanel
+        tests/integration/drift/ds/scene/test_scene_trace.cpp::TestSceneTrace.EveryRequirementAndConstraintIsListedWithTheOneItRefines
+        tests/integration/drift/ds/scene/test_scene_trace.cpp::TestSceneTrace.WhatAnswersToARequirementIsTheNodeThatStandsForIt
+        tests/integration/drift/ds/scene/test_scene_trace.cpp::TestSceneTrace.AVerificationCarriesItsMethodItsTestsAndWhatItProves
+        tests/integration/drift/ds/scene/test_scene_trace.cpp::TestSceneTrace.ThePageListsTheRequirementsInTheBottomPanel
     }
 
     requirement REQ-00083-1 {
@@ -548,7 +549,7 @@ package driftspec@ds {
       title: Integration tests confirm hola's use cases are listed with their contract, outcomes, specialisation, realisations and bindings
       method: test
       tests:
-        tests/integration/ds/scene/test_scene_trace.cpp::TestSceneTrace.AUseCaseIsListedWithItsContractItsOutcomesAndWhatRealisesIt
+        tests/integration/drift/ds/scene/test_scene_trace.cpp::TestSceneTrace.AUseCaseIsListedWithItsContractItsOutcomesAndWhatRealisesIt
     }
 
     requirement REQ-00099-1 {
@@ -581,9 +582,9 @@ package driftspec@ds {
       title: Integration tests confirm the scene places each rule where it is written with what breaks it on the map, and the page carries the three perspectives and their strokes
       method: test
       tests:
-        tests/integration/ds/scene/test_scene_rules.cpp::TestSceneRules.ARuleIsPlacedWhereItIsWrittenWithWhatItSaysAndAnswersTo
-        tests/integration/ds/scene/test_scene_rules.cpp::TestSceneRules.WhatBreaksARuleIsPlacedOnTheMapWithTheAnswerThatBreaksIt
-        tests/integration/ds/scene/test_scene_rules.cpp::TestSceneRules.TheDocumentCarriesTheRulesAndThePageItsThreePerspectives
+        tests/integration/drift/ds/scene/test_scene_rules.cpp::TestSceneRules.ARuleIsPlacedWhereItIsWrittenWithWhatItSaysAndAnswersTo
+        tests/integration/drift/ds/scene/test_scene_rules.cpp::TestSceneRules.WhatBreaksARuleIsPlacedOnTheMapWithTheAnswerThatBreaksIt
+        tests/integration/drift/ds/scene/test_scene_rules.cpp::TestSceneRules.TheDocumentCarriesTheRulesAndThePageItsThreePerspectives
     }
 
     dataclass BreachView {                   // one breach of a rule, placed on the map
@@ -752,30 +753,30 @@ package driftspec@ds {
     rule no-layer-knows-another {
       title: a layer adds its own part; it never depends on another layer
       @requirement REQ-00339-1
-      for class a in driftspec@ds@scene, class b in driftspec@ds@scene
-      where a inherits driftspec@ds@scene::ILayer, b inherits driftspec@ds@scene::ILayer, a != b
+      for class a in driftspec@drift@ds::scene, class b in driftspec@drift@ds::scene
+      where a inherits driftspec@drift@ds::scene::ILayer, b inherits driftspec@drift@ds::scene::ILayer, a != b
       never depends(a, b)
     }
 
     rule scene-knows-layers-as-ilayer {
       title: the scene holds the layers as ILayer; only LayerFactory names a concrete one
       @requirement REQ-00339-1
-      for class c in driftspec@ds@scene
-      where c = driftspec@ds@scene::Scene
-      never depends(c, x), x inherits driftspec@ds@scene::ILayer
+      for class c in driftspec@drift@ds::scene
+      where c = driftspec@drift@ds::scene::Scene
+      never depends(c, x), x inherits driftspec@drift@ds::scene::ILayer
     }
 
     rule scene-operations-belong-to-classes {
       title: no function is written in the module of scene, so every operation of the scene is a member of a class
       @requirement REQ-00186-1
-      for function f in driftspec@ds@scene
-      never f in driftspec@ds@scene
+      for function f in driftspec@drift@ds::scene
+      never f in driftspec@drift@ds::scene
     }
 
     rule the-scene-reads-the-model {
       title: no behaviour of the scene calls what changes the model, so the scene reads the model and leaves it as it is
       @requirement REQ-00187-1
-      for class c in driftspec@ds@scene, method b in driftspec@ds@model::Model
+      for class c in driftspec@drift@ds::scene, method b in driftspec@drift@ds::model::Model
       where changes-the-model(b)
       never m in c, s behaviour-of m, x in s, x calls b
     }
@@ -783,8 +784,8 @@ package driftspec@ds {
     rule no-layer-knows-the-layout {
       title: no layer depends on what places the boxes, so a layer reaches them only through the map and the document
       @requirement REQ-00188-1
-      for class a in driftspec@ds@scene, class b
-      where a inherits driftspec@ds@scene::ILayer, lays-out(b)
+      for class a in driftspec@drift@ds::scene, class b
+      where a inherits driftspec@drift@ds::scene::ILayer, lays-out(b)
       never depends(a, b)
     }
 
@@ -910,9 +911,9 @@ package driftspec@ds {
       title: Integration tests confirm the map says where each identity lands, the layers come in order each adding its own part, and the scene builds the same document every time
       method: test
       tests:
-        tests/integration/ds/scene/test_scene_layers.cpp::TestSceneLayersOfADesign.EveryIdentityOfTheDesignLandsOnItselfOrTheNearestBoxThatHoldsIt
-        tests/integration/ds/scene/test_scene_layers.cpp::TestSceneLayersOfADesign.TheLayersComeInOrderAndEachAddsItsOwnPartOfTheDesign
-        tests/integration/ds/scene/test_scene_layers.cpp::TestSceneLayersOfADesign.TheSceneBuildsTheSameDocumentEveryTime
+        tests/integration/drift/ds/scene/test_scene_layers.cpp::TestSceneLayersOfADesign.EveryIdentityOfTheDesignLandsOnItselfOrTheNearestBoxThatHoldsIt
+        tests/integration/drift/ds/scene/test_scene_layers.cpp::TestSceneLayersOfADesign.TheLayersComeInOrderAndEachAddsItsOwnPartOfTheDesign
+        tests/integration/drift/ds/scene/test_scene_layers.cpp::TestSceneLayersOfADesign.TheSceneBuildsTheSameDocumentEveryTime
     }
 
     // structure: the relations between boxes and what each diagram shows
@@ -996,4 +997,5 @@ package driftspec@ds {
       return document
     }
   }
+}
 }

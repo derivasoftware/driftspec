@@ -1,12 +1,13 @@
-#include "ds/render/ProjectorFactory.hpp"
+#include "drift/ds/render/ProjectorFactory.hpp"
 
-#include "ds/render/ClassProjector.hpp"
-#include "ds/render/RequirementProjector.hpp"
-#include "ds/render/SequenceProjector.hpp"
-#include "ds/render/StateProjector.hpp"
-#include "ds/render/TableProjector.hpp"
-#include "ds/render/TourProjector.hpp"
+#include "drift/ds/render/ClassProjector.hpp"
+#include "drift/ds/render/RequirementProjector.hpp"
+#include "drift/ds/render/SequenceProjector.hpp"
+#include "drift/ds/render/StateProjector.hpp"
+#include "drift/ds/render/TableProjector.hpp"
+#include "drift/ds/render/TourProjector.hpp"
 
+namespace drift {
 namespace ds {
 namespace render {
 
@@ -21,3 +22,4 @@ std::unique_ptr<IProjector> ProjectorFactory::of(const std::string& kind, const 
 
 }  // namespace render
 }  // namespace ds
+}  // namespace drift

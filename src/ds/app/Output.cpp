@@ -1,9 +1,10 @@
-#include "ds/app/Output.hpp"
+#include "drift/ds/app/Output.hpp"
 
 #include <fstream>
 #include <iostream>
 #include <utility>
 
+namespace drift {
 namespace ds {
 namespace app {
 
@@ -22,3 +23,4 @@ bool Output::write(std::string_view text, std::string_view end) const {
 
 }  // namespace app
 }  // namespace ds
+}  // namespace drift

@@ -1,4 +1,4 @@
-#include "ds/scene/Layout.hpp"
+#include "drift/ds/scene/Layout.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -7,8 +7,9 @@
 #include <string_view>
 
 #include "drift/core/layout/EngineFactory.hpp"
-#include "ds/scene/Projection.hpp"
+#include "drift/ds/scene/Projection.hpp"
 
+namespace drift {
 namespace ds {
 namespace scene {
 
@@ -84,3 +85,4 @@ drift::core::layout::Box Layout::bounds(const std::vector<Node>& nodes, bool lea
 
 }  // namespace scene
 }  // namespace ds
+}  // namespace drift

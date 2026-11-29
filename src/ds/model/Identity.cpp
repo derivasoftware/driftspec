@@ -1,8 +1,9 @@
-#include "ds/model/Identity.hpp"
+#include "drift/ds/model/Identity.hpp"
 
 #include <algorithm>
 #include <utility>
 
+namespace drift {
 namespace ds {
 namespace model {
 
@@ -189,3 +190,4 @@ ArtefactName ArtefactName::withoutRevision() const {
 
 }  // namespace model
 }  // namespace ds
+}  // namespace drift

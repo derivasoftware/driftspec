@@ -1,4 +1,4 @@
-#include "ds/format/Descriptions.hpp"
+#include "drift/ds/format/Descriptions.hpp"
 
 #include <cstddef>
 #include <string>
@@ -7,6 +7,7 @@
 
 #include "drift/core/render/ComposerFactory.hpp"
 
+namespace drift {
 namespace ds {
 namespace format {
 
@@ -142,3 +143,4 @@ void CellsDescription::say(drift::core::emit::ISink& out_sink) const { text_.cel
 
 }  // namespace format
 }  // namespace ds
+}  // namespace drift

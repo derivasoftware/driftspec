@@ -2,7 +2,8 @@
 // command, what it prints and how it exits. Each operation has its trace, and each
 // exit code names the scenario that ends in it, so `ds check` keeps saying what it does.
 
-package driftspec@ds {
+package driftspec@drift {
+module ds {
   interface cli {
     kind: cli
     transport: process
@@ -251,4 +252,5 @@ package driftspec@ds {
       return 2
     }
   }
+}
 }

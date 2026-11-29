@@ -1,9 +1,10 @@
-#include "ds/bind/TypeTokens.hpp"
+#include "drift/ds/bind/TypeTokens.hpp"
 
 #include <cctype>
 
 #include "drift/core/text/Text.hpp"
 
+namespace drift {
 namespace ds {
 namespace bind {
 
@@ -77,3 +78,4 @@ std::vector<TypeToken> TypeToken::scan(const std::string& text) {
 
 }  // namespace bind
 }  // namespace ds
+}  // namespace drift

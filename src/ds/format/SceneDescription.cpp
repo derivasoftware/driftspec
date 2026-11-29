@@ -4,10 +4,11 @@
 #include <string>
 #include <vector>
 
-#include "ds/format/Descriptions.hpp"
-#include "ds/model/Identity.hpp"
-#include "ds/scene/Map.hpp"
+#include "drift/ds/format/Descriptions.hpp"
+#include "drift/ds/model/Identity.hpp"
+#include "drift/ds/scene/Map.hpp"
 
+namespace drift {
 namespace ds {
 namespace format {
 
@@ -186,3 +187,4 @@ void SceneDescription::say(drift::core::emit::ISink& out_sink) const {
 
 }  // namespace format
 }  // namespace ds
+}  // namespace drift

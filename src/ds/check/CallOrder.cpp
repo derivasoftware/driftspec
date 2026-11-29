@@ -1,9 +1,10 @@
 #include <string>
 #include <vector>
 
-#include "ds/check/Steps.hpp"
-#include "ds/machine/Machine.hpp"
+#include "drift/ds/check/Steps.hpp"
+#include "drift/ds/machine/Machine.hpp"
 
+namespace drift {
 namespace ds {
 namespace check {
 
@@ -43,3 +44,4 @@ std::vector<drift::core::finding::Finding> CallOrder::check() {
 
 }  // namespace check
 }  // namespace ds
+}  // namespace drift

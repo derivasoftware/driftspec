@@ -1,5 +1,5 @@
 // ds — the DriftSpec command line: check, export, render, query and the manual over a workspace.
-#include "ds/app/App.hpp"
+#include "drift/ds/app/App.hpp"
 
 #ifdef _WIN32
 #include <fcntl.h>
@@ -14,8 +14,9 @@
 #include <string>
 #include <vector>
 
-#include "ds/app/CommandLine.hpp"
+#include "drift/ds/app/CommandLine.hpp"
 
+namespace drift {
 namespace ds {
 namespace app {
 
@@ -55,3 +56,4 @@ int main(int argc, char** argv) {
 
 }  // namespace app
 }  // namespace ds
+}  // namespace drift

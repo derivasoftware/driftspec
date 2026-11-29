@@ -7,14 +7,15 @@
 #include <vector>
 
 #include "Shared.hpp"
-#include "ds/check/Evaluator.hpp"
-#include "ds/check/Steps.hpp"
-#include "ds/machine/Machine.hpp"
-#include "ds/model/Metamodel.hpp"
-#include "ds/model/Model.hpp"
-#include "ds/model/Paths.hpp"
-#include "ds/model/WrittenType.hpp"
+#include "drift/ds/check/Evaluator.hpp"
+#include "drift/ds/check/Steps.hpp"
+#include "drift/ds/machine/Machine.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/model/Model.hpp"
+#include "drift/ds/model/Paths.hpp"
+#include "drift/ds/model/WrittenType.hpp"
 
+namespace drift {
 namespace ds {
 namespace check {
 
@@ -225,3 +226,4 @@ void InterfaceContracts::checkStates(const model::Entity& state) {
 
 }  // namespace check
 }  // namespace ds
+}  // namespace drift

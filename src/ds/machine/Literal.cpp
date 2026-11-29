@@ -1,5 +1,6 @@
-#include "ds/machine/Literal.hpp"
+#include "drift/ds/machine/Literal.hpp"
 
+namespace drift {
 namespace ds {
 namespace machine {
 
@@ -29,3 +30,4 @@ std::string Literal::written() const { return (negated ? "not " : "") + name + (
 
 }  // namespace machine
 }  // namespace ds
+}  // namespace drift

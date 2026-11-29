@@ -1,19 +1,20 @@
-#include "ds/api/Api.hpp"
+#include "drift/ds/api/Api.hpp"
 
 #include <set>
 #include <vector>
 
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/parse/Parser.hpp"
-#include "ds/bind/Binder.hpp"
-#include "ds/check/Checker.hpp"
-#include "ds/check/Report.hpp"
-#include "ds/check/Steps.hpp"
-#include "ds/format/DescriptionFactory.hpp"
-#include "ds/model/Identity.hpp"
-#include "ds/model/Model.hpp"
-#include "ds/parse/DriftSpecLanguage.hpp"
+#include "drift/ds/bind/Binder.hpp"
+#include "drift/ds/check/Checker.hpp"
+#include "drift/ds/check/Report.hpp"
+#include "drift/ds/check/Steps.hpp"
+#include "drift/ds/format/DescriptionFactory.hpp"
+#include "drift/ds/model/Identity.hpp"
+#include "drift/ds/model/Model.hpp"
+#include "drift/ds/parse/DriftSpecLanguage.hpp"
 
+namespace drift {
 namespace ds {
 namespace api {
 
@@ -157,7 +158,7 @@ std::string Api::severities() const {
 }
 
 std::string Api::expectedAt(const std::string& text, int line, int column) {
-  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
   const auto sink = drift::core::emit::SinkFactory::json(false);
   sink->beginList();
   for (const auto& word : parser.expectedAt(text, line, column)) sink->value(word);
@@ -167,3 +168,4 @@ std::string Api::expectedAt(const std::string& text, int line, int column) {
 
 }  // namespace api
 }  // namespace ds
+}  // namespace drift

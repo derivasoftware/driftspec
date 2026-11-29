@@ -1,7 +1,8 @@
-#include "ds/machine/Subject.hpp"
+#include "drift/ds/machine/Subject.hpp"
 
-#include "ds/machine/WrittenFields.hpp"
+#include "drift/ds/machine/WrittenFields.hpp"
 
+namespace drift {
 namespace ds {
 namespace machine {
 
@@ -29,3 +30,4 @@ std::vector<std::string> Subject::values(const std::string& name) const {
 
 }  // namespace machine
 }  // namespace ds
+}  // namespace drift

@@ -9,17 +9,17 @@ diagram T_Boxes {                      // from far away: the packages closed, ea
 
 diagram T_Classes {                    // one box opened into its classes: the one that reads a state machine
   kind: class
-  include: driftspec@ds@machine::*
+  include: driftspec@drift@ds::machine::*
 }
 
 diagram T_Interface {                  // a box seen from outside: three of the doors of the tool
   kind: interface
-  include: driftspec@ds@cli, driftspec@ds@engine, driftspec@ds@browser
+  include: driftspec@drift@ds::cli, driftspec@drift@ds::engine, driftspec@drift@ds::browser
 }
 
 diagram T_Behaviour {                  // one operation told step by step, one level down
   kind: sequence
-  include: driftspec@ds@cli::check
+  include: driftspec@drift@ds::cli::check
   depth: 1
 }
 
@@ -30,7 +30,7 @@ diagram T_Requirement {                // one requirement with what satisfies it
 
 diagram T_Rules {                      // the rules of the tool: what each says, its requirement, whether it holds
   kind: table
-  for rule r in driftspec@ds
+  for rule r in driftspec@drift@ds
   column rule: r.title
   column requirement: x where r satisfies x
   column model: r.holds

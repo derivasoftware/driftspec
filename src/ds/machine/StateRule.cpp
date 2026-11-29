@@ -1,9 +1,10 @@
-#include "ds/machine/StateRule.hpp"
+#include "drift/ds/machine/StateRule.hpp"
 
 #include <cstdlib>
 
-#include "ds/machine/WrittenFields.hpp"
+#include "drift/ds/machine/WrittenFields.hpp"
 
+namespace drift {
 namespace ds {
 namespace machine {
 
@@ -26,3 +27,4 @@ std::vector<StateRule> StateRule::of(const model::Entity& machine) {
 
 }  // namespace machine
 }  // namespace ds
+}  // namespace drift

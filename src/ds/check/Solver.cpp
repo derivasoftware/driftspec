@@ -1,9 +1,10 @@
-#include "ds/check/Solver.hpp"
+#include "drift/ds/check/Solver.hpp"
 
 #include <algorithm>
 #include <cstdlib>
 #include <regex>
 
+namespace drift {
 namespace ds {
 namespace check {
 
@@ -327,3 +328,4 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
 
 }  // namespace check
 }  // namespace ds
+}  // namespace drift

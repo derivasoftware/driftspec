@@ -1,8 +1,9 @@
-#include "ds/model/SequenceTree.hpp"
+#include "drift/ds/model/SequenceTree.hpp"
 
-#include "ds/model/Identity.hpp"
-#include "ds/model/Model.hpp"
+#include "drift/ds/model/Identity.hpp"
+#include "drift/ds/model/Model.hpp"
 
+namespace drift {
 namespace ds {
 namespace model {
 
@@ -87,3 +88,4 @@ std::vector<std::string> SequenceTree::inside(const std::string& frame, bool els
 
 }  // namespace model
 }  // namespace ds
+}  // namespace drift

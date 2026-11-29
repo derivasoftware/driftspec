@@ -4,13 +4,14 @@
 #include <vector>
 
 #include "Shared.hpp"
-#include "ds/check/Steps.hpp"
-#include "ds/model/Identity.hpp"
-#include "ds/model/Metamodel.hpp"
-#include "ds/model/Model.hpp"
-#include "ds/model/Paths.hpp"
-#include "ds/query/Filter.hpp"
+#include "drift/ds/check/Steps.hpp"
+#include "drift/ds/model/Identity.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/model/Model.hpp"
+#include "drift/ds/model/Paths.hpp"
+#include "drift/ds/query/Filter.hpp"
 
+namespace drift {
 namespace ds {
 namespace check {
 
@@ -106,3 +107,4 @@ void WalkthroughCheck::checkStep(const model::Entity& step) {
 
 }  // namespace check
 }  // namespace ds
+}  // namespace drift

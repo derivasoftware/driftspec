@@ -7,17 +7,17 @@
 
 diagram engine-modules {                          // what the engine is made of: its modules, and which reads which
   kind: class                                     // each module's classes, closed into their module: argos reads them
-  include: driftspec@ds@parse::*, driftcore@drift@core::parse::*, driftspec@ds@bind::*, driftspec@ds@model::*, driftspec@ds@check::*
-  include: driftspec@ds@render::*, driftcore@drift@core::layout::*, driftspec@ds@scene::*, driftspec@ds@exporter::*
-  open: driftspec@ds                              // the doors and the api: doors-and-use-cases, the-engine-in-process
+  include: driftspec@drift@ds::parse::*, driftcore@drift@core::parse::*, driftspec@drift@ds::bind::*, driftspec@drift@ds::model::*, driftspec@drift@ds::check::*
+  include: driftspec@drift@ds::render::*, driftcore@drift@core::layout::*, driftspec@drift@ds::scene::*, driftspec@drift@ds::exporter::*
+  open: driftspec@drift@ds                              // the doors and the api: doors-and-use-cases, the-engine-in-process
 }
 
 diagram doors-and-use-cases {                     // how the doors reach the engine: each door asks a use case by name
   kind: class
-  include: driftspec@ds@app::CommandLine, driftspec@ds@app::ICommand, driftspec@ds@api::Workspace
-  include: driftspec@ds@api::Browser, driftspec@driftspec@_native::Workspace, driftspec@driftspec@lsp::DesignServer
-  include: driftspec@ds@service::UseCaseFactory, driftspec@ds@service::IUseCase, driftspec@ds@service::Request
-  include: driftspec@ds@service::Outcome, driftspec@ds@service::CheckDesign, driftspec@ds@service::SeeDesign
+  include: driftspec@drift@ds::app::CommandLine, driftspec@drift@ds::app::ICommand, driftspec@drift@ds::api::Workspace
+  include: driftspec@drift@ds::api::Browser, driftspec@driftspec@_native::Workspace, driftspec@driftspec@lsp::DesignServer
+  include: driftspec@drift@ds::service::UseCaseFactory, driftspec@drift@ds::service::IUseCase, driftspec@drift@ds::service::Request
+  include: driftspec@drift@ds::service::Outcome, driftspec@drift@ds::service::CheckDesign, driftspec@drift@ds::service::SeeDesign
   hide: fields, methods
 }
 
@@ -25,54 +25,54 @@ diagram doors-and-use-cases {                     // how the doors reach the eng
 
 diagram how-a-file-becomes-a-model {              // a load: the files parsed, the trees bound into the model
   kind: sequence
-  include: driftspec@ds@api::Workspace::reload
+  include: driftspec@drift@ds::api::Workspace::reload
   depth: 2
 }
 
 diagram how-a-name-binds {                        // a node to its binder, a written name to what it means
   kind: class
-  include: driftspec@ds@bind::Binder, driftspec@ds@bind::BindContext, driftspec@ds@bind::NodeBinderFactory
-  include: driftspec@ds@bind::INodeBinder, driftspec@ds@bind::ClassBinder
-  include: driftspec@ds@bind::MemberBinder, driftspec@ds@bind::Reference, driftspec@ds@check::Linker
-  include: driftspec@ds@check::Resolver, driftspec@ds@model::Scope, driftspec@ds@model::Model
+  include: driftspec@drift@ds::bind::Binder, driftspec@drift@ds::bind::BindContext, driftspec@drift@ds::bind::NodeBinderFactory
+  include: driftspec@drift@ds::bind::INodeBinder, driftspec@drift@ds::bind::ClassBinder
+  include: driftspec@drift@ds::bind::MemberBinder, driftspec@drift@ds::bind::Reference, driftspec@drift@ds::check::Linker
+  include: driftspec@drift@ds::check::Resolver, driftspec@drift@ds::model::Scope, driftspec@drift@ds::model::Model
   hide: fields, methods
 }
 
 diagram what-the-model-holds {                    // the model: entities of kinds, relations between them, findings
   kind: class
-  include: driftspec@ds@model::Model, driftspec@ds@model::Entity, driftspec@ds@model::Relation
-  include: driftcore@drift@core::finding::Finding, driftspec@ds@model::Identity, driftcore@drift@core::finding::Location
-  include: driftspec@ds@model::Index, driftspec@ds@model::Metamodel, driftspec@ds@model::KindSpec
-  include: driftspec@ds@model::RelationSpec, driftspec@ds@model::FieldSpec, driftspec@ds@model::Severity
+  include: driftspec@drift@ds::model::Model, driftspec@drift@ds::model::Entity, driftspec@drift@ds::model::Relation
+  include: driftcore@drift@core::finding::Finding, driftspec@drift@ds::model::Identity, driftcore@drift@core::finding::Location
+  include: driftspec@drift@ds::model::Index, driftspec@drift@ds::model::Metamodel, driftspec@drift@ds::model::KindSpec
+  include: driftspec@drift@ds::model::RelationSpec, driftspec@drift@ds::model::FieldSpec, driftspec@drift@ds::model::Severity
   show: ownership
   hide: methods
 }
 
 diagram how-a-design-is-checked {                 // the checker runs its steps, each adding findings to the report
   kind: sequence
-  include: driftspec@ds@check::Checker::run
+  include: driftspec@drift@ds::check::Checker::run
   depth: 2
 }
 
 diagram how-a-rule-is-checked {                   // a written rule evaluated over the model, and what a broken one says
   kind: class
-  include: driftspec@ds@check::RuleCheck, driftspec@ds@check::RuleValidator, driftspec@ds@check::Evaluator
-  include: driftspec@ds@check::Solver, driftspec@ds@check::Variables, driftspec@ds@check::Facts
-  include: driftspec@ds@check::Derivation, driftspec@ds@model::WrittenRule, driftspec@ds@model::Term
-  include: driftspec@ds@model::Formula, driftspec@ds@model::Breach
+  include: driftspec@drift@ds::check::RuleCheck, driftspec@drift@ds::check::RuleValidator, driftspec@drift@ds::check::Evaluator
+  include: driftspec@drift@ds::check::Solver, driftspec@drift@ds::check::Variables, driftspec@drift@ds::check::Facts
+  include: driftspec@drift@ds::check::Derivation, driftspec@drift@ds::model::WrittenRule, driftspec@drift@ds::model::Term
+  include: driftspec@drift@ds::model::Formula, driftspec@drift@ds::model::Breach
   hide: fields, methods
 }
 
 diagram how-a-failure-ends {                      // a failure followed through a scenario to the outcome that ends it
   kind: sequence
-  include: driftspec@ds@check::FailureFlow::run
+  include: driftspec@drift@ds::check::FailureFlow::run
   depth: 2
 }
 
 diagram how-a-state-machine-is-read {             // a machine's states and transitions, and the rules that compute them
   kind: class
-  include: driftspec@ds@machine::*
-  include: driftspec@ds@check::StateRules
+  include: driftspec@drift@ds::machine::*
+  include: driftspec@drift@ds::check::StateRules
   hide: fields, methods
 }
 
@@ -80,22 +80,22 @@ diagram how-a-state-machine-is-read {             // a machine's states and tran
 
 diagram how-a-diagram-picks-what-it-shows {       // include, depth and the cut, then a projector per kind makes the IR
   kind: class
-  include: driftspec@ds@axis::Cut, driftspec@ds@query::Pattern, driftspec@ds@render::ProjectorFactory
-  include: driftspec@ds@render::IProjector, driftspec@ds@render::ClassProjector, driftspec@ds@render::SequenceProjector
-  include: driftspec@ds@render::StateProjector, driftspec@ds@render::TableProjector, driftspec@ds@render::IrExport
+  include: driftspec@drift@ds::axis::Cut, driftspec@drift@ds::query::Pattern, driftspec@drift@ds::render::ProjectorFactory
+  include: driftspec@drift@ds::render::IProjector, driftspec@drift@ds::render::ClassProjector, driftspec@drift@ds::render::SequenceProjector
+  include: driftspec@drift@ds::render::StateProjector, driftspec@drift@ds::render::TableProjector, driftspec@drift@ds::render::IrExport
   include: driftcore@drift@core::render::IrDocument, driftcore@drift@core::render::IrNode, driftcore@drift@core::render::IrEdge
   hide: fields, methods
 }
 
 diagram how-a-diagram-is-drawn {                  // the drawing asked for: its composer lays it out and writes SVG or text
   kind: sequence
-  include: driftspec@ds@service::SeeDesign::picture
+  include: driftspec@drift@ds::service::SeeDesign::picture
   depth: 1
 }
 
 diagram how-a-diagram-is-laid-out {               // the engine each kind of drawing is placed by, and the routers for its arrows
   kind: class
-  include: driftspec@ds@scene::Layout, driftcore@drift@core::render::Layout   // driftspec's placers, which ask driftcore's layout (DS-603)
+  include: driftspec@drift@ds::scene::Layout, driftcore@drift@core::render::Layout   // driftspec's placers, which ask driftcore's layout (DS-603)
   include: driftcore@drift@core::layout::EngineFactory, driftcore@drift@core::layout::IEngine, driftcore@drift@core::layout::LayeredEngine
   include: driftcore@drift@core::layout::GridEngine, driftcore@drift@core::layout::PackingEngine, driftcore@drift@core::layout::StackedEngine
   include: driftcore@drift@core::layout::Graph, driftcore@drift@core::layout::Placement, driftcore@drift@core::layout::RouterFactory
@@ -108,7 +108,7 @@ diagram where-the-look-comes-from {               // the theme's tokens, and the
   include: driftcore@drift@core::theme::Theme, driftcore@drift@core::theme::Token, driftcore@drift@core::theme::Role
   include: driftcore@drift@core::theme::Font, driftcore@drift@core::theme::Measures, driftcore@drift@core::theme::Terminal
   include: driftcore@drift@core::theme::ThemeWriterFactory, driftcore@drift@core::theme::IThemeWriter, driftcore@drift@core::theme::SvgStyleSheet
-  include: driftcore@drift@core::theme::PageVariables, driftcore@drift@core::theme::Palette, driftspec@ds@theme::DrawingPalette
+  include: driftcore@drift@core::theme::PageVariables, driftcore@drift@core::theme::Palette, driftspec@drift@ds::theme::DrawingPalette
   hide: fields, methods
 }
 
@@ -116,25 +116,25 @@ diagram where-the-look-comes-from {               // the theme's tokens, and the
 
 diagram how-the-viewer-gets-its-scene {           // the model made into the scene the viewer reads, layer by layer
   kind: class
-  include: driftspec@ds@scene::Scene, driftspec@ds@scene::SceneDocument, driftspec@ds@scene::LayerFactory
-  include: driftspec@ds@scene::ILayer, driftspec@ds@scene::StructureLayer, driftspec@ds@scene::BehaviourLayer
-  include: driftspec@ds@scene::RulesLayer, driftspec@ds@scene::TraceLayer, driftspec@ds@scene::WalkthroughLayer
-  include: driftspec@ds@exporter::JsonExport, driftspec@ds@format::ViewerPage
+  include: driftspec@drift@ds::scene::Scene, driftspec@drift@ds::scene::SceneDocument, driftspec@drift@ds::scene::LayerFactory
+  include: driftspec@drift@ds::scene::ILayer, driftspec@drift@ds::scene::StructureLayer, driftspec@drift@ds::scene::BehaviourLayer
+  include: driftspec@drift@ds::scene::RulesLayer, driftspec@drift@ds::scene::TraceLayer, driftspec@drift@ds::scene::WalkthroughLayer
+  include: driftspec@drift@ds::exporter::JsonExport, driftspec@drift@ds::format::ViewerPage
   hide: fields, methods
 }
 
 diagram how-ds-query-answers {                    // a question asked of the model, answered through its filter
   kind: sequence
-  include: driftspec@ds@query::Query::shows
+  include: driftspec@drift@ds::query::Query::shows
   depth: 2
 }
 
 diagram how-output-is-written {                   // a document described into a sink, in the format asked for
   kind: class
   include: driftcore@drift@core::emit::ISink, driftcore@drift@core::emit::JsonSink, driftcore@drift@core::emit::TextSink
-  include: driftcore@drift@core::emit::SinkFactory, driftcore@drift@core::emit::NotImplemented, driftspec@ds@format::FormatFactory
-  include: driftspec@ds@format::DescriptionFactory, driftcore@drift@core::format::ADescription, driftspec@ds@format::ReportDescription
-  include: driftspec@ds@format::SceneDescription, driftcore@drift@core::format::FormatOptions, driftspec@driftspec@_native::PySink
+  include: driftcore@drift@core::emit::SinkFactory, driftcore@drift@core::emit::NotImplemented, driftspec@drift@ds::format::FormatFactory
+  include: driftspec@drift@ds::format::DescriptionFactory, driftcore@drift@core::format::ADescription, driftspec@drift@ds::format::ReportDescription
+  include: driftspec@drift@ds::format::SceneDescription, driftcore@drift@core::format::FormatOptions, driftspec@driftspec@_native::PySink
   hide: fields, methods
 }
 
@@ -157,28 +157,28 @@ diagram how-the-live-viewer-follows-the-files {   // the live session: the files
 
 diagram the-command-line {                        // the verbs of ds, as the interface they are
   kind: interface
-  include: driftspec@ds@cli
+  include: driftspec@drift@ds::cli
 }
 
 diagram the-engine-in-process {                   // the api box drawn inside: the engine's faces and what they share
   kind: class
-  include: driftspec@ds@api::*
+  include: driftspec@drift@ds::api::*
 }
 
 diagram how-a-file-is-parsed {                    // the parser, the tree it reads and the errors it places
   kind: class
-  include: driftspec@ds@parse::*, driftcore@drift@core::parse::*
+  include: driftspec@drift@ds::parse::*, driftcore@drift@core::parse::*
   show: ownership
 }
 
 diagram how-an-undeclared-operation-is-reported { // how a message is typed, in one scenario: what is shared, then its branch
   kind: sequence
-  include: driftspec@ds@check::BehaviourTyping::checkMessage / undeclared-op
+  include: driftspec@drift@ds::check::BehaviourTyping::checkMessage / undeclared-op
 }
 
 diagram how-a-syntax-error-is-reported {          // ds check on a file that does not parse
   kind: sequence
-  include: driftspec@ds@cli::check / errors
+  include: driftspec@drift@ds::cli::check / errors
   depth: 2
 }
 

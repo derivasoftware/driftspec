@@ -1,4 +1,4 @@
-#include "ds/service/UseCases.hpp"
+#include "drift/ds/service/UseCases.hpp"
 
 #include <algorithm>
 #include <set>
@@ -7,14 +7,15 @@
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/parse/Parser.hpp"
 #include "drift/core/render/Text.hpp"
-#include "ds/export/JsonExport.hpp"
-#include "ds/format/DescriptionFactory.hpp"
-#include "ds/format/FormatFactory.hpp"
-#include "ds/model/Identity.hpp"
-#include "ds/model/Manual.hpp"
-#include "ds/parse/DriftSpecLanguage.hpp"
-#include "ds/render/Drawings.hpp"
+#include "drift/ds/export/JsonExport.hpp"
+#include "drift/ds/format/DescriptionFactory.hpp"
+#include "drift/ds/format/FormatFactory.hpp"
+#include "drift/ds/model/Identity.hpp"
+#include "drift/ds/model/Manual.hpp"
+#include "drift/ds/parse/DriftSpecLanguage.hpp"
+#include "drift/ds/render/Drawings.hpp"
 
+namespace drift {
 namespace ds {
 namespace service {
 
@@ -206,7 +207,7 @@ Outcome LearnLanguage::run(const model::Model&, const Request& request, drift::c
     return {"no-topic", "no page '" + topic + "' in the manual; there are:" + topics};
   }
   sink.beginRecord();
-  if (const drift::core::finding::CodeRow<ds::model::Code>* c = metamodel_.codeOf(topic)) {
+  if (const drift::core::finding::CodeRow<drift::ds::model::Code>* c = metamodel_.codeOf(topic)) {
     sink.field("code").beginRecord().field("code").value(c->code).field("fix").value(c->fix).field("meaning").value(c->meaning);
     sink.field("severity").value(metamodel_.severityOf(c->severity).name).endRecord();
   }
@@ -249,7 +250,7 @@ Outcome LearnLanguage::run(const model::Model&, const Request& request, drift::c
 // ---- UC-00007-1 ------------------------------------------------------------------------------------------------
 
 std::vector<std::string> EditDesign::expectedAt(const std::string& text, int line, int column) const {
-  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
   return parser.expectedAt(text, line, column);
 }
 
@@ -391,3 +392,4 @@ std::vector<std::string> UseCaseFactory::names() {
 
 }  // namespace service
 }  // namespace ds
+}  // namespace drift

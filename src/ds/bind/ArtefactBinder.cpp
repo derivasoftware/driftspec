@@ -1,8 +1,9 @@
-#include "ds/bind/ArtefactBinder.hpp"
+#include "drift/ds/bind/ArtefactBinder.hpp"
 
 #include "drift/core/text/Text.hpp"
-#include "ds/parse/Field.hpp"
+#include "drift/ds/parse/Field.hpp"
 
+namespace drift {
 namespace ds {
 namespace bind {
 
@@ -65,3 +66,4 @@ void ArtefactBinder::bind(TSNode node, const BindContext& ctx) const {
 
 }  // namespace bind
 }  // namespace ds
+}  // namespace drift

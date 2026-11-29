@@ -1,7 +1,8 @@
-#include "ds/check/Context.hpp"
+#include "drift/ds/check/Context.hpp"
 
-#include "ds/model/Metamodel.hpp"
+#include "drift/ds/model/Metamodel.hpp"
 
+namespace drift {
 namespace ds {
 namespace check {
 
@@ -54,3 +55,4 @@ std::vector<drift::core::finding::Finding> Context::take() {
 
 }  // namespace check
 }  // namespace ds
+}  // namespace drift

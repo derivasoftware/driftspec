@@ -1,7 +1,8 @@
-#include "ds/machine/Calls.hpp"
+#include "drift/ds/machine/Calls.hpp"
 
-#include "ds/model/Paths.hpp"
+#include "drift/ds/model/Paths.hpp"
 
+namespace drift {
 namespace ds {
 namespace machine {
 
@@ -83,3 +84,4 @@ void Calls::call(const model::Entity& sequence, const model::Entity& m, May& may
 
 }  // namespace machine
 }  // namespace ds
+}  // namespace drift

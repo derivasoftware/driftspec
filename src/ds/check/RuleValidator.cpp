@@ -1,10 +1,11 @@
-#include "ds/check/RuleValidator.hpp"
+#include "drift/ds/check/RuleValidator.hpp"
 
 #include <algorithm>
 #include <map>
 
-#include "ds/check/Solver.hpp"
+#include "drift/ds/check/Solver.hpp"
 
+namespace drift {
 namespace ds {
 namespace check {
 
@@ -222,3 +223,4 @@ bool RuleValidator::validateBody(const std::string& id, const std::vector<model:
 
 }  // namespace check
 }  // namespace ds
+}  // namespace drift

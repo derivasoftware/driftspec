@@ -1,11 +1,12 @@
-#include "ds/render/Drawings.hpp"
+#include "drift/ds/render/Drawings.hpp"
 
 #include <optional>
 
 #include "drift/core/render/Svg.hpp"
-#include "ds/model/Identity.hpp"
-#include "ds/render/IrExport.hpp"
+#include "drift/ds/model/Identity.hpp"
+#include "drift/ds/render/IrExport.hpp"
 
+namespace drift {
 namespace ds {
 namespace render {
 
@@ -32,3 +33,4 @@ std::map<std::string, std::string> Drawings::of(const model::Model& model, const
 
 }  // namespace render
 }  // namespace ds
+}  // namespace drift

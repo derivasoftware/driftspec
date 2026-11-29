@@ -1,10 +1,11 @@
-#include "ds/format/ViewerPage.hpp"
+#include "drift/ds/format/ViewerPage.hpp"
 
 #include <string>
 #include <vector>
 
-#include "ds/format/DescriptionFactory.hpp"
+#include "drift/ds/format/DescriptionFactory.hpp"
 
+namespace drift {
 namespace ds {
 namespace format {
 
@@ -109,3 +110,4 @@ std::string ViewerPage::write(const scene::SceneDocument& document, const drift:
 
 }  // namespace format
 }  // namespace ds
+}  // namespace drift

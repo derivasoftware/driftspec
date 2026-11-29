@@ -1,4 +1,4 @@
-#include "ds/bind/SequenceBinder.hpp"
+#include "drift/ds/bind/SequenceBinder.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -6,10 +6,11 @@
 #include <map>
 
 #include "drift/core/text/Text.hpp"
-#include "ds/bind/TypeTokens.hpp"
-#include "ds/model/Metamodel.hpp"
-#include "ds/parse/Field.hpp"
+#include "drift/ds/bind/TypeTokens.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/parse/Field.hpp"
 
+namespace drift {
 namespace ds {
 namespace bind {
 
@@ -182,3 +183,4 @@ std::vector<std::string> SequenceBinder::kinds() const { return {"sequence"}; }
 
 }  // namespace bind
 }  // namespace ds
+}  // namespace drift

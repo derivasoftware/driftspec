@@ -4,7 +4,8 @@
 // and as terminal text, wrapping to a width (SREQ-00005-1). Layout projects the IR
 // into a graph for the layout module's layered engine and reads the places back (DS-392).
 
-package driftspec@ds {
+package driftspec@drift {
+module ds {
 
   module render {
     @requirement REQ-00006-1                 // a diagram turned into the render-IR of its kind
@@ -58,15 +59,15 @@ package driftspec@ds {
       title: Unit tests cover the class, requirement and sequence projections of the corpora
       method: test
       tests:
-        tests/integration/ds/render/test_irexport.cpp::TestIrExport.ListsTheDeclaredDiagrams
-        tests/integration/ds/render/test_irexport.cpp::TestIrExport.IncludeSelectsAndTheModuleBecomesAContainer
-        tests/integration/ds/render/test_irexport.cpp::TestIrExport.DerivedStereotypesAndMembersArePrinted
-        tests/integration/ds/render/test_irexport.cpp::TestIrExport.EdgesAreLiftedFromMembersToClasses
-        tests/integration/ds/render/test_irexport.cpp::TestIrExport.TheDiagramReadsARelationAsTheViewerDoes
-        tests/integration/ds/render/test_irexport.cpp::TestIrExport.AnEnumIsAValueSoItIsAssociatedNotOwned
-        tests/integration/ds/render/test_requirements_view.cpp::TestRequirementsView.TheUmbrellaOfARequirement
-        tests/integration/ds/render/test_requirements_view.cpp::TestRequirementsView.ThePackageTreeWithoutDesign
-        tests/integration/ds/render/test_requirements_view.cpp::TestRequirementsView.AClassDiagramHangsItsArtefactsAsANote
+        tests/integration/drift/ds/render/test_irexport.cpp::TestIrExport.ListsTheDeclaredDiagrams
+        tests/integration/drift/ds/render/test_irexport.cpp::TestIrExport.IncludeSelectsAndTheModuleBecomesAContainer
+        tests/integration/drift/ds/render/test_irexport.cpp::TestIrExport.DerivedStereotypesAndMembersArePrinted
+        tests/integration/drift/ds/render/test_irexport.cpp::TestIrExport.EdgesAreLiftedFromMembersToClasses
+        tests/integration/drift/ds/render/test_irexport.cpp::TestIrExport.TheDiagramReadsARelationAsTheViewerDoes
+        tests/integration/drift/ds/render/test_irexport.cpp::TestIrExport.AnEnumIsAValueSoItIsAssociatedNotOwned
+        tests/integration/drift/ds/render/test_requirements_view.cpp::TestRequirementsView.TheUmbrellaOfARequirement
+        tests/integration/drift/ds/render/test_requirements_view.cpp::TestRequirementsView.ThePackageTreeWithoutDesign
+        tests/integration/drift/ds/render/test_requirements_view.cpp::TestRequirementsView.AClassDiagramHangsItsArtefactsAsANote
     }
 
     verification VER-00007-3 {
@@ -75,23 +76,23 @@ package driftspec@ds {
       title: Unit tests cover placement, routing, wrapping, the lanes a gap keeps and the determinism of both drawings
       method: test
       tests:
-        tests/integration/ds/render/test_layout.cpp::TestLayout.EveryNodeIsPlacedAndNoTwoLeavesOverlap
-        tests/integration/ds/render/test_layout.cpp::TestLayout.ChildrenSitInsideTheirContainer
-        tests/integration/ds/render/test_layout.cpp::TestLayout.BasesAreDrawnAboveSubtypesAndWholesAboveParts
-        tests/integration/ds/render/test_layout.cpp::TestLayout.EveryEdgeBetweenPlacedNodesGetsAnOrthogonalRoute
-        tests/integration/ds/render/test_layout.cpp::TestLayout.LongEdgesStepAroundTheNodesTheyCross
-        tests/integration/ds/render/test_layout.cpp::TestLayoutLanes.AStraightLongEdgeReservesNoLaneRow
-        tests/integration/ds/render/test_layout.cpp::TestLayout.ParallelRelationsAreBundledWithTheirLabelsStacked
-        tests/integration/ds/render/test_layout.cpp::TestLayout.TheSvgIsDeterministicAndCarriesStableIds
-        tests/integration/ds/render/test_layout.cpp::TestSequenceSvg.DrawsLifelinesRowsFramesAndTheCaller
-        tests/integration/ds/render/test_layout.cpp::TestSequenceSvg.CarriesLinksSpansLocationsAndTheScript
-        tests/integration/ds/render/test_layout.cpp::TestSequenceSvg.IsDeterministic
-        tests/integration/ds/render/test_text.cpp::TestText.DrawsEveryBoxWithItsNameAndMembers
-        tests/integration/ds/render/test_text.cpp::TestText.IsDeterministicAndPlainWithoutColor
-        tests/integration/ds/render/test_text.cpp::TestText.MarksAChangeOnARelationOrAMessageAsOnABox
-        tests/integration/ds/render/test_layout.cpp::TestLayout.EveryChangeOfARelationHasItsStyleInTheSvg
-        tests/integration/ds/render/test_text.cpp::TestText.BoxesDoNotCollideOnTheGrid
-        tests/integration/ds/render/test_text.cpp::TestText.FramesOpeningAtTheSameMessageStackTheirHeaders
+        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.EveryNodeIsPlacedAndNoTwoLeavesOverlap
+        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.ChildrenSitInsideTheirContainer
+        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.BasesAreDrawnAboveSubtypesAndWholesAboveParts
+        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.EveryEdgeBetweenPlacedNodesGetsAnOrthogonalRoute
+        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.LongEdgesStepAroundTheNodesTheyCross
+        tests/integration/drift/ds/render/test_layout.cpp::TestLayoutLanes.AStraightLongEdgeReservesNoLaneRow
+        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.ParallelRelationsAreBundledWithTheirLabelsStacked
+        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.TheSvgIsDeterministicAndCarriesStableIds
+        tests/integration/drift/ds/render/test_layout.cpp::TestSequenceSvg.DrawsLifelinesRowsFramesAndTheCaller
+        tests/integration/drift/ds/render/test_layout.cpp::TestSequenceSvg.CarriesLinksSpansLocationsAndTheScript
+        tests/integration/drift/ds/render/test_layout.cpp::TestSequenceSvg.IsDeterministic
+        tests/integration/drift/ds/render/test_text.cpp::TestText.DrawsEveryBoxWithItsNameAndMembers
+        tests/integration/drift/ds/render/test_text.cpp::TestText.IsDeterministicAndPlainWithoutColor
+        tests/integration/drift/ds/render/test_text.cpp::TestText.MarksAChangeOnARelationOrAMessageAsOnABox
+        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.EveryChangeOfARelationHasItsStyleInTheSvg
+        tests/integration/drift/ds/render/test_text.cpp::TestText.BoxesDoNotCollideOnTheGrid
+        tests/integration/drift/ds/render/test_text.cpp::TestText.FramesOpeningAtTheSameMessageStackTheirHeaders
     }
 
     // ---- the IR: what a diagram prints, in the plantuml family's vocabulary ----
@@ -114,8 +115,8 @@ package driftspec@ds {
         title: Integration tests confirm the design of ds keeps it, and is told when a function of render is written
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfRenderIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfRenderIsTold
       }
     }
 
@@ -136,8 +137,8 @@ package driftspec@ds {
         title: Integration tests confirm the design of ds keeps it, and is told when the tour or the export holds a projector
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AProjectorHeldByAnotherClassOfRenderIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AProjectorHeldByAnotherClassOfRenderIsTold
       }
     }
 
@@ -158,8 +159,8 @@ package driftspec@ds {
         title: Integration tests confirm the design of ds keeps it, and is told when a drawing knows the model, the query or the axis
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ADrawingThatKnowsTheModelIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ADrawingThatKnowsTheModelIsTold
       }
     }
 
@@ -181,8 +182,8 @@ package driftspec@ds {
         title: Integration tests confirm the design of ds keeps it, and is told when a drawing holds what places
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ADrawingThatPlacesIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ADrawingThatPlacesIsTold
       }
     }
 
@@ -222,32 +223,32 @@ package driftspec@ds {
     // render's classes: driftspec's own and the part of driftcore's render it declares (DS-647)
     definition of-render(c) {
       title: c is a class of render, driftspec's or the part of driftcore's render driftspec draws with
-      if c in driftspec@ds@render
+      if c in driftspec@drift@ds::render
       if c in driftcore@drift@core::render
     }
 
     definition projects(c) {
       title: c is the export, a projector, the one that names them, what a projector is built of, or the drawings of a model's diagrams through the export
-      if c = driftspec@ds@render::IrExport
-      if c = driftspec@ds@render::Drawings
-      if c = driftspec@ds@render::IProjector
-      if c = driftspec@ds@render::ProjectorFactory
-      if c inherits driftspec@ds@render::IProjector
-      if c = driftspec@ds@render::SequenceBuilder
+      if c = driftspec@drift@ds::render::IrExport
+      if c = driftspec@drift@ds::render::Drawings
+      if c = driftspec@drift@ds::render::IProjector
+      if c = driftspec@drift@ds::render::ProjectorFactory
+      if c inherits driftspec@drift@ds::render::IProjector
+      if c = driftspec@drift@ds::render::SequenceBuilder
     }
 
     rule render-operations-belong-to-classes {
       title: no function is written in render's module, so every operation of render is a member of a class
       @requirement REQ-00214-1
-      for function f in driftspec@ds@render
-      never f in driftspec@ds@render
+      for function f in driftspec@drift@ds::render
+      never f in driftspec@drift@ds::render
     }
 
     rule projectors-reach-each-other-through-iprojector {
       title: no class of render but the factory depends on a projector, so a projector, the tour's parts included, is reached through IProjector
       @requirement REQ-00215-1
-      for class c in driftspec@ds@render, class x in driftspec@ds@render
-      where x inherits driftspec@ds@render::IProjector, c != x, c != driftspec@ds@render::ProjectorFactory
+      for class c in driftspec@drift@ds::render, class x in driftspec@drift@ds::render
+      where x inherits driftspec@drift@ds::render::IProjector, c != x, c != driftspec@drift@ds::render::ProjectorFactory
       never depends(c, x)
     }
 
@@ -256,7 +257,7 @@ package driftspec@ds {
       @requirement REQ-00216-1
       for class c
       where of-render(c), not projects(c)
-      never depends(c, x), x in driftspec@ds@model
+      never depends(c, x), x in driftspec@drift@ds::model
     }
 
     rule the-drawings-ask-no-query {
@@ -264,7 +265,7 @@ package driftspec@ds {
       @requirement REQ-00216-1
       for class c
       where of-render(c), not projects(c)
-      never depends(c, x), x in driftspec@ds@query
+      never depends(c, x), x in driftspec@drift@ds::query
     }
 
     rule the-drawings-know-no-cut {
@@ -272,7 +273,7 @@ package driftspec@ds {
       @requirement REQ-00216-1
       for class c
       where of-render(c), not projects(c)
-      never depends(c, x), x in driftspec@ds@axis
+      never depends(c, x), x in driftspec@drift@ds::axis
     }
 
     // a diagram drawn in svg: the one path that `ds render <ws> <D> -f svg` and a walkthrough's cards both take, so a
@@ -562,6 +563,7 @@ package driftspec@ds {
     // ---- what the drawings keep to their source files ----
 
   }
+}
 }
 
 // The part of driftcore's render (drift::core::render) that driftspec uses, as a consumer may know it: its

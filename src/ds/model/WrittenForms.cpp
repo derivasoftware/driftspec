@@ -2,12 +2,13 @@
 #include <string>
 #include <utility>
 
-#include "ds/model/Metamodel.hpp"
+#include "drift/ds/model/Metamodel.hpp"
 
 // How each kind is written and a minimal workspace that declares one (DS-79): the metamodel's, which the
 // kinds carry (KindSpec::syntax, KindSpec::example) and the manual prints. The manual reads them from here,
 // never the other way round (DS-340).
 
+namespace drift {
 namespace ds {
 namespace model {
 
@@ -239,3 +240,4 @@ std::string Metamodel::exampleOf(Kind kind) const {
 
 }  // namespace model
 }  // namespace ds
+}  // namespace drift

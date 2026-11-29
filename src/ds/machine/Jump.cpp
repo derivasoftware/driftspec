@@ -1,5 +1,6 @@
-#include "ds/machine/Jump.hpp"
+#include "drift/ds/machine/Jump.hpp"
 
+namespace drift {
 namespace ds {
 namespace machine {
 
@@ -11,3 +12,4 @@ std::vector<Jump> Jump::of(const model::Entity& machine) {
 
 }  // namespace machine
 }  // namespace ds
+}  // namespace drift

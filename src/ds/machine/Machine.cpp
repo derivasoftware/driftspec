@@ -1,4 +1,4 @@
-#include "ds/machine/Machine.hpp"
+#include "drift/ds/machine/Machine.hpp"
 
 #include <algorithm>
 #include <map>
@@ -6,14 +6,15 @@
 #include <utility>
 
 #include "drift/core/text/Text.hpp"
-#include "ds/machine/Calls.hpp"
-#include "ds/machine/Context.hpp"
-#include "ds/machine/Jump.hpp"
-#include "ds/machine/StateRule.hpp"
-#include "ds/machine/Subject.hpp"
-#include "ds/machine/WrittenFields.hpp"
-#include "ds/model/Identity.hpp"
+#include "drift/ds/machine/Calls.hpp"
+#include "drift/ds/machine/Context.hpp"
+#include "drift/ds/machine/Jump.hpp"
+#include "drift/ds/machine/StateRule.hpp"
+#include "drift/ds/machine/Subject.hpp"
+#include "drift/ds/machine/WrittenFields.hpp"
+#include "drift/ds/model/Identity.hpp"
 
+namespace drift {
 namespace ds {
 namespace machine {
 
@@ -164,3 +165,4 @@ std::vector<Call> Machine::calls() const {
 
 }  // namespace machine
 }  // namespace ds
+}  // namespace drift

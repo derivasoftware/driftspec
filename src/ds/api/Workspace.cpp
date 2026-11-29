@@ -1,18 +1,19 @@
-#include "ds/api/Workspace.hpp"
+#include "drift/ds/api/Workspace.hpp"
 
 #include "drift/core/emit/NotImplemented.hpp"
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/parse/Parser.hpp"
-#include "ds/api/Api.hpp"
-#include "ds/check/Report.hpp"
-#include "ds/export/JsonExport.hpp"
-#include "ds/format/DescriptionFactory.hpp"
-#include "ds/model/Identity.hpp"
-#include "ds/model/SequenceTree.hpp"
-#include "ds/parse/DriftSpecLanguage.hpp"
-#include "ds/query/Query.hpp"
-#include "ds/query/Walk.hpp"
+#include "drift/ds/api/Api.hpp"
+#include "drift/ds/check/Report.hpp"
+#include "drift/ds/export/JsonExport.hpp"
+#include "drift/ds/format/DescriptionFactory.hpp"
+#include "drift/ds/model/Identity.hpp"
+#include "drift/ds/model/SequenceTree.hpp"
+#include "drift/ds/parse/DriftSpecLanguage.hpp"
+#include "drift/ds/query/Query.hpp"
+#include "drift/ds/query/Walk.hpp"
 
+namespace drift {
 namespace ds {
 namespace api {
 
@@ -42,7 +43,7 @@ void Workspace::reload(const Files& files) {
 }
 
 void Workspace::parse(const Files& files) {
-  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
   std::map<std::string, drift::core::parse::ParsedFile> kept;
   for (const auto& [path, text] : files) {
     const auto held = parsed_.find(path);
@@ -236,3 +237,4 @@ std::string Identity::withoutRevision(const std::string& id) { return model::Art
 
 }  // namespace api
 }  // namespace ds
+}  // namespace drift

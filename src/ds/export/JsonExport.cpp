@@ -1,8 +1,9 @@
-#include "ds/export/JsonExport.hpp"
+#include "drift/ds/export/JsonExport.hpp"
 
-#include "ds/model/Metamodel.hpp"
-#include "ds/model/Walkthroughs.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/model/Walkthroughs.hpp"
 
+namespace drift {
 namespace ds {
 namespace exporter {
 
@@ -202,3 +203,4 @@ void JsonExport::walkthroughs(const std::vector<model::Walkthrough>& walks, drif
 
 }  // namespace exporter
 }  // namespace ds
+}  // namespace drift

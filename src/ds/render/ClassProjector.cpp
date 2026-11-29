@@ -1,12 +1,13 @@
-#include "ds/render/ClassProjector.hpp"
+#include "drift/ds/render/ClassProjector.hpp"
 
 #include <algorithm>
 #include <utility>
 
 #include "drift/core/text/Text.hpp"
-#include "ds/query/ClassBoxes.hpp"
-#include "ds/query/Filter.hpp"
+#include "drift/ds/query/ClassBoxes.hpp"
+#include "drift/ds/query/Filter.hpp"
 
+namespace drift {
 namespace ds {
 namespace render {
 
@@ -358,3 +359,4 @@ std::string ClassProjector::edgeKind(const std::string& relation) {
 
 }  // namespace render
 }  // namespace ds
+}  // namespace drift

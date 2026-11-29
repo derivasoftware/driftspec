@@ -1,13 +1,14 @@
-#include "ds/bind/ExtensionBinder.hpp"
+#include "drift/ds/bind/ExtensionBinder.hpp"
 
 #include <algorithm>
 #include <cstring>
 
 #include "drift/core/text/Text.hpp"
-#include "ds/bind/TypeTokens.hpp"
-#include "ds/model/Metamodel.hpp"
-#include "ds/parse/Field.hpp"
+#include "drift/ds/bind/TypeTokens.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/parse/Field.hpp"
 
+namespace drift {
 namespace ds {
 namespace bind {
 
@@ -51,3 +52,4 @@ void ExtensionBinder::bind(TSNode node, const BindContext& ctx, const std::strin
 
 }  // namespace bind
 }  // namespace ds
+}  // namespace drift

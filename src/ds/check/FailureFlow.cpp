@@ -4,11 +4,12 @@
 #include <vector>
 
 #include "drift/core/text/Text.hpp"
-#include "ds/check/Steps.hpp"
-#include "ds/model/Identity.hpp"
-#include "ds/model/Model.hpp"
-#include "ds/model/SequenceTree.hpp"
+#include "drift/ds/check/Steps.hpp"
+#include "drift/ds/model/Identity.hpp"
+#include "drift/ds/model/Model.hpp"
+#include "drift/ds/model/SequenceTree.hpp"
 
+namespace drift {
 namespace ds {
 namespace check {
 
@@ -123,3 +124,4 @@ void FailureFlow::write(const std::map<std::string, std::map<std::string, Escape
 
 }  // namespace check
 }  // namespace ds
+}  // namespace drift

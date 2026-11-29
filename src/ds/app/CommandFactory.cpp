@@ -1,8 +1,9 @@
-#include "ds/app/CommandFactory.hpp"
+#include "drift/ds/app/CommandFactory.hpp"
 
 #include "drift/core/emit/NotImplemented.hpp"
-#include "ds/app/Commands.hpp"
+#include "drift/ds/app/Commands.hpp"
 
+namespace drift {
 namespace ds {
 namespace app {
 
@@ -19,3 +20,4 @@ std::vector<std::string> CommandFactory::names() { return {"check", "export", "r
 
 }  // namespace app
 }  // namespace ds
+}  // namespace drift

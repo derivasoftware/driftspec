@@ -1,12 +1,13 @@
-#include "ds/model/Paths.hpp"
+#include "drift/ds/model/Paths.hpp"
 
 #include <set>
 #include <string>
 #include <vector>
 
-#include "ds/model/Identity.hpp"
-#include "ds/model/SequenceTree.hpp"
+#include "drift/ds/model/Identity.hpp"
+#include "drift/ds/model/SequenceTree.hpp"
 
+namespace drift {
 namespace ds {
 namespace model {
 
@@ -112,3 +113,4 @@ std::string Paths::holderOf(const std::string& sequence) const {
 
 }  // namespace model
 }  // namespace ds
+}  // namespace drift

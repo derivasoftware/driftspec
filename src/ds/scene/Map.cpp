@@ -1,7 +1,8 @@
-#include "ds/scene/Map.hpp"
+#include "drift/ds/scene/Map.hpp"
 
-#include "ds/model/Identity.hpp"
+#include "drift/ds/model/Identity.hpp"
 
+namespace drift {
 namespace ds {
 namespace scene {
 
@@ -33,3 +34,4 @@ std::string Map::parentOf(const std::string& id) const {
 
 }  // namespace scene
 }  // namespace ds
+}  // namespace drift

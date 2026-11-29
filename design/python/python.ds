@@ -23,7 +23,7 @@ package driftspec@driftspec {
     @requirement REQ-00107-2
     for class c in driftspec@driftspec
     where not c in driftspec@driftspec@_native
-    never depends(c, x), x in driftspec@ds
+    never depends(c, x), x in driftspec@drift@ds
   }
 
   requirement REQ-00263-1 {
@@ -632,8 +632,8 @@ package driftspec@driftspec {
   // ---- the extension: C++ inside the Python box --------------------------------------------------
   module _native {
     language: cpp
-    @consumes driftspec@ds@engine                // DS-92: through the engine's interface
-    @consumes driftspec@ds@workspace             // DS-90: a workspace loaded once, through its interface
+    @consumes driftspec@drift@ds::engine                // DS-92: through the engine's interface
+    @consumes driftspec@drift@ds::workspace             // DS-90: a workspace loaded once, through its interface
     @requirement REQ-00086-1
     // the module makes the language once, a model::Metamodel, and hands it to the engine's Api and to every
     // Workspace it loads (DS-341); version() is that metamodel's
@@ -660,7 +660,7 @@ package driftspec@driftspec {
     class Workspace {
       @requirement REQ-00086-1
       @constraint CST-00009-1
-      - owns workspace: driftspec@ds@api::Workspace
+      - owns workspace: driftspec@drift@ds::api::Workspace
       + Workspace(files: std::map<std::string, std::string>)
       + reload(files: std::map<std::string, std::string>) -> none  // loaded again in place (DS-420)
       + export() -> std::string
@@ -718,7 +718,7 @@ package driftspec@driftspec {
 
     // a request not the use case's raised as ValueError, an unwritten pair as NotImplementedError (DS-459)
     sequence Workspace::run {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       local sink: PySink
       attempt {
         -> loaded.prepare(name, request)
@@ -733,98 +733,98 @@ package driftspec@driftspec {
     }
 
     sequence Workspace::export {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       -> loaded.export() -> json
       return json
     }
 
     sequence Workspace::report {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       -> loaded.report() -> json
       return json
     }
 
     sequence Workspace::find {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       -> loaded.find(id) -> json
       return json
     }
 
     sequence Workspace::relations_from {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       -> loaded.from(id) -> json
       return json
     }
 
     sequence Workspace::relations_to {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       -> loaded.to(id) -> json
       return json
     }
 
     sequence Workspace::touching {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       -> loaded.touching(id) -> json
       return json
     }
 
     sequence Workspace::members {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       -> loaded.members(scope) -> json
       return json
     }
 
     sequence Workspace::parent {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       -> loaded.parent(id) -> json
       return json
     }
 
     sequence Workspace::children {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       -> loaded.children(id) -> json
       return json
     }
 
     sequence Workspace::revision_of {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       -> loaded.revisionOf(artefact) -> json
       return json
     }
 
     sequence Workspace::tree {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       -> loaded.tree(sequence) -> json
       return json
     }
 
     sequence Workspace::steps {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       -> loaded.steps(sequence, path) -> json
       return json
     }
 
     sequence Workspace::walk {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       -> loaded.walk(sequence, path, depth) -> json
       return json
     }
 
     sequence Workspace::ask {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       -> loaded.ask(question, subject) -> json
       return json
     }
 
     sequence Workspace::shows {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       -> loaded.shows(diagram) -> json
       return json
     }
 
     // the engine's NotImplemented raised as NotImplementedError(message, document, technology) (DS-398)
     sequence Workspace::render {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       attempt {
         -> loaded.render(diagram, format, width) -> json
       } on NotImplemented {
@@ -834,36 +834,36 @@ package driftspec@driftspec {
     }
 
     sequence Workspace::reload {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       -> loaded.reload(files)
     }
 
     sequence Workspace::page {
-      local loaded: driftspec@ds@workspace  // the engine's in-process interface, not the class behind it
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       -> loaded.page(title, focus) -> json
       return json
     }
 
     sequence check {
-      local ds: driftspec@ds@engine         // the engine's binary interface, not the class behind it
+      local ds: driftspec@drift@ds::engine         // the engine's binary interface, not the class behind it
       -> ds.check(files) -> json
       return json
     }
 
     sequence export {
-      local ds: driftspec@ds@engine         // the engine's binary interface, not the class behind it
+      local ds: driftspec@drift@ds::engine         // the engine's binary interface, not the class behind it
       -> ds.export(files) -> json
       return json
     }
 
     sequence expected_at {
-      local ds: driftspec@ds@engine         // the engine's binary interface, not the class behind it
+      local ds: driftspec@drift@ds::engine         // the engine's binary interface, not the class behind it
       -> ds.expectedAt(text, line, column) -> json
       return json
     }
 
     sequence render {
-      local ds: driftspec@ds@engine         // the engine's binary interface, not the class behind it
+      local ds: driftspec@drift@ds::engine         // the engine's binary interface, not the class behind it
       attempt {
         -> ds.render(files, diagram, format, width) -> drawing
       } on NotImplemented {
@@ -873,7 +873,7 @@ package driftspec@driftspec {
     }
 
     sequence page {
-      local ds: driftspec@ds@engine         // the engine's binary interface, not the class behind it
+      local ds: driftspec@drift@ds::engine         // the engine's binary interface, not the class behind it
       -> ds.page(files, title, focus) -> html
       return html
     }

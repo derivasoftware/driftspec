@@ -157,7 +157,7 @@ that `ds check design` reads in a fraction of a second. It is the largest exampl
 | Folder | What is in it |
 |---|---|
 | `grammar/` | The tree-sitter grammar and its generated parser. |
-| `include/ds/`, `src/ds/` | The engine: parse, model, bind, check, render, query. |
+| `include/drift/ds/`, `src/ds/` | The engine: parse, model, bind, check, render, query. |
 | `app/ds/` | The `ds` command line. |
 | `python/` | The Python package, the language server and the live session. |
 | `viewer/` | The viewer page compiled into `ds`, and its themes. |

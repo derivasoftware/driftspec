@@ -1,4 +1,4 @@
-#include "ds/app/CommandLine.hpp"
+#include "drift/ds/app/CommandLine.hpp"
 
 #include <CLI/CLI.hpp>
 #include <iostream>
@@ -9,6 +9,7 @@
 
 #include "drift/core/emit/NotImplemented.hpp"
 
+namespace drift {
 namespace ds {
 namespace app {
 
@@ -82,3 +83,4 @@ int CommandLine::exitOf(const service::Outcome& outcome) {
 
 }  // namespace app
 }  // namespace ds
+}  // namespace drift

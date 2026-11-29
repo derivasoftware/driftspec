@@ -3,7 +3,8 @@
 // every reference, message and event as written; it resolves nothing
 // (SREQ-00001-1). Resolution and checking are the checker's.
 
-package driftspec@ds {
+package driftspec@drift {
+module ds {
 
   module bind {
     @requirement REQ-00173-1                 // every operation of the binder is a member of a class (DS-365)
@@ -72,9 +73,9 @@ package driftspec@ds {
         title: Integration tests confirm the design of ds binds each construct through a binder of its own reached through INodeBinder, and is told when the binder holds a concrete binder or one binder knows another
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheBinderHoldingAConcreteBinderIsTold
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ABinderThatKnowsAnotherIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheBinderHoldingAConcreteBinderIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ABinderThatKnowsAnotherIsTold
       }
     }
 
@@ -94,8 +95,8 @@ package driftspec@ds {
         title: Integration tests confirm the design of ds writes into the model through the bind context, and is told when a binder holds the model
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ABinderThatHoldsTheModelIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ABinderThatHoldsTheModelIsTold
       }
     }
 
@@ -116,8 +117,8 @@ package driftspec@ds {
         title: Integration tests confirm the design of the binder holds no function of the module, and is told when one is written
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheBinderIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheBinderIsTold
       }
     }
 
@@ -128,32 +129,32 @@ package driftspec@ds {
     rule binders-write-through-the-context {
       title: a binder and a part depend on the context they are given and never on the model itself, so every write of a file goes through its context
       @requirement REQ-00172-1
-      for class c in driftspec@ds@bind
-      where c != driftspec@ds@bind::Binder, c != driftspec@ds@bind::BindContext
-      never depends(c, driftspec@ds@model::Model)
+      for class c in driftspec@drift@ds::bind
+      where c != driftspec@drift@ds::bind::Binder, c != driftspec@drift@ds::bind::BindContext
+      never depends(c, driftspec@drift@ds::model::Model)
     }
 
     rule binder-knows-binders-as-inodebinder {
       title: the binder holds the node binders as INodeBinder and NodeBinderFactory names the concrete ones, so every construct is reached through the one interface
       @requirement REQ-00171-1
-      for class c in driftspec@ds@bind
-      where c = driftspec@ds@bind::Binder
-      never depends(c, x), x inherits driftspec@ds@bind::INodeBinder
+      for class c in driftspec@drift@ds::bind
+      where c = driftspec@drift@ds::bind::Binder
+      never depends(c, x), x inherits driftspec@drift@ds::bind::INodeBinder
     }
 
     rule no-binder-knows-another {
       title: a node binder depends on no other node binder, so each construct binds through a binder of its own; what they share goes through the parts
       @requirement REQ-00171-1
-      for class a in driftspec@ds@bind, class b in driftspec@ds@bind
-      where a inherits driftspec@ds@bind::INodeBinder, b inherits driftspec@ds@bind::INodeBinder, a != b
+      for class a in driftspec@drift@ds::bind, class b in driftspec@drift@ds::bind
+      where a inherits driftspec@drift@ds::bind::INodeBinder, b inherits driftspec@drift@ds::bind::INodeBinder, a != b
       never depends(a, b)
     }
 
     rule binder-operations-belong-to-classes {
       title: no function is written in the binder's module, so every operation of the binder is a member of a class
       @requirement REQ-00173-1
-      for function f in driftspec@ds@bind
-      never f in driftspec@ds@bind
+      for function f in driftspec@drift@ds::bind
+      never f in driftspec@drift@ds::bind
     }
 
     // The one place that names the concrete node binders (DS-404): each made with the parts it uses, handed back as
@@ -634,4 +635,5 @@ package driftspec@ds {
       }
     }
   }
+}
 }

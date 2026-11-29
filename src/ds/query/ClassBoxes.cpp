@@ -1,7 +1,8 @@
-#include "ds/query/ClassBoxes.hpp"
+#include "drift/ds/query/ClassBoxes.hpp"
 
-#include "ds/model/Identity.hpp"
+#include "drift/ds/model/Identity.hpp"
 
+namespace drift {
 namespace ds {
 namespace query {
 
@@ -58,3 +59,4 @@ std::set<std::string> ClassBoxes::containers(const model::Model& model, const st
 
 }  // namespace query
 }  // namespace ds
+}  // namespace drift

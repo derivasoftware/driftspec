@@ -2,7 +2,8 @@
 // of the command line out. The Python face and a language server call it; the command line sees
 // the same model through the same JSON, so every caller reads one contract.
 
-package driftspec@ds {
+package driftspec@drift {
+module ds {
 
   // ---- no free function in the doors in C++ (DS-406, DS-476): the api's and the service's, so the package's ---------
   requirement REQ-00209-1 {
@@ -26,9 +27,9 @@ package driftspec@ds {
       title: Integration tests confirm the design of the api and of the service holds no function, and is told when one is written in either, in the open or hidden
       method: test
       tests:
-        tests/integration/ds/check/test_service_principles.cpp::TestServicePrinciples.TheDesignOfDsKeepsTheRulesOfTheService
-        tests/integration/ds/check/test_service_principles.cpp::TestServicePrinciples.AFunctionOfTheApiIsTold
-        tests/integration/ds/check/test_service_principles.cpp::TestServicePrinciples.AFunctionOfTheServiceIsTold
+        tests/integration/drift/ds/check/test_service_principles.cpp::TestServicePrinciples.TheDesignOfDsKeepsTheRulesOfTheService
+        tests/integration/drift/ds/check/test_service_principles.cpp::TestServicePrinciples.AFunctionOfTheApiIsTold
+        tests/integration/drift/ds/check/test_service_principles.cpp::TestServicePrinciples.AFunctionOfTheServiceIsTold
     }
   }
 
@@ -38,8 +39,8 @@ package driftspec@ds {
     rule api-operations-belong-to-classes {
       title: no function is written in the api's module, so every operation of the engine's doors in process is a member of a class
       @requirement REQ-00209-1
-      for function f in driftspec@ds@api
-      never f in driftspec@ds@api
+      for function f in driftspec@drift@ds::api
+      never f in driftspec@drift@ds::api
     }
 
     // refines how parse reports a syntax error; the engine's load is what reports a cut file once and drops its echoes
@@ -65,9 +66,9 @@ package driftspec@ds {
           own, and the export and the scene are written.
         method: test
         tests:
-          tests/integration/ds/api/test_cut_file.cpp::TestCutFile.ALostBraceIsReportedAtTheBlockItLeavesOpen
-          tests/integration/ds/api/test_cut_file.cpp::TestCutFile.WhatOnlyEchoesTheCutGoesAndTheOtherFilesKeepTheirFindings
-          tests/integration/ds/api/test_cut_file.cpp::TestCutFile.AFileThatIsNotUtf8IsSaidOnceAndWhatOnlyEchoesItGoes
+          tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.ALostBraceIsReportedAtTheBlockItLeavesOpen
+          tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.WhatOnlyEchoesTheCutGoesAndTheOtherFilesKeepTheirFindings
+          tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.AFileThatIsNotUtf8IsSaidOnceAndWhatOnlyEchoesItGoes
       }
     }
 
@@ -97,18 +98,18 @@ package driftspec@ds {
     // what it is given. A command, a format or any other box names what it wants, an Output, never the steps.
     definition chooses-steps(x) {
       title: x, a class or a function, names the selection of the steps a load runs, or a behaviour of it makes the steps of the check
-      if x is class, depends(x, driftspec@ds@check::Selection)
-      if x is function, depends(x, driftspec@ds@check::Selection)
-      if x is function, s behaviour-of x, s uses driftspec@ds@check::Selection
-      if x is class, m in x, s behaviour-of m, y in s, y calls driftspec@ds@check::StepFactory::of
-      if x is function, s behaviour-of x, y in s, y calls driftspec@ds@check::StepFactory::of
+      if x is class, depends(x, driftspec@drift@ds::check::Selection)
+      if x is function, depends(x, driftspec@drift@ds::check::Selection)
+      if x is function, s behaviour-of x, s uses driftspec@drift@ds::check::Selection
+      if x is class, m in x, s behaviour-of m, y in s, y calls driftspec@drift@ds::check::StepFactory::of
+      if x is function, s behaviour-of x, y in s, y calls driftspec@drift@ds::check::StepFactory::of
     }
 
     rule only-the-api-chooses-the-steps {
       title: no class or function outside the api, the service and the check names the selection of the steps a load runs or makes them, so what a load is for, its use case or the Api, chooses which steps of the check run
       @requirement REQ-00085-2
-      for module b in driftspec@ds
-      where b != driftspec@ds@api, b != driftspec@ds@service, b != driftspec@ds@check
+      for module b in driftspec@drift@ds
+      where b != driftspec@drift@ds::api, b != driftspec@drift@ds::service, b != driftspec@drift@ds::check
       never chooses-steps(x), x in b
     }
 
@@ -199,12 +200,12 @@ package driftspec@ds {
       title: Integration tests ask a loaded workspace from C++ and from Python, two at once, and change an answer without changing the model
       method: test
       tests:
-        tests/integration/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.ItAnswersWhatTheCommandLineAnswers
-        tests/integration/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.OneHopIsTheIndexOfTheModel
-        tests/integration/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.ABehaviourIsAnsweredAsItsTreePathAndWalk
-        tests/integration/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.ItAsksAsDsQueryAndDrawsAsDsRender
-        tests/integration/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.TwoLoadedAtOnceEachKeepItsOwnModel
-        tests/integration/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.AnIdentityIsWrittenAsTheModelWritesIt
+        tests/integration/drift/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.ItAnswersWhatTheCommandLineAnswers
+        tests/integration/drift/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.OneHopIsTheIndexOfTheModel
+        tests/integration/drift/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.ABehaviourIsAnsweredAsItsTreePathAndWalk
+        tests/integration/drift/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.ItAsksAsDsQueryAndDrawsAsDsRender
+        tests/integration/drift/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.TwoLoadedAtOnceEachKeepItsOwnModel
+        tests/integration/drift/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.AnIdentityIsWrittenAsTheModelWritesIt
         tests/integration/python/test_workspace.py::TestWorkspace::test_one_load_answers_the_model_the_check_and_one_hop
         tests/integration/python/test_workspace.py::TestWorkspace::test_a_behaviour_is_read_as_its_tree_path_and_walk
         tests/integration/python/test_workspace.py::TestWorkspace::test_it_asks_as_ds_query_does_and_draws_as_ds_render_does
@@ -532,9 +533,11 @@ package driftspec@ds {
     }
   }
 }
+}
 
 // ---- the engine's binary interface: what a caller in the same process links against --------------
-package driftspec@ds {
+package driftspec@drift {
+module ds {
   // what the engine promises at its edge: the package's, where its interfaces are; module api realises them
   requirement REQ-00085-2 {
     status: draft
@@ -562,20 +565,20 @@ package driftspec@ds {
       title: Integration tests confirm the engine checks, exports, draws and pages a workspace given as text, says what the grammar takes at a place, and draws a diagram in each of its five formats as the workspace draws it, with only the steps of the check it reads, chosen by the Api alone, as after the whole check
       method: test
       tests:
-        tests/integration/ds/api/test_api_hola.cpp::TestApiOverHola.TheExampleChecksCleanAsTheCommandLineSays
-        tests/integration/ds/api/test_api_hola.cpp::TestApiOverHola.TheApiReturnsTheReportTheCommandLinePrints
-        tests/integration/ds/api/test_api_hola.cpp::TestApiOverHola.TheModelOfTheExampleExportsByIdentity
-        tests/integration/ds/api/test_api_hola.cpp::TestApiOverHola.AnUnsavedBufferIsCheckedAsItIsTyped
-        tests/integration/ds/api/test_api_hola.cpp::TestApiOverHola.ADiagramDrawsAsTextOrAsItsRenderIr
-        tests/integration/ds/api/test_api_hola.cpp::TestApiOverHola.TheViewerOpensFramedOnWhatItIsAsked
-        tests/integration/ds/api/test_api_hola.cpp::TestApiOverHola.WhatTheGrammarTakesWhereAnEditorAsksInTheExample
-        tests/integration/ds/api/test_drawing_steps.cpp::TestDrawingSteps.EveryKindOfDiagramOfTheDesignIsDrawnAsAfterTheWholeCheck
-        tests/integration/ds/api/test_drawing_steps.cpp::TestDrawingSteps.AStateMachineAndItsTableAreDrawnAsAfterTheWholeCheck
-        tests/integration/ds/api/test_drawing_steps.cpp::TestDrawingSteps.TheApiDrawsADiagramAsTheWorkspaceLoadedWholeDoes
-        tests/integration/ds/api/test_drawing_steps.cpp::TestDrawingSteps.AStepADrawingReadsChangesItWhenItIsLeftOut
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ASelectionOfStepsNamedOutsideTheApiIsTold
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.StepsMadeOutsideTheApiAreTold
+        tests/integration/drift/ds/api/test_api_hola.cpp::TestApiOverHola.TheExampleChecksCleanAsTheCommandLineSays
+        tests/integration/drift/ds/api/test_api_hola.cpp::TestApiOverHola.TheApiReturnsTheReportTheCommandLinePrints
+        tests/integration/drift/ds/api/test_api_hola.cpp::TestApiOverHola.TheModelOfTheExampleExportsByIdentity
+        tests/integration/drift/ds/api/test_api_hola.cpp::TestApiOverHola.AnUnsavedBufferIsCheckedAsItIsTyped
+        tests/integration/drift/ds/api/test_api_hola.cpp::TestApiOverHola.ADiagramDrawsAsTextOrAsItsRenderIr
+        tests/integration/drift/ds/api/test_api_hola.cpp::TestApiOverHola.TheViewerOpensFramedOnWhatItIsAsked
+        tests/integration/drift/ds/api/test_api_hola.cpp::TestApiOverHola.WhatTheGrammarTakesWhereAnEditorAsksInTheExample
+        tests/integration/drift/ds/api/test_drawing_steps.cpp::TestDrawingSteps.EveryKindOfDiagramOfTheDesignIsDrawnAsAfterTheWholeCheck
+        tests/integration/drift/ds/api/test_drawing_steps.cpp::TestDrawingSteps.AStateMachineAndItsTableAreDrawnAsAfterTheWholeCheck
+        tests/integration/drift/ds/api/test_drawing_steps.cpp::TestDrawingSteps.TheApiDrawsADiagramAsTheWorkspaceLoadedWholeDoes
+        tests/integration/drift/ds/api/test_drawing_steps.cpp::TestDrawingSteps.AStepADrawingReadsChangesItWhenItIsLeftOut
+        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ASelectionOfStepsNamedOutsideTheApiIsTold
+        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.StepsMadeOutsideTheApiAreTold
     }
   }
 
@@ -602,9 +605,9 @@ package driftspec@ds {
       title: Unit and integration tests confirm one call answers the report, the identities and their places, the artefacts as rows and the diagrams drawn in order, and an error for a request that cannot be read
       method: test
       tests:
-        tests/integration/ds/api/test_browser_hola.cpp::TestBrowserOverHola.TheExampleIsCleanAndEachOfItsDiagramsIsDrawnInTheOrderItIsWritten
-        tests/integration/ds/api/test_browser_hola.cpp::TestBrowserOverHola.TheArtefactsOfTheExampleComeAsRowsNestedByWhatTheyRefine
-        tests/integration/ds/api/test_browser_hola.cpp::TestBrowserOverHola.AClassOfTheExampleIsFoundWhereItIsWritten
+        tests/integration/drift/ds/api/test_browser_hola.cpp::TestBrowserOverHola.TheExampleIsCleanAndEachOfItsDiagramsIsDrawnInTheOrderItIsWritten
+        tests/integration/drift/ds/api/test_browser_hola.cpp::TestBrowserOverHola.TheArtefactsOfTheExampleComeAsRowsNestedByWhatTheyRefine
+        tests/integration/drift/ds/api/test_browser_hola.cpp::TestBrowserOverHola.AClassOfTheExampleIsFoundWhereItIsWritten
     }
   }
 
@@ -628,9 +631,9 @@ package driftspec@ds {
       title: Integration tests confirm the workspace runs each use case as its door writes it, loads a one-shot drawing with only its steps, binds once more for a use case that needs more, and checks a workspace made for an output at once
       method: test
       tests:
-        tests/integration/ds/api/test_workspace_use_cases.cpp::TestWorkspaceUseCases.EachUseCaseRunThroughTheWorkspaceWritesWhatItsDoorWrites
-        tests/integration/ds/api/test_workspace_use_cases.cpp::TestWorkspaceUseCases.AOneShotDrawingChecksOnlyWhatItReadsAndAUseCaseThatNeedsMoreBindsOnceMore
-        tests/integration/ds/api/test_workspace_use_cases.cpp::TestWorkspaceUseCases.AWorkspaceMadeForAnOutputChecksAtOnceAsBefore
+        tests/integration/drift/ds/api/test_workspace_use_cases.cpp::TestWorkspaceUseCases.EachUseCaseRunThroughTheWorkspaceWritesWhatItsDoorWrites
+        tests/integration/drift/ds/api/test_workspace_use_cases.cpp::TestWorkspaceUseCases.AOneShotDrawingChecksOnlyWhatItReadsAndAUseCaseThatNeedsMoreBindsOnceMore
+        tests/integration/drift/ds/api/test_workspace_use_cases.cpp::TestWorkspaceUseCases.AWorkspaceMadeForAnOutputChecksAtOnceAsBefore
     }
   }
 
@@ -908,4 +911,5 @@ package driftspec@ds {
     return json
   }
 
+}
 }

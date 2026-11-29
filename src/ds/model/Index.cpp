@@ -1,11 +1,12 @@
-#include "ds/model/Index.hpp"
+#include "drift/ds/model/Index.hpp"
 
 #include <algorithm>
 
-#include "ds/model/Identity.hpp"
-#include "ds/model/Metamodel.hpp"
-#include "ds/model/Model.hpp"
+#include "drift/ds/model/Identity.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/model/Model.hpp"
 
+namespace drift {
 namespace ds {
 namespace model {
 
@@ -214,3 +215,4 @@ const std::vector<std::string>& Index::holders(const std::string& id) const {
 
 }  // namespace model
 }  // namespace ds
+}  // namespace drift

@@ -1,4 +1,4 @@
-#include "ds/app/Commands.hpp"
+#include "drift/ds/app/Commands.hpp"
 
 #ifdef _WIN32
 #include <io.h>
@@ -13,11 +13,12 @@
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/render/Svg.hpp"
 #include "drift/core/render/Text.hpp"
-#include "ds/app/Disk.hpp"
-#include "ds/app/Output.hpp"
-#include "ds/format/DescriptionFactory.hpp"
-#include "ds/model/Manual.hpp"
+#include "drift/ds/app/Disk.hpp"
+#include "drift/ds/app/Output.hpp"
+#include "drift/ds/format/DescriptionFactory.hpp"
+#include "drift/ds/model/Manual.hpp"
 
+namespace drift {
 namespace ds {
 namespace app {
 
@@ -194,3 +195,4 @@ service::Outcome ManualCommand::run() const {
 
 }  // namespace app
 }  // namespace ds
+}  // namespace drift

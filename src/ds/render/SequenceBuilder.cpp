@@ -1,12 +1,13 @@
-#include "ds/render/SequenceBuilder.hpp"
+#include "drift/ds/render/SequenceBuilder.hpp"
 
 #include <algorithm>
 #include <limits>
 
 #include "drift/core/text/Text.hpp"
-#include "ds/model/SequenceTree.hpp"
-#include "ds/query/Walk.hpp"
+#include "drift/ds/model/SequenceTree.hpp"
+#include "drift/ds/query/Walk.hpp"
 
+namespace drift {
 namespace ds {
 namespace render {
 
@@ -230,3 +231,4 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
 
 }  // namespace render
 }  // namespace ds
+}  // namespace drift
