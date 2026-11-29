@@ -234,6 +234,7 @@ package driftcore {
           + fields: std::vector<std::string>
           + places: std::vector<std::pair<std::string, std::string>>
           + elsewhere: std::string
+          + symbolWords: std::optional<std::vector<std::pair<std::string, std::string>>>   // DriftSpec hands "@annotation" and "key: value" (DS-652)
         }
 
         class Parser {                           // the tree-sitter parser with the language it is handed

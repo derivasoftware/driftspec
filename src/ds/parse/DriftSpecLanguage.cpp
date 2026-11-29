@@ -1,6 +1,9 @@
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
 
 #include <cstddef>
+#include <string>
+#include <utility>
+#include <vector>
 
 extern "C" const TSLanguage* tree_sitter_driftspec(void);
 
@@ -35,6 +38,8 @@ std::shared_ptr<const drift::core::parse::Language> DriftSpecLanguage::language(
                     {"constraint", "in a constraint"},   {"usecase", "in a use case"},
                     {"diagram", "in a diagram"},         {"source_file", "at the top of the file"}};
     made->elsewhere = "at the top of the file";
+    // what a place that takes an annotation or a field is completed with, after the keywords (DS-652)
+    made->symbolWords = std::vector<std::pair<std::string, std::string>>{{"@", "@annotation"}, {"name", "key: value"}};
     for (std::size_t i = 0; i <= static_cast<std::size_t>(Field::visibility); ++i) made->fields.emplace_back(nameOf(static_cast<Field>(i)));
     return std::shared_ptr<const drift::core::parse::Language>(made);
   }();

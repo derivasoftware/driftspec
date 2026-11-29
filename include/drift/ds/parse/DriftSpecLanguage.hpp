@@ -11,7 +11,8 @@ namespace ds {
 namespace parse {
 
 /// DriftSpec as driftcore's parser reads it (DS-649, M4): its grammar (grammar/, tree_sitter_driftspec), ".ds", the
-/// names of its grammar's fields in the order of Field, and where a syntax error sits in DriftSpec's words. Built once
+/// names of its grammar's fields in the order of Field, where a syntax error sits in DriftSpec's words, and the words a
+/// place that takes an annotation or a field is completed with (DS-652). Built once
 /// and shared by every parser of the language.
 class DriftSpecLanguage {
  public:
