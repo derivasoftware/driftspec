@@ -5,7 +5,7 @@
 // its technology writes, skips the other and knows no document; a document knows no technology. Whoever asks for an
 // output (the command line, the api) asks SinkFactory for the sink of the technology, lends it to the description and
 // takes the result. What driftspec promises of its outputs stays here, as its requirements and the rules its own
-// modules keep; below them, the part of driftcore's emit that driftspec uses, which tools/check_core_surface.py keeps
+// modules keep; below them, the part of driftcore's emit that driftspec uses, which driftcore's tools/check_core_surface.py keeps
 // equal to driftcore's design.
 
 package driftspec@drift {
@@ -167,7 +167,7 @@ module ds {
 
 // The part of driftcore's emit (drift::core::emit, DS-502) that driftspec names: its types, their public operations
 // and the failures they say, as a consumer may know them; no sequence, no rule and nothing private (DS-601). The
-// design of emit itself is driftcore's; tools/check_core_surface.py keeps every name here in it at the pinned version.
+// design of emit itself is driftcore's; driftcore's tools/check_core_surface.py keeps every name here in it at the pinned version.
 package driftcore {
   package drift {
     module core {

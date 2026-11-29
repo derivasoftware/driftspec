@@ -388,7 +388,7 @@ module ds {
 // The part of driftcore's format (drift::core::format, DS-648) that driftspec names: what a document describes itself
 // into and what a writer is given, as a consumer may know them; no sequence, no rule and nothing private. driftspec's
 // documents above derive from ADescription and its writers from IFormat. The design of format itself is driftcore's;
-// tools/check_core_surface.py keeps every name here in it.
+// driftcore's tools/check_core_surface.py keeps every name here in it.
 package driftcore {
   package drift {
     module core {
