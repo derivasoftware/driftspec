@@ -122,8 +122,9 @@ an editor in the browser, the engine compiled to WebAssembly, and twenty guided 
 
 ## Editors, Python and agents
 
-- **Language server.** `driftspec-lsp` keeps each design loaded and checks it again on every
-  change, so the diagnostics of an edit arrive in under 200 ms on driftspec's own design. It
+- **Language server.** `driftspec-lsp` keeps each design loaded and checks it again once the
+  typing pauses, so the diagnostics of an edit arrive in under a second on driftspec's own design
+  (29 files), each over the name or the span it is about. It
   gives definition, references, hover, completion and symbols, and draws what is under the cursor.
   Any editor that speaks LSP can run it on `.ds` files; the tree-sitter grammar in `grammar/`,
   with its highlight and fold queries, colours them.

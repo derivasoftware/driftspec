@@ -589,6 +589,7 @@ package driftspec@driftspec {
 
   sequence editor::did_change {
     local server: lsp::DesignServer
+    -> server.edited(ls, params)
     -> server.changed(ls, params)
   }
 
@@ -1138,12 +1139,14 @@ package driftspec@driftspec {
       @requirement REQ-00087-1
       + ls: LanguageServer
       + owns many editors: dict[str, Editor]
+      + pending: dict[str, asyncio.TimerHandle]   // the check an edit waits on, by design (DS-628)
       + static handler(feature)                // a feature as pygls registers it: a function of its own
       + static command(feature)
       + workspace_of(ls: LanguageServer, path: str) -> str
       + editor_of(ls: LanguageServer, uri: str) -> Editor
       + word_at(ls: LanguageServer, uri: str, position: lsp.Position) -> str
       + subject_at(ls: LanguageServer, editor: Editor, uri: str, line: int, character: int, typed: str) -> tuple[str, str]
+      + edited(ls: LanguageServer, params) -> None   // a didChange: checked once the typing pauses
       + changed(ls: LanguageServer, params) -> None
       + definition(ls: LanguageServer, params: lsp.DefinitionParams) -> list[lsp.Location]
       + references(ls: LanguageServer, params: lsp.ReferenceParams) -> list[lsp.Location]
@@ -1158,6 +1161,7 @@ package driftspec@driftspec {
     function uri_of(path: str) -> str
     function holds_ds(directory: str) -> bool
     function location_of(e: driftspec.Entity) -> lsp.Location
+    function range_of(location: driftspec.Location, source: str | bytes) -> lsp.Range   // what a diagnostic spans
     function optional(rest: tuple) -> tuple[int, str]      // the width and the word typed, from what pygls passes on
     function main() -> None
 
