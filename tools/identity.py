@@ -16,8 +16,15 @@ file, an unknown diagram and a render with none. Then every page of the manual, 
 --version and each command's --help.
 
 Units run IDENTITY_JOBS (or --jobs, default 2) at a time: each workspace's own outputs one unit, each of its diagrams
-another, every unit in its own temporary folder. Prints one line per output that differs, then the count; exits 1 on
-any. tools/same.sh runs it.
+another, every unit in its own temporary folder. tools/same.sh runs it.
+
+A change meant to change an output is declared, never waived (--declared FILE, repeatable): one line per output that
+is meant to differ, its label as this gate prints it, then `  # ` and one line of why; blank lines and lines that start
+with `#` are comments. The comparison passes only when the outputs that differ are exactly the declared ones: an
+output that differs undeclared fails it, and so does one declared that does not differ. A merge request declares in
+changelog.d/<KEY>.identity, beside its entry (CI's identity job reads the ones the merge request adds or changes, and
+tools/changelog.py deletes it with the entry at the release). The generated workspace's outputs are labelled
+generated/sparse-3200.
 """
 from __future__ import annotations
 
@@ -33,6 +40,21 @@ import tempfile
 from concurrent.futures import ProcessPoolExecutor
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
+GENERATED = "generated"  # how the label of an output of the generated workspace names its folder
+
+
+def declarations(files: list[pathlib.Path]) -> dict[str, str]:
+    """Each output meant to differ, by its label, with why: `<label>  # <why>` per line."""
+    out: dict[str, str] = {}
+    for f in files:
+        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            label, sep, why = line.partition("  # ")
+            if not sep or not why.strip() or not label.strip():
+                raise SystemExit(f"{f}:{n}: write the output's label, then '  # ' and why it is meant to differ")
+            out[label.strip()] = why.strip()
+    return out
 QUESTIONS = ["diagrams", "entities", "relations", "artefacts", "behaviours", "shows", "findings", "coverage", "coupling", "failures"]
 SCOPE = ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=3G", "-p", "MemorySwapMax=0"]
 
@@ -166,7 +188,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("workspaces", nargs="*", help="the workspaces to compare (default: every input above)")
     ap.add_argument("--report", type=pathlib.Path, help="the comparison as JSON: what was compared and what differs")
     ap.add_argument("--jobs", type=int, default=int(os.environ.get("IDENTITY_JOBS", "2")))
+    ap.add_argument("--declared", type=pathlib.Path, action="append", default=[],
+                    help="a file of outputs meant to differ, one `<label>  # <why>` per line (repeatable)")
     args = ap.parse_args(argv)
+    declared = declarations(args.declared)
     before, after = (str(pathlib.Path(p).resolve()) for p in (args.before, args.after))
     scope = scoped()
     with tempfile.TemporaryDirectory() as made:
@@ -181,16 +206,17 @@ def main(argv: list[str] | None = None) -> int:
         counts: dict[str, dict[str, int]] = {}
         compared, differ = 0, []
 
+        def shown(text: str) -> str:  # the generated workspace by a name of its own, not its temporary folder
+            return text.replace(made, GENERATED)
+
         def take(result: tuple) -> None:
             nonlocal compared
             ws, d, n, dif = result
             compared += n
-            differ.extend(dif)
-            c = counts.setdefault(ws, {"diagrams": 0, "outputs": 0})
+            differ.extend({**x, "label": shown(x["label"])} for x in dif)
+            c = counts.setdefault(shown(ws), {"diagrams": 0, "outputs": 0})
             c["outputs"] += n
             c["diagrams"] += 1 if d is not None else 0
-            for x in dif:
-                print("DIFFERS:", x["label"], flush=True)
 
         for ws in [w for w in workspaces if w in big]:  # one at a time, under their scope, first
             take(unit((before, after, big, scope, ws, None)))
@@ -204,14 +230,28 @@ def main(argv: list[str] | None = None) -> int:
                 take(result)
         topics = gate.tool() if not args.workspaces else 0
         compared += gate.compared
-        differ += gate.differ
-        for x in gate.differ:
-            print("DIFFERS:", x["label"], flush=True)
+        differ += [{**x, "label": shown(x["label"])} for x in gate.differ]
+    differing = {x["label"] for x in differ}
+    undeclared = sorted(differing - declared.keys())
+    unchanged = sorted(declared.keys() - differing)
+    for label in sorted(differing & declared.keys()):
+        print(f"DIFFERS, declared: {label}  # {declared[label]}")
+    for label in undeclared:
+        print(f"DIFFERS, NOT DECLARED: {label}")
+    for label in unchanged:
+        print(f"DECLARED, DOES NOT DIFFER: {label}  # {declared[label]}")
+    if undeclared:
+        print("to declare them, each line in changelog.d/<KEY>.identity with why:")
+        for label in undeclared:
+            print(f"  {label}  # <why>")
     if args.report:
         args.report.write_text(json.dumps({"before": before, "after": after, "workspaces": len(workspaces), "compared": compared,
-                                           "differ": differ, "manual_topics": topics, "per_workspace": counts}, indent=1))
-    print(f"{len(workspaces)} workspaces, {compared} outputs compared, {len(differ)} differ")
-    return 1 if differ else 0
+                                           "differ": differ, "declared": declared, "undeclared": undeclared,
+                                           "declared_unchanged": unchanged, "manual_topics": topics, "per_workspace": counts},
+                                          indent=1))
+    print(f"{len(workspaces)} workspaces, {compared} outputs compared, {len(differ)} differ, {len(declared)} declared"
+          + (", the differences are the declared ones" if differing == declared.keys() else ""))
+    return 0 if differing == declared.keys() else 1
 
 
 if __name__ == "__main__":

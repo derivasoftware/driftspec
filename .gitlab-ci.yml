@@ -253,10 +253,11 @@ golden:
 # The identity gate (DS-577, B6): every output of this merge request's ds against the ds of main at the merge request's
 # base, byte for byte, over every workspace of the repository, its probes and a large generated one, with the manual
 # and the commands' help (tools/identity.py, as tools/same.sh runs it locally). A change that changes what a user gets
-# shows here as the list of what differs, to be reviewed and said; a refactor passes with 0. The base is built in a
-# worktree of its own whose objects are those of main's builds, so ccache serves it; it takes driftcore's main, where
-# this merge request's ds takes the same change's branch when there is one (FLEET_CHANGE). Only on a merge request that
-# changes what ds is built from or the gate itself.
+# fails it unless it is declared, each output meant to differ with why, in changelog.d/<KEY>.identity: the job passes
+# only when the outputs that differ are exactly the declared ones (changelog.d/README.md); a refactor declares none.
+# The base is built in a worktree of its own whose objects are those of main's builds, so ccache serves it; it takes
+# driftcore's main, where this merge request's ds takes the same change's branch when there is one (FLEET_CHANGE).
+# Only on a merge request that changes what ds is built from, the gate itself, or a declaration.
 identity:
   extends: [.ccache]
   stage: test
@@ -267,7 +268,7 @@ identity:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         paths: [src/**/*, include/**/*, app/**/*, cmake/**/*, CMakeLists.txt, grammar/**/*, doc/manual/**/*, viewer/**/*,
-                tools/identity.py, tools/same.sh, tests/identity/**/*]
+                tools/identity.py, tools/same.sh, tests/identity/**/*, changelog.d/*.identity]
         compare_to: refs/heads/main
   variables:
     DS_JSON_CHECK: "1"  # every document either ds writes, checked as it is written (DS-461)
@@ -284,7 +285,10 @@ identity:
         cmake -S "$wt" -B "$wt/build-ci" -DCMAKE_BUILD_TYPE=Release
         cmake --build "$wt/build-ci" --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}" --target ds
       )
-      IDENTITY_JOBS=2 python3 tools/identity.py "$wt/build-ci/ds" "$CI_PROJECT_DIR/build-ci/ds" --report identity.json
+      # the outputs this merge request declares meant to differ: the declarations it adds or changes
+      declared=()
+      for f in $(git diff --name-only --diff-filter=AMR "$base" HEAD -- 'changelog.d/*.identity'); do declared+=(--declared "$f"); done
+      IDENTITY_JOBS=2 python3 tools/identity.py "$wt/build-ci/ds" "$CI_PROJECT_DIR/build-ci/ds" --report identity.json "${declared[@]}"
   after_script:
     - git worktree remove --force "$CI_PROJECT_DIR/../identity-base-$CI_JOB_ID" || true
     - CCACHE_STATSLOG="$CI_PROJECT_DIR/ccache-stats.log" "$HOME/.cache/ccache-4.10.2/ccache" --show-log-stats || true
