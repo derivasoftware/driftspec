@@ -359,13 +359,15 @@ package driftspec {
   }
 
 
-  verification SVER-00026-1 {
-    status: approved
+  verification SVER-00026-2 {
+    status: draft
     @constraint CST-00010-1
-    title: System tests confirm every dependency the build fetches has its notice and the version pinned, and the wheel and the site ship the notices
+    title: System tests confirm every dependency the build fetches has its notice, a pinned third party with the version pinned and a package of the fleet taken by name with its row and its licence, and the wheel and the site ship the notices
+    text: Revision 2 (DS-577): the build takes driftcore by name through fleet.cmake since 0.3, unpinned; its notice is held as each pinned third party's is.
     method: test
     tests:
       tests/system/python/test_release.py::TestRelease::test_every_dependency_the_build_fetches_has_its_notice_with_the_version_pinned
+      tests/system/python/test_release.py::TestRelease::test_every_package_the_build_takes_by_name_has_its_notice
       tests/system/python/test_release.py::TestRelease::test_the_wheel_and_the_site_ship_the_notices
   }
 
