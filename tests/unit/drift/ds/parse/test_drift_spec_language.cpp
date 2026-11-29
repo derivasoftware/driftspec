@@ -3,6 +3,7 @@
 #include <cstring>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
 
@@ -37,6 +38,14 @@ TEST(TestDriftSpecLanguage, ItSaysWhereAnErrorSitsInDriftSpecsWords) {
   EXPECT_EQ(language->places.size(), 14u);
   EXPECT_EQ(language->places.front(), std::make_pair(std::string("class_body"), std::string("in a class")));
   EXPECT_EQ(language->elsewhere, "at the top of the file");
+}
+
+/// What a place that takes an annotation or a field is completed with is said in DriftSpec's words (DS-652), after the
+/// keywords: "@annotation", then "key: value".
+TEST(TestDriftSpecLanguage, ItSaysWhatAnAnnotationAndAFieldAreCompletedWith) {
+  const auto language = DriftSpecLanguage::language();
+  ASSERT_TRUE(language->symbolWords.has_value());
+  EXPECT_EQ(*language->symbolWords, (std::vector<std::pair<std::string, std::string>>{{"@", "@annotation"}, {"name", "key: value"}}));
 }
 
 }  // namespace
