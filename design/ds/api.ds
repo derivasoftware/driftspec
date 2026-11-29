@@ -53,6 +53,9 @@ module ds {
         error is reported at the line that opens it and names it. While a file does not parse, the
         other findings in it and the names declared nowhere are left out: they come from what the
         cut leaves out of the model, not from the design. The findings of the files that parse stay.
+        A file with mistakes in several places says each, where it is (DS-654); a closing brace an
+        earlier error left over or used up, or a second error on a line already said, only echoes
+        one, and is not said.
       rationale:
         Audit for 0.1.0 (DS-7, DS-304): one lost brace in DriftSpec's own design gave dozens of
         findings, every one an echo of it, and the error stood lines below the block left open.
@@ -72,6 +75,7 @@ module ds {
           tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.WhatOnlyEchoesTheCutGoesAndTheOtherFilesKeepTheirFindings
           tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.OneWrongLineInABlockLeavesWhatIsAroundIt
           tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.AFileThatStopsAtALetterThatIsNotAsciiSaysWhichAndHowANameIsWritten
+          tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.EachMistakeOfAFileIsSaidAndWhatOnlyEchoesOneIsNot
           tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.AFileThatIsNotUtf8IsSaidOnceAndWhatOnlyEchoesItGoes
       }
     }
@@ -391,6 +395,7 @@ module ds {
       + page(files: Files, title: std::string, focus: std::vector<std::string>) -> std::string
       - static unclosedBlock(text: std::string) -> Unclosed   // the block a file leaves open, read from its indentation (DS-304, DS-477)
       - static nonAsciiAt(text: std::string, line: int, column: int) -> std::string   // the letter a file stops at, when not ASCII (DS-620)
+      - static independentErrors(errors: std::vector<drift::core::parse::FileError>) -> std::vector<drift::core::parse::FileError>   // a file's own mistakes, no echo (DS-654)
     }
 
     // The engine for a page in a browser (DS-203): one request of texts in, one document out, a copy

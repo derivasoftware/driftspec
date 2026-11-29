@@ -18,10 +18,6 @@ namespace drift {
 namespace ds {
 namespace api {
 
-// The block a file leaves open, read from its indentation (CST-00007-1: braces enclose one thing per line, a
-// closing brace at the indentation of the line that opened it): the first line that opens a block and is
-// followed, before its brace, by a line written at its own indentation or outside it. Empty when every block
-// closes where it should, or when the file is not written that way (DS-304).
 // A name is ASCII letters, digits, _ and - (the grammar's NAME): where a file stops at a letter that is none of them, the
 // letter is what to change, and the parser's detail alone does not say so (DS-620, audit SIN-16)
 std::string Api::nonAsciiAt(const std::string& text, int line, int column) {
@@ -38,6 +34,26 @@ std::string Api::nonAsciiAt(const std::string& text, int line, int column) {
   return text.substr(at, end - at);
 }
 
+std::vector<drift::core::parse::FileError> Api::independentErrors(const std::vector<drift::core::parse::FileError>& errors) {
+  const auto starts = [](const std::string& text, const char* prefix) { return text.rfind(prefix, 0) == 0; };
+  std::vector<drift::core::parse::FileError> out;
+  for (const auto& e : errors) {
+    // a brace after an earlier error, left over or used up, is that error's: the block it broke, closing
+    if (!out.empty() && (starts(e.detail, "unexpected `}`") || starts(e.detail, "missing `}`"))) continue;
+    if (!out.empty() && out.back().line == e.line) {
+      // one line, one mistake: what it found unexpected says more than what it had to insert
+      if (starts(out.back().detail, "missing") && starts(e.detail, "unexpected")) out.back() = e;
+      continue;
+    }
+    out.push_back(e);
+  }
+  return out;
+}
+
+// The block a file leaves open, read from its indentation (CST-00007-1: braces enclose one thing per line, a
+// closing brace at the indentation of the line that opened it): the first line that opens a block and is
+// followed, before its brace, by a line written at its own indentation or outside it. Empty when every block
+// closes where it should, or when the file is not written that way (DS-304).
 Unclosed Api::unclosedBlock(const std::string& text) {
   struct Open {
     std::size_t indent;
@@ -101,11 +117,15 @@ Bound Api::bound(const std::vector<drift::core::parse::ParsedFile>& files) const
             "the file does not parse: `" + u.opener + "` is not closed; line " + std::to_string(u.until) + " is written outside it",
             {parsed.path, u.line, 1}));
       } else {
-        std::string detail = parsed.errorDetail.empty() ? "" : ": " + parsed.errorDetail;
-        const std::string letter = nonAsciiAt(parsed.text, parsed.errorLine, parsed.errorColumn);
-        if (!letter.empty()) detail += "; a name is written in ASCII letters, digits, _ and -, and " + letter + " is not one";
-        model.report(metamodel_.finding(model::Code::E_SYNTAX, "the file does not parse" + detail,
-                                        {parsed.path, parsed.errorLine, parsed.errorColumn}));
+        // each mistake of the file, where it is; what only echoes one of them is left out (DS-654)
+        std::vector<drift::core::parse::FileError> errors = independentErrors(parsed.errors);
+        if (errors.empty()) errors.push_back({parsed.errorLine, parsed.errorColumn, parsed.errorDetail});
+        for (const auto& e : errors) {
+          std::string detail = e.detail.empty() ? "" : ": " + e.detail;
+          const std::string letter = nonAsciiAt(parsed.text, e.line, e.column);  // DS-620
+          if (!letter.empty()) detail += "; a name is written in ASCII letters, digits, _ and -, and " + letter + " is not one";
+          model.report(metamodel_.finding(model::Code::E_SYNTAX, "the file does not parse" + detail, {parsed.path, e.line, e.column}));
+        }
       }
     }
     binder.bind(parsed);  // a file that is not UTF-8 has the empty tree: nothing of it is bound
