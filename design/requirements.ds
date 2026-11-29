@@ -391,6 +391,25 @@ package driftspec {
       chosen and applied in one place.
     tags: style, render
   }
+  constraint CST-00013-1 {
+    status: draft
+    category: process
+    bok: BOK-00006-1
+    title: Every merge request that changes an output of ds shall declare each output it changes, with why, and the identity gate shall pass it only when the outputs that differ from main's are exactly the declared ones
+    text:
+      The identity gate compares every output of the merge request's ds with main's at its base, byte for byte
+      (tools/identity.py, CI's identity job). A merge request declares each output it means to change in
+      changelog.d/<KEY>.identity, its label as the gate prints it and one line of why. An output that differs
+      undeclared fails the gate, and so does a declared one that does not differ; a refactor declares none. The
+      declarations the gate reads are those the merge request adds or changes, and tools/changelog.py deletes one
+      with its entry at the release.
+    rationale:
+      code-f3, 2026-11-29 (DS-577): the identity job had no way to accept a change made on purpose (R3 renames a
+      heading of the manual, the messages of an audit change on purpose); a declaration, held to equality, says
+      what changes and lets nothing else change unseen, where a waiver would pass anything.
+    tags: identity, release
+  }
+
 
   constraint CST-00010-1 {
     status: approved

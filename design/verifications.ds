@@ -359,6 +359,18 @@ package driftspec {
   }
 
 
+  verification VER-00403-1 {
+    status: draft
+    @constraint CST-00013-1
+    title: System tests confirm the identity gate fails an undeclared difference and names the line to declare it, passes the declared one, fails a declared output that does not differ, and reads only a declaration that says why
+    method: test
+    tests:
+      tests/system/python/test_identity_declared.py::TestIdentityDeclared::test_an_undeclared_difference_fails_and_says_the_line_to_declare_it
+      tests/system/python/test_identity_declared.py::TestIdentityDeclared::test_the_declared_difference_passes
+      tests/system/python/test_identity_declared.py::TestIdentityDeclared::test_a_declared_output_that_does_not_differ_fails
+      tests/system/python/test_identity_declared.py::TestIdentityDeclared::test_a_declaration_says_why_and_comments_are_skipped
+  }
+
   verification SVER-00026-2 {
     status: draft
     @constraint CST-00010-1

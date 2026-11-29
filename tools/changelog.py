@@ -111,6 +111,9 @@ def main() -> int:
     CHANGELOG.write_text(fold(CHANGELOG.read_text(), moved))
     for entry in files:
         entry.unlink()
+        # the outputs its merge request declared meant to differ (tools/identity.py) go with it: a later merge
+        # request's identity job reads only the declarations it adds or changes
+        entry.with_suffix(".identity").unlink(missing_ok=True)
     return 0
 
 
