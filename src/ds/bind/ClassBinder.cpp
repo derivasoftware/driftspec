@@ -102,6 +102,19 @@ void ClassBinder::bind(TSNode node, const BindContext& ctx) const {
       ctx.refer(ref);
       continue;
     }
+    // a star selects many, in a diagram's include or a rule's range; a base is one class (DS-619, audit SIN-19): `: *`
+    // related nothing and said nothing, `: p@m::*` said it inherits the module
+    const auto ends = [&written](const char* tail) {
+      const std::size_t n = std::strlen(tail);
+      return written.size() >= n && written.compare(written.size() - n, n, tail) == 0;
+    };
+    if (written == "*" || written == "**" || ends("::*") || ends("@*") || ends("::**") || ends("@**")) {
+      ctx.report(ctx.metamodel.finding(
+          model::Code::E_RELATION_KIND,
+          declared.id + " names " + written + " as its base: a star selects many, in a diagram or a rule, and a base is one class", loc,
+          declared.id));
+      continue;
+    }
     const std::vector<TypeToken> tokens = TypeToken::scan(written);
     if (tokens.empty()) continue;
     const TypeToken& token = tokens.front();
