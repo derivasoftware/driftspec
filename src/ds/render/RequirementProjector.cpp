@@ -1,9 +1,10 @@
-#include "ds/render/RequirementProjector.hpp"
+#include "drift/ds/render/RequirementProjector.hpp"
 
 #include "drift/core/text/Text.hpp"
-#include "ds/axis/Cut.hpp"
-#include "ds/query/Filter.hpp"
+#include "drift/ds/axis/Cut.hpp"
+#include "drift/ds/query/Filter.hpp"
 
+namespace drift {
 namespace ds {
 namespace render {
 
@@ -83,3 +84,4 @@ bool RequirementProjector::isArtefact(const model::Entity& e) {
 
 }  // namespace render
 }  // namespace ds
+}  // namespace drift

@@ -1,7 +1,8 @@
 // LLD of the theme namespace (ds::theme, DS-393): the one source of style. Every colour, the font and how it measures,
 // light and dark, and the terminal's palette, held once; one writer per form puts them where that form reads it.
 
-package driftspec@ds {
+package driftspec@drift {
+module ds {
   // its home is the package: the theme module holds the theme, render the drawings that are handed it
   requirement REQ-00332-1 {
     status: draft
@@ -24,8 +25,8 @@ package driftspec@ds {
       title: Unit tests confirm each drawing token is the playground's colour its rules gave it and a drawing's stylesheet underlines a card's name in its kind's colour
       method: test
       tests:
-        tests/unit/ds/theme/test_theme.cpp::TestDrawnAsThePlayground.EachDrawingTokenIsThePlaygroundsColour
-        tests/unit/ds/theme/test_writers.cpp::TestDrawnAsThePlayground.ACardsNameIsUnderlinedInItsKindsColour
+        tests/unit/drift/ds/theme/test_theme.cpp::TestDrawnAsThePlayground.EachDrawingTokenIsThePlaygroundsColour
+        tests/unit/drift/ds/theme/test_writers.cpp::TestDrawnAsThePlayground.ACardsNameIsUnderlinedInItsKindsColour
     }
   }
 
@@ -50,7 +51,7 @@ package driftspec@ds {
       title: A unit test confirms each of the viewer's tokens is the playground's colour for its role, light and dark
       method: test
       tests:
-        tests/unit/ds/theme/test_theme.cpp::TestViewedAsThePlayground.EachViewerTokenIsThePlaygroundsColour
+        tests/unit/drift/ds/theme/test_theme.cpp::TestViewedAsThePlayground.EachViewerTokenIsThePlaygroundsColour
     }
   }
 
@@ -82,10 +83,10 @@ package driftspec@ds {
       text: DS-393, the first merge request (drawings). The unit tests of the theme pin each writer to the stylesheet Svg.cpp held at 0.1.74.
       method: test
       tests:
-        tests/integration/ds/theme/test_theme_drawings.cpp::TestThemeDrawings.ADrawingCarriesTheStyleSheetItsThemeWrites
-        tests/integration/ds/theme/test_theme_drawings.cpp::TestThemeDrawings.ASequenceCarriesWhatItsThemeAddsForSequences
-        tests/integration/ds/theme/test_theme_drawings.cpp::TestThemeDrawings.TheTerminalDrawingColoursEachRoleAsItsThemeSays
-        tests/integration/ds/theme/test_theme_drawings.cpp::TestThemeDrawings.ABoxGrowsByTheThemesAdvanceForEachCharacter
+        tests/integration/drift/ds/theme/test_theme_drawings.cpp::TestThemeDrawings.ADrawingCarriesTheStyleSheetItsThemeWrites
+        tests/integration/drift/ds/theme/test_theme_drawings.cpp::TestThemeDrawings.ASequenceCarriesWhatItsThemeAddsForSequences
+        tests/integration/drift/ds/theme/test_theme_drawings.cpp::TestThemeDrawings.TheTerminalDrawingColoursEachRoleAsItsThemeSays
+        tests/integration/drift/ds/theme/test_theme_drawings.cpp::TestThemeDrawings.ABoxGrowsByTheThemesAdvanceForEachCharacter
     }
 
     verification VER-00388-1 {
@@ -95,10 +96,10 @@ package driftspec@ds {
       text: DS-613 (C2 of driftspec 0.3), revised by DS-647 (M5): DriftSpec draws with driftcore's renderer and theme, and its palette and notation are the one source of its look; the pages' regions, the pinned stylesheets and the notation's letters hold it.
       method: test
       tests:
-        tests/integration/ds/theme/test_drawing_palette.cpp::TestDrawingPalette.DriftcoresThemeWritesEachPageTheColoursItCarries
-        tests/integration/ds/theme/test_drawing_palette.cpp::TestDrawingPalette.ItsDrawingsCarryThePinnedStyleSheetsAndBadges
-        tests/integration/ds/render/test_drawing_notation.cpp::TestDrawingNotation.ItBadgesEveryClassifierWithItsLetter
-        tests/integration/ds/render/test_drawing_notation.cpp::TestDrawingNotation.ItsMembersSectionsHierarchiesActorAndCurves
+        tests/integration/drift/ds/theme/test_drawing_palette.cpp::TestDrawingPalette.DriftcoresThemeWritesEachPageTheColoursItCarries
+        tests/integration/drift/ds/theme/test_drawing_palette.cpp::TestDrawingPalette.ItsDrawingsCarryThePinnedStyleSheetsAndBadges
+        tests/integration/drift/ds/render/test_drawing_notation.cpp::TestDrawingNotation.ItBadgesEveryClassifierWithItsLetter
+        tests/integration/drift/ds/render/test_drawing_notation.cpp::TestDrawingNotation.ItsMembersSectionsHierarchiesActorAndCurves
     }
 
     // What DriftSpec brings to driftcore's theme (DS-613): ds's theme as driftcore's palette, its values and where each
@@ -114,6 +115,7 @@ package driftspec@ds {
     }
 
   }
+}
 }
 
 // The part of driftcore's theme (drift::core::theme) that driftspec uses, as a consumer may know it: its

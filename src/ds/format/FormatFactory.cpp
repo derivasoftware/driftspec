@@ -1,7 +1,8 @@
-#include "ds/format/FormatFactory.hpp"
+#include "drift/ds/format/FormatFactory.hpp"
 
-#include "ds/format/ViewerPage.hpp"
+#include "drift/ds/format/ViewerPage.hpp"
 
+namespace drift {
 namespace ds {
 namespace format {
 
@@ -13,3 +14,4 @@ std::map<std::string, std::unique_ptr<drift::core::format::IFormat<scene::SceneD
 
 }  // namespace format
 }  // namespace ds
+}  // namespace drift

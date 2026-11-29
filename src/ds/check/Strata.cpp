@@ -1,7 +1,8 @@
-#include "ds/check/Strata.hpp"
+#include "drift/ds/check/Strata.hpp"
 
 #include <functional>
 
+namespace drift {
 namespace ds {
 namespace check {
 
@@ -95,3 +96,4 @@ std::vector<std::string> Strata::dependencyOrder(const std::vector<std::string>&
 
 }  // namespace check
 }  // namespace ds
+}  // namespace drift

@@ -1,4 +1,4 @@
-#include "ds/model/Metamodel.hpp"
+#include "drift/ds/model/Metamodel.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -6,6 +6,7 @@
 // The metamodel's kinds and relations, built once when it is made (DS-341); its catalogue of codes is in
 // Codes.cpp and how each kind is written in WrittenForms.cpp.
 
+namespace drift {
 namespace ds {
 namespace model {
 
@@ -605,3 +606,4 @@ bool Metamodel::joins(const RelationSpec& relation, Kind from, Kind to) const {
 
 }  // namespace model
 }  // namespace ds
+}  // namespace drift

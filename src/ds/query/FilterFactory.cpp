@@ -1,12 +1,13 @@
 #include "drift/core/text/Text.hpp"
-#include "ds/axis/Cut.hpp"
-#include "ds/model/Identity.hpp"
-#include "ds/model/Paths.hpp"
-#include "ds/query/ClassBoxes.hpp"
-#include "ds/query/Filter.hpp"
-#include "ds/query/Pattern.hpp"
-#include "ds/query/Walk.hpp"
+#include "drift/ds/axis/Cut.hpp"
+#include "drift/ds/model/Identity.hpp"
+#include "drift/ds/model/Paths.hpp"
+#include "drift/ds/query/ClassBoxes.hpp"
+#include "drift/ds/query/Filter.hpp"
+#include "drift/ds/query/Pattern.hpp"
+#include "drift/ds/query/Walk.hpp"
 
+namespace drift {
 namespace ds {
 namespace query {
 
@@ -237,3 +238,4 @@ std::unique_ptr<IFilter> FilterFactory::of(const model::Metamodel& metamodel, co
 
 }  // namespace query
 }  // namespace ds
+}  // namespace drift

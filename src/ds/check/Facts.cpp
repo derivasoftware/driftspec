@@ -1,5 +1,6 @@
-#include "ds/check/Facts.hpp"
+#include "drift/ds/check/Facts.hpp"
 
+namespace drift {
 namespace ds {
 namespace check {
 
@@ -123,3 +124,4 @@ std::vector<std::pair<std::string, std::string>> Facts::argsTo(const std::string
 
 }  // namespace check
 }  // namespace ds
+}  // namespace drift

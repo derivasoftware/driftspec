@@ -1,5 +1,6 @@
-#include "ds/render/DrawingNotation.hpp"
+#include "drift/ds/render/DrawingNotation.hpp"
 
+namespace drift {
 namespace ds {
 namespace render {
 
@@ -24,3 +25,4 @@ DrawingNotation::DrawingNotation() {
 
 }  // namespace render
 }  // namespace ds
+}  // namespace drift

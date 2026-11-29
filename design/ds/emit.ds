@@ -8,7 +8,8 @@
 // modules keep; below them, the part of driftcore's emit that driftspec uses, which tools/check_core_surface.py keeps
 // equal to driftcore's design.
 
-package driftspec@ds {
+package driftspec@drift {
+module ds {
   // every sink of emit and every description of format realise it: the package's, not the module's (DS-399)
   requirement REQ-00204-1 {
     tags: architecture, emit, format
@@ -35,10 +36,10 @@ package driftspec@ds {
       title: Integration tests confirm the report and the answers of every design are written by the text sink as ds has always printed them, and every other document handed to it fails NotImplemented naming the document
       method: test
       tests:
-        tests/integration/ds/emit/test_text_of_a_design.cpp::TestTextOfADesign.TheReportOfEveryDesignAsTextIsWhatDsCheckPrinted
-        tests/integration/ds/emit/test_text_of_a_design.cpp::TestTextOfADesign.TheAnswersOfEveryQuestionAsTextAreWhatDsQueryPrinted
-        tests/integration/ds/emit/test_text_of_a_design.cpp::TestTextOfADesign.EveryOtherDocumentOfADesignHandedToTheTextSinkFailsNamingIt
-        tests/integration/ds/emit/test_text_of_a_design.cpp::TestTextOfADesign.TheJsonSinkSkipsThePresentationOfEveryDocument
+        tests/integration/drift/ds/emit/test_text_of_a_design.cpp::TestTextOfADesign.TheReportOfEveryDesignAsTextIsWhatDsCheckPrinted
+        tests/integration/drift/ds/emit/test_text_of_a_design.cpp::TestTextOfADesign.TheAnswersOfEveryQuestionAsTextAreWhatDsQueryPrinted
+        tests/integration/drift/ds/emit/test_text_of_a_design.cpp::TestTextOfADesign.EveryOtherDocumentOfADesignHandedToTheTextSinkFailsNamingIt
+        tests/integration/drift/ds/emit/test_text_of_a_design.cpp::TestTextOfADesign.TheJsonSinkSkipsThePresentationOfEveryDocument
     }
   }
 
@@ -64,7 +65,7 @@ package driftspec@ds {
       title: Integration tests confirm every drawing of every design is written by the text sink as render draws it, once per document, the JSON sink fails NotImplemented on it, and the Python face gets it as the str ds render writes
       method: test
       tests:
-        tests/integration/ds/emit/test_text_of_a_design.cpp::TestTextOfADesign.EveryDrawingOfADesignIsWrittenAsItIsByTheTextSinkAndRefusedByTheJsonSink
+        tests/integration/drift/ds/emit/test_text_of_a_design.cpp::TestTextOfADesign.EveryDrawingOfADesignIsWrittenAsItIsByTheTextSinkAndRefusedByTheJsonSink
         tests/integration/python/test_workspace_use_cases.py::test_a_drawing_reaches_python_as_the_text_ds_render_writes
     }
     verification VER-00321-1 {
@@ -72,8 +73,8 @@ package driftspec@ds {
       title: Integration tests confirm the design of ds hands no sink two verbatim texts in one behaviour, and is told when a description does
       method: test
       tests:
-        tests/integration/ds/check/test_emit_principles.cpp::TestEmitPrinciples.TheDesignOfDsKeepsTheRulesOfEmit
-        tests/integration/ds/check/test_emit_principles.cpp::TestEmitPrinciples.ADescriptionThatHandsTwoVerbatimTextsIsTold
+        tests/integration/drift/ds/check/test_emit_principles.cpp::TestEmitPrinciples.TheDesignOfDsKeepsTheRulesOfEmit
+        tests/integration/drift/ds/check/test_emit_principles.cpp::TestEmitPrinciples.ADescriptionThatHandsTwoVerbatimTextsIsTold
     }
   }
 
@@ -102,11 +103,11 @@ package driftspec@ds {
       title: Integration tests confirm the design of ds names a sink of emit only in emit, and is told when a door, a format, the exporter or the render does
       method: test
       tests:
-        tests/integration/ds/check/test_emit_principles.cpp::TestEmitPrinciples.TheDesignOfDsKeepsTheRulesOfEmit
-        tests/integration/ds/check/test_emit_principles.cpp::TestEmitPrinciples.AFormatLentTheJsonSinkIsTold
-        tests/integration/ds/check/test_emit_principles.cpp::TestEmitPrinciples.AnExporterThatHoldsTheJsonSinkIsTold
-        tests/integration/ds/check/test_emit_principles.cpp::TestEmitPrinciples.ABehaviourOfTheRenderThatBuildsTheJsonSinkIsTold
-        tests/integration/ds/check/test_emit_principles.cpp::TestEmitPrinciples.ADoorThatBuildsTheJsonSinkIsTold
+        tests/integration/drift/ds/check/test_emit_principles.cpp::TestEmitPrinciples.TheDesignOfDsKeepsTheRulesOfEmit
+        tests/integration/drift/ds/check/test_emit_principles.cpp::TestEmitPrinciples.AFormatLentTheJsonSinkIsTold
+        tests/integration/drift/ds/check/test_emit_principles.cpp::TestEmitPrinciples.AnExporterThatHoldsTheJsonSinkIsTold
+        tests/integration/drift/ds/check/test_emit_principles.cpp::TestEmitPrinciples.ABehaviourOfTheRenderThatBuildsTheJsonSinkIsTold
+        tests/integration/drift/ds/check/test_emit_principles.cpp::TestEmitPrinciples.ADoorThatBuildsTheJsonSinkIsTold
     }
   }
 
@@ -128,8 +129,8 @@ package driftspec@ds {
       title: Integration tests confirm the design of emit depends on no other module of the engine, and is told when a sink does
       method: test
       tests:
-        tests/integration/ds/check/test_emit_principles.cpp::TestEmitPrinciples.TheDesignOfDsKeepsTheRulesOfEmit
-        tests/integration/ds/check/test_emit_principles.cpp::TestEmitPrinciples.ASinkThatKnowsTheModelIsTold
+        tests/integration/drift/ds/check/test_emit_principles.cpp::TestEmitPrinciples.TheDesignOfDsKeepsTheRulesOfEmit
+        tests/integration/drift/ds/check/test_emit_principles.cpp::TestEmitPrinciples.ASinkThatKnowsTheModelIsTold
     }
   }
 
@@ -138,7 +139,7 @@ package driftspec@ds {
   rule sinks-are-reached-through-their-interface {
     title: no module of driftspec depends on a sink of emit, so a door asks SinkFactory for one and every writer is lent one through its interface
     @requirement REQ-00202-3
-    for module b in driftspec@ds, class t in driftcore@drift@core::emit
+    for module b in driftspec@drift@ds, class t in driftcore@drift@core::emit
     where t inherits i
     never depends(x, t), x in b
   }
@@ -147,7 +148,7 @@ package driftspec@ds {
     title: nothing of driftcore's emit that driftspec declares depends on anything of driftspec, so every module may write into a sink and a sink uses none
     @requirement REQ-00203-3
     for class c in driftcore@drift@core::emit
-    never depends(c, x), x in driftspec@ds
+    never depends(c, x), x in driftspec@drift@ds
   }
 
   definition verbatim-call(y) {
@@ -158,9 +159,10 @@ package driftspec@ds {
   rule a-verbatim-text-is-handed-once {
     title: no behaviour hands a sink two verbatim texts, so a text already written in the sink's technology is the whole of its document
     @requirement REQ-00300-1
-    for class c in driftspec@ds
+    for class c in driftspec@drift@ds
     never m in c, s behaviour-of m, a in s, b in s, a != b, verbatim-call(a), verbatim-call(b)
   }
+}
 }
 
 // The part of driftcore's emit (drift::core::emit, DS-502) that driftspec names: its types, their public operations

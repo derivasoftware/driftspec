@@ -8,7 +8,7 @@ playground; this page keeps what is not in the code: why it is built so, and the
 
 - **One call in, one answer out.** The page sends one JSON request (the files, the width)
   and gets one JSON answer: the report, the entities, their locations, the artefacts and
-  every diagram drawn as SVG (`ds::api::Browser::answer`, interface `driftspec@ds@browser`,
+  every diagram drawn as SVG (`ds::api::Browser::answer`, interface `driftspec@drift@ds::browser`,
   REQ-00113-1). No state lives in the engine between calls, so the page never has to keep
   it in step: an edit is a new call with every file. A workspace of the size of driftspec's
   own design (21 files, 2837 entities) opens, checks and draws in the page (DS-236).

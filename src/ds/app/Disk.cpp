@@ -1,4 +1,4 @@
-#include "ds/app/Disk.hpp"
+#include "drift/ds/app/Disk.hpp"
 
 #include <algorithm>
 #include <filesystem>
@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <vector>
 
+namespace drift {
 namespace ds {
 namespace app {
 
@@ -64,3 +65,4 @@ std::string Disk::titleOf(std::string dir) {
 
 }  // namespace app
 }  // namespace ds
+}  // namespace drift

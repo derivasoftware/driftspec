@@ -12,8 +12,8 @@
 #include <string>
 
 #include "drift/core/format/Format.hpp"
-#include "ds/api/Workspace.hpp"
-#include "ds/model/Metamodel.hpp"
+#include "drift/ds/api/Workspace.hpp"
+#include "drift/ds/model/Metamodel.hpp"
 
 namespace {
 
@@ -40,8 +40,8 @@ std::string packed(const std::string& page, const std::string& name) {
 }
 
 /// The .ds files of a workspace, read as the engine's door is given them.
-ds::api::Files filesOf(const std::string& dir) {
-  ds::api::Files out;
+drift::ds::api::Files filesOf(const std::string& dir) {
+  drift::ds::api::Files out;
   for (const auto& e : std::filesystem::recursive_directory_iterator(dir)) {
     if (!e.is_regular_file() || e.path().extension() != ".ds") continue;
     std::ifstream in(e.path(), std::ios::binary);
@@ -58,8 +58,8 @@ TEST(TestWalkthroughCli, TheCommandLinesViewerPageCarriesTheCardsAndIsTheDoorsPa
   const std::string page = ds("render " + kShop + " -f html");
   ASSERT_NE(page.find("const DRAWINGS='"), std::string::npos) << "the page carries no cards";
   EXPECT_NE(packed(page, "VIEWER").find("function walkDecode("), std::string::npos) << "nor the mode that plays them";
-  const ds::model::Metamodel metamodel;
-  const auto ws = ds::api::Workspace::madeFor(metamodel, filesOf(kShop), ds::api::Output::Viewer);
+  const drift::ds::model::Metamodel metamodel;
+  const auto ws = drift::ds::api::Workspace::madeFor(metamodel, filesOf(kShop), drift::ds::api::Output::Viewer);
   EXPECT_EQ(packed(page, "DRAWINGS"), packed(ws.page("shop", {}), "DRAWINGS"));  // the same cards as the door's page
 }
 

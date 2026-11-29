@@ -1,14 +1,15 @@
-#include "ds/bind/DiagramBinder.hpp"
+#include "drift/ds/bind/DiagramBinder.hpp"
 
 #include <algorithm>
 #include <cstring>
 
 #include "drift/core/text/Text.hpp"
-#include "ds/bind/TypeTokens.hpp"
-#include "ds/model/Identity.hpp"
-#include "ds/model/Metamodel.hpp"
-#include "ds/parse/Field.hpp"
+#include "drift/ds/bind/TypeTokens.hpp"
+#include "drift/ds/model/Identity.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/parse/Field.hpp"
 
+namespace drift {
 namespace ds {
 namespace bind {
 
@@ -70,3 +71,4 @@ void DiagramBinder::bindSteps(TSNode node, const BindContext& ctx, const model::
 
 }  // namespace bind
 }  // namespace ds
+}  // namespace drift

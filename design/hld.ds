@@ -1,13 +1,14 @@
 // The HLD of driftspec: two boxes above the implementation. A box is
 // organisation; the namespaces inside it are the code (the qualified name
-// of a class is rooted at the box that holds its module: driftspec@ds@model::Entity
+// of a class is rooted at the box that holds its module: driftspec@drift@ds::model::Entity
 // is ds::model::Entity). The system requirements live in requirements.ds, the
 // qualifications in verifications.ds; this file says which box realises what.
 
 package driftspec {
   language: cpp                       // the engine and the command line; a box in another says so
 
-  package ds {                              // the tool: one binary, every namespace of the C++ code
+  package drift {
+  module ds {                              // the tool: one binary, every namespace of the C++ code
     @requirement SREQ-00001-1                // one model, one identity per entity
     @requirement SREQ-00002-1                // every incoherence a finding
     @requirement SREQ-00003-2                // artefacts linked to the design by revision
@@ -33,6 +34,7 @@ package driftspec {
     module scene { }
     module api { }                          // the engine in process, for the Python face (SREQ-00015-1)
     module app { }
+  }
   }
 
   package driftspec {                            // the Python face: the engine as a library, and a language server on it

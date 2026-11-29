@@ -1,12 +1,13 @@
-#include "ds/api/Browser.hpp"
+#include "drift/ds/api/Browser.hpp"
 
 #include <nlohmann/json.hpp>
 #include <string>
 
 #include "drift/core/emit/SinkFactory.hpp"
-#include "ds/api/Workspace.hpp"
-#include "ds/service/UseCase.hpp"
+#include "drift/ds/api/Workspace.hpp"
+#include "drift/ds/service/UseCase.hpp"
 
+namespace drift {
 namespace ds {
 namespace api {
 
@@ -41,3 +42,4 @@ std::string Browser::answer(const std::string& request) const {
 
 }  // namespace api
 }  // namespace ds
+}  // namespace drift

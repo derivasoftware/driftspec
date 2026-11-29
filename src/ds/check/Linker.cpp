@@ -7,11 +7,12 @@
 #include <vector>
 
 #include "Shared.hpp"
-#include "ds/check/Evaluator.hpp"
-#include "ds/check/Steps.hpp"
-#include "ds/model/Metamodel.hpp"
-#include "ds/model/Model.hpp"
+#include "drift/ds/check/Evaluator.hpp"
+#include "drift/ds/check/Steps.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/model/Model.hpp"
 
+namespace drift {
 namespace ds {
 namespace check {
 
@@ -210,3 +211,4 @@ void Linker::unifyBehaviours() {
 
 }  // namespace check
 }  // namespace ds
+}  // namespace drift

@@ -1,5 +1,6 @@
-#include "ds/format/Descriptions.hpp"
+#include "drift/ds/format/Descriptions.hpp"
 
+namespace drift {
 namespace ds {
 namespace format {
 
@@ -107,3 +108,4 @@ void IrDescription::texts(std::string_view name, const std::vector<std::string>&
 
 }  // namespace format
 }  // namespace ds
+}  // namespace drift

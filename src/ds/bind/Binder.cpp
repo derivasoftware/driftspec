@@ -1,7 +1,8 @@
-#include "ds/bind/Binder.hpp"
+#include "drift/ds/bind/Binder.hpp"
 
-#include "ds/bind/NodeBinderFactory.hpp"
+#include "drift/ds/bind/NodeBinderFactory.hpp"
 
+namespace drift {
 namespace ds {
 namespace bind {
 
@@ -23,3 +24,4 @@ void Binder::bind(const drift::core::parse::ParsedFile& file) {
 
 }  // namespace bind
 }  // namespace ds
+}  // namespace drift

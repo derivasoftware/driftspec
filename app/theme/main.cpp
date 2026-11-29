@@ -7,10 +7,10 @@
 
 #include "drift/core/theme/Theme.hpp"
 #include "drift/core/theme/Writers.hpp"
-#include "ds/theme/DrawingPalette.hpp"
+#include "drift/ds/theme/DrawingPalette.hpp"
 
 int main(int argc, char** argv) {
-  const ds::theme::DrawingPalette palette;
+  const drift::ds::theme::DrawingPalette palette;
   const drift::core::theme::Theme theme(palette.palette());
   const auto writers = drift::core::theme::ThemeWriterFactory::of(theme);
   if (argc != 2 || !writers.count(argv[1])) {

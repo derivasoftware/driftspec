@@ -1,11 +1,12 @@
-#include "ds/check/Checker.hpp"
+#include "drift/ds/check/Checker.hpp"
 
 #include <set>
 #include <stdexcept>
 
-#include "ds/check/Context.hpp"
-#include "ds/model/Metamodel.hpp"
+#include "drift/ds/check/Context.hpp"
+#include "drift/ds/model/Metamodel.hpp"
 
+namespace drift {
 namespace ds {
 namespace check {
 
@@ -44,3 +45,4 @@ std::unique_ptr<IChecker> CheckerFactory::make(model::Model& model, const model:
 
 }  // namespace check
 }  // namespace ds
+}  // namespace drift

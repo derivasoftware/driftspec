@@ -1,9 +1,10 @@
-#include "ds/model/Walkthroughs.hpp"
+#include "drift/ds/model/Walkthroughs.hpp"
 
 #include <algorithm>
 #include <cstdlib>
 #include <string>
 
+namespace drift {
 namespace ds {
 namespace model {
 
@@ -41,3 +42,4 @@ std::vector<Walkthrough> Walkthroughs::of(const Model& model) {
 
 }  // namespace model
 }  // namespace ds
+}  // namespace drift

@@ -1,7 +1,8 @@
-#include "ds/model/WrittenType.hpp"
+#include "drift/ds/model/WrittenType.hpp"
 
 #include <utility>
 
+namespace drift {
 namespace ds {
 namespace model {
 
@@ -37,3 +38,4 @@ bool WrittenType::startsName(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A
 
 }  // namespace model
 }  // namespace ds
+}  // namespace drift

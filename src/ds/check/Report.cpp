@@ -1,5 +1,6 @@
-#include "ds/check/Report.hpp"
+#include "drift/ds/check/Report.hpp"
 
+namespace drift {
 namespace ds {
 namespace check {
 
@@ -17,3 +18,4 @@ Report Report::of(const model::Model& model, const model::Metamodel& metamodel) 
 
 }  // namespace check
 }  // namespace ds
+}  // namespace drift

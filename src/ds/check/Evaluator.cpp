@@ -1,9 +1,10 @@
-#include "ds/check/Evaluator.hpp"
+#include "drift/ds/check/Evaluator.hpp"
 
 #include <functional>
 
-#include "ds/model/Metamodel.hpp"
+#include "drift/ds/model/Metamodel.hpp"
 
+namespace drift {
 namespace ds {
 namespace check {
 
@@ -253,3 +254,4 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
 
 }  // namespace check
 }  // namespace ds
+}  // namespace drift

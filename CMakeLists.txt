@@ -182,7 +182,7 @@ file(READ ${CMAKE_SOURCE_DIR}/viewer/scene.html DS_VIEWER_HTML)
 ds_embedded_pieces("${DS_VIEWER_HTML}" DS_VIEWER_PIECES)
 file(
   WRITE ${CMAKE_BINARY_DIR}/generated/ViewerPage.cpp.in
-  "#include <string>\n\n#include \"ds/format/ViewerPage.hpp\"\n\nnamespace ds {\nnamespace format {\nconst std::string& ViewerPage::viewerTemplate() {\n  static const char* const pieces[] = {\n${DS_VIEWER_PIECES}  };\n  static const std::string whole = [] {\n    std::string out;\n    for (const char* piece : pieces) out += piece;\n    return out;\n  }();\n  return whole;\n}\n}  // namespace format\n}  // namespace ds\n"
+  "#include <string>\n\n#include \"drift/ds/format/ViewerPage.hpp\"\n\nnamespace drift {\nnamespace ds {\nnamespace format {\nconst std::string& ViewerPage::viewerTemplate() {\n  static const char* const pieces[] = {\n${DS_VIEWER_PIECES}  };\n  static const std::string whole = [] {\n    std::string out;\n    for (const char* piece : pieces) out += piece;\n    return out;\n  }();\n  return whole;\n}\n}  // namespace format\n}  // namespace ds\n}  // namespace drift\n"
 )
 configure_file(${CMAKE_BINARY_DIR}/generated/ViewerPage.cpp.in
                ${CMAKE_BINARY_DIR}/generated/ViewerPage.cpp COPYONLY)
@@ -196,7 +196,7 @@ file(READ ${CMAKE_SOURCE_DIR}/viewer/walk.js DS_WALK_JS)
 ds_embedded_pieces("${DS_WALK_JS}" DS_WALK_PIECES)
 file(
   WRITE ${CMAKE_BINARY_DIR}/generated/ViewerWalk.cpp.in
-  "#include <string>\n\n#include \"ds/format/ViewerPage.hpp\"\n\nnamespace ds {\nnamespace format {\nconst std::string& ViewerPage::walkTemplate() {\n  static const char* const pieces[] = {\n${DS_WALK_PIECES}  };\n  static const std::string whole = [] {\n    std::string out;\n    for (const char* piece : pieces) out += piece;\n    return out;\n  }();\n  return whole;\n}\n}  // namespace format\n}  // namespace ds\n"
+  "#include <string>\n\n#include \"drift/ds/format/ViewerPage.hpp\"\n\nnamespace drift {\nnamespace ds {\nnamespace format {\nconst std::string& ViewerPage::walkTemplate() {\n  static const char* const pieces[] = {\n${DS_WALK_PIECES}  };\n  static const std::string whole = [] {\n    std::string out;\n    for (const char* piece : pieces) out += piece;\n    return out;\n  }();\n  return whole;\n}\n}  // namespace format\n}  // namespace ds\n}  // namespace drift\n"
 )
 configure_file(${CMAKE_BINARY_DIR}/generated/ViewerWalk.cpp.in
                ${CMAKE_BINARY_DIR}/generated/ViewerWalk.cpp COPYONLY)
@@ -210,7 +210,7 @@ file(READ ${CMAKE_SOURCE_DIR}/viewer/drawings.js DS_DRAWINGS_JS)
 ds_embedded_pieces("${DS_DRAWINGS_JS}" DS_DRAWINGS_PIECES)
 file(
   WRITE ${CMAKE_BINARY_DIR}/generated/ViewerDrawings.cpp.in
-  "#include <string>\n\n#include \"ds/format/ViewerPage.hpp\"\n\nnamespace ds {\nnamespace format {\nconst std::string& ViewerPage::drawingsTemplate() {\n  static const char* const pieces[] = {\n${DS_DRAWINGS_PIECES}  };\n  static const std::string whole = [] {\n    std::string out;\n    for (const char* piece : pieces) out += piece;\n    return out;\n  }();\n  return whole;\n}\n}  // namespace format\n}  // namespace ds\n"
+  "#include <string>\n\n#include \"drift/ds/format/ViewerPage.hpp\"\n\nnamespace drift {\nnamespace ds {\nnamespace format {\nconst std::string& ViewerPage::drawingsTemplate() {\n  static const char* const pieces[] = {\n${DS_DRAWINGS_PIECES}  };\n  static const std::string whole = [] {\n    std::string out;\n    for (const char* piece : pieces) out += piece;\n    return out;\n  }();\n  return whole;\n}\n}  // namespace format\n}  // namespace ds\n}  // namespace drift\n"
 )
 configure_file(${CMAKE_BINARY_DIR}/generated/ViewerDrawings.cpp.in
                ${CMAKE_BINARY_DIR}/generated/ViewerDrawings.cpp COPYONLY)
@@ -240,7 +240,7 @@ foreach(guide ${DS_MANUAL_GUIDES})
 endforeach()
 file(
   WRITE ${CMAKE_BINARY_DIR}/generated/ManualGuides.cpp.in
-  "#include <string>\n#include <utility>\n#include <vector>\n\n#include \"ds/model/Manual.hpp\"\n\nnamespace ds {\nnamespace model {\nstd::vector<std::pair<std::string, std::string>> Manual::buildGuides() {\n  struct Written {\n    const char* topic;\n    std::vector<const char*> pieces;\n  };\n  const std::vector<Written> written = {\n${DS_MANUAL_PAGES}  };\n  std::vector<std::pair<std::string, std::string>> out;\n  for (const auto& w : written) {\n    std::string text;\n    for (const char* piece : w.pieces) text += piece;\n    out.emplace_back(w.topic, text);\n  }\n  return out;\n}\n}  // namespace model\n}  // namespace ds\n"
+  "#include <string>\n#include <utility>\n#include <vector>\n\n#include \"drift/ds/model/Manual.hpp\"\n\nnamespace drift {\nnamespace ds {\nnamespace model {\nstd::vector<std::pair<std::string, std::string>> Manual::buildGuides() {\n  struct Written {\n    const char* topic;\n    std::vector<const char*> pieces;\n  };\n  const std::vector<Written> written = {\n${DS_MANUAL_PAGES}  };\n  std::vector<std::pair<std::string, std::string>> out;\n  for (const auto& w : written) {\n    std::string text;\n    for (const char* piece : w.pieces) text += piece;\n    out.emplace_back(w.topic, text);\n  }\n  return out;\n}\n}  // namespace model\n}  // namespace ds\n}  // namespace drift\n"
 )
 configure_file(${CMAKE_BINARY_DIR}/generated/ManualGuides.cpp.in
                ${CMAKE_BINARY_DIR}/generated/ManualGuides.cpp COPYONLY)
@@ -252,7 +252,7 @@ string(REGEX REPLACE "^version = \"([^\"]+)\".*" "\\1" DS_VERSION
                      "${DS_VERSION_LINE}")
 file(
   WRITE ${CMAKE_BINARY_DIR}/generated/Version.cpp.in
-  "#include <string>\n\n#include \"ds/model/Metamodel.hpp\"\n\nnamespace ds {\nnamespace model {\nstd::string Metamodel::version() const { return \"${DS_VERSION}\"; }\n}  // namespace model\n}  // namespace ds\n"
+  "#include <string>\n\n#include \"drift/ds/model/Metamodel.hpp\"\n\nnamespace drift {\nnamespace ds {\nnamespace model {\nstd::string Metamodel::version() const { return \"${DS_VERSION}\"; }\n}  // namespace model\n}  // namespace ds\n}  // namespace drift\n"
 )
 configure_file(${CMAKE_BINARY_DIR}/generated/Version.cpp.in
                ${CMAKE_BINARY_DIR}/generated/Version.cpp COPYONLY)
@@ -389,16 +389,16 @@ if(MSVC)
 endif()
 
 # ---- unit and integration tests: one executable per directory of tests
-# (DS-473), test_<level>_<path>, e.g. tests/unit/ds/model -> test_unit_ds_model.
-# argos-test-gtest names each test by the file gtest says it is written in
-# (DDEV-1563), so the tests' ids are those of one executable per file; 245
-# executables linked the whole engine each, and linking them cost more than
-# their tests. ----
+# (DS-473), test_<level>_<path>, e.g. tests/unit/drift/ds/model ->
+# test_unit_drift_ds_model. argos-test-gtest names each test by the file gtest
+# says it is written in (DDEV-1563), so the tests' ids are those of one
+# executable per file; 245 executables linked the whole engine each, and linking
+# them cost more than their tests. ----
 enable_testing()
-# directories whose files keep an executable each: tests/unit/ds/parse, where
-# test_parser.cpp and test_queries.cpp each define their own fixture class
+# directories whose files keep an executable each: tests/unit/drift/ds/parse,
+# where test_parser.cpp and test_queries.cpp each define their own fixture class
 # TestParser, which gtest refuses in one executable (DS-473, the Owner's choice)
-set(driftspec_TESTS_ONE_PER_FILE ${CMAKE_SOURCE_DIR}/tests/unit/ds/parse)
+set(driftspec_TESTS_ONE_PER_FILE ${CMAKE_SOURCE_DIR}/tests/unit/drift/ds/parse)
 function(driftspec_test target)
   target_link_libraries(${target} PRIVATE driftspec GTest::gtest_main)
   target_include_directories(
@@ -433,8 +433,9 @@ function(driftspec_test_groups level)
       continue()
     endif()
     add_executable(${test_name} ${group})
-    if(dir MATCHES "/tests/${level}/ds/app$") # the command line's classes, run
-                                              # in process (DS-311, DS-409)
+    if(dir MATCHES "/tests/${level}/drift/ds/app$") # the command line's
+                                                    # classes, run
+      # in process (DS-311, DS-409)
       target_link_libraries(${test_name} PRIVATE ds_app)
     endif()
     driftspec_test(${test_name})

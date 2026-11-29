@@ -5,7 +5,8 @@
 // that holds a scenario written between boxes to the behaviour below it. Not its jobs:
 // selecting what a diagram takes (ds::query), drawing (ds::render), checking.
 
-package driftspec@ds {
+package driftspec@drift {
+module ds {
 
   module axis {
     @requirement REQ-00180-1                 // every operation of the axis is a member of a class (DS-367)
@@ -27,8 +28,8 @@ package driftspec@ds {
         title: Integration tests confirm the design of the axis holds no function of the module, and is told when one is written
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheAxisIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheAxisIsTold
       }
     }
 
@@ -48,22 +49,22 @@ package driftspec@ds {
         title: Integration tests confirm the design of the axis reads the model, and is told when a behaviour of the axis changes it
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AnAxisThatChangesTheModelIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AnAxisThatChangesTheModelIsTold
       }
     }
 
     rule axis-operations-belong-to-classes {
       title: no function is written in the axis's module, so every operation of the axis is a member of a class
       @requirement REQ-00180-1
-      for function f in driftspec@ds@axis
-      never f in driftspec@ds@axis
+      for function f in driftspec@drift@ds::axis
+      never f in driftspec@drift@ds::axis
     }
 
     rule the-axis-reads-the-model {
       title: no behaviour of the axis calls what changes the model, so the axis reads the model and leaves it as it is
       @requirement REQ-00181-1
-      for class c in driftspec@ds@axis, method b in driftspec@ds@model::Model
+      for class c in driftspec@drift@ds::axis, method b in driftspec@drift@ds::model::Model
       where changes-the-model(b)
       never m in c, s behaviour-of m, x in s, x calls b
     }
@@ -109,4 +110,5 @@ package driftspec@ds {
     }
 
   }
+}
 }

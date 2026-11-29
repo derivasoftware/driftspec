@@ -1,11 +1,12 @@
-#include "ds/axis/Cut.hpp"
+#include "drift/ds/axis/Cut.hpp"
 
 #include <vector>
 
 #include "drift/core/text/Text.hpp"
-#include "ds/model/Identity.hpp"
-#include "ds/model/Metamodel.hpp"
+#include "drift/ds/model/Identity.hpp"
+#include "drift/ds/model/Metamodel.hpp"
 
+namespace drift {
 namespace ds {
 namespace axis {
 
@@ -104,3 +105,4 @@ bool Cut::follows(const std::string& operation, int left) const {
 
 }  // namespace axis
 }  // namespace ds
+}  // namespace drift

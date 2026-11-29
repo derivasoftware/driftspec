@@ -5,7 +5,8 @@
 // its UC declares. It knows no door: the command line, the engine, the browser and the Python face translate its
 // outcome and its failures, each to its own convention (DS-409). UseCaseFactory is the one place naming them.
 
-package driftspec@ds {
+package driftspec@drift {
+module ds {
 
   requirement REQ-00261-1 {
     status: draft
@@ -27,10 +28,10 @@ package driftspec@ds {
       title: Integration tests confirm each use case describes what its door writes byte for byte, ends in an outcome its use case declares, and is made by the factory alone
       method: test
       tests:
-        tests/integration/ds/service/test_use_cases.cpp::TestUseCases.EachUseCaseDescribesWhatItsDoorWritesByteForByte
-        tests/integration/ds/service/test_use_cases.cpp::TestUseCases.EachUseCaseEndsInAnOutcomeItsUseCaseDeclares
-        tests/integration/ds/service/test_use_cases.cpp::TestUseCases.TheFactoryNamesEveryUseCaseAndAnyOtherNameIsNotImplemented
-        tests/integration/ds/service/test_use_cases.cpp::TestUseCases.ARequestThatIsNotTheUseCasesIsABadRequestAndADrawingTakesOnlyWhatItReads
+        tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.EachUseCaseDescribesWhatItsDoorWritesByteForByte
+        tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.EachUseCaseEndsInAnOutcomeItsUseCaseDeclares
+        tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.TheFactoryNamesEveryUseCaseAndAnyOtherNameIsNotImplemented
+        tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.ARequestThatIsNotTheUseCasesIsABadRequestAndADrawingTakesOnlyWhatItReads
     }
   }
 
@@ -63,11 +64,11 @@ package driftspec@ds {
       title: Integration tests confirm see-design draws every diagram of the golden workspaces in svg and text and describes its IR byte for byte as ds render wrote them, writes the viewer's page the command line and the engine both write, with a walkthrough's cards only when there is one, and says a diagram that is missing or did not read whole
       method: test
       tests:
-        tests/integration/ds/service/test_use_cases.cpp::TestUseCases.SeeDesignDrawsEveryDiagramAsDsRenderWroteIt
-        tests/integration/ds/service/test_use_cases.cpp::TestUseCases.SeeDesignWritesTheViewersPageFramedOnADiagram
-        tests/integration/ds/service/test_use_cases.cpp::TestUseCases.SeeDesignAskedWholeSaysADiagramThatDidNotReadWhole
-        tests/integration/ds/app/test_render_page.cpp::TestRenderPage.TheCommandLinesPageIsTheEnginesWithTheWalkthroughsCardsOnlyWhenThereAreWalkthroughs
-        tests/integration/ds/app/test_render_page.cpp::TestRenderPage.ThePageFramedOnADiagramIsTheEnginesFramedOnWhatItShows
+        tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.SeeDesignDrawsEveryDiagramAsDsRenderWroteIt
+        tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.SeeDesignWritesTheViewersPageFramedOnADiagram
+        tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.SeeDesignAskedWholeSaysADiagramThatDidNotReadWhole
+        tests/integration/drift/ds/app/test_render_page.cpp::TestRenderPage.TheCommandLinesPageIsTheEnginesWithTheWalkthroughsCardsOnlyWhenThereAreWalkthroughs
+        tests/integration/drift/ds/app/test_render_page.cpp::TestRenderPage.ThePageFramedOnADiagramIsTheEnginesFramedOnWhatItShows
     }
   }
 
@@ -216,8 +217,8 @@ package driftspec@ds {
         title: Integration tests confirm the design of the service depends on no door, and is told when a use case holds the workspace, runs a verb of the command line or names the Python face's sink
         method: test
         tests:
-          tests/integration/ds/check/test_service_principles.cpp::TestServicePrinciples.TheDesignOfDsKeepsTheRulesOfTheService
-          tests/integration/ds/check/test_service_principles.cpp::TestServicePrinciples.AUseCaseThatKnowsADoorIsTold
+          tests/integration/drift/ds/check/test_service_principles.cpp::TestServicePrinciples.TheDesignOfDsKeepsTheRulesOfTheService
+          tests/integration/drift/ds/check/test_service_principles.cpp::TestServicePrinciples.AUseCaseThatKnowsADoorIsTold
       }
     }
 
@@ -244,17 +245,17 @@ package driftspec@ds {
         title: Integration tests confirm no class of ds's design but UseCaseFactory names a use case, and the design is told when a door names one or a use case names another
         method: test
         tests:
-          tests/integration/ds/check/test_service_principles.cpp::TestServicePrinciples.TheDesignOfDsKeepsTheRulesOfTheService
-          tests/integration/ds/check/test_service_principles.cpp::TestServicePrinciples.ADoorThatNamesAUseCaseIsTold
-          tests/integration/ds/check/test_service_principles.cpp::TestServicePrinciples.AUseCaseThatKnowsAnotherIsTold
+          tests/integration/drift/ds/check/test_service_principles.cpp::TestServicePrinciples.TheDesignOfDsKeepsTheRulesOfTheService
+          tests/integration/drift/ds/check/test_service_principles.cpp::TestServicePrinciples.ADoorThatNamesAUseCaseIsTold
+          tests/integration/drift/ds/check/test_service_principles.cpp::TestServicePrinciples.AUseCaseThatKnowsAnotherIsTold
       }
     }
 
     // the doors of the engine (DS-406): each translates a use case's outcome and its failures to its own convention
     definition door(x) {
       title: x is part of a door of the engine: the api, the command line, or the Python face with its native module
-      if x in driftspec@ds@api
-      if x in driftspec@ds@app
+      if x in driftspec@drift@ds::api
+      if x in driftspec@drift@ds::app
       if x in driftspec@driftspec
     }
 
@@ -269,23 +270,23 @@ package driftspec@ds {
     rule use-cases-know-no-door {
       title: no class of the service depends on a door, the api, the command line or the Python face, nor calls one, so a use case is the same whichever door calls it
       @requirement REQ-00207-1
-      for class c in driftspec@ds@service
+      for class c in driftspec@drift@ds::service
       never knows(c, x), door(x)
     }
 
     rule no-use-case-knows-another {
       title: a use case depends on no other use case, so each is reached through IUseCase and made by UseCaseFactory alone
       @requirement REQ-00208-1
-      for class a in driftspec@ds@service, class b in driftspec@ds@service
-      where a inherits driftspec@ds@service::IUseCase, b inherits driftspec@ds@service::IUseCase, a != b
+      for class a in driftspec@drift@ds::service, class b in driftspec@drift@ds::service
+      where a inherits driftspec@drift@ds::service::IUseCase, b inherits driftspec@drift@ds::service::IUseCase, a != b
       never depends(a, b)
     }
 
     rule service-operations-belong-to-classes {
       title: no function is written in the service's module, so every operation of a use case is a member of a class
       @requirement REQ-00209-1
-      for function f in driftspec@ds@service
-      never f in driftspec@ds@service
+      for function f in driftspec@drift@ds::service
+      never f in driftspec@drift@ds::service
     }
 
     // what a use case is asked: its arguments by name (the diagram, the question, the topic, the line...), each a text,
@@ -557,4 +558,5 @@ package driftspec@ds {
       + static names() -> std::vector<std::string>
     }
   }
+}
 }

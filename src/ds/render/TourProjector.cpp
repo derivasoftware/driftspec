@@ -1,9 +1,10 @@
-#include "ds/render/TourProjector.hpp"
+#include "drift/ds/render/TourProjector.hpp"
 
 #include "drift/core/text/Text.hpp"
-#include "ds/query/Filter.hpp"
-#include "ds/render/ProjectorFactory.hpp"
+#include "drift/ds/query/Filter.hpp"
+#include "drift/ds/render/ProjectorFactory.hpp"
 
+namespace drift {
 namespace ds {
 namespace render {
 
@@ -57,3 +58,4 @@ drift::core::render::IrDocument TourProjector::project(const model::Entity& tour
 
 }  // namespace render
 }  // namespace ds
+}  // namespace drift

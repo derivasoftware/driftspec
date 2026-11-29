@@ -258,7 +258,7 @@ package driftspec@playground {
   module engine {
     // engine.js: loads ds.js + ds.wasm and makes the one call
     class Engine {
-      @consumes driftspec@ds@browser
+      @consumes driftspec@drift@ds::browser
       + start() -> void
       + ds(files: Files, width: int) -> Answer
     }
@@ -300,7 +300,7 @@ package driftspec@playground {
       + svg: std::string
     }
     sequence Engine::ds {
-      local wasm: driftspec@ds@browser                   // the engine's function in ds.wasm, as ds offers it to a page
+      local wasm: driftspec@drift@ds::browser                   // the engine's function in ds.wasm, as ds offers it to a page
       -> wasm.answer(request) -> json
       return answer
     }

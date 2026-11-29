@@ -5,12 +5,12 @@
 
 #include <string>
 
-#include "ds/api/Browser.hpp"
-#include "ds/model/Metamodel.hpp"
+#include "drift/ds/api/Browser.hpp"
+#include "drift/ds/model/Metamodel.hpp"
 
 extern "C" const char* ds_playground(const char* request) {
-  static const ds::model::Metamodel metamodel;
-  static const ds::api::Browser browser(metamodel);
+  static const drift::ds::model::Metamodel metamodel;
+  static const drift::ds::api::Browser browser(metamodel);
   static std::string answer;
   answer = browser.answer(request ? request : "{}");
   return answer.c_str();

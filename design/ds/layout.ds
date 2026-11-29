@@ -6,7 +6,8 @@
 // the part of driftcore's layout that driftspec uses, which tools/check_core_surface.py keeps equal to driftcore's
 // design.
 
-package driftspec@ds {
+package driftspec@drift {
+module ds {
 
   // what whoever places reaches only through IEngine and IRouter: an engine, a router, or a phase of the layered
   // engine (DS-392)
@@ -41,8 +42,8 @@ package driftspec@ds {
       title: Integration tests confirm the engine the factory hands out places every box of a nested graph inside its parent and apart from its siblings, and a second placement following the first is never wider
       method: test
       tests:
-        tests/integration/ds/layout/test_layout_placement.cpp::TestLayoutPlacement.EveryBoxLandsInsideItsParentApartFromItsSiblings
-        tests/integration/ds/layout/test_layout_placement.cpp::TestLayoutPlacement.ASecondPlacementOfShorterBoxesFollowingTheFirstIsNeverWider
+        tests/integration/drift/ds/layout/test_layout_placement.cpp::TestLayoutPlacement.EveryBoxLandsInsideItsParentApartFromItsSiblings
+        tests/integration/drift/ds/layout/test_layout_placement.cpp::TestLayoutPlacement.ASecondPlacementOfShorterBoxesFollowingTheFirstIsNeverWider
     }
   }
 
@@ -63,8 +64,8 @@ package driftspec@ds {
       title: Integration tests confirm the design of ds keeps it, and is told when a class of the layout depends on the model
       method: test
       tests:
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.APackerThatKnowsTheModelIsTold
+        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.APackerThatKnowsTheModelIsTold
     }
   }
 
@@ -84,8 +85,8 @@ package driftspec@ds {
       title: Integration tests confirm the design of ds keeps it, and is told when a class of the layout depends on render or on the scene
       method: test
       tests:
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ALayoutThatKnowsRenderOrTheSceneIsTold
+        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ALayoutThatKnowsRenderOrTheSceneIsTold
     }
   }
 
@@ -105,8 +106,8 @@ package driftspec@ds {
       title: Integration tests confirm the design of ds keeps it, and is told when the scene or render depends on an engine, a router or a phase of the layered engine
       method: test
       tests:
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.APlacerThatHoldsAnEngineOrAPhaseIsTold
+        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.APlacerThatHoldsAnEngineOrAPhaseIsTold
     }
   }
 
@@ -114,27 +115,27 @@ package driftspec@ds {
     title: no class of the layout depends on the model, so an engine places boxes from their sizes and arrangements alone
     @requirement REQ-00211-1
     for class c in driftcore@drift@core::layout
-    never depends(c, x), x in driftspec@ds@model
+    never depends(c, x), x in driftspec@drift@ds::model
   }
 
   rule layout-knows-no-render {
     title: no class of the layout depends on render, so render reaches the geometry and the geometry serves every drawing
     @requirement REQ-00212-1
     for class c in driftcore@drift@core::layout
-    never depends(c, x), driftspec@ds@render::of-render(x)
+    never depends(c, x), driftspec@drift@ds::render::of-render(x)
   }
 
   rule layout-knows-no-scene {
     title: no class of the layout depends on the scene, so the scene reaches the geometry and never the other way
     @requirement REQ-00212-1
     for class c in driftcore@drift@core::layout
-    never depends(c, x), x in driftspec@ds@scene
+    never depends(c, x), x in driftspec@drift@ds::scene
   }
 
   rule the-scene-places-through-iengine {
     title: no class of the scene depends on an engine, a router or a phase of the layered engine, so it places through IEngine
     @requirement REQ-00213-1
-    for class c in driftspec@ds@scene
+    for class c in driftspec@drift@ds::scene
     never depends(c, x), engine-part(x)
   }
 
@@ -142,9 +143,10 @@ package driftspec@ds {
     title: no class of render depends on an engine, a router or a phase of the layered engine, so it places through IEngine
     @requirement REQ-00213-1
     for class c
-    where driftspec@ds@render::of-render(c)
+    where driftspec@drift@ds::render::of-render(c)
     never depends(c, x), engine-part(x)
   }
+}
 }
 
 // The part of driftcore's layout (drift::core::layout) that driftspec names: its types, their public

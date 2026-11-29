@@ -2,11 +2,12 @@
 #include <string>
 #include <vector>
 
-#include "ds/model/Metamodel.hpp"
+#include "drift/ds/model/Metamodel.hpp"
 
 // The catalogue of finding codes (DS-79): every code the engine reports, with what it means and what to do
 // about it. The metamodel's: the checker reads it for coverage and the manual prints it (DS-340).
 
+namespace drift {
 namespace ds {
 namespace model {
 
@@ -19,8 +20,8 @@ std::vector<drift::core::finding::SeverityRow> Metamodel::buildSeverities() {
   return out;  // a row is its place: driftcore's catalogue checks one per Severity
 }
 
-std::vector<drift::core::finding::CodeRow<ds::model::Code>> Metamodel::buildCodes() {
-  std::vector<drift::core::finding::CodeRow<ds::model::Code>> out{
+std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::buildCodes() {
+  std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> out{
       {Code::E_SYNTAX, "E-SYNTAX", Severity::error,
        "A file does not parse at the place shown; a block left open is shown where it opens. What parses around it still reaches "
        "the model, and until the file parses the findings that only echo the cut are left out: the rest of that file's, and "
@@ -286,3 +287,4 @@ std::vector<drift::core::finding::CodeRow<ds::model::Code>> Metamodel::buildCode
 
 }  // namespace model
 }  // namespace ds
+}  // namespace drift

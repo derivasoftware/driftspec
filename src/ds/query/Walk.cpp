@@ -1,13 +1,14 @@
-#include "ds/query/Walk.hpp"
+#include "drift/ds/query/Walk.hpp"
 
 #include <algorithm>
 #include <functional>
 
-#include "ds/axis/Cut.hpp"
-#include "ds/model/Identity.hpp"
-#include "ds/model/Paths.hpp"
-#include "ds/model/SequenceTree.hpp"
+#include "drift/ds/axis/Cut.hpp"
+#include "drift/ds/model/Identity.hpp"
+#include "drift/ds/model/Paths.hpp"
+#include "drift/ds/model/SequenceTree.hpp"
 
+namespace drift {
 namespace ds {
 namespace query {
 
@@ -52,3 +53,4 @@ std::vector<Walked> Walker::walk(const std::string& sequence, const std::string&
 
 }  // namespace query
 }  // namespace ds
+}  // namespace drift

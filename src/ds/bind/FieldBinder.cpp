@@ -1,13 +1,14 @@
-#include "ds/bind/FieldBinder.hpp"
+#include "drift/ds/bind/FieldBinder.hpp"
 
 #include <algorithm>
 #include <cstring>
 
 #include "drift/core/text/Text.hpp"
-#include "ds/bind/TypeTokens.hpp"
-#include "ds/model/Metamodel.hpp"
-#include "ds/parse/Field.hpp"
+#include "drift/ds/bind/TypeTokens.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/parse/Field.hpp"
 
+namespace drift {
 namespace ds {
 namespace bind {
 
@@ -36,3 +37,4 @@ void FieldBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out_e
 
 }  // namespace bind
 }  // namespace ds
+}  // namespace drift

@@ -1,10 +1,11 @@
 #include <string>
 #include <vector>
 
-#include "ds/model/Identity.hpp"
-#include "ds/model/Walkthroughs.hpp"
-#include "ds/scene/Layers.hpp"
+#include "drift/ds/model/Identity.hpp"
+#include "drift/ds/model/Walkthroughs.hpp"
+#include "drift/ds/scene/Layers.hpp"
 
+namespace drift {
 namespace ds {
 namespace scene {
 
@@ -35,3 +36,4 @@ void WalkthroughLayer::decorate(SceneDocument& out_document) {
 
 }  // namespace scene
 }  // namespace ds
+}  // namespace drift

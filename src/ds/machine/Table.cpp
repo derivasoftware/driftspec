@@ -1,10 +1,11 @@
-#include "ds/machine/Table.hpp"
+#include "drift/ds/machine/Table.hpp"
 
 #include <algorithm>
 
-#include "ds/machine/Machine.hpp"
-#include "ds/model/Model.hpp"
+#include "drift/ds/machine/Machine.hpp"
+#include "drift/ds/model/Model.hpp"
 
+namespace drift {
 namespace ds {
 namespace machine {
 
@@ -39,3 +40,4 @@ Table::Table(const model::Model& model, const model::Entity& machine) {
 
 }  // namespace machine
 }  // namespace ds
+}  // namespace drift

@@ -1,11 +1,12 @@
-#include "ds/check/Resolver.hpp"
+#include "drift/ds/check/Resolver.hpp"
 
 #include <set>
 #include <vector>
 
-#include "ds/bind/TypeTokens.hpp"
-#include "ds/model/Metamodel.hpp"
+#include "drift/ds/bind/TypeTokens.hpp"
+#include "drift/ds/model/Metamodel.hpp"
 
+namespace drift {
 namespace ds {
 namespace check {
 
@@ -185,3 +186,4 @@ std::string Resolver::resolveTypeText(const std::string& text, const std::string
 
 }  // namespace check
 }  // namespace ds
+}  // namespace drift

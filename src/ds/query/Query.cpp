@@ -1,13 +1,14 @@
-#include "ds/query/Query.hpp"
+#include "drift/ds/query/Query.hpp"
 
 #include <algorithm>
 
 #include "drift/core/text/Text.hpp"
-#include "ds/model/Identity.hpp"
-#include "ds/model/Metamodel.hpp"
-#include "ds/model/Walkthroughs.hpp"
-#include "ds/query/Pattern.hpp"
+#include "drift/ds/model/Identity.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/model/Walkthroughs.hpp"
+#include "drift/ds/query/Pattern.hpp"
 
+namespace drift {
 namespace ds {
 namespace query {
 
@@ -114,13 +115,13 @@ bool Query::endsWith(const std::string& text, const std::string& suffix) {
 
 bool Query::known(const std::string& id) const {
   if (model_.find(id)) return true;
-  const std::string scope = model::Scope::inside(model::Identity(id)).text();  // a package is a scope too: driftspec@ds
+  const std::string scope = model::Scope::inside(model::Identity(id)).text();  // a package is a scope too: driftspec@drift@ds
   const model::Index index = model_.index();
   return !index.members(scope).empty() || !index.members(id).empty();
 }
 
 std::vector<std::string> Query::nearTo(const std::string& name) const {
-  // identities that end in the name given: Checker is driftspec@ds@check::Checker
+  // identities that end in the name given: Checker is driftspec@drift@ds::check::Checker
   std::vector<std::string> out;
   for (const auto& pair : model_.entities()) {
     const std::string& id = pair.first;
@@ -286,3 +287,4 @@ std::vector<Answer> Query::walkthroughs(const std::string& subject) const {
 
 }  // namespace query
 }  // namespace ds
+}  // namespace drift

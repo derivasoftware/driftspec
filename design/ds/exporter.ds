@@ -2,7 +2,8 @@
 // tools (SREQ-00006-1). The namespace is called exporter because export is a
 // C++ keyword; the box convention (name = namespace) bends here, once.
 
-package driftspec@ds {
+package driftspec@drift {
+module ds {
 
   module exporter {
     @requirement REQ-00182-1                 // every operation of the exporter is a member of a class (DS-367)
@@ -28,8 +29,8 @@ package driftspec@ds {
       title: Integration tests cover the three arrays, their fields and the compact form
       method: test
       tests:
-        tests/integration/ds/exporter/test_export_of_a_design.cpp::TestExportOfADesign.TheThreeArraysCarryWhatTheTextDeclaresRelatesAndGetsWrong
-        tests/integration/ds/exporter/test_export_of_a_design.cpp::TestExportOfADesign.TheCompactFormSaysTheSameOnOneLine
+        tests/integration/drift/ds/exporter/test_export_of_a_design.cpp::TestExportOfADesign.TheThreeArraysCarryWhatTheTextDeclaresRelatesAndGetsWrong
+        tests/integration/drift/ds/exporter/test_export_of_a_design.cpp::TestExportOfADesign.TheCompactFormSaysTheSameOnOneLine
     }
 
     requirement REQ-00068-1 {
@@ -54,8 +55,8 @@ package driftspec@ds {
       title: Integration tests confirm the document of ds's own design names every kind and relation it holds in its metamodel, each field with its type and source
       method: test
       tests:
-        tests/integration/ds/exporter/test_export_metamodel.cpp::TestExportMetamodel.EveryKindAndRelationOfTheDocumentIsInItsMetamodel
-        tests/integration/ds/exporter/test_export_metamodel.cpp::TestExportMetamodel.EachFieldSaysItsTypeAndWhoSetsIt
+        tests/integration/drift/ds/exporter/test_export_metamodel.cpp::TestExportMetamodel.EveryKindAndRelationOfTheDocumentIsInItsMetamodel
+        tests/integration/drift/ds/exporter/test_export_metamodel.cpp::TestExportMetamodel.EachFieldSaysItsTypeAndWhoSetsIt
     }
 
     // ---- what the exporter is, as requirements and the rules that hold them (DS-367) -----------------------
@@ -75,8 +76,8 @@ package driftspec@ds {
         title: Integration tests confirm the design of the exporter holds no function of the module, and is told when one is written
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheExporterIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheExporterIsTold
       }
     }
 
@@ -96,22 +97,22 @@ package driftspec@ds {
         title: Integration tests confirm the design of the exporter reads the model, and is told when a behaviour of the exporter changes it
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AnExporterThatChangesTheModelIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AnExporterThatChangesTheModelIsTold
       }
     }
 
     rule exporter-operations-belong-to-classes {
       title: no function is written in the exporter's module, so every operation of the exporter is a member of a class
       @requirement REQ-00182-1
-      for function f in driftspec@ds@exporter
-      never f in driftspec@ds@exporter
+      for function f in driftspec@drift@ds::exporter
+      never f in driftspec@drift@ds::exporter
     }
 
     rule the-exporter-reads-the-model {
       title: no behaviour of the exporter calls what changes the model, so the exporter reads the model and leaves it as it is
       @requirement REQ-00183-1
-      for class c in driftspec@ds@exporter, method b in driftspec@ds@model::Model
+      for class c in driftspec@drift@ds::exporter, method b in driftspec@drift@ds::model::Model
       where changes-the-model(b)
       never m in c, s behaviour-of m, x in s, x calls b
     }
@@ -160,4 +161,5 @@ package driftspec@ds {
       -> out_sink.endRecord()
     }
   }
+}
 }

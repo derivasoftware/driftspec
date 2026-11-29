@@ -5,7 +5,8 @@
 // diagram is read once, by Pattern. Not its jobs: drawing, writing answers as text or
 // JSON (their formats', ds::format), changing the model.
 
-package driftspec@ds {
+package driftspec@drift {
+module ds {
 
 
   module query {
@@ -18,23 +19,23 @@ package driftspec@ds {
     rule query-draws-nothing {
       title: the query asks the model; it never depends on what draws it
       @requirement REQ-00337-1
-      for class c in driftspec@ds@query
-      never m in c, s behaviour-of m, s uses x, driftspec@ds@render::of-render(x)
+      for class c in driftspec@drift@ds::query
+      never m in c, s behaviour-of m, s uses x, driftspec@drift@ds::render::of-render(x)
     }
 
     rule query-knows-no-filter {
       title: the engine takes a filter as IFilter; none of its members names a concrete one
       @requirement REQ-00338-1
-      for class c in driftspec@ds@query
-      where c = driftspec@ds@query::Query
-      never m in c, m uses x, x inherits driftspec@ds@query::IFilter
+      for class c in driftspec@drift@ds::query
+      where c = driftspec@drift@ds::query::Query
+      never m in c, m uses x, x inherits driftspec@drift@ds::query::IFilter
     }
 
     rule query-operations-belong-to-classes {
       title: no function is written in the query's module, so every operation of the query is a member of a class
       @requirement REQ-00200-1
-      for function f in driftspec@ds@query
-      never f in driftspec@ds@query
+      for function f in driftspec@drift@ds::query
+      never f in driftspec@drift@ds::query
     }
 
     requirement REQ-00200-1 {
@@ -55,8 +56,8 @@ package driftspec@ds {
         title: Integration tests confirm the design of the query holds no function of the module, and is told when one is written
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheQueryIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheQueryIsTold
       }
     }
 
@@ -76,8 +77,8 @@ package driftspec@ds {
         title: Integration tests confirm the design of ds keeps it, and is told when a behaviour of the query names the renderer
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AQueryThatNamesTheRendererIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AQueryThatNamesTheRendererIsTold
       }
     }
 
@@ -97,8 +98,8 @@ package driftspec@ds {
         title: Integration tests confirm the design of ds keeps it, and is told when the engine names a concrete filter
         method: test
         tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheEngineThatNamesAConcreteFilterIsTold
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheEngineThatNamesAConcreteFilterIsTold
       }
     }
 
@@ -125,10 +126,10 @@ package driftspec@ds {
         title: Integration tests confirm each question refuses a subject of another kind by saying what it takes, the findings and coverage take a file or an entity and what it holds, and the help and the manual list the questions from the one table
         method: test
         tests:
-          tests/integration/ds/query/test_query.cpp::TestQuery.EachQuestionTakesTheSubjectItSaysAndAnswersAnotherKindWithAnError
-          tests/integration/ds/query/test_query.cpp::TestQuery.FindingsAndCoverageTakeAFileOrAnEntityAndEverythingItHolds
-          tests/integration/ds/query/test_query.cpp::TestQuery.TheManualListsTheQuestionsAsTheQueryDoes
-          tests/integration/ds/query/test_query.cpp::TestQuery.TheEntitiesOfAPatternAreAllItTakesAtAnyDepth
+          tests/integration/drift/ds/query/test_query.cpp::TestQuery.EachQuestionTakesTheSubjectItSaysAndAnswersAnotherKindWithAnError
+          tests/integration/drift/ds/query/test_query.cpp::TestQuery.FindingsAndCoverageTakeAFileOrAnEntityAndEverythingItHolds
+          tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheManualListsTheQuestionsAsTheQueryDoes
+          tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheEntitiesOfAPatternAreAllItTakesAtAnyDepth
       }
     }
 
@@ -161,7 +162,7 @@ package driftspec@ds {
       title: Integration tests confirm coupling answers, over ds's design, what each behaviour touches outside its module
       method: test
       tests:
-        tests/integration/ds/query/test_query.cpp::TestQueryOfTheDesign.CouplingAnswersWhatEachBehaviourTouchesOutsideItsModule
+        tests/integration/drift/ds/query/test_query.cpp::TestQueryOfTheDesign.CouplingAnswersWhatEachBehaviourTouchesOutsideItsModule
     }
 
     verification VER-00003-7 {
@@ -174,26 +175,26 @@ package driftspec@ds {
         Revision 7 (DS-385): the filter of each kind is named by Filters, so its test is TestFilters'; and every form of a pattern, read once by Pattern, takes in a class diagram what it names.
       method: test
       tests:
-        tests/integration/ds/query/test_query.cpp::TestQuery.TheDiagramsAWorkspaceDeclaresWithTheirKind
-        tests/integration/ds/query/test_query.cpp::TestQuery.TheEntitiesOfAScope
-        tests/integration/ds/query/test_query.cpp::TestQuery.TheRelationsOfAnEntityInBothDirections
-        tests/integration/ds/query/test_query.cpp::TestQuery.WhatAClassRealisesAndWhatProvesIt
-        tests/integration/ds/query/test_query.cpp::TestQuery.WhatADiagramShows
-        tests/integration/ds/query/test_query.cpp::TestQuery.TheFindingsOfAFile
-        tests/integration/ds/query/test_query.cpp::TestQuery.AnUnknownQuestionIsAnError
-        tests/integration/ds/query/test_query.cpp::TestQuery.AnswersAsTextAndAsJson
-        tests/integration/ds/query/test_query.cpp::TestQueryOfAClass.TheBehavioursOfAClassAreItsMachineAndTheSequencesOfItsOperations
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilters.AClassDiagramTakesItsPatternsMinusItsExclusionsAndTheBoxesAround
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilters.NeighboursWidenAClassDiagramByTheRelationsItDraws
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilters.NeighboursPastWhatTheSelectionReachesTakeTheReach
-        tests/integration/ds/render/test_open_boxes.cpp::TestNeighboursPastTheReach.NeighboursPastTheReachDrawTheReachAndEndPromptly
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilters.AClosedBoxStandsForWhatItHolds
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilters.ASequenceDiagramTakesWhoTakesPartNotHowItIsDrawn
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilters.ARequirementsDiagramTakesItsRootsAndTheirUmbrella
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilters.EachKindOfDiagramHasItsFilterAndAnythingElseHasNone
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilters.EachFormOfAPatternTakesWhatItNamesInAClassDiagram
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilters.TheQueryAppliesAFilterItIsGivenWithoutKnowingIt
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilters.WhatADiagramShowsIsAnswerdByIdentityOnly
+        tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheDiagramsAWorkspaceDeclaresWithTheirKind
+        tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheEntitiesOfAScope
+        tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheRelationsOfAnEntityInBothDirections
+        tests/integration/drift/ds/query/test_query.cpp::TestQuery.WhatAClassRealisesAndWhatProvesIt
+        tests/integration/drift/ds/query/test_query.cpp::TestQuery.WhatADiagramShows
+        tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheFindingsOfAFile
+        tests/integration/drift/ds/query/test_query.cpp::TestQuery.AnUnknownQuestionIsAnError
+        tests/integration/drift/ds/query/test_query.cpp::TestQuery.AnswersAsTextAndAsJson
+        tests/integration/drift/ds/query/test_query.cpp::TestQueryOfAClass.TheBehavioursOfAClassAreItsMachineAndTheSequencesOfItsOperations
+        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.AClassDiagramTakesItsPatternsMinusItsExclusionsAndTheBoxesAround
+        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.NeighboursWidenAClassDiagramByTheRelationsItDraws
+        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.NeighboursPastWhatTheSelectionReachesTakeTheReach
+        tests/integration/drift/ds/render/test_open_boxes.cpp::TestNeighboursPastTheReach.NeighboursPastTheReachDrawTheReachAndEndPromptly
+        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.AClosedBoxStandsForWhatItHolds
+        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.ASequenceDiagramTakesWhoTakesPartNotHowItIsDrawn
+        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.ARequirementsDiagramTakesItsRootsAndTheirUmbrella
+        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.EachKindOfDiagramHasItsFilterAndAnythingElseHasNone
+        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.EachFormOfAPatternTakesWhatItNamesInAClassDiagram
+        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.TheQueryAppliesAFilterItIsGivenWithoutKnowingIt
+        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.WhatADiagramShowsIsAnswerdByIdentityOnly
     }
 
     dataclass Answer {                       // one line of an answer: an identity and what the question asked about it
@@ -606,4 +607,5 @@ package driftspec@ds {
       return out
     }
   }
+}
 }

@@ -1,11 +1,12 @@
-#include "ds/render/SequenceProjector.hpp"
+#include "drift/ds/render/SequenceProjector.hpp"
 
 #include "drift/core/text/Text.hpp"
-#include "ds/axis/Cut.hpp"
-#include "ds/query/Filter.hpp"
-#include "ds/query/Walk.hpp"
-#include "ds/render/SequenceBuilder.hpp"
+#include "drift/ds/axis/Cut.hpp"
+#include "drift/ds/query/Filter.hpp"
+#include "drift/ds/query/Walk.hpp"
+#include "drift/ds/render/SequenceBuilder.hpp"
 
+namespace drift {
 namespace ds {
 namespace render {
 
@@ -87,3 +88,4 @@ drift::core::render::IrDocument SequenceProjector::project(const model::Entity& 
 
 }  // namespace render
 }  // namespace ds
+}  // namespace drift

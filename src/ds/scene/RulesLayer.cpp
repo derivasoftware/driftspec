@@ -1,9 +1,10 @@
 #include <algorithm>
 #include <set>
 
-#include "ds/model/Metamodel.hpp"
-#include "ds/scene/Layers.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/scene/Layers.hpp"
 
+namespace drift {
 namespace ds {
 namespace scene {
 
@@ -61,3 +62,4 @@ void RulesLayer::decorate(SceneDocument& out_document) {
 
 }  // namespace scene
 }  // namespace ds
+}  // namespace drift

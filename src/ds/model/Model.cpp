@@ -1,4 +1,4 @@
-#include "ds/model/Model.hpp"
+#include "drift/ds/model/Model.hpp"
 
 #include <algorithm>
 #include <charconv>
@@ -7,8 +7,9 @@
 #include <system_error>
 #include <utility>
 
-#include "ds/model/Metamodel.hpp"
+#include "drift/ds/model/Metamodel.hpp"
 
+namespace drift {
 namespace ds {
 namespace model {
 
@@ -246,3 +247,4 @@ void Model::sortFindings() {
 
 }  // namespace model
 }  // namespace ds
+}  // namespace drift

@@ -1,7 +1,8 @@
-#include "ds/render/IrExport.hpp"
+#include "drift/ds/render/IrExport.hpp"
 
-#include "ds/render/ProjectorFactory.hpp"
+#include "drift/ds/render/ProjectorFactory.hpp"
 
+namespace drift {
 namespace ds {
 namespace render {
 
@@ -31,3 +32,4 @@ void IrExport::documentHead(const model::Entity& diagram, drift::core::render::I
 
 }  // namespace render
 }  // namespace ds
+}  // namespace drift

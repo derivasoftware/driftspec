@@ -1,18 +1,19 @@
-#include "ds/bind/NodeBinderFactory.hpp"
+#include "drift/ds/bind/NodeBinderFactory.hpp"
 
-#include "ds/bind/ArtefactBinder.hpp"
-#include "ds/bind/ClassBinder.hpp"
-#include "ds/bind/DiagramBinder.hpp"
-#include "ds/bind/EnumBinder.hpp"
-#include "ds/bind/FunctionBinder.hpp"
-#include "ds/bind/InterfaceBinder.hpp"
-#include "ds/bind/ModuleBinder.hpp"
-#include "ds/bind/PackageBinder.hpp"
-#include "ds/bind/RuleBinder.hpp"
-#include "ds/bind/SequenceBinder.hpp"
-#include "ds/bind/StateBinder.hpp"
-#include "ds/bind/UseCaseBinder.hpp"
+#include "drift/ds/bind/ArtefactBinder.hpp"
+#include "drift/ds/bind/ClassBinder.hpp"
+#include "drift/ds/bind/DiagramBinder.hpp"
+#include "drift/ds/bind/EnumBinder.hpp"
+#include "drift/ds/bind/FunctionBinder.hpp"
+#include "drift/ds/bind/InterfaceBinder.hpp"
+#include "drift/ds/bind/ModuleBinder.hpp"
+#include "drift/ds/bind/PackageBinder.hpp"
+#include "drift/ds/bind/RuleBinder.hpp"
+#include "drift/ds/bind/SequenceBinder.hpp"
+#include "drift/ds/bind/StateBinder.hpp"
+#include "drift/ds/bind/UseCaseBinder.hpp"
 
+namespace drift {
 namespace ds {
 namespace bind {
 
@@ -39,3 +40,4 @@ std::vector<std::unique_ptr<INodeBinder>> NodeBinderFactory::make(const FieldBin
 
 }  // namespace bind
 }  // namespace ds
+}  // namespace drift

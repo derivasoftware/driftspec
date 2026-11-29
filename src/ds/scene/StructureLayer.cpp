@@ -3,10 +3,11 @@
 #include <set>
 #include <tuple>
 
-#include "ds/query/Filter.hpp"
-#include "ds/query/Query.hpp"
-#include "ds/scene/Layers.hpp"
+#include "drift/ds/query/Filter.hpp"
+#include "drift/ds/query/Query.hpp"
+#include "drift/ds/scene/Layers.hpp"
 
+namespace drift {
 namespace ds {
 namespace scene {
 
@@ -75,3 +76,4 @@ void StructureLayer::titles(SceneDocument& out_document) const {
 
 }  // namespace scene
 }  // namespace ds
+}  // namespace drift

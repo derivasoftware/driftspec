@@ -240,7 +240,7 @@
       "write": {
         "file": "tour.ds",
         "end": true,
-        "text": "diagram T_Tour {\n  kind: tour\n  include: driftspec@ds@cli::check\n  close: module\n  depth: 3\n}"
+        "text": "diagram T_Tour {\n  kind: tour\n  include: driftspec@drift@ds::cli::check\n  close: module\n  depth: 3\n}"
       },
       "at": {
         "pane": "T_Tour"
@@ -297,7 +297,7 @@
           "find": "dataclass Row {",
           "after": "}"
         },
-        "text": "\nrule machine-reads-no-model {\n  title: what reads a state machine never touches the model\n  @requirement REQ-00143-1\n  for class c in driftspec@ds@machine\n  never depends(c, driftspec@ds@model::Model)\n}"
+        "text": "\nrule machine-reads-no-model {\n  title: what reads a state machine never touches the model\n  @requirement REQ-00143-1\n  for class c in driftspec@drift@ds::machine\n  never depends(c, driftspec@drift@ds::model::Model)\n}"
       },
       "at": {
         "file": "ds/diff.ds",
@@ -325,7 +325,7 @@
         "es": "Una regla rota se arregla cambiando el diseño o quitando la regla. Esta me la he inventado, así que bórrala: las seis líneas de `rule machine-reads-no-model`."
       },
       "solution": {
-        "replace": "\n    rule machine-reads-no-model {\n      title: what reads a state machine never touches the model\n      @requirement REQ-00143-1\n      for class c in driftspec@ds@machine\n      never depends(c, driftspec@ds@model::Model)\n    }\n",
+        "replace": "\n    rule machine-reads-no-model {\n      title: what reads a state machine never touches the model\n      @requirement REQ-00143-1\n      for class c in driftspec@drift@ds::machine\n      never depends(c, driftspec@drift@ds::model::Model)\n    }\n",
         "text": ""
       },
       "done": {

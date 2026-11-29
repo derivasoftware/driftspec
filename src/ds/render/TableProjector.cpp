@@ -1,9 +1,10 @@
-#include "ds/render/TableProjector.hpp"
+#include "drift/ds/render/TableProjector.hpp"
 
 #include "drift/core/text/Text.hpp"
-#include "ds/machine/Table.hpp"
-#include "ds/query/Filter.hpp"
+#include "drift/ds/machine/Table.hpp"
+#include "drift/ds/query/Filter.hpp"
 
+namespace drift {
 namespace ds {
 namespace render {
 
@@ -57,3 +58,4 @@ drift::core::render::IrDocument TableProjector::project(const model::Entity& dia
 
 }  // namespace render
 }  // namespace ds
+}  // namespace drift

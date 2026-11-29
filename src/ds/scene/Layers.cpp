@@ -1,5 +1,6 @@
-#include "ds/scene/Layers.hpp"
+#include "drift/ds/scene/Layers.hpp"
 
+namespace drift {
 namespace ds {
 namespace scene {
 
@@ -16,3 +17,4 @@ std::vector<std::unique_ptr<ILayer>> LayerFactory::of(const model::Model& model,
 
 }  // namespace scene
 }  // namespace ds
+}  // namespace drift

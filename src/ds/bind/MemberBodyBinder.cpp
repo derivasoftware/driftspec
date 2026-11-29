@@ -1,13 +1,14 @@
-#include "ds/bind/MemberBodyBinder.hpp"
+#include "drift/ds/bind/MemberBodyBinder.hpp"
 
 #include <algorithm>
 #include <cstring>
 
 #include "drift/core/text/Text.hpp"
-#include "ds/bind/TypeTokens.hpp"
-#include "ds/model/Metamodel.hpp"
-#include "ds/parse/Field.hpp"
+#include "drift/ds/bind/TypeTokens.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/parse/Field.hpp"
 
+namespace drift {
 namespace ds {
 namespace bind {
 
@@ -31,3 +32,4 @@ void MemberBodyBinder::bind(TSNode member, const BindContext& ctx, model::Entity
 
 }  // namespace bind
 }  // namespace ds
+}  // namespace drift

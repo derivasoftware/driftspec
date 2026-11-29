@@ -1,4 +1,4 @@
-#include "ds/model/Manual.hpp"
+#include "drift/ds/model/Manual.hpp"
 
 #include <cstddef>
 #include <string>
@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "drift/core/text/Text.hpp"
-#include "ds/model/Metamodel.hpp"
+#include "drift/ds/model/Metamodel.hpp"
 
 // The manual ds embeds (DS-79), a class of its own (DS-342): how each kind is written with a
 // minimal example that checks clean, every finding code with what it means and what to do, the
@@ -14,6 +14,7 @@
 // prints it and the tests hold it to the language (every example checks clean, every code reported
 // is here).
 
+namespace drift {
 namespace ds {
 namespace model {
 
@@ -248,7 +249,7 @@ std::string Manual::page(const std::string& topic) const {
     if (guide.first == topic) return guide.second;
   if (topic == "grammar") return grammarPage();
   if (const KindSpec* k = metamodel_.specNamed(topic)) return kindPage(*k);
-  if (const drift::core::finding::CodeRow<ds::model::Code>* c = metamodel_.codeOf(topic))
+  if (const drift::core::finding::CodeRow<drift::ds::model::Code>* c = metamodel_.codeOf(topic))
     return c->code + " (" + metamodel_.severityOf(c->severity).name + ")\n\n" + c->meaning + "\n\nWhat to do: " + c->fix + "\n";
   if (topic == "commands") {
     std::string out;
@@ -275,3 +276,4 @@ std::string Manual::page(const std::string& topic) const {
 
 }  // namespace model
 }  // namespace ds
+}  // namespace drift

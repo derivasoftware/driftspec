@@ -1,10 +1,11 @@
-#include "ds/machine/Context.hpp"
+#include "drift/ds/machine/Context.hpp"
 
 #include <algorithm>
 #include <vector>
 
-#include "ds/machine/WrittenFields.hpp"
+#include "drift/ds/machine/WrittenFields.hpp"
 
+namespace drift {
 namespace ds {
 namespace machine {
 
@@ -72,3 +73,4 @@ bool Context::within(const Context& rule) const {
 
 }  // namespace machine
 }  // namespace ds
+}  // namespace drift

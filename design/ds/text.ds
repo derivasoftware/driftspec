@@ -4,7 +4,8 @@
 // the part of driftcore's text that driftspec uses. The UTF-8 check the parser holds a file to is required in parse
 // (REQ-00201-1), beside the requirement it details.
 
-package driftspec@ds {
+package driftspec@drift {
+module ds {
   // ---- what text is, as requirements and the rules that hold them (DS-374) ----------------------------------------
   requirement REQ-00178-1 {
     tags: architecture, text
@@ -22,8 +23,8 @@ package driftspec@ds {
       title: Integration tests confirm the design of text depends on no other module of the engine, and is told when a function of text does
       method: test
       tests:
-        tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.TheDesignOfDsKeepsTheRulesOfParseAndText
-        tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.AFunctionOfTextThatKnowsTheModelIsTold
+        tests/integration/drift/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.TheDesignOfDsKeepsTheRulesOfParseAndText
+        tests/integration/drift/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.AFunctionOfTextThatKnowsTheModelIsTold
     }
   }
 
@@ -43,8 +44,8 @@ package driftspec@ds {
       title: Integration tests confirm the design of text holds no attribute, and is told when one is written
       method: test
       tests:
-        tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.TheDesignOfDsKeepsTheRulesOfParseAndText
-        tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.StateInTextIsTold
+        tests/integration/drift/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.TheDesignOfDsKeepsTheRulesOfParseAndText
+        tests/integration/drift/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.StateInTextIsTold
     }
   }
 
@@ -53,7 +54,7 @@ package driftspec@ds {
     title: nothing of driftcore's text that driftspec declares depends on anything of driftspec, so every module may use it and it uses none
     @requirement REQ-00178-1
     for function f in driftcore@drift@core::text
-    never depends(f, x), x in driftspec@ds
+    never depends(f, x), x in driftspec@drift@ds
   }
 
   rule text-holds-no-state {
@@ -63,6 +64,7 @@ package driftspec@ds {
     never a in driftcore@drift@core::text
   }
 
+}
 }
 
 // The part of driftcore's text (drift::core::text) that driftspec names: its types, their public

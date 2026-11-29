@@ -2,8 +2,9 @@
 #include <map>
 #include <set>
 
-#include "ds/scene/Layers.hpp"
+#include "drift/ds/scene/Layers.hpp"
 
+namespace drift {
 namespace ds {
 namespace scene {
 
@@ -101,3 +102,4 @@ void TraceLayer::answers(SceneDocument& out_document) const {
 
 }  // namespace scene
 }  // namespace ds
+}  // namespace drift

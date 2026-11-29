@@ -1,7 +1,8 @@
-#include "ds/machine/WrittenFields.hpp"
+#include "drift/ds/machine/WrittenFields.hpp"
 
 #include <sstream>
 
+namespace drift {
 namespace ds {
 namespace machine {
 
@@ -20,3 +21,4 @@ std::string WrittenFields::joined(const std::vector<std::string>& parts, const s
 
 }  // namespace machine
 }  // namespace ds
+}  // namespace drift

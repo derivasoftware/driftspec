@@ -1,7 +1,8 @@
-#include "ds/check/Selection.hpp"
+#include "drift/ds/check/Selection.hpp"
 
 #include <algorithm>
 
+namespace drift {
 namespace ds {
 namespace check {
 
@@ -37,3 +38,4 @@ bool Selection::covers(const Selection& other) const {
 
 }  // namespace check
 }  // namespace ds
+}  // namespace drift

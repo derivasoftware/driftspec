@@ -1,7 +1,8 @@
-#include "ds/query/Pattern.hpp"
+#include "drift/ds/query/Pattern.hpp"
 
 #include <utility>
 
+namespace drift {
 namespace ds {
 namespace query {
 
@@ -34,3 +35,4 @@ bool Pattern::takes(const model::Entity& entity) const {
 
 }  // namespace query
 }  // namespace ds
+}  // namespace drift
