@@ -49,6 +49,8 @@
 (default_value) @constant
 (number) @number
 (string) @string
+(boolean) @constant.builtin
+[ "true" "false" ] @constant.builtin
 (message from: (name) @variable)
 (message to: (name) @variable)
 (message op: (qualified_name) @function.method.call)

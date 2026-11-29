@@ -266,6 +266,35 @@ TEST_F(TestRuleEvaluation, ValuesCompareNumbersAsNumbersAndTheRestAsWritten) {
   EXPECT_EQ(messages("E-RULE-BROKEN"), (std::vector<std::string>{"p@m::text-has-no-order is broken"}));
 }
 
+// SIN-11 (DS-617): true and false are constants, the word a field holds. A bare true was a variable: it bound to
+// anything, so `never c.flaky = true` broke over a class whose flaky is false, and restricted nothing.
+TEST_F(TestRuleEvaluation, TrueAndFalseAreConstantsAndCompareWithTheWordAFieldHolds) {
+  load(
+      "package p {\n"
+      "  requirement REQ-00001-1: Nothing is flaky\n"
+      "  module m {\n"
+      "    class Steady {\n"
+      "      flaky: false\n"
+      "    }\n"
+      "    class Shaky {\n"
+      "      flaky: true\n"
+      "    }\n"
+      "    rule nothing-flaky {\n"
+      "      @requirement REQ-00001-1\n"
+      "      for class c in p@m\n"
+      "      never c.flaky = true\n"
+      "    }\n"
+      "    rule steady-is-steady {\n"
+      "      @requirement REQ-00001-1\n"
+      "      for class c in p@m\n"
+      "      where c = p@m::Steady\n"
+      "      holds c.flaky = false\n"
+      "    }\n"
+      "  }\n"
+      "}\n");
+  EXPECT_EQ(messages("E-RULE-BROKEN"), (std::vector<std::string>{"p@m::nothing-flaky is broken for c = p@m::Shaky"}));
+}
+
 TEST_F(TestRuleEvaluation, ANegationThroughRecursionIsRejected) {
   load(std::string(kBoxes) +
        "    definition odd(a) {\n"

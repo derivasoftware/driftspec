@@ -89,7 +89,9 @@ module.exports = grammar({
     in_atom: $ => seq(field('left', $.qualified_name), 'in', field('right', $.qualified_name)),
     // values compare: numbers as numbers, strings as written
     compare_atom: $ => seq(field('left', $._term), field('operator', choice('=', '!=', '<', '<=', '>', '>=', 'matches')), field('right', $._term)),
-    _term: $ => choice($.property_term, $.field_term, $.qualified_name, $.number, $.string),
+    // true and false are constants, never a variable named so (DS-617, audit SIN-11)
+    _term: $ => choice($.property_term, $.field_term, $.boolean, $.qualified_name, $.number, $.string),
+    boolean: $ => choice('true', 'false'),
     // what an entity is, as a function of the variable bound to it: its name, its identity or its kind (DS-403);
     // the three names are the language's, so no definition takes them
     property_term: $ => seq(field('property', choice('name', 'id', 'kind')), '(', field('of', $.name), ')'),
