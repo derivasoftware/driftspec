@@ -3,10 +3,11 @@
 #include <string>
 
 #include "drift/core/emit/JsonSink.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 #include "ds/scene/Layers.hpp"
 #include "ds/scene/Map.hpp"
 #include "ds/scene/Scene.hpp"
@@ -21,7 +22,7 @@ class TestSceneLayersOfADesign : public ::testing::Test {
   ds::model::Model model{metamodel};
 
   void SetUp() override {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     model = ds::api::Api(metamodel).load(
         {parser.parseText("p.ds",
                           "package p {\n  requirement REQ-00001-1: The system shall run\n  module m {\n"

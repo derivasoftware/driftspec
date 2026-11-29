@@ -4,11 +4,12 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/parse/Parser.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/check/Report.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
@@ -17,7 +18,7 @@ namespace {
 class TestWorkspaceParsing : public ::testing::Test {
  protected:
   const ds::model::Metamodel metamodel;
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
 
   static std::vector<drift::core::finding::Finding> syntax(const ds::model::Model& model) {
     std::vector<drift::core::finding::Finding> out;

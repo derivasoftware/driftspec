@@ -9,6 +9,7 @@
 #include "IrJson.hpp"
 #include "drift/core/emit/NotImplemented.hpp"
 #include "drift/core/emit/SinkFactory.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "drift/core/render/Svg.hpp"
 #include "drift/core/render/Text.hpp"
 #include "drift/core/theme/Theme.hpp"
@@ -17,7 +18,7 @@
 #include "ds/check/Report.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 #include "ds/query/Query.hpp"
 #include "ds/render/IrExport.hpp"
 #include "ds/render/Look.hpp"
@@ -40,7 +41,7 @@ class TestTextOfADesign : public ::testing::Test {
     for (const std::string dir :
          {"design", "examples/hola", "examples/shop", "examples/states", "tests/corpus/diag", "tests/corpus/failures"}) {
       ds::api::Files files;
-      ds::parse::Parser parser;
+      drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
       for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_SOURCE_DIR) + "/" + dir)) files[f.path] = f.text;
       if (files.empty()) continue;
       workspaces().push_back({dir, std::make_unique<ds::api::Workspace>(ds::api::Workspace::madeFor(metamodel(), files))});

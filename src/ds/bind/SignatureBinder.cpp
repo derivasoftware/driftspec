@@ -7,13 +7,14 @@
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Identity.hpp"
 #include "ds/model/Metamodel.hpp"
+#include "ds/parse/Field.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::parse::TreeReader;
 using drift::core::text::join;
 using parse::Field;
-using parse::TreeReader;
 
 std::string SignatureBinder::normalised(std::string_view type) {
   std::string written;
@@ -25,7 +26,7 @@ std::string SignatureBinder::normalised(std::string_view type) {
   return written;
 }
 
-std::string SignatureBinder::identityOf(const parse::TreeReader& reader, TSNode node, const std::string& bare) {
+std::string SignatureBinder::identityOf(const drift::core::parse::TreeReader& reader, TSNode node, const std::string& bare) {
   const std::string name = reader.fieldText(node, Field::name);
   const TSNode parent = ts_node_parent(node);
   bool overloaded = false;

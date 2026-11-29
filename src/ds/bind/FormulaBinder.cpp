@@ -6,15 +6,16 @@
 #include "drift/core/text/Text.hpp"
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Metamodel.hpp"
+#include "ds/parse/Field.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::parse::TreeReader;
 using drift::core::text::join;
 using parse::Field;
-using parse::TreeReader;
 
-model::Term FormulaBinder::termOf(const parse::TreeReader& reader, TSNode node) {
+model::Term FormulaBinder::termOf(const drift::core::parse::TreeReader& reader, TSNode node) {
   const std::string text = reader.textOf(node);
   if (TreeReader::is(node, "field_term")) return {reader.fieldText(node, Field::of), true, false, reader.fieldText(node, Field::field)};
   // name(x), id(x), kind(x): what the entity bound to x is (DS-403)
@@ -25,7 +26,7 @@ model::Term FormulaBinder::termOf(const parse::TreeReader& reader, TSNode node) 
   return {text, !model::Identity(text).isQualified(), false};
 }
 
-std::string FormulaBinder::clauseText(const parse::TreeReader& reader, TSNode clause) {
+std::string FormulaBinder::clauseText(const drift::core::parse::TreeReader& reader, TSNode clause) {
   const std::string text = reader.textOf(clause);
   const auto space = text.find_first_of(" \t\r\n");
   return space == std::string::npos ? "" : std::string(drift::core::text::trimWhitespace(text.substr(space)));

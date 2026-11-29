@@ -8,12 +8,13 @@
 #include <sstream>
 #include <string>
 
+#include "drift/core/parse/Parser.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
@@ -97,7 +98,7 @@ TEST_F(TestMetamodelTruth, EveryKindIsDeclaredInWhatTheGrammarLetsItBeWrittenIn)
 TEST_F(TestMetamodelTruth, EveryFlagTheBinderSetsIsOneItsKindDeclares) {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(model, metamodel);
   for (const char* dir : {"/examples", "/design"})
     for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_SOURCE_DIR) + dir)) binder.bind(f);

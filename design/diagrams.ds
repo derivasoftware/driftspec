@@ -7,7 +7,7 @@
 
 diagram engine-modules {                          // what the engine is made of: its modules, and which reads which
   kind: class                                     // each module's classes, closed into their module: argos reads them
-  include: driftspec@ds@parse::*, driftspec@ds@bind::*, driftspec@ds@model::*, driftspec@ds@check::*
+  include: driftspec@ds@parse::*, driftcore@drift@core::parse::*, driftspec@ds@bind::*, driftspec@ds@model::*, driftspec@ds@check::*
   include: driftspec@ds@render::*, driftcore@drift@core::layout::*, driftspec@ds@scene::*, driftspec@ds@exporter::*
   open: driftspec@ds                              // the doors and the api: doors-and-use-cases, the-engine-in-process
 }
@@ -167,7 +167,7 @@ diagram the-engine-in-process {                   // the api box drawn inside: t
 
 diagram how-a-file-is-parsed {                    // the parser, the tree it reads and the errors it places
   kind: class
-  include: driftspec@ds@parse::*
+  include: driftspec@ds@parse::*, driftcore@drift@core::parse::*
   show: ownership
 }
 

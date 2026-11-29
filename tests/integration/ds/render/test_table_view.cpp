@@ -5,6 +5,7 @@
 
 #include "IrJson.hpp"
 #include "drift/core/emit/JsonSink.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "drift/core/render/Ir.hpp"
 #include "drift/core/render/Svg.hpp"
 #include "drift/core/render/Text.hpp"
@@ -14,7 +15,7 @@
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 #include "ds/render/IrExport.hpp"
 #include "ds/render/Look.hpp"
 
@@ -32,7 +33,7 @@ const drift::core::theme::Theme& theme() { return look().theme(); }
 class TestTableView : public ::testing::Test {
  protected:
   void SetUp() override {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_CORPUS_DIR) + "/states")) binder.bind(f);
     ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
@@ -111,7 +112,7 @@ TEST_F(TestTableView, TheTableIsDrawnAsSvgAndAsTextWithTheCellAgainstTheMachineM
 }
 
 TEST_F(TestTableView, ATableThatNamesNoMachineSaysSo) {
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::model::Model other{metamodel};
   ds::bind::Binder binder(other, metamodel);
   binder.bind(parser.parseText("a.ds",
@@ -124,7 +125,7 @@ TEST_F(TestTableView, ATableThatNamesNoMachineSaysSo) {
 }
 
 TEST_F(TestTableView, ATableWrittenWithRowsAndColumnsAnswersEachCell) {
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::model::Model other{metamodel};
   ds::bind::Binder binder(other, metamodel);
   binder.bind(parser.parseText(
@@ -157,7 +158,7 @@ TEST_F(TestTableView, ATableWrittenWithRowsAndColumnsAnswersEachCell) {
 
 /// A column reads the same terms as a rule (DS-437): name(x), id(x) and kind(x) say what the entity of the row is.
 TEST_F(TestTableView, AColumnReadsWhatTheEntityOfTheRowIsAsARuleDoes) {
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::model::Model other{metamodel};
   ds::bind::Binder binder(other, metamodel);
   binder.bind(parser.parseText(

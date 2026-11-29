@@ -5,13 +5,14 @@
 #include <utility>
 #include <vector>
 
+#include "drift/core/parse/Parser.hpp"
+#include "drift/core/parse/TreeReader.hpp"
 #include "ds/bind/BindContext.hpp"
 #include "ds/bind/Dispatch.hpp"
 #include "ds/bind/INodeBinder.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
-#include "ds/parse/TreeReader.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
@@ -33,10 +34,10 @@ class TestDispatch : public ::testing::Test {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
   ds::bind::Notes notes;
-  ds::parse::Parser parser;
-  ds::parse::ParsedFile file =
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
+  drift::core::parse::ParsedFile file =
       parser.parseText("a.ds", "package p {\n  requirement REQ-00001-1 {\n    title: The shop shall sell\n  }\n  module m {\n  }\n}\n");
-  ds::parse::TreeReader reader{file};
+  drift::core::parse::TreeReader reader{file};
   TSNode package() const { return ts_node_named_child(reader.root(), 0); }
 };
 

@@ -6,12 +6,12 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/parse/Parser.hpp"
 #include "ds/api/Workspace.hpp"
 #include "ds/bind/Notes.hpp"
 #include "ds/check/Selection.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
 
 namespace ds {
 namespace api {
@@ -43,10 +43,11 @@ class Api {
   /// The files parsed, bound and checked, findings in file and line order: how every caller loads a
   /// workspace, the command line from a directory and the Api from texts (DS-120). The check runs only the
   /// steps its output reads (DS-376); `diagram` is the one a drawing draws.
-  model::Model load(const std::vector<parse::ParsedFile>& files, Output output = Output::Model, const std::string& diagram = "") const;
+  model::Model load(const std::vector<drift::core::parse::ParsedFile>& files, Output output = Output::Model,
+                    const std::string& diagram = "") const;
   /// The first half of a load (DS-408): the files bound, each that does not read whole said where it stops; no step
   /// of the check run yet.
-  Bound bound(const std::vector<parse::ParsedFile>& files) const;
+  Bound bound(const std::vector<drift::core::parse::ParsedFile>& files) const;
   /// The second half: the model checked with the steps chosen, what only echoes a broken file withdrawn, the findings
   /// in file and line order. load is bound, then checked with the steps its output reads.
   model::Model checked(Bound bound, const check::Selection& selection) const;

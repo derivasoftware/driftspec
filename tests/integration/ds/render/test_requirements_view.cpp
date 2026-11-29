@@ -5,12 +5,13 @@
 #include <string>
 
 #include "IrJson.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 #include "ds/render/IrExport.hpp"
 
 namespace {
@@ -22,7 +23,7 @@ class TestRequirementsView : public ::testing::Test {
   ds::model::Model model{metamodel};
 
   void SetUp() override {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_CORPUS_DIR) + "/artefacts")) binder.bind(f);
     ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
@@ -80,7 +81,7 @@ TEST_F(TestRequirementsView, AClassDiagramHangsItsArtefactsAsANote) {
 TEST(TestRequirementsViewOfAUseCase, AUseCaseThatRealisesARequirementIsDrawnAsItsCard) {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(model, metamodel);
   const auto file = parser.parseText("shop.ds",
                                      "package shop {\n"
@@ -116,7 +117,7 @@ TEST(TestRequirementsViewOfAUseCase, AUseCaseThatRealisesARequirementIsDrawnAsIt
 TEST(TestRequirementsViewOfAUseCase, ADiagramRootedOnAUseCaseDrawsIt) {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(model, metamodel);
   const auto file = parser.parseText("shop.ds",
                                      "package shop {\n"
@@ -143,7 +144,7 @@ TEST(TestRequirementsViewOfAUseCase, ADiagramRootedOnAUseCaseDrawsIt) {
 TEST(TestRequirementsViewOfAnyAnswer, WhateverAnswersToARequirementIsDrawnAndAMemberThroughItsHolder) {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(model, metamodel);
   const auto file = parser.parseText("shop.ds",
                                      "package shop {\n"

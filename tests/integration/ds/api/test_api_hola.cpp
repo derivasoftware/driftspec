@@ -8,9 +8,10 @@
 #include <string>
 
 #include "drift/core/emit/NotImplemented.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
@@ -41,7 +42,7 @@ TEST_F(TestApiOverHola, TheExampleChecksCleanAsTheCommandLineSays) {
 
 TEST_F(TestApiOverHola, TheApiReturnsTheReportTheCommandLinePrints) {
   // the command line loads the directory and prints Api::report; the Api loads the texts: one report (DS-120)
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   const auto cli = nlohmann::json::parse(ds::api::Api(metamodel).report(
       ds::api::Api(metamodel).load(parser.parseDirectory(std::string(DRIFTSPEC_CORPUS_DIR) + "/artefacts"))));
   ds::api::Files texts;

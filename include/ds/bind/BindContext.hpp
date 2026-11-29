@@ -4,11 +4,11 @@
 #include <string>
 #include <utility>
 
+#include "drift/core/parse/TreeReader.hpp"
 #include "ds/bind/Dispatch.hpp"
 #include "ds/bind/Notes.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/TreeReader.hpp"
 
 namespace ds {
 namespace bind {
@@ -19,7 +19,7 @@ namespace bind {
 /// this alone, so a file could later bind into a batch of its own. It holds no binding of its own (DS-356).
 struct BindContext {
   /// What a node is bound with, given whole: nothing it refers to is set later (DS-424).
-  BindContext(model::Model& model, Notes& notes, const parse::TreeReader& reader, const model::Metamodel& metamodel,
+  BindContext(model::Model& model, Notes& notes, const drift::core::parse::TreeReader& reader, const model::Metamodel& metamodel,
               const Dispatch& dispatch, std::string scope, std::string owner)
       : model(model),
         notes(notes),
@@ -31,7 +31,7 @@ struct BindContext {
 
   model::Model& model;
   Notes& notes;
-  const parse::TreeReader& reader;
+  const drift::core::parse::TreeReader& reader;
   const model::Metamodel& metamodel;
   const Dispatch& dispatch;
   std::string scope;
@@ -43,7 +43,7 @@ struct BindContext {
   }
   /// Where a node is written, as the model keeps it.
   drift::core::finding::Location locationOf(TSNode node) const {
-    const parse::Span s = reader.spanOf(node);
+    const drift::core::parse::Span s = reader.spanOf(node);
     return {reader.file().path, s.line, s.column, s.endLine, s.endColumn};  // the path copied once, as before DS-354
   }
   /// Binds the named children of `node` here, each by its binder.

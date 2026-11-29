@@ -7,13 +7,14 @@
 #include "ds/bind/TypeTokens.hpp"
 #include "ds/model/Identity.hpp"
 #include "ds/model/Metamodel.hpp"
+#include "ds/parse/Field.hpp"
 
 namespace ds {
 namespace bind {
 
+using drift::core::parse::TreeReader;
 using drift::core::text::join;
 using parse::Field;
-using parse::TreeReader;
 
 std::vector<std::string> DiagramBinder::kinds() const { return {"diagram"}; }
 

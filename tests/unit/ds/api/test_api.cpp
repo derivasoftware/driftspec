@@ -4,11 +4,12 @@
 #include <nlohmann/json.hpp>
 #include <string>
 
+#include "drift/core/parse/Parser.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Selection.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
@@ -52,7 +53,7 @@ class TestApiSteps : public ::testing::Test {
 
   /// A workspace with a class diagram and a table written as rows and columns, bound and not yet checked.
   void SetUp() override {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(bound, metamodel);
     binder.bind(parser.parseText("a.ds",
                                  "package p {\n  module m {\n    class C {\n      + go() -> none\n    }\n  }\n}\n"
@@ -94,8 +95,8 @@ TEST_F(TestApiSteps, ATableWrittenAsRowsAndColumnsIsDrawnWithTheRules) {
 TEST_F(TestApiSteps, ADrawingLoadedKeepsNoFindingOfAStepItSkips) {
   // a field its kind does not declare is a finding of the structure, which a drawing skips and never prints
   const ds::api::Files files{{"a.ds", "package p {\n  colour: red\n  module m {\n    class C {\n    }\n  }\n}\n"}};
-  ds::parse::Parser parser;
-  std::vector<ds::parse::ParsedFile> parsed;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
+  std::vector<drift::core::parse::ParsedFile> parsed;
   for (const auto& f : files) parsed.push_back(parser.parseText(f.first, f.second));
   const ds::api::Api api(metamodel);
   const auto codes = [](const ds::model::Model& model) {

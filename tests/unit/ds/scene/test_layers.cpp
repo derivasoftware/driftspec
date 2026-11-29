@@ -4,12 +4,13 @@
 #include <vector>
 
 #include "drift/core/emit/JsonSink.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 #include "ds/scene/Layers.hpp"
 #include "ds/scene/Map.hpp"
 #include "ds/scene/Scene.hpp"
@@ -40,7 +41,7 @@ class TestLayers : public ::testing::Test {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
   void SetUp() override {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     binder.bind(
         parser.parseText("p.ds",

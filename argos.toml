@@ -49,16 +49,6 @@ vitest = ["tests/integration/viewer"]
 [diagnose]
 errors = ["W-CODE-NO-DESIGN", "W-EVIDENCE-STALE", "W-VER-DEAD-TEST-ID"]
 
-# Parser owns a TSParser and is never copied: its copy assignment is declared deleted,
-# with its parameter unnamed, and the C++ reader lists it as a method. A deleted member
-# is no part of the design, and a parameter of the design has a name, so the one finding
-# on it is exempted. Its destructor is designed (DS-633: the reason said ds could not
-# name it, which stopped being true with DS-143).
-[[diagnose.exempt]]
-code = "E-DRIFT-METHOD-EXTRA"
-source = "ds.parse.Parser"
-reason = "Parser's deleted copy assignment (operator=, its parameter unnamed): a deleted member is no part of the design; its destructor is designed."
-
 # The native module is read by no reader (DDEV-1468, Owner's choice): its functions are C++ over
 # the CPython API, registered in method tables, so the design of driftspec._native is exempted
 # rather than parsed. The trade-off is accepted: a changed native function can let its design go

@@ -9,6 +9,7 @@
 
 #include "IrJson.hpp"
 #include "drift/core/emit/JsonSink.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "drift/core/theme/Theme.hpp"
 #include "ds/api/Api.hpp"
 #include "ds/api/Browser.hpp"
@@ -19,7 +20,7 @@
 #include "ds/format/FormatFactory.hpp"
 #include "ds/model/Identity.hpp"
 #include "ds/model/Metamodel.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 #include "ds/query/Query.hpp"
 #include "ds/render/IrExport.hpp"
 #include "ds/render/Look.hpp"
@@ -50,7 +51,7 @@ class TestJsonOfADesign : public ::testing::Test {
   static void SetUpTestSuite() {
     for (const std::string dir : {"design", "examples/hola", "examples/shop", "examples/states"}) {
       Loaded loaded{dir, {}, nullptr};
-      ds::parse::Parser parser;
+      drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
       for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_SOURCE_DIR) + "/" + dir)) loaded.files[f.path] = f.text;
       loaded.workspace = std::make_unique<ds::api::Workspace>(ds::api::Workspace::madeFor(metamodel(), loaded.files));
       workspaces().push_back(std::move(loaded));

@@ -9,13 +9,14 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/parse/Parser.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
 #include "ds/model/Manual.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
@@ -29,9 +30,9 @@ class TestManual : public ::testing::Test {
   static std::vector<std::string> findingsOf(const std::string& text) {
     const ds::model::Metamodel metamodel;
     ds::model::Model model{metamodel};
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
-    const ds::parse::ParsedFile file = parser.parseText("example.ds", text);
+    const drift::core::parse::ParsedFile file = parser.parseText("example.ds", text);
     std::vector<std::string> out;
     if (file.hasSyntaxErrors) out.push_back("E-SYNTAX at " + std::to_string(file.errorLine) + ":" + std::to_string(file.errorColumn));
     binder.bind(file);
@@ -136,13 +137,13 @@ TEST_F(TestManual, EveryFormAHintTeachesParses) {
        "package p {\n  module m {\n    class A {\n    }\n  }\n}\ndiagram CL_A {\n  kind: class\n  include: p@*\n}\n"
        "diagram WALK_A {\n  kind: walkthrough\n  step First {\n    show: CL_A\n    text: The class A.\n  }\n}\n"},
   };
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   for (const auto& form : forms) {
     const auto* row = metamodel.codeOf(form.code);
     ASSERT_NE(row, nullptr) << form.code;
     for (const auto& taught : form.taught)
       EXPECT_NE(row->fix.find(taught), std::string::npos) << form.code << " no longer teaches " << taught << ": " << row->fix;
-    const ds::parse::ParsedFile file = parser.parseText("form.ds", form.written);
+    const drift::core::parse::ParsedFile file = parser.parseText("form.ds", form.written);
     EXPECT_FALSE(file.hasSyntaxErrors) << form.code << ": what it teaches does not parse at " << file.errorLine << ":" << file.errorColumn
                                        << "\n"
                                        << form.written;

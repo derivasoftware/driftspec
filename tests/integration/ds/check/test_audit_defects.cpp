@@ -3,12 +3,13 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/parse/Parser.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Steps.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
@@ -20,7 +21,7 @@ class TestAuditDefects : public ::testing::Test {
   bool parsed = true;
 
   void load(const std::string& text) {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     const auto file = parser.parseText("a.ds", text);
     parsed = !file.hasSyntaxErrors;
@@ -197,7 +198,7 @@ TEST_F(TestAuditDefects, AMemberNamedAfterABehaviourOfItsHolderIsToldSoAndTheBeh
   EXPECT_EQ(model.findings().size(), 1U);  // nothing else is said
   // with no state machine, a method named state is an ordinary method
   ds::model::Model other{metamodel};
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   ds::bind::Binder binder(other, metamodel);
   binder.bind(parser.parseText("b.ds", "package p {\n  module m {\n    class Gauge {\n      + state() -> int\n    }\n  }\n}\n"));
   ds::check::CheckerFactory::make(other, metamodel)->run(binder.notes());

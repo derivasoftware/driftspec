@@ -3,6 +3,8 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/parse/Parser.hpp"
+#include "drift/core/parse/TreeReader.hpp"
 #include "ds/bind/AnnotationBinder.hpp"
 #include "ds/bind/BindContext.hpp"
 #include "ds/bind/Dispatch.hpp"
@@ -13,13 +15,12 @@
 #include "ds/bind/TypeBinder.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
-#include "ds/parse/TreeReader.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
+using drift::core::parse::TreeReader;
 using ds::parse::Field;
-using ds::parse::TreeReader;
 
 /// The parts every construct shares and a file read, for one binder's tests.
 class TestTypeBinder : public ::testing::Test {
@@ -27,7 +28,7 @@ class TestTypeBinder : public ::testing::Test {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
   ds::bind::Notes notes;
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   const ds::bind::FieldBinder fields{};
   const ds::bind::AnnotationBinder annotations{};
   const ds::bind::ExtensionBinder extensions{annotations};
@@ -36,7 +37,7 @@ class TestTypeBinder : public ::testing::Test {
   const ds::bind::FormulaBinder formulas{};
 
   const ds::bind::Dispatch dispatch{parser.language(), {}};
-  ds::parse::ParsedFile file;
+  drift::core::parse::ParsedFile file;
 
   /// The first node of `type` under `node`, depth first.
   static TSNode find(TSNode node, const char* type) {
@@ -50,7 +51,7 @@ class TestTypeBinder : public ::testing::Test {
   /// Binds `text` with the binders of the table, from its root.
   void bindText(const std::string& text) {
     file = parser.parseText("a.ds", text);
-    const ds::parse::TreeReader reader(file);
+    const drift::core::parse::TreeReader reader(file);
     const ds::bind::BindContext ctx{model, notes, reader, metamodel, dispatch, "", ""};
     ctx.children(reader.root());
   }
@@ -68,7 +69,7 @@ class TestTypeBinder : public ::testing::Test {
 
 TEST_F(TestTypeBinder, EveryNameOfATypeIsAReferenceAndAParameterIsNone) {
   file = parser.parseText("a.ds", "package p {\n  module m {\n    class Holder<T, U: Bound> {\n      - stock: Stock<T>\n    }\n  }\n}\n");
-  const ds::parse::TreeReader reader(file);
+  const drift::core::parse::TreeReader reader(file);
   const ds::bind::BindContext ctx{model, notes, reader, metamodel, dispatch, "p@m", "p@m"};
   const std::vector<std::string> params = ds::bind::TypeBinder::params(reader, reader.child(find(reader.root(), "class"), Field::params));
   EXPECT_EQ(params, (std::vector<std::string>{"T", "U"}));

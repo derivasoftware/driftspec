@@ -3,6 +3,8 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/parse/Parser.hpp"
+#include "drift/core/parse/TreeReader.hpp"
 #include "ds/bind/AnnotationBinder.hpp"
 #include "ds/bind/ArtefactBinder.hpp"
 #include "ds/bind/BindContext.hpp"
@@ -11,8 +13,7 @@
 #include "ds/bind/FieldBinder.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
-#include "ds/parse/TreeReader.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
@@ -22,7 +23,7 @@ class TestArtefactBinder : public ::testing::Test {
   const ds::model::Metamodel metamodel;
   ds::model::Model model{metamodel};
   ds::bind::Notes notes;
-  ds::parse::Parser parser;
+  drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
   const ds::bind::FieldBinder fields{};
   const ds::bind::AnnotationBinder annotations{};
   const ds::bind::ExtensionBinder extensions{annotations};
@@ -31,8 +32,8 @@ class TestArtefactBinder : public ::testing::Test {
 
   /// Binds the artefacts written in the package of `text`, with no owner.
   void bind(const std::string& text) {
-    const ds::parse::ParsedFile file = parser.parseText("a.ds", text);
-    const ds::parse::TreeReader reader(file);
+    const drift::core::parse::ParsedFile file = parser.parseText("a.ds", text);
+    const drift::core::parse::TreeReader reader(file);
     const ds::bind::BindContext ctx{model, notes, reader, metamodel, dispatch, "shop@", ""};
     ctx.children(ts_node_named_child(reader.root(), 0));
   }

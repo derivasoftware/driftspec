@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "drift/core/emit/JsonSink.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "drift/core/theme/Theme.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
@@ -14,7 +15,7 @@
 #include "ds/format/ViewerPage.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 #include "ds/render/Look.hpp"
 #include "ds/scene/Scene.hpp"
 
@@ -30,7 +31,7 @@ class TestSceneOfTheDesign : public ::testing::Test {
   std::map<std::string, const ds::scene::Node*> byId;
 
   void SetUp() override {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_SOURCE_DIR) + "/design")) binder.bind(f);
     ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());

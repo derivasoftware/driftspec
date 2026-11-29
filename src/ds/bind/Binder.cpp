@@ -10,8 +10,8 @@ Binder::Binder(model::Model& model, const model::Metamodel& metamodel)
       metamodel_(metamodel),
       binders_(NodeBinderFactory::make(fields_, annotations_, extensions_, types_, signatures_, formulas_, bodies_, members_)) {}
 
-void Binder::bind(const parse::ParsedFile& file) {
-  const parse::TreeReader reader(file);
+void Binder::bind(const drift::core::parse::ParsedFile& file) {
+  const drift::core::parse::TreeReader reader(file);
   if (!dispatch_) {  // the table, from the grammar the first file was parsed with: a workspace is read by one grammar (DS-374)
     std::vector<const INodeBinder*> table;
     for (const auto& binder : binders_) table.push_back(binder.get());

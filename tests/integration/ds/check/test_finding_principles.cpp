@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "drift/core/emit/JsonSink.hpp"
+#include "drift/core/parse/Parser.hpp"
 #include "ds/bind/Binder.hpp"
 #include "ds/check/Checker.hpp"
 #include "ds/check/Report.hpp"
@@ -12,7 +13,7 @@
 #include "ds/format/DescriptionFactory.hpp"
 #include "ds/model/Metamodel.hpp"
 #include "ds/model/Model.hpp"
-#include "ds/parse/Parser.hpp"
+#include "ds/parse/DriftSpecLanguage.hpp"
 
 namespace {
 
@@ -31,7 +32,7 @@ class TestFindingPrinciples : public ::testing::Test {
   static std::vector<std::string> broken(const std::vector<Edit>& edits) {
     const ds::model::Metamodel metamodel;
     ds::model::Model model{metamodel};
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     for (auto file : parser.parseDirectory(std::string(DRIFTSPEC_SOURCE_DIR) + "/design")) {
       for (const Edit& edit : edits) {
@@ -59,7 +60,7 @@ class TestFindingPrinciples : public ::testing::Test {
 
   /// The corpus of the audit checked: errors, warnings and coverage, each of many codes.
   void checkAudit() {
-    ds::parse::Parser parser;
+    drift::core::parse::Parser parser{ds::parse::DriftSpecLanguage::language()};
     ds::bind::Binder binder(model, metamodel);
     for (const auto& file : parser.parseDirectory(std::string(DRIFTSPEC_CORPUS_DIR) + "/audit")) binder.bind(file);
     ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
