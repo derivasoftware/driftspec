@@ -264,3 +264,24 @@ TEST(TestIsArtefact, TheKindsIdentifiedByTheirRevisionAreTheArtefactsAndTheUseCa
 }
 
 }  // namespace
+
+namespace {
+
+// A10, CON-11 (DS-623): what the metamodel says a sequence is the behaviour of is what behaviour-of joins it to, every
+// subject named in its meaning; it said three of the eight.
+TEST(TestSequenceMeaning, ASequenceSaysItIsTheBehaviourOfEverySubjectItMayHave) {
+  const drift::ds::model::Metamodel metamodel;
+  const drift::ds::model::RelationSpec* behaviourOf = metamodel.relationOf("behaviour-of");
+  ASSERT_NE(behaviourOf, nullptr);
+  const std::string& meaning = metamodel.specOf(Kind::Sequence).meaning;
+  int subjects = 0;
+  for (const auto& [from, to] : behaviourOf->pairs) {
+    if (from != Kind::Sequence) continue;
+    ++subjects;
+    const std::string name = to == Kind::UseCase ? "use case" : metamodel.nameOf(to);
+    EXPECT_NE(meaning.find(name), std::string::npos) << name << " is not in: " << meaning;
+  }
+  EXPECT_EQ(subjects, 8);
+}
+
+}  // namespace

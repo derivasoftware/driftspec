@@ -333,8 +333,7 @@ module ds {
         with how many times and the sequences that write it; ownership,
         sharing and reference go from the attribute to the type, with their
         multiplicity; inheritance, realisation and use join the boxes they
-        name, and inheriting from a class the checker derives as an interface
-        is realising it. A relation inside one box is no link. Every diagram
+        name. A relation inside one box is no link. Every diagram
         of the workspace lists the nodes it shows, through the same
         projection a drawing uses, and the scene carries the title of every
         requirement linked.

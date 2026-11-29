@@ -324,6 +324,20 @@ diagram SEQ_SoldOut {
 }
 ```
 
+## Outcomes, scenarios, failures and exit codes
+
+The same way through a behaviour has a name in each place that tells it:
+
+| Where | Written | It is |
+|---|---|---|
+| a use case | `outcome sold-out: …` | an end the use case may come to |
+| the operation that carries it out | `/ sold-out` on a branch, or `sequence shell::buy / sold-out` | the scenario of the same name |
+| a command line | `exit 3: sold-out` | the exit code that ends that scenario |
+| a path that fails | `fail SoldOut` | the end of that path, in that failure; whoever calls handles it with `attempt … on` |
+
+`default` is the path that takes no named branch: the outcome `default`, the scenario a call follows
+when it names none, and `exit 0: default`. The default path does not fail.
+
 ## A tour
 
 A tour plays a behaviour over the boxes it crosses: the map on one side, the sequence on the

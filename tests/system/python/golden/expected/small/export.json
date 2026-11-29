@@ -1609,7 +1609,7 @@
         ],
         "flags": [],
         "kind": "sequence",
-        "meaning": "the behaviour of an operation, a function or a class, as messages in order",
+        "meaning": "the behaviour of a class, a method, a function, an interface, an operation, a package, a module or a use case, as messages in order",
         "parents": [
           "package",
           "module"
@@ -1727,7 +1727,7 @@
         ],
         "flags": [],
         "kind": "message",
-        "meaning": "one call of a sequence",
+        "meaning": "one step of a sequence: a call, a return or a fail",
         "parents": [
           "sequence",
           "frame"
