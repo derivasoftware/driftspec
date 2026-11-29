@@ -1,0 +1,23 @@
+// A box reopens only its own kind (DS-615, audit SIN-05): a module reopens a module and a package a package; a
+// package, a module and an interface of one name are two declarations of one identity, never one box.
+
+package boxes {
+  module shelf {
+    class Book {
+    }
+  }
+  module shelf {                         // a module reopens the module: Book and Shelf are both in it
+    class Shelf {
+    }
+  }
+
+  package store {
+  }
+  module store {                         // ! E-DUPLICATE-IDENTITY: store is already a package
+  }
+
+  interface counter {
+  }
+  module counter {                       // ! E-DUPLICATE-IDENTITY: counter is already an interface, and keeps its kind
+  }
+}

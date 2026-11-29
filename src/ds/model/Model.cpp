@@ -71,15 +71,25 @@ const Entity& Model::declare(const Entity& entity) {
     }
     return existing;
   }
-  const bool reopenable = entity.kind == Kind::Package || entity.kind == Kind::Module;
+  // a package or a module reopens only one of its own kind: a box of another kind of the same name is a second
+  // declaration, not more of the first (DS-615, audit SIN-05: a module merged into an interface lost its kind)
+  const bool reopenable = (entity.kind == Kind::Package || entity.kind == Kind::Module) && existing.kind == entity.kind;
   if (!reopenable) reportDuplicate(entity, entity.id, existing);
   return existing;
 }
 
+namespace {
+// "a package", "an interface": the word with its article, for a message
+std::string articled(const std::string& word) {
+  return (word.empty() || std::string("aeiou").find(word[0]) == std::string::npos ? "a " : "an ") + word;
+}
+}  // namespace
+
 void Model::reportDuplicate(const Entity& entity, const std::string& id, const Entity& first) {
   report(metamodel_->finding(Code::E_DUPLICATE_IDENTITY,
                              metamodel_->nameOf(entity.kind) + " " + Identity(id).diagramName() + " is declared twice (first at " +
-                                 first.location.file + ":" + std::to_string(first.location.line) + ")",
+                                 first.location.file + ":" + std::to_string(first.location.line) +
+                                 (first.kind == entity.kind ? "" : ", as " + articled(metamodel_->nameOf(first.kind))) + ")",
                              entity.location, id));
 }
 
