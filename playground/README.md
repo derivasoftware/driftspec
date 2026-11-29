@@ -32,5 +32,4 @@ CI builds both on every merge request: the `wasm` job gives `ds.js` and `ds.wasm
 - `lessons/replay.py` is that replay by hand, with `--print` for the final files; `lessons/chain.py --from NN --bump`
   carries a changed lesson into the starting files of the ones after it.
 - `lessons/browser_check.sh` plays each lesson in headless Chrome with a scripted reader and compares the
-  page's final files with the replay's (local tooling: Chrome on the Windows side of WSL, the site served
-  on `$PORT`).
+  page's final files with the replay's (local tooling: a headless Chrome, the site served on `$PORT`).

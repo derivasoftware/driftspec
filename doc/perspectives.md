@@ -1,12 +1,12 @@
 # Three perspectives
 
-*Decided with the Owner on 2026-11-07 and 2026-11-09 (DS-94, DS-101, DS-108,
-DS-110). Short on purpose: update it when one of these decisions changes.
+*Decided with the Owner on 2026-11-07 and 2026-11-09. Short on purpose: update it
+when one of these decisions changes.
 "Built" means it is in `main`; "direction" means agreed and not built yet.*
 
 ## One map, three ways to read it
 
-A design answers three questions, and DriftSpec keeps one model for all of
+A design answers three questions, and driftspec keeps one model for all of
 them:
 
 - **Structure**: what there is. Packages, modules, interfaces, classes, their
@@ -41,10 +41,11 @@ it and how it may end, is a use case; "every", "always" or "never" is a
 constraint. argos already sorts requests this way.
 
 Built: requirements link to the design; a use case declares its contract and
-outcomes and is realised by interface operations. Direction (DS-110): a rule
-answers to a constraint as a class answers to a requirement; a constraint
-with no rule and no verification is reported; the viewer shows requirements
-under structure, use cases under behaviour and constraints under logic.
+outcomes and is realised by interface operations; a rule answers to a
+constraint as a class answers to a requirement (`@constraint` on the rule), and
+an approved constraint that neither a rule nor a verification checks is
+`W-CST-NO-VERIFICATION`. Direction: the viewer shows requirements under
+structure, use cases under behaviour and constraints under logic.
 
 ## Rules: the logic inside
 
@@ -83,7 +84,7 @@ definition depends(a, b) {
 - **Never an autofix.** A rule says what is wrong and where. It does not change
   the design.
 - Direction: rules the design cannot decide are backed by tests or recorded
-  runs (DS-94 phase d); rules read fields, flags and names, and count (DS-107).
+  runs; rules read fields, flags and names, and count.
 
 ## In the viewer
 
@@ -103,7 +104,7 @@ Built: a switch picks the perspective over the same map.
 
 - Coverage per perspective is a question, not a finding (Owner, 2026-11-15):
   a constraint with no rule, or a use case nothing realises, is answered when
-  asked (DS-110, DS-216).
+  asked.
 - The functional perspective inside a box: the data that travels between
   steps, and a state lane. Waits for a real case that needs it.
 - Relative identities: today an entity in a rule or a reference is written

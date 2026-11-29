@@ -1,14 +1,15 @@
-# DriftSpec language guide
+# driftspec language guide
 
-*Since 2026-10-26 the rules below are also the requirement DAG of the
-language, `design/grammar/language.ds` (SREQ-00012-1): concept, entity,
-characteristic, with the universal rules as constraints and every leaf fixed
-by an oracle test. This guide stays the prose; the DAG is the artefact.*
+*The decisions below (R1 to R19, and the ones made since) are also the
+requirement DAG of the language, `design/ds/language.ds` (SREQ-00012-1):
+concept, entity, characteristic, with the universal ones as constraints and
+every leaf fixed by an oracle test. This guide stays the prose; the DAG is the
+artefact.*
 
-*The rules of the language as decided, in the order a reader needs them.
-Each rule names the corpus that exercises it; the `!` comments in a corpus
-file are the findings the tool emits for it, and the tests hold the tool to
-them.*
+*The decisions of the language, in the order a reader needs them. They are
+not the kind `rule`, which a design writes about itself. Each decision names
+the corpus that exercises it; the `!` comments in a corpus file are the
+findings the tool emits for it, and the tests hold the tool to them.*
 
 ## 1. Workspace and identity
 
@@ -32,12 +33,12 @@ them.*
 - A link nobody declares (an annotation, a sequence's subject) creates an
   expected node and one `W-REF-UNDECLARED`; loading never fails on it, only on
   syntax (R6). A name in a type, a base, a bound or a call that nobody designs
-  is text: no relation, no finding (DS-18).
+  is text: no relation, no finding.
 - Multiline text by indentation under the key (R7). A field value runs to the
   end of the line; `//` always starts a comment. Closing braces go on their
   own line.
 - What lives outside the workspace is not declared: there is no `extern`
-  (DS-18, which replaced R11). A bare name no scope declares is the one class
+  (which replaced R11). A bare name no scope declares is the one class
   of that name in the package; with two of the name it is text.
 
 - **Nested packages (decided 2026-10-26).** A package holds packages: the
@@ -57,15 +58,15 @@ them.*
 
 - Kinds: `class`, `dataclass`, `enum`, and `function` for an operation of the
   module (below). Abstract is derived from the methods and never written; a
-  class whose methods are all abstract is still a class (R14, DS-301).
+  class whose methods are all abstract is still a class (R14).
 - Any entity, a member too, may open a body with fields, `note:`,
   annotations, contracts and nested requirements or constraints; nesting
   means "about this" (R12, R13). Braces enclose, one thing per line, a field
   value runs to the end of its line and `//` always starts a comment.
-- Contracts are rules in the member's body (`perspectives.md`, DS-94). The
+- Contracts are rules in the member's body (`perspectives.md`). The
   bracket contracts (`[requires: …]`) of R8 are gone: one syntax for one thing.
 - A type is written as the code writes it (`std::vector<Line>`, `list[Line]`,
-  `Line | None`); ds knows no language and reads only the names in it (DS-18).
+  `Line | None`); ds knows no language and reads only the names in it.
 - Members: visibility (`+ # -`), then `abstract | static | const` for
   methods or `owns | refs | shares` and `many | optional` for attributes, then
   the name. A method named like its class is a constructor.
@@ -74,7 +75,7 @@ them.*
   `shares` (aggregation); multiplicity written beside it, never read from the
   type: `many` *, `optional` 0..1, neither 1. Two of a kind are
   `E-MODIFIER-CONFLICT`. Parameters and returns give `uses`.
-  `E-OWNERSHIP-CYCLE` (R16, DS-18).
+  `E-OWNERSHIP-CYCLE` (R16).
 - Templates: `class Repository<T: Entity>`, identity name plus arity,
   `E-TEMPLATE-BOUND` (R15); a base keeps its arguments as written
   (`class SceneJson : IFormat<Scene>`), and a method may take its own
@@ -95,7 +96,7 @@ them.*
   empty, carrying only its annotations (CST-00003-2); a requirement, a
   verification or a constraint that nothing else defines is an expected node,
   `W-REF-UNDECLARED`. Corpus: `tests/corpus/packages/wiring.ds`.
-- **No extern (2026-11-20, DS-18).** The extern catalogue of 2026-10-26 is
+- **No extern (2026-11-20).** The extern catalogue of 2026-10-26 is
   gone with `extern`: a name the design does not declare is text, and a bare
   name no scope declares resolves to the one class of that name in the
   package, the rule argos applies to the code. The type text stays as
@@ -120,7 +121,7 @@ them.*
 - **Nothing is reserved (2026-10-26).** `abstract`, `static`, `const`,
   `owns`, `refs`, `shares` are modifiers only in front of a name; followed by
   `:` or `(` they are the name: `+ abstract: bool`, `+ refs: map<..>`. A code
-  base designed in DriftSpec keeps its own names.
+  base designed in driftspec keeps its own names.
 
 ## 3. Behaviour (`tests/corpus/behaviour`, decided 2026-10-25)
 
@@ -138,8 +139,8 @@ them.*
   the parameters of the method, by name; only what the method creates is
   written, `local parser: Parser`. The result of a message is one too, for the
   messages after it. A name that is none of these, and no box or class the
-  behaviour sees, is text: its call is not checked (DS-18).
-- **Behaviour at any cut (decided 2026-11-16, DS-232, `tests/corpus/levels`).** A scenario is written
+  behaviour sees, is text: its call is not checked.
+- **Behaviour at any cut (decided 2026-11-16, `tests/corpus/levels`).** A scenario is written
   in one block, between whatever takes part, without a sequence for every operation on the way:
   ```
   sequence UC-00001-1 {
@@ -161,11 +162,11 @@ them.*
     has to declare its use, and it expands to the behaviour below. With no such operation it is a
     label, listed as coverage (`W-MESSAGE-NO-OPERATION`) and never a finding: that level is not
     written yet.
-  A message written between two participants says that the sender uses the receiver (`sends`,
-  DS-230): a design that has only its high level draws its boxes connected.
+  A message written between two participants says that the sender uses the receiver (`sends`): a
+  design that has only its high level draws its boxes connected.
   Either level stands alone. Where both are written, the high level and the detail lifted onto
   its boxes (`close: package`) draw the same crossings.
-- **The two levels are held to each other (2026-11-16, DS-233).** The level below a scenario of a
+- **The two levels are held to each other (2026-11-16).** The level below a scenario of a
   use case is the behaviour of the operation it is asked through (`-> shell.buy(item)`), unfolded
   and lifted onto the scenario's participants. Write the high level first; as the detail is
   implemented it is matched against it.
@@ -191,7 +192,7 @@ them.*
   argument is checked against its parameter (`W-ARG-TYPE`): a value of a designed
   class must derive from the class expected, and a literal, `visit(file, root, "", 7)`,
   fits no designed class. ds knows no language, so a type it does not design
-  (`int`, `std::string`, `None`) is never compared (DS-18). A value of unknown
+  (`int`, `std::string`, `None`) is never compared. A value of unknown
   type has nothing to be checked against.
 - What a behaviour gives back and where a call goes (decided 2026-11-05,
   `tests/corpus/scenarios`): `return code` or `return 2`, a name or a literal, never
@@ -211,8 +212,8 @@ them.*
   are operations of the class (`W-EVENT-UNDECLARED`, `W-ACTION-UNDECLARED`);
   the guard is not interpreted. No nested states until a design asks for
   them. Activities come with the process domain.
-- The states of a machine as rules (`tests/corpus/states`, decided 2026-11-17,
-  DS-249). A state is computed, not kept: `Paid if status = Paid, not
+- The states of a machine as rules (`tests/corpus/states`, decided 2026-11-17). A state is
+  computed, not kept: `Paid if status = Paid, not
   cancelled` says when the subject of the machine is in it, over what the
   subject holds. The literals are joined by commas and all hold: an attribute
   compared with a value (`=`, `!=`), or a name alone, which is a boolean
@@ -230,7 +231,7 @@ them.*
   - The start is not written: the machine starts in the state the defaults of
     its subject are in, and a state no jump leads to from there is still told
     (`W-STATE-UNREACHABLE`). A state diagram draws each state with its rule.
-- The calls of the behaviours, held to the machine (DS-250). The behaviours
+- The calls of the behaviours, held to the machine. The behaviours
   are read as they are. Along one, what it calls an event on may be in any
   state to begin with, and each call of an event moves it by the jumps on
   that event; a jump with a guard may leave it where it was. A frame may not
@@ -260,7 +261,7 @@ them.*
   syntaxes that only change where an artefact is filed: nested in the same
   file, or written elsewhere and linked with an annotation. Today the engine
   keeps it for `refines` and `verifies`; a requirement nested in a class still
-  binds `about` instead of `satisfies` (DS-217).
+  binds `about` instead of `satisfies`.
 - **Parent.** A requirement nested in a requirement refines it; elsewhere,
   `@refines`. A `parent:` field is ignored with `W-PARENT-IGNORED`: one
   representation per concept.
@@ -269,17 +270,17 @@ them.*
   the ids as the runner names them, one per line; `evidence:` lists paths for
   the other methods. A test verification without tests is coverage (`W-VER-NO-TEST`).
   The outcome is never in the language.
-- **Constraint.** `category:` (argos's subdirectory), `bok:` for the articles
+- **Constraint.** `category:` (the category it applies to, such as `language`), `bok:` for the articles
   that ground it. Applies to entities through `@constraint`.
 - **One-line form.** `requirement REQ-00002-1: title` and
   `constraint CST-00009-1: title`; a body can be added later.
 - **Where.** A separate file that reopens the package is the normal place;
   nesting is for ad-hoc views.
 - **Checks.** An approved requirement nothing verifies, and a verification by
-  test with no tests, are coverage, not findings: what is not yet written
-  (DS-216), answered by `ds query <workspace> coverage`.
+  test with no tests, are coverage, not findings: what is not yet written,
+  answered by `ds query <workspace> coverage`.
 
-## 3b. Visibility (`tests/corpus/visibility`, decided 2026-11-05)
+## 5. Visibility (`tests/corpus/visibility`, decided 2026-11-05)
 
 - One rule at every level: a box connects to another through a public child. A
   package's public children are its interfaces and modules, a module's its classes
@@ -293,7 +294,7 @@ them.*
   A public member showing a private type is `W-PRIVATE-LEAK`. Dependencies between
   boxes stay derived from calls and types (`ds query <workspace> coupling`).
 
-## 4b. Interfaces (`tests/corpus/interfaces`, decided 2026-11-05)
+## 6. Interfaces (`tests/corpus/interfaces`, decided 2026-11-05)
 
 - An interface is an external interface of a process, or of a library when it
   is binary. It lives in a package, at any level: `interface shell { }` is
@@ -315,22 +316,22 @@ them.*
 - `@interface shell` says a class realises it. A sequence or a state may sit
   directly in a package.
 
-## 5. Diagrams
+## 7. Diagrams
 
 - `diagram CL_X { kind: class | sequence | requirement | state | table | interface | tour; include: …; exclude: …; open: …; close: …; cut: …; unfold: …; fold: …; depth: n; neighbours: n; hide: fields, methods; show: ownership, multiplicity, operators, notes, derived-stereotypes }`.
 - `include` takes ids, a module (`ds@ds` or `ds@ds::*`) or a package
   (`ds@*`), read alike by every kind of diagram. A pattern that names what nothing declares is `W-DIAGRAM-UNDECLARED`.
 - `neighbours: n` widens a class diagram by what its boxes relate to, `n` steps away. The walk
   ends at the first step that adds nothing, so a number past what the diagram reaches draws the
-  reach (DS-362). `W-DIAGRAM-NEIGHBOURS` for anything but a number.
+  reach. `W-DIAGRAM-NEIGHBOURS` for anything but a number.
 - A diagram is a projection: it selects and decides what to print, never
   what to draw.
-- **The cut (decided 2026-11-16, DS-229, `tests/corpus/cut`).** A cut is a set of boxes none of
+- **The cut (decided 2026-11-16, `tests/corpus/cut`).** A cut is a set of boxes none of
   which holds another: what is above it stays open, and everything below it is drawn as the
   outermost closed box around it. It is written as what closes and what opens, never as its
   frontier, so whatever is written is a cut, and one branch may go down to its classes while
   another stays one box. There are no numbered levels.
-  The words (decided 2026-11-16, DS-228), one for each thing: a **cut** is the flat layer; boxes
+  The words (decided 2026-11-16), one for each thing: a **cut** is the flat layer; boxes
   **open** and **close**; calls **unfold** and **fold**; what lies below a cut is **lifted** onto
   it (a relation, a message, what answers to a requirement). The two ends of the axis are the
   **high level** and the **detail**, never a level with a number; and depth counts calls, so it
@@ -346,34 +347,34 @@ them.*
   - `cut: HLD_Till` takes the cut of that diagram, and what the diagram writes itself is added.
   - A diagram that writes none of them draws everything open. The outermost package is the
     drawing itself and never closes.
-  A closed box shows only its public children, as a class shows its members (DS-244): a
+  A closed box shows only its public children, as a class shows its members: a
   compartment for each kind of thing it offers, packages, modules, interfaces, classes,
   dataclasses, enums and functions, each by name and with the badge a box of its own would
   carry. An edge that loses an end to it is lifted, and
-  between boxes it is one of two things (2026-11-16, DS-230): a structural bond, a solid arrow,
+  between boxes it is one of two things (2026-11-16): a structural bond, a solid arrow,
   when one owns, refers to, derives from or realises something of the other; a use, a dashed
   arrow, when it names a type of the other, calls it, sends it a message or declares its use.
   Each is drawn once between two boxes, and what stays inside a closed box is not drawn. A use
   between two boxes says the interfaces of the one it reaches that the other goes through, a line
   each with the operations asked (`engine: check, render`), as what the arrow says when pointed
-  at (2026-11-17, DS-266); a use through no interface says nothing. A behaviour that crosses
+  at (2026-11-17); a use through no interface says nothing. A behaviour that crosses
   boxes counts too, so an interface reaches what handles it: the component view is derived,
   never written. `ds query <workspace> shows <diagram>` answers with the same cut. A pattern
   that names no box, or a `cut:` that names no diagram, is `W-DIAGRAM-UNDECLARED`.
-- **A sequence and a requirement diagram stand on the same cut (2026-11-16, DS-231).** In a
+- **A sequence and a requirement diagram stand on the same cut (2026-11-16).** In a
   sequence diagram a closed box is one lifeline for everything inside it. A message between two
   things of one closed box is not drawn; one that crosses is drawn between the two lifelines,
   and into a closed box it says which child takes it (`Desk::sell(item)`). A frame of the detail
   is kept around what crosses inside it. In a requirement diagram what answers to a requirement
   is the box that stands for it. `cut: HLD_Shop` in either makes them agree with the boxes
   drawn. `level: module` is gone: it is written `close: module`.
-- **A table (2026-11-17, DS-251)** draws a machine as a table:
+- **A table (2026-11-17)** draws a machine as a table:
   `diagram TB_Order { kind: table; include: shop@order::Order }`. Its events go down and its
   states across, in the order the machine writes them; a cell says where the event takes the state
   (`Paid`, `Paid [enough]`, `Paid / Held`), and is empty where the machine has no jump. Over it,
   what the behaviours written do: the heading of a row says who calls its event, and a cell in
   which a behaviour calls an event against the machine (`W-STATE-ORDER`) names that behaviour.
-- **A table of anything (2026-11-17, DS-268)** says its rows as a rule says what it speaks about,
+- **A table of anything (2026-11-17)** says its rows as a rule says what it speaks about,
   and a column per question:
   `diagram TB_Reqs { kind: table; for requirement r in shop; where r.status = "approved";
   column requirement: r.id; column says: r.title; column kept: x where x satisfies r;
@@ -385,12 +386,12 @@ them.*
   in a rule alike, and an artefact is in the box it is written in. A cell too long for a line
   goes on several.
   The state diagram shows the ways through; the table shows every pair the machine says nothing of.
-- **A tour (2026-11-16, DS-245)** is one diagram that relates a behaviour to the boxes it crosses:
+- **A tour (2026-11-16)** is one diagram that relates a behaviour to the boxes it crosses:
   `diagram TOUR_Buy { kind: tour; include: shop@shell::buy; close: module }`, with the fields of
   a sequence diagram. It draws two parts on one cut: who takes part, as boxes with the relations
   between them, and the sequence. Each lifeline is one box of the other part. The playground
   plays it step by step: the message in the sequence, and the two boxes it joins.
-- **The calls a sequence follows (DS-231)** are a cut of their own, written the same way.
+- **The calls a sequence follows** are a cut of their own, written the same way.
   - `fold:` names the calls that are not followed: `fold: shop@warehouse` every call that lands
     in that box, `fold: shop@sales@till::Till::charge` one operation. Every other call is followed.
   - `unfold:` names the calls that are followed, whatever `fold:` says. Written alone it folds
@@ -405,7 +406,7 @@ them.*
   from the initial state down, a jump with its event and guard, a jump to the same
   state as a loop, and of a view its text and what binds it.
 
-## 6. Questions (`ds query`, SREQ-00011-1)
+## 8. Questions (`ds query`, SREQ-00011-1)
 
 - `ds query <workspace> <question> [subject] [--json]`. Every answer is a line
   `kind  identity  detail`, so one answer feeds the next question or a drawing.
@@ -416,7 +417,9 @@ them.*
   by, and what verifies each), `behaviours <id>` (the sequences and state
   machines of a method or class), `shows <diagram>` (what the drawing would
   show: the projection itself answers), `findings [file]`, `coupling`, and
-  `failures <operation>` (what escapes it and the way it comes up), and
+  `failures <operation>` (what escapes it and the way it comes up),
+  `walkthroughs [walkthrough]` (the walkthroughs, each with its title, or the
+  steps of one in order, with what each shows), and
   `coverage [identity]`: what is not yet written, which the check does not
   report (an operation with no sequence, an outcome with no scenario, a use
   case nothing realises, a requirement nothing verifies, a verification with no

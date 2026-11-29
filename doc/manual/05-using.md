@@ -232,6 +232,11 @@ driftspec is young. This is what the release leaves out, so that nothing here su
   libraries and binaries a system is built into, are not part of the language yet.
 - **A sequence does not say that it creates an object**, and a message sent to a collection has
   no meaning of its own yet.
+- **Conditions and guards are sentences.** The condition of an `alt`, an `opt` or a `loop`, and the
+  guard of a transition, are kept as you write them and drawn; ds reads nothing in them and checks
+  nothing about them.
+- **No asynchrony, parallelism or quantities.** A message is a call that returns; a sequence has no
+  parallel frame, and a design states no budget of time, memory or count.
 - **Two versions of a design are not compared.** An earlier `ds diff` was taken out before this
   release; it may come back.
 - **Built and tested on Linux, Windows and macOS (Apple silicon); no Intel Mac wheel yet, and not
