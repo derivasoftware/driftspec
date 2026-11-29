@@ -20,6 +20,15 @@ class TestRelease:
             assert f"## {names[name]}" in NOTICES, name  # its licence text
             assert f"| {version} |" in NOTICES, name  # the version that is built, in the table
 
+    def test_every_package_the_build_takes_by_name_has_its_notice(self):
+        # driftcore and any other package of the fleet, taken by name and never pinned (cmake/fleet.cmake, DS-577):
+        # its row in the table and its licence section, as each pinned third party has
+        packages = re.findall(r"^fleet_package\((\w+)\)", (ROOT / "CMakeLists.txt").read_text(), re.M)
+        assert packages, "the build takes driftcore by name"
+        for name in packages:
+            assert f"## {name}" in NOTICES, name
+            assert f"| {name}," in NOTICES, name
+
     def test_the_wheel_and_the_site_ship_the_notices(self):
         wheel = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["scikit-build"]["wheel"]
         assert "THIRD_PARTY_NOTICES.md" in wheel["license-files"]
