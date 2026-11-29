@@ -617,3 +617,44 @@ package p {
             (property_term
               (name))
             (string)))))))
+
+==============================================================
+logic: true and false are constants, never a variable (DS-617)
+==============================================================
+
+package p {
+  rule nothing-flaky {
+    for class c in p@m
+    never c.flaky = true
+    where c.steady != false
+  }
+}
+
+---
+
+(source_file
+  (package
+    (name)
+    (rule
+      (name)
+      (rule_for
+        (range
+          (name)
+          (name)
+          (qualified_name
+            (package_prefix)
+            (name))))
+      (rule_never
+        (literal
+          (compare_atom
+            (field_term
+              (name)
+              (name))
+            (boolean))))
+      (rule_where
+        (literal
+          (compare_atom
+            (field_term
+              (name)
+              (name))
+            (boolean)))))))

@@ -1995,7 +1995,7 @@ module ds {
         A call of a sequence is a message entity that calls an operation; arg(k, p, v) holds when
         the call k passes to the parameter p of what it calls a value v written as a literal in the
         sequence, a number or a string. Values compare numbers as numbers and anything else as
-        written. A call that passes a name instead of a literal has no arg fact for that parameter,
+        written; true and false are constants, the words a field holds, never a variable. A call that passes a name instead of a literal has no arg fact for that parameter,
         so a rule that asks for one in its where leaves it out: undecided in the design, it is
         neither kept nor broken. A broken rule is reported at the first thing it ranges over, the
         call in its sequence.
@@ -2009,6 +2009,7 @@ module ds {
         tests:
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ARuleOfAMemberIsKeptOrBrokenByTheLiteralsItsCallsPass
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ValuesCompareNumbersAsNumbersAndTheRestAsWritten
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.TrueAndFalseAreConstantsAndCompareWithTheWordAFieldHolds
       }
     }
 

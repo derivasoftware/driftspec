@@ -22,6 +22,9 @@ model::Term FormulaBinder::termOf(const drift::core::parse::TreeReader& reader, 
   // name(x), id(x), kind(x): what the entity bound to x is (DS-403)
   if (TreeReader::is(node, "property_term"))
     return {reader.fieldText(node, Field::of), true, false, "", reader.fieldText(node, Field::property)};
+  // true and false are constants (DS-617): the word a field holds, as a text compares, so `c.flaky = true` reads
+  // `flaky: true`; before, a bare true was a variable and bound to anything
+  if (TreeReader::is(node, "boolean")) return {"\"" + text + "\"", false, true};
   if (!TreeReader::is(node, "qualified_name")) return {text, false, true};  // a number or a string: a value
   // a bare name is a variable; an entity is always written qualified (the form decides, nothing is guessed)
   return {text, !model::Identity(text).isQualified(), false};
