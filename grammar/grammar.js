@@ -3,7 +3,8 @@
  * behaviour, read per workspace. Consumer-neutral tree-sitter grammar: the
  * same parser serves the engine, the language server and the editors.
  *
- * Static part follows rules R10–R19 (tests/corpus/static/static.ds).
+ * The static part follows the decisions R8 and R12–R19 of doc/guide.md, section 2
+ * (tests/corpus/static/static.ds); R10 and R11 are scope, section 1.
  */
 
 const NAME = /[A-Za-z_][A-Za-z0-9_]*(-[A-Za-z0-9_]+)*/;

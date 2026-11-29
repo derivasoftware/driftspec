@@ -1,13 +1,13 @@
 # How we design
 
-*Practices agreed with the Owner while cleaning up DriftSpec (2026-11-09, DS-111,
-DS-125, DS-138). They are ours: the way this project is built, not checks DriftSpec
+*Practices agreed with the Owner while cleaning up driftspec (2026-11-09). They are
+ours: the way this project is built, not checks driftspec
 ships for anybody. What is C++ design in general lives in the C++ guide of argos,
 `GUIDE-cpp-design` (argos-implementation-cpp14): interfaces as a module's contract,
 the naming of interfaces (`I<Name>`) and abstract classes (`A<Name>`), abstract
 classes as a justified exception, a step that changes state or reads it, generic
 pieces only where they save our own work, ownership at the boundary. This page
-keeps what is particular to DriftSpec. Each practice says whether a rule in the
+keeps what is particular to driftspec. Each practice says whether a rule in the
 project's design already checks it, or what the rule language still lacks.*
 
 ## A fact lives in one place
@@ -25,7 +25,8 @@ What is asked from outside is a requirement (what the system is or has), a use
 case (what happens) or a constraint (what always or never holds), as
 `perspectives.md` says. How we build the system is not a requirement: a
 principle of construction is a constraint of the project, and a rule in the
-design makes it real. *Rules answering to constraints wait for DS-110.*
+design makes it real: the rule carries `@constraint`, and an approved constraint
+that nothing checks is `W-CST-NO-VERIFICATION`.
 
 Bug fixes, optimizations and refactors add no requirement: they go to the
 requirement that already owns the behaviour, with the regression test it should
@@ -34,7 +35,7 @@ have had.
 ## A refactor proves it changed nothing
 
 A refactor keeps the output identical, and we show it: export, scene, check and
-every diagram of every example, of DriftSpec's design and of the sandbox, compared
+every diagram of every example and of driftspec's design, compared
 byte for byte with `main`. A difference is a defect of the refactor until it is
 explained. `tools/same.sh <ds-of-main> <ds-of-the-branch>` does the comparison over
 the design and every example.
@@ -47,9 +48,9 @@ Code comes after the design is settled.
 
 ## Rules that already check these practices
 
-On the checker's proposal (`checkp`, the live viewer, DS-138): `checker-knows-no-step`
-(the checker depends on `IStep`, never on a concrete step). It moves into
-DriftSpec's own design when the checker is split. That every step implements
-`IStep`, and the naming of interfaces and abstract classes, wait for DS-107, which
-lets a rule read a class's name and its derived stereotypes; they will be rules of
-this project.
+They are rules of driftspec's own design. The checker holds its steps as `IStep`
+and names none of the concrete ones (`checker-knows-steps-as-istep`), and no step
+depends on another (`no-step-knows-another`), in `design/ds/check.ds`. A pure
+interface is named `I` and a capital, a class with abstract and concrete members
+`A` and a capital, and a family is reached through its interface
+(`design/ds/conventions.ds`).
