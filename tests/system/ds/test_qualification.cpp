@@ -13,6 +13,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <limits>
 #include <map>
 #include <nlohmann/json.hpp>
@@ -361,6 +362,40 @@ TEST_F(TestQualification, TheViewerOpensFramedOnTheDiagramNamed) {
 }
 
 // SREQ-00008-1: the grammar and its queries, for editors
+// FUN-13, SIN-18 (DS-618): an editor folds every block the grammar writes between braces and colours every word it
+// reserves. Read from the grammar itself, so a block or a keyword added to it is told here, not found later in an editor.
+TEST_F(TestQualification, EveryBlockOfTheGrammarFoldsAndEveryWordItReservesIsHighlighted) {
+  std::ifstream in(std::string(DRIFTSPEC_SOURCE_DIR) + "/grammar/src/grammar.json");
+  ASSERT_TRUE(in.good());
+  const auto grammar = nlohmann::json::parse(in);
+  const auto read = [](const std::string& query) {
+    std::ifstream q(std::string(DRIFTSPEC_SOURCE_DIR) + "/grammar/queries/" + query);
+    return std::string((std::istreambuf_iterator<char>(q)), std::istreambuf_iterator<char>());
+  };
+  const std::string folds = read("folds.scm"), highlights = read("highlights.scm");
+  // the strings a rule writes itself, not through the rules it names
+  std::function<void(const nlohmann::json&, std::set<std::string>&)> strings = [&](const nlohmann::json& r, std::set<std::string>& out) {
+    if (r.value("type", "") == "STRING") out.insert(r["value"].get<std::string>());
+    if (r.contains("members"))
+      for (const auto& m : r["members"]) strings(m, out);
+    if (r.contains("content")) strings(r["content"], out);
+  };
+  const std::regex word("[a-z][a-z-]*");
+  int blocks = 0;
+  for (const auto& [name, rule] : grammar["rules"].items()) {
+    std::set<std::string> written;
+    strings(rule, written);
+    if (name[0] != '_' && written.count("{")) {
+      ++blocks;
+      EXPECT_NE(folds.find("(" + name + ")"), std::string::npos) << name << " is a block that folds.scm does not fold";
+    }
+    for (const auto& w : written)
+      if (std::regex_match(w, word))
+        EXPECT_NE(highlights.find("\"" + w + "\""), std::string::npos) << "'" << w << "' is reserved and highlights.scm does not colour it";
+  }
+  EXPECT_GE(blocks, 20);
+}
+
 TEST_F(TestQualification, TheGrammarShipsWithQueriesThatNameItsNodes) {
   std::ifstream types(std::string(DRIFTSPEC_SOURCE_DIR) + "/grammar/src/node-types.json");
   ASSERT_TRUE(types.good());

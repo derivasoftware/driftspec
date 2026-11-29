@@ -152,13 +152,19 @@ package driftspec {
   verification SVER-00008-1 {
     status: approved
     @requirement SREQ-00008-1
-    title: System tests confirm the grammar ships with queries that name its nodes
+    title: System tests confirm the grammar ships with queries that name its nodes, fold every block it writes and colour every word it reserves
     text:
       Every node the highlight and fold queries name is a node the generated
       grammar defines, so an editor loading them never gets an invalid query.
+      Every rule of the grammar written between braces folds, and every word
+      it reserves is coloured, both read from the generated grammar, so a
+      block or a keyword added later is told by the test. Revision note
+      (DS-618): the folds and the reserved words were added after the audit
+      found ten blocks unfolded and true and false uncoloured (FUN-13, SIN-18).
     method: test
     tests:
       tests/system/ds/test_qualification.cpp::TestQualification.TheGrammarShipsWithQueriesThatNameItsNodes
+      tests/system/ds/test_qualification.cpp::TestQualification.EveryBlockOfTheGrammarFoldsAndEveryWordItReservesIsHighlighted
   }
 
   verification SVER-00009-2 {
