@@ -125,6 +125,25 @@ TEST_F(TestAuditDefects, AnAttributeThatOwnsAnInterfaceIsToldToWriteRefs) {
   EXPECT_NE(kind[0].find("write - refs api"), std::string::npos);
 }
 
+// SIN-19 (DS-619): a star selects many, in a diagram or a rule; written as a base, `: *` related nothing and said
+// nothing, and `: p@m::*` said the class inherits the module. Both are E-RELATION-KIND, naming the star
+TEST_F(TestAuditDefects, AStarWrittenAsABaseIsToldABaseIsOneClass) {
+  load(
+      "package p {\n"
+      "  module m {\n"
+      "    class B { }\n"
+      "    class A : * { }\n"
+      "    class C : p@m::* { }\n"
+      "  }\n"
+      "}\n");
+  ASSERT_TRUE(parsed);
+  const auto kind = said("E-RELATION-KIND");
+  ASSERT_EQ(kind.size(), 2u);
+  EXPECT_NE(kind[0].find("p@m::A names * as its base: a star selects many"), std::string::npos) << kind[0];
+  EXPECT_NE(kind[1].find("p@m::C names p@m::* as its base"), std::string::npos) << kind[1];
+  for (const auto& r : model.index().all()) EXPECT_NE(r.kind, "inherits") << r.from << " -> " << r.to;
+}
+
 TEST_F(TestAuditDefects, AProtectedMemberIsHiddenFromAClassThatDoesNotDeriveFromIt) {
   load(
       "package shop {\n"
