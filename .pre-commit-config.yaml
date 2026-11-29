@@ -3,7 +3,7 @@
 # project's `pre-commit run --all-files` green out of the box.
 # generated parser sources are tree-sitter's, not ours; the golden outputs are
 # ds's, byte for byte (DS-395): no hook may rewrite their whitespace
-exclude: ^(grammar/src/|third_party/|tests/system/python/golden/expected/)
+exclude: ^(grammar/src/|third_party/|tests/system/python/golden/expected/|tests/identity/probe-)
 repos:
   - repo: local
     hooks:
