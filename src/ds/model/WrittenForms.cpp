@@ -93,7 +93,7 @@ std::map<Kind, std::pair<std::string, std::string>> Metamodel::writtenForms() {
   return {
       {Kind::Package,
        {"package <name> { ... }\npackage <outer>@<inner> { ... }      reopens the nested package <inner>\nlanguage: cpp | c | "
-        "python | typescript | lua     what its code is written in; what it holds says the same unless it says otherwise",
+        "python | typescript | lua     what its code is written in; everything inside it is written in the same, unless it says otherwise",
         "package shop {\n  module store { }\n}\n"}},
       {Kind::Module,
        {"[-] module <name> { ... }\nlanguage: <language>     only when it differs from the box around it",
@@ -143,7 +143,8 @@ std::map<Kind, std::pair<std::string, std::string>> Metamodel::writtenForms() {
       {Kind::Method,
        {"+|-|# [abstract | static | const] <name>[<T>](<param>: <type>, ...) [-> <type>] [fails <Failure>, ... | fails nothing] [{ "
         "body }]\nin a class; named like the class, "
-        "it is a constructor; named ~ and the class, its destructor, which no interface counts against\na type is written as the code "
+        "it is a constructor; named ~ and the class, it is the destructor, which is not part of the class's contract\na type is written as "
+        "the code "
         "writes it; *args and **kwargs are parameter names like any other",
         kShopClass}},
       {Kind::Attribute,
@@ -180,7 +181,7 @@ std::map<Kind, std::pair<std::string, std::string>> Metamodel::writtenForms() {
        {"usecase <ID> [<name>(<param>: <type>, ...) [-> <type>]] [: <generic ID>] {\n  title: <what it is for>\n  status: draft | "
         "approved | obsolete\n  @requirement <ID>\n  outcome default: <what is obtained>\n  outcome <scenario> [-> <type>]: <what is "
         "obtained instead>\n}\nan interface operation realises it: operation <name>(...) -> <type> : <UC ID>\nit names no "
-        "interface: whoever drives the interface, the contract is the same",
+        "interface: the contract is the same whichever interface drives it",
         kShopUseCase}},
       {Kind::Rule,
        {"rule <name> {\n  title: <what it states>\n  @requirement <ID>\n  for <kind> <variable> [in <box>], ...\n  where <literals>\n"

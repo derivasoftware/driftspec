@@ -312,7 +312,7 @@ package driftspec@ds {
       + run() -> service::Outcome fails std::runtime_error, BadRequest, driftcore@drift@core::emit::NotImplemented
     }
 
-    // ds render: UC-00002-1 through see-design for every format, the scene and the page, a diagram's IR, layout and
+    // ds render: UC-00002-2 through see-design for every format, the scene and the page, a diagram's IR, layout and
     // cells, and its drawings in svg and text (DS-474). The door draws nothing of a workspace and holds no model; what
     // it draws itself is a render-IR document someone else produced, which has no workspace and no use case.
     class RenderCommand : ICommand {
@@ -371,7 +371,7 @@ package driftspec@ds {
     class Disk {
       @requirement REQ-00205-1
       + static isDirectory(path: std::string) -> bool
-      + static holdsDesign(dir: std::string) -> bool             // a directory with no .ds file under it is no workspace
+      + static holdsDesign(dir: std::string) -> bool             // a directory with no .ds file under it is not a workspace
       + static whyNoWorkspace(dir: std::string) -> std::string   // "" when it is one
       + static files(dir: std::string) -> api::Files fails std::runtime_error
       + static readable(path: std::string) -> bool

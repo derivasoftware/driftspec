@@ -60,7 +60,7 @@ service::Outcome ExportCommand::run() const {
   return outcome;
 }
 
-// ---- render (UC-00002-1) ---------------------------------------------------------------------------------------
+// ---- render (UC-00002-2) ---------------------------------------------------------------------------------------
 
 std::string RenderCommand::summary() const { return "look at the design: the whole model in the viewer, or one diagram drawn"; }
 

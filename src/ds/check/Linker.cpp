@@ -125,7 +125,8 @@ void Linker::resolveReference(const bind::Reference& reference) {
     // links were resolved here (DS-116)
     if (reference.expectedKind != model::Kind::UseCase && context_->reported().insert(target).second) {
       context_->report(context_->metamodel().finding(model::Code::W_REF_UNDECLARED,
-                                                     metamodel_->nameOf(expected.kind) + " '" + reference.target + "' is referenced by " +
+                                                     metamodel_->nameOf(expected.kind) + " " +
+                                                         model::Identity(reference.target).diagramName() + " is referenced by " +
                                                          reference.from + " but declared nowhere in the workspace",
                                                      reference.location, reference.from));
     }

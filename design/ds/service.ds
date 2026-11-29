@@ -82,7 +82,7 @@ package driftspec@ds {
   interface see-design {
     kind: library
     transport: in process, linked
-    operation viewer(model: model::Model) -> scene::SceneDocument : UC-00002-1 {
+    operation viewer(model: model::Model) -> scene::SceneDocument : UC-00002-2 {
       @requirement REQ-00261-1
     }
   }
@@ -334,7 +334,7 @@ package driftspec@ds {
       + run(model: model::Model, request: Request, sink: driftcore@drift@core::emit::ISink) -> Outcome fails BadRequest, driftcore@drift@core::emit::NotImplemented
     }
 
-    // UC-00002-1: see the design, the viewer's scene or its page, or a diagram drawn; every drawing of a workspace is
+    // UC-00002-2: see the design, the viewer's scene or its page, or a diagram drawn; every drawing of a workspace is
     // drawn here (DS-474), so no door draws. Its request contract, the arguments it reads:
     //   format     json (the scene) · html (the viewer's page) · ir, layout, cells, svg, text (a diagram); any other is
     //              NotImplemented

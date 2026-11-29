@@ -31,7 +31,7 @@ class CheckDesign : public IUseCase {
   const model::Metamodel& metamodel_;
 };
 
-/// UC-00002-1, see a design: the viewer's scene or its page, or one diagram drawn, as interface see-design's viewer()
+/// UC-00002-2, see a design: the viewer's scene or its page, or one diagram drawn, as interface see-design's viewer()
 /// and diagram() promise (DS-474). Asked format json (the scene) or html (the page, framed on what the diagram asked
 /// shows, or on the identities of focus), or a diagram's layout, cells, ir, svg or text. Every drawing is drawn here,
 /// so no door draws: the structure is described into the sink lent, a drawing and the page handed to it as a verbatim

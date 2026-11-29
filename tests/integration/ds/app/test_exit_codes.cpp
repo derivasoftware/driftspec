@@ -113,7 +113,7 @@ TEST_F(TestExitCodes, APathThatIsNoWorkspaceIsSaidAndEveryVerbExitsTwo) {
     EXPECT_EQ(ran.code, 2) << verb;
     EXPECT_EQ(ran.err, "cannot read " + file + ": not a directory\n") << verb;
     words[2] = empty;
-    EXPECT_EQ(run(words).err, "no .ds file under " + empty + ": it is no workspace\n") << verb;
+    EXPECT_EQ(run(words).err, "no .ds file under " + empty + ": it is not a workspace\n") << verb;
   }
   const std::string missing = (root / "missing").string();
   const Ran nothing = run({"ds", "render", missing, "-f", "svg"});

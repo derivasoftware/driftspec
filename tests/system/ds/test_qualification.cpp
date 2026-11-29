@@ -435,7 +435,7 @@ TEST_F(TestQualification, EveryKindOfDiagramIsAViewOfTheModel) {
   EXPECT_FALSE(state["edges"].empty());
 }
 
-// SREQ-00002-1: a path that is no workspace is bad usage on every command, the same way
+// SREQ-00002-1: a path that is not a workspace is bad usage on every command, the same way
 TEST_F(TestQualification, EveryCommandTreatsAPathThatIsNoWorkspaceAsBadUsage) {
   const std::string tmp = scratch("ds-nowhere");
   std::filesystem::create_directories(tmp + "/empty");
@@ -448,7 +448,7 @@ TEST_F(TestQualification, EveryCommandTreatsAPathThatIsNoWorkspaceAsBadUsage) {
   std::filesystem::remove_all(tmp);
 }
 
-// SREQ-00002-1: a path that is no workspace is a command line to correct, not a design with errors
+// SREQ-00002-1: a path that is not a workspace is a command line to correct, not a design with errors
 TEST_F(TestQualification, CheckingAPathThatIsNoWorkspaceIsBadUsage) {
   EXPECT_EQ(ds("check /nonexistent/workspace").code, 2);
   EXPECT_EQ(ds("check " + examples("static")).code, 1);  // its oracle carries errors: the design fails, exit 1

@@ -31,7 +31,7 @@ Outcome CheckDesign::run(const model::Model& model, const Request& request, drif
   return {"errors", std::to_string(document.errors) + (document.errors == 1 ? " error is" : " errors are") + " among the findings"};
 }
 
-// ---- UC-00002-1 ------------------------------------------------------------------------------------------------
+// ---- UC-00002-2 ------------------------------------------------------------------------------------------------
 
 scene::SceneDocument SeeDesign::viewer(const model::Model& model) const { return scene::Scene(model, metamodel_).build(); }
 

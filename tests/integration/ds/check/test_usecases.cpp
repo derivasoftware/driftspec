@@ -12,7 +12,7 @@
 
 namespace {
 
-/// Use cases (REQ-00081-1, REQ-00082-1): a contract with its outcomes, realised by interface
+/// Use cases (REQ-00081-1, REQ-00082-2): a contract with its outcomes, realised by interface
 /// operations, specialised by a specific one; over examples/hola, and over small workspaces that
 /// break one rule each.
 class TestUseCases : public ::testing::Test {

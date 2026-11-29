@@ -30,7 +30,7 @@ std::vector<Answer> Query::ask(const std::string& question, const std::string& s
   const bool aboutWhat = (question == "entities" || question == "findings" || question == "coverage") && !subject.empty() && !ofFile;
   if ((aboutOne || aboutWhat) && !known(subject)) {
     const std::vector<std::string> near = nearTo(subject);
-    std::string detail = "nothing in the model is named so";
+    std::string detail = "nothing in the model has that name";
     for (size_t i = 0; i < near.size(); ++i) detail += (i ? ", " : "; did you mean ") + near[i];
     return {{"error", subject, detail}};
   }
@@ -281,7 +281,7 @@ std::vector<Answer> Query::walkthroughs(const std::string& subject) const {
     for (const auto& s : w.steps) out.push_back({"step", s.id, s.title + " → " + s.show + (s.scenario.empty() ? "" : " / " + s.scenario)});
     return out;
   }
-  return {{"error", subject, "no walkthrough is named so: ds query <workspace> walkthroughs lists them"}};
+  return {{"error", subject, "no walkthrough has that name: ds query <workspace> walkthroughs lists them"}};
 }
 
 }  // namespace query
