@@ -22,6 +22,22 @@ namespace api {
 // closing brace at the indentation of the line that opened it): the first line that opens a block and is
 // followed, before its brace, by a line written at its own indentation or outside it. Empty when every block
 // closes where it should, or when the file is not written that way (DS-304).
+// A name is ASCII letters, digits, _ and - (the grammar's NAME): where a file stops at a letter that is none of them, the
+// letter is what to change, and the parser's detail alone does not say so (DS-620, audit SIN-16)
+std::string Api::nonAsciiAt(const std::string& text, int line, int column) {
+  std::size_t at = 0;
+  for (int n = 1; n < line && at != std::string::npos; ++n) {
+    at = text.find('\n', at);
+    if (at != std::string::npos) ++at;
+  }
+  if (at == std::string::npos || column < 1) return "";
+  at += static_cast<std::size_t>(column - 1);  // the column counts bytes
+  if (at >= text.size() || static_cast<unsigned char>(text[at]) < 0x80) return "";
+  std::size_t end = at + 1;  // the bytes that continue it, 10xxxxxx
+  while (end < text.size() && (static_cast<unsigned char>(text[end]) & 0xC0) == 0x80) ++end;
+  return text.substr(at, end - at);
+}
+
 Unclosed Api::unclosedBlock(const std::string& text) {
   struct Open {
     std::size_t indent;
@@ -85,7 +101,9 @@ Bound Api::bound(const std::vector<drift::core::parse::ParsedFile>& files) const
             "the file does not parse: `" + u.opener + "` is not closed; line " + std::to_string(u.until) + " is written outside it",
             {parsed.path, u.line, 1}));
       } else {
-        const std::string detail = parsed.errorDetail.empty() ? "" : ": " + parsed.errorDetail;
+        std::string detail = parsed.errorDetail.empty() ? "" : ": " + parsed.errorDetail;
+        const std::string letter = nonAsciiAt(parsed.text, parsed.errorLine, parsed.errorColumn);
+        if (!letter.empty()) detail += "; a name is written in ASCII letters, digits, _ and -, and " + letter + " is not one";
         model.report(metamodel_.finding(model::Code::E_SYNTAX, "the file does not parse" + detail,
                                         {parsed.path, parsed.errorLine, parsed.errorColumn}));
       }

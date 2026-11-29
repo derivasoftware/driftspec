@@ -80,6 +80,8 @@ class Api {
  private:
   /// The block a file leaves open, read from its indentation (CST-00007-1, DS-304, DS-477).
   static Unclosed unclosedBlock(const std::string& text);
+  /// The character written where a file stops parsing when it is no ASCII one (é, ñ), whole; "" otherwise (DS-620).
+  static std::string nonAsciiAt(const std::string& text, int line, int column);
 
   const model::Metamodel& metamodel_;
 };

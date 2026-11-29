@@ -52,6 +52,21 @@ TEST_F(TestCutFile, OneWrongLineInABlockLeavesWhatIsAroundIt) {
       << unmarked[0]["message"];
 }
 
+// SIN-16 (DS-620): a name in a letter that is not ASCII stopped the file with the parser's detail alone; it now says
+// which letter, and how a name is written
+TEST_F(TestCutFile, AFileThatStopsAtALetterThatIsNotAsciiSaysWhichAndHowANameIsWritten) {
+  const auto all = findings({{"a.ds", "package p {\n  module almac\xc3\xa9n {\n    class A { }\n  }\n}\n"}});
+  ASSERT_EQ(all.size(), 1u);
+  EXPECT_EQ(all[0]["code"], "E-SYNTAX");
+  EXPECT_EQ(all[0]["location"]["line"], 2);
+  EXPECT_NE(all[0]["message"].get<std::string>().find("a name is written in ASCII letters, digits, _ and -, and \xc3\xa9 is not one"),
+            std::string::npos)
+      << all[0]["message"];
+  // an error at an ASCII character says nothing of it
+  const auto plain = findings({{"b.ds", "package p {\n  module m {\n    class A { ?\n  }\n}\n"}});
+  for (const auto& f : plain) EXPECT_EQ(f["message"].get<std::string>().find("ASCII"), std::string::npos) << f["message"];
+}
+
 TEST_F(TestCutFile, WhatOnlyEchoesTheCutGoesAndTheOtherFilesKeepTheirFindings) {
   // a.ds loses the rest of its module to the lost brace; b.ds names what was cut, and breaks a rule of its own
   const std::string cut = "package p {\n  module m {\n    class A {\n      + run() -> int\n\n    class B { }\n  }\n}\n";
