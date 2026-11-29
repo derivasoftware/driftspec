@@ -82,6 +82,9 @@ class Api {
   static Unclosed unclosedBlock(const std::string& text);
   /// The character written where a file stops parsing when it is no ASCII one (é, ñ), whole; "" otherwise (DS-620).
   static std::string nonAsciiAt(const std::string& text, int line, int column);
+  /// The errors of a file that are its own, in order: a closing brace left over or missing after another error is the
+  /// block that error broke, and a second error on a line already said is the same mistake again (DS-654).
+  static std::vector<drift::core::parse::FileError> independentErrors(const std::vector<drift::core::parse::FileError>& errors);
 
   const model::Metamodel& metamodel_;
 };

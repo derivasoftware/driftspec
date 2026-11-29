@@ -67,6 +67,27 @@ TEST_F(TestCutFile, AFileThatStopsAtALetterThatIsNotAsciiSaysWhichAndHowANameIsW
   for (const auto& f : plain) EXPECT_EQ(f["message"].get<std::string>().find("ASCII"), std::string::npos) << f["message"];
 }
 
+// DS-654: a file with two mistakes said only the first; each is said now, where it is, and what only echoes one of
+// them is not: the brace an earlier error left to close, a second error on a line already said
+TEST_F(TestCutFile, EachMistakeOfAFileIsSaidAndWhatOnlyEchoesOneIsNot) {
+  const auto lines = [&](const std::string& text) {
+    std::vector<int> out;
+    for (const auto& f : findings({{"a.ds", text}}))
+      if (f["code"] == "E-SYNTAX") out.push_back(f["location"]["line"].get<int>());
+    return out;
+  };
+  // two mistakes in two packages
+  EXPECT_EQ(lines("package p {\n  module m {\n    class A {\n      margin() -> int\n    }\n  }\n}\n"
+                  "package q {\n  module n {\n    class B {\n      + bad bad bad\n    }\n  }\n}\n"),
+            (std::vector<int>{4, 11}));
+  // two misspelt openers: their closing braces, left over at the top of the file, are no mistake of their own
+  EXPECT_EQ(lines("package p {\n  module m {\n    clas A {\n      + run() -> int\n    }\n    clas B {\n      + stop() -> int\n"
+                  "    }\n  }\n}\n"),
+            (std::vector<int>{3, 6}));
+  // one wrong line is one mistake, however many places the parser stopped on it
+  EXPECT_EQ(lines("package p {\n  module m {\n    class Ni\xc3\xb1o { }\n  }\n}\n").size(), 1u);
+}
+
 TEST_F(TestCutFile, WhatOnlyEchoesTheCutGoesAndTheOtherFilesKeepTheirFindings) {
   // a.ds loses the rest of its module to the lost brace; b.ds names what was cut, and breaks a rule of its own
   const std::string cut = "package p {\n  module m {\n    class A {\n      + run() -> int\n\n    class B { }\n  }\n}\n";
