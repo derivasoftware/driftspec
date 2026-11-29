@@ -294,10 +294,10 @@ TEST_F(TestUseCases, SeeDesignAskedWholeSaysADiagramThatDidNotReadWhole) {
   // its own file does not parse: that finding, then why
   const drift::ds::service::Outcome own = ended(asked("CL_D"));
   EXPECT_EQ(own.name, "no-diagram");
-  EXPECT_EQ(
-      own.message,
-      "broken/d.ds:5:1  E-SYNTAX  the file does not parse: unexpected `package z {` at the top of the file; it takes diagram, package\n"
-      "CL_D is not drawn: a file it reads does not read whole");
+  EXPECT_EQ(own.message,
+            "broken/d.ds:5:1  E-SYNTAX  the file does not parse: unexpected `package z {` at the top of the file; it takes diagram, "
+            "package, +, -, #\n"  // a package may be marked
+            "CL_D is not drawn: a file it reads does not read whole");
   // missing, while files do not read whole: each of them, as ds check says it, then what may be why
   const drift::ds::service::Outcome gone = ended(asked("CL_Gone"));
   EXPECT_EQ(gone.name, "no-diagram");

@@ -5,7 +5,7 @@
 
 #include "tree_sitter/parser.h"
 
-enum TokenType { BLOCK_TEXT, TYPE };
+enum TokenType { BLOCK_TEXT, TYPE, ERROR_SENTINEL };
 
 void* tree_sitter_driftspec_external_scanner_create(void) { return NULL; }
 void tree_sitter_driftspec_external_scanner_destroy(void* p) { (void)p; }
@@ -125,6 +125,9 @@ static bool scan_type(TSLexer* lx) {
 
 bool tree_sitter_driftspec_external_scanner_scan(void* p, TSLexer* lx, const bool* valid) {
   (void)p;
+  /* error recovery asks for every token at once: a block or a type read then would swallow the rest of the file into
+   * one ERROR, so the scanner reads nothing and the internal lexer resynchronises on the next line (DS-614) */
+  if (valid[ERROR_SENTINEL]) return false;
   if (valid[TYPE] && !valid[BLOCK_TEXT]) return scan_type(lx);
   if (!valid[BLOCK_TEXT]) return false;
   /* The field value starts right after ':'. A block only exists when the rest

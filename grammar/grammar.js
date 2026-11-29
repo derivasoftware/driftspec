@@ -19,7 +19,9 @@ module.exports = grammar({
 
   // a type is the code's text, read by the external scanner: its brackets <> [] () balanced, up to a top-level
   // , ) ] > = { } newline, a lone :, ->, << or the word fails (DS-18)
-  externals: $ => [$.block_text, $.type],
+  // error_sentinel is used by no rule: tree-sitter marks it valid only while it recovers from an error, and the scanner
+  // then reads nothing, so one bad line stays one ERROR and its siblings parse (DS-614, audit SIN-07)
+  externals: $ => [$.block_text, $.type, $.error_sentinel],
 
   word: $ => $.name,
 

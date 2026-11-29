@@ -30,6 +30,28 @@ TEST_F(TestCutFile, ALostBraceIsReportedAtTheBlockItLeavesOpen) {
   EXPECT_NE(all[0]["message"].get<std::string>().find("`class A {` is not closed; line 6"), std::string::npos) << all[0]["message"];
 }
 
+// SIN-07 (DS-614): one wrong line inside a block, a field in an enum or a member with no mark, made the whole file one
+// ERROR and left nothing of it in the model. It is one error now, on its line, and what is around it is read.
+TEST_F(TestCutFile, OneWrongLineInABlockLeavesWhatIsAroundIt) {
+  for (const std::string& wrong :
+       {std::string("    enum E {\n      note: x\n      a, b\n    }\n"), std::string("    class E {\n      margin() -> int\n    }\n")}) {
+    const std::string text = "package p {\n  module m {\n" + wrong + "    class B { }\n  }\n}\n";
+    const auto all = findings({{"a.ds", text}});
+    ASSERT_EQ(all.size(), 1u) << wrong;
+    EXPECT_EQ(all[0]["code"], "E-SYNTAX");
+    EXPECT_EQ(all[0]["location"]["line"], 4) << wrong;  // the wrong line, not the top of the file
+    const auto exported = nlohmann::json::parse(drift::ds::api::Api(metamodel).exportModel({{"a.ds", text}}));
+    bool sibling = false;
+    for (const auto& e : exported["entities"]) sibling |= e["id"] == "p@m::B";
+    EXPECT_TRUE(sibling) << "the class beside the wrong line is read: " << wrong;
+  }
+  // SIN-08: a member written with no visibility mark is told the marks it may take
+  const auto unmarked = findings({{"b.ds", "package p {\n  module m {\n    class A {\n      margin() -> int\n    }\n  }\n}\n"}});
+  ASSERT_EQ(unmarked.size(), 1u);
+  EXPECT_NE(unmarked[0]["message"].get<std::string>().find("+, -, #, @annotation, key: value"), std::string::npos)
+      << unmarked[0]["message"];
+}
+
 TEST_F(TestCutFile, WhatOnlyEchoesTheCutGoesAndTheOtherFilesKeepTheirFindings) {
   // a.ds loses the rest of its module to the lost brace; b.ds names what was cut, and breaks a rule of its own
   const std::string cut = "package p {\n  module m {\n    class A {\n      + run() -> int\n\n    class B { }\n  }\n}\n";
