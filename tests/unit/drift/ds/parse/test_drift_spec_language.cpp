@@ -41,11 +41,13 @@ TEST(TestDriftSpecLanguage, ItSaysWhereAnErrorSitsInDriftSpecsWords) {
 }
 
 /// What a place that takes an annotation or a field is completed with is said in DriftSpec's words (DS-652), after the
-/// keywords: "@annotation", then "key: value".
+/// keywords: a member's visibility marks (DS-614, audit SIN-08: a member written with none was never told them), then
+/// "@annotation", then "key: value".
 TEST(TestDriftSpecLanguage, ItSaysWhatAnAnnotationAndAFieldAreCompletedWith) {
   const auto language = DriftSpecLanguage::language();
   ASSERT_TRUE(language->symbolWords.has_value());
-  EXPECT_EQ(*language->symbolWords, (std::vector<std::pair<std::string, std::string>>{{"@", "@annotation"}, {"name", "key: value"}}));
+  EXPECT_EQ(*language->symbolWords, (std::vector<std::pair<std::string, std::string>>{
+                                        {"+", "+"}, {"-", "-"}, {"#", "#"}, {"@", "@annotation"}, {"name", "key: value"}}));
 }
 
 }  // namespace

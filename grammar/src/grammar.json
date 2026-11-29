@@ -4439,6 +4439,10 @@
     {
       "type": "SYMBOL",
       "name": "type"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "error_sentinel"
     }
   ],
   "inline": [],

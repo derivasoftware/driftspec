@@ -68,6 +68,7 @@ module ds {
         tests:
           tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.ALostBraceIsReportedAtTheBlockItLeavesOpen
           tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.WhatOnlyEchoesTheCutGoesAndTheOtherFilesKeepTheirFindings
+          tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.OneWrongLineInABlockLeavesWhatIsAroundIt
           tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.AFileThatIsNotUtf8IsSaidOnceAndWhatOnlyEchoesItGoes
       }
     }

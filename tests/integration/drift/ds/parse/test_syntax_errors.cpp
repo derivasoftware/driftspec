@@ -21,14 +21,14 @@ class TestSyntaxErrors : public ::testing::Test {
 
 TEST_F(TestSyntaxErrors, AWordTheGrammarDoesNotTakeNamesWhatTheModuleTakes) {
   const std::string detail = detailOf("package p {\n  module m {\n    clas A { }\n  }\n}\n");
-  EXPECT_NE(detail.find("unexpected `clas A {` in a module"), std::string::npos) << detail;
+  EXPECT_NE(detail.find("unexpected `clas A { }` in a module"), std::string::npos) << detail;
   EXPECT_NE(detail.find("it takes class, constraint, dataclass"), std::string::npos) << detail;
 }
 
 TEST_F(TestSyntaxErrors, ADeclarationAnInterfaceDoesNotHoldNamesWhatItHolds) {
   // a class is no part of an interface: it takes operations, annotations and fields
   const std::string detail = detailOf("package p {\n  interface i {\n    class A { }\n  }\n}\n");
-  EXPECT_NE(detail.find("unexpected `class A {` in an interface"), std::string::npos) << detail;
+  EXPECT_NE(detail.find("unexpected `class A { }` in an interface"), std::string::npos) << detail;
   EXPECT_NE(detail.find("it takes operation, @annotation, key: value"), std::string::npos) << detail;
 }
 

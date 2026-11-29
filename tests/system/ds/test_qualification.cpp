@@ -211,8 +211,8 @@ TEST_F(TestQualification, ADiagramIsNotDrawnOfAFileItReadsThatDoesNotParse) {
   for (const std::string& format : {"text", "svg", "ir"}) {
     const Outcome run = ds("render " + tmp + " CL_P -f " + format, true);
     EXPECT_EQ(run.code, 1) << format;
-    EXPECT_NE(run.out.find("p.ds:1:1  E-SYNTAX"), std::string::npos) << format << ": " << run.out;
-    EXPECT_EQ(run.out.find("<svg"), std::string::npos) << format;  // nothing drawn
+    EXPECT_NE(run.out.find("p.ds:5:7  E-SYNTAX"), std::string::npos) << format << ": " << run.out;  // the wrong line (DS-614)
+    EXPECT_EQ(run.out.find("<svg"), std::string::npos) << format;                                   // nothing drawn
   }
   // the diagram's own file does not parse
   write("p.ds", design);
