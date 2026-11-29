@@ -63,12 +63,15 @@ module ds {
         text:
           Revision 2 (DS-411): a file that is not UTF-8 is cut whole. Its one finding, E-ENCODING at its
           first such byte, stays; the names it declared and the findings in it go; another file keeps its
-          own, and the export and the scene are written.
+          own, and the export and the scene are written. DS-620 (audit SIN-16): a file that stops at a
+          letter that is not ASCII says which letter, and that a name is written in ASCII letters,
+          digits, _ and -.
         method: test
         tests:
           tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.ALostBraceIsReportedAtTheBlockItLeavesOpen
           tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.WhatOnlyEchoesTheCutGoesAndTheOtherFilesKeepTheirFindings
           tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.OneWrongLineInABlockLeavesWhatIsAroundIt
+          tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.AFileThatStopsAtALetterThatIsNotAsciiSaysWhichAndHowANameIsWritten
           tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.AFileThatIsNotUtf8IsSaidOnceAndWhatOnlyEchoesItGoes
       }
     }
@@ -387,6 +390,7 @@ module ds {
       + render(files: Files, diagram: std::string, format: std::string, width: int) -> std::string fails NotImplemented
       + page(files: Files, title: std::string, focus: std::vector<std::string>) -> std::string
       - static unclosedBlock(text: std::string) -> Unclosed   // the block a file leaves open, read from its indentation (DS-304, DS-477)
+      - static nonAsciiAt(text: std::string, line: int, column: int) -> std::string   // the letter a file stops at, when not ASCII (DS-620)
     }
 
     // The engine for a page in a browser (DS-203): one request of texts in, one document out, a copy
