@@ -1,0 +1,10 @@
+// inih (benhoyt/inih, BSD-3-Clause): a small INI parser in C, and a program that reads its settings with it.
+// What the system promises, and what each module promises of it.
+package inih {
+  language: c
+
+  requirement SREQ-00001-1: The library shall call the caller's handler once for each name=value pair of an INI text
+  requirement SREQ-00002-1: The library shall report the line number of the first error and keep parsing
+  requirement SREQ-00003-1: A line indented under a name shall continue that name's value
+  requirement SREQ-00004-1: The program shall start with its built-in settings when its settings file cannot be read
+}

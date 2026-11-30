@@ -1,0 +1,119 @@
+// ini.h / ini.c: the library. Its extern functions (declared in ini.h) are the module's boundary, +;
+// its static ones stay in ini.c, -. The two function-pointer typedefs are contracts a caller fills in.
+package inih {
+  module ini {
+    // typedef int (*ini_handler)(void* user, const char* section, const char* name, const char* value);
+    class ini_handler {
+      note: a function-pointer typedef; the caller supplies the function
+      + abstract call(user: void*, section: const char*, name: const char*, value: const char*) -> int
+    }
+    // typedef char* (*ini_reader)(char* str, int num, void* stream);   fgets has this shape
+    class ini_reader {
+      note: a function-pointer typedef; fgets and ini_reader_string are two of them
+      + abstract call(str: char*, num: int, stream: void*) -> char*
+    }
+
+    // what ini_parse_string hands its reader: the text left to read (static in ini.c)
+    - class ini_parse_string_ctx {
+      + ptr: const char*
+      + num_left: size_t
+    }
+
+    // extern (ini.h)
+    function ini_parse(filename: const char*, handler: ini_handler, user: void*) -> int {
+      @requirement SREQ-00001-1
+    }
+    function ini_parse_file(file: FILE*, handler: ini_handler, user: void*) -> int
+    function ini_parse_stream(reader: ini_reader, stream: void*, handler: ini_handler, user: void*) -> int {
+      @requirement SREQ-00001-1
+      @requirement SREQ-00002-1
+      @requirement SREQ-00003-1
+    }
+    function ini_parse_string(string: const char*, handler: ini_handler, user: void*) -> int
+
+    // static (ini.c only)
+    - function ini_rstrip(s: char*, end: char*) -> char*
+    - function ini_lskip(s: const char*) -> char*
+    - function ini_find_chars_or_comment(s: const char*, chars: const char*) -> char*
+    - function ini_strncpy0(dest: char*, src: const char*, size: size_t) -> char*
+    - function ini_reader_string(str: char*, num: int, stream: void*) -> char*
+
+    sequence ini_parse {
+      -> fopen(filename, "r") -> file
+      opt the file does not open / open-failed {
+        return -1
+      }
+      -> ini_parse_file(file, handler, user) -> error
+      -> fclose(file)
+      return error
+    }
+
+    sequence ini_parse_file {
+      -> ini_parse_stream(fgets, file, handler, user) -> error
+      return error
+    }
+
+    sequence ini_parse_string {
+      local ctx: ini_parse_string_ctx
+      -> ini_parse_stream(ini_reader_string, ctx, handler, user) -> error
+      return error
+    }
+
+    sequence ini_reader_string {
+      -> ini_strncpy0(str, ptr, num) -> str
+      return str
+    }
+
+    // the line loop: four kinds of line, an if / else-if chain in C
+    sequence ini_parse_stream {
+      loop each line the reader gives {
+        self -> reader.call(line, max_line, stream) -> got
+        -> ini_lskip(line) -> start
+        -> ini_rstrip(start, end) -> start
+        alt a comment line (starts with ; or #) {
+        } else {
+          alt indented, and a name came before / continuation {
+            self -> handler.call(user, section, prev_name, start) -> ok
+          } else {
+            alt a [section] line / section {
+              -> ini_find_chars_or_comment(start, "]") -> end
+              -> ini_strncpy0(section, start, size) -> section
+            } else / pair {
+              -> ini_find_chars_or_comment(start, "=:") -> end
+              -> ini_strncpy0(prev_name, name, size) -> name
+              self -> handler.call(user, section, name, value) -> ok
+            }
+          }
+        }
+      }
+      return error
+    }
+
+    // the parser's state lives in ini_parse_stream's locals: the stack frame drawn as a class, each kind of line
+    // an operation, so its life is a state machine
+    - class parse_frame {
+      note: the locals of ini_parse_stream, not a C type
+      - section: char[INI_MAX_SECTION]
+      - prev_name: char[INI_MAX_NAME]
+      - error: int
+      + comment_line() -> void
+      + section_line() -> void
+      + pair_line() -> void
+      + continuation_line() -> void
+      + bad_line() -> void
+    }
+
+    state parse_frame {
+      initial NoName
+      NoName -> NoName on comment_line
+      NoName -> NoName on section_line
+      NoName -> AfterName on pair_line
+      NoName -> NoName on bad_line / error
+      AfterName -> AfterName on comment_line
+      AfterName -> AfterName on pair_line
+      AfterName -> AfterName on continuation_line
+      AfterName -> NoName on section_line
+      AfterName -> AfterName on bad_line
+    }
+  }
+}

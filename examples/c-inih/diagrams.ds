@@ -1,0 +1,115 @@
+// What a C architect asks of a system, each as a diagram, and a walk through them in that order.
+
+// 1. Who calls whom, function by function, across the modules (DS-674)
+diagram CALLS_inih {
+  kind: calls
+  include: inih@*
+}
+
+// 2. The program's path from main, every call expanded (DS-585: an expanded call drawn whole)
+diagram SEQ_main {
+  kind: sequence
+  include: inih@main::main
+  depth: *
+}
+
+// 3. The library's entry, with the line loop drawn whole
+diagram SEQ_parse {
+  kind: sequence
+  include: inih@ini::ini_parse
+  depth: *
+}
+
+// 4. A behaviour's calls by depth, and where each failure leaves (DS-675)
+diagram CALLTREE_parse {
+  kind: calltree
+  include: inih@ini::ini_parse
+  depth: *
+}
+
+diagram CALLTREE_main {
+  kind: calltree
+  include: inih@main::main
+  depth: *
+}
+
+// 5. Every way to reach a function (DS-677): the inverted tree, and one stack per path
+diagram CALLERS_strncpy0 {
+  kind: callers
+  include: inih@ini::ini_strncpy0
+}
+
+diagram CALLERS_strncpy0_stacks {
+  kind: callers
+  include: inih@ini::ini_strncpy0
+  show: stacks
+}
+
+// a contract called through a parameter: every place the library calls the caller's handler
+diagram CALLERS_handler {
+  kind: callers
+  include: inih@ini::ini_handler::call
+}
+
+// 6. The contracts a caller fills in, and the types of the library
+diagram CL_ini {
+  kind: class
+  include: inih@ini::*
+}
+
+// 7. What the parser remembers between lines
+diagram ST_parse {
+  kind: state
+  include: inih@ini::parse_frame
+}
+
+diagram WALK_inih {
+  kind: walkthrough
+  title: Reading inih as a C architect reads a system
+  step Who calls whom {
+    show: CALLS_inih
+    focus: inih@ini::ini_parse_stream
+    highlight: inih@config::config_load, inih@main::main
+    at: inih@ini::ini_parse_stream
+    text: Three modules, a file each with its header, and every function and every call between them. The library's work happens in ini_parse_stream, which every entry reaches.
+  }
+  step The program's path {
+    show: SEQ_main
+    focus: inih@main
+    highlight: inih@config, inih@ini
+    at: inih@main
+    text: main loads its settings and falls back to the defaults when the file cannot be read; each call is drawn whole, down to the library.
+  }
+  step Inside the library {
+    show: SEQ_parse
+    focus: inih@ini
+    highlight: inih@ini::ini_reader
+    at: inih@ini
+    text: The line loop with its four kinds of line. A pair calls the caller's handler; the library never knows what it does.
+  }
+  step How deep it goes {
+    show: CALLTREE_parse
+    focus: inih@ini::ini_parse
+    at: inih@ini::ini_parse
+    text: The library's entry as a tree of calls, depth by depth, with where each failure leaves: a file that does not open returns -1 from ini_parse itself.
+  }
+  step Who reaches it {
+    show: CALLERS_strncpy0
+    focus: inih@ini::ini_strncpy0
+    highlight: inih@ini::ini_parse_stream, inih@ini::ini_reader_string
+    at: inih@ini::ini_strncpy0
+    text: The other way round: every path that reaches the static helper ini_strncpy0, from each public entry, so a change to it is weighed against all of them.
+  }
+  step The contracts {
+    show: CL_ini
+    focus: inih@ini::ini_handler, inih@ini::ini_reader
+    at: inih@ini::ini_handler
+    text: The two function-pointer types are the library's contracts: a caller hands it a handler, and a reader when the text is not a file.
+  }
+  step What it remembers {
+    show: ST_parse
+    focus: inih@ini::parse_frame::state
+    at: inih@ini::parse_frame::state
+    text: Between lines the parser keeps the section and the last name, so an indented line continues that name's value.
+  }
+}

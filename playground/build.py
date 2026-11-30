@@ -47,6 +47,8 @@ def examples() -> list[dict]:
 
 # whole workspaces offered after the lessons: a small system, the shop of the model audit, and driftspec's own design
 EXAMPLES = [
+    ("c-inih", {"en": "Example: inih, a C project as an architect reads it", "es": "Ejemplo: inih, un proyecto en C como lo lee un arquitecto"},
+     ROOT / "examples" / "c-inih"),
     ("shop", {"en": "Example: a shop, from the promise to the code", "es": "Ejemplo: una tienda, de la promesa al código"},
      ROOT / "examples" / "shop"),
     ("hola", {"en": "Example: hola, a greeting service in four boxes", "es": "Ejemplo: hola, un servicio de saludos en cuatro cajas"},
