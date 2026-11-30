@@ -264,9 +264,17 @@ drift::core::render::IrDocument ClassProjector::closeBoxes(drift::core::render::
   // what a lifted arrow is made of: the interfaces of the box it reaches that the box it leaves goes through, each
   // with the operations asked of it (DS-266). The arrow says it when pointed at
   std::map<std::string, std::map<std::string, std::set<std::string>>> through;
+  // the module map (DS-676): an arrow between two boxes says the functions of the one it reaches that the one it leaves
+  // calls, its public boundary as it is used
+  std::map<std::string, std::set<std::string>> functions;
   for (const auto& r : model_.index().ofKinds({"consumes", "uses", "calls"})) {
     const model::Entity* target = model_.find(r.to);
     if (!target) continue;
+    if (r.kind == "calls" && target->kind == model::Kind::Function) {
+      const std::string from = visible(r.from), to = visible(target->id);
+      if (from != to && to != target->id) functions[from + "|" + to].insert(target->name);
+      continue;
+    }
     const model::Entity* interface = target->kind == model::Kind::Interface ? target : model_.find(model::Scope(r.to).outer().text());
     if (!interface || interface->kind != model::Kind::Interface) continue;
     const std::string from = visible(r.from), to = visible(interface->id);
@@ -304,6 +312,12 @@ drift::core::render::IrDocument ClassProjector::closeBoxes(drift::core::render::
     // between two boxes, a use says which interfaces it goes through, lifted or written between them as they are
     const bool structural = bondOf(e, "") == "structural";
     if (!structural && e.title.empty() && !crossed(from, to).empty()) e.title = crossed(from, to);
+    const auto called = functions.find(from + "|" + to);
+    if (!structural && e.label.empty() && called != functions.end()) {
+      std::string list;
+      for (const auto& f : called->second) list += (list.empty() ? "" : "\n") + f;  // one a line: a label wraps nowhere
+      e.label = list;
+    }
     edges.push_back(e);
   }
   doc.nodes = nodes;

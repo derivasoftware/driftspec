@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <map>
 #include <nlohmann/json.hpp>
 #include <set>
 #include <string>
@@ -234,6 +235,32 @@ TEST(TestWrittenLevel, AMessageWrittenBetweenTwoBoxesConnectsThemInTheDrawingOfT
   }
   // whoever asks for the use case is outside the design: no arrow into the sales from nowhere
   EXPECT_EQ(arrows, (std::set<std::pair<std::string, std::string>>{{"shop@sales", "shop@warehouse"}, {"shop@sales", "shop@bank"}}));
+}
+
+// DS-676: the module map of a procedural design, a class diagram that closes every module (examples/inih). Each module
+// is one box marked as a module, its public functions its boundary and its static ones inside, and an arrow between two
+// says, one a line, the public functions the one calls of the other.
+TEST(TestModuleMap, ModulesAreTheirPublicFunctionsAndAnArrowSaysWhichItCalls) {
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_EXAMPLES_DIR) + "/inih")) binder.bind(f);
+  drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  ASSERT_TRUE(model.findings().empty()) << model.findings().front().message;
+  const auto ir = nlohmann::json::parse(drift::ds::test::irJson(drift::ds::render::IrExport(model, metamodel), "diagram:MAP_inih"));
+  bool ini = false;
+  for (const auto& n : ir["nodes"]) {
+    if (n["id"] != "inih@ini") continue;
+    ini = true;
+    EXPECT_EQ(n["classifier"], "namespace");
+    EXPECT_EQ(n["sections"], nlohmann::json::parse(R"([["ini_parse", "ini_parse_file", "ini_parse_string"]])"));  // its static ones stay in
+  }
+  EXPECT_TRUE(ini);
+  std::map<std::string, std::string> said;
+  for (const auto& e : ir["edges"]) said[e["from"].get<std::string>() + " -> " + e["to"].get<std::string>()] = e.value("label", "");
+  EXPECT_EQ(said["inih@config -> inih@ini"], "ini_parse\nini_parse_string");
+  EXPECT_EQ(said["inih@main -> inih@config"], "config_defaults\nconfig_load");
 }
 
 }  // namespace

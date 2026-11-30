@@ -343,6 +343,48 @@ diagram CL_Billing {
 }
 ```
 
+## A module map
+
+A design made of functions, a C library or a Go package, is read from its modules: what each
+one offers and who calls whom. That is a class diagram that closes every module. Each module is
+one box marked `M`, with its public functions (`+`) as its boundary and its static ones (`-`)
+inside, where nobody else sees them. An arrow from one module to another names, one a line, the
+functions it calls there.
+
+```ds
+package inih {
+  language: c
+
+  module ini {
+    + function ini_parse(filename: char*) -> int
+    - function ini_strip(text: char*) -> char*
+
+    sequence ini_parse {
+      -> ini_strip(filename) -> name
+      return 0
+    }
+  }
+
+  module config {
+    + function config_load(path: char*) -> int
+
+    sequence config_load {
+      -> ini::ini_parse(path) -> error
+      return error
+    }
+  }
+}
+
+diagram MAP_inih {
+  kind: class
+  include: inih@*
+  close: module
+}
+```
+
+`config` points at `ini` with `ini_parse`, the one function of `ini` it uses; `ini_strip` is not
+drawn, because it is nobody else's. `examples/inih` is a whole library written this way.
+
 ## A name nobody declares
 
 You design what you want to say, and nothing else. A name the design does not declare, in a type,
