@@ -1,6 +1,7 @@
 #ifndef DRIFTSPEC_CHECK_COMPILEDBODY_HPP
 #define DRIFTSPEC_CHECK_COMPILEDBODY_HPP
 
+#include <regex>
 #include <string>
 #include <vector>
 
@@ -15,7 +16,8 @@ struct CompiledBody {
   const std::vector<std::vector<int>>* slots = nullptr;  ///< per literal and term: its slot, as Variables compiled it
   /// per literal and term: what a constant stands for ("" when it names nothing); null for a variable or a value
   std::vector<std::vector<const std::string*>> constants;
-  std::vector<const std::string*> calls;  ///< per literal: the definition a call applies; null for none
+  std::vector<const std::string*> calls;    ///< per literal: the definition a call applies; null for none
+  std::vector<const std::regex*> patterns;  ///< per literal: the pattern a match compiled to; null for none (DS-706)
 };
 
 }  // namespace check

@@ -80,9 +80,9 @@ class Facts {
     return it == extension_.end() ? nullptr : &it->second;
   }
   /// Adds a tuple a definition holds for; true when it is new.
-  bool derive(const std::string& definition, const std::vector<std::string>& tuple) {
+  bool derive(const std::string& definition, std::vector<std::string> tuple) {
     if (readers_) throw std::logic_error("the facts grow only between solves: a binding points into them");
-    return extension_[definition].insert(tuple).second;
+    return extension_[definition].insert(std::move(tuple)).second;  // moved in: built once by the caller (DS-706)
   }
   /// A solve starts reading the facts, and ends; while one reads, the facts refuse to grow (DS-381).
   void reading() const { ++readers_; }

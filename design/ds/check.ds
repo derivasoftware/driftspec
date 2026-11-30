@@ -257,9 +257,11 @@ module ds {
     class Solver {                           // answers a body over the facts, never the model (DS-380)
       @requirement REQ-00096-1
       @requirement REQ-00192-1
+      @constraint CST-00021-1
       - refs facts_: Facts
       - owns texts_: std::unordered_set<std::string>   // what it binds from outside the facts, each once; an element never moves (DS-381)
       - compiled_: std::unordered_map<const void*, CompiledBody>   // each body compiled once, by its address alone (DS-507)
+      - probe_: std::vector<std::string>   // the tuple a call searches its extension with, assigned in place: no allocation once warm (DS-706)
       + Solver(facts: Facts)
       + solve(owner: std::string, body: std::vector<model::Literal>, variables: Variables, bindings: std::vector<const std::string*>, first: bool) -> std::vector<std::vector<const std::string*>>
       + static compares(form: model::LiteralForm) -> bool
@@ -279,11 +281,38 @@ module ds {
 
     // a body of a formula as the solver reads it (DS-507): each term's slot, as Variables compiled it, and what its
     // constants stand for and the definition each call applies, resolved in the facts once, the first time it is solved
+    // DS-706: the rule engine's allocations, held by a budget a test counts (PLAN-RULES-ALLOC, step 1)
+    constraint CST-00021-1 {
+      tags: performance, check, memory
+      status: draft
+      category: performance
+      bok: BOK-00002-1
+      title: Checking a workspace shall make at most six hundred allocations per entity of its model, beyond twenty thousand for the engine's start
+      text:
+        Reading, binding and checking a workspace allocates no more than six hundred blocks per entity the model holds,
+        plus twenty thousand once for the engine's start, on DriftSpec's own design, every example and every corpus.
+        The metamodel is made once, before, as the engine makes it.
+      rationale:
+        Owner, 2026-11-30 (DS-684, DS-706): the mass of tiny allocations, not their single cost, is what makes a check
+        slow and unsteady. DriftSpec's own design, the heaviest per entity because of its rules, made 734 per entity
+        before DS-706 and 498 after; the budget holds the gain and is lowered as the rule engine's next steps land.
+    }
+
+    verification VER-00424-1 {
+      @constraint CST-00021-1
+      status: draft
+      title: An integration test counts every allocation of a check and confirms DriftSpec's design, every example and every corpus stay within the budget per entity
+      method: test
+      tests:
+        tests/integration/drift/ds/check/budget/test_allocation_budget.cpp::TestAllocationBudget.ACheckAllocatesWithinItsBudgetPerEntity
+    }
+
     dataclass CompiledBody {
       @requirement REQ-00096-1
       + slots: std::vector<std::vector<int>>              // per literal and term: its slot, as Variables compiled it
       + constants: std::vector<std::vector<const std::string*>>   // per literal and term; null for a variable or a value
       + calls: std::vector<const std::string*>                     // per literal; null for none
+      + patterns: std::vector<const std::regex*>                   // per literal: the pattern a match compiled to, looked up once (DS-706)
     }
 
     class Variables {                        // a formula's variables, each given a fixed slot once, in the order of their names (DS-381)
