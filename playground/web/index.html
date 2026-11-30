@@ -298,6 +298,11 @@ main { flex: 1; display: flex; min-height: 0; }
 #panes.solo { grid-template-columns: 1fr; }
 #panes.solo .pane:not(.max) { display: none; }
 /* a tour (DS-245): one diagram that holds the boxes a behaviour crosses and its sequence, played step by step */
+/* a walkthrough's pane: the button that plays it (DS-696); the player's coach takes the page's floating shadow */
+.pane .walk-play { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 18px; font: 13px var(--sans); color: var(--muted); }
+.pane .walk-play button { font: 600 13px var(--sans); color: var(--fg); background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.pane .walk-play button:hover { border-color: var(--c-seq); }
+#walk { --shadow-pop: var(--shadow-float); }
 .pane .replay-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 5px 10px; border-bottom: 1px solid var(--line); font: 12px var(--mono); color: var(--muted); }
 .pane .replay-bar button { font: inherit; color: var(--fg); background: var(--raised); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; min-width: 28px; height: 24px; padding: 0 6px; }
 .pane .replay-bar button:hover { border-color: var(--c-seq); }
@@ -843,6 +848,7 @@ driftspec-live serve design --open</pre>
 <footer id="sitefoot">© 2026 ARGOSQA SLU · <a data-tab="legal" data-t="legal"></a> · <a data-tab="privacy" data-t="privacy"></a></footer>
 
 <script src="drawings.js"></script>  <!-- a drawing at rest and lit, shared with the viewer (DS-491) -->
+<script src="walkplayer.js"></script>  <!-- the walkthroughs' player, shared with the viewer (DS-696) -->
 <script type="module">
 import { start, ds, manual } from "./engine.js";
 import { grammarMode } from "./highlight.js";
@@ -898,6 +904,7 @@ const UI = {
         play: "Play",
         example: "Example", theme: "Theme", newFile: "New file", toggleProblems: "Show or hide (Ctrl+J)", hideProblems: "Hide (Ctrl+J)",
         problemsKey: "Problems (Ctrl+J)", goToDecl: "Go to its declaration", showAlone: "Show alone",
+        walkPlay: "▶ play the walkthrough", walkSteps: "steps",
         stale: "a file does not parse: last drawing kept", noEngine: "no engine", engineWasm: "engine: wasm", engineDev: "engine: dev server",
         error: ["error", "errors"], warning: ["warning", "warnings"], entity: ["entity", "entities"] },
   es: { back: "Atrás", waiting: "Esperándote", writeForMe: "Escríbelo por mí", showMe: "Muéstramelo", writing: "Escribiendo", done: "Hecho",
@@ -923,6 +930,7 @@ const UI = {
         play: "Reproducir",
         example: "Ejemplo", theme: "Tema", newFile: "Fichero nuevo", toggleProblems: "Mostrar u ocultar (Ctrl+J)", hideProblems: "Ocultar (Ctrl+J)",
         problemsKey: "Problemas (Ctrl+J)", goToDecl: "Ir a la declaración", showAlone: "Mostrar solo",
+        walkPlay: "▶ recorrer la visita guiada", walkSteps: "pasos",
         stale: "un fichero no se analiza: se mantiene el último dibujo", noEngine: "sin motor", engineWasm: "motor: wasm", engineDev: "motor: servidor de desarrollo",
         error: ["error", "errores"], warning: ["aviso", "avisos"], entity: ["entidad", "entidades"] },
 };
@@ -1139,6 +1147,7 @@ async function run() {
     renderTree();
     renderTabs();
     paintPanes(out.diagrams, out.report.findings.some((f) => f.code === "E-SYNTAX"));
+    paintWalks(out);
     paintTable(out.artefacts || []);
     state.out = out;
     coachCheck();
@@ -1774,6 +1783,39 @@ function paintPanes(diagrams, syntaxBroken) {
     if (seen.has(id) || id.startsWith("table:")) continue;
     if (syntaxBroken) { p.el.classList.add("stale"); p.el.title = ui("stale"); }
     else { p.el.remove(); state.panes.delete(id); if (state.solo === id) setSolo(null); }
+  }
+}
+
+// ---- walkthroughs (DS-696): the viewer's player, over the drawings this page draws ----------------------------
+// A walkthrough's pane has no drawing of its own: it holds the button that plays it. A step that shows a sequence
+// replays its behaviour where the page can: on a tour of that behaviour the design draws, along its default path (a
+// tour follows no scenario), so a step that names a scenario does not replay here.
+const walkTourOf = (s) => {
+  const m = /^(.*)::sequence(?:\/(.+))?$/.exec(s.behaviour || "");
+  if (!m || m[2]) return null;
+  for (const [id, p] of state.panes) if (p.kind_ === "tour" && p.include === m[1]) return id;
+  return null;
+};
+const walks = walkPlayer({ replays: (s) => !!walkTourOf(s), replay: (s) => { const id = walkTourOf(s); if (id) playTour(id); } });
+let walkAsked = new URLSearchParams(location.search).get("walk");  // ?walk=WALK_X&step=N opens one, as the viewer's page
+function paintWalks(out) {
+  const shown = out.diagrams.filter((d) => d.kind !== "walkthrough");
+  const drawn = Object.fromEntries(shown.filter((d) => d.svg).map((d) => [d.id, d.svg]));
+  walks.set(out.walkthroughs || [], drawn, shown.map((d) => ({ name: d.id, kind: d.kind })));
+  (out.walkthroughs || []).forEach((w, k) => {
+    const p = state.panes.get(w.name);
+    if (!p) return;
+    const key = `${lang}|${k}|${w.steps.length}`;
+    if (p.walkKey === key) return;
+    p.walkKey = key;
+    // its pane keeps the empty drawing the engine sends as its svg, so paintPanes leaves the button in place
+    p.body.innerHTML = `<div class="walk-play"><button type="button">${escapeHtml(ui("walkPlay"))}</button><span>${w.steps.length} ${escapeHtml(ui("walkSteps"))}${w.title ? " · " + escapeHtml(w.title) : ""}</span></div>`;
+    p.body.querySelector("button").onclick = () => walks.open(k, 0);
+  });
+  if (walkAsked) {
+    const k = (out.walkthroughs || []).findIndex((w) => w.name === walkAsked);
+    if (k >= 0) walks.open(k, Math.max(0, (+new URLSearchParams(location.search).get("step") || 1) - 1));
+    walkAsked = null;
   }
 }
 

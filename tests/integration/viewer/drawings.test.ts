@@ -126,7 +126,7 @@ describe('a drawing at rest, the same on every page', () => {
     assert.ok(packed, 'the page packs the drawings');
     const drawn = JSON.parse(inflateSync(Buffer.from(packed[1], 'base64')).toString()) as Record<string, string>;
     assert.equal(drawn.CL_P, svg(ws, 'CL_P'), 'byte for byte the drawing ds render writes');
-    const walk = readFileSync(join(ROOT, 'viewer', 'walk.js'), 'utf8');
+    const walk = readFileSync(join(ROOT, 'viewer', 'walkplayer.js'), 'utf8');  // the player, shared with the playground (DS-696)
     assert.match(walk, /wireDrawing\(stage\.querySelector\('svg'\)/, 'the stage\'s drawing at rest and lit by drawings.js');
     assert.match(walk, /\.th svg'\)\.forEach\(svg=>wireDrawing\(/, 'each card\'s drawing too');
   });
@@ -135,7 +135,7 @@ describe('a drawing at rest, the same on every page', () => {
     const styles = (text: string): string => [...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
     const pages: [string, string][] = [
       ['the playground', styles(readFileSync(join(ROOT, 'playground', 'web', 'index.html'), 'utf8'))],
-      ['the walkthroughs', readFileSync(join(ROOT, 'viewer', 'walk.js'), 'utf8')],
+      ['the walkthroughs', readFileSync(join(ROOT, 'viewer', 'walkplayer.js'), 'utf8')],  // its stylesheet is the player's (DS-696)
     ];
     for (const [name, css] of pages) {
       assert.doesNotMatch(css, /--pr-[a-z-]+\s*:/, `${name} sets none of a drawing's tokens`);

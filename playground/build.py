@@ -80,6 +80,7 @@ def main() -> None:
     shutil.copy(ROOT / "grammar" / "queries" / "highlights.scm", out / "highlights.scm")
     # a drawing at rest and lit is one script, the viewer's: the page loads it, no copy of it lives here (DS-491)
     shutil.copy(ROOT / "viewer" / "drawings.js", out / "drawings.js")
+    shutil.copy(ROOT / "viewer" / "walkplayer.js", out / "walkplayer.js")  # the walkthroughs' player, the viewer's (DS-696)
     # the engine compiled into the page carries third-party code: its notices go with it (DS-284)
     for name in ("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"):  # the licence and the notices go with it (DS-287)
         shutil.copy(ROOT / name, out / name)

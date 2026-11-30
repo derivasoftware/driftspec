@@ -1,6 +1,7 @@
 // The walkthroughs the viewer plays (DS-470): ds writes each step's diagram by name, what it lights by identity and
-// the behaviour a sequence step replays; the viewer's mode (viewer/walk.js, put into a page only when its workspace
-// has a walkthrough) decodes them. These tests run that decoding, taken from walk.js as it ships, over scenes ds
+// the behaviour a sequence step replays; the player (viewer/walkplayer.js, put into a page only when its workspace
+// has a walkthrough, and shared with the playground) decodes them. These tests run that decoding, taken from
+// walkplayer.js as it ships, over scenes ds
 // writes. Run by vitest, as tours.test.ts: DS is the ds binary, ROOT the source tree.
 import { describe, test } from 'vitest';
 import assert from 'node:assert/strict';
@@ -16,7 +17,7 @@ const env = (name: string): string => {
 };
 const DS = env('DS');
 const ROOT = env('ROOT');
-const js = readFileSync(join(ROOT, 'viewer', 'walk.js'), 'utf8');
+const js = readFileSync(join(ROOT, 'viewer', 'walkplayer.js'), 'utf8');
 const from = js.indexOf('// ---- the walkthroughs, decoded (');
 const to = js.indexOf('// ---- the walkthroughs, decoded: end ----');
 assert.ok(from >= 0 && to > from, 'the mode marks the part that decodes the walkthroughs');

@@ -1,0 +1,15 @@
+# The viewer pages of a workspace with a walkthrough carry the player, now walkplayer.js shared with the playground,
+# then walk.js, the viewer's glue (DS-696): the same mode, its code split in two.
+examples/shop CL_Shop html framed  # the page carries the walkthroughs' player as walkplayer.js and walk.js, shared with the playground
+examples/shop HLD_Shop html framed  # the page carries the walkthroughs' player as walkplayer.js and walk.js, shared with the playground
+examples/shop HLD_ShopSales html framed  # the page carries the walkthroughs' player as walkplayer.js and walk.js, shared with the playground
+examples/shop REQ_Shop html framed  # the page carries the walkthroughs' player as walkplayer.js and walk.js, shared with the playground
+examples/shop SEQ_Buy html framed  # the page carries the walkthroughs' player as walkplayer.js and walk.js, shared with the playground
+examples/shop SEQ_BuyModules html framed  # the page carries the walkthroughs' player as walkplayer.js and walk.js, shared with the playground
+examples/shop SEQ_BuySoldOut html framed  # the page carries the walkthroughs' player as walkplayer.js and walk.js, shared with the playground
+examples/shop TOUR_Buy html framed  # the page carries the walkthroughs' player as walkplayer.js and walk.js, shared with the playground
+examples/shop TOUR_BuyBoxes html framed  # the page carries the walkthroughs' player as walkplayer.js and walk.js, shared with the playground
+examples/shop WALK_Buy html framed  # the page carries the walkthroughs' player as walkplayer.js and walk.js, shared with the playground
+examples/shop render html  # the page carries the walkthroughs' player as walkplayer.js and walk.js, shared with the playground
+examples/shop render html css  # the page carries the walkthroughs' player as walkplayer.js and walk.js, shared with the playground
+examples/shop render html embed  # the page carries the walkthroughs' player as walkplayer.js and walk.js, shared with the playground

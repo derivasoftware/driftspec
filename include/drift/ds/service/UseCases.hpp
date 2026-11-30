@@ -138,6 +138,9 @@ class PlayDesign : public IUseCase {
   void artefacts(const model::Model& model, drift::core::emit::ISink& sink) const;
   /// The diagrams in the order they are written, file then line, each drawn as svg with what it takes.
   void diagrams(const model::Model& model, int width, drift::core::emit::ISink& sink) const;
+  /// Every walkthrough of the design, each step as a player plays it (DS-696): what it shows, the behaviour a sequence
+  /// step replays, what it lights, where its coach points and what it says.
+  void walkthroughs(const model::Model& model, drift::core::emit::ISink& sink) const;
 
   const model::Metamodel& metamodel_;
   const render::Look look_;  ///< the style and notation its drawings are drawn in, made once with it (DS-393, DS-647)

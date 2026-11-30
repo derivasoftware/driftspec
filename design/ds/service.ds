@@ -412,6 +412,9 @@ module ds {
       - manual(topic: std::string, sink: driftcore@drift@core::emit::ISink) -> void
       - artefacts(model: model::Model, sink: driftcore@drift@core::emit::ISink) -> void
       - diagrams(model: model::Model, width: int, sink: driftcore@drift@core::emit::ISink) -> void
+      - walkthroughs(model: model::Model, sink: driftcore@drift@core::emit::ISink) -> void {   // each step as the viewer's player plays it (DS-696)
+        @requirement REQ-00347-1
+      }
     }
 
     sequence PlayDesign::manual {
