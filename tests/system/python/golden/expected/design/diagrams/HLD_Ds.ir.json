@@ -51,6 +51,7 @@
     {
       "from": "driftspec@ds@api",
       "kind": "dependency",
+      "label": "steps",
       "refs": {
         "bond": "uses"
       },
@@ -115,6 +116,7 @@
     {
       "from": "driftspec@ds@app",
       "kind": "dependency",
+      "label": "answerFormats\ndiagramFormats\nreportFormats\nsceneFormats",
       "refs": {
         "bond": "uses"
       },
@@ -347,6 +349,7 @@
     {
       "from": "driftspec@ds@render",
       "kind": "dependency",
+      "label": "filterFor",
       "refs": {
         "bond": "uses"
       },

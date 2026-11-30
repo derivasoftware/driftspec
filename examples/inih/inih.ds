@@ -1,0 +1,74 @@
+// A C library as its modules: each module is a .c file with its header, its public functions
+// are the boundary others call, and its static ones stay inside. The module map draws exactly
+// that: one box per module with its public functions, and an arrow where one calls another,
+// saying which functions it calls.
+package inih {
+  language: c
+
+  // ini.h / ini.c: parse an INI text, line by line, and hand each pair to the caller
+  module ini {
+    + function ini_parse(filename: char*) -> int
+    + function ini_parse_file(file: FILE*) -> int
+    + function ini_parse_string(text: char*) -> int
+    - function ini_parse_stream(stream: void*) -> int
+    - function ini_strip(text: char*) -> char*
+
+    sequence ini_parse {
+      -> ini_parse_file(file) -> error
+      return error
+    }
+
+    sequence ini_parse_file {
+      -> ini_parse_stream(file) -> error
+      return error
+    }
+
+    sequence ini_parse_string {
+      -> ini_parse_stream(text) -> error
+      return error
+    }
+
+    sequence ini_parse_stream {
+      loop each line of the stream {
+        -> ini_strip(line) -> line
+      }
+      return 0
+    }
+  }
+
+  // config.c: the program's settings, read from a file or from the defaults built in
+  module config {
+    + function config_load(path: char*) -> int
+    + function config_defaults() -> int
+
+    sequence config_load {
+      -> ini::ini_parse(path) -> error
+      return error
+    }
+
+    sequence config_defaults {
+      -> ini::ini_parse_string(text) -> error
+      return error
+    }
+  }
+
+  // main.c: reads its settings and says when they cannot be read
+  module main {
+    + function main(argc: int, argv: char**) -> int
+
+    sequence main {
+      -> config::config_load(path) -> error
+      opt the settings cannot be read {
+        -> config::config_defaults() -> error
+      }
+      return error
+    }
+  }
+}
+
+// the module map: every module closed, its public functions as its boundary
+diagram MAP_inih {
+  kind: class
+  include: inih@*
+  close: module
+}

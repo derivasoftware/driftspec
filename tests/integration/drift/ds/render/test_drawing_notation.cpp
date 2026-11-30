@@ -25,7 +25,8 @@ TEST(TestDrawingNotation, ItBadgesEveryClassifierWithItsLetter) {
                                                                                   {"constraint", "K"},
                                                                                   {"verification", "V"},
                                                                                   {"usecase", "U"},
-                                                                                  {"widget", "W"}}) {
+                                                                                  {"widget", "W"},
+                                                                                  {"namespace", "M"}}) {  // a module (DS-676)
     EXPECT_EQ(n.badgeOf(c, false), letter) << c;
     EXPECT_EQ(n.badgeOf(c, true), letter) << c;  // a named classifier keeps its letter when abstract
   }

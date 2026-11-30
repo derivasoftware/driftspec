@@ -2519,7 +2519,10 @@ module ds {
           Revision 5 (DS-244): a closed box lists what it offers as a class lists its members, a
           compartment for each kind of thing in one order (packages, modules, interfaces, classes,
           dataclasses, enums, functions), each by name and each marked with the badge a box of
-          its own would carry.
+          its own would carry. Revision 6 (DS-676, the module map): a module's box is marked as a
+          module (M), never as a namespace, and an arrow between two closed boxes names, one a line,
+          the functions of the one it reaches that the other calls: a procedural design drawn as its
+          modules with their public functions as their boundary.
         rationale: Owner, 2026-11-05. Encapsulation has to be seen: which box holds what, and what each one offers.
         verification VER-00069-4 {
           title: Integration tests confirm a class diagram opens the boxes it names and closes the rest, each closed box showing only its public children
@@ -2530,6 +2533,7 @@ module ds {
             tests/integration/drift/ds/render/test_open_boxes.cpp::TestOpenBoxes.OpenAloneClosesEveryBox
             tests/integration/drift/ds/render/test_open_boxes.cpp::TestOpenBoxes.AClosedBoxShowsOnlyItsPublicChildren
             tests/integration/drift/ds/render/test_cut_drawing.cpp::TestCutDrawing.AClosedBoxListsWhatItOffersByKindEachMarkedWithWhatItIs
+            tests/integration/drift/ds/render/test_cut_drawing.cpp::TestModuleMap.ModulesAreTheirPublicFunctionsAndAnArrowSaysWhichItCalls
             tests/integration/drift/ds/render/test_open_boxes.cpp::TestOpenBoxes.EdgesLiftToTheBoxesThatAreSeenAndOnlyOnceForEachBond
             tests/integration/drift/ds/render/test_open_boxes.cpp::TestOpenBoxes.OpeningABoxShowsTheWayToItAndClosesTheRest
             tests/integration/drift/ds/render/test_open_boxes.cpp::TestOpenBoxes.AnEdgeReachesInsideAnOpenBoxFromAClosedOne

@@ -9,7 +9,8 @@ DrawingNotation::DrawingNotation() {
   using N = drift::core::render::Notation;
   notation_.badge("class", "C").badge("interface", "I").badge("enum", "E").badge("dataclass", "D").badge("function", "f");
   notation_.badge("struct", "S").badge("requirement", "R").badge("constraint", "K").badge("verification", "V");
-  notation_.plainBadge("C", "A");  // a class names no classifier; an abstract one is A
+  notation_.badge("namespace", "M");  // a module, as the design names it: never C++'s namespace (DS-676)
+  notation_.plainBadge("C", "A");     // a class names no classifier; an abstract one is A
   notation_.shape("box", N::Shape::box).shape("container", N::Shape::container).shape("note", N::Shape::note);
   notation_.shape("initial", N::Shape::start).shape("final", N::Shape::end).shape("state", N::Shape::capsule);
   notation_.shape("lifeline", N::Shape::lane);
