@@ -1,4 +1,4 @@
-// LLD of the bind namespace (ds::bind): a parsed tree walked into the model.
+// LLD of the bind namespace (drift::ds::bind): a parsed tree walked into the model.
 // The binder declares every entity under its qualified identity and records
 // every reference, message and event as written; it resolves nothing
 // (SREQ-00001-1). Resolution and checking are the checker's.

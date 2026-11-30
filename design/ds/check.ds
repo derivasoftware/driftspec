@@ -1,4 +1,4 @@
-// LLD of the check namespace (ds::check): the bound model resolved and checked.
+// LLD of the check namespace (drift::ds::check): the bound model resolved and checked.
 // Every reference resolves outward through its scopes and then the extern
 // catalogue; what nobody declares becomes an expected node reported once;
 // behaviours are unified under their subject and checked against the static

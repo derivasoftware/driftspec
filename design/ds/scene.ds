@@ -1,4 +1,4 @@
-// LLD of the scene namespace (ds::scene): the whole model laid out once, nested, for a
+// LLD of the scene namespace (drift::ds::scene): the whole model laid out once, nested, for a
 // viewer that zooms from the system down to a member (SREQ-00013-1, DS-69). Every box is
 // measured from what it holds and placed inside its parent in shelves, a module's classes
 // grouped by their taxonomy, bases above heirs; the layout runs twice, with every member
@@ -733,7 +733,7 @@ module ds {
     }
 
     // The scene builds the document and nothing else (DS-126): writing it as JSON or as the viewer
-    // page is the formats' job (ds::format). Next, inside: the layout and the four fillers.
+    // page is the formats' job (drift::ds::format). Next, inside: the layout and the four fillers.
     class IScene {
       @requirement REQ-00069-2
       + ~IScene()

@@ -1,4 +1,4 @@
-// LLD of the model namespace (ds::model): the resolved workspace and the
+// LLD of the model namespace (drift::ds::model): the resolved workspace and the
 // entities it is made of. Types are written as argos's C++ reader renders them
 // (std::string, std::map<std::string, Entity>), so design and code compare
 // without noise; references and const are not part of the type.
