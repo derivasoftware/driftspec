@@ -70,6 +70,23 @@ TEST_F(TestModel, ARenameCarriesMembersAndRelations) {
   EXPECT_FALSE(model.rename("nobody", "x"));  // nothing to rename
 }
 
+TEST_F(TestModel, ACopiedModelFindsItsOwnEntities) {  // its lookup never answers with the other model's (DS-703)
+  model.declare(entity(Kind::Class, "shop@cart::Cart", "shop@cart"));
+  ASSERT_NE(model.find("shop@cart::Cart"), nullptr);
+  const Model copy = model;
+  EXPECT_NE(copy.find("shop@cart::Cart"), nullptr);
+  EXPECT_NE(copy.find("shop@cart::Cart"), model.find("shop@cart::Cart"));
+  EXPECT_EQ(copy.find("shop@cart::Cart"), &copy.entities().at("shop@cart::Cart"));
+}
+
+TEST_F(TestModel, ARenamedEntityIsFoundUnderItsNewIdentityOnly) {
+  model.declare(entity(Kind::Class, "shop@cart::Cart", "shop@cart"));
+  ASSERT_NE(model.find("shop@cart::Cart"), nullptr);
+  ASSERT_TRUE(model.rename("shop@cart::Cart", "shop@cart::Basket"));
+  EXPECT_EQ(model.find("shop@cart::Cart"), nullptr);
+  EXPECT_EQ(model.find("shop@cart::Basket"), &model.entities().at("shop@cart::Basket"));
+}
+
 TEST_F(TestModel, ARenameOntoADeclaredIdentityIsRefused) {
   model.declare(entity(Kind::Class, "p@m::A", "p@m"));
   model.declare(entity(Kind::Class, "p@m::B", "p@m"));

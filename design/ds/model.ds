@@ -1119,6 +1119,18 @@ module ds {
       + holders: std::unordered_map<std::string, std::vector<std::string>>         // each id's chain of holders, memoised; both dropped when the tree is built again
     }
 
+    // The model's entities by identity in constant time (DS-703): views of the map's own keys, never a copy of them;
+    // the map stays the one store and its order every reader's. Built when first asked, kept in step as entities
+    // enter, dropped when identities move, built again when asked about another map (a copied or moved model).
+    class EntityLookup {
+      @requirement REQ-00001-1
+      - byId_: std::unordered_map<std::string_view, Entity*>
+      - source_: std::uintptr_t   // the address of the map it was built from: a tag compared, never followed
+      + find(entities: std::map<std::string, Entity>, id: std::string_view) -> Entity
+      + entered(entities: std::map<std::string, Entity>, key: std::string, entity: Entity) -> void
+      + forget() -> void
+    }
+
     constraint CST-00008-2 {
       tags: model, index
       status: approved
@@ -1218,6 +1230,7 @@ module ds {
       - owns many breaches_: std::map<std::string, std::vector<Breach>>
       - owns many tables_: std::map<std::string, Tabulated>
       - owns indexed_: Indexed
+      - owns lookup_: EntityLookup              // entities_ by identity in constant time (DS-703)
       + Model(metamodel: Metamodel)
       + index() -> Index
       - indexEntity(entity: Entity, enters: bool) -> void
