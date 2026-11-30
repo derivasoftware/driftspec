@@ -38,7 +38,7 @@ module ds {
   // ---- UTF-8, what the parser holds a file to before it reads it (DS-411) ---------------------------------------
   requirement REQ-00201-2 {
     tags: text, encoding
-    status: draft
+    status: approved
     @refines REQ-00008-2
     title: driftcore's text, as the parser uses it, shall find the first byte of a text that is not part of a well-formed UTF-8 character
     text:
