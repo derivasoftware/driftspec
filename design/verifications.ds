@@ -440,6 +440,20 @@ package driftspec {
       tests/system/ds/test_qualification.cpp::TestQualification.TheCheckSaysHowMuchCoverageIsOpenAndWhereItIsListed
   }
 
+  verification SVER-00035-1 {
+    status: draft
+    @requirement SREQ-00012-1
+    title: System tests confirm the command line's viewer page carries a walkthrough's cards and is the page the doors write, and a diagram drawn alone is its card byte for byte
+    text:
+      The walkthrough of VER-00266-1 seen from outside: `ds render <ws> -f html` writes the page with every card, the same
+      page the other doors write, and `ds render <ws> <D> -f svg` writes each card as it is (DS-680, moved from VER-00266-1:
+      a system test qualifies the system requirement).
+    method: test
+    tests:
+      tests/system/ds/test_walkthrough_cli.cpp::TestWalkthroughCli.TheCommandLinesViewerPageCarriesTheCardsAndIsTheDoorsPage
+      tests/system/ds/test_walkthrough_cli.cpp::TestWalkthroughCli.ADiagramDrawnAloneIsItsCardByteForByte
+  }
+
   verification VER-00354-1 {
     status: approved
     @requirement SREQ-00012-1

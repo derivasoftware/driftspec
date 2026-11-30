@@ -8,6 +8,8 @@ package driftspec@drift {
 module ds {
 
   module check {
+    @requirement REQ-00194-2                 // the checker runs each step through IStep, and no step knows another (DS-380)
+    @requirement REQ-00195-2                 // every operation of the check is a member of a class
 
     // Datalog with stratified negation over the finite model: every structural rule is decided (DS-94).
     // The facts are the declared entities by kind, every relation both ways and containment; a

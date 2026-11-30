@@ -103,6 +103,7 @@ class TestAskModel : public Fixture {};
 class TestHandModel : public Fixture {};
 class TestLearnLanguage : public Fixture {};
 class TestEditDesign : public Fixture {};
+class TestPlayDesign : public Fixture {};
 
 TEST_F(TestRequest, AnArgumentIsReadByItsNameAndAMissingOneIsABadRequestOrItsFallback) {
   const Request request{{{"question", "diagrams"}}};
@@ -288,6 +289,23 @@ TEST_F(TestSeeDesign, ALayoutAndItsCellsAreDrawnThroughASinkThatGivesNoTextBack)
     EXPECT_EQ(see.run(model, {{{"format", format}, {"diagram", "CL_P"}}}, sink).name, "default") << format;
     EXPECT_FALSE(sink.taken().empty()) << format;  // the drawing, written through it
   }
+}
+
+/// What the playground receives for an edit (UC-00008-1, DS-460): the design as one record (its artefacts, diagrams,
+/// entities, where each is written, and the report), or a page of the manual; asked for the manual it needs no step.
+TEST_F(TestPlayDesign, TheDesignIsOneRecordAndTheManualAPageOfIt) {
+  const drift::ds::service::PlayDesign play(metamodel);
+  EXPECT_EQ(play.name(), "play-design");
+  const auto design = run(play, {{}});
+  EXPECT_EQ(design.second, "default");
+  for (const char* field : {"\"artefacts\":", "\"diagrams\":", "\"entities\":", "\"locations\":", "\"report\":"})
+    EXPECT_NE(design.first.find(field), std::string::npos) << field;
+  const auto manual = run(play, {{{"part", "manual"}, {"topic", ""}}});
+  EXPECT_EQ(manual.second, "default");
+  EXPECT_EQ(manual.first.rfind("{\"manual\":", 0), 0u) << manual.first.substr(0, 60);
+  EXPECT_NE(manual.first.find("\"topics\":"), std::string::npos);
+  EXPECT_FALSE(play.needs(model, {{{"part", "manual"}}}).has(drift::ds::check::Step::Rules));
+  EXPECT_TRUE(play.needs(model, {{}}).has(drift::ds::check::Step::Rules));
 }
 
 }  // namespace
