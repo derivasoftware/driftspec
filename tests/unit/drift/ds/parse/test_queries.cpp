@@ -8,7 +8,7 @@
 
 namespace {
 
-/// The grammar ships highlight and fold queries that name only nodes it defines (REQ-00052-1).
+/// The grammar ships highlight and fold queries that name only nodes it defines (CST-00014-1).
 class TestParser : public ::testing::Test {};
 
 TEST_F(TestParser, TheQueriesNameOnlyNodesTheGrammarDefines) {

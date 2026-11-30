@@ -182,10 +182,42 @@ module ds {
   // What driftspec keeps of parse (DS-649, M4): its language, which driftcore's parser reads. The parser itself is
   // driftcore's (below).
   module parse {
+
+    // the grammar reaches the engine here, through DriftSpecLanguage (DS-702): its requirement is written where it is kept
+    requirement REQ-00051-1 {
+      tags: language, grammar
+      status: approved
+      title: The grammar shall read a specification as text, unambiguously
+      rationale: A formal grammar is what gives every text one tree (SREQ-00012-1).
+      verification VER-00039-2 {
+        title: Integration tests confirm the grammar reads a specification as text, unambiguously
+        status: approved
+        method: test
+        tests:
+          tests/integration/drift/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.AWholeWorkspaceIsReadWithoutSyntaxErrors
+      }
+      verification VER-00181-1 {
+        title: Integration tests confirm every case of the grammar's corpus parses to the tree it records, and the cases reach every named node of the grammar
+        status: approved
+        method: test
+        tests:
+          tests/integration/drift/ds/parse/test_grammar_corpus.cpp::TestGrammarCorpus.EveryCaseParsesToTheTreeItRecords
+          tests/integration/drift/ds/parse/test_grammar_corpus.cpp::TestGrammarCorpus.TheCasesReachEveryNamedNodeOfTheGrammar
+      }
+      constraint CST-00007-1 {
+        tags: language, grammar
+        status: approved
+        category: language
+        bok: BOK-00004-1
+        title: Every file shall be braces that enclose one thing per line, // always a comment, a field value to the end of its line, multiline text by indentation
+        rationale: R7: one shape for every construct, readable without a parser in the head.
+      }
+    }
     // DriftSpec as driftcore reads it: its grammar, ".ds", its fields' names in the order of Field, and where a
     // syntax error sits in DriftSpec's words (DS-523)
     class DriftSpecLanguage {
       @requirement REQ-00008-2
+      @requirement REQ-00051-1                 // the grammar's one door into the engine: tree_sitter_driftspec()
       @requirement REQ-00080-1
       + static language() -> std::shared_ptr<const driftcore@drift@core::parse::Language>
       + static nameOf(field: Field) -> char       // the name grammar.js gives the field
