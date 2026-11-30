@@ -33,7 +33,7 @@ module ds {
       }
     }
     requirement REQ-00205-1 {
-      status: draft
+      status: approved
       @refines SREQ-00018-2
       title: The command line shall run each verb as one command that opens a workspace and runs its use case, and shall turn how it ended into the exit code in one place
       text:
@@ -54,7 +54,7 @@ module ds {
         writing a file is the door's business, not a use case's.
       tags: cli, app, architecture
       verification VER-00228-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm each verb ends in its use case's outcome or the door's, and the command line turns each into its exit code and says it on stderr as ds always has
         method: test
         tests:
@@ -68,7 +68,7 @@ module ds {
     }
 
     requirement REQ-00206-1 {
-      status: draft
+      status: approved
       @refines SREQ-00018-2
       title: Every operation of the command line shall be a member of the class whose responsibility it is, main alone excepted
       text:
@@ -82,7 +82,7 @@ module ds {
         namespace and no detail in app, as in query, format and render.
       tags: architecture, cli, app
       verification VER-00229-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm the design of the command line holds no function but main, and is told when another is written, in the open or hidden
         method: test
         tests:
@@ -102,7 +102,7 @@ module ds {
 
     // ---- the doors reach the engine through the workspace (DS-410, decisions 4 and 5; DS-474), as rules ----------
     requirement REQ-00302-1 {
-      status: draft
+      status: approved
       @refines REQ-00205-1
       title: The command line shall reach the engine only through the workspace, the sinks of emit, the language and its manual, the look, and the parse and drawing of a render-IR document
       text:
@@ -119,7 +119,7 @@ module ds {
         questions' table moves into the manual (decision (c)), so the help reads the manual like every command's.
       tags: architecture, cli, app
       verification VER-00324-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm the design of the command line reaches the engine only through what it is allowed, and is told when a command holds the model, names the scene, asks the check or draws a workspace itself
         method: test
         tests:
@@ -130,7 +130,7 @@ module ds {
     }
 
     requirement REQ-00303-1 {
-      status: draft
+      status: approved
       @refines REQ-00205-1
       title: No door of ds shall depend on the model, its export to a render-IR, the query or format's writers, beyond what the workspace needs to hold and load a design
       text:
@@ -146,7 +146,7 @@ module ds {
         (code-f3, 2026-11-26): play-design closes it.
       tags: architecture, cli, api, app
       verification VER-00325-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm no door of ds's design depends on the model, the IR's export, the query or format's writers beyond the exempted classes, and any other class of app or api that does is told
         method: test
         tests:

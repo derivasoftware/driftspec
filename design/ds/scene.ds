@@ -242,7 +242,7 @@ module ds {
 
     requirement REQ-00339-1 {
       tags: architecture, scene
-      status: draft
+      status: approved
       @refines REQ-00069-2
       title: Each layer of the scene shall add its own part alone, and the scene shall hold its layers only as ILayer
       text:
@@ -253,7 +253,7 @@ module ds {
         Audit MET-06 (DS-633, 2026-11-28): the rules no-layer-knows-another and scene-knows-layers-as-ilayer answered to
         REQ-00069-2, which is about where boxes are placed, not about how the layers are kept apart.
       verification VER-00390-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm the design of ds keeps it, and is told when a layer knows another or the scene names a concrete layer
         method: test
         tests:

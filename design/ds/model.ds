@@ -35,7 +35,7 @@ module ds {
   }
 
   requirement REQ-00264-1 {
-    status: draft
+    status: approved
     @refines REQ-00066-2
     title: The metamodel shall say what each kind is part of, in one of five categories, and the export, the manual, the scene and the editor shall read it there
     text:
@@ -49,7 +49,7 @@ module ds {
     rationale: Owner, 2026-11-25 (DS-427: the five categories, logic its own as the manual's perspectives have it); code-62, 2026-11-25 (D1 operator and outcome join, D2 the innermost entity whatever its kind, D3 the scene's layers keep what they draw).
     tags: metamodel, editor, viewer
     verification VER-00284-1 {
-      status: draft
+      status: approved
       title: Integration tests confirm the export and the scene say each kind's category as the metamodel gives it, and the editor finds a line's entity whatever its kind
       method: test
       tests:
@@ -65,7 +65,7 @@ module ds {
     // approved one, so REQ-00240-1's text is not touched
     verification VER-00267-1 {
       @requirement REQ-00240-1
-      status: draft
+      status: approved
       title: An integration test confirms every check names the entity its finding is about, and one about a file or a word names none
       method: test
       tests:
@@ -85,7 +85,7 @@ module ds {
       rationale:
         A problem written in one file about an entity declared in another reaches the entity, not only the line.
       verification VER-00380-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm a diagnostic carries its subject and hover on an entity lists a problem written in another file
         method: test
         tests:
@@ -106,7 +106,7 @@ module ds {
       rationale:
         The live viewer's rules panel attaches by subject since DS-426; the findings follow it.
       verification VER-00381-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm the live state carries each finding's subject and the page frames and keeps it on the selection
         method: test
         tests:
@@ -900,7 +900,7 @@ module ds {
     }
 
     verification VER-00326-1 {
-      status: draft
+      status: approved
       @requirement REQ-00260-1
       title: Integration tests confirm the manual keeps the one table of questions, whose usage is what its page of ds query says and what the query answers with
       text: DS-474: the table moves from the query into the manual, so the command line's help reads the manual and the query delegates to it.
@@ -1218,7 +1218,7 @@ module ds {
     }
 
     verification VER-00119-3 {
-      status: draft
+      status: approved
       @requirement REQ-00001-1
       title: Integration tests cover the questions the model answers by identity, kept in step with every file bound and every rename, what descends from a box, an id's holders and a box's children of one kind included
       method: test

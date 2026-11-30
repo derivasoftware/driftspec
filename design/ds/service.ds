@@ -9,7 +9,7 @@ package driftspec@drift {
 module ds {
 
   requirement REQ-00261-1 {
-    status: draft
+    status: approved
     @refines REQ-00107-2
     title: The engine shall serve each use case of DriftSpec behind one interface, made by one factory, describing its document into the sink its door lends and ending in an outcome its use case declares
     text:
@@ -24,7 +24,7 @@ module ds {
     rationale: Owner, 2026-11-24 (DS-406, the service layer; sketch proposal-service v4); code-62, 2026-11-25 (DS-407, D1 needs reads the bound model and the request, D2 the door's outcomes stay at the door, D3 the text forms join after DS-399).
     tags: service, use-cases
     verification VER-00281-1 {
-      status: draft
+      status: approved
       title: Integration tests confirm each use case describes what its door writes byte for byte, ends in an outcome its use case declares, and is made by the factory alone
       method: test
       tests:
@@ -36,7 +36,7 @@ module ds {
   }
 
   requirement REQ-00301-1 {
-    status: draft
+    status: approved
     @refines REQ-00261-1
     title: The see-design use case shall draw a workspace's diagram in svg and text, describe its render-IR and write the viewer's page framed on a diagram, so that no door draws
     text:
@@ -60,7 +60,7 @@ module ds {
       editor's preview of a diagram whose file is broken mid-edit still draws, as it always did.
     tags: service, use-cases, render
     verification VER-00322-1 {
-      status: draft
+      status: approved
       title: Integration tests confirm see-design draws every diagram of the golden workspaces in svg and text and describes its IR byte for byte as ds render wrote them, writes the viewer's page the command line and the engine both write, with a walkthrough's cards only when there is one, and says a diagram that is missing or did not read whole
       method: test
       tests:
@@ -205,7 +205,7 @@ module ds {
 
     // ---- the service's architecture (DS-406, DS-476), as requirements and the rules that hold them ------------------
     requirement REQ-00207-1 {
-      status: draft
+      status: approved
       @refines REQ-00261-1
       title: The service shall depend on no door of the engine (the api, the command line, the Python face), so a use case runs the same whichever door calls it
       text:
@@ -219,7 +219,7 @@ module ds {
         2026-11-25: the decision as a rule, which today's design keeps.
       tags: architecture, service
       verification VER-00237-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm the design of the service depends on no door, and is told when a use case holds the workspace, runs a verb of the command line or names the Python face's sink
         method: test
         tests:
@@ -229,7 +229,7 @@ module ds {
     }
 
     requirement REQ-00208-1 {
-      status: draft
+      status: approved
       @refines REQ-00261-1
       title: A use case shall be named by UseCaseFactory alone, so every door and the workspace hold it as the IUseCase it is and no use case names another
       text:
@@ -247,7 +247,7 @@ module ds {
         check and render do.
       tags: architecture, service, conventions
       verification VER-00238-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm no class of ds's design but UseCaseFactory names a use case, and the design is told when a door names one or a use case names another
         method: test
         tests:

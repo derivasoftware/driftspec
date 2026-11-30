@@ -392,7 +392,7 @@ package driftspec {
     tags: style, render
   }
   constraint CST-00013-1 {
-    status: draft
+    status: approved
     category: process
     bok: BOK-00006-1
     title: Every merge request that changes an output of ds shall declare each output it changes, with why, and the identity gate shall pass it only when the outputs that differ from main's are exactly the declared ones

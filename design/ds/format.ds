@@ -12,7 +12,7 @@ package driftspec@drift {
 module ds {
   // every document ds writes, whichever module builds it: the package's, not the format module's
   requirement REQ-00106-4 {
-    status: draft
+    status: approved
     @refines SREQ-00013-1
     title: Each document ds writes shall be described once into the sink of the technology asked for, or written by a writer found by name, none of which reads the model, and a pair ds does not write shall fail NotImplemented
     text:
@@ -110,7 +110,7 @@ module ds {
         tests/integration/drift/ds/check/test_format_principles.cpp::TestFormatPrinciples.AWriterThatReadsTheModelIsTold
     }
     verification VER-00226-2 {
-      status: draft
+      status: approved
       title: Integration tests confirm a diagram asked of a workspace or of the engine in a format ds does not write fails NotImplemented, naming the document and the technology, in C++ and as driftspec.NotImplemented in Python, and is never drawn as text instead
       text: Revision 2 (DS-453): the engine's render, and driftspec.render on it, fail as the workspace does.
       method: test

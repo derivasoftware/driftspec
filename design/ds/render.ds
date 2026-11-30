@@ -101,7 +101,7 @@ module ds {
 
     requirement REQ-00214-1 {
       tags: architecture, render
-      status: draft
+      status: approved
       @refines REQ-00007-1
       title: Every operation of render shall be a member of the class whose responsibility it is
       text:
@@ -111,7 +111,7 @@ module ds {
       rationale:
         Owner, 2026-11-24 (DS-368, DS-371): every operation is a member of the class whose responsibility it is.
       verification VER-00234-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm the design of ds keeps it, and is told when a function of render is written
         method: test
         tests:
@@ -122,7 +122,7 @@ module ds {
 
     requirement REQ-00215-1 {
       tags: architecture, render
-      status: draft
+      status: approved
       @refines REQ-00006-1
       title: A projector shall be reached only through IProjector, from ProjectorFactory, by every class of render, the projectors themselves included
       text:
@@ -133,7 +133,7 @@ module ds {
         Owner, 2026-11-24 (DS-368, DS-369): one projector per diagram kind behind one interface, each independent of
         the others.
       verification VER-00235-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm the design of ds keeps it, and is told when the tour or the export holds a projector
         method: test
         tests:
@@ -144,7 +144,7 @@ module ds {
 
     requirement REQ-00216-1 {
       tags: architecture, render
-      status: draft
+      status: approved
       @refines REQ-00007-1
       title: The drawings shall read the render-IR alone, knowing nothing of the model, the query or the axis
       text:
@@ -155,7 +155,7 @@ module ds {
       rationale:
         Owner, 2026-11-24 (DS-368): the drawings read only the IR.
       verification VER-00236-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm the design of ds keeps it, and is told when a drawing knows the model, the query or the axis
         method: test
         tests:
@@ -166,7 +166,7 @@ module ds {
 
     requirement REQ-00217-1 {
       tags: architecture, render, layout
-      status: draft
+      status: approved
       @refines REQ-00007-1
       title: A drawing shall place nothing, reaching what places a diagram only through IComposer, from ComposerFactory
       text:
@@ -178,7 +178,7 @@ module ds {
         Owner, 2026-11-25 (DS-400, DS-464): figures are composed below and sinks only draw; sequences get one placement
         engine in the layout, like the structural one.
       verification VER-00340-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm the design of ds keeps it, and is told when a drawing holds what places
         method: test
         tests:
