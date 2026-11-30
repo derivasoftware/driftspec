@@ -318,6 +318,38 @@ module ds {
       + machines(model: model::Model) -> std::vector<std::string>
     }
 
+    // one call a behaviour makes, as its sequence writes it (DS-674)
+    dataclass Call {
+      @requirement REQ-00340-1
+      + message: std::string
+      + callee: std::string                 // "" when the design declares none
+      + through: std::string                // the parameter it is made through; "" for a direct call
+      + written: std::string                // `fopen`, `handler.call`
+      + fragments: std::vector<std::string> // the loop and the branches it is in, outermost first
+    }
+
+    // what a subject's behaviours call, every scenario, in the order written (DS-674)
+    class Calls {
+      @requirement REQ-00340-1
+      - refs model_: model::Model
+      + Calls(model: model::Model)
+      + behaviours(subject: std::string) -> std::vector<std::string>
+      + of(subject: std::string) -> std::vector<Call>
+      + boxOf(call: Call) -> std::string    // a function its own box, a method or an operation its holder's
+      - walk(node: std::string, fragments: std::vector<std::string>, parameters: std::set<std::string>, out: std::vector<Call>) -> void
+      - fragmentOf(frame: model::Entity) -> std::string
+    }
+
+    // the functions its patterns take and what they call (DS-674)
+    class CallsFilter : IFilter {
+      @requirement REQ-00340-1
+      - include_: std::vector<std::string>
+      + CallsFilter(include: std::vector<std::string>)
+      + select(model: model::Model) -> std::set<std::string>
+      + boxes(model: model::Model) -> std::set<std::string>
+      + callers(model: model::Model) -> std::set<std::string>
+    }
+
     // the artefacts it names and their umbrella: what refines, verifies and realises them
     class RequirementsFilter : IFilter {
       @requirement REQ-00050-1

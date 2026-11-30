@@ -1,5 +1,6 @@
 #include "drift/ds/render/ProjectorFactory.hpp"
 
+#include "drift/ds/render/CallsProjector.hpp"
 #include "drift/ds/render/ClassProjector.hpp"
 #include "drift/ds/render/RequirementProjector.hpp"
 #include "drift/ds/render/SequenceProjector.hpp"
@@ -17,6 +18,7 @@ std::unique_ptr<IProjector> ProjectorFactory::of(const std::string& kind, const 
   if (kind == "requirement") return std::make_unique<RequirementProjector>(model, metamodel);
   if (kind == "state") return std::make_unique<StateProjector>(model, metamodel);
   if (kind == "table") return std::make_unique<TableProjector>(model, metamodel);
+  if (kind == "calls") return std::make_unique<CallsProjector>(model, metamodel);
   return std::make_unique<ClassProjector>(model, metamodel);
 }
 
