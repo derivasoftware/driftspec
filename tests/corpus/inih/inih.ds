@@ -125,7 +125,7 @@ package inih {
       NoName -> NoName on comment_line
       NoName -> NoName on section_line
       NoName -> AfterName on pair_line
-      NoName -> NoName on bad_line / error
+      NoName -> NoName on bad_line
       AfterName -> AfterName on comment_line
       AfterName -> AfterName on pair_line
       AfterName -> AfterName on continuation_line
