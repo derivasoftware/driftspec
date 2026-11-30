@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <chrono>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -310,6 +312,86 @@ TEST_F(TestRuleEvaluation, ANegationThroughRecursionIsRejected) {
   EXPECT_EQ(messages("E-RULE-UNSTRATIFIED"),
             (std::vector<std::string>{"p@core::odd negates itself through recursion: no order of evaluation decides it"}));
   EXPECT_TRUE(messages("E-RULE-BROKEN").empty());
+}
+
+// DS-707 (CST-00015-1, REQ-00348-1, REQ-00349-1): two never rules whose ranges bind more than their claims answer from,
+// so the evaluator answers them from the claim's side; what they report is what walking their ranges reported, word
+// for word and in the same order. The second compares a field of a range's variable in its where: it waits for b to be
+// bound by its range and binds nothing.
+const char* const kClaimSide =
+    "package p {\n"
+    "  requirement REQ-00001-1: The core shall not hold render's classes, and nothing shall call a private method from outside its class\n"
+    "  module render {\n"
+    "    class B { }\n"
+    "    class E { }\n"
+    "  }\n"
+    "  module core {\n"
+    "    class A {\n"
+    "      - b: p@render::B\n"
+    "      + run() -> none\n"
+    "    }\n"
+    "    class C {\n"
+    "      - make() -> none\n"
+    "      + go() -> none\n"
+    "    }\n"
+    "    class D {\n"
+    "      + start() -> none\n"
+    "    }\n"
+    "    sequence D::start {\n"
+    "      local c: C\n"
+    "      -> c.make()\n"
+    "    }\n"
+    "    rule core-holds-no-render-class {\n"
+    "      title: no class of core holds a class of render\n"
+    "      @requirement REQ-00001-1\n"
+    "      for class c in p@core, class x in p@render\n"
+    "      never m in c, m owns x\n"
+    "    }\n"
+    "    rule private-methods-are-called-from-their-class {\n"
+    "      title: a private method is called only from its own class\n"
+    "      @requirement REQ-00001-1\n"
+    "      for class c in p, method b in p\n"
+    "      where b.visibility = \"-\", not b in c\n"
+    "      never m in c, s behaviour-of m, y in s, y calls b\n"
+    "    }\n"
+    "  }\n"
+    "}\n";
+
+TEST_F(TestRuleEvaluation, ANeverAnsweredFromItsClaimsSideReportsWhatWalkingItsRangesReported) {
+  load(kClaimSide);
+  EXPECT_EQ(
+      messages("E-RULE-BROKEN"),
+      (std::vector<std::string>{"p@core::core-holds-no-render-class is broken for c = p@core::A, x = p@render::B: m = p@core::A::b",
+                                "p@core::private-methods-are-called-from-their-class is broken for b = p@core::C::make, c = p@core::D: m = "
+                                "p@core::D::start, s = p@core::D::start::sequence, y = p@core::D::start::sequence::m0"}));
+}
+
+TEST_F(TestRuleEvaluation, AFieldComparedInAWhereWaitsForItsVariableAndBindsNothing) {
+  load(kClaimSide);
+  // b.visibility = "-" keeps the private methods its range binds; were the comparison to bind b, b would be the text
+  // "-", which no call reaches, and the rule would say nothing
+  const auto broken = messages("E-RULE-BROKEN");
+  ASSERT_EQ(broken.size(), 2u);
+  EXPECT_NE(broken[1].find("b = p@core::C::make"), std::string::npos);
+}
+
+// REQ-00348-1: a never rule ranging over every pair of 600 classes (360,000 bindings) whose claim answers from five
+// inherits facts is answered from its claim's side: decided within the hundred milliseconds a command has (CST-00001-2),
+// where walking its ranges took about 330 ms on the same machine (DS-707).
+TEST_F(TestRuleEvaluation, ANeverOverEveryPairOfAWideRangeIsAnsweredFromItsFewClaimFacts) {
+#ifdef DS_EVIDENCE_BUILD
+  GTEST_SKIP() << "the evidence build measures no speed; cpp-test runs the budget";
+#endif
+  std::ostringstream ws;
+  ws << "package p {\n  requirement REQ-00001-1: No class shall inherit another\n  module m {\n";
+  for (int i = 0; i < 600; ++i) ws << "    class C" << i << (i < 5 ? " : C" + std::to_string(i + 1) : "") << " { }\n";
+  ws << "    rule no-class-inherits-another {\n      title: no class inherits another\n      @requirement REQ-00001-1\n"
+     << "      for class c in p, class x in p\n      never c inherits x\n    }\n  }\n}\n";
+  const auto start = std::chrono::steady_clock::now();
+  load(ws.str());
+  const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 5u);
+  EXPECT_LT(ms, 100) << "a never rule over 360,000 bindings with 5 claim facts took " << ms << " ms";
 }
 
 }  // namespace
