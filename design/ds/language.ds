@@ -1880,6 +1880,33 @@ module ds {
       }
     }
 
+    requirement REQ-00347-1 {
+      tags: language, walkthrough, playground
+      status: draft
+      @refines REQ-00241-1
+      title: The playground shall play a workspace's walkthroughs with the viewer's player, over the diagrams it draws, a walkthrough's pane offering to play it
+      text:
+        The playground's engine answers the workspace's walkthroughs beside its diagrams, each step as the player
+        plays it: the diagram it shows by name, what it lights by identity, where its coach points, what it says,
+        and the behaviour a sequence step replays. The page plays them with the viewer's own player, one player for
+        both pages, over the drawings it draws for its panes; a walkthrough's pane, which has no drawing of its own,
+        holds the button that plays it, and a link with ?walk=WALK_X&step=N opens one. A sequence step replays its
+        behaviour where the page can: on a tour of that behaviour the design draws, along its default path.
+      rationale:
+        Owner, 2026-11-30 (CLEANUP-0.3 item 4, DS-696): the shop's walkthrough, advertised since 0.2.0, drew as an
+        empty box in the playground; a walkthrough plays wherever a design is read, with the one player there is.
+      verification VER-00408-1 {
+        status: draft
+        title: Tests confirm the playground's engine answers each walkthrough step as the player plays it and none for a workspace with none, that every step of an offered example shows a diagram the page draws, and that the page plays them with the viewer's player
+        method: test
+        tests:
+          tests/integration/drift/ds/api/test_browser_walkthroughs.cpp::TestBrowserWalkthroughs.TheShopsWalkthroughComesWithEachStepAsThePlayerPlaysIt
+          tests/integration/drift/ds/api/test_browser_walkthroughs.cpp::TestBrowserWalkthroughs.AWorkspaceWithNoWalkthroughAnswersNone
+          tests/integration/python/test_playground_walkthroughs.py::TestPlaygroundWalkthroughs::test_every_examples_walkthrough_plays_over_diagrams_the_page_draws
+          tests/integration/python/test_playground_walkthroughs.py::TestPlaygroundWalkthroughs::test_the_page_plays_walkthroughs_with_the_viewers_player
+      }
+    }
+
     requirement REQ-00320-1 {
       tags: viewer, playground, drawing
       status: approved

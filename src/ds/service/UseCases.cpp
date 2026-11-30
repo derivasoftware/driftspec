@@ -12,6 +12,7 @@
 #include "drift/ds/format/FormatFactory.hpp"
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Manual.hpp"
+#include "drift/ds/model/Walkthroughs.hpp"
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
 #include "drift/ds/render/Drawings.hpp"
 
@@ -349,6 +350,31 @@ void PlayDesign::diagrams(const model::Model& model, int width, drift::core::emi
   sink.endList();
 }
 
+// every walkthrough, each step as the viewer's player plays it (DS-696): the diagram it shows by name, as diagrams
+// lists it; the behaviour a sequence step replays, as the scene's walkthrough layer names it; what it lights by
+// identity, as a drawing's data-id names it; where its coach points; what it says. Fields in byte order (DS-461).
+void PlayDesign::walkthroughs(const model::Model& model, drift::core::emit::ISink& sink) const {
+  sink.beginList();
+  for (const auto& w : model::Walkthroughs::of(model)) {
+    sink.beginRecord().field("name").value(w.name).field("steps").beginList();
+    for (const auto& s : w.steps) {
+      const model::Entity* shown = s.diagram.empty() ? nullptr : model.find(s.diagram);
+      std::string behaviour;
+      if (shown && shown->field("kind") == "sequence" && !shown->field("include").empty())
+        behaviour = model::Identity(shown->field("include")).sequence(s.scenario).text();
+      sink.beginRecord().field("at").value(s.at).field("behaviour").value(behaviour);
+      sink.field("diagram").value(s.diagram.empty() ? s.show : model::Identity(s.diagram).diagramName());
+      sink.field("focus").beginList();
+      for (const auto& f : s.focus) sink.value(f);
+      sink.endList().field("highlight").beginList();
+      for (const auto& h : s.highlight) sink.value(h);
+      sink.endList().field("text").value(s.text).field("title").value(s.title).endRecord();
+    }
+    sink.endList().field("title").value(w.title).endRecord();
+  }
+  sink.endList();
+}
+
 // what the playground receives for an edit (DS-460): the manual's page, or the design as one document
 Outcome PlayDesign::run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const {
   if (request.getOr("part", "design") == "manual") {
@@ -371,6 +397,8 @@ Outcome PlayDesign::run(const model::Model& model, const Request& request, drift
   sink.endRecord().field("report");
   const check::Report report = check::Report::of(model, metamodel_);
   format::DescriptionFactory::report(report)->describe(sink);  // as ds check --json writes it, one field of the answer
+  sink.field("walkthroughs");                                  // what the page plays over the diagrams it draws (DS-696)
+  walkthroughs(model, sink);
   sink.endRecord();
   return {"default"};
 }

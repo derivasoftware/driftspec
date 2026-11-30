@@ -189,9 +189,13 @@ set_property(
   DIRECTORY
   APPEND
   PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/viewer/scene.html)
-# the walkthroughs' mode of the viewer (DS-470): viewer/walk.js ships inside ds
-# too, and goes into a page only when its workspace writes a walkthrough
-file(READ ${CMAKE_SOURCE_DIR}/viewer/walk.js DS_WALK_JS)
+# the walkthroughs' mode of the viewer (DS-470): viewer/walkplayer.js, the
+# player the playground shares (DS-696), then viewer/walk.js, the viewer's glue,
+# ship inside ds too, and go into a page only when its workspace writes a
+# walkthrough
+file(READ ${CMAKE_SOURCE_DIR}/viewer/walkplayer.js DS_WALK_PLAYER_JS)
+file(READ ${CMAKE_SOURCE_DIR}/viewer/walk.js DS_WALK_GLUE_JS)
+set(DS_WALK_JS "${DS_WALK_PLAYER_JS}${DS_WALK_GLUE_JS}")
 ds_embedded_pieces("${DS_WALK_JS}" DS_WALK_PIECES)
 file(
   WRITE ${CMAKE_BINARY_DIR}/generated/ViewerWalk.cpp.in
@@ -202,7 +206,8 @@ configure_file(${CMAKE_BINARY_DIR}/generated/ViewerWalk.cpp.in
 set_property(
   DIRECTORY
   APPEND
-  PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/viewer/walk.js)
+  PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/viewer/walk.js
+           ${CMAKE_SOURCE_DIR}/viewer/walkplayer.js)
 # a drawing at rest and lit (DS-491): viewer/drawings.js ships inside ds too,
 # beside the walkthroughs' mode, and the playground copies the same file
 file(READ ${CMAKE_SOURCE_DIR}/viewer/drawings.js DS_DRAWINGS_JS)
