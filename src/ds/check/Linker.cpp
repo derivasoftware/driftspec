@@ -28,13 +28,15 @@ std::vector<drift::core::finding::Finding> Linker::run() {
   // a name read out of a type, a base or a bound relates only to what the design declares; any other name is
   // text, with no expected node and no finding: allow incompleteness, say incoherence (DS-18)
   for (const auto& r : context_->notes().references) {
-    if (reportAmbiguous(r)) continue;
+    // resolved once: until resolveReference declares an expected node, nothing here changes what a name resolves to,
+    // and a reference was resolved three times (DS-686)
+    const std::string resolved = resolver_->resolve(r.target, r.scope);
+    if (reportAmbiguous(r, resolved)) continue;
     if (r.soft) {
-      const std::string target = resolver_->resolve(r.target, r.scope);
-      const model::Entity* e = target.empty() ? nullptr : model_->find(target);
+      const model::Entity* e = resolved.empty() ? nullptr : model_->find(resolved);
       if (!e || e->expected) continue;
     }
-    resolveReference(r);
+    resolveReference(r, resolved);
   }
   unifyBehaviours();
   for (const auto& r : context_->notes().references) checkTemplateBound(r);
@@ -43,8 +45,8 @@ std::vector<drift::core::finding::Finding> Linker::run() {
 
 // a bare name two classes of its package share relates nothing, and is said once for each place it is
 // written: an incoherence, not an incompleteness (DS-325)
-bool Linker::reportAmbiguous(const bind::Reference& reference) {
-  const std::vector<std::string> candidates = resolver_->ambiguous(reference.target, reference.scope);
+bool Linker::reportAmbiguous(const bind::Reference& reference, const std::string& resolved) {
+  const std::vector<std::string> candidates = resolver_->ambiguous(reference.target, reference.scope, resolved);
   if (candidates.empty()) return false;
   const std::string written = reference.target.substr(0, reference.target.find('<'));
   const drift::core::finding::Location& at = reference.location;
@@ -78,7 +80,7 @@ void Linker::defineLoneExtensions() {
   }
 }
 
-void Linker::resolveReference(const bind::Reference& reference) {
+void Linker::resolveReference(const bind::Reference& reference, const std::string& resolved) {
   const bool artefactRef = metamodel_->isArtefact(reference.expectedKind);
   if (artefactRef && model::ArtefactName::matches(reference.target)) {
     if (!model::ArtefactName(reference.target).hasRevision()) {
@@ -100,7 +102,7 @@ void Linker::resolveReference(const bind::Reference& reference) {
       return;
     }
   }
-  std::string target = resolver_->resolve(reference.target, reference.scope);
+  std::string target = resolved;
   if (target.empty()) {
     // nobody declares it: an EXPECTED node, reported once (R6)
     model::Entity expected;

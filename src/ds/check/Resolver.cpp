@@ -46,7 +46,11 @@ std::string Resolver::inPackage(const std::string& name, const std::string& scop
 
 // a bare name that resolves nowhere because two classes of its package share it: an incoherence, said (DS-325)
 std::vector<std::string> Resolver::ambiguous(const std::string& name, const std::string& scope) const {
-  if (model::ArtefactName::matches(name) || !resolve(name, scope).empty()) return {};
+  return ambiguous(name, scope, resolve(name, scope));
+}
+
+std::vector<std::string> Resolver::ambiguous(const std::string& name, const std::string& scope, const std::string& resolved) const {
+  if (model::ArtefactName::matches(name) || !resolved.empty()) return {};
   if (model::Identity(name).isQualified()) {  // an operation named bare, two of that name in its owner (DS-455)
     const std::string owner = resolve(model::Identity(name).scope().text(), scope);
     std::vector<std::string> found = owner.empty() ? std::vector<std::string>{} : overloadsOf(owner, model::Identity(name).lastName());
