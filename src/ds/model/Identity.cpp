@@ -24,7 +24,9 @@ std::size_t Identity::findOutsideParameters(const std::string& text, const std::
     const char c = text[i];
     if (c == '(') ++depth;
     if (c == ')' && depth > 0) --depth;
-    if (depth == 0 && text.compare(i, what.size(), what) == 0) {
+    // the first character before the whole comparison (DS-685): most positions do not start `what`, and a call per position
+    // cost up to 7% of a check's instructions
+    if (depth == 0 && c == what[0] && text.compare(i, what.size(), what) == 0) {
       found = i;
       if (!last) return found;
     }
@@ -122,10 +124,17 @@ Identity Scope::qualify(const std::string& name) const {
 std::string Scope::outerOf(const std::string& text) {
   const auto cut = Identity::findOutsideParameters(text, "::", true);  // an overload's types never split it (DS-455)
   if (cut != std::string::npos) return text.substr(0, cut);
-  std::string s = text;
-  if (!s.empty() && s.back() == '@') s.pop_back();  // a package scope: step out of that package
-  const auto at = Identity::findOutsideParameters(s, "@", true);
-  return at == std::string::npos ? "" : s.substr(0, at + 1);
+  // a package scope steps out of that package: its own trailing @ is not looked at (read in place, no copy)
+  const std::size_t end = !text.empty() && text.back() == '@' ? text.size() - 1 : text.size();
+  std::size_t at = std::string::npos;
+  int depth = 0;
+  for (std::size_t i = 0; i < end; ++i) {
+    const char c = text[i];
+    if (c == '(') ++depth;
+    if (c == ')' && depth > 0) --depth;
+    if (depth == 0 && c == '@') at = i;
+  }
+  return at == std::string::npos ? "" : text.substr(0, at + 1);
 }
 
 Scope Scope::outer() const { return Scope(outerOf(text_)); }
