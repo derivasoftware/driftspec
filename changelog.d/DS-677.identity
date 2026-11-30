@@ -1,0 +1,157 @@
+design export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+examples/hola export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+examples/shop export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+examples/states export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+generated/sparse-3200 export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+manual behaviour  # the behaviour guide has the callers diagram's section
+manual behaviour --json  # the behaviour guide has the callers diagram's section
+manual diagram  # the kinds of diagram say callers, and show: takes stacks
+manual diagram --json  # the kinds of diagram say callers, and show: takes stacks
+playground/design export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/00-a-tour export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/01-a-class export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/02-members export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/03-relations export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/04-modules export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/05-one-file-per-class export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/06-sequence export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/07-branches export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/08-states export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/09-functions export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/10-interfaces export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/11-requirements export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/12-verifications export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/13-failures export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/14-rules export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/15-depth export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/16-levels export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/17-the-cut export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/18-two-levels export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/lessons/19-a-machine-checked export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+playground/web/home export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/corpus/artefacts export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/corpus/audit check  # a diagram of an unknown kind is told the kinds there are, callers among them
+tests/corpus/audit check --json  # a diagram of an unknown kind is told the kinds there are, callers among them
+tests/corpus/audit export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/corpus/audit query findings  # a diagram of an unknown kind is told the kinds there are, callers among them
+tests/corpus/audit query findings --json  # a diagram of an unknown kind is told the kinds there are, callers among them
+tests/corpus/behaviour export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/corpus/branches export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/corpus/calltree CALLERS_load -f cells  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree CALLERS_load -f cells -w 60  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree CALLERS_load -f ir  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree CALLERS_load -f json  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree CALLERS_load -f layout  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree CALLERS_load -f layout -o  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree CALLERS_load -f layout -w 60  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree CALLERS_load -f svg  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree CALLERS_load -f svg -w 480  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree CALLERS_load -f text  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree CALLERS_load -f text -w 60  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree CALLERS_load html framed  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree CALLTREE_main -f json  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/calltree CALLTREE_main html framed  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/calltree STACKS_load -f cells  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree STACKS_load -f cells -w 60  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree STACKS_load -f ir  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree STACKS_load -f json  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree STACKS_load -f layout  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree STACKS_load -f layout -o  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree STACKS_load -f layout -w 60  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree STACKS_load -f svg  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree STACKS_load -f svg -w 480  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree STACKS_load -f text  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree STACKS_load -f text -w 60  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree STACKS_load html framed  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree check  # main's ds finds kind: callers and show: stacks unknown in the corpus's callers diagrams
+tests/corpus/calltree check --json  # main's ds finds kind: callers and show: stacks unknown in the corpus's callers diagrams
+tests/corpus/calltree export  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/calltree query findings  # main's ds finds kind: callers and show: stacks unknown in the corpus's callers diagrams
+tests/corpus/calltree query findings --json  # main's ds finds kind: callers and show: stacks unknown in the corpus's callers diagrams
+tests/corpus/calltree query shows CALLERS_load --json  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree query shows STACKS_load --json  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/calltree render html  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/calltree render html css  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/calltree render html embed  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/calltree render json  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/calltree render json -o  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/cut export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/corpus/diag check  # a diagram of an unknown kind is told the kinds there are, callers among them
+tests/corpus/diag check --json  # a diagram of an unknown kind is told the kinds there are, callers among them
+tests/corpus/diag export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/corpus/diag query findings  # a diagram of an unknown kind is told the kinds there are, callers among them
+tests/corpus/diag query findings --json  # a diagram of an unknown kind is told the kinds there are, callers among them
+tests/corpus/failures export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/corpus/functions export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/corpus/inih CALLERS_strncpy0 -f cells  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih CALLERS_strncpy0 -f cells -w 60  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih CALLERS_strncpy0 -f ir  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih CALLERS_strncpy0 -f json  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih CALLERS_strncpy0 -f layout  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih CALLERS_strncpy0 -f layout -o  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih CALLERS_strncpy0 -f layout -w 60  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih CALLERS_strncpy0 -f svg  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih CALLERS_strncpy0 -f svg -w 480  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih CALLERS_strncpy0 -f text  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih CALLERS_strncpy0 -f text -w 60  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih CALLERS_strncpy0 html framed  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih CALLS_ini -f json  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/inih CALLS_ini html framed  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/inih CALLTREE_parse -f json  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/inih CALLTREE_parse html framed  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/inih CL_ini -f json  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/inih CL_ini html framed  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/inih HLD_inih -f json  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/inih HLD_inih html framed  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/inih SEQ_parse -f json  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/inih SEQ_parse html framed  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/inih STACKS_reader_string -f cells  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_reader_string -f cells -w 60  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_reader_string -f ir  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_reader_string -f json  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_reader_string -f layout  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_reader_string -f layout -o  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_reader_string -f layout -w 60  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_reader_string -f svg  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_reader_string -f svg -w 480  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_reader_string -f text  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_reader_string -f text -w 60  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_reader_string html framed  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_strncpy0 -f cells  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_strncpy0 -f cells -w 60  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_strncpy0 -f ir  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_strncpy0 -f json  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_strncpy0 -f layout  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_strncpy0 -f layout -o  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_strncpy0 -f layout -w 60  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_strncpy0 -f svg  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_strncpy0 -f svg -w 480  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_strncpy0 -f text  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_strncpy0 -f text -w 60  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih STACKS_strncpy0 html framed  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih ST_parse -f json  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/inih ST_parse html framed  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/inih check  # main's ds finds kind: callers and show: stacks unknown in the corpus's callers diagrams
+tests/corpus/inih check --json  # main's ds finds kind: callers and show: stacks unknown in the corpus's callers diagrams
+tests/corpus/inih export  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/inih query findings  # main's ds finds kind: callers and show: stacks unknown in the corpus's callers diagrams
+tests/corpus/inih query findings --json  # main's ds finds kind: callers and show: stacks unknown in the corpus's callers diagrams
+tests/corpus/inih query shows CALLERS_strncpy0 --json  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih query shows STACKS_reader_string --json  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih query shows STACKS_strncpy0 --json  # a callers diagram of the corpus, which main's ds does not know
+tests/corpus/inih render html  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/inih render html css  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/inih render html embed  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/inih render json  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/inih render json -o  # every scene of the corpus lists its diagrams, its callers diagrams among them
+tests/corpus/interfaces export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/corpus/levels export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/corpus/overloads export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/corpus/packages export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/corpus/scenarios export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/corpus/states export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/corpus/static export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/corpus/values export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/corpus/visibility export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/identity/probe-escapes export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
+tests/identity/probe-invalid-utf8 export  # the metamodel each export carries lists callers among the diagram kinds and stacks among show's values
