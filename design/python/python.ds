@@ -296,6 +296,28 @@ package driftspec@driftspec {
     }
   }
 
+  // a finding attached to its subject (DS-488): the live viewer's part, at the package: the session gives the subject, the page frames it
+  requirement REQ-00331-1 {
+    tags: finding, subject, live
+    status: draft
+    @refines REQ-00240-1
+    title: The live viewer shall frame the entity a finding is about
+    text:
+      The live state gives each finding and coverage item its subject. Clicked, a finding with a subject frames that
+      entity on the map. With something selected and the selection filter on, the findings and the coverage keep
+      only those about what is selected or what it holds.
+    rationale:
+      The live viewer's rules panel attaches by subject since DS-426; the findings follow it.
+    verification VER-00381-1 {
+      status: approved
+      title: Integration tests confirm the live state carries each finding's subject and the page frames and keeps it on the selection
+      method: test
+      tests:
+        tests/integration/python/test_live_subjects.py::TestAFindingOnItsSubject::test_the_state_gives_each_finding_and_coverage_item_its_subject
+        tests/integration/python/test_live_subjects.py::TestAFindingOnItsSubject::test_a_finding_about_an_entity_is_drawn_to_frame_it_and_kept_on_its_selection
+    }
+  }
+
   requirement REQ-00102-1 {
     status: approved
     @refines SREQ-00017-1
@@ -1103,6 +1125,29 @@ package driftspec@driftspec {
   module lsp {
     @requirement REQ-00087-1
 
+    // a finding attached to its subject (DS-488): the editor's part, written where it is kept
+    requirement REQ-00330-1 {
+      tags: finding, subject, editor
+      status: draft
+      @refines REQ-00240-1
+      title: The editor shall show a finding on the entity it is about
+      text:
+        Each diagnostic the language server publishes carries, as data.subject, the identity of the entity its finding
+        is about, when it names one. Hover on an entity lists its own problems, the findings and coverage whose subject
+        it is, wherever they are written, five at most and then how many more.
+      rationale:
+        A problem written in one file about an entity declared in another reaches the entity, not only the line.
+      verification VER-00380-1 {
+        status: approved
+        title: Integration tests confirm a diagnostic carries its subject and hover on an entity lists a problem written in another file
+        method: test
+        tests:
+          tests/integration/python/test_lsp.py::TestAFindingOnItsSubject::test_each_diagnostic_carries_the_entity_it_is_about
+          tests/integration/python/test_lsp.py::TestAFindingOnItsSubject::test_hover_on_an_entity_lists_a_problem_written_in_another_file
+      }
+    }
+
+
     // The server is a door (DS-422): DesignServer owns the protocol and one Editor per design; every feature is a
     // method, and nothing is kept at the module's level but what never changes.
     rule the-language-server-asks-the-facade {
@@ -1127,7 +1172,9 @@ package driftspec@driftspec {
       + optional model: driftspec.Model | None           // the version's model, read when a request asks
       + published: set[str]                    // the files that carry diagnostics
       + files(ls: LanguageServer) -> dict[str, str | bytes]   // the buffers on top of the disk
-      + refresh(ls: LanguageServer) -> None
+      + refresh(ls: LanguageServer) -> None {   // each diagnostic carries the entity it is about (DS-488)
+        @requirement REQ-00330-1
+      }
       + typed() -> driftspec.Model
       + entities_for(word: str) -> list[driftspec.Entity]
       + enclosing(path: str, line: int) -> driftspec.Entity | None
@@ -1150,7 +1197,9 @@ package driftspec@driftspec {
       + changed(ls: LanguageServer, params) -> None
       + definition(ls: LanguageServer, params: lsp.DefinitionParams) -> list[lsp.Location]
       + references(ls: LanguageServer, params: lsp.ReferenceParams) -> list[lsp.Location]
-      + hover(ls: LanguageServer, params: lsp.HoverParams) -> lsp.Hover | None
+      + hover(ls: LanguageServer, params: lsp.HoverParams) -> lsp.Hover | None {   // an entity's own problems, wherever written
+        @requirement REQ-00330-1
+      }
       + completion(ls: LanguageServer, params: lsp.CompletionParams) -> lsp.CompletionList
       + symbols(ls: LanguageServer, params: lsp.DocumentSymbolParams) -> list[lsp.SymbolInformation]
       + draw(ls: LanguageServer, uri: str, line: int, character: int, *rest) -> dict
@@ -1299,8 +1348,12 @@ package driftspec@driftspec {
       + rules_of(model, findings) -> list[dict] {
         @requirement REQ-00100-1
       }
-      + state() -> dict
-      + shown(f) -> dict                       // a finding as a page reads it: code, severity, message, file, line
+      + state() -> dict {
+        @requirement REQ-00331-1                 // each finding and coverage item with its subject
+      }
+      + shown(f) -> dict {                     // a finding as a page reads it: code, severity, message, file, line, subject
+        @requirement REQ-00331-1
+      }
       + tick() -> None                         // one look at the files; an error is kept, never raised
       + watch(every: float) -> None
       + annotated(frame: list[str]) -> None    // what is kept, saved and told to every page
@@ -1469,7 +1522,9 @@ package driftspec@driftspec {
     @requirement REQ-00103-1
     @requirement REQ-00104-1
 
-    function shell(title: str, workspace: str) -> str
+    function shell(title: str, workspace: str) -> str {   // a finding clicked frames its subject; the selection filter keeps what is about it
+      @requirement REQ-00331-1
+    }
   }
 
   module live_http {                           // the session served over HTTP on this machine only
