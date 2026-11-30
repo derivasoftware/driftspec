@@ -4,48 +4,26 @@
 
 package driftspec@grammar {
 
-  requirement REQ-00051-1 {
+  constraint CST-00014-1 {
     tags: language, grammar
-    status: approved
-    title: The grammar shall read a specification as text, unambiguously
-    rationale: A formal grammar is what gives every text one tree (SREQ-00012-1).
-    verification VER-00039-2 {
-      title: Integration tests confirm the grammar reads a specification as text, unambiguously
-      status: approved
-      method: test
-      tests:
-        tests/integration/drift/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.AWholeWorkspaceIsReadWithoutSyntaxErrors
-    }
-    verification VER-00181-1 {
-      title: Integration tests confirm every case of the grammar's corpus parses to the tree it records, and the cases reach every named node of the grammar
-      status: approved
-      method: test
-      tests:
-        tests/integration/drift/ds/parse/test_grammar_corpus.cpp::TestGrammarCorpus.EveryCaseParsesToTheTreeItRecords
-        tests/integration/drift/ds/parse/test_grammar_corpus.cpp::TestGrammarCorpus.TheCasesReachEveryNamedNodeOfTheGrammar
-    }
-    constraint CST-00007-1 {
-      tags: language, grammar
-      status: approved
-      category: language
-      bok: BOK-00004-1
-      title: Every file shall be braces that enclose one thing per line, // always a comment, a field value to the end of its line, multiline text by indentation
-      rationale: R7: one shape for every construct, readable without a parser in the head.
-    }
-    requirement REQ-00052-1 {
-      tags: language, grammar
-      status: approved
-      title: The grammar shall ship highlight and fold queries that name only nodes it defines
-      rationale: An editor loads them as any other language's.
-      verification VER-00040-2 {
-        title: Integration tests confirm the grammar takes the highlight and fold queries it ships and each finds something in a specification
-        status: approved
-        method: test
-        tests:
-          tests/integration/drift/ds/parse/test_grammar_queries.cpp::TestGrammarQueries.TheHighlightQueryIsTakenByTheGrammarAndColoursASpecification
-          tests/integration/drift/ds/parse/test_grammar_queries.cpp::TestGrammarQueries.TheFoldQueryIsTakenByTheGrammarAndFoldsASpecification
-      }
-    }
+    status: draft
+    category: language
+    bok: BOK-00004-1
+    title: The grammar shall ship highlight and fold queries that name only nodes it defines
+    rationale:
+      An editor loads them as any other language's. Recast from REQ-00052-1 (DS-702, the Owner, 2026-11-30): no code of
+      the engine ships or reads the queries, so what they promise binds the grammar's files, kept by the tests that load
+      them, and is no requirement a piece of the design realises.
+  }
+
+  verification VER-00040-3 {
+    @constraint CST-00014-1
+    title: Integration tests confirm the grammar takes the highlight and fold queries it ships and each finds something in a specification
+    status: draft
+    method: test
+    tests:
+      tests/integration/drift/ds/parse/test_grammar_queries.cpp::TestGrammarQueries.TheHighlightQueryIsTakenByTheGrammarAndColoursASpecification
+      tests/integration/drift/ds/parse/test_grammar_queries.cpp::TestGrammarQueries.TheFoldQueryIsTakenByTheGrammarAndFoldsASpecification
   }
 
   verification VER-00047-3 {

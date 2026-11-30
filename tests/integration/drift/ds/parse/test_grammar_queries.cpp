@@ -9,7 +9,7 @@ extern "C" const TSLanguage* tree_sitter_driftspec(void);
 
 namespace {
 
-/// The queries the grammar ships are taken by the grammar itself (REQ-00052-1): tree-sitter compiles
+/// The queries the grammar ships are taken by the grammar itself (CST-00014-1): tree-sitter compiles
 /// each against the language, and each finds something in a specification.
 class TestGrammarQueries : public ::testing::Test {
  protected:

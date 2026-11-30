@@ -98,3 +98,18 @@ would follow it silently, and nobody could tell which designs had been
 reviewed against the new text and which still assume the old one. A pinned
 link records what its author read. When the artefact moves on, the tool lists
 the links that stayed behind, and each one is a review someone still owes.
+
+## The editors read the grammar's own queries
+
+An editor colours and folds a `.ds` file the way it does any other language: it
+loads the tree-sitter grammar and the highlight and fold queries the grammar
+ships beside it (`grammar/queries/`). The queries are part of the grammar, not
+of the tool, so every editor gets the same colours from one place, and the
+playground uses the same file in the browser.
+
+A query that names a node the grammar does not define does not load at all, and
+the editor then shows the file uncoloured, with no error a writer would see. So
+the queries name only nodes the grammar defines, and the tests load both into
+the grammar and check that each finds something in a design. No code of ds
+reads them: what keeps them is the grammar's files and those tests, which is
+why it is a constraint on the grammar and not a requirement of the engine.
