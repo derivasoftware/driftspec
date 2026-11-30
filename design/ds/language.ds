@@ -2865,6 +2865,31 @@ module ds {
             tests/integration/drift/ds/render/test_requirements_view.cpp::TestRequirementsViewOfAnyAnswer.WhateverAnswersToARequirementIsDrawnAndAMemberThroughItsHolder
         }
       }
+      requirement REQ-00340-1 {
+        tags: language, diagrams
+        status: approved
+        title: A calls diagram shall draw who calls whom among the functions a design declares, from the calls its behaviours write
+        text:
+          kind: calls draws a box per function its patterns take, inside the box of its module, and an
+          arrow from each caller to each function it calls, once per pair, callers above callees. A call
+          through a parameter is a dashed arrow to the contract the call reaches, labelled with the
+          parameter; what a function calls that the design does not declare is listed in its box. The
+          calls are read from the sequences whose subject each function is, every scenario: no syntax but
+          the kind.
+        rationale: DS-674, the Owner, 2026-11-30: driftspec draws architecture, not a language's specifics; a design made of functions reads by its call graph (round two of the language study).
+        verification VER-00404-1 {
+          title: Tests confirm a calls diagram draws each caller over what it calls, a parameter's call dashed to its contract, and undeclared calls in the caller's box
+          status: approved
+          method: test
+          tests:
+            tests/unit/drift/ds/query/test_calls.cpp::TestCalls
+            tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.ADocumentOfItsKindWithABoxPerFunctionInItsModule
+            tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.AnArrowFromEachCallerToEachFunctionItCallsOnce
+            tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.ACallThroughAParameterIsDashedToItsContractAndNamesIt
+            tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.WhatTheDesignDoesNotDeclareIsListedInTheCallersBox
+            tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.AFunctionReadsByItsNameAndSaysItsSignatureWhenPointedAt
+        }
+      }
       requirement REQ-00050-1 {
         tags: language, diagrams
         status: approved

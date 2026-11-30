@@ -2,6 +2,7 @@
 #include "drift/ds/axis/Cut.hpp"
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Paths.hpp"
+#include "drift/ds/query/Calls.hpp"
 #include "drift/ds/query/ClassBoxes.hpp"
 #include "drift/ds/query/Filter.hpp"
 #include "drift/ds/query/Pattern.hpp"
@@ -210,6 +211,39 @@ std::set<std::string> RequirementsFilter::select(const model::Model& model) cons
   return selected;
 }
 
+// ---- calls diagrams (DS-674) ------------------------------------------------------------------
+
+CallsFilter::CallsFilter(std::vector<std::string> include) : include_(std::move(include)) {}
+
+std::set<std::string> CallsFilter::callers(const model::Model& model) const {
+  std::set<std::string> taken;
+  for (const auto& text : include_) {
+    const Pattern pattern(model, text);
+    for (const auto& pair : model.entities())
+      if (pair.second.kind == model::Kind::Function && !pair.second.expected && pattern.takes(pair.second)) taken.insert(pair.first);
+  }
+  return taken;
+}
+
+std::set<std::string> CallsFilter::boxes(const model::Model& model) const {
+  std::set<std::string> out = callers(model);
+  const Calls calls(model);
+  for (const auto& caller : callers(model)) {
+    for (const Call& call : calls.of(caller)) {
+      const std::string box = calls.boxOf(call);
+      const model::Entity* e = model.find(box);
+      if (e && !e->expected && ClassBoxes::isBox(*e)) out.insert(box);
+    }
+  }
+  return out;
+}
+
+std::set<std::string> CallsFilter::select(const model::Model& model) const {
+  std::set<std::string> out = boxes(model);
+  for (const auto& c : ClassBoxes::containers(model, out)) out.insert(c);
+  return out;
+}
+
 // ---- the filter of each kind of diagram ------------------------------------------------------
 
 int FilterFactory::number(const model::Entity& diagram, const std::string& key, int every) {
@@ -226,6 +260,7 @@ std::unique_ptr<IFilter> FilterFactory::of(const model::Metamodel& metamodel, co
   if (kind == "sequence" || kind == "tour")
     return std::unique_ptr<IFilter>(new SequenceFilter(metamodel, include, number(diagram, "depth", 1000), diagram.id));
   if (kind == "state" || kind == "table") return std::unique_ptr<IFilter>(new StateFilter(include));  // both are of a machine
+  if (kind == "calls") return std::unique_ptr<IFilter>(new CallsFilter(include));
   if (kind == "requirement") {
     const std::vector<std::string> shown = splitTrimmed(diagram.field("show"), ',');
     const std::set<std::string> show(shown.begin(), shown.end());

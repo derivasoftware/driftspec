@@ -340,6 +340,7 @@ module ds {
       local requirements: RequirementProjector
       local state: StateProjector
       local table: TableProjector
+      local calls: CallsProjector
       local boxes: ClassProjector
       opt it is a sequence diagram / sequence-diagram {
         return sequence
@@ -355,6 +356,9 @@ module ds {
       }
       opt it is a table / table-diagram {
         return table
+      }
+      opt it is a calls diagram / calls-diagram {
+        return calls
       }
       return boxes
     }
@@ -521,6 +525,17 @@ module ds {
       + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
         @requirement REQ-00006-1
       }
+    }
+
+    // a calls diagram: who calls whom among the functions of a design (DS-674)
+    class CallsProjector : IProjector {
+      - refs model_: model::Model
+      - refs metamodel_: model::Metamodel
+      + CallsProjector(model: model::Model, metamodel: model::Metamodel)
+      + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
+        @requirement REQ-00340-1
+      }
+      - static signatureOf(function: model::Entity) -> std::string
     }
 
     // a requirement diagram: the requirements and what answers to each

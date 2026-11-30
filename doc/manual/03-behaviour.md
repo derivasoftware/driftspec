@@ -182,6 +182,51 @@ diagram SEQ_Checkout {
 }
 ```
 
+## Who calls whom: a calls diagram
+
+A design made of functions reads by its calls. `kind: calls` draws a box for each function its
+patterns take, inside the box of its module, and an arrow from each caller to each function it
+calls, callers above callees. It needs nothing written but the behaviours: the calls are the ones
+the sequences write, in every scenario.
+
+```ds
+package config {
+  module reader {
+    function load(path: std::string, handler: Handler) -> int
+    function parse(text: std::string, handler: Handler) -> int
+    - function trim(line: std::string) -> std::string
+
+    class Handler {
+      + abstract call(name: std::string, value: std::string) -> int
+    }
+
+    sequence load {
+      -> read_file(path) -> text
+      -> parse(text, handler) -> error
+      return error
+    }
+
+    sequence parse {
+      loop each line {
+        -> trim(line) -> line
+        self -> handler.call(name, value) -> ok
+      }
+      return 0
+    }
+  }
+}
+
+diagram CALLS_reader {
+  kind: calls
+  include: config@reader::*
+}
+```
+
+`load` calls `parse`, and `parse` calls `trim`. `handler.call` is made through a parameter: it is
+drawn dashed, to the contract the call reaches (`Handler`), and labelled with the parameter.
+`read_file` is declared nowhere in the design, so it is no box: `load`'s box lists it. A box shows
+the function's name; its signature is what it says when pointed at, and a private function says so.
+
 ## Failures
 
 An operation says what it may fail with (`fails SoldOut`). A sequence ends a path with

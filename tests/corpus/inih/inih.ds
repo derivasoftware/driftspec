@@ -1,0 +1,163 @@
+// inih (benhoyt/inih @ 18d8e283, BSD-3-Clause): a one-file INI parser in C, as round two of the language study
+// designed it (ds-languages/c-inih). The corpus of the calls diagram (DS-674): functions that call each other, two
+// through a parameter, and calls to names the design does not declare.
+// Written as a C practitioner reads it: one module = the ini.h/ini.c pair.
+// extern functions (declared in ini.h) are +, static ones (file-local to ini.c) are -.
+// The two function-pointer typedefs are bent into classes with one abstract method `call`.
+
+package inih {
+  language: c
+
+  requirement SREQ-00001-1: The library shall call the caller's handler once for each name=value pair of an INI text
+  requirement SREQ-00002-1: The library shall report the line number of the first error and keep parsing
+  requirement SREQ-00003-1: A line indented under a name shall continue that name's value
+
+  module ini {
+
+    // typedef int (*ini_handler)(void* user, const char* section, const char* name, const char* value);
+    class ini_handler {
+      note: a function-pointer typedef; the caller supplies the function
+      + abstract call(user: void*, section: const char*, name: const char*, value: const char*) -> int
+    }
+    // typedef char* (*ini_reader)(char* str, int num, void* stream);   fgets has this shape
+    class ini_reader {
+      note: a function-pointer typedef; fgets and ini_reader_string are two of them
+      + abstract call(str: char*, num: int, stream: void*) -> char*
+    }
+
+    // typedef struct { const char* ptr; size_t num_left; } ini_parse_string_ctx;   (file-local to ini.c)
+    - class ini_parse_string_ctx {
+      + ptr: const char*
+      + num_left: size_t
+    }
+
+    // extern (ini.h)
+    function ini_parse(filename: const char*, handler: ini_handler, user: void*) -> int {
+      @requirement SREQ-00001-1
+    }
+    function ini_parse_file(file: FILE*, handler: ini_handler, user: void*) -> int
+    function ini_parse_stream(reader: ini_reader, stream: void*, handler: ini_handler, user: void*) -> int {
+      @requirement SREQ-00001-1
+      @requirement SREQ-00002-1
+      @requirement SREQ-00003-1
+    }
+    function ini_parse_string(string: const char*, handler: ini_handler, user: void*) -> int
+    function ini_parse_string_length(string: const char*, length: size_t, handler: ini_handler, user: void*) -> int
+
+    // static (ini.c only)
+    - function ini_rstrip(s: char*, end: char*) -> char*
+    - function ini_lskip(s: const char*) -> char*
+    - function ini_find_chars_or_comment(s: const char*, chars: const char*) -> char*
+    - function ini_strncpy0(dest: char*, src: const char*, size: size_t) -> char*
+    - function ini_reader_string(str: char*, num: int, stream: void*) -> char*
+
+    sequence ini_parse {
+      -> fopen(filename, "r") -> file
+      opt the file does not open / open-failed {
+        return -1
+      }
+      -> ini_parse_file(file, handler, user) -> error
+      -> fclose(file)
+      return error
+    }
+
+    sequence ini_parse_file {
+      -> ini_parse_stream(fgets, file, handler, user) -> error
+      opt ferror(file) / read-failed {
+        return -3
+      }
+      return error
+    }
+
+    sequence ini_parse_string {
+      -> ini_parse_string_length(string, length, handler, user) -> error
+      return error
+    }
+
+    sequence ini_parse_string_length {
+      local ctx: ini_parse_string_ctx
+      -> ini_parse_stream(ini_reader_string, ctx, handler, user) -> error
+      return error
+    }
+
+    // the line loop; the four kinds of line are an if / else-if chain in C, nested here
+    sequence ini_parse_stream {
+      loop each line the reader gives {
+        self -> reader.call(line, max_line, stream) -> got
+        -> ini_lskip(line) -> start
+        -> ini_rstrip(start, end) -> start
+        alt a comment line (starts with ; or #) {
+        } else {
+          alt indented, and a name came before / continuation {
+            self -> handler.call(user, section, prev_name, start) -> ok
+          } else {
+            alt a [section] line / section {
+              -> ini_find_chars_or_comment(start, "]") -> end
+              -> ini_strncpy0(section, start, size) -> section
+            } else / pair {
+              -> ini_find_chars_or_comment(start, "=:") -> end
+              -> ini_strncpy0(prev_name, name, size) -> name
+              self -> handler.call(user, section, name, value) -> ok
+            }
+          }
+        }
+      }
+      return error
+    }
+
+    // The parser's state machine lives in ini_parse_stream's locals (prev_name, section, error).
+    // A DS state machine is the life of a CLASS whose OPERATIONS are the events, so the stack
+    // frame is bent into a class and each kind of line into an operation.
+    - class parse_frame {
+      note: the locals of ini_parse_stream, not a C type
+      - section: char[INI_MAX_SECTION]
+      - prev_name: char[INI_MAX_NAME]
+      - error: int
+      + comment_line() -> void
+      + section_line() -> void
+      + pair_line() -> void
+      + continuation_line() -> void
+      + bad_line() -> void
+    }
+
+    state parse_frame {
+      initial NoName
+      NoName -> NoName on comment_line
+      NoName -> NoName on section_line
+      NoName -> AfterName on pair_line
+      NoName -> NoName on bad_line / error
+      AfterName -> AfterName on comment_line
+      AfterName -> AfterName on pair_line
+      AfterName -> AfterName on continuation_line
+      AfterName -> NoName on section_line
+      AfterName -> AfterName on bad_line
+    }
+  }
+}
+
+diagram HLD_inih {
+  kind: class
+  include: inih@*
+  close: module
+}
+
+diagram CL_ini {
+  kind: class
+  include: inih@ini::*
+}
+
+diagram SEQ_parse {
+  kind: sequence
+  include: inih@ini::ini_parse
+  depth: *
+}
+
+diagram ST_parse {
+  kind: state
+  include: inih@ini::parse_frame
+}
+
+diagram CALLS_ini {
+  kind: calls
+  include: inih@ini::*
+}

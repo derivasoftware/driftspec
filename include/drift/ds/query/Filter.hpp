@@ -76,6 +76,22 @@ class SequenceFilter : public IFilter {
   std::string cutOf_;
 };
 
+/// A calls diagram (DS-674): the functions its patterns take, and what they call, each on its box (a function its own,
+/// a method or an operation its holder's).
+class CallsFilter : public IFilter {
+ public:
+  explicit CallsFilter(std::vector<std::string> include);
+  /// What it draws as boxes, and the modules and packages around them.
+  std::set<std::string> select(const model::Model& model) const override;
+  /// The functions the patterns take, and the boxes of what they call.
+  std::set<std::string> boxes(const model::Model& model) const override;
+  /// The functions the patterns take: the callers it draws the calls of.
+  std::set<std::string> callers(const model::Model& model) const;
+
+ private:
+  std::vector<std::string> include_;
+};
+
 /// A state diagram: the machines it names and the states of each that the design describes.
 class StateFilter : public IFilter {
  public:
