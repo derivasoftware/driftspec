@@ -1,4 +1,4 @@
-// LLD of the exporter namespace (ds::exporter): the model as JSON for other
+// LLD of the exporter namespace (drift::ds::exporter): the model as JSON for other
 // tools (SREQ-00006-1). The namespace is called exporter because export is a
 // C++ keyword; the box convention (name = namespace) bends here, once.
 

@@ -1,4 +1,4 @@
-// LLD of the render namespace (ds::render): the model drawn. A diagram selects
+// LLD of the render namespace (drift::ds::render): the model drawn. A diagram selects
 // and decides what to print (IrExport → the render-IR of the plantuml family,
 // SREQ-00006-1, SREQ-00010-1); the IR is laid out once and drawn twice, as SVG
 // and as terminal text, wrapping to a width (SREQ-00005-1). Layout projects the IR

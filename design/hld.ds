@@ -1,7 +1,7 @@
 // The HLD of driftspec: two boxes above the implementation. A box is
 // organisation; the namespaces inside it are the code (the qualified name
 // of a class is rooted at the box that holds its module: driftspec@drift@ds::model::Entity
-// is ds::model::Entity). The system requirements live in requirements.ds, the
+// is drift::ds::model::Entity). The system requirements live in requirements.ds, the
 // qualifications in verifications.ds; this file says which box realises what.
 
 package driftspec {

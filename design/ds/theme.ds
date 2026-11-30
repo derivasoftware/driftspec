@@ -1,4 +1,4 @@
-// LLD of the theme namespace (ds::theme, DS-393): the one source of style. Every colour, the font and how it measures,
+// LLD of the theme namespace (drift::ds::theme, DS-393): the one source of style. Every colour, the font and how it measures,
 // light and dark, and the terminal's palette, held once; one writer per form puts them where that form reads it.
 
 package driftspec@drift {

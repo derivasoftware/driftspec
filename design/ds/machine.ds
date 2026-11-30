@@ -1,10 +1,10 @@
-// LLD of the machine namespace (ds::machine): a state machine as its author wrote it (DS-249).
+// LLD of the machine namespace (drift::ds::machine): a state machine as its author wrote it (DS-249).
 // A state is computed by a rule over what the subject of the machine holds, and the rules of a machine
 // exclude each other. Its jumps are made on events, and the behaviours written call them (DS-250).
 // This namespace reads a machine once for whoever needs it: the checks that hold its rules to each
 // other and to the structure and the calls of the behaviours to its jumps, and the drawing of it.
-// It also says what the table of a machine holds (DS-251): the table itself is drawn by ds::render.
-// Not its jobs: running the check (ds::check), drawing (ds::render).
+// It also says what the table of a machine holds (DS-251): the table itself is drawn by drift::ds::render.
+// Not its jobs: running the check (drift::ds::check), drawing (drift::ds::render).
 
 package driftspec@drift {
 module ds {

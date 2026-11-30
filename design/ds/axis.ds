@@ -1,9 +1,9 @@
-// LLD of the axis namespace (ds::axis): the abstraction axis of a design (vision 2b.5, epic
+// LLD of the axis namespace (drift::ds::axis): the abstraction axis of a design (vision 2b.5, epic
 // DS-205). Containment is the axis; a cut is a flat layer through it. This namespace says what a
 // diagram's cut is and what stands for each entity on it, once, for everything that reads a
 // design at a cut: the query that says what a diagram shows, the drawing of it, and the check
 // that holds a scenario written between boxes to the behaviour below it. Not its jobs:
-// selecting what a diagram takes (ds::query), drawing (ds::render), checking.
+// selecting what a diagram takes (drift::ds::query), drawing (drift::ds::render), checking.
 
 package driftspec@drift {
 module ds {

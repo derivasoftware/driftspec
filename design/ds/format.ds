@@ -1,4 +1,4 @@
-// LLD of the format namespace (ds::format, DS-126, DS-398, DS-399): every output of ds is a document. What is
+// LLD of the format namespace (drift::ds::format, DS-126, DS-398, DS-399): every output of ds is a document. What is
 // written and how it is written are two axes. A document describes itself once (ADescription) into the sink it is
 // lent, as structure and as presentation, and knows no technology; a technology is a sink of emit, which writes the
 // half it can. DescriptionFactory names the descriptions, one maker per document; emit's SinkFactory names the

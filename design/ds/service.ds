@@ -1,4 +1,4 @@
-// LLD of the service namespace (ds::service, DS-406, DS-407): the use cases of DriftSpec (design/usecases.ds), each
+// LLD of the service namespace (drift::ds::service, DS-406, DS-407): the use cases of DriftSpec (design/usecases.ds), each
 // a class realising a small interface whose operation realises its UC, so the trace runs from the use case to the
 // class. A use case is given the loaded model, a request and the sink its door lends it; it computes its document as
 // a local value, describes it into the sink through DescriptionFactory and says how it ended, in one of the outcomes
