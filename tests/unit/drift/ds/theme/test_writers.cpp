@@ -83,17 +83,4 @@ TEST(TestDesignPageVariables, ItWritesTheDesignPagesTokensLightAndDark) {
 
 }  // namespace
 
-namespace {
-
-/// A drawing's own stylesheet underlines a card's name in its kind's colour, two wide (REQ-00332-1, DS-490).
-TEST(TestDrawnAsThePlayground, ACardsNameIsUnderlinedInItsKindsColour) {
-  const drift::ds::render::Look look;
-  const drift::core::theme::Theme& theme = look.theme();
-  const std::string css = drift::core::theme::SvgStyleSheet().write(theme);
-  EXPECT_NE(css.find(".pr-box .pr-header + .pr-sep { stroke-width: 2; stroke: var(--pr-badge-class); }"), std::string::npos);
-  EXPECT_NE(css.find(".pr-classifier-interface .pr-header + .pr-sep { stroke: var(--pr-badge-interface); }"), std::string::npos);
-  EXPECT_NE(css.find("--pr-line-requirement: " + theme.token("line-requirement").light), std::string::npos);
-  EXPECT_NE(css.find("--pr-box-fill: " + theme.page("playground")[2].light), std::string::npos);  // the panel
-}
-
-}  // namespace
+namespace {}  // namespace

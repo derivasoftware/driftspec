@@ -22,11 +22,11 @@ module ds {
       walkthroughs, sharing one style; the look written once, by the engine.
     verification VER-00382-1 {
       status: draft
-      title: Unit tests confirm each drawing token is the playground's colour its rules gave it and a drawing's stylesheet underlines a card's name in its kind's colour
+      title: Integration tests confirm each drawing token is the playground's colour its rules gave it and a drawing's stylesheet underlines a card's name in its kind's colour
       method: test
       tests:
-        tests/unit/drift/ds/theme/test_theme.cpp::TestDrawnAsThePlayground.EachDrawingTokenIsThePlaygroundsColour
-        tests/unit/drift/ds/theme/test_writers.cpp::TestDrawnAsThePlayground.ACardsNameIsUnderlinedInItsKindsColour
+        tests/integration/drift/ds/theme/test_playground_look.cpp::TestDrawnAsThePlayground.EachDrawingTokenIsThePlaygroundsColour
+        tests/integration/drift/ds/theme/test_playground_look.cpp::TestDrawnAsThePlayground.ACardsNameIsUnderlinedInItsKindsColour
     }
   }
 
@@ -48,10 +48,10 @@ module ds {
 
     verification VER-00383-1 {
       status: draft
-      title: A unit test confirms each of the viewer's tokens is the playground's colour for its role, light and dark
+      title: An integration test confirms each of the viewer's tokens is the playground's colour for its role, light and dark
       method: test
       tests:
-        tests/unit/drift/ds/theme/test_theme.cpp::TestViewedAsThePlayground.EachViewerTokenIsThePlaygroundsColour
+        tests/integration/drift/ds/theme/test_playground_look.cpp::TestViewedAsThePlayground.EachViewerTokenIsThePlaygroundsColour
     }
   }
 

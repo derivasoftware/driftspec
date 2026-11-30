@@ -151,6 +151,7 @@ module ds {
   module scene {
     @requirement REQ-00186-1                 // every operation of the scene is a member of a class (DS-391)
     @requirement REQ-00187-1                 // the scene reads the model and leaves it as it is (DS-391)
+    @requirement REQ-00339-1                 // each layer adds its own part alone, held only as ILayer
     // ---- what the scene is, as requirements and the rules that hold them (DS-391) ---------------------------
     requirement REQ-00186-1 {
       tags: architecture, scene

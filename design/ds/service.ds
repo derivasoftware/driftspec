@@ -173,6 +173,12 @@ module ds {
     return outcome
   }
 
+  sequence play-design::run {
+    local plays: service::PlayDesign
+    -> plays.run(model, request, sink) -> outcome
+    return outcome
+  }
+
   sequence learn-language::page {
     local teaches: service::LearnLanguage
     -> teaches.page(topic) -> text
