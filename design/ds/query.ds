@@ -415,6 +415,7 @@ module ds {
       @requirement REQ-00342-1
       + caller: std::string
       + call: Call
+      + handedBy: std::string               // for a function handed in as an argument: the only way up (DS-677)
     }
 
     // one way to reach a function, as a backtrace: frames from it to an entry (DS-677)
@@ -435,7 +436,8 @@ module ds {
       + of(callee: std::string) -> std::vector<CallSite>
       + entry(function: std::string) -> bool
       + stacks(target: std::string, limit: std::size_t, more: std::size_t) -> std::vector<Stack>
-      - climb(stack: Stack, limit: std::size_t, out: std::vector<Stack>, more: std::size_t) -> void
+      - climb(stack: Stack, only: std::string, limit: std::size_t, out: std::vector<Stack>, more: std::size_t) -> void
+      - functionNamed(name: std::string, scope: std::string) -> std::string
     }
 
     // the targets its patterns take and what reaches them (DS-677)

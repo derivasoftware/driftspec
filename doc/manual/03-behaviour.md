@@ -348,6 +348,10 @@ a public function in between is marked public, since a user of the design may ca
 calls itself, so one way turns back on itself: it ends at the second `visit`, marked. Past 24
 ways, the rest are counted below the drawing instead of drawn.
 
+A function that is never called by name but handed in as an argument, to be called through a
+parameter, is reached through the call made through that parameter, and only on the way that
+hands it in: a stack of it goes up through the caller that passed it, not through every caller.
+
 ## Failures
 
 An operation says what it may fail with (`fails SoldOut`). A sequence ends a path with

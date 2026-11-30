@@ -2921,8 +2921,10 @@ module ds {
           By default it is an inverted tree, one box per function, callers above what they call, an arrow
           per caller and callee saying every place the call sits (in a loop, in a branch or scenario,
           through a parameter). With show: stacks it draws one column per way, a backtrace from the
-          function (#0) to its entry. A way that turns back on itself ends there, marked; past 24 ways the
-          rest are counted, not drawn. No syntax but the kind and the show value.
+          function (#0) to its entry. A function handed in as an argument is reached through the calls
+          made through that parameter, on the way that hands it in only. A way that turns back on itself
+          ends there, marked; past 24 ways the rest are counted, not drawn. No syntax but the kind and the
+          show value.
         rationale: DS-677, the Owner, 2026-11-30, on the mocks of both shapes: the stack view of a design made of functions.
         verification VER-00406-1 {
           title: Tests confirm a callers diagram reaches a function from its entry points, as a tree and as stacks, and ends a way that turns back
@@ -2932,6 +2934,8 @@ module ds {
             tests/integration/drift/ds/render/test_callers_view.cpp::TestCallersView.TheTreeHasABoxPerFunctionThatReachesItAndSaysEachRole
             tests/integration/drift/ds/render/test_callers_view.cpp::TestCallersView.TheTreeSaysEveryPlaceACallSitsOnOneArrow
             tests/integration/drift/ds/render/test_callers_view.cpp::TestCallersView.StacksAreOneColumnEachFromTheFunctionToItsEntry
+            tests/integration/drift/ds/render/test_callers_view.cpp::TestCallersView.AFunctionHandedInAsAnArgumentIsReachedThroughTheCallThatHandsItIn
+            tests/integration/drift/ds/render/test_callers_view.cpp::TestCallersView.AFrameIsNamedByItsFunctionBeforeTheBarSoAViewerLightsItInEveryStack
         }
       }
       requirement REQ-00050-1 {

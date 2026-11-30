@@ -178,3 +178,9 @@ diagram STACKS_strncpy0 {
   include: inih@ini::ini_strncpy0
   show: stacks
 }
+
+diagram STACKS_reader_string {
+  kind: callers
+  include: inih@ini::ini_reader_string
+  show: stacks
+}

@@ -16,6 +16,8 @@ namespace query {
 struct CallSite {
   std::string caller;  ///< the function or method whose behaviour makes the call
   Call call;
+  std::string handedBy;  ///< for a function handed in as an argument: the caller that hands it in, the only way up
+                         ///< from `caller` on this site's stacks; "" for a call written to it
 };
 
 /// One way to reach a function (DS-677), as a debugger's backtrace: frames[0] the function asked about, each next frame
@@ -41,7 +43,9 @@ class Callers {
   std::vector<Stack> stacks(const std::string& target, std::size_t limit, std::size_t& more) const;
 
  private:
-  void climb(Stack stack, std::size_t limit, std::vector<Stack>& out, std::size_t& more) const;
+  void climb(Stack stack, const std::string& only, std::size_t limit, std::vector<Stack>& out, std::size_t& more) const;
+  /// The declared function a name written as an argument in `scope` names; "" when it names none.
+  std::string functionNamed(const std::string& name, const std::string& scope) const;
 
   const model::Model& model_;
   std::map<std::string, std::vector<CallSite>> into_;

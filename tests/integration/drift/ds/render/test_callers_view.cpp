@@ -66,8 +66,28 @@ TEST_F(TestCallersView, StacksAreOneColumnEachFromTheFunctionToItsEntry) {
   EXPECT_EQ(columns, 4);
   EXPECT_EQ(frames, 16);
   for (const auto& n : doc["nodes"])
-    if (n["id"] == "stack 1/1") EXPECT_EQ(n["sections"][0][0], "calls #0 ⟳ [section]");
+    if (n["id"] == "inih@ini::ini_parse_stream|stack 1/1") EXPECT_EQ(n["sections"][0][0], "calls #0 ⟳ [section]");
   for (const auto& e : doc["edges"]) EXPECT_EQ(e["kind"], "frame");
+}
+
+TEST_F(TestCallersView, AFunctionHandedInAsAnArgumentIsReachedThroughTheCallThatHandsItIn) {
+  const auto doc = diagram("STACKS_reader_string");
+  int stacks = 0;
+  bool handed = false;
+  for (const auto& n : doc["nodes"]) {
+    stacks += n["kind"] == "container";
+    if (n.value("label", "") == "#1 ini_parse_stream") handed = n["sections"][0][0] == "calls #0 via reader · ⟳";
+    EXPECT_NE(n.value("label", ""), "#2 ini_parse_file");  // it hands in fgets, not ini_reader_string
+  }
+  EXPECT_EQ(stacks, 1);  // through ini_parse_string_length only
+  EXPECT_TRUE(handed);
+}
+
+TEST_F(TestCallersView, AFrameIsNamedByItsFunctionBeforeTheBarSoAViewerLightsItInEveryStack) {
+  const auto doc = diagram("STACKS_strncpy0");
+  int lit = 0;
+  for (const auto& n : doc["nodes"]) lit += n["id"].get<std::string>().rfind("inih@ini::ini_parse_stream|", 0) == 0;
+  EXPECT_EQ(lit, 4);  // one frame in each of the four stacks
 }
 
 }  // namespace

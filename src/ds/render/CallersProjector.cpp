@@ -39,6 +39,7 @@ drift::core::render::IrDocument CallersProjector::tree(const std::vector<std::st
     for (const query::CallSite& site : callers.of(at)) {
       std::string label = query::CallTree::labelOf(site.call.fragments);
       if (!site.call.through.empty()) label = "via " + site.call.through + (label.empty() ? "" : " · " + label);
+      if (!site.handedBy.empty()) label += " · handed in by " + nameOf(site.handedBy);
       auto& said = sites[{site.caller, at}];
       if (std::find(said.begin(), said.end(), label) == said.end()) said.push_back(label);
       open.push_back(site.caller);
@@ -95,7 +96,7 @@ drift::core::render::IrDocument CallersProjector::stacks(const std::vector<std::
       out.nodes.push_back(container);
       for (std::size_t k = 0; k < stack.frames.size(); ++k) {
         drift::core::render::IrNode frame;
-        frame.id = column + "/" + std::to_string(k);
+        frame.id = stack.frames[k] + "|" + column + "/" + std::to_string(k);  // lit by identity, unique by its place
         frame.kind = "box";
         frame.classifier = "function";
         frame.parent = column;
@@ -107,7 +108,8 @@ drift::core::render::IrDocument CallersProjector::stacks(const std::vector<std::
           const std::string& site = stack.sites[k - 1];
           frame.sections = {{site.empty() ? "calls #" + std::to_string(k - 1) : "calls #" + std::to_string(k - 1) + " " + site}};
           frame.sectionKinds = {"attributes"};
-          drift::core::render::IrEdge edge = drift::core::render::IrEdge::between(frame.id, column + "/" + std::to_string(k - 1), "frame");
+          drift::core::render::IrEdge edge =
+              drift::core::render::IrEdge::between(frame.id, stack.frames[k - 1] + "|" + column + "/" + std::to_string(k - 1), "frame");
           out.edges.push_back(edge);
         }
         out.nodes.push_back(frame);
