@@ -50,3 +50,14 @@ diagram CALLTREE_main {
   include: walk@tree::main
   depth: *
 }
+
+diagram CALLERS_load {
+  kind: callers
+  include: walk@tree::load
+}
+
+diagram STACKS_load {
+  kind: callers
+  include: walk@tree::load
+  show: stacks
+}

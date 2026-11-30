@@ -20,6 +20,7 @@ DrawingNotation::DrawingNotation() {
   notation_.edge("dependency", {N::Tip::arrow, N::Tip::arrow, true, false, false});
   notation_.edge("association", {N::Tip::arrow, N::Tip::arrow, false, false, false});
   notation_.edge("call", {N::Tip::arrow, N::Tip::arrow, false, false, false});  // a caller over what it calls (DS-674)
+  notation_.edge("frame", {N::Tip::arrow, N::Tip::arrow, false, true, false});  // a frame under the one it calls (DS-677)
   notation_.edge("attachment", {N::Tip::none, N::Tip::none, true, false, false});
   notation_.actor("actor").members("attributes").members("methods").curved("state");
 }

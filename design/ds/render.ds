@@ -342,6 +342,7 @@ module ds {
       local table: TableProjector
       local calls: CallsProjector
       local tree: CallTreeProjector
+      local callers: CallersProjector
       local boxes: ClassProjector
       opt it is a sequence diagram / sequence-diagram {
         return sequence
@@ -363,6 +364,9 @@ module ds {
       }
       opt it is a call tree / call-tree {
         return tree
+      }
+      opt it is a callers diagram / callers-diagram {
+        return callers
       }
       return boxes
     }
@@ -552,6 +556,20 @@ module ds {
       }
       - draw(node: query::CallNode, out: driftcore@drift@core::render::IrDocument) -> void
       - static lineOf(exit: query::Exit) -> std::string
+    }
+
+    // a callers diagram: every way to reach a function, an inverted tree or one backtrace per way (DS-677)
+    class CallersProjector : IProjector {
+      - refs model_: model::Model
+      - refs metamodel_: model::Metamodel
+      + CallersProjector(model: model::Model, metamodel: model::Metamodel)
+      + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
+        @requirement REQ-00342-1
+      }
+      - tree(targets: std::vector<std::string>, callers: query::Callers) -> driftcore@drift@core::render::IrDocument
+      - stacks(targets: std::vector<std::string>, callers: query::Callers) -> driftcore@drift@core::render::IrDocument
+      - nameOf(id: std::string) -> std::string
+      - roleOf(id: std::string, targets: std::vector<std::string>, callers: query::Callers) -> std::string
     }
 
     // a requirement diagram: the requirements and what answers to each

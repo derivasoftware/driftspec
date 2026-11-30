@@ -297,6 +297,57 @@ what it got from the call, and a fail through any caller that does not handle it
 stops there. `main` handles `Unreadable` around `visit`, but not around `scan`, so it still reaches
 `main` through `scan`.
 
+## Every way to reach a function: a callers diagram
+
+`kind: callers` starts from a function and goes up: what calls it, what calls those, up to the
+entry points, the public functions nothing in the design calls.
+
+```ds
+package walk {
+  module tree {
+    function main(path: std::string) -> int
+    function visit(path: std::string) -> int
+    - function load(path: std::string) -> int
+
+    sequence main {
+      -> visit(path) -> code
+      return code
+    }
+
+    sequence visit {
+      loop each entry of the folder {
+        alt the entry is a folder / folder {
+          -> visit(entry) -> code
+        } else / file {
+          -> load(entry) -> code
+        }
+      }
+      return 0
+    }
+  }
+}
+
+diagram CALLERS_load {
+  kind: callers
+  include: walk@tree::load
+}
+
+diagram STACKS_load {
+  kind: callers
+  include: walk@tree::load
+  show: stacks
+}
+```
+
+`CALLERS_load` is an inverted tree: `load` at the bottom, one box per function above it, and an
+arrow from each caller with every place the call sits (`⟳ [file]`). `main` is marked as the entry;
+a public function in between is marked public, since a user of the design may call it too.
+
+`STACKS_load` draws the same reach one way at a time, as a debugger's backtrace: a column per way,
+`#0 load` at the top and the entry at the bottom, each frame saying where its call sits. `visit`
+calls itself, so one way turns back on itself: it ends at the second `visit`, marked. Past 24
+ways, the rest are counted below the drawing instead of drawn.
+
 ## Failures
 
 An operation says what it may fail with (`fails SoldOut`). A sequence ends a path with
