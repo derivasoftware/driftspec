@@ -223,30 +223,3 @@ claude mcp add driftspec-live -- driftspec-live mcp
 
 The editor of this site is driftspec compiled to WebAssembly: it runs in your browser, with
 no server behind it. Every example of these pages opens there with one click.
-
-## What 0.2 does not do yet
-
-driftspec is young. This is what the release leaves out, so that nothing here surprises you.
-
-- **The language may still change.** The grammar is not frozen and some words are under review
-  before 1.0; a release that renames one says so in its changelog.
-- **A type does not say who owns.** Any type your code writes is accepted, `Node*`,
-  `std::unique_ptr<Node>`, `int | None` or `Callable[[int], str]`, but ownership is what the
-  attribute says: it owns what it names unless it is written `refs` or `shares`, whatever the
-  pointer.
-- **No type aliases, and no deployment.** A name for a type that is not a class, and the
-  libraries and binaries a system is built into, are not part of the language yet.
-- **A sequence does not say that it creates an object**, and a message sent to a collection has
-  no meaning of its own yet.
-- **Conditions and guards are sentences.** The condition of an `alt`, an `opt` or a `loop`, and the
-  guard of a transition, are kept as you write them and drawn; ds reads nothing in them and checks
-  nothing about them.
-- **No asynchrony, parallelism or quantities.** A message is a call that returns; a sequence has no
-  parallel frame, and a design states no budget of time, memory or count.
-- **Two versions of a design are not compared.** An earlier `ds diff` was taken out before this
-  release; it may come back.
-- **Built and tested on Linux, Windows and macOS (Apple silicon); no Intel Mac wheel yet, and not
-  on PyPI yet.** Every push is built and tested on the three; the release carries a wheel for
-  each, and none for an Intel Mac until someone asks.
-- **driftspec checks the design, not the code.** Whether the code does what the design says is
-  outside this tool.

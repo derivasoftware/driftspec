@@ -2,7 +2,7 @@
 
 *Decided with the Owner on 2026-11-07 and 2026-11-09. Short on purpose: update it
 when one of these decisions changes.
-"Built" means it is in `main`; "direction" means agreed and not built yet.*
+"Built" means it is in `main`.*
 
 ## One map, three ways to read it
 
@@ -44,8 +44,7 @@ Built: requirements link to the design; a use case declares its contract and
 outcomes and is realised by interface operations; a rule answers to a
 constraint as a class answers to a requirement (`@constraint` on the rule), and
 an approved constraint that neither a rule nor a verification checks is
-`W-CST-NO-VERIFICATION`. Direction: the viewer shows requirements under
-structure, use cases under behaviour and constraints under logic.
+`W-CST-NO-VERIFICATION`.
 
 ## Rules: the logic inside
 
@@ -84,8 +83,6 @@ definition depends(a, b) {
   (`[requires: ...]`) are gone: one syntax for one thing.
 - **Never an autofix.** A rule says what is wrong and where. It does not change
   the design.
-- Direction: rules the design cannot decide are backed by tests or recorded
-  runs; rules read fields, flags and names, and count.
 
 ## In the viewer
 
@@ -100,13 +97,3 @@ Built: a switch picks the perspective over the same map.
 - **Logic** marks each box with the rules that live in it, rings what breaks a
   rule and draws a broken `never` to its answer. The live session lists the
   rules as written and lights one when the reader picks it.
-
-## Not yet
-
-- Coverage per perspective is a question, not a finding (Owner, 2026-11-15):
-  a constraint with no rule, or a use case nothing realises, is answered when
-  asked.
-- The functional perspective inside a box: the data that travels between
-  steps, and a state lane. Waits for a real case that needs it.
-- Relative identities: today an entity in a rule or a reference is written
-  with its full path.

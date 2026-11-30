@@ -63,7 +63,7 @@ this tool.
 The [releases](https://github.com/derivasoftware/driftspec/releases) carry, for Linux (x86-64),
 Windows (x86-64) and macOS (Apple silicon), a Python wheel that gives the `ds` command, the Python
 package, the language server and the live session, and the `ds` command alone. driftspec is not on
-PyPI yet: install a downloaded wheel with pip.
+PyPI: install a downloaded wheel with pip.
 
 ```bash
 pip install "driftspec-<version>-cp310-abi3-<your platform>.whl[lsp]"
@@ -104,8 +104,7 @@ The manual comes with the tool (`ds manual <topic>`) and lives in [`doc/manual/`
    classes and their relations.
 3. [Behaviour](doc/manual/03-behaviour.md): sequences, branches, scenarios and failures.
 4. [Logic](doc/manual/04-logic.md): rules and state machines.
-5. [Using driftspec](doc/manual/05-using.md): the commands, editors, Python and what 0.2 does
-   not do yet.
+5. [Using driftspec](doc/manual/05-using.md): the commands, editors, Python and the live viewer.
 6. [Walkthroughs](doc/manual/06-walkthroughs.md): a reader taken through the design one step
    at a time.
 
