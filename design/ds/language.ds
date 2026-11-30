@@ -2882,7 +2882,6 @@ module ds {
           status: approved
           method: test
           tests:
-            tests/unit/drift/ds/query/test_calls.cpp::TestCalls
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.ADocumentOfItsKindWithABoxPerFunctionInItsModule
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.AnArrowFromEachCallerToEachFunctionItCallsOnce
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.ACallThroughAParameterIsDashedToItsContractAndNamesIt

@@ -325,7 +325,7 @@ module ds {
       + callee: std::string                 // "" when the design declares none
       + through: std::string                // the parameter it is made through; "" for a direct call
       + written: std::string                // `fopen`, `handler.call`
-      + many fragments: std::string         // the loop and the branches it is in, outermost first
+      + fragments: std::vector<std::string> // the loop and the branches it is in, outermost first
     }
 
     // what a subject's behaviours call, every scenario, in the order written (DS-674)
