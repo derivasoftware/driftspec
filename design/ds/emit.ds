@@ -115,7 +115,7 @@ module ds {
     tags: architecture, emit
     status: draft
     @refines REQ-00106-4
-    title: The emit module shall depend on no other module of the engine
+    title: driftcore's emit, as driftspec uses it, shall depend on nothing of driftspec
     text:
       A sink takes names, texts, numbers and truth values, paragraphs and the cells of tables, and gives text. It
       reads no model and no document, so every module may write into it and it uses none of them; the one thing it
@@ -124,6 +124,7 @@ module ds {
       Owner, 2026-11-24 (DS-394): emit is a bottom module that knows no document, as text is; a dependence on
       another module would make it know what it writes. Revision 2 (DS-398): its parent is revised.
       Revision 3 (DS-399): a sink takes the presentation half too, and its parent is revised (REQ-00106-4).
+      Retitled (DS-695) for the module's move to driftcore; what it asks is the same.
     verification VER-00224-1 {
       status: approved
       title: Integration tests confirm the design of emit depends on no other module of the engine, and is told when a sink does

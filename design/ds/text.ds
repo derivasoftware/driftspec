@@ -2,22 +2,22 @@
 // driftcore's text (drift::core::text), which driftspec takes since DS-602 instead of a module of its own. None of it
 // knows the model. What driftspec asks of it stays here, as its requirements and the rules that hold them; below them,
 // the part of driftcore's text that driftspec uses. The UTF-8 check the parser holds a file to is required in parse
-// (REQ-00201-1), beside the requirement it details.
+// (REQ-00201-2), beside the requirement it details.
 
 package driftspec@drift {
 module ds {
   // ---- what text is, as requirements and the rules that hold them (DS-374) ----------------------------------------
-  requirement REQ-00178-1 {
+  requirement REQ-00178-2 {
     tags: architecture, text
-    status: approved
+    status: draft
     @refines REQ-00028-2
-    title: The text module shall depend on no other module of the engine
+    title: driftcore's text, as driftspec uses it, shall depend on nothing of driftspec
     text:
       What splits, joins, trims and escapes text takes text and gives text. It reads no model, no tree and no
       document, so every module of the engine can use it and it uses none of them.
     rationale:
       Owner, 2026-11-24 (DS-344, DS-374): text is a module of functions by design, the one level under every other;
-      a dependence on another module would make it a level of its own.
+      a dependence on another module would make it a level of its own. Revision 2 (DS-695): retitled for the module's move to driftcore; what it asks is the same.
     verification VER-00195-1 {
       status: approved
       title: Integration tests confirm the design of text depends on no other module of the engine, and is told when a function of text does
@@ -28,17 +28,17 @@ module ds {
     }
   }
 
-  requirement REQ-00179-1 {
+  requirement REQ-00179-2 {
     tags: architecture, text
-    status: approved
+    status: draft
     @refines REQ-00028-2
-    title: The text module shall hold no state
+    title: driftcore's text, as driftspec uses it, shall hold no state
     text:
       Each function of text answers from what it is given: no attribute of the module keeps anything between two
       calls, so a call reads the same in any order and from any module.
     rationale:
       Owner, 2026-11-24 (DS-344, DS-374): a module of functions is sound only while it holds nothing; state would
-      need a class that owns it and says why.
+      need a class that owns it and says why. Revision 2 (DS-695): retitled for the module's move to driftcore; what it asks is the same.
     verification VER-00196-1 {
       status: approved
       title: Integration tests confirm the design of text holds no attribute, and is told when one is written
@@ -52,14 +52,14 @@ module ds {
   // ---- the principles of text, as rules (DS-374) ------------------------------------------------------------
   rule text-depends-on-no-engine-module {
     title: nothing of driftcore's text that driftspec declares depends on anything of driftspec, so every module may use it and it uses none
-    @requirement REQ-00178-1
+    @requirement REQ-00178-2
     for function f in driftcore@drift@core::text
     never depends(f, x), x in driftspec@drift@ds
   }
 
   rule text-holds-no-state {
     title: no attribute is written in the module of text, so its functions answer from what they are given
-    @requirement REQ-00179-1
+    @requirement REQ-00179-2
     for attribute a in driftcore@drift@core::text
     never a in driftcore@drift@core::text
   }
@@ -75,8 +75,8 @@ package driftcore {
   package drift {
     module core {
       module text {
-        @requirement REQ-00178-1                 // text depends on no other module of the engine (DS-374)
-        @requirement REQ-00179-1                 // text holds no state (DS-374)
+        @requirement REQ-00178-2                 // text depends on no other module of the engine (DS-374)
+        @requirement REQ-00179-2                 // text holds no state (DS-374)
 
         // a list written in a field, taken apart and put back (DS-185); the name says the items are trimmed
         function splitTrimmed(text: std::string, sep: char) -> std::vector<std::string> {
@@ -111,7 +111,7 @@ package driftcore {
 
         // UTF-8 as the Unicode standard writes it: one pass over the bytes, nothing allocated; it holds nothing.
         class Utf8 {
-          @requirement REQ-00201-1
+          @requirement REQ-00201-2
           // the offset of the first byte that is not part of a well-formed character, npos when there is none: a
           // continuation byte nothing leads, a byte that leads nothing, or the lead of a character cut short, overlong,
           // a surrogate or above U+10FFFF
