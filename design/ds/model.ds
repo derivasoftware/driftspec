@@ -98,6 +98,90 @@ module ds {
       }
     }
 
+    // DS-703: the model finds an entity by its identity through a lookup of its own map, never a second store
+    requirement REQ-00360-1 {
+      tags: model, index
+      status: draft
+      @refines SREQ-00001-1
+      title: The model shall find an entity by its identity, one that has just entered it included
+      text:
+        Asked for an identity, the model answers with the entity it keeps under that identity, the same entity and not
+        a copy, or with none when it keeps none. An entity declared a moment before is found at once.
+      rationale:
+        Owner, 2026-11-30 (DS-703, PERF-0.3): the lookup by identity was a walk of an ordered map, ten per cent of a
+        check on a large workspace; a lookup of the map's own keys answers it, and the answer must be the same.
+      verification VER-00420-1 {
+        status: draft
+        title: An integration test confirms the model finds the entity it keeps by identity, one just declared included, and none for an identity it does not keep
+        method: test
+        tests:
+          tests/integration/drift/ds/model/test_model_by_identity.cpp::TestModelByIdentity.FindsAnEntityByItsIdentityOneJustDeclaredIncluded
+      }
+    }
+
+    requirement REQ-00361-1 {
+      tags: model, index
+      status: draft
+      @refines SREQ-00001-1
+      title: A renamed entity shall be found under its new identity, and its old identity shall find none
+      text:
+        After a rename the model answers for the new identity with the entity, and for the old one with none, however
+        it found entities before the rename.
+      rationale:
+        DS-703: a rename moves identities, so whatever finds entities by identity is built again from the map as it is
+        after the move.
+      verification VER-00421-1 {
+        status: draft
+        title: An integration test confirms a renamed entity is found under its new identity only
+        method: test
+        tests:
+          tests/integration/drift/ds/model/test_model_by_identity.cpp::TestModelByIdentity.ARenamedEntityIsFoundUnderItsNewIdentityOnly
+      }
+    }
+
+    requirement REQ-00362-1 {
+      tags: model, index
+      status: draft
+      @refines SREQ-00001-1
+      title: A copy of the model shall answer by identity with its own entities
+      text:
+        A model copied from another finds, for each identity, the entity the copy keeps, never the one the model it was
+        copied from keeps.
+      rationale:
+        DS-703: a lookup that points into a map must not be carried into another map by a copy or a move of the model.
+      verification VER-00422-1 {
+        status: draft
+        title: An integration test confirms a copy of the model answers by identity with its own entities
+        method: test
+        tests:
+          tests/integration/drift/ds/model/test_model_by_identity.cpp::TestModelByIdentity.ACopyOfTheModelAnswersWithItsOwnEntities
+      }
+    }
+
+    constraint CST-00020-1 {
+      tags: model, index
+      status: draft
+      category: design
+      bok: BOK-00006-1
+      title: Every reader of the model shall meet its entities in the order of their identities, whatever lookup the model keeps
+      text:
+        Iterating the model's entities yields them ordered by identity, whatever order they were declared in and
+        whatever the model keeps to find them faster. Every export, finding list and query that walks the entities
+        inherits that order.
+      rationale:
+        Owner, 2026-11-30 (DS-703): a faster lookup must keep every output's order exactly; the ordered map stays the
+        one store and the lookup only answers which entity has an identity.
+    }
+
+    verification VER-00423-1 {
+      @constraint CST-00020-1
+      status: draft
+      title: An integration test confirms entities declared in any order are read in the order of their identities
+      method: test
+      tests:
+        tests/integration/drift/ds/model/test_model_by_identity.cpp::TestModelByIdentity.EntitiesAreReadInTheOrderOfTheirIdentities
+    }
+
     requirement REQ-00001-1 {
       status: approved
       @refines SREQ-00001-1
@@ -1119,6 +1203,22 @@ module ds {
       + holders: std::unordered_map<std::string, std::vector<std::string>>         // each id's chain of holders, memoised; both dropped when the tree is built again
     }
 
+    // The model's entities by identity in constant time (DS-703): views of the map's own keys, never a copy of them;
+    // the map stays the one store and its order every reader's. Built when first asked, kept in step as entities
+    // enter, dropped when identities move, built again when asked about another map (a copied or moved model).
+    class EntityLookup {
+      @requirement REQ-00001-1
+      @requirement REQ-00360-1
+      @requirement REQ-00361-1
+      @requirement REQ-00362-1
+      @constraint CST-00020-1
+      - byId_: std::unordered_map<std::string_view, Entity*>
+      - source_: std::uintptr_t   // the address of the map it was built from: a tag compared, never followed
+      + find(entities: std::map<std::string, Entity>, id: std::string_view) -> Entity
+      + entered(entities: std::map<std::string, Entity>, key: std::string, entity: Entity) -> void
+      + forget() -> void
+    }
+
     constraint CST-00008-2 {
       tags: model, index
       status: approved
@@ -1218,6 +1318,7 @@ module ds {
       - owns many breaches_: std::map<std::string, std::vector<Breach>>
       - owns many tables_: std::map<std::string, Tabulated>
       - owns indexed_: Indexed
+      - owns lookup_: EntityLookup              // entities_ by identity in constant time (DS-703)
       + Model(metamodel: Metamodel)
       + index() -> Index
       - indexEntity(entity: Entity, enters: bool) -> void

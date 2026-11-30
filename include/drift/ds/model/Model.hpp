@@ -9,6 +9,7 @@
 #include "drift/core/finding/Finding.hpp"
 #include "drift/core/finding/Location.hpp"
 #include "drift/ds/model/Code.hpp"
+#include "drift/ds/model/EntityLookup.hpp"
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Index.hpp"
 #include "drift/ds/model/Severity.hpp"
@@ -250,6 +251,7 @@ class Model {
   /// reader of the model is handed the metamodel by whoever holds it (DS-351).
   const Metamodel* metamodel_;
   std::map<std::string, Entity> entities_;
+  mutable EntityLookup lookup_;  ///< entities_ by identity in constant time; a const question builds it (DS-703)
   std::vector<Relation> relations_;
   std::vector<drift::core::finding::Finding> findings_;
   std::vector<drift::core::finding::Finding> coverage_;

@@ -39,12 +39,14 @@ bool Entity::number(const std::string& key, int& out_number) const {
 bool Model::behaviour(Kind kind) { return kind == Kind::Sequence || kind == Kind::State; }
 
 const Entity& Model::declare(const Entity& entity) {
-  auto it = entities_.find(entity.id);
-  if (it == entities_.end()) {
+  Entity* kept = lookup_.find(entities_, entity.id);
+  if (!kept) {
     indexEntity(entity, true);
-    return entities_.emplace(entity.id, entity).first->second;
+    auto entered = entities_.emplace(entity.id, entity).first;
+    lookup_.entered(entities_, entered->first, entered->second);
+    return entered->second;
   }
-  Entity& existing = it->second;
+  Entity& existing = *kept;
   if (existing.expected && !entity.expected) {
     // a declaration arrives for something referenced earlier (R6)
     indexEntity(existing, false);
@@ -94,15 +96,15 @@ void Model::reportDuplicate(const Entity& entity, const std::string& id, const E
 }
 
 const Entity* Model::find(const std::string& id) const {
-  auto it = entities_.find(id);
-  return it == entities_.end() ? nullptr : &it->second;
+  // the lookup is the const model's own cache of where its entities are: asking it changes no entity (DS-703)
+  return lookup_.find(const_cast<std::map<std::string, Entity>&>(entities_), id);
 }
 
 Entity& Model::held(const std::string& id) {
-  auto it = entities_.find(id);
+  Entity* kept = lookup_.find(entities_, id);
   // a writer names what it declared or found: an identity the model does not keep is a defect of ds
-  if (it == entities_.end()) throw std::logic_error("the model keeps no entity '" + id + "' to change");
-  return it->second;
+  if (!kept) throw std::logic_error("the model keeps no entity '" + id + "' to change");
+  return *kept;
 }
 
 void Model::annotate(const std::string& id, const std::string& key, const std::string& value) { held(id).fields[key] = value; }
@@ -164,6 +166,7 @@ bool Model::rename(const std::string& from, const std::string& to) {
     reportDuplicate(it->second, to, *other);
     return false;
   }
+  lookup_.forget();     // identities move: the lookup is built again at the next question (DS-703)
   entities_.erase(to);  // an expected node gives way to the declaration
   // each entity moves as it is, its node taken out and put back under its new identity: nothing is copied
   auto moved = entities_.extract(it);
