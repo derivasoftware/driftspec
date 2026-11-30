@@ -44,8 +44,6 @@ class Callers {
 
  private:
   void climb(Stack stack, const std::string& only, std::size_t limit, std::vector<Stack>& out, std::size_t& more) const;
-  /// The declared function a name written as an argument in `scope` names; "" when it names none.
-  std::string functionNamed(const std::string& name, const std::string& scope) const;
 
   const model::Model& model_;
   std::map<std::string, std::vector<CallSite>> into_;

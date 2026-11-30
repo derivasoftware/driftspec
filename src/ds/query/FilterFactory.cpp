@@ -237,6 +237,7 @@ std::set<std::string> CallsFilter::boxes(const model::Model& model) const {
       const std::string box = calls.boxOf(call);
       const model::Entity* e = model.find(box);
       if (e && !e->expected && ClassBoxes::isBox(*e)) out.insert(box);
+      for (const Handed& handed : call.handed) out.insert(handed.function);  // passed as an argument: used (DS-691)
     }
   }
   return out;

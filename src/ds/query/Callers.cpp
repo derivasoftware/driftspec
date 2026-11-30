@@ -19,28 +19,11 @@ Callers::Callers(const model::Model& model) : model_(model) {
       // a function handed in as an argument is reached through the calls the callee makes through that parameter,
       // and only on the way that handed it in (ini_parse_string_length hands ini_reader_string to ini_parse_stream
       // as reader, and ini_parse_stream calls reader)
-      const model::Entity* message = model.find(call.message);
-      const model::Entity* callee = model.find(call.callee);
-      if (!message || !callee) continue;
-      for (std::size_t i = 0; i < message->args.size() && i < callee->params.size(); ++i) {
-        const std::string handed = functionNamed(message->args[i], pair.second.scope);
-        if (handed.empty()) continue;
+      for (const Handed& handed : call.handed)
         for (const Call& through : calls.of(call.callee))
-          if (through.through == callee->params[i].name) into_[handed].push_back({call.callee, through, pair.first});
-      }
+          if (through.through == handed.parameter) into_[handed.function].push_back({call.callee, through, pair.first});
     }
   }
-}
-
-std::string Callers::functionNamed(const std::string& name, const std::string& scope) const {
-  std::string found;
-  for (const auto& pair : model_.entities()) {
-    const model::Entity& e = pair.second;
-    if (e.kind != model::Kind::Function || e.expected || e.name != name) continue;
-    if (e.scope == scope) return e.id;  // the caller's own module first
-    found = found.empty() ? e.id : found;
-  }
-  return found;
 }
 
 const std::vector<CallSite>& Callers::of(const std::string& callee) const {

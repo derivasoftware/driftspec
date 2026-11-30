@@ -77,6 +77,15 @@ drift::core::render::IrDocument CallsProjector::project(const model::Entity& dia
       edge.label = label;
       out.edges.push_back(edge);
     }
+    // what it hands in as an argument it uses, though it does not call it: dashed, saying as what (DS-691)
+    for (const query::Call& call : calls.of(id))
+      for (const query::Handed& handed : call.handed) {
+        const std::string label = "passes as " + handed.parameter;
+        if (!boxes.count(handed.function) || !drawn.insert(id + "|" + handed.function + "|dependency|" + label).second) continue;
+        drift::core::render::IrEdge edge = drift::core::render::IrEdge::between(id, handed.function, "dependency");
+        edge.label = label;
+        out.edges.push_back(edge);
+      }
     if (!outside.empty()) {
       std::string line = "calls ";
       for (std::size_t i = 0; i < outside.size(); ++i) line += (i ? ", " : "") + outside[i];
