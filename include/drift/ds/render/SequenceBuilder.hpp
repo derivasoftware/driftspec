@@ -9,6 +9,7 @@
 #include "drift/core/render/Ir.hpp"
 #include "drift/ds/axis/Cut.hpp"
 #include "drift/ds/model/Model.hpp"
+#include "drift/ds/query/Walk.hpp"
 
 namespace drift {
 namespace ds {
@@ -37,6 +38,8 @@ class SequenceBuilder {
 
   /// Whether the call that enters `behaviour` is followed into it.
   bool followed(const std::string& behaviour, int depth) const;
+  /// The path a call is drawn into: the scenario it names, or every branch when it names none (DS-585).
+  static std::string followed(const query::Taken& taken);
 
   std::string lifeline(const std::string& key, const std::string& label, const std::string& classifier, const std::string& typeId = "");
 

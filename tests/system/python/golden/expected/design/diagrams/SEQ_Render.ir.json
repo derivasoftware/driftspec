@@ -19,7 +19,7 @@
       "refs": {
         "expands": "driftspec@ds@app::main::sequence/render",
         "location": "design/ds/cli.ds:81",
-        "span": "2-24"
+        "span": "2-52"
       },
       "title": "driftspec@ds@app::app::main\nexpanded below: main/render",
       "to": "driftspec@ds@app"
@@ -32,7 +32,7 @@
       "refs": {
         "expands": "driftspec@ds@app::loadWorkspace::sequence",
         "location": "design/ds/app.ds:113",
-        "span": "3-6"
+        "span": "3-7"
       },
       "title": "driftspec@ds@app::loadWorkspace\nexpanded below: loadWorkspace",
       "to": "driftspec@ds@app"
@@ -57,11 +57,19 @@
       "to": "driftspec@ds@app"
     },
     {
+      "dashed": true,
+      "from": "driftspec@ds@app",
+      "kind": "message",
+      "label": "return false",
+      "order": 5,
+      "to": "driftspec@ds@app"
+    },
+    {
       "from": "driftspec@ds@app",
       "href": "#driftspec@ds@app::load::sequence",
       "kind": "message",
       "label": "load(metamodel, dir, output, diagram)",
-      "order": 5,
+      "order": 6,
       "refs": {
         "expands": "driftspec@ds@app::load::sequence",
         "location": "design/ds/app.ds:50"
@@ -74,7 +82,7 @@
       "from": "driftspec@ds@app",
       "kind": "message",
       "label": "loaded",
-      "order": 6,
+      "order": 7,
       "to": "driftspec@ds@app"
     },
     {
@@ -82,14 +90,273 @@
       "from": "driftspec@ds@app",
       "kind": "message",
       "label": "found",
-      "order": 7,
+      "order": 8,
+      "to": "driftspec@ds@app"
+    },
+    {
+      "from": "driftspec@ds@app",
+      "kind": "message",
+      "label": "ask(question, diagram)",
+      "order": 9,
+      "refs": {
+        "expands": "driftspec@ds@query::Query::ask::sequence",
+        "location": "design/ds/app.ds:115",
+        "span": "10-34"
+      },
+      "title": "driftspec@ds@query::Query::ask\nexpanded below: Query::ask",
+      "to": "driftspec@ds@query::Query|query"
+    },
+    {
+      "from": "driftspec@ds@query::Query|query",
+      "href": "#driftspec@ds@query::Query::diagrams::sequence",
+      "kind": "message",
+      "label": "diagrams()",
+      "order": 10,
+      "refs": {
+        "expands": "driftspec@ds@query::Query::diagrams::sequence",
+        "location": "design/ds/query.ds:264"
+      },
+      "title": "driftspec@ds@query::Query::diagrams\nexpands to: Query::diagrams",
+      "to": "driftspec@ds@query::Query|query"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "answers",
+      "order": 11,
+      "to": "driftspec@ds@query::Query|query"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "return answers",
+      "order": 12,
+      "to": "driftspec@ds@app"
+    },
+    {
+      "from": "driftspec@ds@query::Query|query",
+      "href": "#driftspec@ds@query::Query::entities::sequence",
+      "kind": "message",
+      "label": "entities(subject)",
+      "order": 13,
+      "refs": {
+        "expands": "driftspec@ds@query::Query::entities::sequence",
+        "location": "design/ds/query.ds:268"
+      },
+      "title": "driftspec@ds@query::Query::entities\nexpands to: Query::entities",
+      "to": "driftspec@ds@query::Query|query"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "answers",
+      "order": 14,
+      "to": "driftspec@ds@query::Query|query"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "return answers",
+      "order": 15,
+      "to": "driftspec@ds@app"
+    },
+    {
+      "from": "driftspec@ds@query::Query|query",
+      "href": "#driftspec@ds@query::Query::relations::sequence",
+      "kind": "message",
+      "label": "relations(subject)",
+      "order": 16,
+      "refs": {
+        "expands": "driftspec@ds@query::Query::relations::sequence",
+        "location": "design/ds/query.ds:272"
+      },
+      "title": "driftspec@ds@query::Query::relations\nexpands to: Query::relations",
+      "to": "driftspec@ds@query::Query|query"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "answers",
+      "order": 17,
+      "to": "driftspec@ds@query::Query|query"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "return answers",
+      "order": 18,
+      "to": "driftspec@ds@app"
+    },
+    {
+      "from": "driftspec@ds@query::Query|query",
+      "href": "#driftspec@ds@query::Query::artefacts::sequence",
+      "kind": "message",
+      "label": "artefacts(subject)",
+      "order": 19,
+      "refs": {
+        "expands": "driftspec@ds@query::Query::artefacts::sequence",
+        "location": "design/ds/query.ds:276"
+      },
+      "title": "driftspec@ds@query::Query::artefacts\nexpands to: Query::artefacts",
+      "to": "driftspec@ds@query::Query|query"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "answers",
+      "order": 20,
+      "to": "driftspec@ds@query::Query|query"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "return answers",
+      "order": 21,
+      "to": "driftspec@ds@app"
+    },
+    {
+      "from": "driftspec@ds@query::Query|query",
+      "href": "#driftspec@ds@query::Query::behaviours::sequence",
+      "kind": "message",
+      "label": "behaviours(subject)",
+      "order": 22,
+      "refs": {
+        "expands": "driftspec@ds@query::Query::behaviours::sequence",
+        "location": "design/ds/query.ds:280"
+      },
+      "title": "driftspec@ds@query::Query::behaviours\nexpands to: Query::behaviours",
+      "to": "driftspec@ds@query::Query|query"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "answers",
+      "order": 23,
+      "to": "driftspec@ds@query::Query|query"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "return answers",
+      "order": 24,
+      "to": "driftspec@ds@app"
+    },
+    {
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "failures(subject)",
+      "order": 25,
+      "refs": {
+        "location": "design/ds/query.ds:284"
+      },
+      "title": "driftspec@ds@query::Query::failures",
+      "to": "driftspec@ds@query::Query|query"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "answers",
+      "order": 26,
+      "to": "driftspec@ds@query::Query|query"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "return answers",
+      "order": 27,
+      "to": "driftspec@ds@app"
+    },
+    {
+      "from": "driftspec@ds@query::Query|query",
+      "href": "#driftspec@ds@query::Query::shows::sequence",
+      "kind": "message",
+      "label": "shows(subject)",
+      "order": 28,
+      "refs": {
+        "expands": "driftspec@ds@query::Query::shows::sequence",
+        "location": "design/ds/query.ds:288"
+      },
+      "title": "driftspec@ds@query::Query::shows\nexpands to: Query::shows",
+      "to": "driftspec@ds@query::Query|query"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "answers",
+      "order": 29,
+      "to": "driftspec@ds@query::Query|query"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "return answers",
+      "order": 30,
+      "to": "driftspec@ds@app"
+    },
+    {
+      "from": "driftspec@ds@query::Query|query",
+      "href": "#driftspec@ds@query::Query::findings::sequence",
+      "kind": "message",
+      "label": "findings(subject)",
+      "order": 31,
+      "refs": {
+        "expands": "driftspec@ds@query::Query::findings::sequence",
+        "location": "design/ds/query.ds:292"
+      },
+      "title": "driftspec@ds@query::Query::findings\nexpands to: Query::findings",
+      "to": "driftspec@ds@query::Query|query"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "answers",
+      "order": 32,
+      "to": "driftspec@ds@query::Query|query"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "return answers",
+      "order": 33,
+      "to": "driftspec@ds@app"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "return error",
+      "order": 34,
+      "to": "driftspec@ds@app"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "shown",
+      "order": 35,
       "to": "driftspec@ds@app"
     },
     {
       "from": "driftspec@ds@app",
       "kind": "message",
       "label": "titleOf(argv)",
-      "order": 8,
+      "order": 36,
       "refs": {
         "location": "design/ds/app.ds:117"
       },
@@ -101,14 +368,14 @@
       "from": "driftspec@ds@app",
       "kind": "message",
       "label": "title",
-      "order": 9,
+      "order": 37,
       "to": "driftspec@ds@app"
     },
     {
       "from": "driftspec@ds@app",
       "kind": "message",
       "label": "readFile(css)",
-      "order": 10,
+      "order": 38,
       "refs": {
         "location": "design/ds/app.ds:118"
       },
@@ -120,18 +387,18 @@
       "from": "driftspec@ds@app",
       "kind": "message",
       "label": "style",
-      "order": 11,
+      "order": 39,
       "to": "driftspec@ds@app"
     },
     {
       "from": "driftspec@ds@app",
       "kind": "message",
       "label": "build()",
-      "order": 12,
+      "order": 40,
       "refs": {
         "expands": "driftspec@ds@scene::Scene::build::sequence",
         "location": "design/ds/app.ds:119",
-        "span": "13-13"
+        "span": "41-41"
       },
       "title": "driftspec@ds@scene::Scene::build\nexpanded below: Scene::build",
       "to": "driftspec@ds@scene::Scene|scene"
@@ -140,7 +407,7 @@
       "from": "driftspec@ds@scene::Scene|scene",
       "kind": "message",
       "label": "decorate(document)",
-      "order": 13,
+      "order": 41,
       "refs": {
         "location": "design/ds/scene.ds:745"
       },
@@ -152,14 +419,14 @@
       "from": "driftspec@ds@scene::Scene|scene",
       "kind": "message",
       "label": "document",
-      "order": 14,
+      "order": 42,
       "to": "driftspec@ds@app"
     },
     {
       "from": "driftspec@ds@app",
       "kind": "message",
       "label": "format::sceneFormats()",
-      "order": 15,
+      "order": 43,
       "refs": {
         "location": "design/ds/app.ds:120"
       },
@@ -171,18 +438,18 @@
       "from": "driftspec@ds@format",
       "kind": "message",
       "label": "formats",
-      "order": 16,
+      "order": 44,
       "to": "driftspec@ds@app"
     },
     {
       "from": "driftspec@ds@app",
       "kind": "message",
       "label": "write(document, options)",
-      "order": 17,
+      "order": 45,
       "refs": {
         "expands": "driftspec@ds@format::SceneHtml::write::sequence",
         "location": "design/ds/app.ds:121",
-        "span": "18-21"
+        "span": "46-49"
       },
       "title": "driftspec@ds@format::SceneHtml::write\nexpanded below: SceneHtml::write",
       "to": "driftspec@ds@format::SceneHtml|html"
@@ -191,7 +458,7 @@
       "from": "driftspec@ds@format::SceneHtml|html",
       "kind": "message",
       "label": "common::encode(document, false)",
-      "order": 18,
+      "order": 46,
       "refs": {
         "location": "design/ds/format.ds:220"
       },
@@ -203,14 +470,14 @@
       "from": "driftspec@ds@format::common",
       "kind": "message",
       "label": "json",
-      "order": 19,
+      "order": 47,
       "to": "driftspec@ds@format::SceneHtml|html"
     },
     {
       "from": "driftspec@ds@format::SceneHtml|html",
       "kind": "message",
       "label": "common::pack(json)",
-      "order": 20,
+      "order": 48,
       "refs": {
         "location": "design/ds/format.ds:221"
       },
@@ -222,7 +489,7 @@
       "from": "driftspec@ds@format::common",
       "kind": "message",
       "label": "packed",
-      "order": 21,
+      "order": 49,
       "to": "driftspec@ds@format::SceneHtml|html"
     },
     {
@@ -230,14 +497,14 @@
       "from": "driftspec@ds@format::SceneHtml|html",
       "kind": "message",
       "label": "page",
-      "order": 22,
+      "order": 50,
       "to": "driftspec@ds@app"
     },
     {
       "from": "driftspec@ds@app",
       "kind": "message",
       "label": "emit(output, page)",
-      "order": 23,
+      "order": 51,
       "refs": {
         "location": "design/ds/app.ds:122"
       },
@@ -249,7 +516,7 @@
       "from": "driftspec@ds@app",
       "kind": "message",
       "label": "written",
-      "order": 24,
+      "order": 52,
       "to": "driftspec@ds@app"
     },
     {
@@ -257,7 +524,7 @@
       "from": "driftspec@ds@app",
       "kind": "message",
       "label": "code",
-      "order": 25,
+      "order": 53,
       "to": "driftspec@ds@cli"
     },
     {
@@ -265,7 +532,7 @@
       "from": "driftspec@ds@cli",
       "kind": "message",
       "label": "none",
-      "order": 26,
+      "order": 54,
       "to": "caller"
     }
   ],
@@ -301,6 +568,117 @@
       "title": "driftspec@ds@app"
     },
     {
+      "classifier": "opt",
+      "id": "driftspec@ds@app::loadWorkspace::sequence::f0",
+      "kind": "frame",
+      "label": "opt the path is not a directory",
+      "span": [
+        5,
+        5
+      ]
+    },
+    {
+      "classifier": "participant",
+      "href": "#driftspec@ds@query::Query",
+      "id": "driftspec@ds@query::Query|query",
+      "kind": "lifeline",
+      "label": "query: Query",
+      "refs": {
+        "location": "design/ds/query.ds:225"
+      },
+      "title": "driftspec@ds@query::Query"
+    },
+    {
+      "classifier": "opt",
+      "id": "driftspec@ds@query::Query::ask::sequence::f0",
+      "kind": "frame",
+      "label": "opt question is diagrams",
+      "span": [
+        10,
+        12
+      ]
+    },
+    {
+      "classifier": "opt",
+      "id": "driftspec@ds@query::Query::ask::sequence::f1",
+      "kind": "frame",
+      "label": "opt question is entities",
+      "span": [
+        13,
+        15
+      ]
+    },
+    {
+      "classifier": "opt",
+      "id": "driftspec@ds@query::Query::ask::sequence::f2",
+      "kind": "frame",
+      "label": "opt question is relations",
+      "span": [
+        16,
+        18
+      ]
+    },
+    {
+      "classifier": "opt",
+      "id": "driftspec@ds@query::Query::ask::sequence::f3",
+      "kind": "frame",
+      "label": "opt question is artefacts",
+      "span": [
+        19,
+        21
+      ]
+    },
+    {
+      "classifier": "opt",
+      "id": "driftspec@ds@query::Query::ask::sequence::f4",
+      "kind": "frame",
+      "label": "opt question is behaviours",
+      "span": [
+        22,
+        24
+      ]
+    },
+    {
+      "classifier": "opt",
+      "id": "driftspec@ds@query::Query::ask::sequence::f5",
+      "kind": "frame",
+      "label": "opt question is failures",
+      "span": [
+        25,
+        27
+      ]
+    },
+    {
+      "classifier": "opt",
+      "id": "driftspec@ds@query::Query::ask::sequence::f6",
+      "kind": "frame",
+      "label": "opt question is shows",
+      "span": [
+        28,
+        30
+      ]
+    },
+    {
+      "classifier": "opt",
+      "id": "driftspec@ds@query::Query::ask::sequence::f7",
+      "kind": "frame",
+      "label": "opt question is findings",
+      "span": [
+        31,
+        33
+      ]
+    },
+    {
+      "classifier": "opt",
+      "id": "driftspec@ds@query::Query::ask::sequence::f8",
+      "kind": "frame",
+      "label": "opt none of them is the question",
+      "span": [
+        34,
+        34
+      ]
+    },
+    {
       "classifier": "participant",
       "href": "#driftspec@ds@scene::Scene",
       "id": "driftspec@ds@scene::Scene|scene",
@@ -328,8 +706,8 @@
       "kind": "frame",
       "label": "loop each layer, in order",
       "span": [
-        13,
-        13
+        41,
+        41
       ]
     },
     {
@@ -364,6 +742,16 @@
         "location": "design/ds/format.ds:99"
       },
       "title": "driftspec@ds@format::common"
+    },
+    {
+      "classifier": "opt",
+      "id": "driftspec@ds@app::main::sequence/render::f0",
+      "kind": "frame",
+      "label": "opt a diagram to open the viewer framed on",
+      "span": [
+        9,
+        35
+      ]
     }
   ],
   "title": "SEQ_Render"
