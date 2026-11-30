@@ -93,8 +93,9 @@ std::map<Kind, std::pair<std::string, std::string>> Metamodel::writtenForms() {
       "}\n";
   return {
       {Kind::Package,
-       {"package <name> { ... }\npackage <outer>@<inner> { ... }      reopens the nested package <inner>\nlanguage: cpp | c | "
-        "python | typescript | lua     what its code is written in; everything inside it is written in the same, unless it says otherwise",
+       {"package <name> { ... }\npackage <outer>@<inner> { ... }      reopens the nested package <inner>\nlanguage: <language>          "
+        "what its code is written in, one lowercase word (cpp, c, python, go); everything inside it is written in the same, unless it says "
+        "otherwise",
         "package shop {\n  module store { }\n}\n"}},
       {Kind::Module,
        {"[-] module <name> { ... }\nlanguage: <language>     only when it differs from the box around it",
@@ -195,7 +196,8 @@ std::map<Kind, std::pair<std::string, std::string>> Metamodel::writtenForms() {
         "<v>)"
         "   the call passes v, a literal written in its sequence, to param\n  not <literal>         once its variables are bound\na bare "
         "name "
-        "is a variable; an entity is written qualified: shop@store, shop@store::Order; a value is a number or a \"string\"\nin a package, "
+        "is a variable; an entity is written qualified: shop@store, shop@store::Order; a value is a number, a \"string\", true or "
+        "false\nin a package, "
         "a module, a class or a member: a member's rule speaks about it and its calls, what a precondition says\nevaluated over the "
         "model: holds is broken by each binding with no answer, never by each binding with one",
         "package shop {\n  requirement REQ-00001-1: The store shall not depend on the web\n  module web {\n    class Page { }\n  }\n"
@@ -221,7 +223,8 @@ std::map<Kind, std::pair<std::string, std::string>> Metamodel::writtenForms() {
         kShopUseCase}},
       {Kind::Diagram,
        {"diagram <Name> {            at the top of a file, outside any package\n  kind: class | sequence | state | table | requirement | "
-        "interface | tour | walkthrough\n  include: <patterns>      shop@*, shop@store::*, shop@store::Cart\n  exclude, open, depth, show, "
+        "interface | tour | walkthrough | calls\n  include: <patterns>      shop@*, shop@store::*, shop@store::Cart\n  exclude, open, "
+        "depth, show, "
         "hide: ...\n}",
         "package shop {\n  module store {\n    class Cart { }\n  }\n}\n\ndiagram CL_Store {\n  kind: class\n  include: "
         "shop@store::*\n}\n"}},

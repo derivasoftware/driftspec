@@ -3064,7 +3064,7 @@
             "values": []
           },
           {
-            "meaning": "the failures that escape it, from where they start and where they are handled (DS-188)",
+            "meaning": "the failures that escape it, from where they start and where they are handled",
             "name": "escapes",
             "source": "derived",
             "type": "names",
@@ -3105,7 +3105,7 @@
             "values": []
           },
           {
-            "meaning": "the failure it is the end of: one escaping the use case's scenario ends in this outcome (DS-467)",
+            "meaning": "the failure it is the end of: one escaping the use case's scenario ends in this outcome",
             "name": "fails",
             "source": "syntax",
             "type": "name",
@@ -3179,14 +3179,14 @@
             "values": []
           },
           {
-            "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none (DS-189)",
+            "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none",
             "name": "fails",
             "source": "syntax",
             "type": "names",
             "values": []
           },
           {
-            "meaning": "the failures that escape it, from where they start and where they are handled (DS-188)",
+            "meaning": "the failures that escape it, from where they start and where they are handled",
             "name": "escapes",
             "source": "derived",
             "type": "names",
@@ -3377,14 +3377,14 @@
             "values": []
           },
           {
-            "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none (DS-189)",
+            "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none",
             "name": "fails",
             "source": "syntax",
             "type": "names",
             "values": []
           },
           {
-            "meaning": "the failures that escape it, from where they start and where they are handled (DS-188)",
+            "meaning": "the failures that escape it, from where they start and where they are handled",
             "name": "escapes",
             "source": "derived",
             "type": "names",
@@ -3445,14 +3445,14 @@
             "values": []
           },
           {
-            "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none (DS-189)",
+            "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none",
             "name": "fails",
             "source": "syntax",
             "type": "names",
             "values": []
           },
           {
-            "meaning": "the failures that escape it, from where they start and where they are handled (DS-188)",
+            "meaning": "the failures that escape it, from where they start and where they are handled",
             "name": "escapes",
             "source": "derived",
             "type": "names",
@@ -3763,21 +3763,21 @@
             "values": []
           },
           {
-            "meaning": "the states it ends in (DS-442): a transition out of one is a contradiction",
+            "meaning": "the states it ends in: a transition out of one is a contradiction",
             "name": "final",
             "source": "syntax",
             "type": "names",
             "values": []
           },
           {
-            "meaning": "its transitions, one record each in the order written: from, to, event, and guard and action when written (DS-384)",
+            "meaning": "its transitions, one record each in the order written: from, to, event, and guard and action when written",
             "name": "transitions",
             "source": "syntax",
             "type": "records",
             "values": []
           },
           {
-            "meaning": "its states as rules over the context of its subject, one record each: state, and its literals, each with left, op and right when compared, and negated when it says not (DS-249, DS-384)",
+            "meaning": "its states as rules over the context of its subject, one record each: state, and its literals, each with left, op and right when compared, and negated when it says not",
             "name": "rules",
             "source": "syntax",
             "type": "records",
@@ -3814,7 +3814,7 @@
             ]
           },
           {
-            "meaning": "what a walkthrough is about, in one line (DS-468)",
+            "meaning": "what a walkthrough is about, in one line",
             "name": "title",
             "source": "written",
             "type": "text",
