@@ -267,6 +267,10 @@ module ds {
           text:
             package app { package core { } } and package app@core { } are the
             same box; the flat form needs the outer package declared somewhere.
+          rationale:
+            Decided 2026-10-26 (nested packages): the HLD nests. A package reopens flat by its full path as a module
+            reopens across files; the flat form needs the outer package declared somewhere, or the outer package is an
+            expected node.
           verification VER-00012-1 {
             title: Integration tests confirm a package nests in a package, written nested or reopened flat by its full path
             status: approved
@@ -286,7 +290,11 @@ module ds {
           text:
             app@core@model::Entity: boxes with @, namespaces with ::; outer
             boxes are organisation and drop out of the qualified name.
-          rationale: decided 2026-10-26 with argos's reading by namespace (R4).
+          rationale:
+            R4, decided 2026-10-25: full identities name their package with @ and their modules with ::, like C++
+            namespaces, and what already encloses a name is omitted; the process artefacts stay global. Decided
+            2026-10-26 with argos's reading by namespace: the outer boxes are organisation and drop out of the
+            qualified name.
         }
         requirement REQ-00017-2 {
           tags: language, hld
@@ -347,6 +355,10 @@ module ds {
           text:
             In the outermost package an artefact is of the system; in an inner
             package or a module, of that level. No keyword, no field.
+          rationale:
+            Decided 2026-10-25, extended 2026-10-26 with nested packages: the level is read from where an artefact is
+            written, never from a keyword, a field or its id prefix; an inner package is a level of its own (argos
+            reads its REQ under the system's SREQ), a module its own.
           verification VER-00015-2 {
             title: Integration tests confirm the outermost package is the system, and the level of an artefact follows from where it is declared
             status: approved
@@ -360,6 +372,9 @@ module ds {
           tags: language, hld
           status: approved
           title: A package shall draw as a container of its modules in a class diagram
+          rationale:
+            Decided 2026-10-26: the nested packages are the HLD's boxes, so a class diagram draws them as containers;
+            the outermost package is the drawing itself.
           verification VER-00016-1 {
             title: Integration tests confirm a package draws as a container of its modules in a class diagram
             status: approved
@@ -378,7 +393,10 @@ module ds {
             kind changes no syntax. Quality is a requirement or a constraint linked to the interface or
             to an operation. Replaces boundary (DS-54): an interface of the high level design is the
             external interface of a process, or of a library when it is binary.
-          rationale: Owner, 2026-11-05. The syntax is self-contained, with no other formats or parsers.
+          rationale:
+            Owner, 2026-11-05. The syntax is self-contained, with no other formats or parsers. The interface replaces
+            boundary; its kind and the fields of an operation are data, not grammar, so a new kind changes no syntax,
+            and quality is not a field but @requirement and @constraint.
           verification VER-00064-1 {
             title: Integration tests confirm a package declares the external interfaces of what it builds, with their kind and typed operations
             status: approved
@@ -583,6 +601,10 @@ module ds {
           status: approved
           title: A bare name shall resolve from the innermost scope outward, a qualified name across modules, a pkg@ one across packages
           text: No includes, no using; what already encloses you is omitted.
+          rationale:
+            R10, decided 2026-10-25: no includes and no using; a bare name resolves from the innermost scope outward
+            (module, then package), a qualified name crosses modules and a pkg@ one crosses packages, as a reader of
+            the code expects.
           verification VER-00017-2 {
             title: Integration tests confirm a bare name resolves from the innermost scope outward, a qualified name across modules, a pkg@ one across packages
             status: approved
@@ -679,7 +701,9 @@ module ds {
             type as the code writes it. *args and **kwargs are parameter names
             like any other. Members are identified by name: an overload is one
             member.
-          rationale: Revision 2 (DS-18, 2026-11-20): many and optional say the multiplicity, and a type is the code's text.
+          rationale:
+            Revision 2 (DS-18, 2026-11-20): many and optional say the multiplicity, and a type is the code's text.
+            R19: name: type = default; *args and **kwargs are parameter names, as the code writes them.
           verification VER-00019-2 {
             title: Integration tests confirm a member carries visibility, modifiers, a name, a type and an optional default
             status: approved
@@ -838,6 +862,8 @@ module ds {
           tags: language, lld, class
           status: approved
           title: An enum shall be a value type with its values, annotated like a class
+          rationale:
+            Decided 2026-10-26: an enum takes its @requirement lines before its values, as a class takes them.
           verification VER-00026-1 {
             title: Integration tests confirm an enum is a value type with its values, annotated like a class
             status: approved
@@ -896,11 +922,9 @@ module ds {
           E-DUPLICATE-IDENTITY. A call to a function nobody designs is text
           (REQ-00024-3).
         rationale:
-          A Python module or a C++ namespace declares operations no class
-          holds; a design that wraps them in a class the code does not have
-          drifts from it. Migrating iris (2026-10-26) found 133 of its design
-          entities were functions. Revision 2 (DS-18, 2026-11-20): no extern
-          module declares them.
+          A Python module or a C++ namespace declares operations no class holds; a design that wraps them in a class
+          the code does not have drifts from it. Migrating iris (2026-10-26) found 133 of its design entities were
+          functions. Revision 2 (DS-18, 2026-11-20): no extern module declares them. Decided 2026-10-26.
 
         requirement REQ-00055-2 {
 
@@ -908,6 +932,9 @@ module ds {
           tags: language, lld, function
           title: A function shall carry a method's signature and body
           text: Parameters and the return give use; the body holds notes, annotations, rules and nested artefacts.
+          rationale:
+            Decided 2026-10-26, with the functions of a module (REQ-00054-2): a function is a method that no class
+            holds.
           verification VER-00059-1 {
             title: Integration tests confirm a function carries a method's signature and body
             method: test
@@ -925,6 +952,9 @@ module ds {
             function resolved outward from the module, `-> tasks::gather()` one
             of another module; a method reaches one its class does not declare.
             In a sequence diagram a function runs on its module's lifeline.
+          rationale:
+            Decided 2026-10-26: a function has no self, so its participants are its parameters and locals, and a call
+            with no target resolves outward from its module as a name does.
           verification VER-00060-1 {
             title: Integration tests confirm the behaviour of a function runs on its parameters and locals, and a call with no target reaches a function of the module
             method: test
@@ -937,6 +967,9 @@ module ds {
           status: approved
           tags: language, lld, function
           title: A class diagram shall draw each function as a box of its own, stereotyped function
+          rationale:
+            Decided 2026-10-26: a function is drawn as what it is, a box of its own; a sequence diagram runs it on its
+            module's lifeline.
           verification VER-00061-1 {
             title: Integration tests confirm a class diagram draws each function as a box of its own, stereotyped function
             method: test
@@ -965,6 +998,9 @@ module ds {
           status: approved
           title: A sequence shall be identified by its resolved subject and scenario, wherever it is written
           text: sequence Class::method [/ scenario]; two declarations are a duplicate; the unnamed scenario is the default.
+          rationale:
+            Decided 2026-10-25 (block 3): scenarios may be written anywhere, the subject's module reopened, another
+            module or a file of their own, because the identity is the subject's.
           verification VER-00027-1 {
             title: Integration tests confirm a sequence is identified by its resolved subject and scenario, wherever it is written
             status: approved
@@ -1166,7 +1202,11 @@ module ds {
             None) is never compared. A name the context does not know is left alone,
             as an argument is. An operation that declares no return has nothing to
             check against.
-          rationale: DS-52. With the scenario a call follows, a trace reaches the value it ends in, which is what lets an interface promise an outcome. Revision 2 (DS-18, 2026-11-20): ds knows no language's types.
+          rationale:
+            DS-52. With the scenario a call follows, a trace reaches the value it ends in, which is what lets an
+            interface promise an outcome. Revision 2 (DS-18, 2026-11-20): ds knows no language's types. Decided
+            2026-11-05: a behaviour returns a name or a literal, never an expression, so the trace reaches the value
+            it ends in.
           verification VER-00063-1 {
             title: Integration tests confirm a behaviour says what it gives back with return, and that value is checked against what its operation declares
             status: approved
@@ -1384,7 +1424,12 @@ module ds {
             taken. A value whose type is not known, because its operation declares
             no return or does not resolve, has nothing to be checked against and
             gives no finding.
-          rationale: DS-51; revision 2 adds literal arguments (DS-64): the code passes them, and naming them invented values. Static and dynamic joined only by name and arity, so a sequence could not say anything about what flows through it. Revision 3 (DS-18, Owner 2026-11-20): ds knows no language, so the families of literals and W-RESULT-NONE go; what needs no table of a language stays.
+          rationale:
+            DS-51; revision 2 adds literal arguments (DS-64): the code passes them, and naming them invented values.
+            Static and dynamic joined only by name and arity, so a sequence could not say anything about what flows
+            through it. Revision 3 (DS-18, Owner 2026-11-20): ds knows no language, so the families of literals and
+            W-RESULT-NONE go; what needs no table of a language stays. Decided 2026-11-05: a type ds does not design
+            is never compared, since ds knows no language; a value of unknown type has nothing to be checked against.
           verification VER-00062-3 {
             title: Integration tests confirm a value of a sequence has the type of what produced it, and its uses are checked against that type
             status: approved
@@ -1404,6 +1449,9 @@ module ds {
           tags: language, lld, sequence
           status: approved
           title: A message shall name an operation of its target's type and match its arity, inside loop, alt and opt frames with prose conditions
+          rationale:
+            Decided 2026-10-25 (block 3): the arity is checked; the conditions of loop, alt and opt are prose, kept
+            and drawn.
           verification VER-00029-2 {
             title: Integration tests confirm a message names an operation of its target's type and matches its arity, inside loop, alt and opt frames with prose conditions, each step held by what encloses it
             status: approved
@@ -1444,6 +1492,9 @@ module ds {
             A call names a scenario as a declaration does, with a slash, and a scenario
             the operation does not declare is W-SCENARIO-UNDECLARED. Revision 2 adds the
             naming (DS-52): a trace could only go down through the default scenario.
+          rationale:
+            Decided 2026-10-25 (block 3): the expansion and the coupling to another module are derived from what a
+            behaviour touches, never written.
           verification VER-00030-2 {
             title: Integration tests confirm a message to an operation with a behaviour expands to its default scenario or to the one it names, and coupling to another module is derived
             status: approved
@@ -1477,6 +1528,9 @@ module ds {
           status: approved
           title: The events and actions of a transition shall be operations of the class, and the guard shall be prose
           text: Idle -> Running on run [guard] / report; no nested states until a design asks for them.
+          rationale:
+            Decided 2026-10-25 (block 3): the guard is prose and not interpreted; no nested states until a design asks
+            for them.
           verification VER-00031-1 {
             title: Integration tests confirm the events and actions of a transition are operations of the class, and the guard is prose
             status: approved
@@ -2048,13 +2102,19 @@ module ds {
           tests/integration/drift/ds/check/test_artefacts.cpp::TestArtefacts.TheOracleFindingsAndNothingElse
       }
       title: The language shall hold requirements, constraints and verifications as artefacts of the same model
-      rationale: block 1, 2026-10-25.
+      rationale:
+        block 1, 2026-10-25. R18: a characteristic of an entity is a requirement or a constraint, nested or linked;
+        there is no other vocabulary. A separate file that reopens the package is the normal place for them; nesting
+        is for ad hoc views.
 
       requirement REQ-00043-1 {
         tags: language, artefacts
         status: approved
         title: An artefact shall be identified by its id with its revision
         text: REQ-00001-2: the revision is part of the identity; a link to a revision no longer declared is W-REVISION-DRIFT, resolved to the declared one.
+        rationale:
+          Decided 2026-10-25 (block 1): the revision is part of the id, so a link says which version of an artefact it
+          was written against.
         verification VER-00032-2 {
           title: Integration tests confirm an artefact is identified by its id with its revision
           status: approved
@@ -2105,6 +2165,9 @@ module ds {
         status: approved
         title: Nesting shall give the relation between artefacts, and annotations shall add relations from elsewhere
         text: a requirement in a requirement refines it; a verification in a requirement verifies it; @refines, @requirement, @constraint elsewhere.
+        rationale:
+          Decided 2026-10-25 (block 1): one representation per concept, so a parent: field is ignored
+          (W-PARENT-IGNORED) and nesting or @refines gives the parent.
         verification VER-00033-1 {
           title: Integration tests confirm nesting gives the relation between artefacts, and annotations add relations from elsewhere
           status: approved
@@ -2234,6 +2297,9 @@ module ds {
         status: approved
         title: An artefact shall carry title, text, rationale, status and tags; a verification its method and tests; a constraint its category and bok
         text: One-line forms for a requirement and a constraint; draft when no status.
+        rationale:
+          Decided 2026-10-25 (block 1): no asil field, the team classifies with tags; the outcome of a verification is
+          never in the language. A one-line form, requirement REQ-00002-1: title, takes a body later.
         verification VER-00034-1 {
           title: Integration tests confirm an artefact carries title, text, rationale, status and tags; a verification its method and tests; a constraint its category and bok
           status: approved
@@ -2264,6 +2330,8 @@ module ds {
         tags: language, diagrams
         status: approved
         title: A diagram shall select by id, module or package, with include and exclude, and print by hide and show
+        rationale:
+          A pattern reads the same in every kind of diagram (REQ-00116-1).
         verification VER-00036-1 {
           title: Integration tests confirm a diagram selects by id, module or package, with include and exclude, and prints by hide and show
           status: approved
@@ -2552,10 +2620,13 @@ module ds {
           never closes. The drawing and ds query shows read the same cut. A pattern that names no
           box is W-DIAGRAM-UNDECLARED; a kind names no box and is none.
         rationale:
-          Owner, 2026-11-16 (DS-229), on a sketch run over a shop and over driftspec's own design.
-          The abstraction axis is elastic (vision 2b.5): a cut is written as what closes and what
-          opens, never as its frontier, so whatever is written is a cut, one branch may go down to
-          its classes while another stays one box, and nothing has to be written to make it valid.
+          Owner, 2026-11-16 (DS-229), on a sketch run over a shop and over driftspec's own design. The abstraction
+          axis is elastic (vision 2b.5): a cut is written as what closes and what opens, never as its frontier, so
+          whatever is written is a cut, one branch may go down to its classes while another stays one box, and nothing
+          has to be written to make it valid. The words, decided 2026-11-16, one for each thing: a cut is the flat
+          layer; boxes open and close; calls unfold and fold; what lies below a cut is lifted onto it. The ends of the
+          axis are the high level and the detail, never a level with a number, and depth counts calls. In Spanish:
+          corte, abrir y cerrar, desplegar y plegar, alzar, nivel alto y detalle.
         verification VER-00142-1 {
           title: Integration tests confirm a diagram closes the boxes close: names by name or by kind, lifts what they hold, and is asked with the same cut it is drawn with
           status: approved
