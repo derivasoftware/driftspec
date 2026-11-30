@@ -45,10 +45,11 @@ TEST_F(TestCallTreeView, ABoxPerCallSoAFunctionCalledTwiceIsDrawnTwice) {
   EXPECT_EQ(doc["edges"].size(), doc["nodes"].size() - 1);  // a tree: every box but the root has its one call
 }
 
-TEST_F(TestCallTreeView, EachArrowSaysWhereTheCallSitsAndTheCallerSaysTheLoopOnce) {
+TEST_F(TestCallTreeView, EachBoxSaysWhereItsCallSitsAndTheCallerSaysTheLoopOnce) {
   int pair = 0;
-  for (const auto& e : doc["edges"]) pair += e.value("label", "") == "⟳ [pair]";
-  EXPECT_EQ(pair, 3);  // ini_find_chars_or_comment, ini_strncpy0, handler.call
+  for (const auto& n : doc["nodes"]) pair += n.contains("sections") && n["sections"][0][0] == "at ⟳ [pair]";
+  EXPECT_EQ(pair, 3);                                                      // ini_find_chars_or_comment, ini_strncpy0, handler.call
+  for (const auto& e : doc["edges"]) EXPECT_EQ(e.value("label", ""), "");  // nothing on the arrows to meet (DS-693)
   for (const auto& n : doc["nodes"])
     if (n["label"] == "ini_parse_stream") EXPECT_EQ(n["sections"][0][0], "⟳ each line the reader gives");
 }

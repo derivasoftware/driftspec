@@ -552,7 +552,7 @@ module ds {
       - refs metamodel_: model::Metamodel
       + CallTreeProjector(model: model::Model, metamodel: model::Metamodel)
       + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
-        @requirement REQ-00341-1
+        @requirement REQ-00341-2
       }
       - draw(node: query::CallNode, out: driftcore@drift@core::render::IrDocument) -> void
       - static lineOf(exit: query::Exit) -> std::string

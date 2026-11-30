@@ -43,8 +43,19 @@ TEST_F(TestCallTreeProjector, RecursionIsSaidOnTheBoxThatEndsThePath) {
 }
 
 TEST_F(TestCallTreeProjector, TheLoopIsSaidOnceInTheCallersBox) {
+  bool said = false;
   for (const auto& n : body.nodes)
-    if (n.label == "visit" && n.stereotype.empty()) EXPECT_EQ(n.sections.at(0).at(0), "⟳ each entry of the folder");
+    if (n.label == "visit" && n.stereotype.empty())
+      for (const auto& section : n.sections) said = said || section.at(0) == "⟳ each entry of the folder";
+  EXPECT_TRUE(said);
+}
+
+TEST_F(TestCallTreeProjector, ACallsBoxSaysWhereItSitsAndItsArrowSaysNothing) {
+  bool folder = false;
+  for (const auto& n : body.nodes)
+    if (!n.sections.empty() && n.sections[0][0] == "at ⟳ [folder]") folder = true;  // visit, called back in a folder
+  EXPECT_TRUE(folder);
+  for (const auto& e : body.edges) EXPECT_TRUE(e.label.empty());
 }
 
 TEST_F(TestCallTreeProjector, EachBoxIsNamedByWhatItCallsBeforeTheBarSoAViewerLightsEveryCallOfIt) {
