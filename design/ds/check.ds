@@ -535,6 +535,7 @@ module ds {
     }
 
     class Linker : IStep {                // references become relations, behaviours take their subject's identity
+      @requirement REQ-00370-1              // one resolution per reference (DS-686)
       @requirement REQ-00043-1
       @requirement REQ-00053-3
       + Linker(context: Context)                 // given what it reads once, when it is made (DS-425)
