@@ -316,6 +316,11 @@ module ds {
         @requirement REQ-00169-2
         @requirement REQ-00253-1               // and the overloads an operation named bare could be (DS-455)
       }
+      // the same, for a caller that resolved the name already and changed nothing since: it is not resolved again (DS-686)
+      + ambiguous(name: std::string, scope: std::string, resolved: std::string) -> std::vector<std::string> {
+        @requirement REQ-00169-2
+        @requirement REQ-00253-1
+      }
       + derives(derived: std::string, base: std::string) -> bool {
         @requirement REQ-00029-2
       }
@@ -516,12 +521,12 @@ module ds {
       + name() -> std::string
       + needs() -> std::vector<std::string>
       + run() -> std::vector<driftcore@drift@core::finding::Finding>
-      - resolveReference(reference: bind::Reference) -> void {
+      - resolveReference(reference: bind::Reference, resolved: std::string) -> void {
         @requirement REQ-00043-1
         @requirement REQ-00053-3
         @constraint CST-00006-1
       }
-      - reportAmbiguous(reference: bind::Reference) -> bool {  // a bare name two classes share, said once (DS-325)
+      - reportAmbiguous(reference: bind::Reference, resolved: std::string) -> bool {  // a bare name two classes share, said once (DS-325)
         @requirement REQ-00169-2
       }
       - kindAllowed(reference: bind::Reference, target: std::string) -> bool {
@@ -969,9 +974,11 @@ module ds {
       -> defineLoneExtensions()
       self -> context_.notes() -> notes
       loop each reference the notes hold {
-        -> reportAmbiguous(reference) -> ambiguous
+        // resolved once: nothing changes what it resolves to before resolveReference declares an expected node (DS-686)
+        self -> resolver_.resolve(reference.target, reference.scope) -> resolved
+        -> reportAmbiguous(reference, resolved) -> ambiguous
         opt the name is no ambiguity of its package {
-          -> resolveReference(reference)
+          -> resolveReference(reference, resolved)
         }
       }
       -> unifyBehaviours()
@@ -998,7 +1005,7 @@ module ds {
           return
         }
       }
-      self -> resolver_.resolve(reference.target, reference.scope) -> target
+      local target: std::string  // what the run resolved, handed in (DS-686)
       opt nothing declares it / undeclared {
         // an expected node takes its place, and it is said once
         self -> model_.declare(expected) -> node
@@ -1230,8 +1237,14 @@ module ds {
     }
 
     // A bare name is ambiguous when it resolves to nothing and two or more classes of its package share it (DS-325)
-    sequence Resolver::ambiguous {
+    sequence Resolver::ambiguous(std::string, std::string) {
       -> resolve(name, scope) -> resolved
+      -> ambiguous(name, scope, resolved) -> candidates
+      return candidates
+    }
+
+    // The same with the name resolved by the caller, who changed nothing since (DS-686)
+    sequence Resolver::ambiguous(std::string, std::string, std::string) {
       opt the name is qualified, an artefact, or resolves / resolved {
         return candidates
       }
@@ -1241,7 +1254,7 @@ module ds {
 
     // A bare name two classes of its package share relates nothing, and is said once for each place it is written
     sequence Linker::reportAmbiguous {
-      self -> resolver_.ambiguous(reference.target, reference.scope) -> candidates
+      self -> resolver_.ambiguous(reference.target, reference.scope, resolved) -> candidates
       opt no candidates: the name is no ambiguity / clear {
         return false
       }
