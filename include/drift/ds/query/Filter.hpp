@@ -92,6 +92,24 @@ class CallsFilter : public IFilter {
   std::vector<std::string> include_;
 };
 
+/// A call tree (DS-675): the functions and methods its patterns take, and what their calls reach, `levels` deep.
+class CallTreeFilter : public IFilter {
+ public:
+  CallTreeFilter(std::vector<std::string> include, int levels);
+  /// What the trees reach: every function, method or operation a call of them names.
+  std::set<std::string> select(const model::Model& model) const override;
+  /// What it selects: nothing is drawn around it.
+  std::set<std::string> boxes(const model::Model& model) const override { return select(model); }
+  /// The roots: the functions and methods the patterns take, by identity.
+  std::vector<std::string> roots(const model::Model& model) const;
+  /// How many levels of calls below a root (`depth: n`, `*` for every level; one when not written).
+  int levels() const { return levels_; }
+
+ private:
+  std::vector<std::string> include_;
+  int levels_ = 1;
+};
+
 /// A state diagram: the machines it names and the states of each that the design describes.
 class StateFilter : public IFilter {
  public:

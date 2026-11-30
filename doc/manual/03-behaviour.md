@@ -227,6 +227,76 @@ drawn dashed, to the contract the call reaches (`Handler`), and labelled with th
 `read_file` is declared nowhere in the design, so it is no box: `load`'s box lists it. A box shows
 the function's name; its signature is what it says when pointed at, and a private function says so.
 
+## A behaviour's calls by depth: a call tree
+
+`kind: calltree` follows one behaviour down: a box for each call its sequence writes, then for each
+call of what it calls, in rows by depth and in the order written. `depth:` says how deep, as in a
+sequence diagram (one level when it is not written, `*` for every level).
+
+```ds
+package walk {
+  module tree {
+    function visit(path: std::string) -> int
+    function scan(path: std::string) -> int
+    function load(path: std::string) -> int
+    function main(path: std::string) -> int
+
+    sequence visit {
+      loop each entry of the folder {
+        alt the entry is a folder / folder {
+          -> visit(entry) -> code
+        } else / file {
+          -> load(entry) -> code
+        }
+      }
+      return 0
+    }
+
+    sequence load {
+      opt the file does not open / unreadable {
+        fail Unreadable
+      }
+      opt the file is empty / empty {
+        return 2
+      }
+      return 0
+    }
+
+    sequence scan {
+      -> load(path) -> code
+      return code
+    }
+
+    sequence main {
+      attempt {
+        -> visit(path) -> code
+      } on Unreadable / unreadable {
+        return 1
+      }
+      -> scan(path) -> code
+      return code
+    }
+  }
+}
+
+diagram CALLTREE_main {
+  kind: calltree
+  include: walk@tree::main
+  depth: *
+}
+```
+
+Each arrow says where the call sits: `⟳` when it is in a loop, which the caller's box names once,
+and the branch or scenario around it (`[folder]`, `[file]`). `visit` calls itself, so the second
+`visit` ends the path, marked as recursion.
+
+The boxes also say how the behaviour can end early. An exit starts where a scenario returns or
+fails (`✖ unreadable → fails Unreadable` in `load`). It passes up (`↑`) through a caller that returns
+what it got from the call, and a fail through any caller that does not handle it in an `attempt`:
+`scan` returns `load`'s code, so `empty → return 2` reaches `main`, while `visit` returns `0`, so it
+stops there. `main` handles `Unreadable` around `visit`, but not around `scan`, so it still reaches
+`main` through `scan`.
+
 ## Failures
 
 An operation says what it may fail with (`fails SoldOut`). A sequence ends a path with

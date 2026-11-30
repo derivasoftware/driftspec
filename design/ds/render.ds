@@ -341,6 +341,7 @@ module ds {
       local state: StateProjector
       local table: TableProjector
       local calls: CallsProjector
+      local tree: CallTreeProjector
       local boxes: ClassProjector
       opt it is a sequence diagram / sequence-diagram {
         return sequence
@@ -359,6 +360,9 @@ module ds {
       }
       opt it is a calls diagram / calls-diagram {
         return calls
+      }
+      opt it is a call tree / call-tree {
+        return tree
       }
       return boxes
     }
@@ -536,6 +540,18 @@ module ds {
         @requirement REQ-00340-1
       }
       - static signatureOf(function: model::Entity) -> std::string
+    }
+
+    // a call tree: a behaviour's calls by depth, and where each exit starts and passes up (DS-675)
+    class CallTreeProjector : IProjector {
+      - refs model_: model::Model
+      - refs metamodel_: model::Metamodel
+      + CallTreeProjector(model: model::Model, metamodel: model::Metamodel)
+      + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
+        @requirement REQ-00341-1
+      }
+      - draw(node: query::CallNode, out: driftcore@drift@core::render::IrDocument) -> void
+      - static lineOf(exit: query::Exit) -> std::string
     }
 
     // a requirement diagram: the requirements and what answers to each

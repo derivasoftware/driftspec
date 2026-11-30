@@ -18,6 +18,15 @@ struct Call {
   std::string through;                 ///< the parameter it is made through (`handler`); "" for a direct call
   std::string written;                 ///< what it calls as written: `fopen`, `handler.call`
   std::vector<std::string> fragments;  ///< the fragments it is in, outermost first: `loop each line`, `[pair]`
+  std::string result;                  ///< the name its result is bound to (`-> error`); "" when it binds none
+  std::set<std::string> caught;        ///< the failures an attempt around it handles (DS-675)
+};
+
+/// One way a behaviour ends, as its sequence writes it (DS-675): a return, or a fail, with the scenario it ends.
+struct Return {
+  std::string value;     ///< what it returns (`-1`, `error`); "" for a fail
+  std::string fails;     ///< the failure it fails with (`LoadError`); "" for a return
+  std::string scenario;  ///< the scenario or the condition of the innermost fragment it is in; "" outside any
 };
 
 /// What a subject's behaviours call (DS-674): read from the sequences whose subject it is, every scenario, in the order
@@ -32,11 +41,13 @@ class Calls {
   std::vector<Call> of(const std::string& subject) const;
   /// What a call is drawn on: a function is its own box, a method or an operation its holder's.
   std::string boxOf(const Call& call) const;
+  /// How the behaviours of `subject` end, in the order written: every return and every fail (DS-675).
+  std::vector<Return> returns(const std::string& subject) const;
 
  private:
   /// The calls under one node of a sequence, a frame or a message, with the fragments around it.
   void walk(const std::string& node, std::vector<std::string>& fragments, const std::set<std::string>& parameters,
-            std::vector<Call>& out) const;
+            const std::set<std::string>& caught, std::vector<Call>& out_calls, std::vector<Return>& out_returns) const;
   /// How a fragment reads around the calls in it: `loop <condition>`, `[<scenario or condition>]`, `[else]`.
   std::string fragmentOf(const model::Entity& frame) const;
 
