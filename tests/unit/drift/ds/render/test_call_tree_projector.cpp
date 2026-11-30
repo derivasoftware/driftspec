@@ -47,4 +47,14 @@ TEST_F(TestCallTreeProjector, TheLoopIsSaidOnceInTheCallersBox) {
     if (n.label == "visit" && n.stereotype.empty()) EXPECT_EQ(n.sections.at(0).at(0), "⟳ each entry of the folder");
 }
 
+TEST_F(TestCallTreeProjector, EachBoxIsNamedByWhatItCallsBeforeTheBarSoAViewerLightsEveryCallOfIt) {
+  int loads = 0;
+  for (const auto& n : body.nodes) {
+    if (n.label != "load") continue;
+    ++loads;
+    EXPECT_EQ(n.id.substr(0, n.id.find('|')), "walk@tree::load") << n.id;
+  }
+  EXPECT_EQ(loads, 2);  // through visit and through scan: two boxes, one identity
+}
+
 }  // namespace

@@ -374,7 +374,8 @@ module ds {
     // one call of a call tree: what it calls, the calls it makes in turn, its exits (DS-675)
     dataclass CallNode {
       @requirement REQ-00341-1
-      + id: std::string                     // the path of messages from the root: one per call site
+      + id: std::string                     // <what it calls>|<path>: lit by identity, unique per call site
+      + path: std::string                   // the messages from the root, joined by /
       + callee: std::string
       + written: std::string
       + through: std::string

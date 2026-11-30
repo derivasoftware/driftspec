@@ -8,7 +8,7 @@ namespace query {
 
 CallNode CallTree::of(const std::string& subject, int levels) const {
   CallNode root;
-  root.id = subject;
+  root.id = subject;  // drawn once: its identity alone
   root.callee = subject;
   const model::Entity* e = model_.find(subject);
   root.written = e ? e->name : subject;
@@ -45,7 +45,8 @@ CallNode CallTree::grow(CallNode node, std::vector<std::string>& path, int level
     if (!r.value.empty()) returned.push_back(r.value);
   for (const Call& call : calls_.of(node.callee)) {
     CallNode child;
-    child.id = node.id + "/" + call.message;
+    child.path = node.path.empty() ? call.message : node.path + "/" + call.message;
+    child.id = call.callee + "|" + child.path;
     child.callee = call.callee;
     child.written = call.written;
     child.through = call.through;

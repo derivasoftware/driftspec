@@ -22,7 +22,9 @@ struct Exit {
 /// One call of a call tree (DS-675): what it calls as written and, when the design declares it, what that is; the
 /// calls it makes in turn, in the order written; the exits that start in it and the ones that pass up through it.
 struct CallNode {
-  std::string id;                  ///< the path of message identities from the root: unique per call site
+  std::string id;                  ///< `<what it calls>|<path>`: a viewer lights every call of a function by the
+                                   ///< identity before the bar (DS-675); the path keeps it unique per call site
+  std::string path;                ///< the message identities from the root, joined by `/`
   std::string callee;              ///< the function, method or operation called; "" when the design declares none
   std::string written;             ///< what is called, as written (`fopen`, `handler.call`); the root's name for the root
   std::string through;             ///< the parameter it is made through; "" for a direct call
