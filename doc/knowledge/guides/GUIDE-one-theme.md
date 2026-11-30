@@ -19,7 +19,7 @@ of colour was a hunt through five files in four vocabularies.
 
 ## What the theme holds
 
-`ds::theme::DrawingPalette`, in `src/ds/theme/DrawingPalette.cpp`, is the one
+`drift::ds::theme::DrawingPalette`, in `src/ds/theme/DrawingPalette.cpp`, is the one
 place a value is written (since DS-647 driftspec draws with driftcore's theme,
 which it hands this palette):
 

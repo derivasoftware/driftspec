@@ -42,8 +42,8 @@ is either made faster or argued for, in the open.
 ## Why it binds every command
 
 A budget on one command would let the cost move elsewhere: a fast check and a
-slow diff give a preview that lags all the same. So the budget applies to
-loading, checking, exporting, diffing and drawing alike. Because it applies to
+slow drawing give a preview that lags all the same. So the budget applies to
+loading, checking, exporting, querying and drawing alike. Because it applies to
 everything the tool does rather than to one capability, it is a constraint and
 not a requirement.
 

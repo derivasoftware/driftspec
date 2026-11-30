@@ -19,7 +19,7 @@ change something says what. The identity gate holds both.
 compares stdout, stderr, the exit code and every file a command writes, byte for byte, nothing
 normalised:
 
-- every workspace of the repository: the design, `doc/proposals`, the examples, the playground's
+- every workspace of the repository: the design, the examples, the playground's
   design, home page and lessons, each corpus of `tests/corpus`;
 - DS-396's probes of JSON fidelity in `tests/identity/`, kept byte for byte, out of pre-commit's
   reach;
