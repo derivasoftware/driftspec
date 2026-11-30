@@ -54,6 +54,11 @@ shop/shop.ds:19:7  E-MSG-ARITY  shop@store::Card::pay takes 1 parameter, 0 given
   calls and uses.
 - **Joins requirements, design and tests.** A requirement is satisfied by the design that names it,
   and verified by a verification that names the tests.
+- **Reads the code's own types.** A type is written as your code writes it, `std::vector<Line>`,
+  `list[Line]`, `Line | None`, whatever the language; a package or a module says which one its code
+  is in with `language: cpp` (any language, one lowercase word), and what it holds is in the same
+  unless it says otherwise. ds checks the name (`W-LANGUAGE-UNKNOWN`) and hands each box's language
+  to the tools that read the code beside the design.
 
 driftspec checks the design, not the code: whether the code does what the design says is outside
 this tool.
@@ -158,7 +163,7 @@ that `ds check design` reads in a fraction of a second. It is the largest exampl
 | Folder | What is in it |
 |---|---|
 | `grammar/` | The tree-sitter grammar and its generated parser. |
-| `include/drift/ds/`, `src/ds/` | The engine: parse, model, bind, check, render, query. |
+| `include/drift/ds/`, `src/ds/` | The engine: model, bind, check, query, and what driftspec draws. It builds on driftcore ([notices](THIRD_PARTY_NOTICES.md)), the drift family's language-free core, which parses, lays out, draws and writes for it. |
 | `app/ds/` | The `ds` command line. |
 | `python/` | The Python package, the language server and the live session. |
 | `viewer/` | The viewer page compiled into `ds`, and its themes. |
