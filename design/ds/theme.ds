@@ -5,7 +5,7 @@ package driftspec@drift {
 module ds {
   // its home is the package: the theme module holds the theme, render the drawings that are handed it
   requirement REQ-00332-1 {
-    status: draft
+    status: approved
     @refines REQ-00231-1
     tags: theme, drawing, playground
     title: Every drawing of ds shall carry the playground's look in its own stylesheet, its colours taken from the playground's palette
@@ -21,7 +21,7 @@ module ds {
       Owner, 2026-11-26 (DS-485 spike v4, DS-486): exactly the same diagrams in the playground, the viewer and the
       walkthroughs, sharing one style; the look written once, by the engine.
     verification VER-00382-1 {
-      status: draft
+      status: approved
       title: Integration tests confirm each drawing token is the playground's colour its rules gave it and a drawing's stylesheet underlines a card's name in its kind's colour
       method: test
       tests:
@@ -31,7 +31,7 @@ module ds {
   }
 
   requirement REQ-00333-1 {
-    status: draft
+    status: approved
     @refines REQ-00231-1
     tags: theme, viewer, playground
     title: The viewer's map shall wear the playground's colours and fonts, its boxes, layout and behaviour as they were
@@ -47,7 +47,7 @@ module ds {
     rationale: the Owner liked the viewer and wanted only its look to be the playground's (DS-495)
 
     verification VER-00383-1 {
-      status: draft
+      status: approved
       title: An integration test confirms each of the viewer's tokens is the playground's colour for its role, light and dark
       method: test
       tests:
@@ -90,7 +90,7 @@ module ds {
     }
 
     verification VER-00388-1 {
-      status: draft
+      status: approved
       @requirement REQ-00231-1
       title: Integration tests confirm driftcore's theme, handed DriftSpec's drawing palette, writes each page the colours it carries and a drawing the pinned stylesheets and badges, and DriftSpec's drawing notation badges, holds members, orders hierarchies and curves as DriftSpec draws
       text: DS-613 (C2 of driftspec 0.3), revised by DS-647 (M5): DriftSpec draws with driftcore's renderer and theme, and its palette and notation are the one source of its look; the pages' regions, the pinned stylesheets and the notation's letters hold it.

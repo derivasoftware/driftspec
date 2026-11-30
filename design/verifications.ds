@@ -320,7 +320,7 @@ package driftspec {
   }
 
   verification SVER-00033-1 {
-    status: draft
+    status: approved
     @requirement SREQ-00022-1
     title: System tests confirm the site, a viewer ds writes and the live viewer's shell reference nothing to fetch from another host, the site serves its fonts and libraries with their licences, and a page that asks another host is told
     method: test
@@ -333,7 +333,7 @@ package driftspec {
   }
 
   verification SVER-00034-1 {
-    status: draft
+    status: approved
     @requirement SREQ-00023-1
     title: System tests confirm the footer line opens the legal notice and the privacy note, each a section with its English and its Spanish text
     method: test
@@ -342,7 +342,7 @@ package driftspec {
   }
 
   verification SVER-00032-1 {
-    status: draft
+    status: approved
     @requirement SREQ-00019-1
     title: System tests confirm the small lessons come before the tour of a whole design, and the home page plays the live clip whose recorder is kept beside the page
     method: test
@@ -366,7 +366,7 @@ package driftspec {
 
 
   verification VER-00403-1 {
-    status: draft
+    status: approved
     @constraint CST-00013-1
     title: System tests confirm the identity gate fails an undeclared difference and names the line to declare it, passes the declared one, fails a declared output that does not differ, and reads only a declaration that says why
     method: test
@@ -378,7 +378,7 @@ package driftspec {
   }
 
   verification SVER-00026-2 {
-    status: draft
+    status: approved
     @constraint CST-00010-1
     title: System tests confirm every dependency the build fetches has its notice, a pinned third party with the version pinned and a package of the fleet taken by name with its row and its licence, and the wheel and the site ship the notices
     text: Revision 2 (DS-577): the build takes driftcore by name through fleet.cmake since 0.3, unpinned; its notice is held as each pinned third party's is.
@@ -441,7 +441,7 @@ package driftspec {
   }
 
   verification SVER-00035-1 {
-    status: draft
+    status: approved
     @requirement SREQ-00012-1
     title: System tests confirm the command line's viewer page carries a walkthrough's cards and is the page the doors write, and a diagram drawn alone is its card byte for byte
     text:

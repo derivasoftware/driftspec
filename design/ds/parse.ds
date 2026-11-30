@@ -92,7 +92,7 @@ module ds {
       Owner, 2026-11-24 (DS-366, DS-374): every module has its architecture decisions and patterns, and its rules
       check that they hold; parse is the first level of the engine and leans on no other module.
     verification VER-00193-2 {
-      status: draft
+      status: approved
       title: Integration tests confirm the design of parse depends on no part of the model, and is told when a class of parse does
       method: test
       tests:
@@ -115,7 +115,7 @@ module ds {
       Owner, 2026-11-24 (DS-374): describing a syntax error was four functions hidden in the parser's file; a
       free function means a responsibility is missing.
     verification VER-00194-2 {
-      status: draft
+      status: approved
       title: Integration tests confirm the design of parse holds no function of the module, and is told when one is written
       method: test
       tests:

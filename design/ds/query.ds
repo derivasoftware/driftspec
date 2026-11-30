@@ -63,7 +63,7 @@ module ds {
 
     requirement REQ-00337-1 {
       tags: architecture, query
-      status: draft
+      status: approved
       @refines REQ-00003-2
       title: The query shall answer from the model it reads and from nothing that draws it
       text:
@@ -73,7 +73,7 @@ module ds {
         Audit MET-06 (DS-633, 2026-11-28): the rule query-draws-nothing answered to REQ-00003-2, which is about
         answering by identity, not about which way the query and the renderer depend.
       verification VER-00391-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm the design of ds keeps it, and is told when a behaviour of the query names the renderer
         method: test
         tests:
@@ -84,7 +84,7 @@ module ds {
 
     requirement REQ-00338-1 {
       tags: architecture, query
-      status: draft
+      status: approved
       @refines REQ-00003-2
       title: The query engine shall take a diagram's filter as IFilter and name no concrete filter
       text:
@@ -94,7 +94,7 @@ module ds {
         Audit MET-06 (DS-633, 2026-11-28): the rule query-knows-no-filter answered to REQ-00003-2, which is about
         answering by identity, not about how the engine reaches its filters.
       verification VER-00389-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm the design of ds keeps it, and is told when the engine names a concrete filter
         method: test
         tests:

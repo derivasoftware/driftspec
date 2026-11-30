@@ -13,7 +13,7 @@ module ds {
   // every sink of emit and every description of format realise it: the package's, not the module's (DS-399)
   requirement REQ-00204-1 {
     tags: architecture, emit, format
-    status: draft
+    status: approved
     @refines REQ-00106-4
     title: A sink of emit shall write the half of a description its technology writes, structure or presentation, skip the other, and fail NotImplemented naming the document when it accepted nothing of it
     text:
@@ -32,7 +32,7 @@ module ds {
       half it does not write, so a description knows no technology; the description, which is abstract, ends by
       naming its document to the sink, so no description can leave the check out.
     verification VER-00227-1 {
-      status: draft
+      status: approved
       title: Integration tests confirm the report and the answers of every design are written by the text sink as ds has always printed them, and every other document handed to it fails NotImplemented naming the document
       method: test
       tests:
@@ -46,7 +46,7 @@ module ds {
   // a text already written in a sink's technology, the bridge from a drawing to the sink (DS-474)
   requirement REQ-00300-1 {
     tags: architecture, emit, render
-    status: draft
+    status: approved
     @refines REQ-00106-4
     title: A sink of emit shall write a text already written in its technology as it is, once per document, and a sink whose technology the text is not in shall fail NotImplemented
     text:
@@ -61,7 +61,7 @@ module ds {
       DS-474 (coordinator, 2026-11-25): see-design draws, so the drawing must reach the sink its door lends
       without the door drawing; a verbatim text joins the presentation half until DS-463 describes the figure.
     verification VER-00320-1 {
-      status: draft
+      status: approved
       title: Integration tests confirm every drawing of every design is written by the text sink as render draws it, once per document, the JSON sink fails NotImplemented on it, and the Python face gets it as the str ds render writes
       method: test
       tests:
@@ -69,7 +69,7 @@ module ds {
         tests/integration/python/test_workspace_use_cases.py::test_a_drawing_reaches_python_as_the_text_ds_render_writes
     }
     verification VER-00321-1 {
-      status: draft
+      status: approved
       title: Integration tests confirm the design of ds hands no sink two verbatim texts in one behaviour, and is told when a description does
       method: test
       tests:
@@ -81,7 +81,7 @@ module ds {
   // ---- what emit is, as requirements and the rules that hold them (DS-397) --------------------------------------
   requirement REQ-00202-3 {
     tags: architecture, emit, format
-    status: draft
+    status: approved
     @refines REQ-00106-4
     title: A sink of emit shall be made only by emit's SinkFactory, by the name of its technology, for the doors that ask for an output, and every other module shall reach it through its interface
     text:
@@ -113,7 +113,7 @@ module ds {
 
   requirement REQ-00203-3 {
     tags: architecture, emit
-    status: draft
+    status: approved
     @refines REQ-00106-4
     title: driftcore's emit, as driftspec uses it, shall depend on nothing of driftspec
     text:

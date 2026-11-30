@@ -41,7 +41,7 @@ module ds {
       Owner, 2026-11-24 (DS-402, DS-405): horizontal extension through interfaces; tried on a copy, the rule found
       the exporter reaching a concrete filter (DS-423).
     verification VER-00218-3 {
-      status: draft
+      status: approved
       title: Integration tests confirm ds's design reaches every family through its interface, and is told when a class outside it names one of its classes, a family rooted in an abstract class included
       text: Revision 3 (DS-681): lists the test of a family rooted in an abstract class (DS-465), which no verification listed.
       method: test

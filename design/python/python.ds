@@ -27,7 +27,7 @@ package driftspec@driftspec {
   }
 
   requirement REQ-00263-1 {
-    status: draft
+    status: approved
     @refines REQ-00086-1
     title: The Python face shall take what a use case describes as Python objects, built as the description writes them, with nothing written as text and parsed back
     text:
@@ -41,7 +41,7 @@ package driftspec@driftspec {
     rationale: Owner, 2026-11-24 (DS-406: the Python face as a sink, the driftdomain seam's interim sink, DS-44); code-62, 2026-11-25 (DS-459). The JSON text of a model was written only to be parsed back, 46 ms of json.loads on ds's design (DS-420).
     tags: python, service
     verification VER-00283-1 {
-      status: draft
+      status: approved
       title: Integration tests confirm each use case reaches Python as the objects its JSON parsed back to, and a request not the use case's is a ValueError, an unwritten pair NotImplementedError
       method: test
       tests:
@@ -62,7 +62,7 @@ package driftspec@driftspec {
       answers. The native module is built against the limited API (abi3).
     tags: python, api
     verification VER-00095-4 {
-      status: draft
+      status: approved
       title: Integration tests confirm the package loads a directory or the texts an editor holds into a typed model, checks it, draws it in the format it is asked for and pages it, and hands the engine a file's bytes so a file that is not UTF-8 is the engine's finding
       text:
         Revision 3 (DS-411): a directory's files and a mapping's bytes reach the engine as they are, so a

@@ -7,7 +7,7 @@ module ds {
 
   // ---- no free function in the doors in C++ (DS-406, DS-476): the api's and the service's, so the package's ---------
   requirement REQ-00209-1 {
-    status: draft
+    status: approved
     @refines REQ-00085-2
     @refines REQ-00261-1
     title: Every operation of the api and of the service shall be a member of the class whose responsibility it is
@@ -23,7 +23,7 @@ module ds {
       so the rules keep them so, as query's, format's and render's do.
     tags: architecture, api, service
     verification VER-00239-1 {
-      status: draft
+      status: approved
       title: Integration tests confirm the design of the api and of the service holds no function, and is told when one is written in either, in the open or hidden
       method: test
       tests:
@@ -550,7 +550,7 @@ package driftspec@drift {
 module ds {
   // what the engine promises at its edge: the package's, where its interfaces are; module api realises them
   requirement REQ-00085-2 {
-    status: draft
+    status: approved
     @refines SREQ-00015-1
     title: The engine shall take a workspace as text, the buffers an editor holds included, and give back the JSON of the command line
     text:
@@ -571,7 +571,7 @@ module ds {
     // byte for byte as after the whole check; revision 4 (DS-453): in each of its five formats, as the workspace
     // draws it, cells and layout no longer as text
     verification VER-00094-4 {
-      status: draft
+      status: approved
       title: Integration tests confirm the engine checks, exports, draws and pages a workspace given as text, says what the grammar takes at a place, and draws a diagram in each of its five formats as the workspace draws it, with only the steps of the check it reads, chosen by the Api alone, as after the whole check
       method: test
       tests:
@@ -622,7 +622,7 @@ module ds {
   }
 
   requirement REQ-00262-1 {
-    status: draft
+    status: approved
     @refines REQ-00107-2
     title: The workspace shall live as long as its caller, made over the use cases it serves, reload its files in place and run each use case by name, checking only what the use cases it ran need
     text:
@@ -637,7 +637,7 @@ module ds {
     rationale: Owner, 2026-11-24 (DS-406, DS-408: a long-lived workspace, built by aggregating its dependencies, reset in place); code-62, 2026-11-25 (D1 the load in two halves, D2 the union of the steps on a reload, D3 the factory aggregated, D4 the doors' surface kept until DS-409).
     tags: api, service
     verification VER-00282-1 {
-      status: draft
+      status: approved
       title: Integration tests confirm the workspace runs each use case as its door writes it, loads a one-shot drawing with only its steps, binds once more for a use case that needs more, and checks a workspace made for an output at once
       method: test
       tests:

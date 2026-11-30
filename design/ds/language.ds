@@ -152,7 +152,7 @@ module ds {
       }
       requirement REQ-00252-1 {
         tags: language, workspace, identity
-        status: draft
+        status: approved
         title: An owner shall declare two operations of one name with different parameters
         text:
           A class's methods, an interface's operations and a module's functions may share a name.
@@ -165,7 +165,7 @@ module ds {
         rationale: DS-455, the Owner, 2026-11-25. DS-398 wanted DescriptionFactory's makers as one name, of(...), the natural C++, and the language could not say it.
         verification VER-00272-1 {
           title: Integration tests confirm each overload of a class, an interface and a module is its name with its parameter types, one alone keeps its bare name, and none is a duplicate
-          status: draft
+          status: approved
           method: test
           tests:
             tests/integration/drift/ds/check/test_overloads.cpp::TestOverloads.EachOverloadIsItsNameWithItsParameterTypesAndOneAloneKeepsItsBareName
@@ -173,7 +173,7 @@ module ds {
       }
       requirement REQ-00253-1 {
         tags: language, workspace, identity, check
-        status: draft
+        status: approved
         title: The checker shall report a call or a reference that two overloads still match after its arguments narrow them
         text:
           A call matches only an overload it could be a call of: its arguments narrow the overloads
@@ -185,7 +185,7 @@ module ds {
         rationale: DS-455, the Owner, 2026-11-25: "a reference that matches two is W-NAME-AMBIGUOUS", read after arity (code-62).
         verification VER-00273-1 {
           title: Integration tests confirm a call is narrowed by its arguments to the overload it calls, and a call or a bare behaviour subject that two still match is W-NAME-AMBIGUOUS naming them
-          status: draft
+          status: approved
           method: test
           tests:
             tests/integration/drift/ds/check/test_overloads.cpp::TestOverloads.ACallIsNarrowedByItsArgumentsAndOneThatTwoStillMatchIsAmbiguous
@@ -1327,7 +1327,7 @@ module ds {
         }
         requirement REQ-00265-1 {
           tags: language, failure, check, use-cases
-          status: draft
+          status: approved
           @refines REQ-00112-1
           title: An outcome of a use case shall say the failure it is the end of, and the checker shall end there what escapes the use case's scenario, hold the failure to the workspace and to one outcome
           text:
@@ -1341,7 +1341,7 @@ module ds {
             same name is the same end.
           rationale: Owner, 2026-11-25 (decision sheet, DS-434's open point: a use case's outcome may say fails); code-62, 2026-11-25 (DS-467: D1 two codes, D2 a base's outcome covers along the chain; absence is no finding, an override no second end).
           verification VER-00285-1 {
-            status: draft
+            status: approved
             title: Integration tests confirm an outcome is the end of the failure it names, the failure is held to the workspace, and one failure ends in one outcome
             method: test
             tests:
@@ -1772,7 +1772,7 @@ module ds {
 
     requirement REQ-00241-1 {
       tags: language, walkthrough, diagrams
-      status: draft
+      status: approved
       @refines SREQ-00012-1
       title: A walkthrough shall take a reader through the design in steps, each showing a diagram and naming what it lights and what it says
       text:
@@ -1786,7 +1786,7 @@ module ds {
         playground's coach walks a lesson, and a walkthrough names the design by identity, so it is checked and cannot
         go stale as prose does.
       verification VER-00263-1 {
-        status: draft
+        status: approved
         title: Tests confirm a walkthrough's steps are parsed, bound in order with what each shows and lights, and related to what they name
         method: test
         tests:
@@ -1797,7 +1797,7 @@ module ds {
 
     requirement REQ-00244-1 {
       tags: language, walkthrough, viewer
-      status: draft
+      status: approved
       @refines REQ-00241-1
       title: The viewer shall play a walkthrough over every diagram of the workspace drawn as render draws it, and a page with none shall be written as it was
       text:
@@ -1813,7 +1813,7 @@ module ds {
         expanding them"; the first animation "muy bestia"; read on his phone): a design is walked on its real
         drawings, and one that does not use walkthroughs pays nothing for them.
       verification VER-00266-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm each card is the diagram as render draws it, byte for byte, that a page with no walkthrough carries neither cards nor mode, and that the viewer decodes each step as ds writes it
         method: test
         tests:
@@ -1828,7 +1828,7 @@ module ds {
 
     requirement REQ-00320-1 {
       tags: viewer, playground, drawing
-      status: draft
+      status: approved
       title: A drawing shall rest and light the same on every page that shows it
       text:
         A page that shows a diagram as `ds render -f svg` draws it rests it and lights it with one script, the same on
@@ -1840,7 +1840,7 @@ module ds {
         Owner, 2026-11-25 (DS-486, "one look", MR2 of four): the playground's drawings had their own rest-and-light
         code, written in its page and nowhere else; one look needs it once, read by every page that draws ds's SVG.
       verification VER-00360-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm the script decides each relation's kind and rest, each tip's colour and size, over drawings ds writes, and that the viewer carries it as it ships only on a page with a walkthrough
         method: test
         tests:
@@ -1852,7 +1852,7 @@ module ds {
 
     requirement REQ-00334-1 {
       tags: viewer, playground, drawing
-      status: draft
+      status: approved
       @refines REQ-00320-1
       title: A diagram shall look the same in a walkthrough as in the playground
       text:
@@ -1864,7 +1864,7 @@ module ds {
         Owner, 2026-11-25 (DS-486, "one look", MR4): "quiero exactamente los mismos diagramas en ambos"; the playground
         and the walkthroughs each had a copy of how a drawing looks and rests.
       verification VER-00384-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm a walkthrough carries each diagram byte for byte as ds render draws it and wires it with drawings.js, and that neither page sets a drawing's tokens or draws a card's parts its own way
         method: test
         tests:
@@ -1875,7 +1875,7 @@ module ds {
 
     requirement REQ-00335-1 {
       tags: viewer, relations
-      status: draft
+      status: approved
       title: The viewer's map shall draw at rest only inheritance, every other relation kind turned on by the reader
       text:
         At rest, in every perspective, the map draws what inherits and what realises and no other relation. The reader
@@ -1887,7 +1887,7 @@ module ds {
         Owner, 2026-11-26 (DS-504): the map of a large design drew hundreds of arrows at rest; inheritance is the
         skeleton a reader reads first, the rest is asked for.
       verification VER-00385-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm the map draws inheritance alone until a kind is turned on, keeps the reader's choice, lists every kind with a stroke of its own, and draws a relation across two boxes in structure as their dependency
         method: test
         tests:
@@ -1900,7 +1900,7 @@ module ds {
 
     requirement REQ-00243-1 {
       tags: language, walkthrough, export, scene, query
-      status: draft
+      status: approved
       @refines REQ-00241-1
       title: The export, the scene and the query shall give each walkthrough with its steps in order, built once from the model, and a workspace with none as it was
       text:
@@ -1914,7 +1914,7 @@ module ds {
         Owner, 2026-11-25 (DS-447, the page reads the scene): a walkthrough's page needs its steps where it reads
         everything else; a fact resolved in one place cannot be told two ways.
       verification VER-00265-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm the export, the scene and the query give a walkthrough's steps in order, and a workspace with none is written as it was
         method: test
         tests:
@@ -1927,7 +1927,7 @@ module ds {
 
     requirement REQ-00242-1 {
       tags: language, walkthrough, check
-      status: draft
+      status: approved
       @refines REQ-00241-1
       title: The checker shall tell a walkthrough step that names nothing, lights what its diagram does not draw, points elsewhere than it lights, shows a missing scenario, or is empty
       text:
@@ -1941,7 +1941,7 @@ module ds {
         Owner, 2026-11-25 (DS-447: the checks of the mock, accepted): a walkthrough names the design by identity, so a
         rename or a removal is told where the walkthrough still says the old name, and it cannot drift as prose does.
       verification VER-00264-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm each walkthrough warning is told at its step and a step that names and lights only what its diagram draws is told nothing
         method: test
         tests:
@@ -2191,7 +2191,7 @@ module ds {
       }
       requirement REQ-00124-3 {
         tags: language, check, coverage
-        status: draft
+        status: approved
         title: What is not yet written shall be no finding, kept apart as coverage and answered when asked
         text:
           Eight codes say that something is not yet written: an interface operation with no
@@ -2220,7 +2220,7 @@ module ds {
           constraint has a reason, so @constraint answers W-RULE-NO-REQUIREMENT as @requirement does.
         verification VER-00140-3 {
           title: Integration and system tests confirm the eight absences are kept apart as coverage, not reported by the check, and every corpus means exactly the coverage it marks
-          status: draft
+          status: approved
           method: test
           tests:
             tests/integration/drift/ds/check/test_artefacts.cpp::TestArtefacts.TheOracleFindingsAndNothingElse
@@ -2817,7 +2817,7 @@ module ds {
           Named tables and the cross (rows of one range, columns of another) come after it.
         verification VER-00170-2 {
           title: Integration tests confirm a table written with its rows and columns answers a cell for each, heads each row by its first column, says a yes or no, keeps only the rows its filter reads, and measures and wraps a cell by its characters
-          status: draft
+          status: approved
           method: test
           tests:
             tests/integration/drift/ds/render/test_table_view.cpp::TestTableView.ATableWrittenWithRowsAndColumnsAnswersEachCell
