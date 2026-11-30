@@ -66,7 +66,7 @@ package, the language server and the live session, and the `ds` command alone. d
 PyPI yet: install a downloaded wheel with pip.
 
 ```bash
-pip install "driftspec-0.2.0-cp310-abi3-<your platform>.whl[lsp]"
+pip install "driftspec-<version>-cp310-abi3-<your platform>.whl[lsp]"
 ds --version
 ```
 
@@ -106,6 +106,8 @@ The manual comes with the tool (`ds manual <topic>`) and lives in [`doc/manual/`
 4. [Logic](doc/manual/04-logic.md): rules and state machines.
 5. [Using driftspec](doc/manual/05-using.md): the commands, editors, Python and what 0.2 does
    not do yet.
+6. [Walkthroughs](doc/manual/06-walkthroughs.md): a reader taken through the design one step
+   at a time.
 
 Every example in the manual is checked by the tests. The `playground/` folder builds a site with
 an editor in the browser, the engine compiled to WebAssembly, and twenty guided lessons.
@@ -124,7 +126,7 @@ an editor in the browser, the engine compiled to WebAssembly, and twenty guided 
 
 - **Language server.** `driftspec-lsp` keeps each design loaded and checks it again once the
   typing pauses, so the diagnostics of an edit arrive in under a second on driftspec's own design
-  (29 files), each over the name or the span it is about. It
+  (30 files), each over the name or the span it is about. It
   gives definition, references, hover, completion and symbols, and draws what is under the cursor.
   Any editor that speaks LSP can run it on `.ds` files; the tree-sitter grammar in `grammar/`,
   with its highlight and fold queries, colours them.
@@ -149,7 +151,7 @@ an editor in the browser, the engine compiled to WebAssembly, and twenty guided 
 
 ## driftspec's own design
 
-The design of driftspec is written in driftspec, in [`design/`](design): about 2,900 elements
+The design of driftspec is written in driftspec, in [`design/`](design): about 5,500 entities
 that `ds check design` reads in a fraction of a second. It is the largest example there is.
 
 ## Repository

@@ -44,8 +44,8 @@ terms with it.
 
 ## Why the third-party notices ship
 
-The engine is C++ that compiles other people's code into itself: the
-tree-sitter runtime, JSON for Modern C++ and miniz (all MIT), CLI11
+The engine is C++ that compiles other code into itself: driftcore, deriva's
+own core (Apache-2.0, as driftspec is), and other people's: the tree-sitter runtime, JSON for Modern C++ and miniz (all MIT), CLI11
 (BSD-3-Clause), and for the WebAssembly build the Emscripten runtime and its
 system libraries. Statically linked code is a copy of that code. MIT and BSD
 both allow it on one condition: the copyright notice and the licence text go

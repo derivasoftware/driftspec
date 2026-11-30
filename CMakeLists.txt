@@ -134,8 +134,7 @@ endif()
 # FETCHCONTENT_SOURCE_DIR_DRIFTCORE names one, else the same change's branch,
 # else main. It builds the process's one tree-sitter runtime,
 # driftcore::tree_sitter, from the pin declared above, and its own build options
-# stay its own. Linked and not yet used (BUILD.md, B2): nothing driftspec draws
-# or writes changes.
+# stay its own. driftspec parses, lays out, draws and writes through it.
 fleet_package(driftcore)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------

@@ -13,7 +13,7 @@ it joins (DS-245); `?play=<diagram>` in the address starts one.
 | `lessons/NN-*/` | One lesson each: the workspace it starts from and `lesson.json`, its steps. `lessons/README.md` is the curriculum and the step format. |
 | `build.py` | Assembles the static site in `site/`: the page, `ds.js` + `ds.wasm`, the grammar (`tree-sitter-driftspec.wasm`, from the same Emscripten build) and its highlight queries, the brand from `doc/assets`, and `examples.json`: the lessons, then whole examples (`examples/shop`, `examples/hola`, `examples/states`, and driftspec's own design, which holds the design of this playground as one of its packages). |
 
-The engine is `ds::api::Browser` (REQ-00113-1) compiled to WebAssembly by the tree itself:
+The engine is `drift::ds::api::Browser` (REQ-00113-1) compiled to WebAssembly by the tree itself:
 
 ```bash
 emcmake cmake -S . -B build-wasm -DCMAKE_BUILD_TYPE=Release && cmake --build build-wasm

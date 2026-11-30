@@ -12,7 +12,7 @@ tags:
 
 The engine keeps one model of the workspace: entities, the relations between
 them, and an index for finding relations fast. Many readers ask it questions,
-inside the engine (the checks, the diff, the drawings, the exports) and outside
+inside the engine (the checks, the drawings, the exports) and outside
 it (the command line, the Python package, the WebAssembly build, the language
 server). The model knows none of them.
 
@@ -23,9 +23,8 @@ owns. It is cheap to hand out and it breaks in two ways.
 
 - **It can be left pointing at nothing.** The model keeps its relations in a
   growing list. When a later relation makes the list reallocate, every pointer
-  into the old storage is left dangling. Two readers inside the engine, the
-  use case check and the diff, once kept pointers into that list; they keep
-  copies now.
+  into the old storage is left dangling. Two readers inside the engine once
+  kept pointers into that list; they keep copies now.
 - **It can change the model.** A reader that holds a mutable view can write
   through it, and then the model says something nobody declared.
 

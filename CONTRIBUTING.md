@@ -1,6 +1,6 @@
-# Contributing to DriftSpec
+# Contributing to driftspec
 
-Thank you for wanting to help. Issues and pull requests are welcome: a design that DriftSpec
+Thank you for wanting to help. Issues and pull requests are welcome: a design that driftspec
 cannot write, a finding that is wrong, a message that does not say what to do, a guide that
 leaves you guessing.
 
@@ -19,16 +19,19 @@ pip install ".[lsp]" pytest && python -m pytest  # the Python package, the langu
 pre-commit run --all-files                   # formatting: clang-format, cmake-format, the usual hygiene
 ```
 
-A change is ready when all three pass.
+A change is ready when all three pass. It also carries its line for the changelog, a file of its own in
+[`changelog.d/`](changelog.d/README.md); a change meant to alter what ds writes declares each output it changes
+beside that line (`changelog.d/<change>.identity`), and the identity gate (`tools/same.sh`) passes only when the
+outputs that differ are exactly the declared ones.
 
 A change to the grammar regenerates the parser in place: `cd grammar && tree-sitter generate && tree-sitter test`, with
 the tree-sitter CLI 0.26.12. `grammar/package.json` keeps `grammar.js` CommonJS, as tree-sitter reads it, although the
-repository's own `package.json` is an ES module (DS-450). Commit `src/parser.c`, `src/grammar.json` and
+repository's own `package.json` is an ES module. Commit `src/parser.c`, `src/grammar.json` and
 `src/node-types.json` with the grammar.
 
 ## How the code is kept
 
-- **The design comes first.** DriftSpec's own design is written in DriftSpec, in
+- **The design comes first.** driftspec's own design is written in driftspec, in
   [`design/`](design): its requirements, its boxes and classes, and the tests that verify each
   requirement. A change to what the tool does changes the design with it, and `ds check design`
   stays clean.
@@ -41,7 +44,7 @@ repository's own `package.json` is an ES module (DS-450). Commit `src/parser.c`,
 
 ## Licence
 
-DriftSpec is under the [Apache License 2.0](LICENSE), and the grammar in `grammar/` under the
+driftspec is under the [Apache License 2.0](LICENSE), and the grammar in `grammar/` under the
 [MIT licence](grammar/LICENSE). By sending a contribution you agree that it is licensed under
 the same terms, as section 5 of the Apache License says.
 

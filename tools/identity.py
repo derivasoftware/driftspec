@@ -5,7 +5,7 @@ nothing is normalised.
 
     python3 tools/identity.py <ds-before> <ds-after> [workspace ...] [--report FILE] [--jobs N]
 
-With no workspace given, the inputs are every workspace of the repository (design, doc/proposals, the examples, the
+With no workspace given, the inputs are every workspace of the repository (design, the examples, the
 playground's design and home page and each of its lessons, each corpus of tests/corpus), the probes of
 tests/identity/ (DS-396's JSON fidelity), and a 3,200-class workspace tests/identity/gen_synth.py writes for the run,
 the large one that runs under a 3 GB scope where systemd-run is there. For each workspace: check (text and --json),
@@ -60,7 +60,7 @@ SCOPE = ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=3G", "-p", "
 
 
 def repository_workspaces() -> list[str]:
-    out = ["design", "doc/proposals", "examples/hola", "examples/shop", "examples/states", "playground/design", "playground/web/home"]
+    out = ["design", "examples/hola", "examples/shop", "examples/states", "playground/design", "playground/web/home"]
     for parent in ("playground/lessons", "tests/corpus", "tests/identity"):
         out += sorted(str(p.relative_to(REPO)) for p in (REPO / parent).iterdir() if p.is_dir() and not p.name.startswith("__"))
     return [w for w in out if (REPO / w).is_dir()]

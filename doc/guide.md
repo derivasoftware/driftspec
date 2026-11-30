@@ -18,14 +18,14 @@ findings the tool emits for it, and the tests hold the tool to them.*
 - A `package` is the whole scope, the black box. A `module` is a namespace
   and opens the white box. Both reopen across files (R1, R2, R9).
 - Full identities name their package with `@` and their modules with `::`,
-  like C++ namespaces: the class `Model` of module `ds` in package `ds` is
-  `ds@ds::Model`; the interface `cli` of the package is `ds@cli`; process
+  like C++ namespaces: the class `Cart` of module `store` in package `shop` is
+  `shop@store::Cart`; the interface `shell` of the package is `shop@shell`; process
   artefacts stay global (`REQ-00001-2`) (R4, decided 2026-10-25). What already
-  encloses you is omitted: inside the package, `ds::Model`; inside the module,
-  `Model`. No includes, no using: a bare name resolves from the innermost
+  encloses you is omitted: inside the package, `store::Cart`; inside the module,
+  `Cart`. No includes, no using: a bare name resolves from the innermost
   scope outward (module, then package), a qualified name crosses modules and a
   `pkg@` one crosses packages (R10). Diagrams live outside packages, so they
-  name full ids: `include: ds@ds::Model`, a module `ds@ds::*`, a package `ds@*`.
+  name full ids: `include: shop@store::Cart`, a module `shop@store::*`, a package `shop@*`.
 - Identity: design artefacts (module, class, enum, interface, behaviour) by
   qualified name; process artefacts (requirement, constraint, verification)
   by id **with its revision**, `REQ-00001-2`. Two declarations of one
@@ -126,15 +126,14 @@ findings the tool emits for it, and the tests hold the tool to them.*
 ## 3. Behaviour (`tests/corpus/behaviour`, decided 2026-10-25)
 
 - A behaviour is identified by its subject, written as any reference is
-  (`Checker::run` beside the class, `ds@ds::Checker::run` from outside):
+  (`Checker::run` beside the class, `shop@check::Checker::run` from outside):
   `sequence Checker::run { }`, `state Checker { }`. Scenarios as
-  `sequence Checker::run / timeout { }`; the unnamed one is the default, the
-  one an expansion inlines. Scenarios may be written anywhere (the subject's
+  `sequence Checker::run / timeout { }`; the unnamed one is the default. Scenarios may be written anywhere (the subject's
   module reopened, another module, a file of their own): the identity is the
   subject's. Two declarations of one scenario, wherever they are, are
   `E-DUPLICATE-IDENTITY`. A diagram asks as it is written:
-  `ds@ds::Checker::run` the default, `ds@ds::Checker::run / timeout` that one,
-  `ds@ds::Checker::run*` them all.
+  `shop@check::Checker::run` the default, `shop@check::Checker::run / timeout` that one,
+  `shop@check::Checker::run*` them all.
 - Participants are the static context: `self`, the attributes of the class,
   the parameters of the method, by name; only what the method creates is
   written, `local parser: Parser`. The result of a message is one too, for the
@@ -186,7 +185,9 @@ findings the tool emits for it, and the tests hold the tool to them.*
   cannot tell stays a frame. Calls, diagrams and exit codes ask for it by name, as
   for a sequence of its own, which stays for paths that share nothing. A name
   given twice is `W-SCENARIO-TWICE`. A behaviour asked for by its subject is drawn
-  whole, early returns included; an unnamed call follows the default path.
+  whole, early returns included, and so is a call naming no scenario that a diagram
+  expands (`depth:`); a call that names one is drawn along that path. An exit code, a
+  tour and the failures that escape follow the default path.
 - Values have types (decided 2026-11-05, `tests/corpus/values`): a result has the
   type its operation returns, so a call on it is checked like any other. An
   argument is checked against its parameter (`W-ARG-TYPE`): a value of a designed
@@ -318,9 +319,25 @@ findings the tool emits for it, and the tests hold the tool to them.*
 
 ## 7. Diagrams
 
-- `diagram CL_X { kind: class | sequence | requirement | state | table | interface | tour; include: …; exclude: …; open: …; close: …; cut: …; unfold: …; fold: …; depth: n; neighbours: n; hide: fields, methods; show: ownership, multiplicity, operators, notes, derived-stereotypes }`.
-- `include` takes ids, a module (`ds@ds` or `ds@ds::*`) or a package
-  (`ds@*`), read alike by every kind of diagram. A pattern that names what nothing declares is `W-DIAGRAM-UNDECLARED`.
+- A diagram, each field on a line of its own (`ds manual diagram` lists them):
+  ```ds
+  diagram CL_X {
+    kind: class | sequence | requirement | state | table | interface | tour | walkthrough | calls
+    include: …
+    exclude: …
+    open: …
+    close: …
+    cut: …
+    unfold: …
+    fold: …
+    depth: n
+    neighbours: n
+    hide: fields, methods
+    show: ownership, multiplicity, operators, notes, requirements, derived-stereotypes, design, verifications
+  }
+  ```
+- `include` takes ids, a module (`shop@store` or `shop@store::*`) or a package
+  (`shop@*`), read alike by every kind of diagram. A pattern that names what nothing declares is `W-DIAGRAM-UNDECLARED`.
 - `neighbours: n` widens a class diagram by what its boxes relate to, `n` steps away. The walk
   ends at the first step that adds nothing, so a number past what the diagram reaches draws the
   reach. `W-DIAGRAM-NEIGHBOURS` for anything but a number.
@@ -369,16 +386,31 @@ findings the tool emits for it, and the tests hold the tool to them.*
   is the box that stands for it. `cut: HLD_Shop` in either makes them agree with the boxes
   drawn. `level: module` is gone: it is written `close: module`.
 - **A table (2026-11-17)** draws a machine as a table:
-  `diagram TB_Order { kind: table; include: shop@order::Order }`. Its events go down and its
+  ```ds
+  diagram TB_Order {
+    kind: table
+    include: shop@order::Order
+  }
+  ```
+  Its events go down and its
   states across, in the order the machine writes them; a cell says where the event takes the state
   (`Paid`, `Paid [enough]`, `Paid / Held`), and is empty where the machine has no jump. Over it,
   what the behaviours written do: the heading of a row says who calls its event, and a cell in
   which a behaviour calls an event against the machine (`W-STATE-ORDER`) names that behaviour.
 - **A table of anything (2026-11-17)** says its rows as a rule says what it speaks about,
   and a column per question:
-  `diagram TB_Reqs { kind: table; for requirement r in shop; where r.status = "approved";
-  column requirement: r.id; column says: r.title; column kept: x where x satisfies r;
-  column proved: holds v verifies r }`. A row per binding of the ranges that passes the filter.
+  ```ds
+  diagram TB_Reqs {
+    kind: table
+    for requirement r in shop
+    where r.status = "approved"
+    column requirement: r.id
+    column says: r.title
+    column kept: x where x satisfies r
+    column proved: holds v verifies r
+  }
+  ```
+  A row per binding of the ranges that passes the filter.
   A column is a field of the row (`r.title`; `name` and `id` every entity has, `holds` says of a
   rule whether the model keeps it), what is related to it (`x where <literals>`: every `x` that
   answers, by name), or a yes or no (`holds <literals>`). The first column heads each row. A
@@ -387,8 +419,14 @@ findings the tool emits for it, and the tests hold the tool to them.*
   goes on several.
   The state diagram shows the ways through; the table shows every pair the machine says nothing of.
 - **A tour (2026-11-16)** is one diagram that relates a behaviour to the boxes it crosses:
-  `diagram TOUR_Buy { kind: tour; include: shop@shell::buy; close: module }`, with the fields of
-  a sequence diagram. It draws two parts on one cut: who takes part, as boxes with the relations
+  ```ds
+  diagram TOUR_Buy {
+    kind: tour
+    include: shop@shell::buy
+    close: module
+  }
+  ```
+  with the fields of a sequence diagram. It draws two parts on one cut: who takes part, as boxes with the relations
   between them, and the sequence. Each lifeline is one box of the other part. The playground
   plays it step by step: the message in the sequence, and the two boxes it joins.
 - **The calls a sequence follows** are a cut of their own, written the same way.
