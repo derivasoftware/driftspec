@@ -847,8 +847,8 @@ driftspec-live serve design --open</pre>
 import { start, ds, manual } from "./engine.js";
 import { grammarMode } from "./highlight.js";
 
-const KEYWORDS = "if column package module class dataclass enum interface function extern sequence state diagram requirement verification constraint usecase outcome operation view rule definition loop alt opt else return on initial attempt fail fails failure realises from to in is not where for holds never otherwise scenario event";
-const FIELDS = "kind include exclude open depth show hide neighbours level title text status category language note test tests method actor goal subject";
+const KEYWORDS = "if column package module class dataclass enum interface function sequence state diagram requirement verification constraint usecase outcome operation view rule definition loop alt opt else return on initial attempt fail fails failure realises from to in is not where for holds never otherwise scenario event operator participant local final many optional true false step owns refs shares abstract static const matches";
+const FIELDS = "kind include exclude open depth show hide neighbours level title text status category language note test tests method actor goal subject close cut fold unfold";
 
 CodeMirror.defineSimpleMode("driftspec", {
   start: [

@@ -23,7 +23,7 @@ def workspace(folder: pathlib.Path) -> dict[str, str]:
 
 
 def whole_design() -> dict[str, str]:
-    """DriftSpec's own design with the playground's, which is one of its packages kept beside its code."""
+    """driftspec's own design with the playground's, which is one of its packages kept beside its code."""
     return {**workspace(ROOT / "design"), **{f"playground/{k}": v for k, v in workspace(HERE / "design").items()}}
 
 
@@ -53,7 +53,7 @@ EXAMPLES = [
      ROOT / "examples" / "hola"),
     ("states", {"en": "Example: a connection, a machine that is checked", "es": "Ejemplo: una conexión, una máquina que se comprueba"},
      ROOT / "examples" / "states"),
-    ("driftspec", {"en": "Example: the design of DriftSpec itself", "es": "Ejemplo: el diseño del propio DriftSpec"}, ROOT / "design"),
+    ("driftspec", {"en": "Example: the design of driftspec itself", "es": "Ejemplo: el diseño del propio driftspec"}, ROOT / "design"),
 ]
 
 

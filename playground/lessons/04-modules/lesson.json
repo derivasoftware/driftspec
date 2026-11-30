@@ -80,8 +80,8 @@
         "find": "refs payer: Card"
       },
       "text": {
-        "en": "A bare `Card` is looked for in `billing`, then in `shop`. Found in no scope, it is the one class of that name in the package, as your code imports it. Were there two, it would relate nothing; qualify it then: `store::Card`.",
-        "es": "Un `Card` sin cualificar se busca en `billing` y luego en `shop`. Si ningún ámbito lo declara, es la única clase con ese nombre en el paquete, como la importa tu código. Si hubiera dos, no relacionaría nada; entonces se cualifica: `store::Card`."
+        "en": "A bare `Card` is looked for in `billing`, then in `shop`. Found in no scope, it is the one class of that name in the package, as your code imports it. Were there two, it would relate nothing and ds would warn (`W-NAME-AMBIGUOUS`); qualify it then: `store::Card`.",
+        "es": "Un `Card` sin cualificar se busca en `billing` y luego en `shop`. Si ningún ámbito lo declara, es la única clase con ese nombre en el paquete, como la importa tu código. Si hubiera dos, no relacionaría nada y ds avisaría (`W-NAME-AMBIGUOUS`); entonces se cualifica: `store::Card`."
       },
       "done": {
         "ack": {
