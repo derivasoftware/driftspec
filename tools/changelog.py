@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Move the released entries of changelog.d/ into CHANGELOG.md, each under its version.
 
-A merge request writes its entry as changelog.d/<card>.md (see changelog.d/README.md). The version
-goes up on merge: version-release pushes "Bump version to X.Y.Z" with a "Version-Bump-For: <sha>"
-trailer naming the merge it was made for. For each entry this finds the merge that brought it to
-main (the first-parent commit that added the file) and the version of that merge: the one its bump
-commit set or, when the merge carried a hand bump and got no bump commit, the one the merge itself
-set. An entry whose version is not on the history yet stays where it is.
+A merge request writes its entry as changelog.d/<card>.md (see changelog.d/README.md) and bumps the
+version in its own branch (DDEV-1614). Until then the version went up on merge: version-release
+pushed "Bump version to X.Y.Z" with a "Version-Bump-For: <sha>" trailer naming the merge it was made
+for. For each entry this finds the merge that brought it to main (the first-parent commit that added
+the file) and the version of that merge: the one its bump commit set or, when the merge got no bump
+commit, the one the merge itself set. An entry whose version is not on the history yet stays where it is.
 
 Run it on an up-to-date main, in a merge request of its own:
 

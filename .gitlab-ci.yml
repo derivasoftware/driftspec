@@ -19,18 +19,10 @@ variables:
   CMAKE_BUILD_PARALLEL_LEVEL: "2"
   # The grammar's manifest carries the version of the whole tool.
   VERSION_MANIFEST: grammar/tree-sitter.json
-  # The version goes up on merge, not in the branch (DDEV-1548, the fleet's DDEV-1448): a merge
-  # request leaves the version alone, and version-release bumps every manifest at par on main
-  # after each merge, in a commit of its own ("Bump version to X.Y.Z"). "Bump: minor" or
-  # "Bump: major" in the merge request's description or in a commit message bumps more than patch.
-  # Before, every merge sent each other open merge request back to main for a new number and a
-  # whole pipeline.
-  VERSION_BUMP_MODE: "merge"
-  # A branch behind main merges without rebasing (DDEV-1526), with merge_method = "merge" in
-  # ci-templates' projects.toml: rebase-gate lets it through with a warning and lists the files
-  # changed on both sides. The merged tree is first tested by main's pipeline, which catches two
-  # merge requests that pass apart and break together.
-  REBASE_GATE: "0"
+  # A merge request bumps the version one step over main in its own branch, in this manifest and
+  # in pyproject.toml at par with it (DDEV-1614; the bump on merge of DDEV-1548 is deprecated), and
+  # version-bump checks it. The merge queue resolves the clash between merge requests in flight:
+  # the next one rebases, keeps main's version and bumps it once more.
   # The execution evidence, as gafas and prueba give it to a Python repository:
   # cpp-evidence builds the project for evidence from outside, runs every test
   # and hands the reach record to the gate, which requires it (DS-11).
@@ -200,8 +192,8 @@ publish-python:
   rules:
     - if: $ARGOS_ON_DEMAND
       when: never
-    # bump on merge: the merge commit still carries the published version, the bump commit's pipeline publishes (DDEV-1557)
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_TITLE =~ /^Bump version/
+    # every merge brings its own version (DDEV-1614), so main's pipeline publishes it
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   needs: [python-wheel]
   interruptible: false
   script:
@@ -279,6 +271,10 @@ identity:
       wt="$CI_PROJECT_DIR/../identity-base-$CI_JOB_ID"
       git fetch -q --depth=1 origin "$base"
       git worktree add -q --detach "$wt" "$base"
+      # the merge request bumps the version (DDEV-1620) and ds says it in --version and every export: the base
+      # is built at the same version, so only what the merge request changes besides its number can differ
+      version=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml | head -n1)
+      sed -i "0,/^version = \".*\"$/s//version = \"$version\"/" "$wt/pyproject.toml"
       (
         unset FLEET_CHANGE CI_MERGE_REQUEST_SOURCE_BRANCH_NAME  # the base takes the main of driftcore (cmake/fleet.cmake)
         export CCACHE_BASEDIR="$wt" CFLAGS="-ffile-prefix-map=$wt/=" CXXFLAGS="-ffile-prefix-map=$wt/="
@@ -303,7 +299,7 @@ identity:
 # archive), the changelog with every released entry of changelog.d/ collected into it by tools/changelog.py
 # (in this job's copy, not committed), that version's section of it as the release notes, and their SHA256SUMS.
 # release-assets-build makes them on every merge request, so each one proves the release still builds;
-# release-assets uploads them on the bump commit's pipeline, beside publish-python's wheel, to this project's
+# release-assets uploads them on main's pipeline after each merge, beside publish-python's wheel, to this project's
 # generic packages as driftspec/<v>; a final X.Y.Z only, and never twice (a published version is immutable).
 .release-assets-files:
   script:
@@ -353,8 +349,8 @@ release-assets:
   rules:
     - if: $ARGOS_ON_DEMAND
       when: never
-    # bump on merge: the bump commit's pipeline is the release's, as publish-python's
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_TITLE =~ /^Bump version/
+    # main's pipeline is the release's, as publish-python's
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   needs: [python-wheel, wasm, playground-site]
   interruptible: false
   variables:
