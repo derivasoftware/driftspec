@@ -1,0 +1,63 @@
+// The program: inih's own example (examples/ini_example.c), as a C program is laid out, a module per file.
+package inih {
+  // config.c: the program's settings, read from a file with the library, or the defaults built in
+  module config {
+    // struct configuration { int version; const char* name; const char* email; };
+    class configuration {
+      + version: int
+      + name: const char*
+      + email: const char*
+    }
+
+    function config_load(path: const char*, config: configuration) -> int {
+      @requirement SREQ-00001-1
+    }
+    function config_defaults(config: configuration) -> int {
+      @requirement SREQ-00004-1
+    }
+    // static int handler(void* user, const char* section, const char* name, const char* value): the program's
+    // ini_handler, which matches each [section] name and keeps the value
+    - function handler(user: void*, section: const char*, name: const char*, value: const char*) -> int
+
+    sequence config_load {
+      -> ini::ini_parse(path, handler, config) -> error
+      return error
+    }
+
+    sequence config_defaults {
+      -> ini::ini_parse_string(defaults, handler, config) -> error
+      return error
+    }
+
+    // MATCH(section, name): an if / else-if chain in C, nested here
+    sequence handler {
+      alt [protocol] version / version {
+        -> atoi(value) -> version
+      } else {
+        alt [user] name or email / user {
+          -> strdup(value) -> copy
+        } else / unknown {
+          return 0
+        }
+      }
+      return 1
+    }
+  }
+
+  // main.c: reads its settings, falls back to the defaults, and says which it took
+  module main {
+    function main(argc: int, argv: char**) -> int {
+      @requirement SREQ-00004-1
+    }
+
+    sequence main {
+      local config: config::configuration
+      -> config::config_load("test.ini", config) -> error
+      opt the settings file cannot be read / no-file {
+        -> config::config_defaults(config) -> error
+      }
+      -> printf(config) -> written
+      return 0
+    }
+  }
+}
