@@ -38,6 +38,13 @@ std::string SequenceBuilder::lineOf(const std::string& typeId, const std::string
                   "participant", typeId);
 }
 
+// a call that names no scenario is drawn into whole, every branch with its frames, as the behaviour is when it is the
+// diagram's subject; one that names a scenario, along that path (DS-585, REQ-00065-1 revision 2). Elsewhere, a tour of the
+// viewer or an exit code, an unnamed call still follows the default path.
+std::string SequenceBuilder::followed(const query::Taken& taken) {
+  return taken.nextPath.empty() ? std::string(query::kEveryBranch) : taken.nextPath;
+}
+
 bool SequenceBuilder::followed(const std::string& behaviour, int depth) const {
   return cut_.follows(model::Identity(behaviour).subject().text(), depth);
 }
@@ -157,7 +164,7 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
       // both ends have the same representative: the message is internal and is not drawn. What it calls may
       // still cross, so it is followed like any other, and a frame is drawn around what crosses inside it
       const int before = order;
-      if (goesOn) emit(*model_.find(entered), target, from, taken.nextPath, depth - 1, stack);
+      if (goesOn) emit(*model_.find(entered), target, from, followed(taken), depth - 1, stack);
       if (order > before) {
         for (std::string f = frame; !f.empty(); f = tree.frameOf(f)) {
           if (!drawn(f)) continue;
@@ -199,7 +206,7 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
     edges.push_back(edge);
     if (goesOn) {
       const int first = order;
-      emit(*model_.find(expands), target, from, taken.nextPath, depth - 1, stack);
+      emit(*model_.find(expands), target, from, followed(taken), depth - 1, stack);
       if (order > first) refs["span"] = std::to_string(first) + "-" + std::to_string(order - 1);  // the rows the expansion occupies
     }
     edges[at].refs = refs;

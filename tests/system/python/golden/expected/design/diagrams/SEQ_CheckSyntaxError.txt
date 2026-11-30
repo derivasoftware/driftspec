@@ -8,22 +8,28 @@
           ┆                         ┆ app::main(workspace) / check-errors  ┆
           ┆                         ┆─────────────────────────────────────▶┆
           ┆                         ┆                                      ┆
-          ┆                         ┆                                      ┆──┐ load
+          ┆                         ┆                                      ┆──┐ loadWorkspace(metamodel, argv,
           ┆                         ┆                                      ┆◀─┘
           ┆                         ┆                                      ┆
-          ┆                         ┆                                      ┆──┐ isDi
+          ┆                         ┆                                      ┆──┐ isDirectory(dir)
           ┆                         ┆                                      ┆◀─┘
           ┆                         ┆                                      ┆
-          ┆                         ┆                                      ┆┄┄┐ foun
+          ┆                         ┆                                      ┆┄┄┐ found
           ┆                         ┆                                      ┆◀┄┘
           ┆                         ┆                                      ┆
-          ┆                         ┆                                      ┆──┐ load
+          ┆                         ┆                                ┌ opt the path is not a directory ─────┐
+          ┆                         ┆                                │     ┆                                │
+          ┆                         ┆                                │     ┆┄┄┐ return false                │
+          ┆                         ┆                                │     ┆◀┄┘                             │
+          ┆                         ┆                                └──────────────────────────────────────┘
+          ┆                         ┆                                      ┆
+          ┆                         ┆                                      ┆──┐ load(metamodel, dir, output, di
           ┆                         ┆                                      ┆◀─┘
           ┆                         ┆                                      ┆
-          ┆                         ┆                                      ┆┄┄┐ load
+          ┆                         ┆                                      ┆┄┄┐ loaded
           ┆                         ┆                                      ┆◀┄┘
           ┆                         ┆                                      ┆
-          ┆                         ┆                                      ┆┄┄┐ foun
+          ┆                         ┆                                      ┆┄┄┐ found
           ┆                         ┆                                      ┆◀┄┘
           ┆                         ┆                code                  ┆
           ┆                         ┆◀┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┆

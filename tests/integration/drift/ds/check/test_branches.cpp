@@ -98,10 +98,17 @@ TEST_F(TestBranches, AScenarioIsDrawnAsItsPathWithoutTheBranchesItSkips) {
   EXPECT_EQ(drawn.back(), "2");
 }
 
-TEST_F(TestBranches, AnUnnamedCallFollowsTheDefaultPath) {
-  const auto drawn = labels("SEQ_Default");
-  EXPECT_NE(std::find(drawn.begin(), drawn.end(), "take(amount)"), drawn.end());
-  EXPECT_EQ(std::find(drawn.begin(), drawn.end(), "return 3"), drawn.end());
+// REQ-00065-1 revision 2 (DS-585): a sequence diagram draws an unnamed call into its callee whole, every branch, as the
+// callee is drawn when it is the subject; a call that names a scenario, along that path only
+TEST_F(TestBranches, AnUnnamedCallIsDrawnIntoWholeAndANamedOneAlongItsPath) {
+  const auto whole = labels("SEQ_Default");
+  EXPECT_NE(std::find(whole.begin(), whole.end(), "take(amount)"), whole.end());
+  EXPECT_NE(std::find(whole.begin(), whole.end(), "return 3"), whole.end());  // the frozen branch, drawn
+  EXPECT_NE(std::find(whole.begin(), whole.end(), "return 2"), whole.end());  // and the refused one
+  const auto frozen = labels("SEQ_Frozen");  // the call names /frozen: its path, inline, its return the arrow back
+  EXPECT_NE(std::find(frozen.begin(), frozen.end(), "log(amount)"), frozen.end());
+  EXPECT_EQ(std::find(frozen.begin(), frozen.end(), "take(amount)"), frozen.end());  // a path skips what it does not take
+  EXPECT_EQ(std::find(frozen.begin(), frozen.end(), "return 2"), frozen.end());
 }
 
 TEST_F(TestBranches, ADiagramThatAsksForAScenarioNobodyDeclaresIsAFinding) {

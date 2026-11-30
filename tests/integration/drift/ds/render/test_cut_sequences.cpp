@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <map>
 #include <nlohmann/json.hpp>
 #include <set>
 #include <string>
@@ -96,14 +97,14 @@ TEST_F(TestCutSequences, AMessageInsideAClosedBoxIsNotDrawnAndOneThatCrossesSays
 
 TEST_F(TestCutSequences, AFrameIsKeptAroundWhatCrossesInsideIt) {
   const auto ir = diagram("SEQ_Open");
-  int frames = 0;
-  for (const auto& n : ir["nodes"]) {
-    if (n["kind"] != "frame") continue;
-    ++frames;
-    EXPECT_EQ(n["label"], "opt it was the last one");
-    EXPECT_EQ(n["span"][0], n["span"][1].get<int>() - 1);  // the payment and its answer
-  }
-  EXPECT_EQ(frames, 1);
+  std::map<std::string, std::pair<int, int>> frames;
+  for (const auto& n : ir["nodes"])
+    if (n["kind"] == "frame") frames[n["label"]] = {n["span"][0].get<int>(), n["span"][1].get<int>()};
+  ASSERT_EQ(frames.size(), 2u);
+  EXPECT_EQ(frames["opt it was the last one"].second - frames["opt it was the last one"].first, 1);  // the payment and its answer
+  // the sold-out branch of Desk::sell, drawn since an unnamed call draws its callee whole (DS-585): its early return
+  // crosses from the desk back to the shell, and the frame is kept around it
+  EXPECT_EQ(frames["opt the warehouse does not hold it"].first, frames["opt the warehouse does not hold it"].second);
 }
 
 TEST_F(TestCutSequences, TheCutRunsAtAKindOfBoxAndWhatIsAboveItStaysOpen) {

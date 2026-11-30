@@ -470,6 +470,7 @@ module ds {
       + boxLine(box: std::string) -> std::string
       + lineOf(typeId: std::string, name: std::string, behaviour: std::string) -> std::string
       + followed(behaviour: std::string, depth: int) -> bool
+      + static followed(taken: query::Taken) -> std::string   // the path a call is drawn into: its scenario, or every branch (DS-585)
       + lifeline(key: std::string, label: std::string, classifier: std::string, typeId: std::string) -> std::string
       + shortName(id: std::string) -> std::string
       + emit(seq: model::Entity, selfLine: std::string, backLine: std::string, path: std::string, depth: int, stack: std::set<std::string>) -> void
