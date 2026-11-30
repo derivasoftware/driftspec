@@ -40,6 +40,14 @@ class Evaluator {
 
   void computeDefinitions();
   void evaluateRule(const std::string& id, const model::Formula& formula);
+  /// The bindings of a never rule's ranges and where for which its claim has an answer (DS-707), in the order the
+  /// evaluator keeps its subjects: the ranges, the where and the claim solved as one body, each step from the literal
+  /// with the fewest facts, instead of every binding of the ranges and then the claim for each. Empty when nothing
+  /// breaks the rule.
+  /// Whether a never rule is cheaper answered from its claim's side (DS-707): when the fewest facts a literal of its where
+  /// or claim answers from are fewer than the bindings walking its ranges makes.
+  bool claimDrives(const std::string& id, const model::Formula& formula) const;
+  std::vector<std::vector<const std::string*>> breakers(const std::string& id, const model::Formula& formula, const Variables& variables);
   /// A table (DS-268): a row per binding of its ranges that passes its where, a cell per column.
   void tabulate(const std::string& id, const model::Formula& formula);
   void report(model::Code code, const std::string& owner, const std::string& message, const drift::core::finding::Location& at);
@@ -60,6 +68,9 @@ class Evaluator {
   std::vector<drift::core::finding::Finding> found_;
   std::set<std::string> invalid_;               ///< formulas with an error: not evaluated
   std::map<std::string, Variables> variables_;  ///< each formula's variables and their slots (DS-381)
+  /// Each never rule's ranges, where and claim as one body, the where of a formula of its own (DS-707): kept while the
+  /// evaluator lives, so the solver's compiled bodies, kept by address, stay valid.
+  std::map<std::string, model::Formula> drives_;
 };
 
 }  // namespace check

@@ -80,6 +80,89 @@ void Evaluator::computeDefinitions() {
   }
 }
 
+bool Evaluator::claimDrives(const std::string& id, const model::Formula& formula) const {
+  // walking the ranges binds their product; the claim's side starts from its fewest facts (DS-707)
+  double walked = 1;
+  for (const auto& r : formula.ranges) {
+    std::string scope;
+    if (!r.scope.empty()) facts_.constant(id, r.scope, scope);
+    const std::vector<std::string>* all = facts_.ofKind(r.kind);
+    walked *= static_cast<double>(!scope.empty() ? facts_.ofKindIn(r.kind, scope).size() : (all ? all->size() : 0));
+  }
+  double fewest = -1;
+  const auto consider = [&](const std::vector<model::Literal>& body) {
+    for (const auto& l : body) {
+      if (l.negated) continue;
+      double n = -1;
+      if (l.form == model::LiteralForm::Relation) {
+        const auto* fw = facts_.forward(l.name);
+        n = fw ? static_cast<double>(fw->size()) : 0;
+      } else if (l.form == model::LiteralForm::Call) {
+        const std::string* definition = facts_.constantOf(id, "call:" + l.name);
+        const auto* ext = facts_.derived(definition ? *definition : std::string());
+        n = ext ? static_cast<double>(ext->size()) : 0;
+      }
+      if (n >= 0 && (fewest < 0 || n < fewest)) fewest = n;
+    }
+  };
+  consider(formula.where);
+  consider(formula.claims.front());
+  return fewest >= 0 && fewest < walked;
+}
+
+std::vector<Bindings> Evaluator::breakers(const std::string& id, const model::Formula& formula, const Variables& variables) {
+  // the body: each range as the kind it ranges over, the where, the claim; a range's scope is tested on each answer
+  auto made = drives_.find(id);
+  if (made == drives_.end()) {
+    std::vector<model::Literal> body;
+    for (const auto& r : formula.ranges) {
+      model::Literal kind;
+      kind.form = model::LiteralForm::Kind;
+      kind.name = r.kind;
+      model::Term term;
+      term.text = r.variable;
+      term.variable = true;
+      kind.terms.push_back(term);
+      body.push_back(kind);
+    }
+    body.insert(body.end(), formula.where.begin(), formula.where.end());
+    body.insert(body.end(), formula.claims.front().begin(), formula.claims.front().end());
+    model::Formula drive;
+    drive.where = std::move(body);
+    made = drives_.emplace(id, std::move(drive)).first;
+  }
+  // a subject binds the ranges' variables and the where's, as walking the ranges and solving the where binds them
+  std::vector<bool> subject(variables.size(), false);
+  for (const auto& r : formula.ranges) subject[variables.slotOf(r.variable)] = true;
+  for (const auto& l : formula.where)
+    for (const auto& t : l.terms)
+      if (t.variable && variables.slotOf(t.text) >= 0) subject[variables.slotOf(t.text)] = true;
+  std::vector<std::pair<int, std::set<std::string>>> scoped;  // a scoped range: the slot, and what its scope holds
+  for (const auto& r : formula.ranges) {
+    if (r.scope.empty()) continue;
+    std::string scope;
+    facts_.constant(id, r.scope, scope);
+    std::set<std::string> inside;
+    if (!scope.empty())
+      for (const std::string* entity : facts_.ofKindIn(r.kind, scope)) inside.insert(*entity);
+    scoped.push_back({variables.slotOf(r.variable), std::move(inside)});
+  }
+  std::vector<Bindings> out;
+  std::set<std::vector<std::string>> seen;
+  for (auto& answer : solver_.solve(id, made->second.where, variables, Bindings(variables.size(), nullptr), false, true)) {
+    bool fits = true;
+    for (const auto& s : scoped) fits = fits && answer[s.first] && s.second.count(*answer[s.first]);
+    if (!fits) continue;
+    std::vector<std::string> key;
+    for (std::size_t s = 0; s < answer.size(); ++s) {
+      if (!subject[s]) answer[s] = nullptr;
+      key.push_back(answer[s] ? *answer[s] : std::string("\x01"));
+    }
+    if (seen.insert(key).second) out.push_back(std::move(answer));
+  }
+  return out;
+}
+
 void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
   const Variables& variables = variables_.at(id);
   const auto order = [&variables](const Bindings& a, const Bindings& b) { return variables.before(a, b); };
@@ -199,7 +282,11 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
   const Variables& variables = variables_.at(id);
   const auto order = [&variables](const Bindings& a, const Bindings& b) { return variables.before(a, b); };
   std::set<Bindings, decltype(order)> subjects(order);
-  // every binding of the ranges, then of where
+  // a never is broken only where its claim has an answer: those bindings, found from the claim's side (DS-707)
+  const bool fromClaim = formula.never && claimDrives(id, formula);
+  if (fromClaim)
+    for (auto& b : breakers(id, formula, variables)) subjects.insert(std::move(b));
+  // anything else: every binding of the ranges, then of where
   std::function<void(std::size_t, const Bindings&)> range = [&](std::size_t i, const Bindings& b) {
     if (i == formula.ranges.size()) {
       for (auto& w : solver_.solve(id, formula.where, variables, b, false)) subjects.insert(std::move(w));
@@ -222,7 +309,7 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
       for (const auto& entity : *entities) bind(&entity);
     }
   };
-  range(0, Bindings(variables.size(), nullptr));
+  if (!fromClaim) range(0, Bindings(variables.size(), nullptr));
   std::size_t broken = 0;
   for (const auto& subject : subjects) {
     const auto found = solver_.solve(id, claim, variables, subject, true);

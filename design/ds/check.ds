@@ -143,11 +143,19 @@ module ds {
       - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       - owns invalid_: std::set<std::string>
       - owns variables_: std::map<std::string, Variables>   // each formula's variables and their slots (DS-381)
+      - owns drives_: std::map<std::string, model::Formula>   // each never rule's ranges, where and claim as one body (DS-707)
       - kReportsPerRule: std::size_t            // how many findings a broken rule gets; the rest are counted in one
       + Evaluator(model: model::Model, metamodel: model::Metamodel, resolver: Resolver)
       + run() -> std::vector<driftcore@drift@core::finding::Finding>
       - computeDefinitions() -> void
       - evaluateRule(id: std::string, formula: model::Formula) -> void
+      // a never is broken only where its claim answers: found from the claim's side when that is cheaper (DS-707)
+      - claimDrives(id: std::string, formula: model::Formula) -> bool {
+        @constraint CST-00001-2
+      }
+      - breakers(id: std::string, formula: model::Formula, variables: Variables) -> std::vector<std::vector<const std::string*>> {
+        @constraint CST-00001-2
+      }
       - tabulate(id: std::string, formula: model::Formula) -> void {
         @requirement REQ-00154-1
       }
@@ -263,12 +271,15 @@ module ds {
       - compiled_: std::unordered_map<const void*, CompiledBody>   // each body compiled once, by its address alone (DS-507)
       - probe_: std::vector<std::string>   // the tuple a call searches its extension with, assigned in place: no allocation once warm (DS-706)
       + Solver(facts: Facts)
-      + solve(owner: std::string, body: std::vector<model::Literal>, variables: Variables, bindings: std::vector<const std::string*>, first: bool) -> std::vector<std::vector<const std::string*>>
+      + solve(owner: std::string, body: std::vector<model::Literal>, variables: Variables, bindings: std::vector<const std::string*>, first: bool, selective: bool) -> std::vector<std::vector<const std::string*>>
       + static compares(form: model::LiteralForm) -> bool
       // one working binding, bound, continued and undone: nothing copied per answer (DS-401)
       // each term read by the slot and the constant its body was compiled with, never by its name (DS-507)
       - compiled(owner: std::string, body: std::vector<model::Literal>, variables: Variables) -> CompiledBody
-      - solveFrom(owner: std::string, body: std::vector<model::Literal>, compiled: CompiledBody, done: std::vector<bool>, work: std::vector<const std::string*>, first: bool, out_answers: std::vector<std::vector<const std::string*>>) -> bool
+      - solveFrom(owner: std::string, body: std::vector<model::Literal>, compiled: CompiledBody, done: std::vector<bool>, work: std::vector<const std::string*>, first: bool, selective: bool, out_answers: std::vector<std::vector<const std::string*>>) -> bool
+      // solved selectively, the cheapest ready literal next by the answers it makes, and a field read waits (DS-707)
+      - extent(literal: model::Literal, compiled: CompiledBody, at: std::size_t, bindings: std::vector<const std::string*>) -> std::size_t
+      - static readsUnbound(literal: model::Literal, slots: std::vector<int>, bindings: std::vector<const std::string*>) -> bool
       - static ready(literal: model::Literal, slots: std::vector<int>, bindings: std::vector<const std::string*>) -> bool
       - answers<Next>(owner: std::string, literal: model::Literal, compiled: CompiledBody, at: std::size_t, work: std::vector<const std::string*>, next: Next) -> bool
       - value(term: model::Term, slot: int, constant: std::string, bindings: std::vector<const std::string*>) -> std::string
