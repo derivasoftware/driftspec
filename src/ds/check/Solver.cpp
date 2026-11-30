@@ -116,6 +116,8 @@ const CompiledBody& Solver::compiled(const std::string& owner, const std::vector
     }
     c.constants.push_back(std::move(constants));
     c.calls.push_back(l.form == Form::Call ? facts_.constantOf(owner, "call:" + l.name) : nullptr);
+    // the pattern looked up once, as the constants are: the facts learn every pattern before the first solve (DS-706)
+    c.patterns.push_back(l.form == Form::Matches && l.terms.size() > 1 ? facts_.patternOf(owner, l.terms[1].text) : nullptr);
   }
   return compiled_.emplace(&body, std::move(c)).first->second;
 }
@@ -264,12 +266,12 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
       if (compare(l.form, hasA ? *a : *empty, hasZ ? *z : *empty))
         if (!next()) return false;
       break;
-    case Form::Matches: {  // the value, as it reads, against the pattern the validator compiled (DS-403)
-      const std::regex* pattern = facts_.patternOf(owner, l.terms[1].text);
+    case Form::Matches: {                                 // the value, as it reads, against the pattern the validator compiled (DS-403)
+      const std::regex* pattern = compiled.patterns[at];  // looked up once (DS-706)
       if (!pattern || !hasA) break;
       const bool quoted = a->size() >= 2 && a->front() == '"' && a->back() == '"';
-      const std::string subject = quoted ? a->substr(1, a->size() - 2) : *a;
-      if (std::regex_search(subject, *pattern))
+      const std::size_t cut = quoted ? 1 : 0;  // the subject read in place, its quotes left out: no copy (DS-706)
+      if (std::regex_search(a->begin() + cut, a->end() - cut, *pattern))
         if (!next()) return false;
       break;
     }
@@ -292,7 +294,8 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
     }
     case Form::Call: {
       const std::string* definition = compiled.calls[at];  // resolved once (DS-507)
-      const std::set<std::vector<std::string>>* ext = facts_.derived(definition ? *definition : std::string());
+      static const std::string kNone;                      // a call to no definition asks for "", as a name: never a copy of one (DS-706)
+      const std::set<std::vector<std::string>>* ext = facts_.derived(definition ? *definition : kNone);
       if (!ext) break;
       // what the bindings already fix is tested before anything is copied, and a fixed first argument visits only
       // the tuples that begin with it: they lie together in the ordered extension, in the order a full pass meets
@@ -301,7 +304,8 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
       for (std::size_t i = 0; i < l.terms.size(); ++i)
         if (const std::string* v = value(l.terms[i], slots[i], constants[i], bindings)) fixed.push_back({i, v});
       const bool byFirst = !fixed.empty() && fixed.front().first == 0;
-      auto tuple = byFirst ? ext->lower_bound({*fixed.front().second}) : ext->begin();
+      if (byFirst) probe_.front() = *fixed.front().second;  // in place: the probe keeps its capacity (DS-706)
+      auto tuple = byFirst ? ext->lower_bound(probe_) : ext->begin();
       for (; tuple != ext->end(); ++tuple) {
         if (byFirst && ((*tuple).empty() || (*tuple)[0] != *fixed.front().second)) break;
         if (tuple->size() != l.terms.size()) continue;

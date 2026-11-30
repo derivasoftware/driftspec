@@ -69,8 +69,9 @@ void Evaluator::computeDefinitions() {
         for (const auto& c : f.cases) {
           for (const auto& b : solver_.solve(d, c, variables, Bindings(variables.size(), nullptr), false)) {
             std::vector<std::string> t;
+            t.reserve(f.parameters.size());
             for (const auto& p : f.parameters) t.push_back(*b[variables.slotOf(p)]);
-            if (facts_.derive(d, t)) changed = true;
+            if (facts_.derive(d, std::move(t))) changed = true;  // built once and moved in (DS-706)
           }
         }
       }

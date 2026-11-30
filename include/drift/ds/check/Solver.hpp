@@ -69,6 +69,9 @@ class Solver {
   const Facts& facts_;
   mutable std::unordered_set<std::string> texts_;  ///< what the solver binds from outside the facts: an element never moves
   mutable std::unordered_map<const void*, CompiledBody> compiled_;  ///< each body compiled, by its address alone, never read through
+  /// The tuple a call searches its definition's extension with, its first value assigned in place: its capacity is
+  /// kept, so a search allocates nothing once warm (DS-706). Searched before the answers recurse, never read after.
+  mutable std::vector<std::string> probe_{std::string()};
 };
 
 }  // namespace check

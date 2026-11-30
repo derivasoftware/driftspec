@@ -260,6 +260,7 @@ module ds {
       - refs facts_: Facts
       - owns texts_: std::unordered_set<std::string>   // what it binds from outside the facts, each once; an element never moves (DS-381)
       - compiled_: std::unordered_map<const void*, CompiledBody>   // each body compiled once, by its address alone (DS-507)
+      - probe_: std::vector<std::string>   // the tuple a call searches its extension with, assigned in place: no allocation once warm (DS-706)
       + Solver(facts: Facts)
       + solve(owner: std::string, body: std::vector<model::Literal>, variables: Variables, bindings: std::vector<const std::string*>, first: bool) -> std::vector<std::vector<const std::string*>>
       + static compares(form: model::LiteralForm) -> bool
@@ -284,6 +285,7 @@ module ds {
       + slots: std::vector<std::vector<int>>              // per literal and term: its slot, as Variables compiled it
       + constants: std::vector<std::vector<const std::string*>>   // per literal and term; null for a variable or a value
       + calls: std::vector<const std::string*>                     // per literal; null for none
+      + patterns: std::vector<const std::regex*>                   // per literal: the pattern a match compiled to, looked up once (DS-706)
     }
 
     class Variables {                        // a formula's variables, each given a fixed slot once, in the order of their names (DS-381)
