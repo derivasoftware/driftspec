@@ -167,3 +167,20 @@ diagram CALLTREE_parse {
   include: inih@ini::ini_parse
   depth: *
 }
+
+diagram CALLERS_strncpy0 {
+  kind: callers
+  include: inih@ini::ini_strncpy0
+}
+
+diagram STACKS_strncpy0 {
+  kind: callers
+  include: inih@ini::ini_strncpy0
+  show: stacks
+}
+
+diagram STACKS_reader_string {
+  kind: callers
+  include: inih@ini::ini_reader_string
+  show: stacks
+}

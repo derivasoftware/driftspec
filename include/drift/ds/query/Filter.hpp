@@ -110,6 +110,22 @@ class CallTreeFilter : public IFilter {
   int levels_ = 1;
 };
 
+/// A callers diagram (DS-677): the functions, methods or operations its patterns take, and every function that reaches
+/// them through calls, up to the entry points.
+class CallersFilter : public IFilter {
+ public:
+  explicit CallersFilter(std::vector<std::string> include);
+  /// What reaches the targets, and the targets.
+  std::set<std::string> select(const model::Model& model) const override;
+  /// What it selects: nothing is drawn around it.
+  std::set<std::string> boxes(const model::Model& model) const override { return select(model); }
+  /// The targets: what the patterns take, by identity.
+  std::vector<std::string> targets(const model::Model& model) const;
+
+ private:
+  std::vector<std::string> include_;
+};
+
 /// A state diagram: the machines it names and the states of each that the design describes.
 class StateFilter : public IFilter {
  public:

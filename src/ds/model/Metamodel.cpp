@@ -280,8 +280,9 @@ std::vector<KindSpec> Metamodel::build() {
   k.push_back(
       {Kind::Diagram,
        "a view asked of the model",
-       {closed("kind", FieldType::Name, "class, sequence, state, table, requirement, interface, tour, walkthrough, calls or calltree",
-               {"class", "sequence", "state", "table", "requirement", "interface", "tour", "walkthrough", "calls", "calltree"}),
+       {closed("kind", FieldType::Name,
+               "class, sequence, state, table, requirement, interface, tour, walkthrough, calls, calltree or callers",
+               {"class", "sequence", "state", "table", "requirement", "interface", "tour", "walkthrough", "calls", "calltree", "callers"}),
         writtenField("title", FieldType::Text, "what a walkthrough is about, in one line"),
         writtenField("include", FieldType::Patterns, "what it shows"), writtenField("exclude", FieldType::Patterns, "what it leaves out"),
         writtenField("open", FieldType::Patterns, "the boxes it keeps open, and the way to each; alone, every other box closes"),
@@ -294,7 +295,8 @@ std::vector<KindSpec> Metamodel::build() {
         writtenField("fold", FieldType::Patterns, "the calls a sequence does not follow"),
         // what a drawing reads of show: and hide:, and nothing else (DS-435)
         closed("show", FieldType::Names, "the extras it draws",
-               {"ownership", "multiplicity", "operators", "notes", "requirements", "derived-stereotypes", "design", "verifications"}),
+               {"ownership", "multiplicity", "operators", "notes", "requirements", "derived-stereotypes", "design", "verifications",
+                "stacks"}),  // stacks: a callers diagram as one backtrace per way (DS-677)
         closed("hide", FieldType::Names, "the compartments it leaves out", {"fields", "methods"}),
         writtenField("neighbours", FieldType::Number, "how many steps of neighbours it adds"),
         syntax("for", FieldType::Text, "the rows of a table: what it ranges over, as a rule does"),
