@@ -2929,7 +2929,6 @@ module ds {
           status: approved
           method: test
           tests:
-            tests/unit/drift/ds/query/test_callers.cpp::TestCallers
             tests/integration/drift/ds/render/test_callers_view.cpp::TestCallersView.TheTreeHasABoxPerFunctionThatReachesItAndSaysEachRole
             tests/integration/drift/ds/render/test_callers_view.cpp::TestCallersView.TheTreeSaysEveryPlaceACallSitsOnOneArrow
             tests/integration/drift/ds/render/test_callers_view.cpp::TestCallersView.StacksAreOneColumnEachFromTheFunctionToItsEntry

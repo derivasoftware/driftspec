@@ -420,8 +420,8 @@ module ds {
     // one way to reach a function, as a backtrace: frames from it to an entry (DS-677)
     dataclass Stack {
       @requirement REQ-00342-1
-      + many frames: std::string
-      + many sites: std::string
+      + frames: std::vector<std::string>
+      + sites: std::vector<std::string>
       + recursion: bool
     }
 
