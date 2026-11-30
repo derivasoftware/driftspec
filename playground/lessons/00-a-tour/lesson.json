@@ -87,8 +87,8 @@
         "panel": "centre"
       },
       "text": {
-        "en": "To show you around I've loaded a real, finished design: driftspec's own. It's about three thousand pieces, and all of it is text. And you can trust it: argos, deriva's tool, checks on every change that this design and the code say the same thing.",
-        "es": "Para enseñártelo he cargado un diseño real y terminado: el del propio driftspec. Son unas tres mil piezas y todo es texto. Y puedes fiarte de él: argos, la herramienta de deriva, comprueba en cada cambio que este diseño y el código dicen lo mismo."
+        "en": "To show you around I've loaded a real, finished design: driftspec's own. It's almost six thousand pieces, and all of it is text. And you can trust it: argos, deriva's tool, checks on every change that this design and the code say the same thing.",
+        "es": "Para enseñártelo he cargado un diseño real y terminado: el del propio driftspec. Son casi seis mil piezas y todo es texto. Y puedes fiarte de él: argos, la herramienta de deriva, comprueba en cada cambio que este diseño y el código dicen lo mismo."
       },
       "done": {
         "ack": {
@@ -279,8 +279,8 @@
         "find": "rule formats-read-no-model"
       },
       "text": {
-        "en": "This is how they are written; these three belong to the module that writes the reports. They read almost the way you'd say them. The first: for every class in `format`, it never depends on the model. The next: no format uses another.",
-        "es": "Así se escriben; estas tres son las del módulo que escribe los informes. Se leen casi como se dicen. La primera: para toda clase de `format`, nunca depende del modelo. La siguiente: ningún formato usa a otro."
+        "en": "This is how they are written; these are the rules of the module that writes the reports. They read almost the way you'd say them. The first: for every class in `format`, it never depends on the model. The next: no format uses another.",
+        "es": "Así se escriben; estas son las reglas del módulo que escribe los informes. Se leen casi como se dicen. La primera: para toda clase de `format`, nunca depende del modelo. La siguiente: ningún formato usa a otro."
       },
       "done": {
         "ack": {
@@ -300,13 +300,13 @@
         "text": "\nrule machine-reads-no-model {\n  title: what reads a state machine never touches the model\n  @requirement REQ-00143-1\n  for class c in driftspec@drift@ds::machine\n  never depends(c, driftspec@drift@ds::model::Model)\n}"
       },
       "at": {
-        "file": "ds/diff.ds",
-        "find": "rule diff-reads-no-model"
+        "file": "ds/machine.ds",
+        "find": "rule machine-reads-no-model"
       },
       "shows": "T_Rules",
       "text": {
-        "en": "Let me write a new one about the classes you saw earlier, the ones that read a state machine: they must never touch the model. It turns out it doesn't hold: `Machine` and `Table` do use it. Look at the table: the new row says broken, and the errors are listed below.",
-        "es": "Te escribo una nueva sobre las clases que viste antes, las que leen una máquina de estados: que nunca toquen el modelo. Y resulta que no se cumple: `Machine` y `Table` sí lo usan. Mira la tabla: la fila nueva dice que está rota, y abajo tienes los errores."
+        "en": "Let me write a new one about the classes you saw earlier, the ones that read a state machine: they must never touch the model. It turns out it doesn't hold: four of them use it, `Machine` and `Table` among them. Look at the table: the new row says broken, and the errors are listed below.",
+        "es": "Te escribo una nueva sobre las clases que viste antes, las que leen una máquina de estados: que nunca toquen el modelo. Y resulta que no se cumple: cuatro de ellas lo usan, entre ellas `Machine` y `Table`. Mira la tabla: la fila nueva dice que está rota, y abajo tienes los errores."
       },
       "done": {
         "ack": {

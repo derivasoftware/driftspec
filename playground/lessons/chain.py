@@ -6,8 +6,7 @@ then `replay.py` to check them all. Every file carries over; the title line stay
 
     python3 playground/lessons/chain.py [--from NN] [--bump]
 
---bump raises the version of every lesson rewritten, so a reader's saved progress
-of the old text is set aside.
+--bump raises the version of every lesson rewritten.
 """
 
 from __future__ import annotations

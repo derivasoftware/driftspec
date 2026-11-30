@@ -53,8 +53,8 @@
         "select": "shop@store::Card"
       },
       "text": {
-        "en": "After `:` come the bases. `PaymentMethod` is an interface, so `Card` realises it: a dashed line with a hollow triangle. Derivation is the one relation drawn at rest; the others light up only for the class you select, here `Card`. Rest the pointer on any other class to see its own.",
-        "es": "Detrás de `:` van las bases. `PaymentMethod` es una interfaz, así que `Card` la realiza: una línea discontinua con un triángulo hueco. La derivación es la única relación que se dibuja en reposo; las demás solo se encienden para la clase que seleccionas, aquí `Card`. Pasa el ratón por cualquier otra clase para ver las suyas."
+        "en": "After `:` come the bases. `PaymentMethod` is an abstract class, so `Card` inherits from it: a solid line with a hollow triangle. Derivation is the one relation drawn at rest; the others light up only for the class you select, here `Card`. Rest the pointer on any other class to see its own.",
+        "es": "Detrás de `:` van las bases. `PaymentMethod` es una clase abstracta, así que `Card` hereda de ella: una línea continua con un triángulo hueco. La derivación es la única relación que se dibuja en reposo; las demás solo se encienden para la clase que seleccionas, aquí `Card`. Pasa el ratón por cualquier otra clase para ver las suyas."
       },
       "done": {
         "ack": {

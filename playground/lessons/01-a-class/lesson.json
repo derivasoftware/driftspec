@@ -73,8 +73,8 @@
         "pane": "CL_Store"
       },
       "text": {
-        "en": "`Line` is in the diagram already. Now say that a cart holds its lines: add this member inside `Cart`:\n`- owns many lines: std::vector<Line>`\nThe type is written as your code writes it; `many` says how many, and `-` makes the member private to the class (with `+`, or no sign, it is public).",
-        "es": "`Line` ya está en el diagrama. Ahora di que un carrito tiene sus líneas: añade este miembro dentro de `Cart`:\n`- owns many lines: std::vector<Line>`\nEl tipo se escribe como lo escribe tu código; `many` dice cuántas, y `-` hace el miembro privado de la clase (con `+`, o sin signo, es público)."
+        "en": "`Line` is in the diagram already. Now say that a cart holds its lines: add this member inside `Cart`:\n`- owns many lines: std::vector<Line>`\nThe type is written as your code writes it; `many` says how many, and `-` makes the member private to the class (`+` makes it public, `#` protected: every member carries one).",
+        "es": "`Line` ya está en el diagrama. Ahora di que un carrito tiene sus líneas: añade este miembro dentro de `Cart`:\n`- owns many lines: std::vector<Line>`\nEl tipo se escribe como lo escribe tu código; `many` dice cuántas, y `-` hace el miembro privado de la clase (`+` lo hace público, `#` protegido: todo miembro lleva uno)."
       },
       "solution": {
         "file": "shop.ds",
