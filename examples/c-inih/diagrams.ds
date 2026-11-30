@@ -1,5 +1,12 @@
 // What a C architect asks of a system, each as a diagram, and a walk through them in that order.
 
+// 0. The modules, each closed to its public functions: the map before the streets (DS-676)
+diagram MAP_inih {
+  kind: class
+  include: inih@*
+  close: module
+}
+
 // 1. Who calls whom, function by function, across the modules (DS-674)
 diagram CALLS_inih {
   kind: calls
@@ -66,12 +73,19 @@ diagram ST_parse {
 diagram WALK_inih {
   kind: walkthrough
   title: Reading inih as a C architect reads a system
+  step The modules {
+    show: MAP_inih
+    focus: inih@ini
+    highlight: inih@main, inih@config
+    at: inih@ini
+    text: Three modules, each closed to the functions its header makes public: the program, its settings, and the library they both stand on. What a module keeps static stays inside it.
+  }
   step Who calls whom {
     show: CALLS_inih
     focus: inih@ini::ini_parse_stream
     highlight: inih@config::config_load, inih@main::main
     at: inih@ini::ini_parse_stream
-    text: Three modules, a file each with its header, and every function and every call between them. The library's work happens in ini_parse_stream, which every entry reaches.
+    text: The same three modules opened: every function and every call between them. The library's work happens in ini_parse_stream, which every entry reaches.
   }
   step The program's path {
     show: SEQ_main
