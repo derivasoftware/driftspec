@@ -9,7 +9,7 @@ module ds {
   // ---- what text is, as requirements and the rules that hold them (DS-374) ----------------------------------------
   requirement REQ-00178-2 {
     tags: architecture, text
-    status: draft
+    status: approved
     @refines REQ-00028-2
     title: driftcore's text, as driftspec uses it, shall depend on nothing of driftspec
     text:
@@ -30,7 +30,7 @@ module ds {
 
   requirement REQ-00179-2 {
     tags: architecture, text
-    status: draft
+    status: approved
     @refines REQ-00028-2
     title: driftcore's text, as driftspec uses it, shall hold no state
     text:

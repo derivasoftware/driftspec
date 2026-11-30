@@ -299,7 +299,7 @@ package driftspec@driftspec {
   // a finding attached to its subject (DS-488): the live viewer's part, at the package: the session gives the subject, the page frames it
   requirement REQ-00331-1 {
     tags: finding, subject, live
-    status: draft
+    status: approved
     @refines REQ-00240-1
     title: The live viewer shall frame the entity a finding is about
     text:
@@ -1128,7 +1128,7 @@ package driftspec@driftspec {
     // a finding attached to its subject (DS-488): the editor's part, written where it is kept
     requirement REQ-00330-1 {
       tags: finding, subject, editor
-      status: draft
+      status: approved
       @refines REQ-00240-1
       title: The editor shall show a finding on the entity it is about
       text:
