@@ -47,6 +47,11 @@ all.
 store/Cart.ds:4:7  W-REF-UNDECLARED  class Line is referenced by shop@store::Cart::lines but declared nowhere in the workspace
 ```
 
+A file that does not parse is reported at each place it stops (`E-SYNTAX`), and what parses
+around those places still reaches the model; fix them from the first. A member carries its
+mark, `+` public, `-` private or `#` protected, and a name is written in ASCII letters, digits,
+`_` and `-`.
+
 The last line of `ds check` counts the model: its entities, the names it uses and nobody
 declares (`expected`, each one a `W-REF-UNDECLARED`), its relations and its findings.
 
@@ -118,6 +123,7 @@ artefact is named by its id alone, with no package).
 | `findings [file \| id]` | a file, an identity, or nothing | the findings in a file, or of an entity and everything it holds |
 | `coverage [file \| id]` | a file, an identity, or nothing | what is still open in a file, or of an entity and everything it holds |
 | `coupling` | nothing | which boxes depend on which, and through what |
+| `walkthroughs [walkthrough]` | a walkthrough, or nothing | every walkthrough with its title, or the steps of one |
 
 In `relations`, `->` means the subject points at the other entity and `<-` that the other
 points at the subject. With `--json`, an answer of `relations` also says the relation's two ends, `from`
@@ -155,8 +161,8 @@ cmake --build build
 
 ## In your editor: the language server
 
-`driftspec-lsp` is the language server, on stdio. It checks the design a file belongs to on
-every change and gives diagnostics, go to definition, references, hover, completion and
+`driftspec-lsp` is the language server, on stdio. It checks the design a file belongs to once
+the typing pauses and gives diagnostics, go to definition, references, hover, completion and
 symbols. Two commands draw what is under the cursor: `driftspec.draw` as text and
 `driftspec.view` in the viewer.
 

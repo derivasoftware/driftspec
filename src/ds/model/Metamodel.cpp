@@ -127,10 +127,9 @@ std::vector<KindSpec> Metamodel::build() {
   const FieldSpec kParams = syntax("params", FieldType::Params, "the parameters, name: type");
   const FieldSpec kReturns = syntax("returns", FieldType::Type, "what it gives back");
   const FieldSpec kNote = writtenField("note", FieldType::Text, "a remark kept with the declaration");
-  const FieldSpec kFails =
-      syntax("fails", FieldType::Names, "what it promises it may fail with: fails A, B; fails nothing promises none (DS-189)");
+  const FieldSpec kFails = syntax("fails", FieldType::Names, "what it promises it may fail with: fails A, B; fails nothing promises none");
   const FieldSpec kEscapes =
-      derived("escapes", FieldType::Names, "the failures that escape it, from where they start and where they are handled (DS-188)");
+      derived("escapes", FieldType::Names, "the failures that escape it, from where they start and where they are handled");
   const FieldSpec kEscapePath = derived("escape.*", FieldType::Text,
                                         "how a failure escapes it: the operations it comes up through, and the behaviour that starts it");
   const FieldSpec kLanguage = writtenField("language", FieldType::Name,
@@ -178,14 +177,14 @@ std::vector<KindSpec> Metamodel::build() {
                                  kReturns, kEscapes, kEscapePath}),
                {},
                {P, M}});
-  k.push_back({Kind::Outcome,
-               "one way a use case ends: default when it goes well, a named scenario when it does not",
-               {writtenField("text", FieldType::Text, "what is obtained, in a line"),
-                syntax("returns", FieldType::Type, "what it gives back when not what the use case returns"),
-                syntax("fails", FieldType::Name,
-                       "the failure it is the end of: one escaping the use case's scenario ends in this outcome (DS-467)")},
-               {},
-               {Kind::UseCase}});
+  k.push_back(
+      {Kind::Outcome,
+       "one way a use case ends: default when it goes well, a named scenario when it does not",
+       {writtenField("text", FieldType::Text, "what is obtained, in a line"),
+        syntax("returns", FieldType::Type, "what it gives back when not what the use case returns"),
+        syntax("fails", FieldType::Name, "the failure it is the end of: one escaping the use case's scenario ends in this outcome")},
+       {},
+       {Kind::UseCase}});
   k.push_back(
       {Kind::Interface,
        "an external interface of a process or a library",
@@ -270,12 +269,12 @@ std::vector<KindSpec> Metamodel::build() {
       {Kind::State,
        "the state machine of a class or the navigation of an interface",
        {syntax("initial", FieldType::Name, "the initial state"),
-        syntax("final", FieldType::Names, "the states it ends in (DS-442): a transition out of one is a contradiction"),
+        syntax("final", FieldType::Names, "the states it ends in: a transition out of one is a contradiction"),
         syntax("transitions", FieldType::Records,
-               "its transitions, one record each in the order written: from, to, event, and guard and action when written (DS-384)"),
+               "its transitions, one record each in the order written: from, to, event, and guard and action when written"),
         syntax("rules", FieldType::Records,
                "its states as rules over the context of its subject, one record each: state, and its literals, each with left, op and "
-               "right when compared, and negated when it says not (DS-249, DS-384)")},
+               "right when compared, and negated when it says not")},
        {},
        {P, M}});
   k.push_back(
@@ -283,7 +282,7 @@ std::vector<KindSpec> Metamodel::build() {
        "a view asked of the model",
        {closed("kind", FieldType::Name, "class, sequence, state, table, requirement, interface, tour, walkthrough or calls",
                {"class", "sequence", "state", "table", "requirement", "interface", "tour", "walkthrough", "calls"}),
-        writtenField("title", FieldType::Text, "what a walkthrough is about, in one line (DS-468)"),
+        writtenField("title", FieldType::Text, "what a walkthrough is about, in one line"),
         writtenField("include", FieldType::Patterns, "what it shows"), writtenField("exclude", FieldType::Patterns, "what it leaves out"),
         writtenField("open", FieldType::Patterns, "the boxes it keeps open, and the way to each; alone, every other box closes"),
         writtenField("close", FieldType::Patterns,

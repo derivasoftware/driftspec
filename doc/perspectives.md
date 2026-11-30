@@ -68,7 +68,8 @@ definition depends(a, b) {
 
 - **Formal, never prose.** Rules are Datalog over the model: ranges, then
   literals joined by commas (a relation of the metamodel, a kind, containment,
-  a comparison, a definition applied, `arg`), each one negated with `not`. A
+  a comparison with a number, a string, `true` or `false`, a definition
+  applied, `arg`), each one negated with `not`. A
   bare name is a variable; an entity is written qualified. `holds: <words>`
   does not parse. Nothing is inferred from keywords.
 - **Always decided in the design.** The model is finite and negation is

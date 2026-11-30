@@ -1,0 +1,74 @@
+# DS-688: the manual and ds manual pages say what ds does. Run tools/same.sh with this file as --declared.
+design export  # the metamodel it carries describes its fields without tracker ids
+examples/hola export  # the metamodel it carries describes its fields without tracker ids
+examples/shop export  # the metamodel it carries describes its fields without tracker ids
+examples/states export  # the metamodel it carries describes its fields without tracker ids
+generated/sparse-3200 export  # the metamodel it carries describes its fields without tracker ids
+manual E-SYNTAX  # every place that does not parse is reported where it is: fix them from the first
+manual E-SYNTAX --json  # every place that does not parse is reported where it is: fix them from the first
+manual behaviour  # chapter 3: a diagram that expands a call naming no scenario draws the callee whole (DS-585)
+manual behaviour --json  # chapter 3: a diagram that expands a call naming no scenario draws the callee whole (DS-585)
+manual diagram  # the synopsis lists calls; no tracker id in the title field
+manual diagram --json  # the synopsis lists calls; no tracker id in the title field
+manual function  # no tracker id in the fails and escapes fields
+manual function --json  # no tracker id in the fails and escapes fields
+manual logic  # chapter 4: a value compared is a number, a string, true or false
+manual logic --json  # chapter 4: a value compared is a number, a string, true or false
+manual method  # no tracker id in the fails and escapes fields
+manual method --json  # no tracker id in the fails and escapes fields
+manual operation  # no tracker id in the fails and escapes fields
+manual operation --json  # no tracker id in the fails and escapes fields
+manual outcome  # no tracker id in the fails field
+manual outcome --json  # no tracker id in the fails field
+manual package  # language: is any language, one lowercase word, as its field says
+manual package --json  # language: is any language, one lowercase word, as its field says
+manual rule  # a value is a number, a string, true or false
+manual rule --json  # a value is a number, a string, true or false
+manual state  # no tracker id in the final, transitions and rules fields
+manual state --json  # no tracker id in the final, transitions and rules fields
+manual usecase  # no tracker id in the escapes field
+manual usecase --json  # no tracker id in the escapes field
+manual using  # chapter 5: syntax errors, member marks and ASCII names; the walkthroughs question; the server checks once the typing pauses
+manual using --json  # chapter 5: syntax errors, member marks and ASCII names; the walkthroughs question; the server checks once the typing pauses
+playground/design export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/00-a-tour export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/01-a-class export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/02-members export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/03-relations export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/04-modules export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/05-one-file-per-class export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/06-sequence export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/07-branches export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/08-states export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/09-functions export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/10-interfaces export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/11-requirements export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/12-verifications export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/13-failures export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/14-rules export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/15-depth export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/16-levels export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/17-the-cut export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/18-two-levels export  # the metamodel it carries describes its fields without tracker ids
+playground/lessons/19-a-machine-checked export  # the metamodel it carries describes its fields without tracker ids
+playground/web/home export  # the metamodel it carries describes its fields without tracker ids
+tests/corpus/artefacts export  # the metamodel it carries describes its fields without tracker ids
+tests/corpus/audit export  # the metamodel it carries describes its fields without tracker ids
+tests/corpus/behaviour export  # the metamodel it carries describes its fields without tracker ids
+tests/corpus/branches export  # the metamodel it carries describes its fields without tracker ids
+tests/corpus/cut export  # the metamodel it carries describes its fields without tracker ids
+tests/corpus/diag export  # the metamodel it carries describes its fields without tracker ids
+tests/corpus/failures export  # the metamodel it carries describes its fields without tracker ids
+tests/corpus/functions export  # the metamodel it carries describes its fields without tracker ids
+tests/corpus/inih export  # the metamodel it carries describes its fields without tracker ids
+tests/corpus/interfaces export  # the metamodel it carries describes its fields without tracker ids
+tests/corpus/levels export  # the metamodel it carries describes its fields without tracker ids
+tests/corpus/overloads export  # the metamodel it carries describes its fields without tracker ids
+tests/corpus/packages export  # the metamodel it carries describes its fields without tracker ids
+tests/corpus/scenarios export  # the metamodel it carries describes its fields without tracker ids
+tests/corpus/states export  # the metamodel it carries describes its fields without tracker ids
+tests/corpus/static export  # the metamodel it carries describes its fields without tracker ids
+tests/corpus/values export  # the metamodel it carries describes its fields without tracker ids
+tests/corpus/visibility export  # the metamodel it carries describes its fields without tracker ids
+tests/identity/probe-escapes export  # the metamodel it carries describes its fields without tracker ids
+tests/identity/probe-invalid-utf8 export  # the metamodel it carries describes its fields without tracker ids

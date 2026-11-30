@@ -26,7 +26,8 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
        "A file does not parse at the place shown; a block left open is shown where it opens. What parses around it still reaches "
        "the model, and until the file parses the findings that only echo the cut are left out: the rest of that file's, and "
        "every name declared nowhere.",
-       "Fix this one first and check again. The message says what the place takes; ds manual grammar says what goes where."},
+       "Each place that does not parse is reported where it is: fix them from the first and check again. The message says what "
+       "the place takes; ds manual grammar says what goes where."},
       {Code::E_ENCODING, "E-ENCODING", Severity::error,
        "A file is not UTF-8: the byte at the place shown is not part of a character. It is a continuation byte nothing leads, "
        "a byte that leads nothing (0xC0, 0xC1, 0xF5 to 0xFF), or the lead of a character cut short, written in an overlong "

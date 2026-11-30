@@ -381,7 +381,8 @@ The same way through a behaviour has a name in each place that tells it:
 | a path that fails | `fail SoldOut` | the end of that path, in that failure; whoever calls handles it with `attempt … on` |
 
 `default` is the path that takes no named branch: the outcome `default`, the scenario a call follows
-when it names none, and `exit 0: default`. The default path does not fail.
+when it names none, and `exit 0: default`. The default path does not fail. A diagram that expands
+a call naming no scenario (`depth:`) still draws the callee whole, every branch in its frame.
 
 ## A tour
 

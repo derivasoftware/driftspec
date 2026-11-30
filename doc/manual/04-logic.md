@@ -42,7 +42,8 @@ diagram CL_Shop {
 
 The body is a list of literals joined by commas, all of which must hold at once. A literal is
 a relation of the model (`m uses x`), a kind (`x is class`), containment (`x in shop@web`,
-at any depth) or a comparison. A bare name is a variable; something of the design is written
+at any depth) or a comparison; a value compared is a number, a `"string"`, `true` or
+`false`. A bare name is a variable; something of the design is written
 with its whole identity. A variable that `for` does not bind means "some": `m in c, m uses x`
 reads "some member of c uses some x".
 
