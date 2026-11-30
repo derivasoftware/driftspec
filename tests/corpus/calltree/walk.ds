@@ -1,0 +1,52 @@
+// The corpus of the call tree (DS-675): a walk over a tree of folders that calls itself, a failure one caller handles
+// and another lets pass, and an exit code passed up by the caller that returns what it got.
+package walk {
+  module tree {
+    function visit(path: std::string) -> int
+    function scan(path: std::string) -> int
+    function load(path: std::string) -> int
+    function main(path: std::string) -> int
+
+    sequence visit {
+      loop each entry of the folder {
+        alt the entry is a folder / folder {
+          -> visit(entry) -> code
+        } else / file {
+          -> load(entry) -> code
+        }
+      }
+      return 0
+    }
+
+    sequence load {
+      opt the file does not open / unreadable {
+        fail Unreadable
+      }
+      opt the file is empty / empty {
+        return 2
+      }
+      return 0
+    }
+
+    sequence scan {
+      -> load(path) -> code
+      return code
+    }
+
+    sequence main {
+      attempt {
+        -> visit(path) -> code
+      } on Unreadable / unreadable {
+        return 1
+      }
+      -> scan(path) -> code
+      return code
+    }
+  }
+}
+
+diagram CALLTREE_main {
+  kind: calltree
+  include: walk@tree::main
+  depth: *
+}

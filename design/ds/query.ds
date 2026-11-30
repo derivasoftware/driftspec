@@ -326,17 +326,29 @@ module ds {
       + through: std::string                // the parameter it is made through; "" for a direct call
       + written: std::string                // `fopen`, `handler.call`
       + fragments: std::vector<std::string> // the loop and the branches it is in, outermost first
+      + result: std::string                 // the name its result is bound to (DS-675)
+      + caught: std::set<std::string>       // the failures an attempt around it handles (DS-675)
+    }
+
+    // one way a behaviour ends, a return or a fail, with the scenario it ends (DS-675)
+    dataclass Return {
+      @requirement REQ-00341-1
+      + value: std::string
+      + fails: std::string
+      + scenario: std::string
     }
 
     // what a subject's behaviours call, every scenario, in the order written (DS-674)
     class Calls {
       @requirement REQ-00340-1
+      @requirement REQ-00341-1
       - refs model_: model::Model
       + Calls(model: model::Model)
       + behaviours(subject: std::string) -> std::vector<std::string>
       + of(subject: std::string) -> std::vector<Call>
       + boxOf(call: Call) -> std::string    // a function its own box, a method or an operation its holder's
-      - walk(node: std::string, fragments: std::vector<std::string>, parameters: std::set<std::string>, out: std::vector<Call>) -> void
+      + returns(subject: std::string) -> std::vector<Return>
+      - walk(node: std::string, fragments: std::vector<std::string>, parameters: std::set<std::string>, caught: std::set<std::string>, out_calls: std::vector<Call>, out_returns: std::vector<Return>) -> void
       - fragmentOf(frame: model::Entity) -> std::string
     }
 
@@ -348,6 +360,53 @@ module ds {
       + select(model: model::Model) -> std::set<std::string>
       + boxes(model: model::Model) -> std::set<std::string>
       + callers(model: model::Model) -> std::set<std::string>
+    }
+
+    // one way out of a call: where it starts, as it reaches a caller (DS-675)
+    dataclass Exit {
+      @requirement REQ-00341-1
+      + scenario: std::string
+      + value: std::string
+      + fails: std::string
+      + from: std::string                   // "" when it starts in the call itself
+    }
+
+    // one call of a call tree: what it calls, the calls it makes in turn, its exits (DS-675)
+    dataclass CallNode {
+      @requirement REQ-00341-1
+      + id: std::string                     // the path of messages from the root: one per call site
+      + callee: std::string
+      + written: std::string
+      + through: std::string
+      + label: std::string                  // ⟳ in a loop, and the innermost named branch
+      + recursion: bool
+      + loops: std::vector<std::string>
+      + exits: std::vector<Exit>
+      + children: std::vector<CallNode>
+    }
+
+    // a behaviour's call chain, and where each exit starts and passes up (DS-675)
+    class CallTree {
+      @requirement REQ-00341-1
+      - refs model_: model::Model
+      - calls_: Calls
+      + CallTree(model: model::Model)
+      + of(subject: std::string, levels: int) -> CallNode
+      + static labelOf(fragments: std::vector<std::string>) -> std::string
+      - grow(node: CallNode, path: std::vector<std::string>, levels: int) -> CallNode
+      - starts(subject: std::string) -> std::vector<Exit>
+    }
+
+    // the roots its patterns take and what their calls reach (DS-675)
+    class CallTreeFilter : IFilter {
+      @requirement REQ-00341-1
+      - include_: std::vector<std::string>
+      - levels_: int
+      + CallTreeFilter(include: std::vector<std::string>, levels: int)
+      + select(model: model::Model) -> std::set<std::string>
+      + boxes(model: model::Model) -> std::set<std::string>
+      + roots(model: model::Model) -> std::vector<std::string>
+      + levels() -> int
     }
 
     // the artefacts it names and their umbrella: what refines, verifies and realises them

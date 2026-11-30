@@ -1820,7 +1820,7 @@
         "category": "view",
         "fields": [
           {
-            "meaning": "class, sequence, state, table, requirement, interface, tour, walkthrough or calls",
+            "meaning": "class, sequence, state, table, requirement, interface, tour, walkthrough, calls or calltree",
             "name": "kind",
             "source": "written",
             "type": "name",
@@ -1833,7 +1833,8 @@
               "interface",
               "tour",
               "walkthrough",
-              "calls"
+              "calls",
+              "calltree"
             ]
           },
           {

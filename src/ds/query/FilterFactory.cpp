@@ -1,7 +1,10 @@
+#include <algorithm>
+
 #include "drift/core/text/Text.hpp"
 #include "drift/ds/axis/Cut.hpp"
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Paths.hpp"
+#include "drift/ds/query/CallTree.hpp"
 #include "drift/ds/query/Calls.hpp"
 #include "drift/ds/query/ClassBoxes.hpp"
 #include "drift/ds/query/Filter.hpp"
@@ -244,6 +247,38 @@ std::set<std::string> CallsFilter::select(const model::Model& model) const {
   return out;
 }
 
+// ---- call trees (DS-675) ------------------------------------------------------------------------
+
+CallTreeFilter::CallTreeFilter(std::vector<std::string> include, int levels) : include_(std::move(include)), levels_(levels) {}
+
+std::vector<std::string> CallTreeFilter::roots(const model::Model& model) const {
+  std::vector<std::string> out;
+  for (const auto& text : include_) {
+    const Pattern pattern(model, text);
+    for (const auto& pair : model.entities()) {
+      const model::Kind k = pair.second.kind;
+      if ((k == model::Kind::Function || k == model::Kind::Method) && !pair.second.expected && pattern.takes(pair.second) &&
+          std::find(out.begin(), out.end(), pair.first) == out.end())
+        out.push_back(pair.first);
+    }
+  }
+  return out;
+}
+
+std::set<std::string> CallTreeFilter::select(const model::Model& model) const {
+  std::set<std::string> out;
+  const CallTree tree(model);
+  std::vector<CallNode> open;
+  for (const auto& root : roots(model)) open.push_back(tree.of(root, levels_));
+  while (!open.empty()) {
+    const CallNode node = open.back();
+    open.pop_back();
+    if (!node.callee.empty()) out.insert(node.callee);
+    for (const auto& child : node.children) open.push_back(child);
+  }
+  return out;
+}
+
 // ---- the filter of each kind of diagram ------------------------------------------------------
 
 int FilterFactory::number(const model::Entity& diagram, const std::string& key, int every) {
@@ -261,6 +296,8 @@ std::unique_ptr<IFilter> FilterFactory::of(const model::Metamodel& metamodel, co
     return std::unique_ptr<IFilter>(new SequenceFilter(metamodel, include, number(diagram, "depth", 1000), diagram.id));
   if (kind == "state" || kind == "table") return std::unique_ptr<IFilter>(new StateFilter(include));  // both are of a machine
   if (kind == "calls") return std::unique_ptr<IFilter>(new CallsFilter(include));
+  if (kind == "calltree")
+    return std::unique_ptr<IFilter>(new CallTreeFilter(include, diagram.field("depth").empty() ? 1 : number(diagram, "depth", 1000)));
   if (kind == "requirement") {
     const std::vector<std::string> shown = splitTrimmed(diagram.field("show"), ',');
     const std::set<std::string> show(shown.begin(), shown.end());

@@ -21,9 +21,21 @@ std::vector<Call> Calls::of(const std::string& subject) const {
   if (!holder) return out;
   std::set<std::string> parameters;  // a call to one of these is made through what the caller is handed
   for (const auto& p : holder->params) parameters.insert(p.name);
+  std::vector<Return> ends;
   for (const auto& sequence : behaviours(subject)) {
     std::vector<std::string> fragments;
-    walk(sequence, fragments, parameters, out);
+    walk(sequence, fragments, parameters, {}, out, ends);
+  }
+  return out;
+}
+
+std::vector<Return> Calls::returns(const std::string& subject) const {
+  std::vector<Call> calls;
+  std::vector<Return> out;
+  const std::set<std::string> none;
+  for (const auto& sequence : behaviours(subject)) {
+    std::vector<std::string> fragments;
+    walk(sequence, fragments, none, {}, calls, out);
   }
   return out;
 }
@@ -36,27 +48,48 @@ std::string Calls::boxOf(const Call& call) const {
 }
 
 void Calls::walk(const std::string& node, std::vector<std::string>& fragments, const std::set<std::string>& parameters,
-                 std::vector<Call>& out) const {
+                 const std::set<std::string>& caught, std::vector<Call>& out_calls, std::vector<Return>& out_returns) const {
+  // the failures an attempt handles: its handlers, held in it beside the calls they guard, and every call below them
+  // but the handlers' own (DS-675)
+  std::set<std::string> handled = caught;
+  const model::Entity* here = model_.find(node);
+  if (here && here->field("kind") == "attempt")
+    for (const auto& r : model_.index().fromOfKind(node, "contains")) {
+      const model::Entity* h = model_.find(r.to);
+      if (h && h->field("kind") == "handler" && !h->field("failure").empty()) handled.insert(h->field("failure"));
+    }
   for (const auto& r : model_.index().fromOfKind(node, "contains")) {
     const model::Entity* e = model_.find(r.to);
     if (!e) continue;
     if (e->kind == model::Kind::Message) {
       const std::string op = e->field("op");
-      if (e->field("return") == "true" || op.empty()) continue;
+      if (e->field("return") == "true") {
+        Return end;
+        end.fails = e->field("fails");
+        end.value = end.fails.empty() ? e->field("result") : "";
+        for (auto f = fragments.rbegin(); f != fragments.rend() && end.scenario.empty(); ++f)
+          if (*f != "[else]") end.scenario = f->size() > 2 && f->front() == '[' ? f->substr(1, f->size() - 2) : *f;
+        out_returns.push_back(end);
+        continue;
+      }
+      if (op.empty()) continue;
       const std::string to = e->field("to");
       Call call;
       call.message = e->id;
       call.through = parameters.count(to) ? to : "";
       call.written = to.empty() || to == "self" ? op : to + "." + op;
       call.fragments = fragments;
+      call.result = e->field("result");
+      call.caught = handled;
       const auto callee = model_.index().fromOfKind(e->id, "calls");
       if (!callee.empty()) call.callee = callee.front().to;
-      out.push_back(call);
+      out_calls.push_back(call);
       continue;
     }
     const std::string fragment = fragmentOf(*e);
     if (!fragment.empty()) fragments.push_back(fragment);
-    walk(e->id, fragments, parameters, out);
+    // a handler is outside its own attempt: what an attempt around that one handles still holds for it
+    walk(e->id, fragments, parameters, e->field("kind") == "handler" ? caught : handled, out_calls, out_returns);
     if (!fragment.empty()) fragments.pop_back();
   }
 }
@@ -75,6 +108,7 @@ std::string Calls::fragmentOf(const model::Entity& frame) const {
     return first ? "" : "[else]";
   }
   if (kind == "alt" || kind == "attempt") return "";  // its branches, or its handlers, say what each holds
+  if (kind == "handler" && scenario.empty()) return "[on " + frame.field("failure") + "]";
   if (!scenario.empty()) return "[" + scenario + "]";
   return condition.empty() ? "" : "[" + condition + "]";
 }

@@ -280,8 +280,8 @@ std::vector<KindSpec> Metamodel::build() {
   k.push_back(
       {Kind::Diagram,
        "a view asked of the model",
-       {closed("kind", FieldType::Name, "class, sequence, state, table, requirement, interface, tour, walkthrough or calls",
-               {"class", "sequence", "state", "table", "requirement", "interface", "tour", "walkthrough", "calls"}),
+       {closed("kind", FieldType::Name, "class, sequence, state, table, requirement, interface, tour, walkthrough, calls or calltree",
+               {"class", "sequence", "state", "table", "requirement", "interface", "tour", "walkthrough", "calls", "calltree"}),
         writtenField("title", FieldType::Text, "what a walkthrough is about, in one line"),
         writtenField("include", FieldType::Patterns, "what it shows"), writtenField("exclude", FieldType::Patterns, "what it leaves out"),
         writtenField("open", FieldType::Patterns, "the boxes it keeps open, and the way to each; alone, every other box closes"),

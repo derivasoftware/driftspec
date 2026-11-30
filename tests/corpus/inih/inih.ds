@@ -161,3 +161,9 @@ diagram CALLS_ini {
   kind: calls
   include: inih@ini::*
 }
+
+diagram CALLTREE_parse {
+  kind: calltree
+  include: inih@ini::ini_parse
+  depth: *
+}
