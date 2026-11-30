@@ -83,6 +83,17 @@ void Calls::walk(const std::string& node, std::vector<std::string>& fragments, c
       call.caught = handled;
       const auto callee = model_.index().fromOfKind(e->id, "calls");
       if (!callee.empty()) call.callee = callee.front().to;
+      // what it hands in: an argument that names a declared function, to the callee's parameter in its place (DS-691)
+      const model::Entity* target = model_.find(call.callee);
+      const model::Entity* caller = here;
+      while (caller && caller->kind != model::Kind::Function && caller->kind != model::Kind::Method &&
+             caller->kind != model::Kind::Operation)
+        caller = model_.find(caller->scope);  // up from the sequence's frames to the function whose behaviour it is
+      const std::string scope = caller ? caller->scope : "";
+      for (std::size_t i = 0; target && i < e->args.size() && i < target->params.size(); ++i) {
+        const std::string function = functionNamed(e->args[i], scope);
+        if (!function.empty()) call.handed.push_back({function, target->params[i].name});
+      }
       out_calls.push_back(call);
       continue;
     }
@@ -92,6 +103,17 @@ void Calls::walk(const std::string& node, std::vector<std::string>& fragments, c
     walk(e->id, fragments, parameters, e->field("kind") == "handler" ? caught : handled, out_calls, out_returns);
     if (!fragment.empty()) fragments.pop_back();
   }
+}
+
+std::string Calls::functionNamed(const std::string& name, const std::string& scope) const {
+  std::string found;
+  for (const auto& pair : model_.entities()) {
+    const model::Entity& e = pair.second;
+    if (e.kind != model::Kind::Function || e.expected || e.name != name) continue;
+    if (e.scope == scope) return e.id;  // the caller's own module first
+    found = found.empty() ? e.id : found;
+  }
+  return found;
 }
 
 std::string Calls::fragmentOf(const model::Entity& frame) const {

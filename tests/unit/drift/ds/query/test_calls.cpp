@@ -95,4 +95,12 @@ TEST_F(TestCalls, AFirstBranchWithoutAScenarioReadsAsItsCondition) {
   EXPECT_TRUE(elseRead);
 }
 
+TEST_F(TestCalls, ACallHandsInTheDeclaredFunctionsItsArgumentsName) {
+  bool handed = false;
+  for (const auto& call : of("ini_parse_string_length"))
+    for (const auto& h : call.handed) handed = handed || (h.function == "inih@ini::ini_reader_string" && h.parameter == "reader");
+  EXPECT_TRUE(handed);
+  for (const auto& call : of("ini_parse_file")) EXPECT_TRUE(call.handed.empty());  // fgets is declared nowhere
+}
+
 }  // namespace

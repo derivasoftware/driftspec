@@ -320,7 +320,7 @@ module ds {
 
     // one call a behaviour makes, as its sequence writes it (DS-674)
     dataclass Call {
-      @requirement REQ-00340-1
+      @requirement REQ-00340-2
       + message: std::string
       + callee: std::string                 // "" when the design declares none
       + through: std::string                // the parameter it is made through; "" for a direct call
@@ -328,6 +328,14 @@ module ds {
       + fragments: std::vector<std::string> // the loop and the branches it is in, outermost first
       + result: std::string                 // the name its result is bound to (DS-675)
       + caught: std::set<std::string>       // the failures an attempt around it handles (DS-675)
+      + handed: std::vector<Handed>         // the declared functions it hands in as arguments (DS-691)
+    }
+
+    // a declared function a call hands in as an argument, and the callee's parameter it goes to (DS-691)
+    dataclass Handed {
+      @requirement REQ-00340-2
+      + function: std::string
+      + parameter: std::string
     }
 
     // one way a behaviour ends, a return or a fail, with the scenario it ends (DS-675)
@@ -340,7 +348,7 @@ module ds {
 
     // what a subject's behaviours call, every scenario, in the order written (DS-674)
     class Calls {
-      @requirement REQ-00340-1
+      @requirement REQ-00340-2
       @requirement REQ-00341-1
       - refs model_: model::Model
       + Calls(model: model::Model)
@@ -349,12 +357,13 @@ module ds {
       + boxOf(call: Call) -> std::string    // a function its own box, a method or an operation its holder's
       + returns(subject: std::string) -> std::vector<Return>
       - walk(node: std::string, fragments: std::vector<std::string>, parameters: std::set<std::string>, caught: std::set<std::string>, out_calls: std::vector<Call>, out_returns: std::vector<Return>) -> void
+      - functionNamed(name: std::string, scope: std::string) -> std::string
       - fragmentOf(frame: model::Entity) -> std::string
     }
 
     // the functions its patterns take and what they call (DS-674)
     class CallsFilter : IFilter {
-      @requirement REQ-00340-1
+      @requirement REQ-00340-2
       - include_: std::vector<std::string>
       + CallsFilter(include: std::vector<std::string>)
       + select(model: model::Model) -> std::set<std::string>
@@ -437,7 +446,6 @@ module ds {
       + entry(function: std::string) -> bool
       + stacks(target: std::string, limit: std::size_t, more: std::size_t) -> std::vector<Stack>
       - climb(stack: Stack, only: std::string, limit: std::size_t, out: std::vector<Stack>, more: std::size_t) -> void
-      - functionNamed(name: std::string, scope: std::string) -> std::string
     }
 
     // the targets its patterns take and what reaches them (DS-677)

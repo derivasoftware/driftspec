@@ -11,6 +11,12 @@ namespace drift {
 namespace ds {
 namespace query {
 
+/// A declared function a call hands in as an argument (DS-691): it, and the parameter of the callee it goes to.
+struct Handed {
+  std::string function;   ///< the function handed in, by identity (`inih@ini::ini_reader_string`)
+  std::string parameter;  ///< the callee's parameter it is handed to (`reader`)
+};
+
 /// One call a behaviour makes, as its sequence writes it (DS-674).
 struct Call {
   std::string message;                 ///< the message's identity
@@ -20,6 +26,7 @@ struct Call {
   std::vector<std::string> fragments;  ///< the fragments it is in, outermost first: `loop each line`, `[pair]`
   std::string result;                  ///< the name its result is bound to (`-> error`); "" when it binds none
   std::set<std::string> caught;        ///< the failures an attempt around it handles (DS-675)
+  std::vector<Handed> handed;          ///< the declared functions it hands in as arguments (DS-691)
 };
 
 /// One way a behaviour ends, as its sequence writes it (DS-675): a return, or a fail, with the scenario it ends.
@@ -48,6 +55,8 @@ class Calls {
   /// The calls under one node of a sequence, a frame or a message, with the fragments around it.
   void walk(const std::string& node, std::vector<std::string>& fragments, const std::set<std::string>& parameters,
             const std::set<std::string>& caught, std::vector<Call>& out_calls, std::vector<Return>& out_returns) const;
+  /// The declared function a name written as an argument in `scope` names: one of that scope first; "" for none.
+  std::string functionNamed(const std::string& name, const std::string& scope) const;
   /// How a fragment reads around the calls in it: `loop <condition>`, `[<scenario or condition>]`, `[else]`.
   std::string fragmentOf(const model::Entity& frame) const;
 

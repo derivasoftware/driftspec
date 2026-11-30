@@ -83,4 +83,10 @@ TEST_F(TestCallsView, AFunctionReadsByItsNameAndSaysItsSignatureWhenPointedAt) {
   EXPECT_EQ((*node("ini_lskip"))["stereotype"], "private");
 }
 
+TEST_F(TestCallsView, AFunctionPassedAsAnArgumentIsDrawnUsedByTheCallerThatPassesIt) {
+  EXPECT_EQ(edges("ini_parse_string_length", "ini_reader_string", "dependency"), 1);
+  for (const auto& e : doc["edges"])
+    if (e["to"] == "inih@ini::ini_reader_string") EXPECT_EQ(e["label"], "passes as reader");
+}
+
 }  // namespace

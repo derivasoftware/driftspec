@@ -224,7 +224,10 @@ diagram CALLS_reader {
 
 `load` calls `parse`, and `parse` calls `trim`. `handler.call` is made through a parameter: it is
 drawn dashed, to the contract the call reaches (`Handler`), and labelled with the parameter.
-`read_file` is declared nowhere in the design, so it is no box: `load`'s box lists it. A box shows
+`read_file` is declared nowhere in the design, so it is no box: `load`'s box lists it. A declared
+function that is passed as an argument, to be called through a parameter, is not called where it
+is passed, but it is used there: a dashed arrow from the caller that passes it says as what
+(`passes as handler`). A box shows
 the function's name; its signature is what it says when pointed at, and a private function says so.
 
 ## A behaviour's calls by depth: a call tree

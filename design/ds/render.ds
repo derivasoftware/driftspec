@@ -541,7 +541,7 @@ module ds {
       - refs metamodel_: model::Metamodel
       + CallsProjector(model: model::Model, metamodel: model::Metamodel)
       + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
-        @requirement REQ-00340-1
+        @requirement REQ-00340-2
       }
       - static signatureOf(function: model::Entity) -> std::string
     }
