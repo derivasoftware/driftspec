@@ -1,0 +1,115 @@
+{
+  "title": {
+    "en": "21 · An outcome that is a failure",
+    "es": "21 · Un resultado que es un fallo"
+  },
+  "version": 1,
+  "open": "billing/functions.ds",
+  "steps": [
+    {
+      "write": [
+        {
+          "replace": "    function invoice(cart: store::Cart) -> Invoice\n",
+          "text": "    function invoice(cart: store::Cart) -> Invoice fails BillingDown\n"
+        },
+        {
+          "below": {
+            "find": "local numbering: Numbering"
+          },
+          "text": "opt the numbering does not answer / down {\n  fail BillingDown\n}"
+        }
+      ],
+      "at": {
+        "find": "fail BillingDown"
+      },
+      "text": {
+        "en": "Billing learns that it can fail: when the numbering does not answer, `invoice` ends with `fail BillingDown`, and its signature promises it with `fails BillingDown`. Nobody handles it, so it goes up to whoever calls: the shell's `buy`, and the use case that `buy` carries out. Two problems say so.",
+        "es": "La facturación aprende que puede fallar: cuando la numeración no responde, `invoice` termina con `fail BillingDown`, y su firma lo promete con `fails BillingDown`. Nadie lo atiende, así que sube a quien llama: el `buy` de la consola, y el caso de uso que `buy` lleva a cabo. Dos problemas lo dicen."
+      },
+      "done": {
+        "ack": {
+          "en": "Got it",
+          "es": "Entendido"
+        }
+      }
+    },
+    {
+      "at": {
+        "panel": "problems"
+      },
+      "text": {
+        "en": "The shell is a boundary, so it says what it fails with: in the `operation buy` line write `fails BillingDown` after `-> int`. The use case says where that failure ends for whoever buys: an outcome that is its end. Under `outcome sold-out` in `requirements.ds` write:\n`outcome billing-down fails BillingDown: the item is paid and no invoice is made`",
+        "es": "La consola es una frontera, así que dice con qué falla: en la línea de `operation buy` escribe `fails BillingDown` detrás de `-> int`. El caso de uso dice dónde termina ese fallo para quien compra: un resultado que es su final. Debajo de `outcome sold-out` en `requirements.ds` escribe:\n`outcome billing-down fails BillingDown: the item is paid and no invoice is made`"
+      },
+      "solution": [
+        {
+          "file": "shop.ds",
+          "replace": "    operation buy(item: string) -> int : UC-00001-1 {\n",
+          "text": "    operation buy(item: string) -> int fails BillingDown : UC-00001-1 {\n"
+        },
+        {
+          "file": "requirements.ds",
+          "below": {
+            "find": "outcome sold-out"
+          },
+          "text": "outcome billing-down fails BillingDown: the item is paid and no invoice is made"
+        }
+      ],
+      "done": {
+        "clean": true,
+        "gone": "W-FAILURE-UNDECLARED"
+      }
+    },
+    {
+      "at": {
+        "file": "requirements.ds",
+        "find": "outcome billing-down"
+      },
+      "text": {
+        "en": "The name after `fails` must be a failure the design has. See what happens when it is not: change `BillingDown` in that outcome to `BankDown`.",
+        "es": "El nombre que va detrás de `fails` tiene que ser un fallo que el diseño tenga. Mira qué pasa cuando no lo es: cambia `BillingDown` por `BankDown` en ese resultado."
+      },
+      "solution": {
+        "file": "requirements.ds",
+        "replace": "outcome billing-down fails BillingDown:",
+        "text": "outcome billing-down fails BankDown:"
+      },
+      "done": {
+        "finding": "W-OUTCOME-FAILURE-UNKNOWN"
+      }
+    },
+    {
+      "at": {
+        "panel": "problems"
+      },
+      "text": {
+        "en": "Nothing in the design is `BankDown`: no type, no signature that may fail with it, no step that does. And `BillingDown` escapes the use case again, because no outcome ends it now. Put `BillingDown` back.",
+        "es": "Nada en el diseño es `BankDown`: ni un tipo, ni una firma que pueda fallar con él, ni un paso que falle con él. Y `BillingDown` vuelve a escaparse del caso de uso, porque ya no lo termina ningún resultado. Vuelve a poner `BillingDown`."
+      },
+      "solution": {
+        "file": "requirements.ds",
+        "replace": "outcome billing-down fails BankDown:",
+        "text": "outcome billing-down fails BillingDown:"
+      },
+      "done": {
+        "clean": true,
+        "gone": "W-OUTCOME-FAILURE-UNKNOWN"
+      }
+    },
+    {
+      "at": {
+        "panel": "problems"
+      },
+      "text": {
+        "en": "A failure that reaches whoever uses the system is not a problem when the use case says where it ends. What is left is information, not a problem: `buy` has no scenario yet for the outcome `billing-down`, the path that writes it down step by step.",
+        "es": "Un fallo que llega a quien usa el sistema no es un problema cuando el caso de uso dice dónde termina. Lo que queda es información, no un problema: `buy` aún no tiene un escenario para el resultado `billing-down`, el camino que lo describe paso a paso."
+      },
+      "done": {
+        "ack": {
+          "en": "Finish",
+          "es": "Terminar"
+        }
+      }
+    }
+  ]
+}
