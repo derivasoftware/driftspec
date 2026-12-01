@@ -34,6 +34,36 @@ A workspace is a folder of `.ds` files read as one. A package or a module may be
 any file, so the files are yours to organise: one per class, one per module, or one for
 everything.
 
+## The language a box is written in
+
+A package or a module may say what its code is written in, with `language:`. What a box holds is
+written in the same language unless it says another, so the field is said once, high up, and
+held down to every box below it.
+
+```ds
+package shop {
+  language: cpp
+  module store {
+    class Cart {
+      + total() -> int
+    }
+  }
+  module web {
+    language: python
+    class Page {
+      + show() -> str
+    }
+  }
+}
+```
+
+driftspec reads no language. It draws the architecture, the boxes, their members and the calls
+between them, never a language's own constructs; a type is written as the code writes it and kept
+as text. The language is for whoever holds the design to its code: argos picks the reader of each
+box by it. Any language is written as one lowercase word (`c`, `cpp`, `go`, `python`, `erlang`).
+`W-LANGUAGE-UNKNOWN` is said only for what looks like a mistake: a name that is not one lowercase
+word, one a letter off a well-known language (`pyhton`), or two languages for one box.
+
 ## The high-level design
 
 From far away you want the boxes, not the classes. A diagram closes them with `close:` and
