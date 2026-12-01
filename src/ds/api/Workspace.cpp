@@ -45,10 +45,15 @@ void Workspace::reload(const Files& files) {
 void Workspace::parse(const Files& files) {
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
   std::map<std::string, drift::core::parse::ParsedFile> kept;
+  std::vector<std::pair<std::string, std::string>> changed;  // what is read again: in one call, through driftcore
   for (const auto& [path, text] : files) {
     const auto held = parsed_.find(path);
-    kept[path] = held != parsed_.end() && held->second.text == text ? held->second : parser.parseText(path, text);
+    if (held != parsed_.end() && held->second.text == text)
+      kept[path] = held->second;
+    else
+      changed.push_back({path, text});
   }
+  for (auto& file : parser.parseAll(changed)) kept[file.path] = std::move(file);
   parsed_ = std::move(kept);
 }
 
