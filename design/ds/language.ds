@@ -672,6 +672,31 @@ module ds {
               tests/integration/drift/ds/check/test_types_as_text.cpp::TestTypesAsText.ABareNameTwoClassesOfThePackageShareWarnsOnceForItsUse
               tests/integration/drift/ds/check/test_static.cpp::TestStatic.CrossModuleReferencesResolveByTheModuleOrByThePackage
           }
+
+          // DS-686, written as a requirement by DS-711 (the Owner, 2026-11-30)
+          requirement REQ-00370-1 {
+            tags: language, lld, module
+            status: draft
+            title: The linker shall link a reference, and judge whether it is ambiguous or soft, by one resolution of its name
+            text:
+              Each reference the binder notes is resolved once, as written in its scope, before anything it causes is
+              declared. That one answer says whether the name is ambiguous (W-NAME-AMBIGUOUS when it resolves to nothing
+              and two classes of the package share it), whether a soft reference relates anything, and what the
+              relation reaches. A later reference resolves against the model as the earlier ones left it.
+            rationale:
+              DS-686 (PERF-0.3): a reference was resolved three times with nothing changing in between, ten per cent of
+              a check on a large workspace. One resolution gives the same answers, and the three judgements can no
+              longer disagree.
+            verification VER-00430-1 {
+              status: draft
+              title: Integration tests confirm a bare name resolves to the one class of its package, warns once when two share it, a type written as text relates only what it names, and a call two overloads match is ambiguous
+              method: test
+              tests:
+                tests/integration/drift/ds/check/test_types_as_text.cpp::TestTypesAsText.ABareNameNoScopeDeclaresIsTheOneClassOfThePackage
+                tests/integration/drift/ds/check/test_types_as_text.cpp::TestTypesAsText.ABareNameTwoClassesOfThePackageShareWarnsOnceForItsUse
+                tests/integration/drift/ds/check/test_overloads.cpp::TestOverloads.ACallIsNarrowedByItsArgumentsAndOneThatTwoStillMatchIsAmbiguous
+            }
+          }
         }
       }
 
