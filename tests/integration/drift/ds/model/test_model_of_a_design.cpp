@@ -131,7 +131,7 @@ TEST_F(TestModelOfADesign, ARenameOntoADeclaredIdentityIsRefused) {
 }
 
 /// The questions the model answers by identity, asked of a design the real steps bound (REQ-00001-1,
-/// CST-00008-2): the order stated, every change followed, answers that are copies.
+/// CST-00008-3): the order stated, every change followed, answers that change nothing in the model.
 class TestIndexOfADesign : public TestModelOfADesign {
  protected:
   void SetUp() override {

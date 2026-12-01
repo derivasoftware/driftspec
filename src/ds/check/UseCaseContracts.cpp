@@ -50,9 +50,9 @@ void UseCaseContracts::checkUseCases() {
   };
   std::map<std::string, std::string> base;
   std::map<std::string, std::vector<model::Relation>> realisedBy;  // copies: the index answers with copies
-  for (const auto& r : model_->index().all()) {
+  model_->index().visitAll([&](const model::Relation& r) {  // read in place, not copied: the walk changes nothing in the model (DS-735)
     const model::Entity* from = model_->find(r.from);
-    if (!from) continue;
+    if (!from) return;
     if (r.kind == "inherits" && from->kind == model::Kind::UseCase) {
       if (isUseCase(r.to))
         base[r.from] = r.to;
@@ -68,7 +68,7 @@ void UseCaseContracts::checkUseCases() {
                                                        r.from + " realises '" + r.to + "', which is not a use case of the workspace",
                                                        r.location, r.from));
     }
-  }
+  });
   // the chain of a use case up to its most generic, never round a cycle
   const auto chain = [&base](const std::string& id) {
     std::vector<std::string> out{id};

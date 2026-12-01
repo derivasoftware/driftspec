@@ -134,11 +134,11 @@ void Derivation::classify() {
 // (two declarations of a reopened box), is a finding.
 void Derivation::fillLanguages() {
   std::map<std::string, std::string> parent;
-  for (const auto& r : model_->index().ofKind("contains")) {
+  model_->index().visitOfKind("contains", [&](const model::Relation& r) {  // read in place (DS-735)
     const model::Entity* from = model_->find(r.from);
     const model::Entity* to = model_->find(r.to);
     if (from && to && (to->kind == model::Kind::Package || to->kind == model::Kind::Module)) parent[r.to] = r.from;
-  }
+  });
   std::vector<std::string> boxes;
   for (const auto& pair : model_->entities())
     if (pair.second.kind == model::Kind::Package || pair.second.kind == model::Kind::Module) boxes.push_back(pair.first);

@@ -47,7 +47,7 @@ diagram T_Requirements {               // the requirements of the playground: wh
 
 diagram T_Constraint {                 // one constraint, with what it governs
   kind: requirement
-  include: CST-00008-2
+  include: CST-00008-3
 }
 
 diagram T_UseCases {                   // what driftspec is for: each use case and the system requirements it answers

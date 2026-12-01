@@ -1,14 +1,14 @@
 ---
 id: BOK-00003-1
 type: guide
-title: The engine answers with copies, never with views into its model
+title: The engine answers with read-only views into its model; a reader copies what it keeps
 tags:
   - model
   - index
   - api
 ---
 
-# The engine answers with copies, never with views into its model
+# The engine answers with read-only views into its model; a reader copies what it keeps
 
 The engine keeps one model of the workspace: entities, the relations between
 them, and an index for finding relations fast. Many readers ask it questions,
@@ -16,31 +16,43 @@ inside the engine (the checks, the drawings, the exports) and outside
 it (the command line, the Python package, the WebAssembly build, the language
 server). The model knows none of them.
 
-## Why a view is dangerous
+This guide used to say the engine answers only with copies. The Owner decided
+otherwise on 2026-12-01 (DS-735): copies are not required. Most readers only
+read, and a copy made for every answer was a fifth of a large check's work.
 
-A view is a pointer, a reference or an iterator into something the model
-owns. It is cheap to hand out and it breaks in two ways.
+## What a view is, and what it may do
 
-- **It can be left pointing at nothing.** The model keeps its relations in a
-  growing list. When a later relation makes the list reallocate, every pointer
-  into the old storage is left dangling. Two readers inside the engine once
-  kept pointers into that list; they keep copies now.
-- **It can change the model.** A reader that holds a mutable view can write
-  through it, and then the model says something nobody declared.
+A view is a reference, a pointer or a visit into something the model owns. The
+engine hands out only **read-only** views. A reader can read through a view and
+can never change the model with it, so the model says only what was declared.
 
-A copy has neither problem. It belongs to the reader, it stays what it was
-when it was made, and nothing the reader does to it reaches the model.
+## How long a view is good (CST-00030-1)
+
+A view breaks when what it points at moves. The rule is one, for every reader:
+
+- **A reader of a loaded workspace:** a view stays valid, and says the same,
+  until that workspace is next loaded or reloaded. Questions, drawings and
+  exports change nothing, so they leave every view good.
+- **Inside a check:** the model is still being made (the linker relates, a
+  derivation declares). A view handed to a walk (`Index::visitAll`,
+  `visitOfKind`) is valid while the walk lasts, and the walk changes nothing in
+  the model.
+
+## What a reader that keeps or changes does
+
+A reader that keeps something beyond a view's life, or wants to change it, makes
+its own copy, and the copy is the reader's. The index still answers with copies
+where a reader asks for a list it will keep (`Index::from`, `to`, `all`). The
+choice is the reader's, made where the reader knows what it needs.
 
 ## Why one contract and no exception
 
-It is tempting to give fast readers a view and slow ones a copy. That makes
-the rule depend on who is asking, and the model cannot know who is asking. A
-rule with exceptions has to be checked case by case, and the case nobody
-checked is the one that breaks. So every reader gets the same contract: the
-relations are read only through the index, and the index answers with copies.
-
-The copies cost little. A design is small next to the memory of the machine
-it runs on, and the time budget is measured with the copies in place.
+It is tempting to give some readers more and others less. That makes the rule
+depend on who is asking, and the model cannot know who is asking. A rule with
+exceptions has to be checked case by case, and the case nobody checked is the
+one that breaks. So every reader gets the same contract: the relations are read
+only through the index, what the index hands out is read-only, and its life is
+the one above.
 
 ## Why the order is the model's
 
@@ -58,12 +70,8 @@ model, or refreshed later, would be stale for part of a check, and a check
 that reads a stale index reports findings about a model that no longer
 exists. Without the index the model gives the same answers, only slower.
 
-## At the edge of the engine
+## At the engine's edge
 
-The same reasoning applies at the boundary. A caller in Python or in a browser
-lives in another runtime with its own memory and its own lifetimes; a view
-into the engine's memory would outlive the model it points into as soon as
-the workspace reloads. So every answer that leaves the engine is a document
-the engine writes, in JSON, with the same shape the command line prints. A
-tool that reads the command line and a tool that calls the package see one
-contract.
+A caller outside the engine (the Python package, the WebAssembly build, the
+command line) still gets a document the engine writes, not a view (CST-00009-1):
+a view would outlive a reload the caller cannot see.
