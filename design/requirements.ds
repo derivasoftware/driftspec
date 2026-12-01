@@ -411,6 +411,21 @@ package driftspec {
   }
 
 
+  constraint CST-00061-1 {
+    status: draft
+    category: release
+    bok: BOK-00008-1
+    title: Every release DriftSpec packages shall name one version in its grammar manifest, its pyproject and the file names of its sdist and wheel, and release-assets shall refuse one that does not
+    text:
+      tools/release_versions.py reads the version from grammar/tree-sitter.json, from pyproject.toml's [project]
+      and from the names of the sdist and the wheel just built, and fails release-assets, naming each place and what
+      it said, when one names none, several, or another version than the rest.
+    rationale:
+      code-f3, 2026-11-30 (DS-638 R1, follow-up R1b, DS-746): the dry run of the 0.3 release bumped only the manifest
+      and packaged a 0.2.42 sdist as 0.3.0.
+    tags: release, version
+  }
+
   constraint CST-00010-1 {
     status: approved
     category: release

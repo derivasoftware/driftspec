@@ -52,3 +52,52 @@ class TestRelease:
         assert "ds" in build["targets"]
         cmake = (ROOT / "CMakeLists.txt").read_text()
         assert re.search(r"install\(\s*TARGETS ds\s+RUNTIME DESTINATION \$\{SKBUILD_SCRIPTS_DIR\}", cmake)
+
+
+def _release_versions():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("release_versions", ROOT / "tools" / "release_versions.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class TestReleaseVersions:
+    """CST-00061-1: release-assets packages a release only when every place names one version (DS-746)."""
+
+    def _release(self, tmp_path, manifest="0.3.0", project="0.3.0", files=("driftspec-0.3.0.tar.gz",
+                 "driftspec-0.3.0-cp310-abi3-manylinux_2_28_x86_64.whl", "driftspec-playground-0.3.0.tar.gz")):
+        (tmp_path / "grammar").mkdir()
+        (tmp_path / "grammar/tree-sitter.json").write_text('{"metadata": {"version": "%s"}}' % manifest)
+        (tmp_path / "pyproject.toml").write_text('[build-system]\nrequires = []\n\n[project]\nname = "driftspec"\n'
+                                                 'version = "%s"\n\n[tool.x]\nversion = "9.9.9"\n' % project)
+        (tmp_path / "release").mkdir()
+        for f in files:
+            (tmp_path / "release" / f).write_text("")
+        rv = _release_versions()
+        return rv.disagreements(rv.versions(tmp_path, tmp_path / "release"))
+
+    def test_a_release_whose_places_all_name_one_version_passes(self, tmp_path):
+        assert self._release(tmp_path) == []
+
+    def test_a_pyproject_left_behind_the_manifest_is_refused_naming_both(self, tmp_path):
+        wrong = self._release(tmp_path, project="0.2.42", files=("driftspec-0.2.42.tar.gz",
+                              "driftspec-0.3.0-cp310-abi3-manylinux_2_28_x86_64.whl"))
+        assert len(wrong) == 1
+        assert "grammar/tree-sitter.json 0.3.0" in wrong[0] and "pyproject.toml 0.2.42" in wrong[0]
+        assert "sdist 0.2.42" in wrong[0]
+
+    def test_a_missing_sdist_or_wheel_is_refused(self, tmp_path):
+        assert self._release(tmp_path, files=("driftspec-0.3.0.tar.gz",)) == ["wheel names no version"]
+
+    def test_wheels_of_two_versions_are_refused(self, tmp_path):
+        wrong = self._release(tmp_path, files=("driftspec-0.3.0.tar.gz",
+                              "driftspec-0.3.0-cp310-abi3-manylinux_2_28_x86_64.whl",
+                              "driftspec-0.2.99-cp310-abi3-manylinux_2_28_x86_64.whl"))
+        assert wrong == ["wheel names several: 0.2.99, 0.3.0"]
+
+    def test_the_repository_names_one_version_in_its_manifest_and_pyproject(self):
+        rv = _release_versions()
+        said = rv.versions(ROOT, ROOT / "no-release-here")
+        assert said["grammar/tree-sitter.json"] == said["pyproject.toml"]
