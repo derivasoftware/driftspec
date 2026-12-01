@@ -453,6 +453,17 @@ package driftspec {
       tests/system/ds/test_qualification.cpp::TestQualification.TheCheckSaysHowMuchCoverageIsOpenAndWhereItIsListed
   }
 
+  verification SVER-00036-1 {
+    status: draft
+    @requirement SREQ-00018-2
+    title: A system test runs check, export, render and query as a user does, at -j1, -j8 and with no -j, over DriftSpec's design and the examples, and finds every output byte for byte the same
+    text:
+      -jN, like make (REQ-00522-1, DS-748): the command line asked from outside. One job is what no -j gives.
+    method: test
+    tests:
+      tests/system/ds/test_jobs_cli.cpp::TestJobsCli.EveryCommandWritesAtEightJobsWhatItWritesAtOne
+  }
+
   verification SVER-00035-1 {
     status: approved
     @requirement SREQ-00012-1
