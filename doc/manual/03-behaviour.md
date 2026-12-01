@@ -289,8 +289,9 @@ diagram CALLTREE_main {
 }
 ```
 
-Each arrow says where the call sits: `⟳` when it is in a loop, which the caller's box names once,
-and the branch or scenario around it (`[folder]`, `[file]`). `visit` calls itself, so the second
+Each box says where its call sits in its caller, as its first line: `⟳` when it is in a loop,
+which the caller's box names once, and the branch or scenario around it (`at ⟳ [folder]`,
+`at ⟳ [file]`). The arrows carry no text, so the calls leaving one box never crowd each other. `visit` calls itself, so the second
 `visit` ends the path, marked as recursion.
 
 The boxes also say how the behaviour can end early. An exit starts where a scenario returns or

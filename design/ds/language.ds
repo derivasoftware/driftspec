@@ -3017,26 +3017,27 @@ module ds {
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.AFunctionPassedAsAnArgumentIsDrawnUsedByTheCallerThatPassesIt
         }
       }
-      requirement REQ-00341-1 {
+      requirement REQ-00341-2 {
         tags: language, diagrams, behaviour
         status: approved
         title: A call tree shall draw a behaviour's call chain by depth and where each of its exits starts and passes up
         text:
           kind: calltree draws, from each function or method its patterns take, a box per call its
           sequences write, in rows by depth and in the order written, as deep as depth: says (one level
-          when it is not written, * for every level). Each arrow says where the call sits: in a loop (the
-          caller's box names it once) and in which branch or scenario. A call back to a function already
+          when it is not written, * for every level). Each box says where its call sits in its caller: in a loop (the
+          caller's box names the loop once) and in which branch or scenario; the arrows carry no text, since
+          many calls leave one box. A call back to a function already
           on the path ends it there, marked as recursion. An exit starts where a scenario returns or fails;
           it passes up through a caller that returns the name it bound the call's result to, and a fail
           through any caller whose attempt does not handle it. No syntax but the kind.
-        rationale: DS-675, the Owner, 2026-11-30: a design made of functions shows its stacks and where errors leave them, from the calls, scenarios and failures it already writes.
-        verification VER-00405-1 {
-          title: Tests confirm a call tree draws a box per call by depth, ends at recursion, and says where each exit starts and passes up
+        rationale: DS-693 revises REQ-00341-1, where each arrow said where its call sits and the labels of the calls leaving one box overlapped (round four). DS-675, the Owner, 2026-11-30: a design made of functions shows its stacks and where errors leave them, from the calls, scenarios and failures it already writes.
+        verification VER-00405-2 {
+          title: Tests confirm a call tree draws a box per call by depth saying where it sits, ends at recursion, and says where each exit starts and passes up
           status: approved
           method: test
           tests:
             tests/integration/drift/ds/render/test_calltree_view.cpp::TestCallTreeView.ABoxPerCallSoAFunctionCalledTwiceIsDrawnTwice
-            tests/integration/drift/ds/render/test_calltree_view.cpp::TestCallTreeView.EachArrowSaysWhereTheCallSitsAndTheCallerSaysTheLoopOnce
+            tests/integration/drift/ds/render/test_calltree_view.cpp::TestCallTreeView.EachBoxSaysWhereItsCallSitsAndTheCallerSaysTheLoopOnce
             tests/integration/drift/ds/render/test_calltree_view.cpp::TestCallTreeView.ExitsAreSaidWhereTheyStartAndWhereTheyPassUp
             tests/integration/drift/ds/render/test_calltree_view.cpp::TestCallTreeView.WhatTheDesignDoesNotDeclareAndWhatIsHandedInSaySo
         }

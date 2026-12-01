@@ -34,19 +34,20 @@ void CallTreeProjector::draw(const query::CallNode& node, drift::core::render::I
     box.title = callee->id;
     if (node.recursion) box.stereotype = "↺ recursion";
   }
-  std::vector<std::string> loops, exits;
+  // where the call sits in its caller is said in its own box, not on the arrow: many calls leave one box, and their
+  // labels met over the arrows (DS-693)
+  std::vector<std::string> where, loops, exits;
+  if (!node.label.empty()) where.push_back("at " + node.label);
   for (const auto& loop : node.loops) loops.push_back("⟳ " + loop);  // said once here, ⟳ on each call in it
   for (const query::Exit& exit : node.exits) exits.push_back(lineOf(exit));
-  for (const auto* lines : {&loops, &exits}) {
+  for (const auto* lines : {&where, &loops, &exits}) {
     if (lines->empty()) continue;
     box.sections.push_back(*lines);
     box.sectionKinds.push_back("attributes");
   }
   out.nodes.push_back(box);
   for (const auto& child : node.children) {
-    drift::core::render::IrEdge edge = drift::core::render::IrEdge::between(node.id, child.id, "call");
-    edge.label = child.label;
-    out.edges.push_back(edge);
+    out.edges.push_back(drift::core::render::IrEdge::between(node.id, child.id, "call"));
     draw(child, out);
   }
 }
