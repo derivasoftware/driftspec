@@ -16,6 +16,7 @@
 #include "drift/ds/check/Selection.hpp"
 #include "drift/ds/check/Step.hpp"
 #include "drift/ds/model/Model.hpp"
+#include "drift/ds/model/NameForm.hpp"
 
 namespace drift {
 namespace ds {
@@ -44,7 +45,7 @@ class Linker : public IStep {
  private:
   void resolveReference(const bind::Reference& reference, const std::string& resolved);
   /// A bare name two classes of its package share: said once for its place, related to nothing (DS-325).
-  bool reportAmbiguous(const bind::Reference& reference, const std::string& resolved);
+  bool reportAmbiguous(const bind::Reference& reference, const std::string& resolved, const model::NameForm& form);
   bool kindAllowed(const bind::Reference& reference, const std::string& target);
   void checkTemplateBound(const bind::Reference& reference);
   /// A behaviour's identity is its resolved subject plus its scenario, wherever it was written.

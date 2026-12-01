@@ -96,7 +96,7 @@ void Model::reportDuplicate(const Entity& entity, const std::string& id, const E
                              entity.location, id));
 }
 
-const Entity* Model::find(const std::string& id) const {
+const Entity* Model::find(std::string_view id) const {
   // the lookup is the const model's own cache of where its entities are: asking it changes no entity (DS-703)
   return lookup_.find(const_cast<std::map<std::string, Entity>&>(entities_), id);
 }

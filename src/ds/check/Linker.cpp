@@ -30,8 +30,9 @@ std::vector<drift::core::finding::Finding> Linker::run() {
   for (const auto& r : context_->notes().references) {
     // resolved once: until resolveReference declares an expected node, nothing here changes what a name resolves to,
     // and a reference was resolved three times (DS-686)
-    const std::string resolved = resolver_->resolve(r.target, r.scope);
-    if (reportAmbiguous(r, resolved)) continue;
+    const model::NameForm form = model::NameForm::of(r.target);  // read once for every question below (DS-734)
+    const std::string resolved = resolver_->resolve(r.target, r.scope, form);
+    if (reportAmbiguous(r, resolved, form)) continue;
     if (r.soft) {
       const model::Entity* e = resolved.empty() ? nullptr : model_->find(resolved);
       if (!e || e->expected) continue;
@@ -45,8 +46,8 @@ std::vector<drift::core::finding::Finding> Linker::run() {
 
 // a bare name two classes of its package share relates nothing, and is said once for each place it is
 // written: an incoherence, not an incompleteness (DS-325)
-bool Linker::reportAmbiguous(const bind::Reference& reference, const std::string& resolved) {
-  const std::vector<std::string> candidates = resolver_->ambiguous(reference.target, reference.scope, resolved);
+bool Linker::reportAmbiguous(const bind::Reference& reference, const std::string& resolved, const model::NameForm& form) {
+  const std::vector<std::string> candidates = resolver_->ambiguous(reference.target, reference.scope, resolved, form);
   if (candidates.empty()) return false;
   const std::string written = reference.target.substr(0, reference.target.find('<'));
   const drift::core::finding::Location& at = reference.location;

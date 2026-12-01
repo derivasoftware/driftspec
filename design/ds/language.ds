@@ -673,6 +673,28 @@ module ds {
               tests/integration/drift/ds/check/test_static.cpp::TestStatic.CrossModuleReferencesResolveByTheModuleOrByThePackage
           }
 
+          // DS-734 (STORE phase 3, consolidated): a reference's name read once
+          requirement REQ-00382-1 {
+            tags: language, lld, module
+            status: draft
+            title: The linker shall read the form of each reference's name once (qualified, absolute, an artefact's name, its stem) and answer every question about the reference from it
+            text:
+              Whether a name is qualified (an @ or a :: outside an overload's parameters), absolute (an @), an
+              artefact's name, and how long it is without its revision are read in one pass when the linker takes the
+              reference; the resolver and the ambiguity check answer from that reading, and the stem is looked up in
+              place. Every answer is the one the separate scans gave.
+            rationale:
+              STORE phase 3 (PHASE3-BIND-LINK.md): the same name was scanned again for each question, several times per
+              reference. One reading, the same answers, fewer instructions.
+            verification VER-00442-1 {
+              status: draft
+              title: An integration test reads the form of every reference DriftSpec's design, the examples and the corpora note, and confirms each agrees with the scans it replaces
+              method: test
+              tests:
+                tests/integration/drift/ds/check/test_name_form.cpp::TestNameForm.EveryReferenceReadsAsTheScansReadIt
+            }
+          }
+
           // DS-733 (STORE phase 3, consolidated): how the walk outward is made, not what it finds
           requirement REQ-00381-1 {
             tags: language, lld, module

@@ -447,6 +447,12 @@ module ds {
         @requirement REQ-00023-1
         @requirement REQ-00169-2
       }
+      // the same with the name's form read already: the name is not scanned again (DS-734)
+      + resolve(name: std::string, scope: std::string, form: model::NameForm) -> std::string {
+        @requirement REQ-00023-1
+        @requirement REQ-00169-2
+        @requirement REQ-00382-1
+      }
       // the classes a bare name could be when two or more of its package share it (DS-325)
       + ambiguous(name: std::string, scope: std::string) -> std::vector<std::string> {
         @requirement REQ-00169-2
@@ -456,6 +462,10 @@ module ds {
       + ambiguous(name: std::string, scope: std::string, resolved: std::string) -> std::vector<std::string> {
         @requirement REQ-00169-2
         @requirement REQ-00253-1
+      }
+      + ambiguous(name: std::string, scope: std::string, resolved: std::string, form: model::NameForm) -> std::vector<std::string> {
+        @requirement REQ-00169-2
+        @requirement REQ-00382-1
       }
       + derives(derived: std::string, base: std::string) -> bool {
         @requirement REQ-00029-2
@@ -663,7 +673,7 @@ module ds {
         @requirement REQ-00053-3
         @constraint CST-00006-1
       }
-      - reportAmbiguous(reference: bind::Reference, resolved: std::string) -> bool {  // a bare name two classes share, said once (DS-325)
+      - reportAmbiguous(reference: bind::Reference, resolved: std::string, form: model::NameForm) -> bool {  // a bare name two classes share, said once (DS-325)
         @requirement REQ-00169-2
       }
       - kindAllowed(reference: bind::Reference, target: std::string) -> bool {
@@ -1111,9 +1121,11 @@ module ds {
       -> defineLoneExtensions()
       self -> context_.notes() -> notes
       loop each reference the notes hold {
-        // resolved once: nothing changes what it resolves to before resolveReference declares an expected node (DS-686)
-        self -> resolver_.resolve(reference.target, reference.scope) -> resolved
-        -> reportAmbiguous(reference, resolved) -> ambiguous
+        // its name's form read once (DS-734), resolved once: nothing changes what it resolves to before
+        // resolveReference declares an expected node (DS-686)
+        local form: model::NameForm
+        self -> resolver_.resolve(reference.target, reference.scope, form) -> resolved
+        -> reportAmbiguous(reference, resolved, form) -> ambiguous
         opt the name is no ambiguity of its package {
           -> resolveReference(reference, resolved)
         }
@@ -1323,7 +1335,13 @@ module ds {
 
     // How a name resolves: one scenario per place it can be found. The default is the
     // common one, found in a scope, walking outward from where it was written.
-    sequence Resolver::resolve {
+    sequence Resolver::resolve(std::string, std::string) {
+      local form: model::NameForm  // the name's form, read here (DS-734)
+      -> resolve(name, scope, form) -> found
+      return found
+    }
+
+    sequence Resolver::resolve(std::string, std::string, model::NameForm) {
       local bare: std::string
       local s: model::Scope
       local written: model::ArtefactName
@@ -1391,7 +1409,7 @@ module ds {
 
     // A bare name two classes of its package share relates nothing, and is said once for each place it is written
     sequence Linker::reportAmbiguous {
-      self -> resolver_.ambiguous(reference.target, reference.scope, resolved) -> candidates
+      self -> resolver_.ambiguous(reference.target, reference.scope, resolved, form) -> candidates
       opt no candidates: the name is no ambiguity / clear {
         return false
       }

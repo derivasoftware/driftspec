@@ -324,11 +324,22 @@ module ds {
         @requirement REQ-00035-1
       }
     }
+    // what a written name is, read once (DS-734): the linker and the resolver answer every question from it
+    dataclass NameForm {
+      @requirement REQ-00382-1
+      + qualified: bool            // an @ or a :: outside an overload's parameters
+      + absolute: bool             // an @
+      + artefact: bool             // an artefact's name, bare or with its revision
+      + stem: std::size_t          // how long it is without its revision, as withoutRevision cuts it
+      + static of(name: std::string) -> NameForm
+    }
+
     class ArtefactName <<==>> {   // a process artefact's name: REQ-00001-2
       @requirement REQ-00043-1
       - text_: std::string
       + ArtefactName(text: std::string)
       + static matches(text: std::string) -> bool
+      + static partsOf(text: std::string, lastDash: std::size_t) -> int   // the one count NameForm reads (DS-734)
       + text() -> std::string
       + hasRevision() -> bool
       + withoutRevision() -> ArtefactName
@@ -1352,7 +1363,7 @@ module ds {
         @constraint CST-00002-1
         @requirement REQ-00164-1
       }
-      + find(id: std::string) -> Entity      // read only, as declare's
+      + find(id: std::string_view) -> Entity      // read only, as declare's; by a view, so a stem is looked up in place (DS-734)
       + annotate(id: std::string, key: std::string, value: std::string) -> void   // one field; nothing an entity is indexed by (DS-346)
       + refine(later: Entity) -> void        // the body of a class on an operator its header set declared: fields, flags, parameters, where
       + relate(relation: Relation) -> void
