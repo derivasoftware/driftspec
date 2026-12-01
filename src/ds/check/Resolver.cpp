@@ -10,15 +10,31 @@ namespace drift {
 namespace ds {
 namespace check {
 
+// a scope's levels are its text read outward, so they are computed once per scope; what each level finds is asked of
+// the model every time (DS-733)
+const std::vector<std::string>& Resolver::levelsOf(const std::string& scope) const {
+  const auto kept = levels_.find(scope);
+  if (kept != levels_.end()) return kept->second;
+  std::vector<std::string> levels;
+  for (std::string s = scope; !s.empty(); s = model::Scope(s).outer().text()) levels.push_back(s);
+  return levels_.emplace(scope, std::move(levels)).first->second;
+}
+
+bool Resolver::keepsQualified(const std::string& level, const std::string& name) const {
+  // as Scope::qualify writes it: after a package's @ the name follows at once, else after ::
+  candidate_.assign(level);
+  if (level.back() != '@') candidate_.append("::");
+  candidate_.append(name);
+  return model_.find(candidate_) != nullptr;
+}
+
 std::string Resolver::resolve(const std::string& name, const std::string& scope) const {
   // a bare name is looked for from the innermost scope outward first: a class Cart beside its user wins over
   // a root package named Cart (DS-224); a qualified name, an artefact or a root package is found as written
   const bool walkedFirst = !model::Identity(name).isQualified() && !model::ArtefactName::matches(name);
   if (walkedFirst) {
-    for (std::string s = scope; !s.empty(); s = model::Scope(s).outer().text()) {
-      const std::string candidate = model::Scope(s).qualify(name).text();
-      if (candidate != name && model_.find(candidate)) return candidate;
-    }
+    for (const std::string& s : levelsOf(scope))
+      if (keepsQualified(s, name) && candidate_ != name) return candidate_;
   }
   if (model_.find(name)) return name;  // a full id (pkg@mod::Class), a global artefact, a package
   const std::string bare = model::ArtefactName(name).withoutRevision().text();
@@ -27,10 +43,8 @@ std::string Resolver::resolve(const std::string& name, const std::string& scope)
   // a bare name was walked already, every candidate but the name itself, which was tried just above: walked again it
   // finds nothing, so only a qualified name or an artefact walks here (DS-506)
   if (!walkedFirst) {
-    for (std::string s = scope; !s.empty(); s = model::Scope(s).outer().text()) {
-      const std::string candidate = model::Scope(s).qualify(name).text();
-      if (model_.find(candidate)) return candidate;
-    }
+    for (const std::string& s : levelsOf(scope))
+      if (keepsQualified(s, name)) return candidate_;
   }
   // a bare name that no scope on the way declares: the class of that name in the same package, as the code
   // imports it from a sibling module (`Plan` written in cli for plan::Plan). Two classes of the name: none,
