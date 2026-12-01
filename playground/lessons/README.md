@@ -47,6 +47,7 @@ that shows what it taught.
 | 19 | A machine that is checked | a state computed by a rule over what the class holds (`Paid if status = Paid, not cancelled`); the rules exclude each other (`W-STATE-OVERLAP`, with the cart that is in two); the start is derived from the defaults; the behaviours call the events in an order the machine allows (`W-STATE-ORDER`); the machine as a table, `kind: table` | `TB_Cart`, `ST_Cart` |
 | 20 | A machine that ends | `final` states: where a life ends, drawn with an arrow to the end; nothing leaves a final state (`W-STATE-LEAVES-FINAL`), and a move that would is the mistake, not the promise | `ST_Cart` with its start and its two ends |
 | 21 | An outcome that is a failure | a failure that reaches the use case (`W-FAILURE-UNDECLARED` at the shell's boundary and at the use case); the boundary says `fails`, and an outcome says it is the failure's end, `outcome billing-down fails BillingDown`; a failure nobody names is `W-OUTCOME-FAILURE-UNKNOWN` | `UC-00001-1` with the end of `BillingDown` |
+| 22 | One name, several operations | overloads: `Money::of(int)` and `Money::of(int, int)`, each its name with its types; a call told by the count of its arguments; a third that takes as many is `W-NAME-AMBIGUOUS` and gets a name of its own; a behaviour named by its types, `sequence Money::of(int, int)` | `CL_Store` with `Money`'s makers |
 
 Notes for writing a lesson:
 
