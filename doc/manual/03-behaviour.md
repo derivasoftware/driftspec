@@ -356,6 +356,29 @@ A function that is never called by name but handed in as an argument, to be call
 parameter, is reached through the call made through that parameter, and only on the way that
 hands it in: a stack of it goes up through the caller that passed it, not through every caller.
 
+## The marks of the call diagrams
+
+What the calls diagram, the call tree and the callers diagram write on their boxes and arrows:
+
+| Mark | Where | What it says |
+|---|---|---|
+| `«private»` | a function's box | it is private (`-`): only its own module calls it |
+| `«not in the design»` | a call tree's box | the design declares nothing by this name: `fopen()` |
+| `«through handler»` | a call tree's box | the call is made through the parameter `handler`; its title names the contract it reaches |
+| dashed arrow `handler` | calls diagram | a call through the parameter `handler`, to the contract it reaches |
+| dashed arrow `passes as reader` | calls diagram | the caller passes this function as the argument `reader`: it uses it without calling it |
+| `calls fopen, fclose` | calls diagram, a caller's box | what it calls that the design does not declare |
+| `⟳ each line` | a call tree's box | the loop its calls sit in, named once |
+| `at ⟳ [pair]` | a call tree's box | where its call sits in its caller: in the loop, in the branch or scenario `pair` |
+| `✖ open-failed → return -1` | a call tree's box | an exit that starts in this call: the scenario it ends and what it returns or fails with |
+| `↑ read-failed → return -3 (from ini_parse_file)` | a call tree's box | an exit of a callee that passes up through this call, and where it starts |
+| `«↺ recursion»`, `↺`, `«↺ already in the stack»`, `↺ back to …` | a call tree's box, a callers diagram's arrow, a stack's last frame and its heading | the call goes back to a function already on the path: the path ends there |
+| `«target»` | a callers diagram's box | the function asked about |
+| `«entry»` | a callers diagram's box | a public function nothing in the design calls: where a way to the target starts |
+| `«public»` | a callers diagram's box | a public function something in the design calls: a way may start here too |
+| `#0` … `#3`, `calls #0 …` | a stack of `show: stacks` | the frames of one way, the target first; each frame says where its call to the one above sits |
+| `handed in by …` | a callers diagram's arrow | the function is reached through a parameter only on the way that hands it in |
+
 ## Failures
 
 An operation says what it may fail with (`fails SoldOut`). A sequence ends a path with
