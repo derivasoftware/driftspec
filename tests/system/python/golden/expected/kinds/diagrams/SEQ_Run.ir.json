@@ -141,6 +141,16 @@
       "title": "hola@core::Greeter"
     },
     {
+      "classifier": "call",
+      "id": "hola@app::App::run::sequence::m1|expanded",
+      "kind": "frame",
+      "label": "call Greeter::greet",
+      "span": [
+        4,
+        7
+      ]
+    },
+    {
       "classifier": "participant",
       "href": "#hola@core::Style",
       "id": "hola@core::Style|style",

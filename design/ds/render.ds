@@ -450,7 +450,7 @@ module ds {
       - refs metamodel_: model::Metamodel
       + SequenceProjector(model: model::Model, metamodel: model::Metamodel)
       + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
-        @requirement REQ-00049-3
+        @requirement REQ-00049-4
         @requirement REQ-00056-1
         @requirement REQ-00129-1
         @requirement REQ-00130-1
@@ -468,7 +468,7 @@ module ds {
     // what a sequence diagram is built of, behaviour by behaviour: its lifelines and messages, as the sequence projector
     // follows the calls
     class SequenceBuilder {
-      @requirement REQ-00049-3
+      @requirement REQ-00049-4
       + owns many nodes: std::vector<driftcore@drift@core::render::IrNode>   // the lifelines, in the order they are met
       + owns many edges: std::vector<driftcore@drift@core::render::IrEdge>   // the messages, each with its order
       + order: int                             // the order the next message takes

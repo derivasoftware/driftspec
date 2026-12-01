@@ -142,6 +142,26 @@
       "title": "driftspec@ds@app"
     },
     {
+      "classifier": "call",
+      "id": "driftspec@ds@cli::check::sequence/errors::m0|expanded",
+      "kind": "frame",
+      "label": "call main/check-errors",
+      "span": [
+        2,
+        8
+      ]
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@app::main::sequence/check-errors::m0|expanded",
+      "kind": "frame",
+      "label": "call loadWorkspace",
+      "span": [
+        3,
+        7
+      ]
+    },
+    {
       "classifier": "opt",
       "id": "driftspec@ds@app::loadWorkspace::sequence::f0",
       "kind": "frame",

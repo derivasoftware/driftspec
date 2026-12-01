@@ -1226,6 +1226,46 @@
       "title": "driftspec@ds@app"
     },
     {
+      "classifier": "call",
+      "id": "driftspec@ds@cli::check::sequence::m0|expanded",
+      "kind": "frame",
+      "label": "call main/check",
+      "span": [
+        2,
+        117
+      ]
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@app::main::sequence/check::m0|expanded",
+      "kind": "frame",
+      "label": "call check",
+      "span": [
+        3,
+        116
+      ]
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@app::check::sequence::m0|expanded",
+      "kind": "frame",
+      "label": "call loadWorkspace",
+      "span": [
+        4,
+        109
+      ]
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@app::loadWorkspace::sequence::m2|expanded",
+      "kind": "frame",
+      "label": "call load",
+      "span": [
+        8,
+        108
+      ]
+    },
+    {
       "classifier": "participant",
       "href": "#driftspec@ds@parse::Parser",
       "id": "driftspec@ds@parse::Parser|parser",
@@ -1237,6 +1277,36 @@
       "title": "driftspec@ds@parse::Parser"
     },
     {
+      "classifier": "call",
+      "id": "driftspec@ds@app::load::sequence::m0|expanded",
+      "kind": "frame",
+      "label": "call Parser::parseDirectory",
+      "span": [
+        9,
+        32
+      ]
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@parse::Parser::parseDirectory::sequence::m3|expanded",
+      "kind": "frame",
+      "label": "call Parser::parseFile",
+      "span": [
+        15,
+        31
+      ]
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@parse::Parser::parseFile::sequence::m1|expanded",
+      "kind": "frame",
+      "label": "call Parser::parseText",
+      "span": [
+        17,
+        30
+      ]
+    },
+    {
       "classifier": "participant",
       "href": "#driftspec@ds@parse::SyntaxError",
       "id": "driftspec@ds@parse::SyntaxError|error",
@@ -1246,6 +1316,16 @@
         "location": "design/ds/parse.ds:156"
       },
       "title": "driftspec@ds@parse::SyntaxError"
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@parse::Parser::parseText::sequence::m0|expanded",
+      "kind": "frame",
+      "label": "call SyntaxError::place",
+      "span": [
+        18,
+        29
+      ]
     },
     {
       "classifier": "opt",
@@ -1405,6 +1485,16 @@
       "title": "driftspec@ds@api::Api"
     },
     {
+      "classifier": "call",
+      "id": "driftspec@ds@app::load::sequence::m1|expanded",
+      "kind": "frame",
+      "label": "call Api::load",
+      "span": [
+        35,
+        107
+      ]
+    },
+    {
       "classifier": "participant",
       "href": "#driftspec@ds@bind::Binder",
       "id": "driftspec@ds@bind::Binder|binder",
@@ -1414,6 +1504,16 @@
         "location": "design/ds/bind.ds:159"
       },
       "title": "driftspec@ds@bind::Binder"
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@api::Api::load::sequence::m0|expanded",
+      "kind": "frame",
+      "label": "call Binder::bind",
+      "span": [
+        37,
+        74
+      ]
     },
     {
       "classifier": "participant",
@@ -1438,6 +1538,16 @@
       "title": "driftspec@ds@bind::BindContext"
     },
     {
+      "classifier": "call",
+      "id": "driftspec@ds@bind::Binder::bind::sequence::m1|expanded",
+      "kind": "frame",
+      "label": "call BindContext::children",
+      "span": [
+        40,
+        74
+      ]
+    },
+    {
       "classifier": "participant",
       "href": "#driftspec@ds@bind::Dispatch",
       "id": "driftspec@ds@bind::Dispatch|dispatch",
@@ -1447,6 +1557,16 @@
         "location": "design/ds/bind.ds:397"
       },
       "title": "driftspec@ds@bind::Dispatch"
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@bind::BindContext::children::sequence::m0|expanded",
+      "kind": "frame",
+      "label": "call Dispatch::bindChildren",
+      "span": [
+        41,
+        74
+      ]
     },
     {
       "classifier": "participant",
@@ -1460,6 +1580,26 @@
       "title": "driftspec@ds@bind::INodeBinder"
     },
     {
+      "classifier": "call",
+      "id": "driftspec@ds@bind::Dispatch::bindChildren::sequence::m1|expanded",
+      "kind": "frame",
+      "label": "call INodeBinder::bind",
+      "span": [
+        44,
+        74
+      ]
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@bind::INodeBinder::bind::sequence::m0|expanded",
+      "kind": "frame",
+      "label": "call BindContext::declare",
+      "span": [
+        45,
+        62
+      ]
+    },
+    {
       "classifier": "participant",
       "href": "#driftspec@ds@model::Model",
       "id": "driftspec@ds@model::Model|model",
@@ -1469,6 +1609,26 @@
         "location": "design/ds/model.ds:1000"
       },
       "title": "driftspec@ds@model::Model"
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@bind::BindContext::declare::sequence::m0|expanded",
+      "kind": "frame",
+      "label": "call Model::declare",
+      "span": [
+        46,
+        61
+      ]
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@model::Model::declare::sequence::m0|expanded",
+      "kind": "frame",
+      "label": "call Model::indexEntity",
+      "span": [
+        47,
+        52
+      ]
     },
     {
       "classifier": "participant",
@@ -1520,6 +1680,16 @@
       "span": [
         51,
         52
+      ]
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@model::Model::declare::sequence::m4|expanded",
+      "kind": "frame",
+      "label": "call Model::reportDuplicate",
+      "span": [
+        57,
+        59
       ]
     },
     {
@@ -1577,6 +1747,46 @@
       "span": [
         56,
         59
+      ]
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@bind::INodeBinder::bind::sequence::m1|expanded",
+      "kind": "frame",
+      "label": "call BindContext::annotate",
+      "span": [
+        65,
+        67
+      ]
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@bind::BindContext::annotate::sequence::m0|expanded",
+      "kind": "frame",
+      "label": "call Model::annotate",
+      "span": [
+        66,
+        67
+      ]
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@bind::INodeBinder::bind::sequence::m2|expanded",
+      "kind": "frame",
+      "label": "call BindContext::relate",
+      "span": [
+        69,
+        73
+      ]
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@bind::BindContext::relate::sequence::m0|expanded",
+      "kind": "frame",
+      "label": "call Model::relate",
+      "span": [
+        70,
+        73
       ]
     },
     {
@@ -1640,6 +1850,16 @@
       ]
     },
     {
+      "classifier": "call",
+      "id": "driftspec@ds@api::Api::load::sequence::m1|expanded",
+      "kind": "frame",
+      "label": "call Api::stepsFor",
+      "span": [
+        76,
+        83
+      ]
+    },
+    {
       "classifier": "participant",
       "href": "#driftspec@ds@check::Selection",
       "id": "driftspec@ds@check::Selection",
@@ -1691,6 +1911,16 @@
         "location": "design/ds/check.ds:9"
       },
       "title": "driftspec@ds@check"
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@api::Api::load::sequence::m2|expanded",
+      "kind": "frame",
+      "label": "call steps",
+      "span": [
+        86,
+        89
+      ]
     },
     {
       "classifier": "participant",
@@ -1746,6 +1976,16 @@
       "title": "driftspec@ds@check::Checker"
     },
     {
+      "classifier": "call",
+      "id": "driftspec@ds@api::Api::load::sequence::m4|expanded",
+      "kind": "frame",
+      "label": "call Checker::run",
+      "span": [
+        94,
+        102
+      ]
+    },
+    {
       "classifier": "participant",
       "href": "#driftspec@ds@model::Model",
       "id": "driftspec@ds@model::Model|model_",
@@ -1755,6 +1995,16 @@
         "location": "design/ds/model.ds:1000"
       },
       "title": "driftspec@ds@model::Model"
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@check::Checker::run::sequence::m3|expanded",
+      "kind": "frame",
+      "label": "call Model::cover",
+      "span": [
+        100,
+        102
+      ]
     },
     {
       "classifier": "loop",
@@ -1794,6 +2044,16 @@
       "span": [
         98,
         98
+      ]
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@api::Api::load::sequence::m5|expanded",
+      "kind": "frame",
+      "label": "call Model::withdrawEchoes",
+      "span": [
+        104,
+        106
       ]
     },
     {

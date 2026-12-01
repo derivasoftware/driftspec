@@ -124,6 +124,16 @@
       "title": "hola@app"
     },
     {
+      "classifier": "call",
+      "id": "hola@shell::greet::sequence/empty-name::m0|expanded",
+      "kind": "frame",
+      "label": "call main/empty-name",
+      "span": [
+        2,
+        6
+      ]
+    },
+    {
       "classifier": "participant",
       "href": "#hola@app::App",
       "id": "hola@app::App|app",
@@ -133,6 +143,16 @@
         "location": "kinds/app/App.ds:6"
       },
       "title": "hola@app::App"
+    },
+    {
+      "classifier": "call",
+      "id": "hola@app::main::sequence/empty-name::m0|expanded",
+      "kind": "frame",
+      "label": "call App::run/empty-name",
+      "span": [
+        3,
+        5
+      ]
     },
     {
       "classifier": "participant",

@@ -183,6 +183,16 @@
       "title": "hola@app"
     },
     {
+      "classifier": "call",
+      "id": "hola@shell::greet::sequence::m0|expanded",
+      "kind": "frame",
+      "label": "call main",
+      "span": [
+        2,
+        12
+      ]
+    },
+    {
       "classifier": "participant",
       "href": "#hola@app::App",
       "id": "hola@app::App|app",
@@ -194,6 +204,16 @@
       "title": "hola@app::App"
     },
     {
+      "classifier": "call",
+      "id": "hola@app::main::sequence::m0|expanded",
+      "kind": "frame",
+      "label": "call App::run",
+      "span": [
+        3,
+        11
+      ]
+    },
+    {
       "classifier": "participant",
       "href": "#hola@core::Greeter",
       "id": "hola@core::Greeter|greeter",
@@ -203,6 +223,16 @@
         "location": "kinds/core/Greeter.ds:7"
       },
       "title": "hola@core::Greeter"
+    },
+    {
+      "classifier": "call",
+      "id": "hola@app::App::run::sequence::m1|expanded",
+      "kind": "frame",
+      "label": "call Greeter::greet",
+      "span": [
+        6,
+        9
+      ]
     },
     {
       "classifier": "participant",

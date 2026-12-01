@@ -287,14 +287,14 @@ module ds {
 
     // a behaviour a sequence diagram takes, and the scenario it follows (* for every branch)
     dataclass Behaviour {
-      @requirement REQ-00049-3
+      @requirement REQ-00049-4
       + refs sequence: model::Entity
       + path: std::string
     }
 
     // the behaviours its patterns name (a subject, a scenario, a prefix) and who takes part in them
     class SequenceFilter : IFilter {
-      @requirement REQ-00049-3
+      @requirement REQ-00049-4
       @requirement REQ-00056-1
       @requirement REQ-00129-1
       - refs metamodel_: model::Metamodel     // the language its cut is read in (DS-351)
@@ -492,7 +492,7 @@ module ds {
     // the ways through the behaviours of one model (DS-185)
     class Walker {
       @requirement REQ-00073-2
-      @requirement REQ-00049-3
+      @requirement REQ-00049-4
       - refs model_: model::Model
       + Walker(model: model::Model)
       // the messages a behaviour takes along a scenario, each with where it goes on: the one place that says it
