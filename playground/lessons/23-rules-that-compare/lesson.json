@@ -1,0 +1,165 @@
+{
+  "title": {
+    "en": "23 · Rules that compare",
+    "es": "23 · Reglas que comparan"
+  },
+  "version": 1,
+  "open": "shop.ds",
+  "steps": [
+    {
+      "write": [
+        {
+          "file": "requirements.ds",
+          "below": {
+            "find": "requirement REQ-00004-1"
+          },
+          "text": "requirement REQ-00006-1: Every flag of the store shall start false"
+        },
+        {
+          "file": "shop.ds",
+          "below": {
+            "find": "rule store-calls-no-billing",
+            "after": "}"
+          },
+          "text": "rule flags-start-false {\n  title: A boolean attribute of the store starts false\n  @requirement REQ-00006-1\n  for attribute a in shop@store\n  where a.type = \"bool\"\n  holds a.default = false\n}"
+        }
+      ],
+      "at": {
+        "file": "shop.ds",
+        "find": "rule flags-start-false"
+      },
+      "text": {
+        "en": "A rule can compare what an entity holds. `a.type` and `a.default` are fields of each attribute, as it is written: `- gift: bool = false` has the type `bool` and the default `false`. A text is compared as it is written, between quotes; `true` and `false` are words of their own, never a variable. This rule says that every flag of the store starts false, and today they all do.",
+        "es": "Una regla puede comparar lo que guarda una entidad. `a.type` y `a.default` son campos de cada atributo, tal como está escrito: `- gift: bool = false` tiene el tipo `bool` y el valor por defecto `false`. Un texto se compara tal como se escribe, entre comillas; `true` y `false` son palabras propias, nunca una variable. Esta regla dice que todo indicador de la tienda empieza en falso, y hoy todos lo hacen."
+      },
+      "done": {
+        "ack": {
+          "en": "Got it",
+          "es": "Entendido"
+        }
+      }
+    },
+    {
+      "at": {
+        "file": "store/Line.ds",
+        "find": "- gift: bool = false"
+      },
+      "text": {
+        "en": "A line can come wrapped. Under `- gift: bool = false` in `Line`, write:\n`- wrapped: bool = true`",
+        "es": "Una línea puede venir envuelta. Debajo de `- gift: bool = false` en `Line`, escribe:\n`- wrapped: bool = true`"
+      },
+      "solution": {
+        "file": "store/Line.ds",
+        "below": {
+          "find": "- gift: bool = false"
+        },
+        "text": "- wrapped: bool = true"
+      },
+      "done": {
+        "finding": "E-RULE-BROKEN"
+      }
+    },
+    {
+      "at": {
+        "panel": "problems"
+      },
+      "text": {
+        "en": "The rule is broken, and the problem names the attribute that breaks it: `Line::wrapped` starts `true`. A line is wrapped when someone asks for it. Change `true` to `false`.",
+        "es": "La regla se incumple, y el problema nombra el atributo que la incumple: `Line::wrapped` empieza en `true`. Una línea se envuelve cuando alguien lo pide. Cambia `true` por `false`."
+      },
+      "solution": {
+        "file": "store/Line.ds",
+        "replace": "- wrapped: bool = true",
+        "text": "- wrapped: bool = false"
+      },
+      "done": {
+        "clean": true,
+        "gone": "E-RULE-BROKEN"
+      }
+    },
+    {
+      "write": [
+        {
+          "file": "requirements.ds",
+          "below": {
+            "find": "requirement REQ-00006-1"
+          },
+          "text": "requirement REQ-00007-1: Every class of the store shall be named in capitals, as the code names it"
+        },
+        {
+          "file": "shop.ds",
+          "below": {
+            "find": "rule flags-start-false",
+            "after": "}"
+          },
+          "text": "rule classes-in-capitals {\n  title: A class of the store is named in capitals\n  @requirement REQ-00007-1\n  for class c in shop@store\n  holds name(c) matches \"^[A-Z][A-Za-z]*$\"\n}"
+        }
+      ],
+      "at": {
+        "file": "shop.ds",
+        "find": "rule classes-in-capitals"
+      },
+      "text": {
+        "en": "A rule can also read what an entity is: `name(c)` is its name, `id(c)` its whole identity and `kind(c)` its kind, `class` here. `matches` holds a text against a pattern, written as a regular expression between quotes. This one wants every class of the store named in capitals: a capital first, then letters only.",
+        "es": "Una regla también puede leer qué es una entidad: `name(c)` es su nombre, `id(c)` su identidad completa y `kind(c)` su tipo, aquí `class`. `matches` compara un texto con un patrón, escrito como expresión regular entre comillas. Esta quiere que toda clase de la tienda se llame con mayúsculas: una mayúscula primero y después solo letras."
+      },
+      "done": {
+        "ack": {
+          "en": "Got it",
+          "es": "Entendido"
+        }
+      }
+    },
+    {
+      "at": {
+        "panel": "code"
+      },
+      "text": {
+        "en": "Wrapping becomes a class of its own. Create the file `store/GiftWrap.ds` with:\n`package shop {`\n`  module store {`\n`    class gift_wrap { }`\n`  }`\n`}`",
+        "es": "El envoltorio pasa a ser una clase propia. Crea el archivo `store/GiftWrap.ds` con:\n`package shop {`\n`  module store {`\n`    class gift_wrap { }`\n`  }`\n`}`"
+      },
+      "solution": {
+        "file": "store/GiftWrap.ds",
+        "end": true,
+        "text": "package shop {\n  module store {\n    class gift_wrap { }\n  }\n}"
+      },
+      "done": {
+        "finding": "E-RULE-BROKEN"
+      }
+    },
+    {
+      "at": {
+        "panel": "problems"
+      },
+      "text": {
+        "en": "`gift_wrap` does not match `^[A-Z][A-Za-z]*$`: it starts with a small letter and holds an underscore. Name the class as the store names its classes: change `gift_wrap` to `GiftWrap` in the class line.",
+        "es": "`gift_wrap` no encaja con `^[A-Z][A-Za-z]*$`: empieza en minúscula y lleva un guion bajo. Nombra la clase como la tienda nombra sus clases: cambia `gift_wrap` por `GiftWrap` en la línea de la clase."
+      },
+      "solution": {
+        "file": "store/GiftWrap.ds",
+        "replace": "class gift_wrap { }",
+        "text": "class GiftWrap { }"
+      },
+      "done": {
+        "clean": true,
+        "gone": "E-RULE-BROKEN",
+        "entity": "shop@store::GiftWrap"
+      }
+    },
+    {
+      "at": {
+        "panel": "problems"
+      },
+      "text": {
+        "en": "Two rules that compare, one over what the store holds and one over what it is called. Each is checked on every change, and each names the entity that breaks it.",
+        "es": "Dos reglas que comparan, una sobre lo que guarda la tienda y otra sobre cómo se llama lo que hay en ella. Las dos se comprueban en cada cambio, y cada una nombra la entidad que la incumple."
+      },
+      "done": {
+        "ack": {
+          "en": "Finish",
+          "es": "Terminar"
+        }
+      }
+    }
+  ]
+}

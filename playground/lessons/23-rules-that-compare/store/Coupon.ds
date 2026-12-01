@@ -1,0 +1,8 @@
+package shop {
+  module store {
+    dataclass Coupon {
+      - code: std::string
+      - percent: int
+    }
+  }
+}
