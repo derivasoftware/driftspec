@@ -41,6 +41,7 @@ TEST(TestJobsCli, EveryCommandWritesAtEightJobsWhatItWritesAtOne) {
     ASSERT_NE(one.find("exit "), std::string::npos) << command;  // ds ran and said how it ended
     EXPECT_EQ(ds(command + " -j8"), one) << command;
     EXPECT_EQ(ds(command), one) << command << ": no -j is one job";
+    EXPECT_EQ(ds(command + " -j4000"), one) << command << ": past the machine's threads is the machine's threads";
   }
 }
 
