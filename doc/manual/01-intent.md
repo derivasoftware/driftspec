@@ -319,3 +319,7 @@ diagram TB_Requirements {
   column proved: v where v verifies r
 }
 ```
+
+`examples/lending` is a whole library written this way: three promises of the system refined into
+what its loans must do, two constraints, a verification of each kind, two use cases carried out
+by a command line, and the requirement diagrams and tables that read them.

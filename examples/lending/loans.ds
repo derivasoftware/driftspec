@@ -1,0 +1,121 @@
+package lending {
+
+  // the desk is the library's command line: each use case is carried out by one of its operations
+  interface desk {
+    kind: cli
+    operation borrow(member: string, book: string) -> int : UC-00001-1 {
+      command: library borrow <member> <book>
+      exit 0: default
+      exit 2: refused
+      exit 3: unavailable
+    }
+    operation give-back(book: string) -> int : UC-00002-1 {
+      command: library give-back <book>
+      exit 0: default
+      exit 4: late
+    }
+  }
+
+  sequence desk::borrow {
+    local loans: loans::Loans
+    self -> loans.lend(member, book) -> code
+    alt the member may not borrow / refused {
+      return 2
+    } else {
+      opt the book is lent / unavailable {
+        return 3
+      }
+    }
+    return 0
+  }
+
+  sequence desk::give-back {
+    local loans: loans::Loans
+    self -> loans.receive(book) -> days
+    opt the book is late / late {
+      return 4
+    }
+    return 0
+  }
+
+  module loans {
+    // ---- what this part must do to keep the system's promises -----------------------------
+    requirement REQ-00001-1 {
+      @refines SREQ-00001-1
+      title: Loans shall refuse a member who holds three books or owes a charge
+      status: approved
+      verification VER-00001-1 {
+        title: Unit tests confirm a member with three books or a charge is refused
+        status: approved
+        method: test
+        tests:
+          tests/test_loans.py::TestLoans::test_refuses_three_books
+          tests/test_loans.py::TestLoans::test_refuses_a_charge
+      }
+    }
+    requirement REQ-00002-1 {
+      @refines SREQ-00001-1
+      title: Loans shall record each loan with the day it is due, three weeks from the day it is lent
+      status: approved
+      verification VER-00002-1 {
+        title: Unit tests confirm a loan is due three weeks after it is lent
+        status: approved
+        method: test
+        tests:
+          tests/test_loans.py::TestLoans::test_due_in_three_weeks
+      }
+    }
+    requirement REQ-00003-1 {
+      @refines SREQ-00002-1
+      title: Loans shall charge a member ten cents for each day a book comes back late
+      status: approved
+      verification VER-00003-1 {
+        title: Unit tests confirm the charge is ten cents a day late
+        status: approved
+        method: test
+        tests:
+          tests/test_loans.py::TestLoans::test_charges_ten_cents_a_day
+      }
+    }
+    requirement REQ-00004-1 {
+      @refines SREQ-00003-1
+      title: Loans shall list the loans due within two days
+      status: draft
+      verification VER-00004-1 {
+        title: An inspection of the reminder list confirms it holds the loans due within two days
+        status: draft
+        method: inspection
+      }
+    }
+
+    class Member {
+      @constraint CST-00001-1
+      + name: string
+      + charge: int
+      + books() -> int
+    }
+
+    class Loan {
+      @requirement REQ-00002-1
+      - refs member: Member
+      + book: string
+      + due: int
+    }
+
+    class Loans {
+      @constraint CST-00002-1
+      - owns many loans: std::vector<Loan>
+      - refs members: std::map<string, Member>
+      + lend(member: string, book: string) -> int {
+        @requirement REQ-00001-1
+        @requirement REQ-00002-1
+      }
+      + receive(book: string) -> int {
+        @requirement REQ-00003-1
+      }
+      + due(days: int) -> std::vector<Loan> {
+        @requirement REQ-00004-1
+      }
+    }
+  }
+}
