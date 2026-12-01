@@ -1,0 +1,36 @@
+// the promises, each with what keeps it and what proves it
+diagram REQ_Lending {
+  kind: requirement
+  include: lending@*
+}
+
+// one use case on its own: its title, its status and its outcomes
+diagram REQ_Borrow {
+  kind: requirement
+  include: UC-00001-1
+}
+
+// every requirement as a row: who keeps it, what proves it
+diagram TB_Requirements {
+  kind: table
+  for requirement r in lending
+  column requirement: r.id
+  column title: r.title
+  column status: r.status
+  column kept: x where x satisfies r
+  column proved: v where v verifies r
+}
+
+// the limits, each with what obeys it
+diagram TB_Constraints {
+  kind: table
+  for constraint c in lending
+  column constraint: c.id
+  column title: c.title
+  column obeyed: x where x constrained-by c
+}
+
+diagram CL_Loans {
+  kind: class
+  include: lending@loans::*
+}

@@ -51,6 +51,8 @@ EXAMPLES = [
      ROOT / "examples" / "c-inih"),
     ("shop", {"en": "Example: a shop, from the promise to the code", "es": "Ejemplo: una tienda, de la promesa al código"},
      ROOT / "examples" / "shop"),
+    ("lending", {"en": "Example: a library that lends, from its promises to their proofs", "es": "Ejemplo: una biblioteca que presta, de sus promesas a sus pruebas"},
+     ROOT / "examples" / "lending"),
     ("hola", {"en": "Example: hola, a greeting service in four boxes", "es": "Ejemplo: hola, un servicio de saludos en cuatro cajas"},
      ROOT / "examples" / "hola"),
     ("states", {"en": "Example: a connection, a machine that is checked", "es": "Ejemplo: una conexión, una máquina que se comprueba"},

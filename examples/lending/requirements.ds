@@ -1,0 +1,82 @@
+// A library that lends books, written from its requirements down: what the system promises,
+// what each part must do to keep it, what limits every part, how each is proved, and what a
+// member does with it. Each is traced to what keeps it and what proves it.
+package lending {
+
+  // ---- what the system promises ----------------------------------------------------------
+  requirement SREQ-00001-1 {
+    title: The library shall lend a book to a member who may borrow it
+    status: approved
+  }
+  requirement SREQ-00002-1 {
+    title: The library shall take back a lent book and charge a late return
+    status: approved
+  }
+  requirement SREQ-00003-1 {
+    title: The library shall tell a member when a book is due
+    status: draft
+  }
+
+  // ---- how the system's promises are proved, from outside ----------------------------------
+  verification SVER-00001-1 {
+    @requirement SREQ-00001-1
+    title: System tests confirm a member borrows a book from the command line, and one who may not is refused
+    status: approved
+    method: test
+    level: system
+    tests:
+      tests/system/test_desk.py::TestDesk::test_borrow
+      tests/system/test_desk.py::TestDesk::test_borrow_refused
+  }
+  verification SVER-00002-1 {
+    @requirement SREQ-00002-1
+    title: System tests confirm a book comes back, and a late one is charged
+    status: approved
+    method: test
+    level: system
+    tests:
+      tests/system/test_desk.py::TestDesk::test_give_back
+      tests/system/test_desk.py::TestDesk::test_give_back_late
+  }
+
+  // ---- what limits every part ------------------------------------------------------------
+  constraint CST-00001-1 {
+    category: security
+    title: A member's data shall be read only by the desk that serves the member
+    status: approved
+  }
+  verification VER-00010-1 {
+    @constraint CST-00001-1
+    title: A review confirms that only the desk reads a member's data
+    status: approved
+    method: review
+  }
+  constraint CST-00002-1 {
+    category: performance
+    title: A loan shall be recorded in under a second
+    status: draft
+  }
+  verification VER-00011-1 {
+    @constraint CST-00002-1
+    title: An analysis of the loan's path confirms it records in under a second
+    status: draft
+    method: analysis
+  }
+
+  // ---- what a member does ----------------------------------------------------------------
+  usecase UC-00001-1 borrow(member: string, book: string) -> int {
+    title: Borrow a book
+    status: approved
+    @requirement SREQ-00001-1
+    outcome default: the book is lent and due in three weeks
+    outcome refused: the member may not borrow now
+    outcome unavailable: the book is lent to someone else
+  }
+  usecase UC-00002-1 give-back(book: string) -> int {
+    title: Give a book back
+    status: approved
+    @requirement SREQ-00002-1
+    outcome default: the book is back on the shelf
+    outcome late: the book is back and the member is charged
+  }
+}
