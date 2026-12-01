@@ -1,0 +1,84 @@
+{
+  "title": {
+    "en": "20 · A machine that ends",
+    "es": "20 · Una máquina que termina"
+  },
+  "version": 1,
+  "open": "store/Cart.ds",
+  "steps": [
+    {
+      "write": {
+        "into": {
+          "find": "state Cart",
+          "first": true
+        },
+        "text": "final Shipped, Cancelled"
+      },
+      "at": {
+        "find": "final Shipped"
+      },
+      "shows": "ST_Cart",
+      "text": {
+        "en": "A cart's life ends: once it is shipped, or cancelled, nothing more happens to it. `final` says which states are an end. The machine draws each of them with an arrow to the end, the filled circle, and nothing may leave one.",
+        "es": "La vida de un carrito termina: una vez enviado, o cancelado, ya no le pasa nada más. `final` dice qué estados son un final. La máquina dibuja cada uno con una flecha hacia el final, el círculo relleno, y de ellos no puede salir nada."
+      },
+      "done": {
+        "ack": {
+          "en": "Got it",
+          "es": "Entendido"
+        }
+      }
+    },
+    {
+      "at": {
+        "find": "Paid -> Cancelled on cancel"
+      },
+      "text": {
+        "en": "Try to bring a cancelled cart back: adding a line to it would open it again. Under `Paid -> Cancelled on cancel` write:\n`Cancelled -> Open on add`",
+        "es": "Intenta recuperar un carrito cancelado: añadirle una línea lo volvería a abrir. Debajo de `Paid -> Cancelled on cancel` escribe:\n`Cancelled -> Open on add`"
+      },
+      "solution": {
+        "below": {
+          "find": "Paid -> Cancelled on cancel"
+        },
+        "text": "Cancelled -> Open on add"
+      },
+      "done": {
+        "finding": "W-STATE-LEAVES-FINAL"
+      }
+    },
+    {
+      "at": {
+        "panel": "problems"
+      },
+      "text": {
+        "en": "The machine says it: that move leaves a final state. A final state is a promise to whoever reads the design, that what ends there stays ended. Here the promise is right and the move is wrong: a cancelled cart is not reopened, a new one is made. Delete the line `Cancelled -> Open on add`.",
+        "es": "La máquina lo dice: esa transición sale de un estado final. Un estado final es una promesa para quien lee el diseño: lo que termina ahí, terminado se queda. Aquí la promesa es correcta y la transición no: un carrito cancelado no se reabre, se crea uno nuevo. Borra la línea `Cancelled -> Open on add`."
+      },
+      "solution": {
+        "replace": "      Cancelled -> Open on add\n",
+        "text": ""
+      },
+      "done": {
+        "clean": true,
+        "gone": "W-STATE-LEAVES-FINAL"
+      }
+    },
+    {
+      "at": {
+        "pane": "ST_Cart"
+      },
+      "shows": "ST_Cart",
+      "text": {
+        "en": "The machine now has a start, derived from the defaults, and two ends that it keeps. Every life of a cart runs from the one to one of the others.",
+        "es": "La máquina tiene ahora un inicio, que sale de los valores por defecto, y dos finales que respeta. Toda vida de un carrito va del uno a uno de los otros."
+      },
+      "done": {
+        "ack": {
+          "en": "Finish",
+          "es": "Terminar"
+        }
+      }
+    }
+  ]
+}
