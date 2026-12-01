@@ -6,7 +6,7 @@ package driftspec@grammar {
 
   constraint CST-00014-1 {
     tags: language, grammar
-    status: draft
+    status: approved
     category: language
     bok: BOK-00004-1
     title: The grammar shall ship highlight and fold queries that name only nodes it defines
@@ -19,7 +19,7 @@ package driftspec@grammar {
   verification VER-00040-3 {
     @constraint CST-00014-1
     title: Integration tests confirm the grammar takes the highlight and fold queries it ships and each finds something in a specification
-    status: draft
+    status: approved
     method: test
     tests:
       tests/integration/drift/ds/parse/test_grammar_queries.cpp::TestGrammarQueries.TheHighlightQueryIsTakenByTheGrammarAndColoursASpecification
