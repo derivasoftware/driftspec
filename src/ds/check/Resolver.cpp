@@ -29,17 +29,23 @@ bool Resolver::keepsQualified(const std::string& level, const std::string& name)
 }
 
 std::string Resolver::resolve(const std::string& name, const std::string& scope) const {
+  return resolve(name, scope, model::NameForm::of(name));
+}
+
+std::string Resolver::resolve(const std::string& name, const std::string& scope, const model::NameForm& form) const {
   // a bare name is looked for from the innermost scope outward first: a class Cart beside its user wins over
   // a root package named Cart (DS-224); a qualified name, an artefact or a root package is found as written
-  const bool walkedFirst = !model::Identity(name).isQualified() && !model::ArtefactName::matches(name);
+  const bool walkedFirst = !form.qualified && !form.artefact;
   if (walkedFirst) {
     for (const std::string& s : levelsOf(scope))
       if (keepsQualified(s, name) && candidate_ != name) return candidate_;
   }
   if (model_.find(name)) return name;  // a full id (pkg@mod::Class), a global artefact, a package
-  const std::string bare = model::ArtefactName(name).withoutRevision().text();
-  if (bare != name && model_.find(bare)) return bare;
-  if (model::Identity(name).isAbsolute()) return "";  // absolute, and nobody declares it
+  if (form.stem < name.size()) {       // an artefact written with its revision: its stem, read in place (DS-734)
+    const std::string_view bare(name.data(), form.stem);
+    if (model_.find(bare)) return std::string(bare);
+  }
+  if (form.absolute) return "";  // absolute, and nobody declares it
   // a bare name was walked already, every candidate but the name itself, which was tried just above: walked again it
   // finds nothing, so only a qualified name or an artefact walks here (DS-506)
   if (!walkedFirst) {
@@ -49,7 +55,7 @@ std::string Resolver::resolve(const std::string& name, const std::string& scope)
   // a bare name that no scope on the way declares: the class of that name in the same package, as the code
   // imports it from a sibling module (`Plan` written in cli for plan::Plan). Two classes of the name: none,
   // and the linker says so (DS-325). The same rule argos applies to the code (DS-18)
-  if (!model::Identity(name).isQualified() && !model::ArtefactName::matches(name)) return inPackage(name, scope);
+  if (walkedFirst) return inPackage(name, scope);
   return "";
 }
 
@@ -64,8 +70,13 @@ std::vector<std::string> Resolver::ambiguous(const std::string& name, const std:
 }
 
 std::vector<std::string> Resolver::ambiguous(const std::string& name, const std::string& scope, const std::string& resolved) const {
-  if (model::ArtefactName::matches(name) || !resolved.empty()) return {};
-  if (model::Identity(name).isQualified()) {  // an operation named bare, two of that name in its owner (DS-455)
+  return ambiguous(name, scope, resolved, model::NameForm::of(name));
+}
+
+std::vector<std::string> Resolver::ambiguous(const std::string& name, const std::string& scope, const std::string& resolved,
+                                             const model::NameForm& form) const {
+  if (form.artefact || !resolved.empty()) return {};
+  if (form.qualified) {  // an operation named bare, two of that name in its owner (DS-455)
     const std::string owner = resolve(model::Identity(name).scope().text(), scope);
     std::vector<std::string> found = owner.empty() ? std::vector<std::string>{} : overloadsOf(owner, model::Identity(name).lastName());
     if (found.size() < 2) found.clear();

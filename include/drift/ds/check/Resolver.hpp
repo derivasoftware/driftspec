@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "drift/ds/model/Model.hpp"
+#include "drift/ds/model/NameForm.hpp"
 
 namespace drift {
 namespace ds {
@@ -22,12 +23,17 @@ class Resolver {
   /// found nowhere on the way is the one class of that name in the same package (DS-18).
   /// Returns the identity, or "" when nothing declares it, or when two classes of the package share the name.
   std::string resolve(const std::string& name, const std::string& scope) const;
+  /// resolve() with the name's form read already: the same answer, the name not scanned again (DS-734).
+  std::string resolve(const std::string& name, const std::string& scope, const model::NameForm& form) const;
   /// The classes a bare name could be when it resolves to nothing because two or more classes of its package
   /// share it, by identity; empty when it resolves, when nothing is of that name, or when it is not bare (DS-325).
   std::vector<std::string> ambiguous(const std::string& name, const std::string& scope) const;
   /// ambiguous() for a caller that resolved `name` already: `resolved` is what resolve() answered, and nothing in the
   /// model changed since, so the name is not resolved a second time.
   std::vector<std::string> ambiguous(const std::string& name, const std::string& scope, const std::string& resolved) const;
+  /// ambiguous() with the name's form read already (DS-734).
+  std::vector<std::string> ambiguous(const std::string& name, const std::string& scope, const std::string& resolved,
+                                     const model::NameForm& form) const;
   /// Whether `derived` is `base` or inherits from it, transitively.
   bool derives(const std::string& derived, const std::string& base) const;
   /// The member `name` of a type: its own, else the nearest one it inherits; nullptr when none declares it.

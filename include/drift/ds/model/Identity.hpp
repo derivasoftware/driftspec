@@ -109,6 +109,9 @@ class ArtefactName {
   explicit ArtefactName(std::string text);
   /// Whether a name is written as an artefact's.
   static bool matches(const std::string& text);
+  /// How many parts an identity has as an artefact's name (1 bare, 2 with a revision, else none) and where its last dash
+  /// is: the one count NameForm reads (DS-734).
+  static int partsOf(const std::string& text, std::size_t* lastDash) { return numberParts(text, lastDash); }
 
   const std::string& text() const { return text_; }
   /// REQ-00001-2 carries its revision, REQ-00001 does not.

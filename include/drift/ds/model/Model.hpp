@@ -4,6 +4,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "drift/core/finding/Finding.hpp"
@@ -195,7 +196,7 @@ class Model {
   /// The entity is kept as it is handed: a caller that gives it up (a temporary, a std::move) hands it over, uncopied
   /// (DS-726, REQ-00380-1).
   const Entity& declare(Entity entity);
-  const Entity* find(const std::string& id) const;
+  const Entity* find(std::string_view id) const;  // by a view: a stem is looked up in place (DS-734)
   /// Write a field of an entity the model keeps: the binder's from the syntax, the checker's derived. Only the
   /// field changes; what the entity is indexed by (its identity, scope, kind, name and expected) stays (DS-346).
   void annotate(const std::string& id, const std::string& key, const std::string& value);
