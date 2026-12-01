@@ -48,6 +48,7 @@ that shows what it taught.
 | 20 | A machine that ends | `final` states: where a life ends, drawn with an arrow to the end; nothing leaves a final state (`W-STATE-LEAVES-FINAL`), and a move that would is the mistake, not the promise | `ST_Cart` with its start and its two ends |
 | 21 | An outcome that is a failure | a failure that reaches the use case (`W-FAILURE-UNDECLARED` at the shell's boundary and at the use case); the boundary says `fails`, and an outcome says it is the failure's end, `outcome billing-down fails BillingDown`; a failure nobody names is `W-OUTCOME-FAILURE-UNKNOWN` | `UC-00001-1` with the end of `BillingDown` |
 | 22 | One name, several operations | overloads: `Money::of(int)` and `Money::of(int, int)`, each its name with its types; a call told by the count of its arguments; a third that takes as many is `W-NAME-AMBIGUOUS` and gets a name of its own; a behaviour named by its types, `sequence Money::of(int, int)` | `CL_Store` with `Money`'s makers |
+| 23 | Rules that compare | a rule compares a field as written (`a.type = "bool"`), `true` and `false` as words, never variables (`a.default = false`); what an entity is, `name(c)`, `id(c)`, `kind(c)`; `matches` against a pattern; each breach names its entity | two rules over the store: flags start false, classes in capitals |
 
 Notes for writing a lesson:
 
