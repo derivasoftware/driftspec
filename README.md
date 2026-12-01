@@ -47,7 +47,8 @@ shop/shop.ds:19:7  E-MSG-ARITY  shop@store::Card::pay takes 1 parameter, 0 given
   wrong arguments; a call that goes around the interface a box offers; a state that nothing
   leads to; a requirement that nothing verifies: each is a finding with a code, a place and an
   explanation (`ds manual <code>`).
-- **Draws it.** Class, interface and component diagrams, sequences, state machines and tables
+- **Draws it.** Class, interface and requirement diagrams, module maps, sequences, calls, call trees and
+  callers, state machines, tables, tours and walkthroughs
   are views of the model, as SVG, text or one self-contained HTML page with every diagram in it.
 - **Reads it in three perspectives.** Structure (what the parts are), behaviour (what they do)
   and logic (the rules they must keep), on one map, so that touching a box shows what it holds,
@@ -108,15 +109,16 @@ The manual comes with the tool (`ds manual <topic>`) and lives in [`doc/manual/`
 
 1. [Intent](doc/manual/01-intent.md): requirements, verifications, constraints and use cases.
 2. [Structure](doc/manual/02-structure.md): packages, the high-level design, interfaces,
-   classes and their relations.
-3. [Behaviour](doc/manual/03-behaviour.md): sequences, branches, scenarios and failures.
+   classes and their relations, functions and the module map.
+3. [Behaviour](doc/manual/03-behaviour.md): sequences, branches, scenarios and failures; calls,
+   call trees and callers.
 4. [Logic](doc/manual/04-logic.md): rules and state machines.
 5. [Using driftspec](doc/manual/05-using.md): the commands, editors, Python and the live viewer.
 6. [Walkthroughs](doc/manual/06-walkthroughs.md): a reader taken through the design one step
    at a time.
 
 Every example in the manual is checked by the tests. The `playground/` folder builds a site with
-an editor in the browser, the engine compiled to WebAssembly, and twenty guided lessons.
+an editor in the browser, the engine compiled to WebAssembly, and twenty-five guided lessons.
 
 ## Commands
 
@@ -126,7 +128,7 @@ an editor in the browser, the engine compiled to WebAssembly, and twenty guided 
 | `ds render <workspace> [diagram] [-f html\|svg\|text\|json\|...] [-o file]` | The viewer of the whole model, or one diagram drawn. |
 | `ds query <workspace> <question> [subject] [--json]` | Answers about the model: diagrams, entities, relations, behaviours, findings, coupling and more. |
 | `ds export <workspace>` | The model as JSON, with its metamodel. |
-| `ds manual [topic] [--json]` | The manual: each kind, each finding code, the commands and their exit codes. |
+| `ds manual [topic] [--json]` | The manual: its chapters, each kind, each finding code, the commands and their exit codes. |
 
 ## Editors, Python and agents
 

@@ -30,11 +30,11 @@ ds render design                    # the whole design in the viewer, one HTML f
 ds render design CL_Store -f svg    # one diagram drawn: svg, or text for a terminal
 ds query design coverage            # ask the model: what is still open, and more (below)
 ds export design                    # the model as JSON, for another tool
-ds manual                           # this manual; ds manual <kind> or <CODE> for one page
+ds manual                           # this manual; ds manual <chapter>, <kind> or <CODE> for one page
 ```
 
-`ds check` exits with 0 when no finding is an error and with 1 when one is, so it fits in a
-pipeline as it is. Every command takes `--help`, and `ds manual commands` lists what
+`ds check` exits with 0 when no finding is an error, with 1 when one is, and with 2 when it is
+used wrongly or finds no workspace at the path, so it fits in a pipeline as it is. Every command takes `--help`, and `ds manual commands` lists what
 each exit code means.
 
 ## Findings
@@ -44,7 +44,7 @@ W-REF-UNDECLARED` says what one means and what to do about it; `ds manual codes`
 all.
 
 ```
-store/Cart.ds:4:7  W-REF-UNDECLARED  class Line is referenced by shop@store::Cart::lines but declared nowhere in the workspace
+store/Cart.ds:4:7  W-REF-UNDECLARED  requirement SREQ-00009-1 is referenced by shop@store::Cart but declared nowhere in the workspace
 ```
 
 A file that does not parse is reported at each place it stops (`E-SYNTAX`), and what parses
@@ -53,7 +53,9 @@ mark, `+` public, `-` private or `#` protected, and a name is written in ASCII l
 `_` and `-`.
 
 The last line of `ds check` counts the model: its entities, the names it uses and nobody
-declares (`expected`, each one a `W-REF-UNDECLARED`), its relations and its findings.
+declares (`expected`: what an annotation, a sequence's subject or a link names, each one a
+`W-REF-UNDECLARED`; a name in a type, a base or a call is text and is not counted), its relations
+and its findings.
 
 ## What is still open: coverage
 
@@ -137,6 +139,8 @@ verifies  SVER-00001-1  <-
 satisfies  UC-00001-1  <-
 satisfies  shop@sales  <-
 refines  REQ-00001-1  <-
+focuses  diagram:WALK_Buy::1  <-
+points-at  diagram:WALK_Buy::1  <-
 $ ds query shop artefacts shop@sales@desk::Desk
 satisfies  REQ-00001-1
 verified-by  VER-00001-1  REQ-00001-1
@@ -182,8 +186,8 @@ again. An error shows as an error and a warning as a warning.
 ## Syntax: the tree-sitter grammar
 
 The language is a tree-sitter grammar (`grammar/`), with its queries for highlighting and
-folding (`grammar/queries/`). An editor with tree-sitter, such as Neovim, loads it as any other language, and this site colours
-its editor with the same grammar, compiled to WebAssembly.
+folding (`grammar/queries/`). An editor with tree-sitter, such as Neovim, loads it as any other language, and the
+playground colours its editor with the same grammar, compiled to WebAssembly.
 
 ## From Python
 
@@ -219,7 +223,8 @@ An agent can point at the design through the same contract, served as MCP tools:
 claude mcp add driftspec-live -- driftspec-live mcp
 ```
 
-## This playground
+## The playground
 
-The editor of this site is driftspec compiled to WebAssembly: it runs in your browser, with
-no server behind it. Every example of these pages opens there with one click.
+The playground (`playground/`) is a site whose editor is driftspec compiled to WebAssembly: it
+runs in the browser, with no server behind it. On its pages, every example of this manual opens
+in the editor with one click.

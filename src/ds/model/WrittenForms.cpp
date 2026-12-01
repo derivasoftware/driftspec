@@ -223,7 +223,8 @@ std::map<Kind, std::pair<std::string, std::string>> Metamodel::writtenForms() {
         kShopUseCase}},
       {Kind::Diagram,
        {"diagram <Name> {            at the top of a file, outside any package\n  kind: class | sequence | state | table | requirement | "
-        "interface | tour | walkthrough | calls\n  include: <patterns>      shop@*, shop@store::*, shop@store::Cart\n  exclude, open, "
+        "interface | tour | walkthrough | calls | calltree | callers\n  include: <patterns>      shop@*, shop@store::*, shop@store::Cart\n "
+        " exclude, open, "
         "depth, show, "
         "hide: ...\n}",
         "package shop {\n  module store {\n    class Cart { }\n  }\n}\n\ndiagram CL_Store {\n  kind: class\n  include: "

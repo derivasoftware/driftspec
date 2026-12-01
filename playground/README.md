@@ -2,7 +2,7 @@
 
 driftspec's site (DS-256): a page of tabs, Home, Editor and Docs, in English and Spanish. The Editor
 tab edits a driftspec workspace in the browser and draws every diagram beside the text as it is typed,
-with twenty guided lessons (SREQ-00019-1, DS-201) and, after them, whole examples: `examples/c-inih`
+with twenty-five guided lessons (SREQ-00019-1, DS-201) and, after them, whole examples: `examples/c-inih`
 (first), `shop`, `hola`, `states`, and driftspec's own design (`build.py`'s `EXAMPLES`). `?tab=editor`
 opens it, and so does any link that names something of it (`?example=`, `?play=`, `?walk=`,
 `?select=`, a line). A diagram of `kind: tour` is played step by step in its pane: the message in
