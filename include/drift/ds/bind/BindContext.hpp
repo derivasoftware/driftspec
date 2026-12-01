@@ -50,8 +50,8 @@ struct BindContext {
   /// Binds the named children of `node` here, each by its binder.
   void children(TSNode node) const { dispatch.bindChildren(node, *this); }
 
-  const model::Entity& declare(const model::Entity& entity) const { return model.declare(entity); }
-  void relate(const model::Relation& relation) const { model.relate(relation); }
+  const model::Entity& declare(model::Entity entity) const { return model.declare(std::move(entity)); }
+  void relate(model::Relation relation) const { model.relate(std::move(relation)); }
   void report(const drift::core::finding::Finding& finding) const { model.report(finding); }
   /// An entity already declared; null when there is none.
   const model::Entity* find(const std::string& id) const { return model.find(id); }

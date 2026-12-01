@@ -182,6 +182,30 @@ module ds {
         tests/integration/drift/ds/model/test_model_by_identity.cpp::TestModelByIdentity.EntitiesAreReadInTheOrderOfTheirIdentities
     }
 
+    // DS-726 (STORE phase 3, consolidated): what the model is handed, it keeps
+    requirement REQ-00380-1 {
+      tags: model, memory
+      status: draft
+      @refines SREQ-00001-1
+      title: The model shall keep an entity or a relation it is handed as it is, without copying it
+      text:
+        Declaring an entity or relating a relation that the caller gives up (a temporary, a value moved in) keeps that
+        very value in the model, with no copy of its identity, its fields or its location. A caller that keeps its own
+        value hands the model a copy, as before. What the model holds is the same either way.
+      rationale:
+        STORE phase 3 (PHASE3-BIND-LINK.md): every relation written as a temporary and every entity its binder gave up
+        was copied into the model and then dropped. Handed over, a check on a large workspace makes fewer allocations
+        with the same outputs (the identity gate).
+      verification VER-00440-1 {
+        status: draft
+        title: Integration tests count the allocations of relating and declaring a thousand values handed over and given as copies, and confirm a value handed over is kept without the copy's
+        method: test
+        tests:
+          tests/integration/drift/ds/model/handover/test_handover.cpp::TestHandover.ARelationHandedOverIsKeptUncopied
+          tests/integration/drift/ds/model/handover/test_handover.cpp::TestHandover.AnEntityHandedOverIsKeptUncopied
+      }
+    }
+
     requirement REQ-00001-1 {
       status: approved
       @refines SREQ-00001-1
@@ -1308,6 +1332,7 @@ module ds {
 
     class Model {                            // the resolved workspace: entities by identity, relations and findings
       @requirement REQ-00001-1
+      @requirement REQ-00380-1                 // what it is handed, kept as it is (DS-726)
       @requirement REQ-00002-1
       - refs metamodel_: Metamodel             // the language it is written in, made outside it and outliving it (DS-341); for its own work, never handed out (DS-351)
       - owns many entities_: std::map<std::string, Entity>
