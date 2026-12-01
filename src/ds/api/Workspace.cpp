@@ -17,8 +17,10 @@ namespace drift {
 namespace ds {
 namespace api {
 
-Workspace Workspace::madeFor(const model::Metamodel& metamodel, const Files& files, Output output, const std::string& diagram) {
+Workspace Workspace::madeFor(const model::Metamodel& metamodel, const Files& files, Output output, const std::string& diagram,
+                             std::size_t jobs) {
   Workspace made{service::UseCaseFactory(metamodel)};
+  if (jobs > 1) made.executor_ = drift::core::exec::ExecutorFactory::of(jobs);  // -jN, asked for
   made.output_ = output;
   made.diagram_ = diagram;
   made.given_ = true;
@@ -53,7 +55,7 @@ void Workspace::parse(const Files& files) {
     else
       changed.push_back({path, text});
   }
-  for (auto& file : parser.parseAll(changed)) kept[file.path] = std::move(file);
+  for (auto& file : parser.parseAll(changed, *executor_)) kept[file.path] = std::move(file);  // one thread unless -jN
   parsed_ = std::move(kept);
 }
 

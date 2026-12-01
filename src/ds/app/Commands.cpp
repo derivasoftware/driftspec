@@ -29,12 +29,13 @@ std::string CheckCommand::summary() const { return "the findings of a workspace,
 void CheckCommand::declare(CLI::App& sub) {
   sub.add_option("workspace", workspace_, "a directory of .ds files")->required();
   sub.add_flag("--json", json_, "the findings and the counts as JSON");
+  sub.add_option("-j,--jobs", jobs_, "parse this many files at once (default 1); the output is the same")->check(CLI::PositiveNumber);
 }
 
 service::Outcome CheckCommand::run() const {
   const std::string why = Disk::whyNoWorkspace(workspace_);
   if (!why.empty()) return {"bad-usage", why};  // no workspace to check: the command line is wrong, not the design
-  api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::files(workspace_), api::Output::Findings);
+  api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::files(workspace_), api::Output::Findings, "", jobs_);
   // the one report of a check, described into the sink of its technology (DS-399): with --json the JSON sink, indented
   // as ds check --json has always printed it (DS-398), else the text sink; the workspace as it was given is where the
   // report says the open coverage is listed (DS-431)
@@ -48,12 +49,15 @@ service::Outcome CheckCommand::run() const {
 
 std::string ExportCommand::summary() const { return "the model as JSON: entities, relations, findings and its metamodel"; }
 
-void ExportCommand::declare(CLI::App& sub) { sub.add_option("workspace", workspace_, "a directory of .ds files")->required(); }
+void ExportCommand::declare(CLI::App& sub) {
+  sub.add_option("workspace", workspace_, "a directory of .ds files")->required();
+  sub.add_option("-j,--jobs", jobs_, "parse this many files at once (default 1); the output is the same")->check(CLI::PositiveNumber);
+}
 
 service::Outcome ExportCommand::run() const {
   const std::string why = Disk::whyNoWorkspace(workspace_);
   if (!why.empty()) return {"no-workspace", why};
-  api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::files(workspace_), api::Output::Model);
+  api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::files(workspace_), api::Output::Model, "", jobs_);
   const auto sink =
       drift::core::emit::SinkFactory::json(true);  // indented, as ds export has always printed it; written whole or not at all
   const service::Outcome outcome = workspace.run("hand-model", {}, *sink);
@@ -67,6 +71,7 @@ std::string RenderCommand::summary() const { return "look at the design: the who
 
 void RenderCommand::declare(CLI::App& sub) {
   sub.add_option("input", input_, "a workspace, or a render-IR document to draw")->required();
+  sub.add_option("-j,--jobs", jobs_, "parse this many files at once (default 1); the output is the same")->check(CLI::PositiveNumber);
   sub.add_option("diagram", diagram_, "a diagram: the viewer opens framed on it, or it is drawn alone");
   sub.add_option("-f,--format", format_, "html: the viewer · json: its scene · svg, text, cells: a diagram drawn · ir, layout: its data")
       ->check(CLI::IsMember({"html", "json", "svg", "text", "cells", "ir", "layout"}))
@@ -88,7 +93,7 @@ service::Outcome RenderCommand::run() const {
   // the viewer shows the findings and what every step derives; a drawing, only what it draws (DS-376)
   const bool viewer = format_ == "html" || format_ == "json";
   api::Workspace workspace =
-      api::Workspace::madeFor(metamodel_, Disk::files(input_), viewer ? api::Output::Viewer : api::Output::Drawing, diagram_);
+      api::Workspace::madeFor(metamodel_, Disk::files(input_), viewer ? api::Output::Viewer : api::Output::Drawing, diagram_, jobs_);
   if (!viewer && diagram_.empty()) return {"bad-usage", "which diagram? ds query " + input_ + " diagrams lists them"};
   // every format is see-design's (DS-474): the structure in JSON, the scene and the IR indented for a reader and a
   // layout and its cells compact, a line after (DS-398); a drawing in svg or text and the page in the text sink, as
@@ -154,6 +159,7 @@ std::string QueryCommand::summary() const { return "ask the model: " + model::Ma
 void QueryCommand::declare(CLI::App& sub) {
   sub.add_option("workspace", workspace_, "a directory of .ds files")->required();
   sub.add_option("question", question_, "what to ask")->required();
+  sub.add_option("-j,--jobs", jobs_, "parse this many files at once (default 1); the output is the same")->check(CLI::PositiveNumber);
   std::string takes = "what it is asked about:";  // each question's, from the manual's table the query reads (DS-436, DS-474)
   for (const auto& q : model::Manual::questions()) takes += "\n  " + q.name + ": " + q.takes;
   sub.add_option("subject", subject_, takes);
@@ -163,7 +169,7 @@ void QueryCommand::declare(CLI::App& sub) {
 service::Outcome QueryCommand::run() const {
   const std::string why = Disk::whyNoWorkspace(workspace_);
   if (!why.empty()) return {"no-workspace", why};
-  api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::files(workspace_), api::Output::Answers);
+  api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::files(workspace_), api::Output::Answers, "", jobs_);
   // the answers (DS-126), described into the sink of their technology (DS-399): with --json the JSON sink (DS-398),
   // else the text sink
   const auto sink = drift::core::emit::SinkFactory::of(json_ ? "json" : "text", false);

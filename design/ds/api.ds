@@ -5,6 +5,29 @@
 package driftspec@drift {
 module ds {
 
+  // ---- -jN, like make: the command line asks, the workspace parses through driftcore's executor (DS-748) ----------
+  requirement REQ-00522-1 {
+    status: draft
+    @refines REQ-00107-2
+    title: The command line shall take -j, --jobs N on check, export, render and query, parse the workspace's files on N threads when asked, and write at any N what it writes at one
+    text:
+      One job is the default: the files are parsed one after another, as they always were. Given -jN (or --jobs N), the
+      workspace parses its files through driftcore's executor of N jobs, one unit per file (driftcore REQ-00520-1), and
+      every output the command writes is byte for byte the one it writes at -j1.
+    rationale:
+      The Owner, 2026-12-01: parallelism is an option, enabled like make: -j1 by default, -jN on request with
+      byte-identical results, every gain measured at -j1 and -jN reported apart. On DriftSpec's design ds check took
+      238 ms at -j1 and 215 ms at -j8 (STORE phase 2, spike/parse-fast).
+    tags: cli, parse, exec
+    verification VER-00522-1 {
+      status: draft
+      title: An integration test makes a workspace of DriftSpec's design and of the shop at one, two and eight jobs and finds its report, export and viewer page byte for byte the same, a reload included
+      method: test
+      tests:
+        tests/integration/drift/ds/api/test_workspace_jobs.cpp::TestWorkspaceJobs.AWorkspaceOfAnyJobsGivesWhatOneJobGives
+    }
+  }
+
   // ---- no free function in the doors in C++ (DS-406, DS-476): the api's and the service's, so the package's ---------
   requirement REQ-00209-1 {
     status: approved
@@ -130,6 +153,7 @@ module ds {
       @requirement REQ-00262-1
       - owns useCases_: service::UseCaseFactory   // the use cases it serves, aggregated: one reference to the metamodel (DS-408)
       - refs metamodel_: model::Metamodel     // the language, handed to each reader of the model it asks (DS-351)
+      - shares executor_: std::shared_ptr<const driftcore@drift@core::exec::IExecutor>   // sequential unless -jN was asked (REQ-00522-1)
       - output_: Output                       // what it is loaded to give, kept for each reload (DS-420)
       - diagram_: std::string
       - given_: bool                          // made for an output: every reload checks what it reads
@@ -140,7 +164,9 @@ module ds {
       - owns model_: model::Model
       // loaded in the language it is given (DS-341), for every question unless it is loaded to draw one diagram (DS-376)
       // made for an output, the doors' until DS-409: checked at once with what that output reads
-      + static madeFor(metamodel: model::Metamodel, files: Files, output: Output, diagram: std::string) -> Workspace
+      + static madeFor(metamodel: model::Metamodel, files: Files, output: Output, diagram: std::string, jobs: std::size_t) -> Workspace {
+        @requirement REQ-00522-1               // its files parsed through an executor of that many jobs
+      }
       // long-lived (DS-408): made over the use cases it serves; it loads what each one it runs needs
       + Workspace(useCases: service::UseCaseFactory)
       + reload(files: Files) -> void          // loaded again in place, for what it was loaded to give (DS-420)
@@ -532,7 +558,7 @@ module ds {
     // workspace, as every door asks the engine; it draws nothing and reads no model
     sequence Browser::respond {
       local workspace: Workspace
-      -> Workspace::madeFor(metamodel_, files, output, diagram) -> workspace   // the model and no diagram: what the playground reads
+      -> Workspace::madeFor(metamodel_, files, output, diagram, 1) -> workspace   // the model and no diagram: what the playground reads, one job
       -> workspace.run(play-design, request, out_sink) -> outcome
     }
 
@@ -922,4 +948,25 @@ module ds {
   }
 
 }
+}
+
+// The part of driftcore's exec (drift::core::exec) that driftspec names: the executor a workspace parses its files
+// through, and the factory that makes it. The design of exec is driftcore's; check_core_surface keeps these names in it.
+package driftcore {
+  package drift {
+    module core {
+      module exec {
+        class IExecutor {
+          + abstract forEach(n: std::size_t, unit: IUnit) -> void
+          + abstract jobs() -> std::size_t
+        }
+        class IUnit {
+          + abstract run(i: std::size_t, worker: std::size_t) -> void
+        }
+        class ExecutorFactory {
+          + static of(jobs: std::size_t) -> std::unique_ptr<IExecutor>
+        }
+      }
+    }
+  }
 }

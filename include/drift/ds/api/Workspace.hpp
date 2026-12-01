@@ -7,6 +7,8 @@
 #include <vector>
 
 #include "drift/core/emit/Sink.hpp"
+#include "drift/core/exec/ExecutorFactory.hpp"
+#include "drift/core/exec/IExecutor.hpp"
 #include "drift/core/parse/Parser.hpp"
 #include "drift/ds/check/Selection.hpp"
 #include "drift/ds/model/Metamodel.hpp"
@@ -37,8 +39,10 @@ class Workspace {
   /// The files loaded in the language of `metamodel`, which outlives it (DS-341) and which it hands each reader of
   /// the model it asks (DS-351), for what it is to give (DS-376): every question, unless it is loaded to draw one
   /// diagram; then only the drawing of that diagram is an answer.
+  /// `jobs` is how many of its files it parses at once (REQ-00522-1): one unless the caller asks for more, the same
+  /// result whatever the number.
   static Workspace madeFor(const model::Metamodel& metamodel, const Files& files, Output output = Output::Model,
-                           const std::string& diagram = "");
+                           const std::string& diagram = "", std::size_t jobs = 1);
   /// A workspace that lives as long as its caller (DS-408): made by aggregating the use cases it serves (the factory,
   /// one reference to the metamodel, kept as it is given) and through them the metamodel, which outlives it; it holds
   /// no design until reload gives it files, and loads what each use case it runs needs.
@@ -115,6 +119,8 @@ class Workspace {
   const model::Metamodel& metamodel_;
   Output output_;
   std::string diagram_;
+  /// what its files are parsed through: driftcore's sequential executor unless more jobs were asked (REQ-00522-1)
+  std::shared_ptr<const drift::core::exec::IExecutor> executor_ = drift::core::exec::ExecutorFactory::of();
   bool given_ = false;  ///< made for an output (the doors before DS-409): every reload checks what that output reads
   std::map<std::string, drift::core::parse::ParsedFile> parsed_;  ///< each file as it was last parsed, by its path
   check::Selection selection_ = check::Selection::of({});         ///< the steps its model is checked with

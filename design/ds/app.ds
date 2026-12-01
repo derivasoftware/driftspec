@@ -291,9 +291,11 @@ module ds {
     }
 
     class CheckCommand : ICommand {                  // ds check: UC-00001-1 through check-design
+      @requirement REQ-00522-1
       @requirement REQ-00205-1
       - refs metamodel_: model::Metamodel
       - workspace_: std::string
+      - jobs_: std::size_t                   // -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
       - json_: bool
       + CheckCommand(metamodel: model::Metamodel)
       + name() -> std::string
@@ -303,9 +305,11 @@ module ds {
     }
 
     class ExportCommand : ICommand {                 // ds export: UC-00005-1 through hand-model
+      @requirement REQ-00522-1
       @requirement REQ-00205-1
       - refs metamodel_: model::Metamodel
       - workspace_: std::string
+      - jobs_: std::size_t                   // -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
       + ExportCommand(metamodel: model::Metamodel)
       + name() -> std::string
       + summary() -> std::string
@@ -317,11 +321,13 @@ module ds {
     // cells, and its drawings in svg and text (DS-474). The door draws nothing of a workspace and holds no model; what
     // it draws itself is a render-IR document someone else produced, which has no workspace and no use case.
     class RenderCommand : ICommand {
+      @requirement REQ-00522-1
       @requirement REQ-00205-1
       @requirement REQ-00302-1
       - refs metamodel_: model::Metamodel
       - refs look_: render::Look                    // the style and notation a render-IR document is drawn in (DS-393, DS-647)
       - input_: std::string
+      - jobs_: std::size_t                   // -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
       - diagram_: std::string
       - format_: std::string
       - output_: std::string
@@ -342,9 +348,11 @@ module ds {
     }
 
     class QueryCommand : ICommand {                  // ds query: UC-00004-1 through ask-model
+      @requirement REQ-00522-1
       @requirement REQ-00205-1
       - refs metamodel_: model::Metamodel
       - workspace_: std::string
+      - jobs_: std::size_t                   // -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
       - question_: std::string
       - subject_: std::string
       - json_: bool
@@ -486,7 +494,7 @@ module ds {
       local output: Output
       -> Disk::whyNoWorkspace(workspace_) -> why
       -> Disk::files(workspace_) -> files
-      -> api::Workspace::madeFor(metamodel_, files, findings, diagram) -> workspace
+      -> api::Workspace::madeFor(metamodel_, files, findings, diagram, jobs_) -> workspace
       -> driftcore@drift@core::emit::SinkFactory::of(technology, true) -> sink
       -> loaded.run(checkDesign, request, sink) -> outcome
       -> sink.result() -> report
@@ -498,7 +506,7 @@ module ds {
       local loaded: driftspec@drift@ds::workspace   // the workspace's in-process interface (DS-459), not the class behind it
       local workspace: api::Workspace
       -> Disk::files(workspace_) -> files
-      -> api::Workspace::madeFor(metamodel_, files, findings, diagram) -> workspace
+      -> api::Workspace::madeFor(metamodel_, files, findings, diagram, jobs_) -> workspace
       -> loaded.run(checkDesign, request, sink) -> outcome
       return outcome
     }
@@ -515,7 +523,7 @@ module ds {
       local output: Output
       -> Disk::whyNoWorkspace(workspace_) -> why
       -> Disk::files(workspace_) -> files
-      -> api::Workspace::madeFor(metamodel_, files, whole, diagram) -> workspace
+      -> api::Workspace::madeFor(metamodel_, files, whole, diagram, jobs_) -> workspace
       -> driftcore@drift@core::emit::SinkFactory::json(true) -> sink
       -> loaded.run(handModel, request, sink) -> outcome
       -> sink.result() -> model
@@ -542,7 +550,7 @@ module ds {
       }
       -> Disk::whyNoWorkspace(input_) -> why
       -> Disk::files(input_) -> files
-      -> api::Workspace::madeFor(metamodel_, files, shown, diagram_) -> workspace
+      -> api::Workspace::madeFor(metamodel_, files, shown, diagram_, jobs_) -> workspace
       opt a diagram's format, with no diagram named / bad-usage {
         return badUsage
       }
@@ -566,7 +574,7 @@ module ds {
       local loaded: driftspec@drift@ds::workspace   // the workspace's in-process interface (DS-459), not the class behind it
       local workspace: api::Workspace
       -> Disk::files(input_) -> files
-      -> api::Workspace::madeFor(metamodel_, files, shown, diagram_) -> workspace
+      -> api::Workspace::madeFor(metamodel_, files, shown, diagram_, jobs_) -> workspace
       -> request() -> asked
       -> loaded.run(seeDesign, asked, sink) -> outcome
       return outcome
@@ -576,7 +584,7 @@ module ds {
       local loaded: driftspec@drift@ds::workspace   // the workspace's in-process interface (DS-459), not the class behind it
       local workspace: api::Workspace
       -> Disk::files(input_) -> files
-      -> api::Workspace::madeFor(metamodel_, files, shown, diagram_) -> workspace
+      -> api::Workspace::madeFor(metamodel_, files, shown, diagram_, jobs_) -> workspace
       -> loaded.run(seeDesign, asked, sink) -> outcome
       -> written(drawn, end, outcome) / unwritten -> outcome
       return outcome
@@ -668,7 +676,7 @@ module ds {
       local output: Output
       -> Disk::whyNoWorkspace(workspace_) -> why
       -> Disk::files(workspace_) -> files
-      -> api::Workspace::madeFor(metamodel_, files, answers, diagram) -> workspace
+      -> api::Workspace::madeFor(metamodel_, files, answers, diagram, jobs_) -> workspace
       -> driftcore@drift@core::emit::SinkFactory::of(technology, false) -> sink
       -> loaded.run(askModel, request, sink) -> outcome
       -> sink.result() -> answers
@@ -682,7 +690,7 @@ module ds {
       local workspace: api::Workspace
       local output: Output
       -> Disk::files(workspace_) -> files
-      -> api::Workspace::madeFor(metamodel_, files, answers, diagram) -> workspace
+      -> api::Workspace::madeFor(metamodel_, files, answers, diagram, jobs_) -> workspace
       -> loaded.run(askModel, request, sink) -> outcome
       opt asked for JSON / json {
         -> sink.result() -> answers
@@ -702,7 +710,7 @@ module ds {
       local loaded: driftspec@drift@ds::workspace   // the workspace's in-process interface (DS-459), not the class behind it
       local workspace: api::Workspace
       local output: Output
-      -> api::Workspace::madeFor(metamodel_, nothing, whole, diagram) -> workspace
+      -> api::Workspace::madeFor(metamodel_, nothing, whole, diagram, 1) -> workspace
       -> driftcore@drift@core::emit::SinkFactory::of(technology, true) -> sink
       -> loaded.run(learnLanguage, request, sink) -> outcome
       -> sink.result() -> page
@@ -713,7 +721,7 @@ module ds {
     sequence ManualCommand::run / no-topic {         // no such page: learn-language lists the topics, the command line says them
       local loaded: driftspec@drift@ds::workspace   // the workspace's in-process interface (DS-459), not the class behind it
       local workspace: api::Workspace
-      -> api::Workspace::madeFor(metamodel_, nothing, whole, diagram) -> workspace
+      -> api::Workspace::madeFor(metamodel_, nothing, whole, diagram, 1) -> workspace
       -> loaded.run(learnLanguage, request, sink) -> outcome
       return outcome
     }
