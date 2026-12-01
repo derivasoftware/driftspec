@@ -20,3 +20,52 @@ tests/corpus/inih CALLTREE_parse -f svg  # each box says where its call sits (at
 tests/corpus/inih CALLTREE_parse -f svg -w 480  # each box says where its call sits (at ⟳ [pair]), its arrow carries no text
 tests/corpus/inih CALLTREE_parse -f text  # each box says where its call sits (at ⟳ [pair]), its arrow carries no text
 tests/corpus/inih CALLTREE_parse -f text -w 60  # each box says where its call sits (at ⟳ [pair]), its arrow carries no text
+generated/sparse-3200 export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+design export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+examples/hola export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+examples/shop export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+examples/states export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/design export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/web/home export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/00-a-tour export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/01-a-class export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/02-members export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/03-relations export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/04-modules export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/05-one-file-per-class export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/06-sequence export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/07-branches export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/08-states export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/09-functions export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/10-interfaces export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/11-requirements export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/12-verifications export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/13-failures export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/14-rules export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/15-depth export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/16-levels export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/17-the-cut export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/18-two-levels export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+playground/lessons/19-a-machine-checked export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/artefacts export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/audit export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/behaviour export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/branches export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/calltree export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/cut export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/diag export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/failures export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/functions export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/inih export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/interfaces export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/levels export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/overloads export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/packages export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/scenarios export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/states export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/static export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/values export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/corpus/visibility export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/identity/probe-escapes export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+tests/identity/probe-invalid-utf8 export  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
+--version  # the version it carries: the merge request bumps it (DDEV-1620), main's is the one before
