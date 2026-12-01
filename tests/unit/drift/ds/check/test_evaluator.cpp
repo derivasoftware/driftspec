@@ -83,4 +83,28 @@ TEST_F(TestEvaluator, AHoldsIsBrokenByEachBindingWithNoAnswer) {
   EXPECT_TRUE(broken().empty());
 }
 
+// DS-707: a never whose ranges bind more than its claim's facts is answered from the claim's side, each step from the
+// literal with the fewest answers; what breaks it is what walking the ranges finds, and a where that reads a field of a
+// range's variable waits for that variable instead of binding it to the value it compares with.
+TEST_F(TestEvaluator, ANeverAnsweredFromItsClaimsSideIsBrokenByWhatWalkingItsRangesFinds) {
+  for (const char* id : {"p@m::C", "p@m::D"}) {
+    drift::ds::model::Entity e;
+    e.kind = Kind::Class;
+    e.id = id;
+    e.scope = "p@m";
+    if (e.id == "p@m::C") e.fields["status"] = "open";  // A and D say nothing, so only C is open
+    model.declare(e);
+    model.relate({"contains", "p@m", id, {}, ""});
+  }
+  model.relate({"inherits", "p@m::C", "p@m::D", {}, ""});
+  drift::ds::model::Formula f;
+  f.ranges.push_back({"class", "c", "p@m", {}});  // 4 by 4 bindings to walk, 2 pairs inherits answers from
+  f.ranges.push_back({"class", "x", "p@m", {}});
+  f.where.push_back(literal(LiteralForm::Equal, "", {{"c", true, false, "status"}, {"\"open\"", false, true}}));
+  f.never = true;
+  f.claims.push_back({literal(LiteralForm::Relation, "inherits", {{"c", true}, {"x", true}})});
+  model.state("p@m::r", f);
+  EXPECT_EQ(broken(), (std::vector<std::string>{"p@m::r is broken for c = p@m::C, x = p@m::D"}));
+}
+
 }  // namespace

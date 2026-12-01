@@ -99,4 +99,40 @@ TEST_F(TestSolver, ADefinitionAnswersWhatIsDerivedForIt) {
   EXPECT_FALSE(drift::ds::check::Solver::compares(LiteralForm::Equal));
 }
 
+/// DS-707: solved selectively, a body gives the same answers, and a literal that reads a field of a variable waits until
+/// the variable is bound instead of binding it to the value it is compared with.
+TEST_F(TestSolver, ASelectiveSolveGivesTheSameAnswersAndWaitsForWhatAFieldReads) {
+  drift::ds::model::Entity open;
+  open.kind = Kind::Class;
+  open.id = "p@m::C";
+  open.name = "C";
+  open.scope = "p@m";
+  open.fields["status"] = "open";
+  model.declare(open);
+  model.relate({"contains", "p@m", "p@m::C", {}, ""});
+  model.relate({"inherits", "p@m::C", "p@m::B", {}, ""});
+  drift::ds::check::Facts facts(model, metamodel);
+  facts.index();
+  const drift::ds::check::Solver solver(facts);
+  const std::vector<drift::ds::model::Literal> body{
+      literal(LiteralForm::Equal, "", {{"c", true, false, "status"}, {"\"open\"", false, true}}),
+      literal(LiteralForm::Kind, "class", {{"c", true}}), literal(LiteralForm::Relation, "inherits", {{"c", true}, {"x", true}})};
+  drift::ds::model::Formula formula;
+  formula.where = body;
+  const drift::ds::check::Variables variables(formula);
+  std::vector<std::vector<std::pair<std::string, std::string>>> answers;
+  for (const auto& a : solver.solve("p@m::r", body, variables, std::vector<const std::string*>(variables.size(), nullptr), false, true))
+    answers.push_back(variables.pairs(a));
+  ASSERT_EQ(answers.size(), 1u);
+  EXPECT_EQ(answers[0], (std::vector<std::pair<std::string, std::string>>{{"c", "p@m::C"}, {"x", "p@m::B"}}));
+  // the same answers as the solve in written order, for a body whose first literal binds what the others read
+  const std::vector<drift::ds::model::Literal> plain{literal(LiteralForm::Kind, "class", {{"c", true}}),
+                                                     literal(LiteralForm::Relation, "inherits", {{"c", true}, {"x", true}})};
+  drift::ds::model::Formula two;
+  two.where = plain;
+  const drift::ds::check::Variables both(two);
+  EXPECT_EQ(solver.solve("p@m::r", plain, both, std::vector<const std::string*>(both.size(), nullptr), false, true).size(),
+            solver.solve("p@m::r", plain, both, std::vector<const std::string*>(both.size(), nullptr), false).size());
+}
+
 }  // namespace

@@ -28,9 +28,11 @@ class Solver {
   explicit Solver(const Facts& facts) : facts_(facts) {}
 
   /// Every answer of `body` that extends `bindings`, bindings of `variables`; `first` stops at the first one.
+  /// `selective` breaks a tie between literals equally bound by the fewest facts each could answer from (DS-707): the
+  /// same answers, in another order, so only a caller that reads them as a set asks for it.
   std::vector<std::vector<const std::string*>> solve(const std::string& owner, const std::vector<model::Literal>& body,
                                                      const Variables& variables, const std::vector<const std::string*>& bindings,
-                                                     bool first) const;
+                                                     bool first, bool selective = false) const;
   /// Whether a literal tests what is bound and binds nothing: a comparison (!=, <, <=, >, >=), a match against a pattern
   /// or a member's flag (DS-403); it tests only what positive literals bind.
   static bool compares(model::LiteralForm form);
@@ -41,7 +43,15 @@ class Solver {
   /// The answers of what is left of `body`, extending `work`: one binding the search binds, continues and undoes
   /// (DS-401), the literals done marked and unmarked; false once `first` has its answer.
   bool solveFrom(const std::string& owner, const std::vector<model::Literal>& body, const CompiledBody& compiled, std::vector<bool>& done,
-                 std::vector<const std::string*>& work, bool first, std::vector<std::vector<const std::string*>>& out_answers) const;
+                 std::vector<const std::string*>& work, bool first, bool selective,
+                 std::vector<std::vector<const std::string*>>& out_answers) const;
+  /// What answering a literal next costs, as the facts count it (DS-707): nothing for a test, one for a lookup from what
+  /// is bound, else the pairs of its relation, the entities of its kind or the tuples of the definition it applies; the
+  /// most there is for what it cannot count.
+  std::size_t extent(const model::Literal& literal, const CompiledBody& compiled, std::size_t at,
+                     const std::vector<const std::string*>& bindings) const;
+  /// Whether a literal reads a field of a variable not bound yet: it waits for it, when a body is solved selectively.
+  static bool readsUnbound(const model::Literal& literal, const std::vector<int>& slots, const std::vector<const std::string*>& bindings);
   /// Whether a literal can be answered with what is bound; `slots` its terms' slots.
   static bool ready(const model::Literal& literal, const std::vector<int>& slots, const std::vector<const std::string*>& bindings);
   /// Each answer of one literal, as it reads positively, bound into `work` while `next` continues and undone after

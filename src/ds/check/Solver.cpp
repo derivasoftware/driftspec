@@ -88,12 +88,12 @@ bool Solver::ready(const model::Literal& literal, const std::vector<int>& slots,
 }
 
 std::vector<Bindings> Solver::solve(const std::string& owner, const std::vector<model::Literal>& body, const Variables& variables,
-                                    const Bindings& bindings, bool first) const {
+                                    const Bindings& bindings, bool first, bool selective) const {
   std::vector<Bindings> out;
   facts_.reading();  // a binding points into the facts: they do not grow while it is made
   std::vector<bool> done(body.size(), false);
   Bindings work = bindings;
-  solveFrom(owner, body, compiled(owner, body, variables), done, work, first, out);  // compiled once (DS-507)
+  solveFrom(owner, body, compiled(owner, body, variables), done, work, first, selective, out);  // compiled once (DS-507)
   facts_.done();
   return out;
 }
@@ -123,7 +123,7 @@ const CompiledBody& Solver::compiled(const std::string& owner, const std::vector
 }
 
 bool Solver::solveFrom(const std::string& owner, const std::vector<model::Literal>& body, const CompiledBody& compiled,
-                       std::vector<bool>& done, Bindings& bindings, bool first, std::vector<Bindings>& out_answers) const {
+                       std::vector<bool>& done, Bindings& bindings, bool first, bool selective, std::vector<Bindings>& out_answers) const {
   if (first && !out_answers.empty()) return false;
   const Variables::Slots& slots = *compiled.slots;
   // the most bound ready literal first: tests prune before generators multiply
@@ -131,6 +131,7 @@ bool Solver::solveFrom(const std::string& owner, const std::vector<model::Litera
   std::size_t bestKnown = 0;
   for (std::size_t i = 0; i < body.size(); ++i) {
     if (done[i] || !ready(body[i], slots[i], bindings)) continue;
+    if (selective && readsUnbound(body[i], slots[i], bindings)) continue;
     std::size_t known = 0;
     const auto& terms = body[i].terms;
     for (std::size_t k = 0; k < terms.size(); ++k) {
@@ -138,6 +139,14 @@ bool Solver::solveFrom(const std::string& owner, const std::vector<model::Litera
       known += (!terms[k].variable || (slot >= 0 && bindings[slot])) ? 1 : 0;
     }
     if (body[i].negated) known += body[i].terms.size() + 1;
+    if (selective) {  // the cheapest ready literal: a test first, then a lookup from what is bound, then the fewest facts
+      const std::size_t cost = extent(body[i], compiled, i, bindings);
+      if (best < 0 || cost < bestKnown) {
+        best = static_cast<int>(i);
+        bestKnown = cost;
+      }
+      continue;
+    }
     if (best < 0 || known > bestKnown) {
       best = static_cast<int>(i);
       bestKnown = known;
@@ -156,13 +165,59 @@ bool Solver::solveFrom(const std::string& owner, const std::vector<model::Litera
       any = true;
       return false;  // one answer is enough to know it is not empty
     });
-    if (!any) go = solveFrom(owner, body, compiled, done, bindings, first, out_answers);
+    if (!any) go = solveFrom(owner, body, compiled, done, bindings, first, selective, out_answers);
   } else {
     go = answers(owner, l, compiled, static_cast<std::size_t>(best), bindings,
-                 [&]() { return solveFrom(owner, body, compiled, done, bindings, first, out_answers); });
+                 [&]() { return solveFrom(owner, body, compiled, done, bindings, first, selective, out_answers); });
   }
   done[best] = false;
   return go;
+}
+
+// r.status reads what r is bound to: before r is bound there is nothing to read, and the literal waits (DS-707). A body
+// whose ranges bind every variable first never meets this; one solved from its claim's side does.
+bool Solver::readsUnbound(const model::Literal& literal, const std::vector<int>& slots, const Bindings& bindings) {
+  for (std::size_t i = 0; i < literal.terms.size(); ++i)
+    if (literal.terms[i].variable && !literal.terms[i].field.empty() && (slots[i] < 0 || !bindings[slots[i]])) return true;
+  return false;
+}
+
+std::size_t Solver::extent(const model::Literal& l, const CompiledBody& compiled, std::size_t at, const Bindings& bindings) const {
+  // how many answers it makes from what is bound: a test makes none beyond what it keeps, a lookup a few, a walk all
+  constexpr std::size_t kUncounted = static_cast<std::size_t>(-1) / 2;
+  constexpr std::size_t kLookup = 2;
+  const std::vector<int>& slots = (*compiled.slots)[at];
+  std::size_t known = 0;
+  for (std::size_t i = 0; i < l.terms.size(); ++i) known += (!l.terms[i].variable || (slots[i] >= 0 && bindings[slots[i]])) ? 1 : 0;
+  const bool all = known == l.terms.size();
+  if (l.form == Form::Matches) return 1;  // a test, but a pattern costs more than a lookup: after the others
+  if (l.negated) return 1;                // a test that answers a body of its own
+  if (compares(l.form) || l.form == Form::Equal) return 0;
+  switch (l.form) {
+    case Form::Relation: {
+      if (all) return 0;
+      if (known > 0) return kLookup;
+      const std::multimap<std::string, std::string>* fw = facts_.forward(l.name);
+      return fw ? fw->size() : 0;
+    }
+    case Form::Kind: {
+      if (all) return 0;
+      const std::vector<std::string>* ids = facts_.ofKind(l.name);
+      return ids ? ids->size() : 0;
+    }
+    case Form::Call: {
+      if (all) return 0;
+      if (known > 0) return kLookup;
+      const std::set<std::vector<std::string>>* ext = facts_.derived(compiled.calls[at] ? *compiled.calls[at] : std::string());
+      return ext ? ext->size() : 0;
+    }
+    case Form::In:
+      if (all) return 0;
+      if (!l.terms.empty() && slots[0] >= 0 && bindings[slots[0]]) return 8;  // what holds a: as deep as the boxes go
+      return kUncounted;                                                      // everything a box holds, at any depth
+    default:
+      return kUncounted;
+  }
 }
 
 bool Solver::unify(const model::Term& term, int slot, const std::string* constant, const std::string* entity,

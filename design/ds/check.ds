@@ -129,8 +129,94 @@ module ds {
       never f in driftspec@drift@ds::check
     }
 
+    // ---- how a rule is answered: from its most selective side, its verdict the same whatever the order (DS-707) ----
+    requirement REQ-00348-1 {
+      tags: rules, check, performance
+      status: draft
+      @refines REQ-00096-1
+      title: The evaluator shall answer a never rule from its claim's side when its claim and where answer from fewer facts than its ranges bind
+      text:
+        A never rule is broken only where its claim has an answer. When the smallest relation or definition its where
+        or claim reads holds fewer facts than the bindings walking its ranges makes, the evaluator solves the ranges (as
+        the kinds they range over), the where and the claim as one body, each step from the cheapest literal ready: a
+        test, then a lookup from what is bound, then the generator with the fewest facts. It tests a scoped range on
+        each answer and keeps the bindings of the ranges and the where as the rule's subjects. Any other rule, and a
+        never whose ranges are the cheaper side, is answered by walking its ranges.
+      rationale:
+        DS-704 measured four package-wide rules spending 150 of the rules' 227 ms walking 137,000 class pairs that
+        their claims, about a thousand depends facts, rule out at once. Solved from the claim's side, the heaviest went
+        from 86 ms to 8; ds check on driftspec's design runs 29.5% fewer instructions (DS-707). Written as a
+        requirement so a later refactor of the evaluator keeps it, and its why: BOK-00007-1.
+      verification VER-00409-1 {
+        status: draft
+        title: An integration test confirms a never rule over every pair of 600 classes with five claim facts is decided within a command's hundred milliseconds
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ANeverOverEveryPairOfAWideRangeIsAnsweredFromItsFewClaimFacts
+      }
+      verification VER-00410-1 {
+        status: draft
+        title: Analysis confirms the rules of driftspec's design are answered with fewer instructions from their claims' side
+        method: analysis
+        evidence:
+          doc/knowledge/guides/GUIDE-rule-join-order.md
+      }
+    }
+
+    requirement REQ-00349-1 {
+      tags: rules, check
+      status: draft
+      @refines REQ-00096-1
+      title: A comparison in a rule that reads a field of a variable shall be answered once that variable is bound, and bind nothing
+      text:
+        r.status = "draft" and b.visibility = "-" read what r and b are bound to. Whatever order the evaluator solves a
+        rule in, such a comparison waits until its variable is bound by a range or a literal that binds, then keeps or
+        drops that binding; it never binds the variable to the value it is compared with.
+      rationale:
+        Solved from the claim's side (REQ-00348-1), a where comparing a field was answerable at once, and bound b to
+        the text "-": the rule fell silent. The identity gate's workspaces had no never rule that compares a field in
+        its where and breaks, so it did not notice; an engine principle test did (DS-707). Sealed as a requirement so
+        no later order of evaluation brings it back: BOK-00007-1.
+      verification VER-00411-1 {
+        status: draft
+        title: An integration test confirms a field compared in a where waits for the variable its range binds, and the rule reports its breach
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AFieldComparedInAWhereWaitsForItsVariableAndBindsNothing
+          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ACallFromOutsideTheModelToWhatBuildsTheMetamodelIsTold
+      }
+    }
+
+    constraint CST-00015-1 {
+      tags: rules, check
+      status: draft
+      category: design
+      bok: BOK-00007-1
+      title: The verdict on a rule shall not depend on the order the evaluator solves its literals in
+      text:
+        Its breaches, the witness each names, the order they are reported in and the words of each finding are those
+        walking the rule's ranges gives, whichever side the evaluator answers it from. Another order may only find
+        which bindings break the rule; each is then reported as the walk reports it.
+      rationale:
+        The order is the evaluator's to choose for speed (REQ-00348-1); what a design is told is not. Every finding,
+        breach and drawing is held byte for byte by the identity gate, and this invariant is why a faster order is
+        allowed at all (DS-707).
+    }
+
+    verification VER-00412-1 {
+      status: draft
+      @constraint CST-00015-1
+      title: An integration test and the identity gate confirm the findings of rules answered from their claims' side are word for word those of walking their ranges
+      method: test
+      tests:
+        tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ANeverAnsweredFromItsClaimsSideReportsWhatWalkingItsRangesReported
+    }
+
     class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)
       @requirement REQ-00096-1
+      @requirement REQ-00348-1
+      @requirement REQ-00349-1
+      @constraint CST-00015-1
       @requirement REQ-00097-1
       @requirement REQ-00098-1
       @requirement REQ-00192-1
@@ -143,11 +229,19 @@ module ds {
       - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       - owns invalid_: std::set<std::string>
       - owns variables_: std::map<std::string, Variables>   // each formula's variables and their slots (DS-381)
+      - owns drives_: std::map<std::string, model::Formula>   // each never rule's ranges, where and claim as one body (DS-707)
       - kReportsPerRule: std::size_t            // how many findings a broken rule gets; the rest are counted in one
       + Evaluator(model: model::Model, metamodel: model::Metamodel, resolver: Resolver)
       + run() -> std::vector<driftcore@drift@core::finding::Finding>
       - computeDefinitions() -> void
       - evaluateRule(id: std::string, formula: model::Formula) -> void
+      // a never is broken only where its claim answers: found from the claim's side when that is cheaper (DS-707)
+      - claimDrives(id: std::string, formula: model::Formula) -> bool {
+        @constraint CST-00001-2
+      }
+      - breakers(id: std::string, formula: model::Formula, variables: Variables) -> std::vector<std::vector<const std::string*>> {
+        @constraint CST-00001-2
+      }
       - tabulate(id: std::string, formula: model::Formula) -> void {
         @requirement REQ-00154-1
       }
@@ -256,6 +350,8 @@ module ds {
     // (DS-381). A candidate copies a few pointers and never a string.
     class Solver {                           // answers a body over the facts, never the model (DS-380)
       @requirement REQ-00096-1
+      @requirement REQ-00348-1                 // solved selectively: the cheapest ready literal next (DS-707)
+      @requirement REQ-00349-1                 // a field read waits for its variable
       @requirement REQ-00192-1
       @constraint CST-00021-1
       - refs facts_: Facts
@@ -263,12 +359,15 @@ module ds {
       - compiled_: std::unordered_map<const void*, CompiledBody>   // each body compiled once, by its address alone (DS-507)
       - probe_: std::vector<std::string>   // the tuple a call searches its extension with, assigned in place: no allocation once warm (DS-706)
       + Solver(facts: Facts)
-      + solve(owner: std::string, body: std::vector<model::Literal>, variables: Variables, bindings: std::vector<const std::string*>, first: bool) -> std::vector<std::vector<const std::string*>>
+      + solve(owner: std::string, body: std::vector<model::Literal>, variables: Variables, bindings: std::vector<const std::string*>, first: bool, selective: bool) -> std::vector<std::vector<const std::string*>>
       + static compares(form: model::LiteralForm) -> bool
       // one working binding, bound, continued and undone: nothing copied per answer (DS-401)
       // each term read by the slot and the constant its body was compiled with, never by its name (DS-507)
       - compiled(owner: std::string, body: std::vector<model::Literal>, variables: Variables) -> CompiledBody
-      - solveFrom(owner: std::string, body: std::vector<model::Literal>, compiled: CompiledBody, done: std::vector<bool>, work: std::vector<const std::string*>, first: bool, out_answers: std::vector<std::vector<const std::string*>>) -> bool
+      - solveFrom(owner: std::string, body: std::vector<model::Literal>, compiled: CompiledBody, done: std::vector<bool>, work: std::vector<const std::string*>, first: bool, selective: bool, out_answers: std::vector<std::vector<const std::string*>>) -> bool
+      // solved selectively, the cheapest ready literal next by the answers it makes, and a field read waits (DS-707)
+      - extent(literal: model::Literal, compiled: CompiledBody, at: std::size_t, bindings: std::vector<const std::string*>) -> std::size_t
+      - static readsUnbound(literal: model::Literal, slots: std::vector<int>, bindings: std::vector<const std::string*>) -> bool
       - static ready(literal: model::Literal, slots: std::vector<int>, bindings: std::vector<const std::string*>) -> bool
       - answers<Next>(owner: std::string, literal: model::Literal, compiled: CompiledBody, at: std::size_t, work: std::vector<const std::string*>, next: Next) -> bool
       - value(term: model::Term, slot: int, constant: std::string, bindings: std::vector<const std::string*>) -> std::string
