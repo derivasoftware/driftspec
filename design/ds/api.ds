@@ -86,7 +86,7 @@ module ds {
       bok: BOK-00003-1
       title: Every answer of the engine to a caller outside it shall be a document it writes, a copy, never a view into a model the caller could keep
       rationale:
-        The engine knows none of its callers (CST-00008-2 inside it, this one at its edge): a caller that
+        The engine knows none of its callers (CST-00008-3 inside it, this one at its edge): a caller that
         held a view could change the model or be left pointing at what a reload moves. The JSON the
         engine writes is the same shape the command line prints, so a tool sees one contract.
       tags: python, api

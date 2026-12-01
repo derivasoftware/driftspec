@@ -1224,7 +1224,7 @@ module ds {
 
     dataclass Indexed {                      // what the model keeps so a question by identity needs no pass over it (DS-171)
       @requirement REQ-00001-1
-      @constraint CST-00008-2
+      @constraint CST-00008-3
       + from: std::map<std::string, std::vector<std::size_t>>
       + to: std::map<std::string, std::vector<std::size_t>>
       + kind: std::map<std::string, std::vector<std::size_t>>
@@ -1254,22 +1254,50 @@ module ds {
       + forget() -> void
     }
 
-    constraint CST-00008-2 {
+    constraint CST-00008-3 {
       tags: model, index
-      status: approved
+      status: draft
       category: design
       bok: BOK-00003-1
-      title: The model's relations shall be read only through its index, which answers with copies in the order the model states, holds no fact of its own and never lags a change of the model
+      title: The model's relations shall be read only through its index, which answers in the order the model states, with copies or with read-only views, holds no fact of its own and never lags a change of the model
       rationale:
         The model knows none of its readers, so it gives every one the same contract and no exception
-        (Owner, 2026-11-12: a rule with exceptions is no rule). The list it keeps is private: a reader
-        that held it could be left pointing at what a later relation moves, as the use case check and
-        the diff did. The index is a way into the model, not a second model (DS-171): without it the
-        model says the same, slower; an answer in another order would change what every drawing and
-        export writes; and an index built apart would be stale halfway through a check, which changes
-        the model as it goes. So only declare, relate and rename change it, and the visibility of the
-        language says who may read the list: a behaviour outside the model that reaches it is
-        W-NOT-VISIBLE.
+        (Owner, 2026-11-12: a rule with exceptions is no rule). The list it keeps is private: only the index
+        reads it, and what the index hands out cannot change it. The index is a way into the model, not a second
+        model (DS-171): without it the model says the same, slower; an answer in another order would change what
+        every drawing and export writes; and an index built apart would be stale halfway through a check, which
+        changes the model as it goes. So only declare, relate and rename change it, and the visibility of the
+        language says who may read the list: a behaviour outside the model that reaches it is W-NOT-VISIBLE.
+        Revision 3 (Owner, 2026-12-01, DS-735): copies are not required; the index may hand a read-only view, whose
+        lifetime CST-00030-1 bounds. Revises CST-00008-2, whose title said the index answers with copies.
+    }
+
+    // DS-735: how long a read-only view the engine hands out stays good
+    constraint CST-00030-1 {
+      tags: model, index, api
+      status: draft
+      category: design
+      bok: BOK-00003-1
+      title: A read-only view the engine hands a reader shall stay valid and unchanged until the model next changes, and a reader that keeps or changes what it read shall copy it
+      text:
+        A view (a reference, a pointer or a visit into the model) is read-only. For a reader of a loaded workspace it
+        stays valid and says the same until that workspace is next loaded or reloaded; inside a check, where the
+        model is still being made, a view handed to a walk is valid while the walk lasts, and the walk changes
+        nothing in the model. A reader that keeps something beyond that, or changes it, makes its own copy.
+      rationale:
+        The Owner, 2026-12-01 (DS-735): no special interest in copies; the engine may answer with read-only views
+        into its model. The rule that makes that safe is when a view stops being good, said once for every reader:
+        the model changes only by declare, relate and rename, and a workspace's model only by its loads.
+    }
+
+    verification VER-00450-1 {
+      @constraint CST-00030-1
+      status: draft
+      title: Integration tests confirm a view into a loaded workspace's model says the same after every read-only question asked of it, and the whole-list walks change nothing in the model
+      method: test
+      tests:
+        tests/integration/drift/ds/model/test_read_only_views.cpp::TestReadOnlyViews.AViewSaysTheSameUntilTheWorkspaceIsReloaded
+        tests/integration/drift/ds/model/test_read_only_views.cpp::TestReadOnlyViews.AWalkInPlaceChangesNothingInTheModel
     }
 
     rule only-the-model-keeps-the-index {
@@ -1283,7 +1311,7 @@ module ds {
     class Index {                            // the questions the model answers by identity, in the order it states them (DS-171)
       @requirement REQ-00001-1
       @constraint CST-00001-2
-      @constraint CST-00008-2
+      @constraint CST-00008-3
       - refs model_: Model
       + Index(model: Model)
       + from(id: std::string) -> std::vector<Relation>
@@ -1294,6 +1322,12 @@ module ds {
       + ofKind(kind: std::string) -> std::vector<Relation>
       + ofKinds(kinds: std::vector<std::string>) -> std::vector<Relation>
       + all() -> std::vector<Relation>
+      + visitAll(visit: std::function<void(const Relation&)>) -> void {     // every relation, read in place (DS-735)
+        @constraint CST-00030-1
+      }
+      + visitOfKind(kind: std::string, visit: std::function<void(const Relation&)>) -> void {
+        @constraint CST-00030-1
+      }
       + count() -> std::size_t
       + members(scope: std::string) -> std::vector<std::string>
       + parent(id: std::string) -> std::string
@@ -1329,7 +1363,7 @@ module ds {
 
     verification VER-00120-3 {
       status: approved
-      @constraint CST-00008-2
+      @constraint CST-00008-3
       title: Integration tests hold the index to the order stated, to every change of the model, to answers a later change leaves as they were and to a copy that answers for itself; tools/same.sh holds every output to main
       method: test
       tests:

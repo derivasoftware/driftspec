@@ -2,6 +2,7 @@
 #define DRIFTSPEC_MODEL_INDEX_HPP
 
 #include <cstddef>
+#include <functional>
 #include <map>
 #include <set>
 #include <string>
@@ -62,6 +63,11 @@ class Index {
   std::vector<Relation> ofKinds(const std::vector<std::string>& kinds) const;
   /// Every relation, in the order stated: for a reader of the whole model (an export).
   std::vector<Relation> all() const;
+  /// Every relation, or every one of a kind, in the order stated, handed to `visit` as a read-only view into the model,
+  /// never copied (DS-735, CST-00030-1): for a reader that walks the whole list and keeps only what it copies itself.
+  /// The view is valid while the walk lasts, which changes nothing in the model.
+  void visitAll(const std::function<void(const Relation&)>& visit) const;
+  void visitOfKind(const std::string& kind, const std::function<void(const Relation&)>& visit) const;
   /// How many relations the model states.
   std::size_t count() const;
   /// The identities declared in `scope` (their scope is that one), expected ones included, by identity.

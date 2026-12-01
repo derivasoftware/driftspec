@@ -82,6 +82,16 @@ std::vector<Relation> Index::ofKinds(const std::vector<std::string>& kinds) cons
 
 std::vector<Relation> Index::all() const { return model_.relations_; }
 
+void Index::visitAll(const std::function<void(const Relation&)>& visit) const {
+  for (const Relation& r : model_.relations_) visit(r);
+}
+
+void Index::visitOfKind(const std::string& kind, const std::function<void(const Relation&)>& visit) const {
+  const auto found = model_.indexed_.kind.find(kind);
+  if (found == model_.indexed_.kind.end()) return;
+  for (const std::size_t position : found->second) visit(model_.relations_[position]);
+}
+
 std::size_t Index::count() const { return model_.relations_.size(); }
 
 std::vector<std::string> Index::members(const std::string& scope) const {
