@@ -131,7 +131,7 @@ TEST_F(TestBehaviour, ASequenceDiagramExpandsByDepthAndLinksAtDepthZero) {
   int lifelines = 0, frames = 0;
   for (const auto& n : deep["nodes"]) {
     lifelines += n["kind"] == "lifeline";
-    frames += n["kind"] == "frame";
+    frames += n["kind"] == "frame" && n["classifier"] != "call";  // an expanded call's frame is the depth's (DS-713)
   }
   EXPECT_EQ(lifelines, 6);  // caller, self, binder, model, and the unresolved binder/parser of checkMessage
   EXPECT_EQ(frames, 3);     // loop, alt (inlined), loop

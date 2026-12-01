@@ -140,7 +140,9 @@ diagram SEQ_SoldOut {
 ## One call inside another
 
 When a sequence calls an operation that has a sequence of its own, the diagram can follow it.
-`depth:` says how far: `1` stays at the surface, `*` goes all the way down.
+`depth:` says how far: `1` stays at the surface, `*` goes all the way down. Each call it expands is
+drawn with its callee's body in a frame that names it, `call total`, so where the body starts and ends is
+drawn, the frames inside it included.
 
 ```ds
 package shop {

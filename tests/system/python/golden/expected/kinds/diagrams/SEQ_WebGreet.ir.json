@@ -151,6 +151,16 @@
       "title": "hola@server::Server"
     },
     {
+      "classifier": "call",
+      "id": "hola@web::greet::sequence::m0|expanded",
+      "kind": "frame",
+      "label": "call Server::greet",
+      "span": [
+        2,
+        9
+      ]
+    },
+    {
       "classifier": "participant",
       "href": "#hola@core::Greeter",
       "id": "hola@core::Greeter|greeter",
@@ -160,6 +170,16 @@
         "location": "kinds/core/Greeter.ds:7"
       },
       "title": "hola@core::Greeter"
+    },
+    {
+      "classifier": "call",
+      "id": "hola@server::Server::greet::sequence::m1|expanded",
+      "kind": "frame",
+      "label": "call Greeter::greet",
+      "span": [
+        5,
+        8
+      ]
     },
     {
       "classifier": "participant",

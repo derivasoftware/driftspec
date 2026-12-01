@@ -99,7 +99,8 @@ TEST_F(TestCutSequences, AFrameIsKeptAroundWhatCrossesInsideIt) {
   const auto ir = diagram("SEQ_Open");
   std::map<std::string, std::pair<int, int>> frames;
   for (const auto& n : ir["nodes"])
-    if (n["kind"] == "frame") frames[n["label"]] = {n["span"][0].get<int>(), n["span"][1].get<int>()};
+    if (n["kind"] == "frame" && n["classifier"] != "call")  // an expanded call's frame is the depth's (DS-713)
+      frames[n["label"]] = {n["span"][0].get<int>(), n["span"][1].get<int>()};
   ASSERT_EQ(frames.size(), 2u);
   EXPECT_EQ(frames["opt it was the last one"].second - frames["opt it was the last one"].first, 1);  // the payment and its answer
   // the sold-out branch of Desk::sell, drawn since an unnamed call draws its callee whole (DS-585): its early return

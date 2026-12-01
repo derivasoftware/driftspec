@@ -568,6 +568,26 @@
       "title": "driftspec@ds@app"
     },
     {
+      "classifier": "call",
+      "id": "driftspec@ds@cli::render::sequence::m0|expanded",
+      "kind": "frame",
+      "label": "call main/render",
+      "span": [
+        2,
+        52
+      ]
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@app::main::sequence/render::m0|expanded",
+      "kind": "frame",
+      "label": "call loadWorkspace",
+      "span": [
+        3,
+        7
+      ]
+    },
+    {
       "classifier": "opt",
       "id": "driftspec@ds@app::loadWorkspace::sequence::f0",
       "kind": "frame",
@@ -587,6 +607,16 @@
         "location": "design/ds/query.ds:225"
       },
       "title": "driftspec@ds@query::Query"
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@app::main::sequence/render::m1|expanded",
+      "kind": "frame",
+      "label": "call Query::ask",
+      "span": [
+        10,
+        34
+      ]
     },
     {
       "classifier": "opt",
@@ -690,6 +720,16 @@
       "title": "driftspec@ds@scene::Scene"
     },
     {
+      "classifier": "call",
+      "id": "driftspec@ds@app::main::sequence/render::m4|expanded",
+      "kind": "frame",
+      "label": "call Scene::build",
+      "span": [
+        41,
+        41
+      ]
+    },
+    {
       "classifier": "participant",
       "href": "#driftspec@ds@scene::ILayer",
       "id": "driftspec@ds@scene::ILayer|layer",
@@ -731,6 +771,16 @@
         "location": "design/ds/format.ds:131"
       },
       "title": "driftspec@ds@format::SceneHtml"
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@app::main::sequence/render::m6|expanded",
+      "kind": "frame",
+      "label": "call SceneHtml::write",
+      "span": [
+        46,
+        49
+      ]
     },
     {
       "classifier": "participant",

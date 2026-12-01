@@ -878,7 +878,7 @@ module ds {
     }
 
     class DiagramCheck : ACheck {          // what a diagram names exists, and how deep it asks to be drawn (DS-382)
-      @requirement REQ-00049-3
+      @requirement REQ-00049-4
       + DiagramCheck(context: Context)                 // given what it reads once, when it is made (DS-425)
       - refs context_: Context
       - refs model_: model::Model
@@ -889,7 +889,7 @@ module ds {
       + needs() -> std::vector<std::string>
       - check() -> std::vector<driftcore@drift@core::finding::Finding>
       - checkDiagrams() -> void {
-        @requirement REQ-00049-3
+        @requirement REQ-00049-4
       }
       - namesSomething(written: std::string) -> bool   // a pattern a diagram writes names something declared (DS-382)
     }

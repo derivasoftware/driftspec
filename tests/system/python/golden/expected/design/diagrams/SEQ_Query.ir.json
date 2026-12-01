@@ -439,6 +439,26 @@
       "title": "driftspec@ds@app"
     },
     {
+      "classifier": "call",
+      "id": "driftspec@ds@cli::query::sequence::m0|expanded",
+      "kind": "frame",
+      "label": "call main/query",
+      "span": [
+        2,
+        39
+      ]
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@app::main::sequence/query::m0|expanded",
+      "kind": "frame",
+      "label": "call loadWorkspace",
+      "span": [
+        3,
+        7
+      ]
+    },
+    {
       "classifier": "opt",
       "id": "driftspec@ds@app::loadWorkspace::sequence::f0",
       "kind": "frame",
@@ -458,6 +478,16 @@
         "location": "design/ds/query.ds:225"
       },
       "title": "driftspec@ds@query::Query"
+    },
+    {
+      "classifier": "call",
+      "id": "driftspec@ds@app::main::sequence/query::m1|expanded",
+      "kind": "frame",
+      "label": "call Query::ask",
+      "span": [
+        10,
+        34
+      ]
     },
     {
       "classifier": "opt",

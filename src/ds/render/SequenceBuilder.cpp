@@ -206,8 +206,20 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
     edges.push_back(edge);
     if (goesOn) {
       const int first = order;
+      const size_t framesBefore = nodes.size();
       emit(*model_.find(expands), target, from, followed(taken), depth - 1, stack);
-      if (order > first) refs["span"] = std::to_string(first) + "-" + std::to_string(order - 1);  // the rows the expansion occupies
+      if (order > first) {
+        refs["span"] = std::to_string(first) + "-" + std::to_string(order - 1);  // the rows the expansion occupies
+        // the callee's body in a frame that names it, so where it starts and ends is drawn, not guessed (DS-713); listed
+        // before the callee's own frames, it holds one that spans the same rows
+        drift::core::render::IrNode body;
+        body.id = m->id + "|expanded";
+        body.kind = "frame";
+        body.classifier = "call";
+        body.label = "call " + model_.find(expands)->name;
+        body.span = {first, order - 1};
+        nodes.insert(nodes.begin() + static_cast<std::ptrdiff_t>(framesBefore), body);
+      }
     }
     edges[at].refs = refs;
     const std::string result = m->field("result");

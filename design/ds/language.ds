@@ -2419,7 +2419,7 @@ module ds {
             tests/integration/drift/ds/render/test_open_boxes.cpp::TestDiagramPatterns.ARequirementDiagramReadsAModulePatternAsAClassDiagramDoes
         }
       }
-      requirement REQ-00049-3 {
+      requirement REQ-00049-4 {
         tags: language, diagrams
         status: approved
         title: A sequence diagram shall select a behaviour as it is written and expand by depth
@@ -2427,7 +2427,10 @@ module ds {
           Revision 3 (DS-231): it no longer lifts to a level asked for with level: module;
           it stands on the cut the diagram writes (REQ-00129-1), and the calls it follows
           are said with unfold:, fold: and depth: (REQ-00130-1).
-        verification VER-00037-8 {
+          Revision 4 (DS-713): a call it expands draws its callee's body in a frame
+          that names it, call <callee>, from the first of the callee's rows to the last,
+          so where an expanded body ends is drawn (round five of the language study).
+        verification VER-00037-9 {
           title: Integration tests confirm a sequence diagram selects a behaviour as it is written and expands by depth
           status: approved
           text:
@@ -2439,6 +2442,7 @@ module ds {
             neighbours; and a depth past what the calls reach draws as *, at once.
             Revision 8 (DS-385): the depth and the neighbours are read by Filters, which names the
             filter of each kind, so the test that reads a number too large is TestFilters'.
+            Revision 9 (DS-713): an expanded call's body is a frame that names the callee.
           method: test
           tests:
             tests/integration/drift/ds/check/test_values.cpp::TestValues.TwoObjectsOfOneTypeAreTwoLifelines
@@ -2456,6 +2460,8 @@ module ds {
             tests/integration/drift/ds/check/test_scenarios.cpp::TestScenarios.AStarSelectsEveryScenario
             tests/integration/drift/ds/check/test_scenarios.cpp::TestScenarios.TheArrowBackCarriesWhatTheBehaviourReturns
             tests/integration/drift/ds/check/test_behaviour.cpp::TestBehaviour.ASequenceDiagramExpandsByDepthAndLinksAtDepthZero
+            tests/integration/drift/ds/render/test_expanded_call.cpp::TestExpandedCall.AnExpandedCallsBodyIsAFrameThatNamesTheCallee
+            tests/integration/drift/ds/render/test_expanded_call.cpp::TestExpandedCall.TheCallFrameIsListedBeforeTheCalleesFramesSoItHoldsOneOverTheSameRows
         }
       }
       requirement REQ-00129-1 {

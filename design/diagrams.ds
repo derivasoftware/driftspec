@@ -294,7 +294,7 @@ diagram what-a-class-diagram-selects {            // include and exclude, open, 
 
 diagram sequence-and-requirement-diagrams {       // how a sequence diagram expands, what a tour draws, and the umbrella a requirement diagram draws
   kind: requirement
-  include: REQ-00049-3, REQ-00121-1, REQ-00129-1, REQ-00130-1
+  include: REQ-00049-4, REQ-00121-1, REQ-00129-1, REQ-00130-1
   include: REQ-00139-1, REQ-00050-1, REQ-00122-1, REQ-00131-1
   show: requirements
 }

@@ -211,6 +211,17 @@
       "title": "hola@app"
     },
     {
+      "classifier": "call",
+      "id": "hola@shell::greet::sequence::m0|expanded",
+      "kind": "frame",
+      "label": "call main",
+      "part": "sequence",
+      "span": [
+        2,
+        5
+      ]
+    },
+    {
       "classifier": "namespace",
       "href": "#hola@core",
       "id": "hola@core",
