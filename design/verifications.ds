@@ -377,6 +377,19 @@ package driftspec {
       tests/system/python/test_identity_declared.py::TestIdentityDeclared::test_a_declaration_says_why_and_comments_are_skipped
   }
 
+  verification VER-00641-1 {
+    status: draft
+    @constraint CST-00061-1
+    title: System tests confirm release-assets' version check passes a release whose places agree, refuses a pyproject left behind the manifest naming both, refuses a missing sdist or wheel and wheels of two versions, and that the repository's manifest and pyproject agree
+    method: test
+    tests:
+      tests/system/python/test_release.py::TestReleaseVersions::test_a_release_whose_places_all_name_one_version_passes
+      tests/system/python/test_release.py::TestReleaseVersions::test_a_pyproject_left_behind_the_manifest_is_refused_naming_both
+      tests/system/python/test_release.py::TestReleaseVersions::test_a_missing_sdist_or_wheel_is_refused
+      tests/system/python/test_release.py::TestReleaseVersions::test_wheels_of_two_versions_are_refused
+      tests/system/python/test_release.py::TestReleaseVersions::test_the_repository_names_one_version_in_its_manifest_and_pyproject
+  }
+
   verification SVER-00026-2 {
     status: approved
     @constraint CST-00010-1
