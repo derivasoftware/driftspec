@@ -673,6 +673,30 @@ module ds {
               tests/integration/drift/ds/check/test_static.cpp::TestStatic.CrossModuleReferencesResolveByTheModuleOrByThePackage
           }
 
+          // DS-733 (STORE phase 3, consolidated): how the walk outward is made, not what it finds
+          requirement REQ-00381-1 {
+            tags: language, lld, module
+            status: draft
+            title: The resolver shall walk a scope's levels computed once for that scope, qualifying the name at each level as the language writes it
+            text:
+              The levels of a scope, from itself outward to its package and the top, depend on the scope's text alone,
+              so the resolver reads them once per scope and keeps them while it resolves. At each level it writes the
+              candidate as the language qualifies a name (after a package's @ at once, else after ::) and asks the
+              model whether it keeps that identity; what the model declares meanwhile is found, since only the levels
+              are kept.
+            rationale:
+              STORE phase 3 (PHASE3-BIND-LINK.md): each reference computed its scope's levels again, as new strings,
+              and a new string per candidate; most references share a few scopes. The same answers, fewer instructions.
+            verification VER-00441-1 {
+              status: draft
+              title: Integration tests confirm a name resolves from a deep scope outward as the language says, and that a class declared after a first resolution from the same scope is found by the next
+              method: test
+              tests:
+                tests/integration/drift/ds/check/test_resolver_levels.cpp::TestResolverLevels.ANameResolvesFromTheInnermostLevelOutward
+                tests/integration/drift/ds/check/test_resolver_levels.cpp::TestResolverLevels.WhatTheModelDeclaresAfterAResolutionIsFoundByTheNext
+            }
+          }
+
           // DS-686, written as a requirement by DS-711 (the Owner, 2026-11-30)
           requirement REQ-00370-1 {
             tags: language, lld, module

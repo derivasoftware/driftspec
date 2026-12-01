@@ -434,6 +434,14 @@ module ds {
     class Resolver {
       @requirement REQ-00023-1
       - refs model_: model::Model
+      - levels_: std::unordered_map<std::string, std::vector<std::string>>   // a scope's levels, once per scope (DS-733)
+      - candidate_: std::string                                             // the candidate a level qualifies, one buffer
+      - levelsOf(scope: std::string) -> std::vector<std::string> {
+        @requirement REQ-00381-1
+      }
+      - keepsQualified(level: std::string, name: std::string) -> bool {
+        @requirement REQ-00381-1
+      }
       + Resolver(model: model::Model)
       + resolve(name: std::string, scope: std::string) -> std::string {
         @requirement REQ-00023-1

@@ -2,6 +2,7 @@
 #define DRIFTSPEC_CHECK_RESOLVER_HPP
 
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "drift/ds/model/Model.hpp"
@@ -53,6 +54,13 @@ class Resolver {
   std::vector<std::string> namesakes(const std::string& name, const std::string& scope) const;
 
   const model::Model& model_;
+  /// A scope's levels, innermost first, as outer() walks them: a function of the scope's text alone, so kept for the
+  /// resolver's life whatever the model declares meanwhile (DS-733, REQ-00381-1).
+  const std::vector<std::string>& levelsOf(const std::string& scope) const;
+  /// Whether `level` qualifies `name` into an identity the model keeps, the candidate written into one buffer.
+  bool keepsQualified(const std::string& level, const std::string& name) const;
+  mutable std::unordered_map<std::string, std::vector<std::string>> levels_;
+  mutable std::string candidate_;  ///< the last candidate keepsQualified wrote
 };
 
 }  // namespace check
