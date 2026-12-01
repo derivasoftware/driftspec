@@ -192,7 +192,9 @@ class Model {
   explicit Model(const Metamodel& metamodel) : metamodel_(&metamodel) {}
   /// An entity enters the model, or meets the one it keeps under that identity (R6, DS-222): what the model
   /// keeps comes back to be read. Only annotate and refine change it afterwards (DS-346).
-  const Entity& declare(const Entity& entity);
+  /// The entity is kept as it is handed: a caller that gives it up (a temporary, a std::move) hands it over, uncopied
+  /// (DS-726, REQ-00380-1).
+  const Entity& declare(Entity entity);
   const Entity* find(const std::string& id) const;
   /// Write a field of an entity the model keeps: the binder's from the syntax, the checker's derived. Only the
   /// field changes; what the entity is indexed by (its identity, scope, kind, name and expected) stays (DS-346).
@@ -201,7 +203,8 @@ class Model {
   /// header set declared. Its fields and flags join, its parameters replace any, and it is found where the later
   /// one is written; nothing it is indexed by changes (DS-346).
   void refine(const Entity& later);
-  void relate(const Relation& relation);
+  /// The relation is kept as it is handed, uncopied when the caller gives it up (DS-726, REQ-00380-1).
+  void relate(Relation relation);
   void report(const drift::core::finding::Finding& finding);
   /// Give an entity a new identity, carrying its members (scope) and relations along.
   /// Returns false, reporting E-DUPLICATE-IDENTITY, when the new identity is already declared.

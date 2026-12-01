@@ -38,11 +38,12 @@ bool Entity::number(const std::string& key, int& out_number) const {
 // A member written with a behaviour's name takes the identity of the behaviour when the behaviour exists (DS-222).
 bool Model::behaviour(Kind kind) { return kind == Kind::Sequence || kind == Kind::State; }
 
-const Entity& Model::declare(const Entity& entity) {
+const Entity& Model::declare(Entity entity) {
   Entity* kept = lookup_.find(entities_, entity.id);
   if (!kept) {
     indexEntity(entity, true);
-    auto entered = entities_.emplace(entity.id, entity).first;
+    std::string id = entity.id;
+    auto entered = entities_.emplace(std::move(id), std::move(entity)).first;  // handed over, not copied (DS-726)
     lookup_.entered(entities_, entered->first, entered->second);
     return entered->second;
   }
@@ -50,7 +51,7 @@ const Entity& Model::declare(const Entity& entity) {
   if (existing.expected && !entity.expected) {
     // a declaration arrives for something referenced earlier (R6)
     indexEntity(existing, false);
-    existing = entity;
+    existing = std::move(entity);
     indexEntity(existing, true);
     return existing;
   }
@@ -117,15 +118,16 @@ void Model::refine(const Entity& later) {
   kept.location = later.location;
 }
 
-void Model::relate(const Relation& relation) {
+void Model::relate(Relation relation) {
   // a relation the metamodel does not declare is a defect of ds, not of the specification read
   if (!metamodel_->relationOf(relation.kind)) throw std::logic_error("the metamodel does not declare the relation '" + relation.kind + "'");
-  relations_.push_back(relation);
+  relations_.push_back(std::move(relation));  // handed over, not copied (DS-726)
+  const Relation& kept = relations_.back();
   const std::size_t position = relations_.size() - 1;
-  indexed_.from[relation.from].push_back(position);
-  indexed_.to[relation.to].push_back(position);
-  indexed_.kind[relation.kind].push_back(position);
-  if (relation.kind == "contains") indexed_.treeStale = true;
+  indexed_.from[kept.from].push_back(position);
+  indexed_.to[kept.to].push_back(position);
+  indexed_.kind[kept.kind].push_back(position);
+  if (kept.kind == "contains") indexed_.treeStale = true;
 }
 
 void Model::indexEntity(const Entity& entity, bool enters) {
