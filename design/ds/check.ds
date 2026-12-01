@@ -132,7 +132,7 @@ module ds {
     // ---- how a rule is answered: from its most selective side, its verdict the same whatever the order (DS-707) ----
     requirement REQ-00348-1 {
       tags: rules, check, performance
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: The evaluator shall answer a never rule from its claim's side when its claim and where answer from fewer facts than its ranges bind
       text:
@@ -148,14 +148,14 @@ module ds {
         from 86 ms to 8; ds check on driftspec's design runs 29.5% fewer instructions (DS-707). Written as a
         requirement so a later refactor of the evaluator keeps it, and its why: BOK-00007-1.
       verification VER-00409-1 {
-        status: draft
+        status: approved
         title: An integration test confirms a never rule over every pair of 600 classes with five claim facts is decided within a command's hundred milliseconds
         method: test
         tests:
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ANeverOverEveryPairOfAWideRangeIsAnsweredFromItsFewClaimFacts
       }
       verification VER-00410-1 {
-        status: draft
+        status: approved
         title: Analysis confirms the rules of driftspec's design are answered with fewer instructions from their claims' side
         method: analysis
         evidence:
@@ -165,7 +165,7 @@ module ds {
 
     requirement REQ-00349-1 {
       tags: rules, check
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: A comparison in a rule that reads a field of a variable shall be answered once that variable is bound, and bind nothing
       text:
@@ -178,7 +178,7 @@ module ds {
         its where and breaks, so it did not notice; an engine principle test did (DS-707). Sealed as a requirement so
         no later order of evaluation brings it back: BOK-00007-1.
       verification VER-00411-1 {
-        status: draft
+        status: approved
         title: An integration test confirms a field compared in a where waits for the variable its range binds, and the rule reports its breach
         method: test
         tests:
@@ -189,7 +189,7 @@ module ds {
 
     constraint CST-00015-1 {
       tags: rules, check
-      status: draft
+      status: approved
       category: design
       bok: BOK-00007-1
       title: The verdict on a rule shall not depend on the order the evaluator solves its literals in
@@ -204,7 +204,7 @@ module ds {
     }
 
     verification VER-00412-1 {
-      status: draft
+      status: approved
       @constraint CST-00015-1
       title: An integration test and the identity gate confirm the findings of rules answered from their claims' side are word for word those of walking their ranges
       method: test
