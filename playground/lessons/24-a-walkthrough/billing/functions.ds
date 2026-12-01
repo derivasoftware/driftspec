@@ -1,0 +1,16 @@
+package shop {
+  module billing {
+    function invoice(cart: store::Cart) -> Invoice fails BillingDown
+    sequence invoice {
+      local invoice: Invoice
+      local numbering: Numbering
+      opt the numbering does not answer / down {
+        fail BillingDown
+      }
+      self -> numbering.next() -> number
+      -> Numbering::today() -> date
+      self -> numbering.next() -> serial
+      return invoice
+    }
+  }
+}

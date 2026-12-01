@@ -49,6 +49,7 @@ that shows what it taught.
 | 21 | An outcome that is a failure | a failure that reaches the use case (`W-FAILURE-UNDECLARED` at the shell's boundary and at the use case); the boundary says `fails`, and an outcome says it is the failure's end, `outcome billing-down fails BillingDown`; a failure nobody names is `W-OUTCOME-FAILURE-UNKNOWN` | `UC-00001-1` with the end of `BillingDown` |
 | 22 | One name, several operations | overloads: `Money::of(int)` and `Money::of(int, int)`, each its name with its types; a call told by the count of its arguments; a third that takes as many is `W-NAME-AMBIGUOUS` and gets a name of its own; a behaviour named by its types, `sequence Money::of(int, int)` | `CL_Store` with `Money`'s makers |
 | 23 | Rules that compare | a rule compares a field as written (`a.type = "bool"`), `true` and `false` as words, never variables (`a.default = false`); what an entity is, `name(c)`, `id(c)`, `kind(c)`; `matches` against a pattern; each breach names its entity | two rules over the store: flags start false, classes in capitals |
+| 24 | A walkthrough | `kind: walkthrough`: steps that each show a diagram, light what they are about (`focus`, `highlight`), point a callout (`at`) and say it (`text`), all by identity; a step that lights what its diagram does not draw is `W-WALK-NOT-SHOWN`; the page plays it | `WALK_Shop`: the promise, then the cart that keeps it |
 
 Notes for writing a lesson:
 

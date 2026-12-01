@@ -1,0 +1,106 @@
+{
+  "title": {
+    "en": "24 · A walkthrough",
+    "es": "24 · Un recorrido"
+  },
+  "version": 1,
+  "open": "diagrams/walks.ds",
+  "steps": [
+    {
+      "write": {
+        "file": "diagrams/walks.ds",
+        "end": true,
+        "text": "diagram WALK_Shop {\n  kind: walkthrough\n  title: How the shop keeps its promise to sell an item\n  step The promise {\n    show: REQ_Shop\n    focus: SREQ-00001-1\n    highlight: UC-00001-1\n    at: SREQ-00001-1\n    text: The shop promises to sell an item from the command line, and the use case buy is how.\n  }\n}"
+      },
+      "at": {
+        "pane": "WALK_Shop"
+      },
+      "shows": "WALK_Shop",
+      "text": {
+        "en": "A walkthrough takes a reader through the design one step at a time, `kind: walkthrough`. Each step shows one diagram (`show`), lights what it is about (`focus`) and what stands beside it (`highlight`), points its callout at one of them (`at`) and says it in a sentence (`text`). It names everything by identity, so it cannot drift from the design the way prose does. The page plays it: this one has one step, the promise.",
+        "es": "Un recorrido lleva a quien lee por el diseño paso a paso, `kind: walkthrough`. Cada paso muestra un diagrama (`show`), ilumina aquello de lo que trata (`focus`) y lo que está a su lado (`highlight`), apunta su globo a uno de ellos (`at`) y lo dice en una frase (`text`). Lo nombra todo por su identidad, así que no se aleja del diseño como lo hace la prosa. La página lo reproduce: este tiene un paso, la promesa."
+      },
+      "done": {
+        "ack": {
+          "en": "Got it",
+          "es": "Entendido"
+        }
+      }
+    },
+    {
+      "at": {
+        "file": "diagrams/walks.ds",
+        "find": "step The promise",
+        "after": "}"
+      },
+      "text": {
+        "en": "Go one level down, to where the promise is kept. Below the first step, inside `WALK_Shop`, write a second one:\n`step The cart {`\n`  show: CL_Store`\n`  focus: shop@store::Cart`\n`  highlight: shop@store::Line`\n`  at: shop@store::Cart`\n`  text: In the store the cart holds the lines of what is bought.`\n`}`",
+        "es": "Baja un nivel, a donde se cumple la promesa. Debajo del primer paso, dentro de `WALK_Shop`, escribe un segundo:\n`step The cart {`\n`  show: CL_Store`\n`  focus: shop@store::Cart`\n`  highlight: shop@store::Line`\n`  at: shop@store::Cart`\n`  text: In the store the cart holds the lines of what is bought.`\n`}`"
+      },
+      "solution": {
+        "file": "diagrams/walks.ds",
+        "below": {
+          "find": "step The promise",
+          "after": "}"
+        },
+        "text": "step The cart {\n  show: CL_Store\n  focus: shop@store::Cart\n  highlight: shop@store::Line\n  at: shop@store::Cart\n  text: In the store the cart holds the lines of what is bought.\n}"
+      },
+      "done": {
+        "clean": true,
+        "entity": "diagram:WALK_Shop::2"
+      }
+    },
+    {
+      "at": {
+        "file": "diagrams/walks.ds",
+        "find": "highlight: shop@store::Line"
+      },
+      "text": {
+        "en": "A step can only light what its diagram draws. Try to light the invoice too: change the line to\n`highlight: shop@store::Line, shop@billing::Invoice`",
+        "es": "Un paso solo puede iluminar lo que dibuja su diagrama. Intenta iluminar también la factura: cambia la línea por\n`highlight: shop@store::Line, shop@billing::Invoice`"
+      },
+      "solution": {
+        "file": "diagrams/walks.ds",
+        "replace": "highlight: shop@store::Line\n",
+        "text": "highlight: shop@store::Line, shop@billing::Invoice\n"
+      },
+      "done": {
+        "finding": "W-WALK-NOT-SHOWN"
+      }
+    },
+    {
+      "at": {
+        "panel": "problems"
+      },
+      "text": {
+        "en": "`CL_Store` draws the store, and the invoice is billing's: the step would light something the reader cannot see. If a step needs it, it shows a diagram that draws it. Take `, shop@billing::Invoice` out again.",
+        "es": "`CL_Store` dibuja la tienda, y la factura es de facturación: el paso iluminaría algo que quien lee no puede ver. Si un paso lo necesita, muestra un diagrama que lo dibuje. Quita otra vez `, shop@billing::Invoice`."
+      },
+      "solution": {
+        "file": "diagrams/walks.ds",
+        "replace": "highlight: shop@store::Line, shop@billing::Invoice\n",
+        "text": "highlight: shop@store::Line\n"
+      },
+      "done": {
+        "clean": true,
+        "gone": "W-WALK-NOT-SHOWN"
+      }
+    },
+    {
+      "at": {
+        "pane": "WALK_Shop"
+      },
+      "shows": "WALK_Shop",
+      "text": {
+        "en": "Play it from the start: the promise, then the cart that keeps it. If the cart were renamed or removed, the check would say which step still names it: a walkthrough is checked like the rest of the design.",
+        "es": "Reprodúcelo desde el principio: la promesa, y después el carrito que la cumple. Si el carrito se renombrase o se quitase, la comprobación diría qué paso lo sigue nombrando: un recorrido se comprueba como el resto del diseño."
+      },
+      "done": {
+        "ack": {
+          "en": "Finish",
+          "es": "Terminar"
+        }
+      }
+    }
+  ]
+}
