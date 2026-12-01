@@ -1,0 +1,144 @@
+{
+  "title": {
+    "en": "22 · One name, several operations",
+    "es": "22 · Un nombre, varias operaciones"
+  },
+  "version": 1,
+  "open": "store/Money.ds",
+  "steps": [
+    {
+      "write": {
+        "into": {
+          "find": "dataclass Money"
+        },
+        "text": "+ static of(cents: int) -> Money\n+ static of(euros: int, cents: int) -> Money"
+      },
+      "at": {
+        "find": "of(euros: int"
+      },
+      "text": {
+        "en": "Money is made two ways: from cents, or from euros and cents. Both makers are called `of`, as the code would call them. Two operations of one class may share a name when their parameters differ, and each is then its name with its types: `Money::of(int)` and `Money::of(int, int)`.",
+        "es": "El dinero se crea de dos maneras: a partir de céntimos, o de euros y céntimos. Las dos se llaman `of`, como se llamarían en el código. Dos operaciones de una clase pueden compartir nombre si sus parámetros son distintos, y entonces cada una es su nombre con sus tipos: `Money::of(int)` y `Money::of(int, int)`."
+      },
+      "done": {
+        "ack": {
+          "en": "Got it",
+          "es": "Entendido"
+        }
+      }
+    },
+    {
+      "write": {
+        "file": "store/Line.ds",
+        "below": {
+          "find": "class Line",
+          "after": "}"
+        },
+        "text": "sequence Line::subtotal {\n  -> Money::of(euros, cents) -> amount\n  -> Money::of(cents) -> rounded\n  return amount\n}"
+      },
+      "at": {
+        "file": "store/Line.ds",
+        "find": "Money::of(euros, cents)"
+      },
+      "text": {
+        "en": "A call is told by its arguments. `Money::of(euros, cents)` has two, so it calls `of(int, int)`; `Money::of(cents)` has one, so it calls `of(int)`. Nothing else is needed: the count of the arguments picks the overload.",
+        "es": "Una llamada se distingue por sus argumentos. `Money::of(euros, cents)` tiene dos, así que llama a `of(int, int)`; `Money::of(cents)` tiene uno, así que llama a `of(int)`. No hace falta nada más: el número de argumentos elige la sobrecarga."
+      },
+      "done": {
+        "ack": {
+          "en": "Got it",
+          "es": "Entendido"
+        }
+      }
+    },
+    {
+      "at": {
+        "find": "of(euros: int"
+      },
+      "text": {
+        "en": "Money can also be read from a text, like \"12.50\". Add a third maker to `Money`, under the other two:\n`+ static of(text: std::string) -> Money`",
+        "es": "El dinero también se puede leer de un texto, como \"12.50\". Añade un tercer constructor a `Money`, debajo de los otros dos:\n`+ static of(text: std::string) -> Money`"
+      },
+      "solution": {
+        "below": {
+          "find": "of(euros: int"
+        },
+        "text": "+ static of(text: std::string) -> Money"
+      },
+      "done": {
+        "finding": "W-NAME-AMBIGUOUS"
+      }
+    },
+    {
+      "at": {
+        "panel": "problems"
+      },
+      "text": {
+        "en": "Now `Money::of(cents)` has one argument, and two makers take one: `of(int)` and `of(std::string)`. The count no longer tells them apart, so the call calls none of them, and says so. The text maker is a different thing: give it a name of its own. Change `of(text: std::string)` to `parse(text: std::string)`.",
+        "es": "Ahora `Money::of(cents)` tiene un argumento, y hay dos constructores que reciben uno: `of(int)` y `of(std::string)`. El número ya no los distingue, así que la llamada no llama a ninguno, y lo dice. El constructor de texto es otra cosa: dale un nombre propio. Cambia `of(text: std::string)` por `parse(text: std::string)`."
+      },
+      "solution": {
+        "replace": "+ static of(text: std::string) -> Money",
+        "text": "+ static parse(text: std::string) -> Money"
+      },
+      "done": {
+        "clean": true,
+        "gone": "W-NAME-AMBIGUOUS"
+      }
+    },
+    {
+      "at": {
+        "find": "dataclass Money",
+        "after": "}"
+      },
+      "text": {
+        "en": "A behaviour of one of them is written like any other. Under the class, write:\n`sequence Money::of {`\n`  return money`\n`}`",
+        "es": "El comportamiento de una de ellas se escribe como cualquier otro. Debajo de la clase, escribe:\n`sequence Money::of {`\n`  return money`\n`}`"
+      },
+      "solution": {
+        "below": {
+          "find": "dataclass Money",
+          "after": "}"
+        },
+        "text": "sequence Money::of {\n  return money\n}"
+      },
+      "done": {
+        "finding": "W-NAME-AMBIGUOUS"
+      }
+    },
+    {
+      "at": {
+        "panel": "problems"
+      },
+      "text": {
+        "en": "`Money::of` names two operations, so the behaviour belongs to none. A behaviour names its overload by its types, as the identity does. Change the first line to:\n`sequence Money::of(int, int) {`",
+        "es": "`Money::of` nombra dos operaciones, así que el comportamiento no es de ninguna. Un comportamiento nombra su sobrecarga por sus tipos, igual que su identidad. Cambia la primera línea por:\n`sequence Money::of(int, int) {`"
+      },
+      "solution": {
+        "replace": "sequence Money::of {",
+        "text": "sequence Money::of(int, int) {"
+      },
+      "done": {
+        "clean": true,
+        "gone": "W-NAME-AMBIGUOUS",
+        "entity": "shop@store::Money::of(int, int)::sequence"
+      }
+    },
+    {
+      "at": {
+        "pane": "CL_Store"
+      },
+      "shows": "CL_Store",
+      "text": {
+        "en": "One name, two operations, each with its own parameters, its own calls and its own behaviour. A third that would make a call ambiguous gets a name of its own.",
+        "es": "Un nombre, dos operaciones, cada una con sus parámetros, sus llamadas y su comportamiento. Una tercera que volvería ambigua una llamada recibe un nombre propio."
+      },
+      "done": {
+        "ack": {
+          "en": "Finish",
+          "es": "Terminar"
+        }
+      }
+    }
+  ]
+}
