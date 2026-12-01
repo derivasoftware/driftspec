@@ -97,6 +97,38 @@ diagram SEQ_Total {
 }
 ```
 
+`alt` takes an `else`, the branch taken when what decides does not hold, and an `else` may hold
+another `alt`, to choose among more than two. Each `alt` is drawn as its own frame: the `else`
+divider of the outer one sits above the inner frame, which is drawn inside it.
+
+```ds
+package config {
+  module reader {
+    function parse(line: std::string) -> int
+    - function section(line: std::string) -> int
+    - function pair(line: std::string) -> int
+
+    sequence parse {
+      alt the line is a comment {
+        return 0
+      } else {
+        alt the line opens a section {
+          -> section(line) -> code
+        } else {
+          -> pair(line) -> code
+        }
+      }
+      return code
+    }
+  }
+}
+
+diagram SEQ_Parse {
+  kind: sequence
+  include: config@reader::parse
+}
+```
+
 ## Scenarios
 
 A branch may carry a name after a slash, and that name is a scenario: one way the operation
@@ -141,7 +173,7 @@ diagram SEQ_SoldOut {
 
 When a sequence calls an operation that has a sequence of its own, the diagram can follow it.
 `depth:` says how far: `1` stays at the surface, `*` goes all the way down. Each call it expands is
-drawn with its callee's body in a frame that names it, `call total`, so where the body starts and ends is
+drawn with its callee's body in a frame that names it, `call Cart::total`, so where the body starts and ends is
 drawn, the frames inside it included.
 
 ```ds
@@ -187,7 +219,7 @@ diagram SEQ_Checkout {
 ## Who calls whom: a calls diagram
 
 A design made of functions reads by its calls. `kind: calls` draws a box for each function its
-patterns take, inside the box of its module, and an arrow from each caller to each function it
+`include:` takes, inside the box of its module, and an arrow from each caller to each function it
 calls, callers above callees. It needs nothing written but the behaviours: the calls are the ones
 the sequences write, in every scenario.
 
@@ -291,7 +323,7 @@ diagram CALLTREE_main {
 }
 ```
 
-Each box says where its call sits in its caller, as its first line: `⟳` when it is in a loop,
+Each box says where its call sits in its caller, on the first line under its name: `⟳` when it is in a loop,
 which the caller's box names once, and the branch or scenario around it (`at ⟳ [folder]`,
 `at ⟳ [file]`). The arrows carry no text, so the calls leaving one box never crowd each other. `visit` calls itself, so the second
 `visit` ends the path, marked as recursion.

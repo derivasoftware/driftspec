@@ -323,7 +323,8 @@ diagram CL_Billing {
 ## Functions
 
 Not everything is a class. A `function` is an operation of the module itself, and it is
-drawn in the module's own box.
+drawn in the module's own box. A function is public unless it is marked `-`, private to its
+module; `+` may be written, and says the same as no mark.
 
 ```ds
 package shop {
@@ -347,8 +348,8 @@ diagram CL_Billing {
 
 A design made of functions, a C library or a Go package, is read from its modules: what each
 one offers and who calls whom. That is a class diagram that closes every module. Each module is
-one box marked `M`, with its public functions (`+`) as its boundary and its static ones (`-`)
-inside, where nobody else sees them. An arrow from one module to another names, one a line, the
+one box marked `M`, with its public functions as its boundary; its static ones (`-`) are not
+drawn, since nobody else sees them. An arrow from one module to another names, one a line, the
 functions it calls there.
 
 ```ds
@@ -389,7 +390,9 @@ drawn, because it is nobody else's. `examples/inih` is a whole library written t
 ## A name nobody declares
 
 You design what you want to say, and nothing else. A name the design does not declare, in a type,
-a base or a call, is text: `std::string`, `Exception`, a library's `Gateway`. It relates nothing,
+a base or a call to a function (a library's `fopen`), is text: `std::string`, `Exception`, a
+library's `Gateway`. A call to an operation that a declared receiver does not have is another
+matter: it is a finding (Behaviour, "Messages are checked"). It relates nothing,
 it is not drawn and it is no finding, so what lives outside your design costs nothing to name.
 A bare name that no scope declares is the one class of that name in the package, as your code
 imports it from a sibling module. With two of that name it relates nothing and
@@ -420,8 +423,9 @@ diagram CL_Shop {
 }
 ```
 
-A misspelt name is text too, and its arrow is missing from the drawing. argos, comparing the
-design with the code, tells you where the code relates what the design does not.
+A misspelt name is text too, and its arrow is missing from the drawing; a tool that compares the
+design with the code, such as argos, tells you where the code relates what the design does not.
+A name two modules declare is another matter: it is ambiguous, and ds says so.
 
 ```ds wrong
 package shop {

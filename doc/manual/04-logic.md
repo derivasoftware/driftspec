@@ -109,7 +109,8 @@ relations <id>` shows the ones an entity takes part in.
 ## What a verdict says about the code
 
 A rule judges the design as it is written, never the code. It holds for the code only as far
-as something holds the code to the design. With argos, that is:
+as something holds the code to the design. With argos, a tool that compares a design with the
+code and with recorded test runs, that is:
 
 - the classes, their members, their signatures and their bases, compared with the code;
 - a call between subjects drawn in different diagrams, compared with the calls the recorded
