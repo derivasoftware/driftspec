@@ -96,9 +96,11 @@ ds render examples/hola SEQ_Greet -f svg -o greet.svg
 ds manual                               # how each kind is written, what each finding means
 ```
 
-`examples/` holds three designs that check clean: `hola`, a greeting service in four boxes;
-`shop`, a shop from the requirement to the code; and `states`, a connection whose state machine
-is checked.
+`examples/` holds five designs that check clean: `c-inih`, a small INI parser in C and the
+program that reads its settings with it, drawn as a C architect reads a system (its modules, who
+calls whom, call trees, callers) with a walkthrough in that order; `inih`, the same library as its
+module map; `hola`, a greeting service in four boxes; `shop`, a shop from the requirement to the
+code, with a walkthrough; and `states`, a connection whose state machine is checked.
 
 ## Learning the language
 

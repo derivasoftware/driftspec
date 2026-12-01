@@ -1,11 +1,14 @@
 # Playground
 
-driftspec's site (DS-256): a page of tabs, Home and Editor so far, in English and Spanish. The Editor
+driftspec's site (DS-256): a page of tabs, Home, Editor and Docs, in English and Spanish. The Editor
 tab edits a driftspec workspace in the browser and draws every diagram beside the text as it is typed,
-with twenty guided lessons (SREQ-00019-1, DS-201). `?tab=editor` opens it, and so does any link that
-names something of it (`?example=`, `?play=`, `?select=`, a line). A diagram of
-`kind: tour` is played step by step in its pane: the message in the sequence, and the two boxes
-it joins (DS-245); `?play=<diagram>` in the address starts one.
+with twenty guided lessons (SREQ-00019-1, DS-201) and, after them, whole examples: `examples/c-inih`
+(first), `shop`, `hola`, `states`, and driftspec's own design (`build.py`'s `EXAMPLES`). `?tab=editor`
+opens it, and so does any link that names something of it (`?example=`, `?play=`, `?walk=`,
+`?select=`, a line). A diagram of `kind: tour` is played step by step in its pane: the message in
+the sequence, and the two boxes it joins (DS-245); `?play=<diagram>` in the address starts one. A
+`kind: walkthrough` is played with the viewer's own player (`viewer/walkplayer.js`, DS-696): its pane
+holds the button that starts it, and `?walk=<walkthrough>&step=<n>` opens it at a step.
 
 | Path | What it is |
 |---|---|

@@ -120,4 +120,12 @@ ds export design                          # walkthroughs, by identity, in the ex
 ds render design -f json                  # and in the scene the viewer reads
 ```
 
-The example `examples/shop` holds one, `WALK_Buy`, from the shop's promise to its classes.
+The example `examples/shop` holds one, `WALK_Buy`, from the shop's promise to its classes, and
+`examples/c-inih` another, `WALK_inih`, through a C system in the order an architect reads it.
+
+## Playing one
+
+`ds render <workspace> -f html` writes a page that plays them: a walkthrough mode over the
+diagrams as `ds render` draws them, one step at a time, and a step that shows a sequence can
+replay its behaviour. The playground plays them with the same player: a walkthrough's pane holds
+the button that starts it.

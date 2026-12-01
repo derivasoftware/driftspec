@@ -383,7 +383,8 @@ diagram MAP_inih {
 ```
 
 `config` points at `ini` with `ini_parse`, the one function of `ini` it uses; `ini_strip` is not
-drawn, because it is nobody else's. `examples/inih` is a whole library written this way.
+drawn, because it is nobody else's. `examples/inih` is a whole library written this way, and
+`examples/c-inih` reads the same library with every procedural drawing, its module map first.
 
 ## A name nobody declares
 
