@@ -275,6 +275,7 @@ package driftcore {
           @constraint CST-00007-1
           + Parser(language: std::shared_ptr<const Language>)
           + language() -> TSLanguage             // the grammar it reads with; a parsed file carries it in its tree (DS-374)
+          + parseAll(texts: std::vector<std::pair<std::string, std::string>>) -> std::vector<ParsedFile>   // a workspace's files in one call, in one thread (driftcore REQ-00400-1)
           + parseText(path: std::string, text: std::string) -> ParsedFile {   // a text that is not UTF-8 is read no further (DS-411)
             @requirement REQ-00201-2                 // where the text stops being UTF-8, asked of driftcore's text (DS-602)
             @requirement REQ-00178-2                 // text is used here and uses nothing of driftspec
