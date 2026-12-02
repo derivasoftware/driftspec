@@ -1,0 +1,2 @@
+manual logic  # the chapter says which variables a rule must name (DS-779)
+manual logic --json  # the chapter says which variables a rule must name (DS-779)
