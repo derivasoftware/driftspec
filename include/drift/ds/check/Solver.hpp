@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "drift/ds/check/CompiledBody.hpp"
+#include "drift/ds/check/DistinctAnswers.hpp"
 #include "drift/ds/check/Facts.hpp"
 #include "drift/ds/check/Variables.hpp"
 #include "drift/ds/model/Model.hpp"
@@ -33,6 +34,10 @@ class Solver {
   std::vector<std::vector<const std::string*>> solve(const std::string& owner, const std::vector<model::Literal>& body,
                                                      const Variables& variables, const std::vector<const std::string*>& bindings,
                                                      bool first, bool selective = false) const;
+  /// One answer of `body` for each binding of `slots`, solved selectively: every other way to a binding of them already
+  /// answered is left where it is met (REQ-00720-1).
+  std::vector<std::vector<const std::string*>> solveDistinct(const std::string& owner, const std::vector<model::Literal>& body,
+                                                             const Variables& variables, const std::vector<int>& slots) const;
   /// Whether a literal tests what is bound and binds nothing: a comparison (!=, <, <=, >, >=), a match against a pattern
   /// or a member's flag (DS-403); it tests only what positive literals bind.
   static bool compares(model::LiteralForm form);
@@ -43,7 +48,7 @@ class Solver {
   /// The answers of what is left of `body`, extending `work`: one binding the search binds, continues and undoes
   /// (DS-401), the literals done marked and unmarked; false once `first` has its answer.
   bool solveFrom(const std::string& owner, const std::vector<model::Literal>& body, const CompiledBody& compiled, std::vector<bool>& done,
-                 std::vector<const std::string*>& work, bool first, bool selective,
+                 std::vector<const std::string*>& work, bool first, bool selective, DistinctAnswers* distinct,
                  std::vector<std::vector<const std::string*>>& out_answers) const;
   /// What answering a literal next costs, as the facts count it (DS-707): nothing for a test, one for a lookup from what
   /// is bound, else the pairs of its relation, the entities of its kind or the tuples of the definition it applies; the

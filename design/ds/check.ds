@@ -460,6 +460,24 @@ module ds {
         tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ADefinitionThatComparesAFieldHoldsTheSameWhateverOrderItsCaseIsWrittenIn
     }
 
+    requirement REQ-00720-1 {
+      tags: rules, check, performance
+      status: draft
+      @refines REQ-00096-1
+      title: The evaluator shall find each tuple of a definition's case once, and walk no other way to a tuple it has found
+      rationale:
+        A definition holds a set, so a second way to a tuple adds nothing (DS-768, STORE phase 2's semi-join). Why this
+        is sound is CST-00722-1.
+      verification VER-00720-1 {
+        status: draft
+        title: Integration tests confirm no tuple is lost, and a definition of 1,200 tuples reached in 2,400 ways each is decided within its budget
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.EachTupleOfADefinitionIsFoundOnce
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.FindingEachTupleOnceLosesNone
+      }
+    }
+
     class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)
       @requirement REQ-00096-1
       @requirement REQ-00348-1
@@ -482,6 +500,7 @@ module ds {
       + Evaluator(model: model::Model, metamodel: model::Metamodel, resolver: Resolver)
       + run() -> std::vector<driftcore@drift@core::finding::Finding>
       - computeDefinitions() -> void {
+        @requirement REQ-00720-1
         @requirement REQ-00721-1
         @constraint CST-00722-1
       }
@@ -651,11 +670,14 @@ module ds {
       - probe_: std::vector<std::string>   // the tuple a call searches its extension with, assigned in place: no allocation once warm (DS-706)
       + Solver(facts: Facts)
       + solve(owner: std::string, body: std::vector<model::Literal>, variables: Variables, bindings: std::vector<const std::string*>, first: bool, selective: bool) -> std::vector<std::vector<const std::string*>>
+      + solveDistinct(owner: std::string, body: std::vector<model::Literal>, variables: Variables, slots: std::vector<int>) -> std::vector<std::vector<const std::string*>> {
+        @requirement REQ-00720-1
+      }
       + static compares(form: model::LiteralForm) -> bool
       // one working binding, bound, continued and undone: nothing copied per answer (DS-401)
       // each term read by the slot and the constant its body was compiled with, never by its name (DS-507)
       - compiled(owner: std::string, body: std::vector<model::Literal>, variables: Variables) -> CompiledBody
-      - solveFrom(owner: std::string, body: std::vector<model::Literal>, compiled: CompiledBody, done: std::vector<bool>, work: std::vector<const std::string*>, first: bool, selective: bool, out_answers: std::vector<std::vector<const std::string*>>) -> bool
+      - solveFrom(owner: std::string, body: std::vector<model::Literal>, compiled: CompiledBody, done: std::vector<bool>, work: std::vector<const std::string*>, first: bool, selective: bool, distinct: DistinctAnswers, out_answers: std::vector<std::vector<const std::string*>>) -> bool
       // solved selectively, the cheapest ready literal next by the answers it makes, and a field read waits (DS-707)
       - extent(literal: model::Literal, compiled: CompiledBody, at: std::size_t, bindings: std::vector<const std::string*>) -> std::size_t {
         @requirement REQ-00718-1
@@ -727,6 +749,18 @@ module ds {
       + relations: std::vector<int>                                // per literal: its relation's index; -1 for none (DS-765)
       + kinds: std::vector<int>                                    // per literal: its kind's index; -1 for none (DS-765)
       + patterns: std::vector<const std::regex*>                   // per literal: the pattern a match compiled to, looked up once (DS-706)
+    }
+
+    class DistinctAnswers {                  // what a solve has answered, told apart by some slots of a binding (DS-768)
+      @requirement REQ-00720-1
+      - slots_: std::vector<int>
+      - kept_: std::set<std::vector<const std::string*>>
+      - key_: std::vector<const std::string*>
+      + DistinctAnswers(slots: std::vector<int>)
+      + bound(bindings: std::vector<const std::string*>) -> bool
+      + answered(bindings: std::vector<const std::string*>) -> bool
+      + keep(bindings: std::vector<const std::string*>) -> bool
+      - key(bindings: std::vector<const std::string*>) -> void
     }
 
     class Variables {                        // a formula's variables, each given a fixed slot once, in the order of their names (DS-381)

@@ -66,11 +66,13 @@ void Evaluator::computeDefinitions() {
       for (const auto& d : definitions) {
         const model::Formula& f = facts_.formulas().at(d);
         const Variables& variables = variables_.at(d);
+        std::vector<int> parameters;  // what a tuple is made of: one answer for each is enough
+        for (const auto& p : f.parameters) parameters.push_back(variables.slotOf(p));
         for (const auto& c : f.cases) {
-          for (const auto& b : solver_.solve(d, c, variables, Bindings(variables.size(), nullptr), false, true)) {
+          for (const auto& b : solver_.solveDistinct(d, c, variables, parameters)) {
             std::vector<std::string> t;
-            t.reserve(f.parameters.size());
-            for (const auto& p : f.parameters) t.push_back(*b[variables.slotOf(p)]);
+            t.reserve(parameters.size());
+            for (const int p : parameters) t.push_back(*b[static_cast<std::size_t>(p)]);
             if (facts_.derive(d, std::move(t))) changed = true;  // built once and moved in (DS-706)
           }
         }

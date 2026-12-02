@@ -93,7 +93,19 @@ std::vector<Bindings> Solver::solve(const std::string& owner, const std::vector<
   facts_.reading();  // a binding points into the facts: they do not grow while it is made
   std::vector<bool> done(body.size(), false);
   Bindings work = bindings;
-  solveFrom(owner, body, compiled(owner, body, variables), done, work, first, selective, out);  // compiled once (DS-507)
+  solveFrom(owner, body, compiled(owner, body, variables), done, work, first, selective, nullptr, out);  // compiled once (DS-507)
+  facts_.done();
+  return out;
+}
+
+std::vector<Bindings> Solver::solveDistinct(const std::string& owner, const std::vector<model::Literal>& body, const Variables& variables,
+                                            const std::vector<int>& slots) const {
+  std::vector<Bindings> out;
+  DistinctAnswers distinct(slots);
+  facts_.reading();
+  std::vector<bool> done(body.size(), false);
+  Bindings work(variables.size(), nullptr);
+  solveFrom(owner, body, compiled(owner, body, variables), done, work, false, true, &distinct, out);
   facts_.done();
   return out;
 }
@@ -125,8 +137,10 @@ const CompiledBody& Solver::compiled(const std::string& owner, const std::vector
 }
 
 bool Solver::solveFrom(const std::string& owner, const std::vector<model::Literal>& body, const CompiledBody& compiled,
-                       std::vector<bool>& done, Bindings& bindings, bool first, bool selective, std::vector<Bindings>& out_answers) const {
+                       std::vector<bool>& done, Bindings& bindings, bool first, bool selective, DistinctAnswers* distinct,
+                       std::vector<Bindings>& out_answers) const {
   if (first && !out_answers.empty()) return false;
+  if (distinct && distinct->answered(bindings)) return true;  // another way to an answer kept already (REQ-00720-1)
   const Variables::Slots& slots = *compiled.slots;
   // the most bound ready literal first: tests prune before generators multiply
   int best = -1;
@@ -154,10 +168,13 @@ bool Solver::solveFrom(const std::string& owner, const std::vector<model::Litera
     }
   }
   if (best < 0) {
-    if (std::find(done.begin(), done.end(), false) == done.end()) out_answers.push_back(bindings);
+    if (std::find(done.begin(), done.end(), false) == done.end() && (!distinct || distinct->keep(bindings)))
+      out_answers.push_back(bindings);
     return !(first && !out_answers.empty());
   }
   done[best] = true;
+  const bool fixed = distinct && distinct->bound(bindings);
+  bool enough = false;
   const model::Literal& l = body[best];
   bool go = true;
   if (l.negated) {
@@ -166,10 +183,14 @@ bool Solver::solveFrom(const std::string& owner, const std::vector<model::Litera
       any = true;
       return false;  // one answer is enough to know it is not empty
     });
-    if (!any) go = solveFrom(owner, body, compiled, done, bindings, first, selective, out_answers);
+    if (!any) go = solveFrom(owner, body, compiled, done, bindings, first, selective, distinct, out_answers);
   } else {
-    go = answers(owner, l, compiled, static_cast<std::size_t>(best), bindings,
-                 [&]() { return solveFrom(owner, body, compiled, done, bindings, first, selective, out_answers); });
+    go = answers(owner, l, compiled, static_cast<std::size_t>(best), bindings, [&]() {
+      const bool on = solveFrom(owner, body, compiled, done, bindings, first, selective, distinct, out_answers);
+      enough = fixed && distinct->answered(bindings);  // the one answer there is: no other way to it is walked
+      return on && !enough;
+    });
+    go = go || enough;  // this walk has what it was for; the one around it goes on
   }
   done[best] = false;
   return go;
