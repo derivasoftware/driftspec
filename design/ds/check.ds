@@ -533,7 +533,7 @@ module ds {
       @requirement REQ-00348-1                 // solved selectively: the cheapest ready literal next (DS-707)
       @requirement REQ-00349-1                 // a field read waits for its variable
       @requirement REQ-00192-1
-      @constraint CST-00021-1
+      @constraint CST-00021-2
       - refs facts_: Facts
       - owns texts_: std::unordered_set<std::string>   // what it binds from outside the facts, each once; an element never moves (DS-381)
       - compiled_: std::unordered_map<const void*, CompiledBody>   // each body compiled once, by its address alone (DS-507)
@@ -561,29 +561,50 @@ module ds {
     // a body of a formula as the solver reads it (DS-507): each term's slot, as Variables compiled it, and what its
     // constants stand for and the definition each call applies, resolved in the facts once, the first time it is solved
     // DS-706: the rule engine's allocations, held by a budget a test counts (PLAN-RULES-ALLOC, step 1)
-    constraint CST-00021-1 {
+    constraint CST-00021-2 {
       tags: performance, check, memory
       status: draft
       category: performance
       bok: BOK-00002-1
-      title: Checking a workspace shall make at most six hundred allocations per entity of its model, beyond twenty thousand for the engine's start
+      title: Checking a workspace shall make at most two hundred and thirty allocations per entity of its model, beyond two thousand for the engine's start
       text:
-        Reading, binding and checking a workspace allocates no more than six hundred blocks per entity the model holds,
-        plus twenty thousand once for the engine's start, on DriftSpec's own design, every example and every corpus.
-        The metamodel is made once, before, as the engine makes it.
+        Reading, binding and checking a workspace allocates no more than that on DriftSpec's own design, every example
+        and every corpus. The metamodel is made once, before, as the engine makes it.
       rationale:
-        Owner, 2026-11-30 (DS-684, DS-706): the mass of tiny allocations, not their single cost, is what makes a check
-        slow and unsteady. DriftSpec's own design, the heaviest per entity because of its rules, made 734 per entity
-        before DS-706 and 498 after; the budget holds the gain and is lowered as the rule engine's next steps land.
+        Owner, 2026-11-30 (DS-684, DS-706): the mass of tiny allocations is what makes a check slow and unsteady.
+        DriftSpec's own design, the heaviest per entity because of its rules, made 734 per entity before DS-706, 498
+        after it and 223 on 2026-12-02, with the rules' facts and the model's names on ids (DS-765, DS-764). Revises
+        CST-00021-1, whose six hundred and twenty thousand let all of that be lost unseen.
     }
 
     verification VER-00424-1 {
-      @constraint CST-00021-1
+      @constraint CST-00021-2
       status: draft
       title: An integration test counts every allocation of a check and confirms DriftSpec's design, every example and every corpus stay within the budget per entity
       method: test
       tests:
         tests/integration/drift/ds/check/budget/test_allocation_budget.cpp::TestAllocationBudget.ACheckAllocatesWithinItsBudgetPerEntity
+    }
+
+    // DS-772: where the rules do not hide what parse, bind and link allocate
+    constraint CST-00733-1 {
+      tags: performance, check, memory
+      status: draft
+      category: performance
+      bok: BOK-00002-1
+      title: Checking a design of three thousand classes with no rules of its own shall make at most forty-five allocations per entity of its model, beyond two thousand for the engine's start
+      rationale:
+        A design's rules allocate several times what reading it does, so the budget of every workspace cannot show a
+        loss in parse, bind or link. Phase 3 took a workspace like this one from 64 to 41 per entity; the one the test writes makes 43, and 48 without DS-764.
+    }
+
+    verification VER-00737-1 {
+      @constraint CST-00733-1
+      status: draft
+      title: An integration test writes a design of 3,200 classes with no rules, counts every allocation of its check and confirms it stays within the budget per entity
+      method: test
+      tests:
+        tests/integration/drift/ds/check/budget/test_allocation_budget.cpp::TestAllocationBudget.ALargeDesignWithoutRulesAllocatesWithinItsBudgetPerEntity
     }
 
     dataclass CompiledBody {
@@ -835,6 +856,7 @@ module ds {
 
     class Linker : IStep {                // references become relations, behaviours take their subject's identity
       @requirement REQ-00370-1              // one resolution per reference (DS-686)
+      @constraint CST-00733-1               // what parse, bind and link allocate (DS-772)
       @requirement REQ-00043-1
       @requirement REQ-00053-3
       + Linker(context: Context)                 // given what it reads once, when it is made (DS-425)
