@@ -555,4 +555,38 @@ TEST_F(TestRuleEvaluation, AWhereSaysWhatItsVariablesAre) {
   }
 }
 
+// A table reads fields as a rule does (REQ-00349-1, DS-776, DS-777): its where and its columns answer alike in either order,
+// and a column that says nothing of what its variable is, is told and not drawn. Before, the first two lost their answer and
+// the last filled every row with the text "A". A column of yes and no (holds) the same.
+TEST_F(TestRuleEvaluation, ATableThatComparesAFieldAnswersAlikeAndAnUnclearColumnIsUnsafe) {
+  using Rows = std::vector<std::vector<std::string>>;
+  const auto rows = [this](const std::string& where, const std::string& column) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1: A thing shall be\n  requirement REQ-00002-1: B thing shall be\n"
+        "  module m {\n    class A {\n      @requirement REQ-00001-1\n    }\n    class B { }\n  }\n}\n\n"
+        "diagram TB_T {\n  kind: table\n  for requirement q in p\n" +
+        where + "  column id: q.id\n  column by: " + column + "\n}\n");
+    Rows out;
+    for (const auto& table : model.tables()) out.insert(out.end(), table.second.rows.begin(), table.second.rows.end());
+    return out;
+  };
+  const Rows both = {{"REQ-00001-1", "A"}, {"REQ-00002-1", ""}};
+  EXPECT_EQ(rows("", "y where y satisfies q, y.name = \"A\""), both);
+  EXPECT_EQ(rows("", "y where y.name = \"A\", y satisfies q"), both);
+  const Rows one = {{"REQ-00001-1", "A"}};
+  EXPECT_EQ(rows("  where y satisfies q, y.name = \"A\"\n", "x where x satisfies q"), one);
+  EXPECT_EQ(rows("  where y.name = \"A\", y satisfies q\n", "x where x satisfies q"), one);
+  const Rows yesNo = {{"REQ-00001-1", "yes"}, {"REQ-00002-1", "no"}};
+  EXPECT_EQ(rows("", "holds y satisfies q, y.name = \"A\""), yesNo);
+  EXPECT_EQ(rows("", "holds y.name = \"A\", y satisfies q"), yesNo);
+  EXPECT_TRUE(messages("E-RULE-UNSAFE").empty());
+  EXPECT_TRUE(rows("", "holds y.name = \"A\"").empty());
+  EXPECT_EQ(messages("E-RULE-UNSAFE").size(), 1u);
+  EXPECT_TRUE(rows("  where y.name = \"A\"\n", "x where x satisfies q").empty());
+  EXPECT_EQ(messages("E-RULE-UNSAFE").size(), 1u);
+  EXPECT_TRUE(rows("", "y where y.name = \"A\"").empty());
+  EXPECT_EQ(messages("E-RULE-UNSAFE").size(), 1u);
+}
+
 }  // namespace

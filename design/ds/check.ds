@@ -192,6 +192,13 @@ module ds {
         tests:
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ARuleThatComparesAFieldAnswersAlikeWhateverOrderItIsWrittenIn
       }
+      verification VER-00725-1 {
+        status: draft
+        title: An integration test confirms a table that compares a field answers alike in either order, in its where, its columns and its holds columns, and that one that says nothing of its variable is unsafe and has no rows
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ATableThatComparesAFieldAnswersAlikeAndAnUnclearColumnIsUnsafe
+      }
       verification VER-00723-1 {
         status: draft
         title: An integration test confirms a variable that only comparisons of its fields and negations name is told as unsafe, and one a positive literal binds is not
