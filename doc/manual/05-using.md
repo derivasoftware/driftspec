@@ -37,6 +37,21 @@ ds manual                           # this manual; ds manual <chapter>, <kind> o
 used wrongly or finds no workspace at the path, so it fits in a pipeline as it is. Every command takes `--help`, and `ds manual commands` lists what
 each exit code means.
 
+### Several files at once: `-j`
+
+`check`, `export`, `render` and `query` take `-j N` (or `--jobs N`): they parse `N` files at the
+same time. Without it they parse one at a time.
+
+```bash
+ds check design -j8                 # parse eight files at a time
+```
+
+- **The output is the same** at any `N`, byte for byte.
+- **Only the parsing is shared out.** The steps after it run one at a time, so the gain depends
+  on how much of the time your design spends in parsing.
+- **`N` is capped** at the number of threads your machine has: `-j4000` is not an error.
+- **The number is required.** `-j` alone, `-j0` or a word is bad usage (exit 2).
+
 ## Findings
 
 A finding has a code, a place and a sentence: `E-…` is an error, `W-…` a warning. `ds manual
@@ -205,6 +220,16 @@ ws = driftspec.Workspace("design")              # loaded once, asked as often as
 ws.reload("design")                             # after a change: loaded again in place
 driftspec.severities()                          # each severity: whether it fails, how an editor shows it
 ```
+
+## From C++
+
+A C++ program can hold a loaded workspace (`drift::ds::api::Workspace`) and read its model with
+`model()`. That answer is a read-only view, not a copy: you read the engine's own model and cannot
+change it.
+
+A view is good until that workspace loads its files again. `reload` does that, and so does `run`
+when its use case needs more of the check than the last load made. Copy what you want to keep.
+Text answers, such as `find` or `exportModel`, are copies and stay as they were.
 
 ## A design seen live
 
