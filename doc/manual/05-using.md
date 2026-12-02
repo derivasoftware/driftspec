@@ -227,8 +227,9 @@ A C++ program can hold a loaded workspace (`drift::ds::api::Workspace`) and read
 `model()`. That answer is a read-only view, not a copy: you read the engine's own model and cannot
 change it.
 
-A view is good until that workspace loads its files again. `reload` does that, and so does `run`
-when its use case needs more of the check than the last load made. Copy what you want to keep.
+A view is good until that workspace loads its files again. `reload`, `run` and `prepare` can each
+do that, so ask for `model()` again after any of them. A view also ends when its workspace is
+destroyed or moved. Copy what you want to keep.
 Text answers, such as `find` or `exportModel`, are copies and stay as they were.
 
 ## A design seen live

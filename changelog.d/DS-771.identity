@@ -1,0 +1,2 @@
+manual using  # the chapter names every call that ends a read-only view (DS-771)
+manual using --json  # the chapter names every call that ends a read-only view (DS-771)
