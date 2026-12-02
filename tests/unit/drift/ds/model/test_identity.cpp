@@ -106,6 +106,9 @@ TEST(TestScope, APackageScopeNamesItsPackageAndAPackageHasOneInside) {
   EXPECT_EQ(Scope("p@m").box(), Identity("p@m"));
   EXPECT_EQ(Scope("app@core@m::C").package(), Scope("app@core@"));
   EXPECT_TRUE(Scope("C").package().empty());
+  const std::string inPackage = "app@core@m::C", inNone = "C";
+  EXPECT_EQ(Scope::packageOf(inPackage), "app@core@");  // read in place, the same (DS-764)
+  EXPECT_EQ(Scope::packageOf(inNone), "");
   EXPECT_EQ(Scope::inside(Identity("app@core")), Scope("app@core@"));
   EXPECT_EQ(Scope::inside(Identity("app@core@")), Scope("app@core@"));
 }
@@ -155,6 +158,10 @@ TEST(TestArtefactName, ItLosesItsRevisionAndNothingElseDoes) {
   EXPECT_EQ(ArtefactName("REQ-00001-2").withoutRevision(), ArtefactName("REQ-00001"));
   EXPECT_EQ(ArtefactName("DS-C-0001-0").withoutRevision(), ArtefactName("DS-C-0001"));
   EXPECT_EQ(ArtefactName("p@m::C").withoutRevision(), ArtefactName("p@m::C"));
+  const std::string revised = "REQ-00001-2", bare = "REQ-00001", box = "p@m::C";
+  EXPECT_EQ(ArtefactName::stemOf(revised), "REQ-00001");  // read in place, the same (DS-764)
+  EXPECT_EQ(ArtefactName::stemOf(bare), "REQ-00001");
+  EXPECT_EQ(ArtefactName::stemOf(box), "p@m::C");
 }
 
 }  // namespace

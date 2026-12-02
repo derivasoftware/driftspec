@@ -50,9 +50,9 @@ const Entity& Model::declare(Entity entity) {
   Entity& existing = *kept;
   if (existing.expected && !entity.expected) {
     // a declaration arrives for something referenced earlier (R6)
-    indexEntity(existing, false);
+    indexed_.treeStale = true;
+    indexed_.declared.replace(existing, entity);
     existing = std::move(entity);
-    indexEntity(existing, true);
     return existing;
   }
   if (entity.expected) {
@@ -132,21 +132,10 @@ void Model::relate(Relation relation) {
 
 void Model::indexEntity(const Entity& entity, bool enters) {
   indexed_.treeStale = true;
-  auto& members = indexed_.members[entity.scope];
-  auto& revisions = indexed_.revisions[model::ArtefactName(entity.id).withoutRevision().text()];
-  if (enters) {
-    members.insert(entity.id);
-    if (!entity.expected) revisions.insert(entity.id);
-  } else {
-    members.erase(entity.id);
-    revisions.erase(entity.id);
-  }
-  // a bare name the resolver finds by package needs no pass over the model (DS-336)
-  if (entity.kind == Kind::Class || entity.kind == Kind::Enum) {
-    auto& named = indexed_.named[{Scope(entity.scope).package().text(), entity.name}];
-    if (enters && !entity.expected) named.insert(entity.id);
-    if (!enters) named.erase(entity.id);
-  }
+  if (enters)
+    indexed_.declared.enter(entity);
+  else
+    indexed_.declared.leave(entity);
 }
 
 void Model::indexAgain() {

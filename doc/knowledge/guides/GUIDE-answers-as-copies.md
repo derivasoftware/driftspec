@@ -75,3 +75,23 @@ exists. Without the index the model gives the same answers, only slower.
 A caller outside the engine (the Python package, the WebAssembly build, the
 command line) still gets a document the engine writes, not a view (CST-00009-1):
 a view would outlive a reload the caller cannot see.
+
+## One thread at a time (CST-00732-1)
+
+A question that only reads can still change what the index keeps: it may sort a
+list of names or build the tree. Nothing there holds a lock, so one thread at a
+time asks a model.
+
+Every thread driftspec starts, as of 2026-12-02 (DS-764):
+
+- **The command line** runs all its work on one worker thread with a large stack.
+- **`-jN`** parses files on several threads. Each gives back parsed files; none
+  sees the model, which one thread makes afterwards.
+- **The live viewer** has a thread that watches the files and one per request of
+  a page. Only a reload asks a model, the one it has just made. Requests read
+  the page and the report kept from it.
+- **The language server** does all its work on one event loop, in one thread.
+
+**The Python package does not enforce it.** A call lets go of Python's lock
+(the GIL) while the engine works, and a `Workspace` has no lock of its own. A
+program that asks one `Workspace` from two threads must make them take turns.
