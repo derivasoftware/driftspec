@@ -431,10 +431,11 @@ module ds {
     verification VER-00722-1 {
       status: draft
       @constraint CST-00722-1
-      title: An integration test confirms a rule over a definition is broken alike whatever order the definition's case is written in
+      title: An integration test confirms a rule over a definition is broken alike whatever order the definition's case is written in, a comparison of a field included
       method: test
       tests:
         tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ADefinitionHoldsTheSameWhateverOrderItsCaseIsWrittenIn
+        tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ADefinitionThatComparesAFieldHoldsTheSameWhateverOrderItsCaseIsWrittenIn
     }
 
     class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)

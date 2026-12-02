@@ -470,4 +470,21 @@ TEST_F(TestRuleEvaluation, ADefinitionHoldsTheSameWhateverOrderItsCaseIsWrittenI
   EXPECT_EQ(told[2], told[0]);
 }
 
+// A definition that compares a field waits for the variable it reads, whichever side it is written on (CST-00722-1,
+// REQ-00349-1): solved as written, the comparison went first, bound b to the text "draft", and the definition held nothing.
+TEST_F(TestRuleEvaluation, ADefinitionThatComparesAFieldHoldsTheSameWhateverOrderItsCaseIsWrittenIn) {
+  for (const std::string body : {"a satisfies b, b.status = \"draft\"", "b.status = \"draft\", a satisfies b"}) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1 {\n    status: draft\n    title: A thing shall be\n  }\n"
+        "  module m {\n    class A {\n      @requirement REQ-00001-1\n    }\n"
+        "    definition bad(a, b) {\n      title: a satisfies a draft b\n      if " +
+        body +
+        "\n    }\n"
+        "    rule none {\n      title: no class satisfies a draft\n      @requirement REQ-00001-1\n"
+        "      for class c in p\n      never bad(c, x)\n    }\n  }\n}\n");
+    EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u) << body;
+  }
+}
+
 }  // namespace
