@@ -97,13 +97,6 @@ TEST_F(TestFacts, TheEntitiesOfAKindAndARelationBothWaysAreRead) {
   EXPECT_FALSE(facts.isOfKind("p@m::A", "module"));
 }
 
-/// The facts are read once: what a binding points at never moves.
-TEST_F(TestFacts, TheFactsAreReadOnce) {
-  Facts facts(model, metamodel);
-  facts.index();
-  EXPECT_THROW(facts.index(), std::logic_error);
-}
-
 TEST_F(TestFacts, WhatHoldsWhatAndTheFieldsOfAnEntityAreAnswered) {
   drift::ds::check::Facts facts(model, metamodel);
   facts.index();  // what holds what is copied from the index, once (DS-381)

@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -80,13 +81,18 @@ TEST_F(TestFactsIds, ARelationIsAnsweredFromEitherEndAsStated) {  // REQ-00711-1
   facts.index();
   EXPECT_EQ(targets(facts, z), (Names{b, a}));
   EXPECT_EQ(sources(facts, b), (Names{z, a}));
+}
+
+TEST_F(TestFactsIds, ARelationWalkedFromNeitherEndComesBySourceInNameOrder) {  // REQ-00715-1
+  Facts facts(model, metamodel);
+  facts.index();
   EXPECT_EQ(pairs(facts), (Pairs{{a, b}, {z, b}, {z, a}}));
   int met = 0;
   EXPECT_FALSE(facts.eachPair(facts.relationIndex("inherits"), [&met](const std::string*, const std::string*) { return ++met, false; }));
   EXPECT_EQ(met, 1);  // a visit that returns false is the last
 }
 
-TEST_F(TestFactsIds, TheHolderOfWhatTwoBoxesHoldIsTheIndexsAnswer) {  // REQ-00711-1
+TEST_F(TestFactsIds, TheHolderOfWhatTwoBoxesHoldIsTheIndexsAnswer) {  // REQ-00714-1
   declare(Kind::Module, "p@a", "p");
   declare(Kind::Module, "p@z", "p");
   model.relate({"contains", "p@a", a, {}, ""});
@@ -123,6 +129,29 @@ TEST_F(TestFactsIds, AnEndNoEntityDeclaresTakesItsPlaceAmongTheNames) {  // REQ-
   EXPECT_LT(facts.idOf(&aa), facts.idOf(&b));
   EXPECT_EQ(targets(facts, a), (Names{b, aa}));
   EXPECT_EQ(members(facts), (Names{a, b, z}));
+}
+
+TEST_F(TestFactsIds, ANameMetManyTimesIsKeptOnce) {  // CST-00710-1
+  const std::string other = "p@m::Other";            // no entity declares it
+  for (const std::string& from : {a, b, z}) inherits(from, other);
+  Facts facts(model, metamodel);
+  facts.index();
+  EXPECT_EQ(facts.idOf(&a) + 1, facts.idOf(&b));  // B and Other end several pairs, and take one place each
+  EXPECT_EQ(facts.idOf(&b) + 1, facts.idOf(&other));
+  EXPECT_EQ(facts.idOf(&other) + 1, facts.idOf(&z));
+}
+
+TEST_F(TestFactsIds, TheFactsAreReadOnceAndTheirNamesStay) {  // CST-00716-1
+  Facts facts(model, metamodel);
+  facts.index();
+  const std::string* first = facts.ofKind("class")[0];
+  EXPECT_THROW(facts.index(), std::logic_error);
+  EXPECT_EQ(facts.ofKind("class")[0], first);
+  EXPECT_EQ(*first, a);
+  const drift::ds::model::Model nothing{metamodel};
+  Facts empty(nothing, metamodel);
+  empty.index();
+  EXPECT_THROW(empty.index(), std::logic_error);
 }
 
 }  // namespace

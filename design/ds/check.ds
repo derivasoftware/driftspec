@@ -236,26 +236,84 @@ module ds {
       method: test
       tests:
         tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.IdsSortAsTheNamesDo
+        tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.ANameMetManyTimesIsKeptOnce
+    }
+
+    constraint CST-00716-1 {
+      tags: rules, check, memory
+      status: draft
+      category: design
+      bok: BOK-00003-1
+      title: The facts shall be read from the model once, and their names shall not move while the facts live
+      text:
+        A binding of the solver points at a name of the facts, and stays good as long as they live. A second read is
+        refused, of an empty model too, and the facts are not copied.
+      rationale:
+        A second read would move the names a binding points at (DS-381, DS-765).
+    }
+
+    verification VER-00716-1 {
+      status: draft
+      @constraint CST-00716-1
+      title: An integration test confirms a second read is refused, of an empty model too, and a name stays where it was
+      method: test
+      tests:
+        tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.TheFactsAreReadOnceAndTheirNamesStay
     }
 
     requirement REQ-00711-1 {
       tags: rules, check, memory
       status: draft
       @refines REQ-00096-1
-      title: The facts shall answer the targets of a source and the sources of a target, of a relation and of what holds what, in the order the model states them
+      title: The facts shall answer a relation from either of its ends, in the order the model states its pairs
       text:
-        Both ways of a relation and what each box holds are answered from the bound end, in the order stated, and what
-        holds an entity is what the model's index answers. A relation walked from neither end gives its pairs by source
-        in the order of the names.
+        The targets of a bound source, and the sources of a bound target, come in the order the model states them.
       rationale:
         A lookup by a bound end is a slice of an array over ids (driftcore's Csr) instead of a search through texts.
       verification VER-00711-1 {
         status: draft
-        title: Integration tests confirm both ways of a relation and what holds what, as stated and as the index answers
+        title: An integration test confirms the targets of a source and the sources of a target come as stated
         method: test
         tests:
           tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.ARelationIsAnsweredFromEitherEndAsStated
+      }
+    }
+
+    requirement REQ-00714-1 {
+      tags: rules, check, memory
+      status: draft
+      @refines REQ-00096-1
+      title: The facts shall answer what a box holds, and what holds it, as the model's index does
+      text:
+        The holder of an entity two boxes state they hold is the one the index answers; what a box holds comes in the
+        index's order.
+      rationale:
+        The model's index is the one reading of what holds what (DS-171). Taking a holder from the lists of what boxes
+        hold may name another when two state the same entity (STORE phase 2's spike did).
+      verification VER-00714-1 {
+        status: draft
+        title: An integration test confirms the facts answer holders and what is held as the index does, an entity two boxes hold included
+        method: test
+        tests:
           tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.TheHolderOfWhatTwoBoxesHoldIsTheIndexsAnswer
+      }
+    }
+
+    requirement REQ-00715-1 {
+      tags: rules, check, memory
+      status: draft
+      @refines REQ-00096-1
+      title: The facts shall give the pairs of a relation walked from neither end by source in the order of the names, a source's targets as stated
+      text:
+        Every pair comes once for each time the model states it.
+      rationale:
+        The first answer of a walk is the witness a breach names (CST-00015-1), so the order is part of the answer.
+      verification VER-00715-1 {
+        status: draft
+        title: An integration test confirms the pairs of a relation come by source in name order, and a visit that returns false is the last
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.ARelationWalkedFromNeitherEndComesBySourceInNameOrder
       }
     }
 
@@ -347,7 +405,10 @@ module ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       @constraint CST-00710-1
+      @constraint CST-00716-1
       @requirement REQ-00711-1
+      @requirement REQ-00714-1
+      @requirement REQ-00715-1
       @requirement REQ-00712-1
       @requirement REQ-00713-1
       - names_: std::vector<std::string>                                         // each once, sorted: a name's index is its id (CST-00710-1)
@@ -364,6 +425,7 @@ module ds {
       - owns extension_: std::map<std::string, std::set<std::vector<std::string>>>
       - owns inScope_: std::map<std::pair<std::string, std::string>, std::vector<const std::string*>>  // kind and scope, to what the scope holds of it (DS-503)
       - readers_: std::size_t                                                      // solves reading now: the facts do not grow meanwhile
+      - read_: bool                                                              // whether index() has read the model (CST-00716-1)
       + Facts(model: model::Model, metamodel: model::Metamodel)
       + index() -> void
       + idOf(name: std::string) -> std::uint32_t

@@ -137,7 +137,8 @@ class Facts {
   bool kindOf(const std::string& id, model::Kind& out_kind) const;
   /// Whether an entity is declared (not expected) and of the kind a rule names.
   bool isOfKind(const std::string& id, const std::string& kind) const { return isOfKind(&id, kindIndex(kind)); }
-  /// The same, the kind by its index: a bit, when the facts keep the name.
+  /// The same, the kind by its index: a bit, when the facts keep the name. It answers as the model stood when the
+  /// facts were read.
   bool isOfKind(const std::string* id, int kind) const {
     if (kind < 0) return false;
     const std::uint32_t at = idOf(id);
@@ -220,6 +221,7 @@ class Facts {
   /// kind and scope, to the entities of that kind the scope holds (DS-503); a new entry never moves the others
   mutable std::map<std::pair<std::string, std::string>, std::vector<const std::string*>> inScope_;
   mutable std::size_t readers_ = 0;  ///< solves reading now
+  bool read_ = false;                ///< whether index() has read the model (CST-00716-1)
 };
 
 }  // namespace check

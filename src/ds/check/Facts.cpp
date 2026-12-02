@@ -14,7 +14,8 @@ namespace check {
 // The joins a rule asks for: its relations by their ends, and the declared entities of each kind.
 // What holds what is the model's own index (DS-171).
 void Facts::index() {
-  if (!names_.empty()) throw std::logic_error("the facts are read once: a binding points into them");
+  if (read_) throw std::logic_error("the facts are read once: a binding points into them");
+  read_ = true;
   const std::vector<model::Relation> all = model_.index().all();
   // what holds what, as the index answers it: every entity and every end a `contains` reaches may have a holder
   const model::Index index = model_.index();
