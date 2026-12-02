@@ -398,6 +398,45 @@ module ds {
       }
     }
 
+    requirement REQ-00721-1 {
+      tags: rules, check, performance
+      status: draft
+      @refines REQ-00096-1
+      title: The evaluator shall solve each case of a definition from its cheapest literal
+      rationale:
+        Solved as written, ds check on driftspec's design runs 3.2% more instructions than solved so (DS-769). Why this is sound is
+        CST-00722-1.
+      verification VER-00721-1 {
+        status: draft
+        title: An integration test decides a definition over 1,200 facts and a wide box within its budget
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ADefinitionIsSolvedFromItsCheapestLiteral
+      }
+    }
+
+    constraint CST-00722-1 {
+      tags: rules, check
+      status: draft
+      category: design
+      bok: BOK-00007-1
+      title: What a definition holds shall not depend on the order its literals are solved in
+      text:
+        A definition's tuples are a set, kept in the order of the names whatever order they are found in.
+      rationale:
+        It is why the evaluator may solve a case in another order than it is written (REQ-00721-1), as CST-00015-1 is for
+        the verdict on a rule.
+    }
+
+    verification VER-00722-1 {
+      status: draft
+      @constraint CST-00722-1
+      title: An integration test confirms a rule over a definition is broken alike whatever order the definition's case is written in
+      method: test
+      tests:
+        tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ADefinitionHoldsTheSameWhateverOrderItsCaseIsWrittenIn
+    }
+
     class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)
       @requirement REQ-00096-1
       @requirement REQ-00348-1
@@ -419,7 +458,10 @@ module ds {
       - kReportsPerRule: std::size_t            // how many findings a broken rule gets; the rest are counted in one
       + Evaluator(model: model::Model, metamodel: model::Metamodel, resolver: Resolver)
       + run() -> std::vector<driftcore@drift@core::finding::Finding>
-      - computeDefinitions() -> void
+      - computeDefinitions() -> void {
+        @requirement REQ-00721-1
+        @constraint CST-00722-1
+      }
       - evaluateRule(id: std::string, formula: model::Formula) -> void
       // a never is broken only where its claim answers: found from the claim's side when that is cheaper (DS-707)
       - claimDrives(id: std::string, formula: model::Formula) -> bool {

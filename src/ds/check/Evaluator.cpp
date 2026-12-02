@@ -67,7 +67,7 @@ void Evaluator::computeDefinitions() {
         const model::Formula& f = facts_.formulas().at(d);
         const Variables& variables = variables_.at(d);
         for (const auto& c : f.cases) {
-          for (const auto& b : solver_.solve(d, c, variables, Bindings(variables.size(), nullptr), false)) {
+          for (const auto& b : solver_.solve(d, c, variables, Bindings(variables.size(), nullptr), false, true)) {
             std::vector<std::string> t;
             t.reserve(f.parameters.size());
             for (const auto& p : f.parameters) t.push_back(*b[variables.slotOf(p)]);
