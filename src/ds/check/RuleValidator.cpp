@@ -204,9 +204,9 @@ bool RuleValidator::validateBody(const std::string& id, const std::vector<model:
       const bool binds = l.form == Form::Relation || l.form == Form::Kind || l.form == Form::Call || l.form == Form::Arg ||
                          std::any_of(l.terms.begin(), l.terms.end(), known);  // in and = bind one side from the other
       if (!binds) continue;
-      // name(x) reads what x is bound to and never binds x: the entity comes from a positive literal (DS-403)
+      // name(x) and x.field read what x is bound to and never bind x: the entity comes from a positive literal (DS-403, REQ-00349-1)
       for (const auto& t : l.terms)
-        if (t.variable && t.property.empty() && out_bound.insert(t.text).second) changed = true;
+        if (t.variable && t.property.empty() && t.field.empty() && out_bound.insert(t.text).second) changed = true;
     }
   }
   std::set<std::string> told;

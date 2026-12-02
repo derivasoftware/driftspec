@@ -487,4 +487,28 @@ TEST_F(TestRuleEvaluation, ADefinitionThatComparesAFieldHoldsTheSameWhateverOrde
   }
 }
 
+// A comparison of a field reads what its variable is bound to and binds nothing (REQ-00349-1): a variable that only such
+// comparisons and negations name is unsafe, and said so, not left to hold nothing in silence (DS-776).
+TEST_F(TestRuleEvaluation, AVariableOnlyFieldComparisonsNameIsUnsafe) {
+  const auto unsafe = [this](const std::string& body) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1 {\n    status: draft\n    title: A thing shall be\n  }\n"
+        "  module m {\n    class A {\n      @requirement REQ-00001-1\n    }\n"
+        "    definition bad(a, b) {\n      title: a bad b\n      if " +
+        body +
+        "\n    }\n"
+        "    rule none {\n      title: none\n      @requirement REQ-00001-1\n"
+        "      for class c in p\n      never bad(c, x)\n    }\n  }\n}\n");
+    return !messages("E-RULE-UNSAFE").empty();
+  };
+  EXPECT_TRUE(unsafe("a is class, b.status = \"draft\""));
+  EXPECT_TRUE(unsafe("b.status = \"draft\", a is class"));
+  EXPECT_TRUE(unsafe("a is class, a.name = b.name, b.status != \"draft\""));
+  EXPECT_TRUE(unsafe("a is class, a.name = b.name, not b in p@m"));
+  EXPECT_FALSE(unsafe("a satisfies b, b.status = \"draft\""));
+  EXPECT_FALSE(unsafe("b.status = \"draft\", a satisfies b"));
+  EXPECT_FALSE(unsafe("a satisfies r, b satisfies r, a.name = b.name"));
+}
+
 }  // namespace
