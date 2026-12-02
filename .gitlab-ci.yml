@@ -111,7 +111,7 @@ python:
     - cmake --build build-py --parallel --target driftspec_python ds_browser
     - PYTHONPATH=build-py/python python -m pytest -q -p no:cacheprovider tests/integration/python tests/system/python --junitxml=build-py/python.junit.xml
     # what only a Python before 3.12 does, collect garbage inside a call (REQ-00741-1, REQ-00742-1): the same extension, on 3.10
-    - pip install -q uv
+    - pip install -q "uv==0.13.12"
     - PYTHONPATH=build-py/python uv run --no-project --managed-python --python 3.10 --with pytest python -m pytest -q -p no:cacheprovider tests/integration/python/test_workspace_threads.py
   artifacts:
     when: always
