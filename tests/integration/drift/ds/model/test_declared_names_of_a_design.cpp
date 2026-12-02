@@ -127,6 +127,14 @@ TEST_F(TestDeclaredNamesOfADesign, ABehaviourThatTakesAMembersIdentityAnswersInI
   agrees(model, "a behaviour in a class's place");
 }
 
+TEST_F(TestDeclaredNamesOfADesign, AnArtefactIsAnsweredByItsLastDeclaredRevision) {
+  Model model{metamodel};
+  for (const char* id : {"REQ-00001-1", "REQ-00001-3", "REQ-00001-2"}) model.declare(entity(Kind::Requirement, "", id, false));
+  model.declare(entity(Kind::Requirement, "", "REQ-00001-9", true));  // only expected: not a declared revision
+  for (const char* asked : {"REQ-00001", "REQ-00001-1", "REQ-00001-9"}) EXPECT_EQ(model.index().revisionOf(asked), "REQ-00001-3") << asked;
+  EXPECT_EQ(model.index().revisionOf("REQ-00002"), "");
+}
+
 TEST_F(TestDeclaredNamesOfADesign, EachNameIsKeptOnce) {
   for (const auto& dir : workspaces()) {
     Model model{metamodel};
