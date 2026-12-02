@@ -425,4 +425,66 @@ TEST_F(TestRuleEvaluation, ASmallBoxIsWalkedBeforeAWideRelation) {
   EXPECT_LT(ms, 100) << "a rule over 600 small boxes and a wide relation took " << ms << " ms";
 }
 
+// A definition over 1,200 inherits facts, whose case writes the walk of a box of 2,400 classes before a lookup (REQ-00721-1):
+// solved as written, each fact walks the box; solved from its cheapest literal, each fact is one lookup.
+TEST_F(TestRuleEvaluation, ADefinitionIsSolvedFromItsCheapestLiteral) {
+#ifdef DS_EVIDENCE_BUILD
+  GTEST_SKIP() << "the evidence build measures no speed; cpp-test runs the budget";
+#endif
+  std::ostringstream ws;
+  ws << "package p {\n  requirement REQ-00001-1: No class shall inherit a tiny one\n  module tiny {\n    class T { }\n  }\n  module wide "
+        "{\n";
+  for (int c = 0; c < 2400; ++c)
+    ws << "    class W" << c << (c == 0 ? " : T" : c <= 1200 ? " : W" + std::to_string(c - 1) : "") << " { }\n";
+  ws << "    definition kin(a, x) {\n      title: a and x share a box, and a inherits x\n"
+     << "      if a inherits b, a in s, x in s, a inherits x\n    }\n"
+     << "    rule no-tiny-kin {\n      title: no class inherits a tiny one\n      @requirement REQ-00001-1\n"
+     << "      for class c in p\n      never kin(c, x), x in p@tiny\n    }\n  }\n}\n";
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  binder.bind(parser.parseText("a.ds", ws.str()));
+  const auto checker = drift::ds::check::CheckerFactory::make(model, metamodel);
+  const auto start = std::chrono::steady_clock::now();
+  checker->run(binder.notes());
+  const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+  RecordProperty("ms", static_cast<int>(ms));
+  EXPECT_LT(ms, 100) << "a definition over 1,200 facts and a wide box took " << ms << " ms";
+}
+
+// What a definition holds is the same however its case is written (CST-00722-1).
+TEST_F(TestRuleEvaluation, ADefinitionHoldsTheSameWhateverOrderItsCaseIsWrittenIn) {
+  const std::vector<std::string> cases = {"m in a, m owns b, b in p@render", "b in p@render, m owns b, m in a",
+                                          "m owns b, b in p@render, m in a"};
+  std::vector<std::vector<std::string>> told;
+  for (const std::string& body : cases) {
+    drift::ds::model::Model fresh{metamodel};
+    model = std::move(fresh);
+    load(std::string(kBoxes) + "    definition draws(a, b) {\n      if " + body + "\n    }\n" +
+         "    rule core-draws-nothing {\n      @requirement REQ-00001-1\n      for class c in p@core\n      never draws(c, x)\n    }\n  "
+         "}\n}\n");
+    told.push_back(messages("E-RULE-BROKEN"));
+  }
+  ASSERT_FALSE(told[0].empty());
+  EXPECT_EQ(told[1], told[0]);
+  EXPECT_EQ(told[2], told[0]);
+}
+
+// A definition that compares a field waits for the variable it reads, whichever side it is written on (CST-00722-1,
+// REQ-00349-1): solved as written, the comparison went first, bound b to the text "draft", and the definition held nothing.
+TEST_F(TestRuleEvaluation, ADefinitionThatComparesAFieldHoldsTheSameWhateverOrderItsCaseIsWrittenIn) {
+  for (const std::string body : {"a satisfies b, b.status = \"draft\"", "b.status = \"draft\", a satisfies b"}) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1 {\n    status: draft\n    title: A thing shall be\n  }\n"
+        "  module m {\n    class A {\n      @requirement REQ-00001-1\n    }\n"
+        "    definition bad(a, b) {\n      title: a satisfies a draft b\n      if " +
+        body +
+        "\n    }\n"
+        "    rule none {\n      title: no class satisfies a draft\n      @requirement REQ-00001-1\n"
+        "      for class c in p\n      never bad(c, x)\n    }\n  }\n}\n");
+    EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u) << body;
+  }
+}
+
 }  // namespace
