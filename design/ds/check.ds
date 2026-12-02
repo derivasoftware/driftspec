@@ -185,6 +185,13 @@ module ds {
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AFieldComparedInAWhereWaitsForItsVariableAndBindsNothing
           tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ACallFromOutsideTheModelToWhatBuildsTheMetamodelIsTold
       }
+      verification VER-00724-1 {
+        status: draft
+        title: An integration test confirms a rule that compares a field answers alike whichever order its conditions are written in, as never and as holds
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ARuleThatComparesAFieldAnswersAlikeWhateverOrderItIsWrittenIn
+      }
       verification VER-00723-1 {
         status: draft
         title: An integration test confirms a variable that only comparisons of its fields and negations name is told as unsafe, and one a positive literal binds is not
@@ -645,7 +652,6 @@ module ds {
       - extent(literal: model::Literal, compiled: CompiledBody, at: std::size_t, bindings: std::vector<const std::string*>) -> std::size_t {
         @requirement REQ-00718-1
       }
-      - static readsUnbound(literal: model::Literal, slots: std::vector<int>, bindings: std::vector<const std::string*>) -> bool
       - static ready(literal: model::Literal, slots: std::vector<int>, bindings: std::vector<const std::string*>) -> bool
       - answers<Next>(owner: std::string, literal: model::Literal, compiled: CompiledBody, at: std::size_t, work: std::vector<const std::string*>, next: Next) -> bool
       - value(term: model::Term, slot: int, constant: std::string, bindings: std::vector<const std::string*>) -> std::string

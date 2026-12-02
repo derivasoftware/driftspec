@@ -511,4 +511,23 @@ TEST_F(TestRuleEvaluation, AVariableOnlyFieldComparisonsNameIsUnsafe) {
   EXPECT_FALSE(unsafe("a satisfies r, b satisfies r, a.name = b.name"));
 }
 
+// A comparison of a field waits for its variable in every search (REQ-00349-1): written first, it bound x to the text "B",
+// so a never lost its break and a holds told a class that keeps it.
+TEST_F(TestRuleEvaluation, ARuleThatComparesAFieldAnswersAlikeWhateverOrderItIsWrittenIn) {
+  const auto told = [this](const std::string& claim) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n    class B { }\n    class A : B { }\n"
+        "    rule r {\n      title: a rule\n      @requirement REQ-00001-1\n      for class c in p\n      " +
+        claim + "\n    }\n  }\n}\n");
+    return messages("E-RULE-BROKEN");
+  };
+  for (const std::string kind : {"never", "holds"}) {
+    const auto first = told(kind + " c inherits x, x.name = \"B\"");
+    EXPECT_EQ(first.size(), 1u) << kind;
+    EXPECT_EQ(told(kind + " x.name = \"B\", c inherits x"), first) << kind;
+    EXPECT_EQ(told(kind + " \"B\" = x.name, c inherits x"), first) << kind;
+  }
+}
+
 }  // namespace
