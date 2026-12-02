@@ -13,7 +13,9 @@ module ds {
     text:
       One job is the default: the files are parsed one after another, as they always were. Given -jN (or --jobs N), the
       workspace parses its files through driftcore's executor of N jobs, one unit per file (driftcore REQ-00520-1), and
-      every output the command writes is byte for byte the one it writes at -j1.
+      every output the command writes is byte for byte the one it writes at -j1. N is at most the machine's hardware
+      threads, as the help says: more is that many (driftcore REQ-00700-1), and a thread the system refuses leaves fewer
+      workers, never a failure (driftcore REQ-00701-1).
     rationale:
       The Owner, 2026-12-01: parallelism is an option, enabled like make: -j1 by default, -jN on request with
       byte-identical results, every gain measured at -j1 and -jN reported apart. On DriftSpec's design ds check took
