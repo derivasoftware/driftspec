@@ -2,15 +2,21 @@
 #define DRIFTSPEC_CHECK_FACTS_HPP
 
 #include <cstddef>
+#include <cstdint>
+#include <functional>
 #include <map>
 #include <regex>
 #include <set>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
+#include "drift/core/memory/Csr.hpp"
+#include "drift/ds/check/KindFacts.hpp"
+#include "drift/ds/check/RelationFacts.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 
@@ -28,45 +34,80 @@ namespace check {
 class Facts {
  public:
   Facts(const model::Model& model, const model::Metamodel& metamodel) : model_(model), metamodel_(metamodel) {}
+  Facts(const Facts&) = delete;  // what it keeps is pointed into
 
   /// Reads the model's relations and declared entities into the joins a rule asks for, and copies what holds what
-  /// from the model's index (DS-171), once.
+  /// from the model's index (DS-171), once: what the solver binds points into what it makes. Every name is kept once,
+  /// the names sorted, so a name's place is its id and ids sort as the names do (CST-00710-1); a relation and what
+  /// holds what are a Csr over ids, a kind a Bitset over ids, on driftcore's memory module.
   void index();
 
-  /// The declared entities of a kind, by its name; nullptr when there are none.
-  const std::vector<std::string>* ofKind(const std::string& kind) const {
-    const auto it = byKind_.find(kind);
-    return it == byKind_.end() ? nullptr : &it->second;
+  /// The dense id of a name, by its place when it is one the facts keep, else by its text; none when they keep none.
+  std::uint32_t idOf(const std::string* name) const;
+  /// Whether two names are the same: by place when the facts keep both, by text otherwise.
+  bool same(const std::string* a, const std::string* b) const { return a == b || (!(kept(a) && kept(b)) && *a == *b); }
+
+  /// The index of a kind, by its name; -1 when no declared entity is of it.
+  int kindIndex(const std::string& kind) const {
+    const auto it = kindIndex_.find(kind);
+    return it == kindIndex_.end() ? -1 : it->second;
   }
-  /// The declared entities of a kind inside a scope, by contains (DS-268 kept), in ofKind's order and as pointers into
-  /// ofKind's own storage, so a binding points where it did when it walked ofKind (DS-503). Built from contains on
-  /// the first ask for that kind and scope and kept while the facts last: a scoped range, nested or not, walks only
-  /// what its scope holds instead of every entity of its kind again for each binding of the ranges before it.
+  /// The declared entities of a kind, by its index, in the order of their names; none for -1.
+  const std::vector<const std::string*>& members(int kind) const {
+    return kind < 0 ? noMembers_ : kinds_[static_cast<std::size_t>(kind)].members;
+  }
+  /// The declared entities of a kind, by its name, in the order of their names.
+  const std::vector<const std::string*>& ofKind(const std::string& kind) const { return members(kindIndex(kind)); }
+  /// The declared entities of a kind inside a scope, by contains (DS-268 kept), in ofKind's order and where the facts
+  /// keep them, so a binding points where it did when it walked ofKind (DS-503). Built from contains on the first ask
+  /// for that kind and scope and kept while the facts last: a scoped range, nested or not, walks only what its scope
+  /// holds instead of every entity of its kind again for each binding of the ranges before it.
   const std::vector<const std::string*>& ofKindIn(const std::string& kind, const std::string& scope) const;
-  /// A relation's pairs from its source to its target; nullptr when the model has none of it.
-  const std::multimap<std::string, std::string>* forward(const std::string& relation) const {
-    const auto it = forward_.find(relation);
-    return it == forward_.end() ? nullptr : &it->second;
+  /// The index of a relation, by its name; -1 when the model has none of it.
+  int relationIndex(const std::string& relation) const {
+    const auto it = relationIndex_.find(relation);
+    return it == relationIndex_.end() ? -1 : it->second;
   }
-  /// The same pairs from the target to the source; the relation must have pairs.
-  const std::multimap<std::string, std::string>& backward(const std::string& relation) const { return backward_.at(relation); }
+  /// How many pairs a relation has, by its index; 0 for -1.
+  std::size_t pairs(int relation) const { return relation < 0 ? 0 : relations_[static_cast<std::size_t>(relation)].forward.edges(); }
+  /// Each target of `from` by a relation, in the order the model states them, handed to `visit` until it returns false;
+  /// whether it never did.
+  template <class Visit>
+  bool eachTarget(int relation, const std::string* from, Visit&& visit) const {
+    return relation < 0 || each(relations_[static_cast<std::size_t>(relation)].forward, from, visit);
+  }
+  /// Each source that reaches `to` by a relation, in the order the model states them.
+  template <class Visit>
+  bool eachSource(int relation, const std::string* to, Visit&& visit) const {
+    return relation < 0 || each(relations_[static_cast<std::size_t>(relation)].backward, to, visit);
+  }
+  /// Each pair of a relation, its sources in the order of their names, a source's targets in the order stated.
+  template <class Visit>
+  bool eachPair(int relation, Visit&& visit) const {
+    if (relation < 0) return true;
+    const drift::core::memory::Csr& forward = relations_[static_cast<std::size_t>(relation)].forward;
+    for (std::uint32_t from = 0; from < forward.nodes(); ++from)
+      for (const std::uint32_t to : forward.targets(from))
+        if (!visit(&names_[from], &names_[to])) return false;
+    return true;
+  }
 
   /// Records what a name written in a formula resolves to (the evaluator records what the validator resolved).
   void record(const std::string& owner, const std::string& written, const std::string& identity) {
     if (readers_) throw std::logic_error("the facts grow only between solves: a binding points into them");
-    constants_[key(owner, written)] = identity;
+    constants_[key(owner, written)] = keep(identity);
   }
   /// What a name written in a formula resolves to; false when it was never resolved.
   bool constant(const std::string& owner, const std::string& written, std::string& out_identity) const {
     const auto it = constants_.find(key(owner, written));
     if (it == constants_.end()) return false;
-    out_identity = it->second;
+    out_identity = *it->second;
     return true;
   }
   /// What a name written in a formula resolves to, where the facts keep it; nullptr when it was never resolved.
   const std::string* constantOf(const std::string& owner, const std::string& written) const {
     const auto it = constants_.find(key(owner, written));
-    return it == constants_.end() ? nullptr : &it->second;
+    return it == constants_.end() ? nullptr : it->second;
   }
   /// The definition a formula applies by the name it writes; "" when it names none.
   std::string definitionOf(const std::string& owner, const std::string& name) const {
@@ -95,7 +136,13 @@ class Facts {
   /// The kind of an entity; false when the model holds none of that identity.
   bool kindOf(const std::string& id, model::Kind& out_kind) const;
   /// Whether an entity is declared (not expected) and of the kind a rule names.
-  bool isOfKind(const std::string& id, const std::string& kind) const;
+  bool isOfKind(const std::string& id, const std::string& kind) const { return isOfKind(&id, kindIndex(kind)); }
+  /// The same, the kind by its index: a bit, when the facts keep the name.
+  bool isOfKind(const std::string* id, int kind) const {
+    if (kind < 0) return false;
+    const std::uint32_t at = idOf(id);
+    return at != kNone && kinds_[static_cast<std::size_t>(kind)].bits.test(at);
+  }
   /// The scope an entity is declared in; "" when the model holds none of that identity.
   std::string scopeOf(const std::string& id) const;
   /// Where an entity is written; empty when the model holds none of that identity.
@@ -120,14 +167,14 @@ class Facts {
   /// Whether the model keeps a rule: it has no breach.
   bool holds(const std::string& rule) const;
   /// What holds an entity, by contains, where the facts keep it; nullptr at the top.
-  const std::string* parentOf(const std::string& id) const {
-    const auto it = parent_.find(id);
-    return it == parent_.end() ? nullptr : &it->second;
+  const std::string* parentOf(const std::string* id) const {
+    const std::uint32_t at = idOf(id);
+    return at == kNone || parent_[at] == kNone ? nullptr : &names_[parent_[at]];
   }
-  /// What an entity holds, by contains, where the facts keep it; nullptr when it holds nothing.
-  const std::vector<std::string>* childrenOf(const std::string& id) const {
-    const auto it = children_.find(id);
-    return it == children_.end() ? nullptr : &it->second;
+  /// Each entity `id` holds, by contains, in the index's order, handed to `visit` until it returns false.
+  template <class Visit>
+  bool eachChild(const std::string* id, Visit&& visit) const {
+    return each(children_, id, visit);
   }
   /// Whether `outer` holds `inner`, by contains, else by the box an artefact was written in (DS-268).
   bool contains(const std::string& outer, const std::string& inner) const;
@@ -136,19 +183,40 @@ class Facts {
   std::vector<std::pair<std::string, std::string>> argsTo(const std::string& call) const;
 
  private:
+  static constexpr std::uint32_t kNone = 0xFFFFFFFFu;  ///< no id
   /// The key of a name an owner writes.
   static std::string key(const std::string& owner, const std::string& written) { return owner + "\n" + written; }
+  /// Whether a text is one of the names, by its place.
+  bool kept(const std::string* name) const {
+    const std::less<const std::string*> before;
+    return !before(name, names_.data()) && before(name, names_.data() + names_.size());
+  }
+  /// Where the facts keep a name: among the names, else among the ones the model does not hold, kept now when new.
+  const std::string* keep(const std::string& name);
+  /// Each name `at` reaches, until `visit` returns false; whether it never did.
+  template <class Visit>
+  bool each(const drift::core::memory::Csr& reached, const std::string* at, Visit& visit) const {
+    const std::uint32_t from = idOf(at);
+    if (from == kNone) return true;
+    for (const std::uint32_t to : reached.targets(from))
+      if (!visit(&names_[to])) return false;
+    return true;
+  }
 
   const model::Model& model_;
   const model::Metamodel& metamodel_;
-  std::map<std::string, std::vector<std::string>> byKind_;                   ///< the declared entities of each kind name
-  std::map<std::string, std::multimap<std::string, std::string>> forward_;   ///< relation, from, to
-  std::map<std::string, std::multimap<std::string, std::string>> backward_;  ///< relation, to, from
-  std::map<std::string, std::string> constants_;                             ///< owner and name as written, to identity
-  std::map<std::string, std::regex> patterns_;                               ///< owner and pattern as written, compiled
-  std::map<std::string, std::set<std::vector<std::string>>> extension_;      ///< what each definition holds for
-  std::unordered_map<std::string, std::string> parent_;                      ///< what holds each entity, copied from the index
-  std::unordered_map<std::string, std::vector<std::string>> children_;       ///< what each entity holds, in the index's order
+  std::vector<std::string> names_;                                       ///< every name, each once, sorted: a name's index is its id
+  std::unordered_set<std::string> others_;                               ///< what a formula's names stand for that is no name; never moves
+  std::vector<KindFacts> kinds_;                                         ///< by kind index
+  std::unordered_map<std::string, int> kindIndex_;                       ///< by the kind's name
+  std::vector<RelationFacts> relations_;                                 ///< by relation index
+  std::unordered_map<std::string, int> relationIndex_;                   ///< by the relation's name
+  std::vector<std::uint32_t> parent_;                                    ///< by id: what holds it, copied from the index
+  drift::core::memory::Csr children_;                                    ///< by id: what it holds, in the index's order
+  std::vector<const std::string*> noMembers_;                            ///< the members of a kind nothing is of
+  std::map<std::string, const std::string*> constants_;                  ///< owner and name as written, to identity
+  std::map<std::string, std::regex> patterns_;                           ///< owner and pattern as written, compiled
+  std::map<std::string, std::set<std::vector<std::string>>> extension_;  ///< what each definition holds for
   /// kind and scope, to the entities of that kind the scope holds (DS-503); a new entry never moves the others
   mutable std::map<std::pair<std::string, std::string>, std::vector<const std::string*>> inScope_;
   mutable std::size_t readers_ = 0;  ///< solves reading now

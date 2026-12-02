@@ -116,6 +116,8 @@ const CompiledBody& Solver::compiled(const std::string& owner, const std::vector
     }
     c.constants.push_back(std::move(constants));
     c.calls.push_back(l.form == Form::Call ? facts_.constantOf(owner, "call:" + l.name) : nullptr);
+    c.relations.push_back(l.form == Form::Relation ? facts_.relationIndex(l.name) : -1);
+    c.kinds.push_back(l.form == Form::Kind ? facts_.kindIndex(l.name) : -1);
     // the pattern looked up once, as the constants are: the facts learn every pattern before the first solve (DS-706)
     c.patterns.push_back(l.form == Form::Matches && l.terms.size() > 1 ? facts_.patternOf(owner, l.terms[1].text) : nullptr);
   }
@@ -197,13 +199,11 @@ std::size_t Solver::extent(const model::Literal& l, const CompiledBody& compiled
     case Form::Relation: {
       if (all) return 0;
       if (known > 0) return kLookup;
-      const std::multimap<std::string, std::string>* fw = facts_.forward(l.name);
-      return fw ? fw->size() : 0;
+      return facts_.pairs(compiled.relations[at]);
     }
     case Form::Kind: {
       if (all) return 0;
-      const std::vector<std::string>* ids = facts_.ofKind(l.name);
-      return ids ? ids->size() : 0;
+      return facts_.members(compiled.kinds[at]).size();
     }
     case Form::Call: {
       if (all) return 0;
@@ -222,7 +222,7 @@ std::size_t Solver::extent(const model::Literal& l, const CompiledBody& compiled
 
 bool Solver::unify(const model::Term& term, int slot, const std::string* constant, const std::string* entity,
                    Bindings& out_bindings) const {
-  if (const std::string* have = value(term, slot, constant, out_bindings)) return have == entity || *have == *entity;
+  if (const std::string* have = value(term, slot, constant, out_bindings)) return facts_.same(have, entity);
   out_bindings[slot] = entity;
   return true;
 }
@@ -258,36 +258,27 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
   const bool hasZ = z != nullptr;
   switch (l.form) {
     case Form::Relation: {
-      const std::multimap<std::string, std::string>* fw = facts_.forward(l.name);
-      if (!fw) break;
-      if (hasA) {
-        const auto range = fw->equal_range(*a);
-        for (auto it = range.first; it != range.second; ++it)
-          if (!offer({{1, &it->second}})) return false;
-      } else if (hasZ) {
-        const auto range = facts_.backward(l.name).equal_range(*z);
-        for (auto it = range.first; it != range.second; ++it)
-          if (!offer({{0, &it->second}})) return false;
-      } else {
-        for (const auto& pair : *fw)
-          if (!offer({{0, &pair.first}, {1, &pair.second}})) return false;
-      }
+      const int relation = compiled.relations[at];
+      const bool go =
+          hasA   ? facts_.eachTarget(relation, a, [&](const std::string* to) { return offer({{1, to}}); })
+          : hasZ ? facts_.eachSource(relation, z, [&](const std::string* from) { return offer({{0, from}}); })
+                 : facts_.eachPair(relation, [&](const std::string* from, const std::string* to) { return offer({{0, from}, {1, to}}); });
+      if (!go) return false;
       break;
     }
     case Form::Kind: {
       if (hasA) {
-        if (facts_.isOfKind(*a, l.name))
+        if (facts_.isOfKind(a, compiled.kinds[at]))
           if (!next()) return false;
         break;
       }
-      if (const std::vector<std::string>* ids = facts_.ofKind(l.name))
-        for (const auto& id : *ids)
-          if (!offer({{0, &id}})) return false;
+      for (const std::string* id : facts_.members(compiled.kinds[at]))
+        if (!offer({{0, id}})) return false;
       break;
     }
     case Form::In: {
       if (hasA) {  // what holds a, outward
-        for (const std::string* up = facts_.parentOf(*a); up; up = facts_.parentOf(*up))
+        for (const std::string* up = facts_.parentOf(a); up; up = facts_.parentOf(up))
           if (!offer({{1, up}})) return false;
         break;
       }
@@ -295,11 +286,12 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
       while (!stack.empty()) {
         const std::string* at = stack.back();
         stack.pop_back();
-        if (const std::vector<std::string>* kids = facts_.childrenOf(*at))
-          for (const auto& kid : *kids) {
-            if (!offer({{0, &kid}})) return false;
-            stack.push_back(&kid);
-          }
+        const bool go = facts_.eachChild(at, [&](const std::string* kid) {
+          if (!offer({{0, kid}})) return false;
+          stack.push_back(kid);
+          return true;
+        });
+        if (!go) return false;
       }
       break;
     }
@@ -338,8 +330,8 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
       std::vector<const std::string*> calls;
       if (hasA) {
         calls.push_back(a);
-      } else if (const std::vector<std::string>* messages = facts_.ofKind("message")) {
-        for (const auto& m : *messages) calls.push_back(&m);
+      } else {
+        calls = facts_.ofKind("message");
       }
       for (const std::string* call : calls)
         for (const auto& passed : facts_.argsTo(*call))

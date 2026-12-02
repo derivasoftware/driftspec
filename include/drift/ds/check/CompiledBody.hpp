@@ -17,6 +17,8 @@ struct CompiledBody {
   /// per literal and term: what a constant stands for ("" when it names nothing); null for a variable or a value
   std::vector<std::vector<const std::string*>> constants;
   std::vector<const std::string*> calls;    ///< per literal: the definition a call applies; null for none
+  std::vector<int> relations;               ///< per literal: the index of the relation it reads; -1 for none (DS-765)
+  std::vector<int> kinds;                   ///< per literal: the index of the kind it reads; -1 for none (DS-765)
   std::vector<const std::regex*> patterns;  ///< per literal: the pattern a match compiled to; null for none (DS-706)
 };
 

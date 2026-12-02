@@ -212,6 +212,92 @@ module ds {
         tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ANeverAnsweredFromItsClaimsSideReportsWhatWalkingItsRangesReported
     }
 
+    // ---- the facts a rule is evaluated over, as ids (DS-765, STORE phase 2) ----
+    constraint CST-00710-1 {
+      tags: rules, check
+      status: draft
+      category: design
+      bok: BOK-00007-1
+      title: The facts shall give each name they keep one dense id, and ids shall sort as the names do
+      text:
+        A name read from the model (an entity's identity, the end of a relation, a holder) is kept once, and its id is
+        its position among them in the order of the names. A walk over ids is a walk in the order of the names,
+        whatever order the model met them in.
+      rationale:
+        The first answer of a walk is the witness a breach names, and the identity gate holds every witness byte for
+        byte. Ids in the order the names arrive would change it; ids that sort as the names let the evaluator join
+        numbers instead of texts without changing a word it says (STORE phase 2).
+    }
+
+    verification VER-00710-1 {
+      status: draft
+      @constraint CST-00710-1
+      title: An integration test confirms ids, kinds and pairs come in the order of the names over a model that met them in another
+      method: test
+      tests:
+        tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.IdsSortAsTheNamesDo
+    }
+
+    requirement REQ-00711-1 {
+      tags: rules, check, memory
+      status: draft
+      @refines REQ-00096-1
+      title: The facts shall answer the targets of a source and the sources of a target, of a relation and of what holds what, in the order the model states them
+      text:
+        Both ways of a relation and what each box holds are answered from the bound end, in the order stated, and what
+        holds an entity is what the model's index answers. A relation walked from neither end gives its pairs by source
+        in the order of the names.
+      rationale:
+        A lookup by a bound end is a slice of an array over ids (driftcore's Csr) instead of a search through texts.
+      verification VER-00711-1 {
+        status: draft
+        title: Integration tests confirm both ways of a relation and what holds what, as stated and as the index answers
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.ARelationIsAnsweredFromEitherEndAsStated
+          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.TheHolderOfWhatTwoBoxesHoldIsTheIndexsAnswer
+      }
+    }
+
+    requirement REQ-00712-1 {
+      tags: rules, check, memory
+      status: draft
+      @refines REQ-00096-1
+      title: The facts shall answer whether a name is a declared entity of a kind from a set of ids
+      text:
+        Each kind has the set of the ids of its declared entities; an expected entity, or an end no entity declares, is
+        in none.
+      rationale:
+        x is class with x bound is a bit (driftcore's Bitset), where it was a search of the model by the name.
+      verification VER-00712-1 {
+        status: draft
+        title: Integration tests confirm an entity is of its kind alone and an undeclared end of none
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.OnlyADeclaredEntityIsOfItsKind
+      }
+    }
+
+    requirement REQ-00713-1 {
+      tags: rules, check, memory
+      status: draft
+      @refines REQ-00096-1
+      title: The facts shall take their names from the model's entities in the order of their identities, and place among them each relation end or holder that no entity declares
+      text:
+        When every end and holder is an entity, the entities as the model lists them are the names. A name no entity
+        declares takes its place in their order.
+      rationale:
+        The model lists its entities by identity already: sorting every name again cost about 50M instructions on
+        driftspec's design (STORE phase 2), and a design with undeclared ends must still give ids that sort.
+      verification VER-00713-1 {
+        status: draft
+        title: An integration test confirms an undeclared end takes its place among the names
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.AnEndNoEntityDeclaresTakesItsPlaceAmongTheNames
+      }
+    }
+
     class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)
       @requirement REQ-00096-1
       @requirement REQ-00348-1
@@ -260,22 +346,37 @@ module ds {
       @requirement REQ-00192-1
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
-      - owns byKind_: std::map<std::string, std::vector<std::string>>
-      - owns forward_: std::map<std::string, std::multimap<std::string, std::string>>
-      - owns backward_: std::map<std::string, std::multimap<std::string, std::string>>
-      - owns constants_: std::map<std::string, std::string>
+      @constraint CST-00710-1
+      @requirement REQ-00711-1
+      @requirement REQ-00712-1
+      @requirement REQ-00713-1
+      - names_: std::vector<std::string>                                         // each once, sorted: a name's index is its id (CST-00710-1)
+      - others_: std::unordered_set<std::string>                                 // what a formula's names stand for that is no name of the model
+      - owns kinds_: std::vector<KindFacts>
+      - kindIndex_: std::unordered_map<std::string, int>
+      - owns relations_: std::vector<RelationFacts>
+      - relationIndex_: std::unordered_map<std::string, int>
+      - parent_: std::vector<std::uint32_t>                                      // by id: what holds it, copied from the index (DS-381)
+      - owns children_: driftcore@drift@core::memory::Csr                        // by id: what it holds, in the index's order
+      - noMembers_: std::vector<const std::string*>
+      - constants_: std::map<std::string, const std::string*>
       - owns patterns_: std::map<std::string, std::regex>                        // the patterns formulas match against, compiled (DS-403)
       - owns extension_: std::map<std::string, std::set<std::vector<std::string>>>
-      - owns parent_: std::unordered_map<std::string, std::string>                 // what holds each entity, copied from the index (DS-381)
-      - owns children_: std::unordered_map<std::string, std::vector<std::string>>  // what each entity holds, in the index's order
       - owns inScope_: std::map<std::pair<std::string, std::string>, std::vector<const std::string*>>  // kind and scope, to what the scope holds of it (DS-503)
       - readers_: std::size_t                                                      // solves reading now: the facts do not grow meanwhile
       + Facts(model: model::Model, metamodel: model::Metamodel)
       + index() -> void
-      + ofKind(kind: std::string) -> std::vector<std::string>
+      + idOf(name: std::string) -> std::uint32_t
+      + same(a: std::string, b: std::string) -> bool
+      + kindIndex(kind: std::string) -> int
+      + members(kind: int) -> std::vector<const std::string*>
+      + ofKind(kind: std::string) -> std::vector<const std::string*>
       + ofKindIn(kind: std::string, scope: std::string) -> std::vector<const std::string*>   // in ofKind's order, pointing into it, read once (DS-503)
-      + forward(relation: std::string) -> std::multimap<std::string, std::string>
-      + backward(relation: std::string) -> std::multimap<std::string, std::string>
+      + relationIndex(relation: std::string) -> int
+      + pairs(relation: int) -> std::size_t
+      + eachTarget<Visit>(relation: int, from: std::string, visit: Visit) -> bool
+      + eachSource<Visit>(relation: int, to: std::string, visit: Visit) -> bool
+      + eachPair<Visit>(relation: int, visit: Visit) -> bool
       + record(owner: std::string, written: std::string, identity: std::string) -> void
       + constant(owner: std::string, written: std::string, out_identity: std::string) -> bool
       + constantOf(owner: std::string, written: std::string) -> std::string   // where the facts keep it; none when never resolved
@@ -288,6 +389,7 @@ module ds {
       + kindIs(id: std::string, kind: model::Kind) -> bool
       + kindOf(id: std::string, out_kind: model::Kind) -> bool
       + isOfKind(id: std::string, kind: std::string) -> bool
+      + isOfKind(id: std::string, kind: int) -> bool
       + scopeOf(id: std::string) -> std::string
       + locationOf(id: std::string) -> driftcore@drift@core::finding::Location
       + fieldOf(id: std::string, field: std::string) -> std::string
@@ -305,10 +407,26 @@ module ds {
       }
       + holds(rule: std::string) -> bool
       + parentOf(id: std::string) -> std::string                        // where the facts keep it; none at the top
-      + childrenOf(id: std::string) -> std::vector<std::string>         // where the facts keep them; none when it holds nothing
+      + eachChild<Visit>(id: std::string, visit: Visit) -> bool         // each it holds, where the facts keep it
       + contains(outer: std::string, inner: std::string) -> bool
       + argsTo(call: std::string) -> std::vector<std::pair<std::string, std::string>>
       - static key(owner: std::string, written: std::string) -> std::string
+      - kNone: std::uint32_t
+      - kept(name: std::string) -> bool
+      - keep(name: std::string) -> std::string
+      - each<Visit>(reached: driftcore@drift@core::memory::Csr, at: std::string, visit: Visit) -> bool
+    }
+
+    dataclass KindFacts {                    // the declared entities of a kind: their names in order and the set of their ids
+      @requirement REQ-00712-1
+      + members: std::vector<const std::string*>
+      + owns bits: driftcore@drift@core::memory::Bitset
+    }
+
+    dataclass RelationFacts {                // a relation both ways
+      @requirement REQ-00711-1
+      + owns forward: driftcore@drift@core::memory::Csr
+      + owns backward: driftcore@drift@core::memory::Csr
     }
 
     class RuleValidator {                    // whether each formula is well formed before it is evaluated (DS-380)
@@ -411,6 +529,8 @@ module ds {
       + slots: std::vector<std::vector<int>>              // per literal and term: its slot, as Variables compiled it
       + constants: std::vector<std::vector<const std::string*>>   // per literal and term; null for a variable or a value
       + calls: std::vector<const std::string*>                     // per literal; null for none
+      + relations: std::vector<int>                                // per literal: its relation's index; -1 for none (DS-765)
+      + kinds: std::vector<int>                                    // per literal: its kind's index; -1 for none (DS-765)
       + patterns: std::vector<const std::regex*>                   // per literal: the pattern a match compiled to, looked up once (DS-706)
     }
 
@@ -1442,4 +1562,18 @@ module ds {
 
   }
 }
+}
+
+// The part of driftcore's memory (drift::core::memory) that driftspec names: the rules' facts keep a relation as a Csr
+// and a kind as a Bitset over ids, built from Columns. The design of memory is driftcore's; check_core_surface keeps
+// these names in it.
+package driftcore {
+  package drift {
+    module core {
+      module memory {
+        class Csr
+        class Bitset
+      }
+    }
+  }
 }

@@ -1,5 +1,10 @@
 #include "drift/ds/check/Facts.hpp"
 
+#include <algorithm>
+#include <string_view>
+
+#include "drift/core/memory/Column.hpp"
+
 namespace drift {
 namespace ds {
 namespace check {
@@ -9,28 +14,96 @@ namespace check {
 // The joins a rule asks for: its relations by their ends, and the declared entities of each kind.
 // What holds what is the model's own index (DS-171).
 void Facts::index() {
-  inScope_.clear();  // what a scope holds is read again with the facts
-  for (const auto& r : model_.index().all()) {
-    forward_[r.kind].insert({r.from, r.to});
-    backward_[r.kind].insert({r.to, r.from});
-  }
-  for (const auto& pair : model_.entities()) {
-    const model::Entity& e = pair.second;
-    if (!e.expected) byKind_[metamodel_.nameOf(e.kind)].push_back(e.id);
-  }
+  if (!names_.empty()) throw std::logic_error("the facts are read once: a binding points into them");
+  const std::vector<model::Relation> all = model_.index().all();
   // what holds what, as the index answers it: every entity and every end a `contains` reaches may have a holder
   const model::Index index = model_.index();
+  std::vector<std::pair<std::string, std::string>> parents;   // (what is held, its holder)
+  std::vector<std::pair<std::string, std::string>> children;  // (holder, what it holds), in the index's order
+  std::unordered_set<std::string> asked;
+  std::unordered_set<std::string> holders;
   const auto copy = [&](const std::string& id) {
-    if (parent_.count(id)) return;
-    const std::string up = index.parent(id);
+    if (!asked.insert(id).second) return;
+    std::string up = index.parent(id);
     if (up.empty()) return;
-    parent_.emplace(id, up);
-    if (!children_.count(up)) children_.emplace(up, index.children(up));
+    if (holders.insert(up).second)
+      for (auto& child : index.children(up)) children.emplace_back(up, std::move(child));
+    parents.emplace_back(id, std::move(up));
   };
   for (const auto& pair : model_.entities()) copy(pair.first);
-  const auto contains = forward_.find("contains");
-  if (contains != forward_.end())
-    for (const auto& r : contains->second) copy(r.second);
+  for (const auto& r : all)
+    if (r.kind == "contains") copy(r.to);
+  // Every name once, sorted (CST-00710-1). The model lists its entities by identity already, so they are the names as
+  // they come; only a relation's end or a holder no entity declares has them gathered and sorted (REQ-00713-1).
+  for (const auto& pair : model_.entities()) names_.push_back(pair.first);
+  std::unordered_map<std::string_view, std::uint32_t> ids;
+  const auto number = [&] {
+    ids.clear();
+    ids.reserve(names_.size());
+    for (std::uint32_t i = 0; i < names_.size(); ++i) ids.emplace(names_[i], i);
+  };
+  number();
+  std::vector<std::string> undeclared;
+  const auto meet = [&](const std::string& name) {
+    if (!ids.count(name)) undeclared.push_back(name);
+  };
+  for (const auto& r : all) meet(r.from), meet(r.to);
+  for (const auto& p : parents) meet(p.first), meet(p.second);
+  for (const auto& c : children) meet(c.second);
+  if (!undeclared.empty()) {
+    names_.insert(names_.end(), undeclared.begin(), undeclared.end());
+    std::sort(names_.begin(), names_.end());
+    names_.erase(std::unique(names_.begin(), names_.end()), names_.end());
+    number();
+  }
+  const auto n = static_cast<std::uint32_t>(names_.size());
+  for (const auto& pair : model_.entities()) {
+    const model::Entity& e = pair.second;
+    if (e.expected) continue;
+    const auto kind = kindIndex_.emplace(metamodel_.nameOf(e.kind), static_cast<int>(kinds_.size()));
+    if (kind.second) {
+      kinds_.emplace_back();
+      kinds_.back().bits.resize(n);
+    }
+    KindFacts& of = kinds_[static_cast<std::size_t>(kind.first->second)];
+    const std::uint32_t id = ids.at(pair.first);
+    of.members.push_back(&names_[id]);
+    of.bits.set(id);
+  }
+  using Ids = drift::core::memory::Column<std::uint32_t>;
+  std::vector<std::pair<Ids, Ids>> ends;  // by relation index: the sources and the targets, as stated
+  for (const auto& r : all) {
+    const auto relation = relationIndex_.emplace(r.kind, static_cast<int>(ends.size()));
+    if (relation.second) ends.emplace_back();
+    auto& of = ends[static_cast<std::size_t>(relation.first->second)];
+    of.first.push(ids.at(r.from));
+    of.second.push(ids.at(r.to));
+  }
+  relations_.resize(ends.size());
+  for (std::size_t r = 0; r < ends.size(); ++r) {
+    relations_[r].forward.build(n, ends[r].first, ends[r].second);
+    relations_[r].backward.build(n, ends[r].second, ends[r].first);
+  }
+  parent_.assign(n, kNone);
+  for (const auto& p : parents) parent_[ids.at(p.first)] = ids.at(p.second);
+  Ids from;
+  Ids to;
+  for (const auto& c : children) {
+    from.push(ids.at(c.first));
+    to.push(ids.at(c.second));
+  }
+  children_.build(n, from, to);
+}
+
+std::uint32_t Facts::idOf(const std::string* name) const {
+  if (kept(name)) return static_cast<std::uint32_t>(name - names_.data());
+  const auto at = std::lower_bound(names_.begin(), names_.end(), *name);
+  return at != names_.end() && *at == *name ? static_cast<std::uint32_t>(at - names_.begin()) : kNone;
+}
+
+const std::string* Facts::keep(const std::string& name) {
+  const std::uint32_t id = idOf(&name);
+  return id == kNone ? &*others_.insert(name).first : &names_[id];
 }
 
 bool Facts::kindIs(const std::string& id, model::Kind kind) const {
@@ -43,11 +116,6 @@ bool Facts::kindOf(const std::string& id, model::Kind& out_kind) const {
   if (!e) return false;
   out_kind = e->kind;
   return true;
-}
-
-bool Facts::isOfKind(const std::string& id, const std::string& kind) const {
-  const model::Entity* e = model_.find(id);
-  return e && !e->expected && kind == metamodel_.nameOf(e->kind);
 }
 
 std::string Facts::scopeOf(const std::string& id) const {
@@ -87,14 +155,13 @@ const std::vector<const std::string*>& Facts::ofKindIn(const std::string& kind, 
   const auto found = inScope_.find(key);
   if (found != inScope_.end()) return found->second;
   std::vector<const std::string*> inside;
-  if (const std::vector<std::string>* all = ofKind(kind))
-    for (const std::string& entity : *all)
-      if (contains(scope, entity)) inside.push_back(&entity);
+  for (const std::string* entity : ofKind(kind))
+    if (contains(scope, *entity)) inside.push_back(entity);
   return inScope_.emplace(key, std::move(inside)).first->second;
 }
 
 bool Facts::contains(const std::string& outer, const std::string& inner) const {
-  const std::string* up = parentOf(inner);
+  const std::string* up = parentOf(&inner);
   std::string box;
   if (!up) {  // an artefact hangs from no box by `contains`: it is in the box it was written in (DS-268)
     const model::Entity* e = model_.find(inner);
@@ -102,21 +169,23 @@ bool Facts::contains(const std::string& outer, const std::string& inner) const {
     while (!box.empty() && (box.back() == '@' || box.back() == ':')) box.pop_back();
     if (box.empty()) return false;
     if (box == outer) return true;
-    up = parentOf(box);
+    up = parentOf(&box);
   }
-  for (; up; up = parentOf(*up))
+  for (; up; up = parentOf(up))
     if (*up == outer) return true;
   return false;
 }
 
 std::vector<std::pair<std::string, std::string>> Facts::argsTo(const std::string& call) const {
   std::vector<std::pair<std::string, std::string>> out;
-  const auto called = forward_.find("calls");
-  if (called == forward_.end()) return out;
-  const model::Entity* message = model_.find(call);
-  const auto target = called->second.find(call);
-  if (!message || target == called->second.end()) return out;
-  const model::Entity* op = model_.find(target->second);
+  const std::string* target = nullptr;
+  eachTarget(relationIndex("calls"), &call, [&target](const std::string* to) {
+    target = to;  // the first it calls
+    return false;
+  });
+  const model::Entity* message = target ? model_.find(call) : nullptr;
+  if (!message) return out;
+  const model::Entity* op = model_.find(*target);
   if (!op) return out;
   for (std::size_t i = 0; i < op->params.size() && i < message->args.size(); ++i) out.push_back({op->params[i].name, message->args[i]});
   return out;

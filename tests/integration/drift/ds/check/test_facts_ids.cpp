@@ -1,0 +1,128 @@
+#include <gtest/gtest.h>
+
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "drift/ds/check/Facts.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/model/Model.hpp"
+
+namespace {
+
+using drift::ds::check::Facts;
+using drift::ds::model::Kind;
+using Names = std::vector<std::string>;
+using Pairs = std::vector<std::pair<std::string, std::string>>;
+
+/// The facts over ids, read from a model that met its names out of their order (DS-765).
+class TestFactsIds : public ::testing::Test {
+ protected:
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+  const std::string a = "p@m::A", b = "p@m::B", z = "p@m::Z";
+
+  void SetUp() override {
+    declare(Kind::Package, "p", "");
+    declare(Kind::Module, "p@m", "p");
+    for (const std::string& id : {z, b, a}) declare(Kind::Class, id, "p@m");
+    inherits(z, b);
+    inherits(z, a);
+    inherits(a, b);
+  }
+  void declare(Kind kind, const std::string& id, const std::string& scope, bool expected = false) {
+    drift::ds::model::Entity e;
+    e.kind = kind;
+    e.id = id;
+    e.name = id;
+    e.scope = scope;
+    e.expected = expected;
+    model.declare(e);
+    if (!scope.empty()) model.relate({"contains", scope, id, {}, ""});
+  }
+  void inherits(const std::string& from, const std::string& to) { model.relate({"inherits", from, to, {}, ""}); }
+
+  static Names targets(const Facts& facts, const std::string& from) {
+    Names out;
+    facts.eachTarget(facts.relationIndex("inherits"), &from, [&out](const std::string* to) { return out.push_back(*to), true; });
+    return out;
+  }
+  static Names sources(const Facts& facts, const std::string& to) {
+    Names out;
+    facts.eachSource(facts.relationIndex("inherits"), &to, [&out](const std::string* from) { return out.push_back(*from), true; });
+    return out;
+  }
+  static Pairs pairs(const Facts& facts) {
+    Pairs out;
+    facts.eachPair(facts.relationIndex("inherits"),
+                   [&out](const std::string* from, const std::string* to) { return out.emplace_back(*from, *to), true; });
+    return out;
+  }
+  static Names members(const Facts& facts) {
+    Names out;
+    for (const std::string* name : facts.ofKind("class")) out.push_back(*name);
+    return out;
+  }
+};
+
+TEST_F(TestFactsIds, IdsSortAsTheNamesDo) {  // CST-00710-1
+  Facts facts(model, metamodel);
+  facts.index();
+  EXPECT_LT(facts.idOf(&a), facts.idOf(&b));
+  EXPECT_LT(facts.idOf(&b), facts.idOf(&z));
+  EXPECT_EQ(members(facts), (Names{a, b, z}));
+  EXPECT_TRUE(facts.same(&a, facts.ofKind("class")[0]));
+  EXPECT_FALSE(facts.same(facts.ofKind("class")[0], facts.ofKind("class")[1]));
+}
+
+TEST_F(TestFactsIds, ARelationIsAnsweredFromEitherEndAsStated) {  // REQ-00711-1
+  Facts facts(model, metamodel);
+  facts.index();
+  EXPECT_EQ(targets(facts, z), (Names{b, a}));
+  EXPECT_EQ(sources(facts, b), (Names{z, a}));
+  EXPECT_EQ(pairs(facts), (Pairs{{a, b}, {z, b}, {z, a}}));
+  int met = 0;
+  EXPECT_FALSE(facts.eachPair(facts.relationIndex("inherits"), [&met](const std::string*, const std::string*) { return ++met, false; }));
+  EXPECT_EQ(met, 1);  // a visit that returns false is the last
+}
+
+TEST_F(TestFactsIds, TheHolderOfWhatTwoBoxesHoldIsTheIndexsAnswer) {  // REQ-00711-1
+  declare(Kind::Module, "p@a", "p");
+  declare(Kind::Module, "p@z", "p");
+  model.relate({"contains", "p@a", a, {}, ""});
+  model.relate({"contains", "p@z", a, {}, ""});
+  Facts facts(model, metamodel);
+  facts.index();
+  for (const std::string& id : Names{a, "p@a", "p@z", "p@m", "p"}) {
+    const std::string* up = facts.parentOf(&id);
+    EXPECT_EQ(up ? *up : "", model.index().parent(id)) << id;
+    Names held;
+    facts.eachChild(&id, [&held](const std::string* child) { return held.push_back(*child), true; });
+    EXPECT_EQ(held, model.index().children(id)) << id;
+  }
+}
+
+TEST_F(TestFactsIds, OnlyADeclaredEntityIsOfItsKind) {  // REQ-00712-1
+  declare(Kind::Class, "p@m::Expected", "p@m", true);
+  inherits(a, "p@m::Nobody");
+  Facts facts(model, metamodel);
+  facts.index();
+  EXPECT_TRUE(facts.isOfKind(a, "class"));
+  EXPECT_FALSE(facts.isOfKind(a, "module"));
+  for (const std::string id : {"p@m::Expected", "p@m::Nobody", "nothing"}) EXPECT_FALSE(facts.isOfKind(id, "class")) << id;
+}
+
+TEST_F(TestFactsIds, AnEndNoEntityDeclaresTakesItsPlaceAmongTheNames) {  // REQ-00713-1
+  const std::string first = "a-first", aa = "p@m::AA";
+  inherits(a, aa);
+  inherits(first, a);
+  Facts facts(model, metamodel);
+  facts.index();
+  EXPECT_EQ(facts.idOf(&first), 0u);
+  EXPECT_LT(facts.idOf(&a), facts.idOf(&aa));
+  EXPECT_LT(facts.idOf(&aa), facts.idOf(&b));
+  EXPECT_EQ(targets(facts, a), (Names{b, aa}));
+  EXPECT_EQ(members(facts), (Names{a, b, z}));
+}
+
+}  // namespace

@@ -86,8 +86,7 @@ bool Evaluator::claimDrives(const std::string& id, const model::Formula& formula
   for (const auto& r : formula.ranges) {
     std::string scope;
     if (!r.scope.empty()) facts_.constant(id, r.scope, scope);
-    const std::vector<std::string>* all = facts_.ofKind(r.kind);
-    walked *= static_cast<double>(!scope.empty() ? facts_.ofKindIn(r.kind, scope).size() : (all ? all->size() : 0));
+    walked *= static_cast<double>(!scope.empty() ? facts_.ofKindIn(r.kind, scope).size() : facts_.ofKind(r.kind).size());
   }
   double fewest = -1;
   const auto consider = [&](const std::vector<model::Literal>& body) {
@@ -95,8 +94,7 @@ bool Evaluator::claimDrives(const std::string& id, const model::Formula& formula
       if (l.negated) continue;
       double n = -1;
       if (l.form == model::LiteralForm::Relation) {
-        const auto* fw = facts_.forward(l.name);
-        n = fw ? static_cast<double>(fw->size()) : 0;
+        n = static_cast<double>(facts_.pairs(facts_.relationIndex(l.name)));
       } else if (l.form == model::LiteralForm::Call) {
         const std::string* definition = facts_.constantOf(id, "call:" + l.name);
         const auto* ext = facts_.derived(definition ? *definition : std::string());
@@ -184,8 +182,8 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
     };
     if (!scope.empty()) {
       for (const std::string* entity : facts_.ofKindIn(r.kind, scope)) bind(entity);
-    } else if (const std::vector<std::string>* entities = facts_.ofKind(r.kind)) {
-      for (const auto& entity : *entities) bind(&entity);
+    } else {
+      for (const std::string* entity : facts_.ofKind(r.kind)) bind(entity);
     }
   };
   range(0, Bindings(variables.size(), nullptr));
@@ -305,8 +303,8 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
     };
     if (!scope.empty()) {
       for (const std::string* entity : facts_.ofKindIn(r.kind, scope)) bind(entity);
-    } else if (const std::vector<std::string>* entities = facts_.ofKind(r.kind)) {
-      for (const auto& entity : *entities) bind(&entity);
+    } else {
+      for (const std::string* entity : facts_.ofKind(r.kind)) bind(entity);
     }
   };
   if (!fromClaim) range(0, Bindings(variables.size(), nullptr));
