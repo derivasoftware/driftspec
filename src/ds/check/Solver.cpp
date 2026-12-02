@@ -213,8 +213,12 @@ std::size_t Solver::extent(const model::Literal& l, const CompiledBody& compiled
     }
     case Form::In:
       if (all) return 0;
-      if (!l.terms.empty() && slots[0] >= 0 && bindings[slots[0]]) return 8;  // what holds a: as deep as the boxes go
-      return kUncounted;                                                      // everything a box holds, at any depth
+      if (!l.terms.empty() && slots[0] >= 0 && bindings[slots[0]]) return 8;                // what holds a: as deep as the boxes go
+      if (l.terms.size() > 1 && l.terms[1].field.empty() && l.terms[1].property.empty()) {  // everything a box holds, counted
+        const std::string* box = l.terms[1].variable ? (slots[1] >= 0 ? bindings[slots[1]] : nullptr) : compiled.constants[at][1];
+        if (box) return facts_.heldCount(box);
+      }
+      return kUncounted;
     default:
       return kUncounted;
   }

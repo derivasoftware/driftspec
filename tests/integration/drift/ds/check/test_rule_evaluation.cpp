@@ -394,4 +394,35 @@ TEST_F(TestRuleEvaluation, ANeverOverEveryPairOfAWideRangeIsAnsweredFromItsFewCl
   EXPECT_LT(ms, 100) << "a never rule over 360,000 bindings with 5 claim facts took " << ms << " ms";
 }
 
+// 600 modules of three classes each, and 1,800 inherits facts in a package the rule does not range over (REQ-00718-1):
+// each module is walked by what it holds. Taken as the dearest step, x in m gave way to the 1,800 pairs, once a module:
+// 15 ms against 170 to 207 on the same machine (DS-766).
+TEST_F(TestRuleEvaluation, ASmallBoxIsWalkedBeforeAWideRelation) {
+#ifdef DS_EVIDENCE_BUILD
+  GTEST_SKIP() << "the evidence build measures no speed; cpp-test runs the budget";
+#endif
+  std::ostringstream ws;
+  ws << "package p {\n  requirement REQ-00001-1: No class shall inherit another\n";
+  for (int m = 0; m < 600; ++m) {
+    ws << "  module m" << m << " {\n";
+    for (int c = 0; c < 3; ++c) ws << "    class C" << c << (m < 5 && c == 0 ? " : C1" : "") << " { }\n";
+    ws << "  }\n";
+  }
+  ws << "  module rules {\n    rule no-class-inherits {\n      title: no class inherits another\n      @requirement REQ-00001-1\n"
+     << "      for module m in p, class y in p\n      never x in m, x inherits y\n    }\n  }\n}\n"
+     << "package q {\n  module wide {\n";
+  for (int c = 0; c < 1800; ++c) ws << "    class W" << c << (c > 0 ? " : W" + std::to_string(c - 1) : "") << " { }\n";
+  ws << "  }\n}\n";
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  binder.bind(parser.parseText("a.ds", ws.str()));
+  const auto checker = drift::ds::check::CheckerFactory::make(model, metamodel);
+  const auto start = std::chrono::steady_clock::now();
+  checker->run(binder.notes());
+  const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 5u);
+  RecordProperty("ms", static_cast<int>(ms));
+  EXPECT_LT(ms, 100) << "a rule over 600 small boxes and a wide relation took " << ms << " ms";
+}
+
 }  // namespace

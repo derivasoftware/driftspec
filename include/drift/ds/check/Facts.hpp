@@ -177,6 +177,12 @@ class Facts {
   bool eachChild(const std::string* id, Visit&& visit) const {
     return each(children_, id, visit);
   }
+  /// The steps of walking what `id` holds at any depth, by contains: an estimate for the solver alone (what two boxes
+  /// hold is a step from each, a loop ends the count early); 0 for a name the facts do not keep.
+  std::uint32_t heldCount(const std::string* id) const {
+    const std::uint32_t at = idOf(id);
+    return at == kNone ? 0 : held_[at];
+  }
   /// Whether `outer` holds `inner`, by contains, else by the box an artefact was written in (DS-268).
   bool contains(const std::string& outer, const std::string& inner) const;
   /// What a call passes, as the sequence writes it: each parameter of the operation it calls with the argument in
@@ -192,6 +198,8 @@ class Facts {
     const std::less<const std::string*> before;
     return !before(name, names_.data()) && before(name, names_.data() + names_.size());
   }
+  /// Counts what each name holds at any depth, from the children (REQ-00717-1).
+  void countHeld();
   /// Where the facts keep a name: among the names, else among the ones the model does not hold, kept now when new.
   const std::string* keep(const std::string& name);
   /// Each name `at` reaches, until `visit` returns false; whether it never did.
@@ -214,6 +222,7 @@ class Facts {
   std::unordered_map<std::string, int> relationIndex_;                   ///< by the relation's name
   std::vector<std::uint32_t> parent_;                                    ///< by id: what holds it, copied from the index
   drift::core::memory::Csr children_;                                    ///< by id: what it holds, in the index's order
+  std::vector<std::uint32_t> held_;                                      ///< by id: how many it holds at any depth
   std::vector<const std::string*> noMembers_;                            ///< the members of a kind nothing is of
   std::map<std::string, const std::string*> constants_;                  ///< owner and name as written, to identity
   std::map<std::string, std::regex> patterns_;                           ///< owner and pattern as written, compiled

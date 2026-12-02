@@ -6,6 +6,8 @@
 #include <vector>
 
 #include "drift/ds/check/Facts.hpp"
+#include "drift/ds/check/Solver.hpp"
+#include "drift/ds/check/Variables.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 
@@ -152,6 +154,75 @@ TEST_F(TestFactsIds, TheFactsAreReadOnceAndTheirNamesStay) {  // CST-00716-1
   Facts empty(nothing, metamodel);
   empty.index();
   EXPECT_THROW(empty.index(), std::logic_error);
+}
+
+TEST_F(TestFactsIds, ABoxCountsWhatItHoldsAtAnyDepth) {  // REQ-00717-1
+  declare(Kind::Module, "p@n", "p");
+  Facts facts(model, metamodel);
+  facts.index();
+  const std::string p = "p", m = "p@m", n = "p@n", nothing = "nothing";
+  EXPECT_EQ(facts.heldCount(&m), 3u);  // A, B and Z
+  EXPECT_EQ(facts.heldCount(&p), 5u);  // the two modules and the three classes
+  for (const std::string& id : {a, n, nothing}) EXPECT_EQ(facts.heldCount(&id), 0u) << id;
+}
+
+TEST_F(TestFactsIds, WhatTwoBoxesHoldIsWalkedFromBothAndALoopOfBoxesEndsTheCount) {  // REQ-00717-1
+  declare(Kind::Module, "p@n", "p");
+  model.relate({"contains", "p@n", a, {}, ""});
+  Facts facts(model, metamodel);
+  facts.index();
+  const std::string p = "p", m = "p@m", n = "p@n";
+  std::uint32_t walked = 0;
+  for (const std::string& box : {m, n}) facts.eachChild(&box, [&walked](const std::string*) { return ++walked, true; });
+  EXPECT_EQ(facts.heldCount(&p), 2 + walked);  // the modules, and each step of walking them
+
+  drift::ds::model::Model looped{metamodel};
+  for (const std::string id : {"x", "y"}) {
+    drift::ds::model::Entity e;
+    e.kind = Kind::Module;
+    e.id = e.name = id;
+    looped.declare(e);
+  }
+  looped.relate({"contains", "x", "y", {}, ""});
+  looped.relate({"contains", "y", "x", {}, ""});
+  Facts loop(looped, metamodel);
+  loop.index();  // it ends
+  const std::string x = "x";
+  EXPECT_LE(loop.heldCount(&x), 2u);
+}
+
+/// The small box is walked first: the answers come in the order the box holds them, where the wider relation's pairs
+/// would come by name (REQ-00718-1).
+TEST_F(TestFactsIds, AKnownBoxSmallerThanARelationIsWalkedFirst) {
+  for (int i = 0; i < 9; ++i) {
+    declare(Kind::Class, "p@w" + std::to_string(i), "p");
+    inherits("p@w" + std::to_string(i), a);
+  }
+  drift::ds::model::Formula formula;
+  const auto literal = [](drift::ds::model::LiteralForm form, const std::string& name, const std::string& second) {
+    drift::ds::model::Literal l;
+    l.form = form;
+    l.name = name;
+    for (const std::string& v : {std::string("x"), second}) {
+      drift::ds::model::Term t;
+      t.variable = true;
+      t.text = v;
+      l.terms.push_back(t);
+    }
+    return l;
+  };
+  formula.where = {literal(drift::ds::model::LiteralForm::Relation, "inherits", "y"),
+                   literal(drift::ds::model::LiteralForm::In, "in", "s")};
+  Facts facts(model, metamodel);
+  facts.index();
+  const drift::ds::check::Variables variables(formula);
+  const std::string m = "p@m";
+  std::vector<const std::string*> bound(variables.size(), nullptr);
+  bound[static_cast<std::size_t>(variables.slotOf("s"))] = &m;
+  Names found;
+  for (const auto& answer : drift::ds::check::Solver(facts).solve("r", formula.where, variables, bound, false, true))
+    found.push_back(*answer[static_cast<std::size_t>(variables.slotOf("x"))]);
+  EXPECT_EQ(found, (Names{z, z, a}));  // as the module holds them; the pairs would come a first
 }
 
 }  // namespace
