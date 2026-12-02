@@ -500,7 +500,9 @@ TEST_F(TestRuleEvaluation, AVariableOnlyFieldComparisonsNameIsUnsafe) {
         "\n    }\n"
         "    rule none {\n      title: none\n      @requirement REQ-00001-1\n"
         "      for class c in p\n      never bad(c, x)\n    }\n  }\n}\n");
-    return !messages("E-RULE-UNSAFE").empty();
+    const std::size_t said = messages("E-RULE-UNSAFE").size();
+    EXPECT_LE(said, 1u) << body;  // the variable is said once, not again as a parameter
+    return said > 0;
   };
   EXPECT_TRUE(unsafe("a is class, b.status = \"draft\""));
   EXPECT_TRUE(unsafe("b.status = \"draft\", a is class"));
@@ -527,6 +529,29 @@ TEST_F(TestRuleEvaluation, ARuleThatComparesAFieldAnswersAlikeWhateverOrderItIsW
     EXPECT_EQ(first.size(), 1u) << kind;
     EXPECT_EQ(told(kind + " x.name = \"B\", c inherits x"), first) << kind;
     EXPECT_EQ(told(kind + " \"B\" = x.name, c inherits x"), first) << kind;
+  }
+}
+
+// What where reads a field of, where says what it is: a never's claim gives it no value (DS-776). Before, such a rule found
+// its break in a large design and lost it in a small one. Written in the claim, it is found in both (DS-777).
+TEST_F(TestRuleEvaluation, AWhereSaysWhatItsVariablesAre) {
+  const auto check = [this](const std::string& rule, int classes) {
+    model = drift::ds::model::Model{metamodel};
+    std::string text = "package p {\n  requirement REQ-00001-1 {\n    status: draft\n    title: A thing shall be\n  }\n  module m {\n";
+    for (int c = 0; c < classes; ++c)
+      text += "    class C" + std::to_string(c) + " {\n" + (c == 0 ? "      @requirement REQ-00001-1\n" : "") + "    }\n";
+    load(text + "    rule r {\n      title: no class satisfies a draft\n      @requirement REQ-00001-1\n      for class c in p\n" + rule +
+         "    }\n  }\n}\n");
+  };
+  for (const int classes : {3, 12}) {
+    check("      where q.status = \"draft\"\n      never c satisfies q\n", classes);
+    EXPECT_EQ(messages("E-RULE-UNSAFE").size(), 1u) << classes;  // said once, though where and the claim both name q
+    for (const std::string rule : {"      never c satisfies q, q.status = \"draft\"\n", "      never q.status = \"draft\", c satisfies q\n",
+                                   "      where q is requirement, q.status = \"draft\"\n      never c satisfies q\n"}) {
+      check(rule, classes);
+      EXPECT_TRUE(messages("E-RULE-UNSAFE").empty()) << rule;
+      EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u) << rule << classes;
+    }
   }
 }
 

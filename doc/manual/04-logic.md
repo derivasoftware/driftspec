@@ -244,6 +244,17 @@ diagram REQ_Shop {
 }
 ```
 
+A comparison of a field reads what its variable is bound to and never says what the variable is. So each part says it for
+itself: a `where`, and each case of a definition, names in a relation, a kind or a containment every variable whose field
+it reads. A variable nothing names so is a finding (E-RULE-UNSAFE), and the rule or definition is not evaluated.
+
+| Not this | Write this | Why |
+|---|---|---|
+| `where q.status = "draft"`, `never c satisfies q` | `never c satisfies q, q.status = "draft"` | `where` does not say what `q` is; the `never` does not say it for the `where` |
+| `if r.status = "draft"` in `definition draft(r)` | `if r is requirement, r.status = "draft"` | nothing says what `r` is |
+
+The order within a part does not matter: `never q.status = "draft", c satisfies q` answers the same.
+
 ## What an entity is, and its name against a pattern
 
 A rule reads what an entity is as a function of the variable bound to it: `name(x)` is its name as written,

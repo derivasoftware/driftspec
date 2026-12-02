@@ -198,6 +198,7 @@ module ds {
         method: test
         tests:
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AVariableOnlyFieldComparisonsNameIsUnsafe
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AWhereSaysWhatItsVariablesAre
       }
     }
 
@@ -610,7 +611,7 @@ module ds {
       + takePatterns() -> std::vector<std::pair<std::string, std::regex>> {     // each compiled once (DS-403)
         @requirement REQ-00196-1
       }
-      - validateBody(id: std::string, body: std::vector<model::Literal>, out_bound: std::set<std::string>, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
+      - validateBody(id: std::string, body: std::vector<model::Literal>, out_bound: std::set<std::string>, out_told: std::set<std::string>, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
       - validatePattern(id: std::string, l: model::Literal) -> bool {          // a string that compiles (DS-403)
         @requirement REQ-00196-1
       }
