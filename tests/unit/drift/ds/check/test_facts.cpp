@@ -41,6 +41,33 @@ class TestFacts : public ::testing::Test {
     if (!scope.empty()) model.relate({"contains", scope, id, {}, ""});
   }
 
+  using Names = std::vector<std::string>;
+  using Facts = drift::ds::check::Facts;
+  static Names texts(const std::vector<const std::string*>& names) {
+    Names out;
+    for (const std::string* name : names) out.push_back(*name);
+    return out;
+  }
+  static Names targets(const Facts& facts, int relation, const std::string& from) {
+    Names out;
+    facts.eachTarget(relation, &from, [&out](const std::string* to) { return out.push_back(*to), true; });
+    return out;
+  }
+  static Names sources(const Facts& facts, int relation, const std::string& to) {
+    Names out;
+    facts.eachSource(relation, &to, [&out](const std::string* from) { return out.push_back(*from), true; });
+    return out;
+  }
+  static Names children(const Facts& facts, const std::string& id) {
+    Names out;
+    facts.eachChild(&id, [&out](const std::string* child) { return out.push_back(*child), true; });
+    return out;
+  }
+  static std::string parent(const Facts& facts, const std::string& id) {
+    const std::string* up = facts.parentOf(&id);
+    return up ? *up : "";
+  }
+
   static drift::ds::model::Literal literal(LiteralForm form, const std::string& name, std::vector<drift::ds::model::Term> terms,
                                            bool negated = false) {
     drift::ds::model::Literal l;
@@ -55,12 +82,17 @@ class TestFacts : public ::testing::Test {
 TEST_F(TestFacts, TheEntitiesOfAKindAndARelationBothWaysAreRead) {
   drift::ds::check::Facts facts(model, metamodel);
   facts.index();
-  ASSERT_NE(facts.ofKind("class"), nullptr);
-  EXPECT_EQ(*facts.ofKind("class"), (std::vector<std::string>{"p@m::A", "p@m::B"}));
-  EXPECT_EQ(facts.ofKind("interface"), nullptr);
-  ASSERT_NE(facts.forward("inherits"), nullptr);
-  EXPECT_EQ(facts.forward("inherits")->find("p@m::A")->second, "p@m::B");
-  EXPECT_EQ(facts.backward("inherits").find("p@m::B")->second, "p@m::A");
+  EXPECT_EQ(texts(facts.ofKind("class")), (std::vector<std::string>{"p@m::A", "p@m::B"}));
+  EXPECT_TRUE(facts.ofKind("interface").empty());
+  EXPECT_EQ(facts.kindIndex("interface"), -1);
+  const int inherits = facts.relationIndex("inherits");
+  EXPECT_EQ(targets(facts, inherits, "p@m::A"), (std::vector<std::string>{"p@m::B"}));
+  EXPECT_EQ(sources(facts, inherits, "p@m::B"), (std::vector<std::string>{"p@m::A"}));
+  EXPECT_TRUE(targets(facts, inherits, "p@m::B").empty());
+  EXPECT_TRUE(targets(facts, inherits, "nothing").empty());
+  EXPECT_EQ(facts.pairs(inherits), 1u);
+  EXPECT_EQ(facts.relationIndex("nothing"), -1);
+  EXPECT_EQ(facts.pairs(-1), 0u);
   EXPECT_TRUE(facts.isOfKind("p@m::A", "class"));
   EXPECT_FALSE(facts.isOfKind("p@m::A", "module"));
 }
@@ -70,11 +102,9 @@ TEST_F(TestFacts, WhatHoldsWhatAndTheFieldsOfAnEntityAreAnswered) {
   facts.index();  // what holds what is copied from the index, once (DS-381)
   EXPECT_TRUE(facts.contains("p", "p@m::A"));
   EXPECT_FALSE(facts.contains("p@m::A", "p"));
-  ASSERT_NE(facts.parentOf("p@m::A"), nullptr);
-  EXPECT_EQ(*facts.parentOf("p@m::A"), "p@m");
-  EXPECT_EQ(facts.parentOf("p"), nullptr);
-  ASSERT_NE(facts.childrenOf("p@m"), nullptr);
-  EXPECT_EQ(*facts.childrenOf("p@m"), (std::vector<std::string>{"p@m::A", "p@m::B", "p@m::r", "p@m::d"}));
+  EXPECT_EQ(parent(facts, "p@m::A"), "p@m");
+  EXPECT_EQ(parent(facts, "p"), "");
+  EXPECT_EQ(children(facts, "p@m"), (std::vector<std::string>{"p@m::A", "p@m::B", "p@m::r", "p@m::d"}));
   EXPECT_EQ(facts.fieldOf("p@m::A", "name"), "A");
   EXPECT_EQ(facts.fieldOf("p@m::A", "id"), "p@m::A");
   EXPECT_EQ(facts.fieldOf("nothing", "name"), "");
@@ -114,12 +144,12 @@ TEST_F(TestFacts, AScopedRangeReadsWhatItsScopeHoldsInTheOrderAndStorageOfItsKin
   declare(Kind::Class, "p@n::C", "p@n");
   drift::ds::check::Facts facts(model, metamodel);
   facts.index();
-  const std::vector<std::string>& all = *facts.ofKind("class");
-  ASSERT_EQ(all, (std::vector<std::string>{"p@m::A", "p@m::B", "p@n::C"}));
+  const std::vector<const std::string*>& all = facts.ofKind("class");
+  ASSERT_EQ(texts(all), (std::vector<std::string>{"p@m::A", "p@m::B", "p@n::C"}));
   const auto& inM = facts.ofKindIn("class", "p@m");
   ASSERT_EQ(inM.size(), 2u);
-  EXPECT_EQ(inM[0], &all[0]);  // the very strings ofKind keeps: a binding points where it did (DS-503)
-  EXPECT_EQ(inM[1], &all[1]);
+  EXPECT_EQ(inM[0], all[0]);  // the very strings ofKind keeps: a binding points where it did (DS-503)
+  EXPECT_EQ(inM[1], all[1]);
   ASSERT_EQ(facts.ofKindIn("class", "p").size(), 3u);  // a package holds its modules' classes
   EXPECT_EQ(&facts.ofKindIn("class", "p@m"), &inM);    // read once, kept
   EXPECT_TRUE(facts.ofKindIn("interface", "p@m").empty());
