@@ -43,7 +43,7 @@ module ds {
   verification VER-00728-1 {
     status: draft
     @constraint CST-00728-1
-    title: An integration test makes a workspace of DriftSpec's design and of the shop at one, two and eight jobs and finds its report, export and viewer page byte for byte the same, a reload included
+    title: An integration test makes a workspace of DriftSpec's design and of the shop at one, two, eight and four thousand jobs and finds its report, export and viewer page byte for byte the same, a reload included
     method: test
     tests:
       tests/integration/drift/ds/api/test_workspace_jobs.cpp::TestWorkspaceJobs.AWorkspaceOfAnyJobsGivesWhatOneJobGives

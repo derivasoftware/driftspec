@@ -32,7 +32,7 @@ TEST(TestWorkspaceJobs, AWorkspaceOfAnyJobsGivesWhatOneJobGives) {
   for (const std::string dir : {std::string(DRIFTSPEC_SOURCE_DIR) + "/design", std::string(DRIFTSPEC_EXAMPLES_DIR) + "/shop"}) {
     const drift::ds::api::Files files = filesOf(dir);
     const auto one = drift::ds::api::Workspace::madeFor(metamodel, files, drift::ds::api::Output::Viewer, "", 1);
-    for (const std::size_t jobs : {2u, 8u}) {
+    for (const std::size_t jobs : {2u, 8u, 4000u}) {
       auto many = drift::ds::api::Workspace::madeFor(metamodel, files, drift::ds::api::Output::Viewer, "", jobs);
       EXPECT_EQ(many.report(), one.report()) << dir << " at " << jobs;
       EXPECT_EQ(many.exportModel(), one.exportModel()) << dir << " at " << jobs;
