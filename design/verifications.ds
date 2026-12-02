@@ -456,6 +456,7 @@ package driftspec {
   verification SVER-00036-1 {
     status: draft
     @requirement SREQ-00018-2
+    @constraint CST-00728-1
     title: A system test runs check, export, render and query as a user does, at -j1, -j8, -j4000 and with no -j, over DriftSpec's design and the examples, and finds every output byte for byte the same
     text:
       -jN, like make (REQ-00522-1, DS-748): the command line asked from outside. One job is what no -j gives.
