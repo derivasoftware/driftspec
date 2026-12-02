@@ -177,8 +177,8 @@ class Facts {
   bool eachChild(const std::string* id, Visit&& visit) const {
     return each(children_, id, visit);
   }
-  /// How many entities `id` holds at any depth, by contains: the steps of walking what it holds, for the solver's
-  /// estimate alone; 0 for a name the facts do not keep.
+  /// The steps of walking what `id` holds at any depth, by contains: an estimate for the solver alone (what two boxes
+  /// hold is a step from each, a loop ends the count early); 0 for a name the facts do not keep.
   std::uint32_t heldCount(const std::string* id) const {
     const std::uint32_t at = idOf(id);
     return at == kNone ? 0 : held_[at];

@@ -360,9 +360,10 @@ module ds {
       tags: rules, check, performance
       status: draft
       @refines REQ-00096-1
-      title: The facts shall count how many entities each box holds at any depth
+      title: The facts shall count the steps of walking what each box holds at any depth
       text:
-        The count is what walking everything the box holds meets. A name the facts do not keep holds none.
+        An entity held from two boxes is a step from each. Boxes that hold each other in a loop end the count early: it is
+        an estimate. A name the facts do not keep holds none.
       rationale:
         It is what the solver needs to know before it walks a box (REQ-00718-1).
       verification VER-00717-1 {
@@ -371,6 +372,7 @@ module ds {
         method: test
         tests:
           tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.ABoxCountsWhatItHoldsAtAnyDepth
+          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.WhatTwoBoxesHoldIsWalkedFromBothAndALoopOfBoxesEndsTheCount
       }
     }
 
@@ -378,7 +380,7 @@ module ds {
       tags: rules, check, performance
       status: draft
       @refines REQ-00348-1
-      title: The solver shall estimate what a containment literal answers from a known box by how many entities the box holds
+      title: The solver shall estimate what a containment literal answers from a known box by the steps of walking what it holds
       text:
         x in s, with s known and x not, is as dear as the entities s holds. When the box is read from a field or a
         property, or is not known yet, the literal is the dearest, as before.
@@ -388,10 +390,11 @@ module ds {
         its why is in BOK-00007-1.
       verification VER-00718-1 {
         status: draft
-        title: Analysis confirms the rules of driftspec's design are answered with fewer instructions when a box is counted
-        method: analysis
-        evidence:
-          doc/knowledge/guides/GUIDE-rule-join-order.md
+        title: Integration tests confirm a known box smaller than a relation is walked first, and a rule over 600 small boxes and a wide relation is decided within its budget
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.AKnownBoxSmallerThanARelationIsWalkedFirst
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ASmallBoxIsWalkedBeforeAWideRelation
       }
     }
 
