@@ -487,4 +487,106 @@ TEST_F(TestRuleEvaluation, ADefinitionThatComparesAFieldHoldsTheSameWhateverOrde
   }
 }
 
+// A comparison of a field reads what its variable is bound to and binds nothing (REQ-00349-1): a variable that only such
+// comparisons and negations name is unsafe, and said so, not left to hold nothing in silence (DS-776).
+TEST_F(TestRuleEvaluation, AVariableOnlyFieldComparisonsNameIsUnsafe) {
+  const auto unsafe = [this](const std::string& body) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1 {\n    status: draft\n    title: A thing shall be\n  }\n"
+        "  module m {\n    class A {\n      @requirement REQ-00001-1\n    }\n"
+        "    definition bad(a, b) {\n      title: a bad b\n      if " +
+        body +
+        "\n    }\n"
+        "    rule none {\n      title: none\n      @requirement REQ-00001-1\n"
+        "      for class c in p\n      never bad(c, x)\n    }\n  }\n}\n");
+    const std::size_t said = messages("E-RULE-UNSAFE").size();
+    EXPECT_LE(said, 1u) << body;  // the variable is said once, not again as a parameter
+    return said > 0;
+  };
+  EXPECT_TRUE(unsafe("a is class, b.status = \"draft\""));
+  EXPECT_TRUE(unsafe("b.status = \"draft\", a is class"));
+  EXPECT_TRUE(unsafe("a is class, a.name = b.name, b.status != \"draft\""));
+  EXPECT_TRUE(unsafe("a is class, a.name = b.name, not b in p@m"));
+  EXPECT_FALSE(unsafe("a satisfies b, b.status = \"draft\""));
+  EXPECT_FALSE(unsafe("b.status = \"draft\", a satisfies b"));
+  EXPECT_FALSE(unsafe("a satisfies r, b satisfies r, a.name = b.name"));
+}
+
+// A comparison of a field waits for its variable in every search (REQ-00349-1): written first, it bound x to the text "B",
+// so a never lost its break and a holds told a class that keeps it.
+TEST_F(TestRuleEvaluation, ARuleThatComparesAFieldAnswersAlikeWhateverOrderItIsWrittenIn) {
+  const auto told = [this](const std::string& claim) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n    class B { }\n    class A : B { }\n"
+        "    rule r {\n      title: a rule\n      @requirement REQ-00001-1\n      for class c in p\n      " +
+        claim + "\n    }\n  }\n}\n");
+    return messages("E-RULE-BROKEN");
+  };
+  for (const std::string kind : {"never", "holds"}) {
+    const auto first = told(kind + " c inherits x, x.name = \"B\"");
+    EXPECT_EQ(first.size(), 1u) << kind;
+    EXPECT_EQ(told(kind + " x.name = \"B\", c inherits x"), first) << kind;
+    EXPECT_EQ(told(kind + " \"B\" = x.name, c inherits x"), first) << kind;
+  }
+}
+
+// What where reads a field of, where says what it is: a never's claim gives it no value (DS-776). Before, such a rule found
+// its break in a large design and lost it in a small one. Written in the claim, it is found in both (DS-777).
+TEST_F(TestRuleEvaluation, AWhereSaysWhatItsVariablesAre) {
+  const auto check = [this](const std::string& rule, int classes) {
+    model = drift::ds::model::Model{metamodel};
+    std::string text = "package p {\n  requirement REQ-00001-1 {\n    status: draft\n    title: A thing shall be\n  }\n  module m {\n";
+    for (int c = 0; c < classes; ++c)
+      text += "    class C" + std::to_string(c) + " {\n" + (c == 0 ? "      @requirement REQ-00001-1\n" : "") + "    }\n";
+    load(text + "    rule r {\n      title: no class satisfies a draft\n      @requirement REQ-00001-1\n      for class c in p\n" + rule +
+         "    }\n  }\n}\n");
+  };
+  for (const int classes : {3, 12}) {
+    check("      where q.status = \"draft\"\n      never c satisfies q\n", classes);
+    EXPECT_EQ(messages("E-RULE-UNSAFE").size(), 1u) << classes;  // said once, though where and the claim both name q
+    for (const std::string rule : {"      never c satisfies q, q.status = \"draft\"\n", "      never q.status = \"draft\", c satisfies q\n",
+                                   "      where q is requirement, q.status = \"draft\"\n      never c satisfies q\n"}) {
+      check(rule, classes);
+      EXPECT_TRUE(messages("E-RULE-UNSAFE").empty()) << rule;
+      EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u) << rule << classes;
+    }
+  }
+}
+
+// A table reads fields as a rule does (REQ-00349-1, DS-776, DS-777): its where and its columns answer alike in either order,
+// and a column that says nothing of what its variable is, is told and not drawn. Before, the first two lost their answer and
+// the last filled every row with the text "A". A column of yes and no (holds) the same.
+TEST_F(TestRuleEvaluation, ATableThatComparesAFieldAnswersAlikeAndAnUnclearColumnIsUnsafe) {
+  using Rows = std::vector<std::vector<std::string>>;
+  const auto rows = [this](const std::string& where, const std::string& column) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1: A thing shall be\n  requirement REQ-00002-1: B thing shall be\n"
+        "  module m {\n    class A {\n      @requirement REQ-00001-1\n    }\n    class B { }\n  }\n}\n\n"
+        "diagram TB_T {\n  kind: table\n  for requirement q in p\n" +
+        where + "  column id: q.id\n  column by: " + column + "\n}\n");
+    Rows out;
+    for (const auto& table : model.tables()) out.insert(out.end(), table.second.rows.begin(), table.second.rows.end());
+    return out;
+  };
+  const Rows both = {{"REQ-00001-1", "A"}, {"REQ-00002-1", ""}};
+  EXPECT_EQ(rows("", "y where y satisfies q, y.name = \"A\""), both);
+  EXPECT_EQ(rows("", "y where y.name = \"A\", y satisfies q"), both);
+  const Rows one = {{"REQ-00001-1", "A"}};
+  EXPECT_EQ(rows("  where y satisfies q, y.name = \"A\"\n", "x where x satisfies q"), one);
+  EXPECT_EQ(rows("  where y.name = \"A\", y satisfies q\n", "x where x satisfies q"), one);
+  const Rows yesNo = {{"REQ-00001-1", "yes"}, {"REQ-00002-1", "no"}};
+  EXPECT_EQ(rows("", "holds y satisfies q, y.name = \"A\""), yesNo);
+  EXPECT_EQ(rows("", "holds y.name = \"A\", y satisfies q"), yesNo);
+  EXPECT_TRUE(messages("E-RULE-UNSAFE").empty());
+  EXPECT_TRUE(rows("", "holds y.name = \"A\"").empty());
+  EXPECT_EQ(messages("E-RULE-UNSAFE").size(), 1u);
+  EXPECT_TRUE(rows("  where y.name = \"A\"\n", "x where x satisfies q").empty());
+  EXPECT_EQ(messages("E-RULE-UNSAFE").size(), 1u);
+  EXPECT_TRUE(rows("", "y where y.name = \"A\"").empty());
+  EXPECT_EQ(messages("E-RULE-UNSAFE").size(), 1u);
+}
+
 }  // namespace

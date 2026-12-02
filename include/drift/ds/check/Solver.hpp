@@ -50,8 +50,6 @@ class Solver {
   /// most there is for what it cannot count.
   std::size_t extent(const model::Literal& literal, const CompiledBody& compiled, std::size_t at,
                      const std::vector<const std::string*>& bindings) const;
-  /// Whether a literal reads a field of a variable not bound yet: it waits for it, when a body is solved selectively.
-  static bool readsUnbound(const model::Literal& literal, const std::vector<int>& slots, const std::vector<const std::string*>& bindings);
   /// Whether a literal can be answered with what is bound; `slots` its terms' slots.
   static bool ready(const model::Literal& literal, const std::vector<int>& slots, const std::vector<const std::string*>& bindings);
   /// Each answer of one literal, as it reads positively, bound into `work` while `next` continues and undone after

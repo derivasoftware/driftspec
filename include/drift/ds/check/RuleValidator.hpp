@@ -38,7 +38,7 @@ class RuleValidator {
 
  private:
   bool validateBody(const std::string& id, const std::vector<model::Literal>& body, std::set<std::string>& out_bound,
-                    std::vector<std::pair<std::string, std::string>>& out_resolved);
+                    std::set<std::string>& out_told, std::vector<std::pair<std::string, std::string>>& out_resolved);
   /// Whether the pattern a literal matches against is a string that compiles; kept compiled when it does (DS-403).
   bool validatePattern(const std::string& id, const model::Literal& l);
   void report(model::Code code, const std::string& owner, const std::string& message, const drift::core::finding::Location& at);

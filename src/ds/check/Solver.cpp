@@ -76,9 +76,9 @@ bool Solver::ready(const model::Literal& literal, const std::vector<int>& slots,
       if (!known(i)) return false;
     return true;
   }
-  // name(x) reads what x is bound to: it waits for x, and never binds it (DS-403)
+  // name(x) and x.field read what x is bound to: they wait for x, and never bind it (DS-403, REQ-00349-1, DS-777)
   for (std::size_t i = 0; i < n; ++i)
-    if (!literal.terms[i].property.empty() && !known(i)) return false;
+    if ((!literal.terms[i].property.empty() || !literal.terms[i].field.empty()) && !known(i)) return false;
   if (literal.form == Form::In || literal.form == Form::Equal) {
     for (std::size_t i = 0; i < n; ++i)
       if (known(i)) return true;
@@ -133,7 +133,6 @@ bool Solver::solveFrom(const std::string& owner, const std::vector<model::Litera
   std::size_t bestKnown = 0;
   for (std::size_t i = 0; i < body.size(); ++i) {
     if (done[i] || !ready(body[i], slots[i], bindings)) continue;
-    if (selective && readsUnbound(body[i], slots[i], bindings)) continue;
     std::size_t known = 0;
     const auto& terms = body[i].terms;
     for (std::size_t k = 0; k < terms.size(); ++k) {
@@ -174,14 +173,6 @@ bool Solver::solveFrom(const std::string& owner, const std::vector<model::Litera
   }
   done[best] = false;
   return go;
-}
-
-// r.status reads what r is bound to: before r is bound there is nothing to read, and the literal waits (DS-707). A body
-// whose ranges bind every variable first never meets this; one solved from its claim's side does.
-bool Solver::readsUnbound(const model::Literal& literal, const std::vector<int>& slots, const Bindings& bindings) {
-  for (std::size_t i = 0; i < literal.terms.size(); ++i)
-    if (literal.terms[i].variable && !literal.terms[i].field.empty() && (slots[i] < 0 || !bindings[slots[i]])) return true;
-  return false;
 }
 
 std::size_t Solver::extent(const model::Literal& l, const CompiledBody& compiled, std::size_t at, const Bindings& bindings) const {

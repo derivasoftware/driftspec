@@ -37,6 +37,7 @@ bool RuleValidator::validate(const std::string& id, const model::Formula& formul
   const std::string written = facts_.scopeOf(id);
   bool ok = true;
   std::set<std::string> bound;
+  std::set<std::string> told;  // the variables said to be unbound: each is said once, not again for what follows (DS-776)
   for (const auto& range : formula.ranges) {
     if (!metamodel_.specNamed(range.kind)) {
       report(model::Code::E_RULE_UNKNOWN, id, "ranges over '" + range.kind + "', which is no kind of the language", range.location);
@@ -53,16 +54,19 @@ bool RuleValidator::validate(const std::string& id, const model::Formula& formul
     bound.insert(range.variable);
   }
   if (kind == model::Kind::Diagram) {
-    ok = validateBody(id, formula.where, bound, out_resolved) && ok;
+    ok = validateBody(id, formula.where, bound, told, out_resolved) && ok;
     for (const auto& column : formula.columns) {
       std::set<std::string> inColumn = bound;
-      if (column.form != "field" && column.form != "property") ok = validateBody(id, column.body, inColumn, out_resolved) && ok;
+      std::set<std::string> toldInColumn = told;
+      if (column.form != "field" && column.form != "property")
+        ok = validateBody(id, column.body, inColumn, toldInColumn, out_resolved) && ok;
     }
   } else if (kind == model::Kind::Rule) {
-    ok = validateBody(id, formula.where, bound, out_resolved) && ok;
+    ok = validateBody(id, formula.where, bound, told, out_resolved) && ok;
     for (const auto& claim : formula.claims) {
       std::set<std::string> inClaim = bound;
-      ok = validateBody(id, claim, inClaim, out_resolved) && ok;
+      std::set<std::string> toldInClaim = told;
+      ok = validateBody(id, claim, inClaim, toldInClaim, out_resolved) && ok;
     }
   } else {
     const std::string name = facts_.fieldOf(id, "name");
@@ -73,9 +77,10 @@ bool RuleValidator::validate(const std::string& id, const model::Formula& formul
     }
     for (const auto& c : formula.cases) {
       std::set<std::string> inCase;
-      ok = validateBody(id, c, inCase, out_resolved) && ok;
+      std::set<std::string> toldInCase;
+      ok = validateBody(id, c, inCase, toldInCase, out_resolved) && ok;
       for (const auto& p : formula.parameters) {
-        if (inCase.count(p) || c.empty()) continue;
+        if (inCase.count(p) || toldInCase.count(p) || c.empty()) continue;
         report(model::Code::E_RULE_UNSAFE, id,
                "leaves its parameter '" + p + "' unbound in one of its cases: name it in a positive literal", c.front().location);
         ok = false;
@@ -157,7 +162,7 @@ void RuleValidator::checkVacuity(const std::string& id, const model::Formula& fo
 }
 
 bool RuleValidator::validateBody(const std::string& id, const std::vector<model::Literal>& body, std::set<std::string>& out_bound,
-                                 std::vector<std::pair<std::string, std::string>>& out_resolved) {
+                                 std::set<std::string>& out_told, std::vector<std::pair<std::string, std::string>>& out_resolved) {
   bool ok = true;
   const std::string scope = facts_.scopeOf(id);
   for (const auto& l : body) {
@@ -204,15 +209,14 @@ bool RuleValidator::validateBody(const std::string& id, const std::vector<model:
       const bool binds = l.form == Form::Relation || l.form == Form::Kind || l.form == Form::Call || l.form == Form::Arg ||
                          std::any_of(l.terms.begin(), l.terms.end(), known);  // in and = bind one side from the other
       if (!binds) continue;
-      // name(x) reads what x is bound to and never binds x: the entity comes from a positive literal (DS-403)
+      // name(x) and x.field read what x is bound to and never bind x: the entity comes from a positive literal (DS-403, REQ-00349-1)
       for (const auto& t : l.terms)
-        if (t.variable && t.property.empty() && out_bound.insert(t.text).second) changed = true;
+        if (t.variable && t.property.empty() && t.field.empty() && out_bound.insert(t.text).second) changed = true;
     }
   }
-  std::set<std::string> told;
   for (const auto& l : body)
     for (const auto& t : l.terms)
-      if (!known(t) && told.insert(t.text).second) {
+      if (!known(t) && out_told.insert(t.text).second) {
         report(model::Code::E_RULE_UNSAFE, id,
                "leaves the variable '" + t.text + "' unbound: a negation or a comparison tests only what a positive literal binds",
                l.location);

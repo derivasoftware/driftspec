@@ -211,7 +211,8 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
        "Pass one per parameter."},
       {Code::E_RULE_UNSAFE, "E-RULE-UNSAFE", Severity::error,
        "A variable is tested by a negation or a comparison, or is a parameter of a definition, and no positive literal binds it.",
-       "Name it in a relation, a kind, a containment or a definition first."},
+       "Name it in a relation, a kind, a containment or a definition, in the same part of the rule: a field of it says nothing of what it "
+       "is."},
       {Code::E_RULE_UNSTRATIFIED, "E-RULE-UNSTRATIFIED", Severity::error,
        "A definition negates itself through recursion: no order of evaluation decides it.",
        "Break the cycle: negate only definitions that do not rest on the one being defined."},
