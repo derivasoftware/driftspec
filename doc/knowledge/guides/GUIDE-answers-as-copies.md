@@ -91,7 +91,12 @@ Every thread driftspec starts, as of 2026-12-02 (DS-764):
   a page. Only a reload asks a model, the one it has just made. Requests read
   the page and the report kept from it.
 - **The language server** does all its work on one event loop, in one thread.
+- **The Python package** enforces it (DS-773). A `Workspace` lets in one thread
+  at a time; the others wait, without holding Python's lock (the GIL).
 
-**The Python package does not enforce it.** A call lets go of Python's lock
-(the GIL) while the engine works, and a `Workspace` has no lock of its own. A
-program that asks one `Workspace` from two threads must make them take turns.
+Two ways to hang remain, both rare:
+
+- **Two workspaces that wait for each other.** Two threads are each inside a
+  different `Workspace`, and in each a finalizer asks the other one.
+- **A fork.** A process is forked while another thread is inside a `Workspace`:
+  in the child that `Workspace` may stay locked.

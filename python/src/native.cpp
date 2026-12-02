@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <exception>
 #include <map>
+#include <mutex>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -150,9 +151,24 @@ PyObject* page(PyObject*, PyObject* args) {
 
 // ---- a workspace loaded once (DS-173) ------------------------------------------------------------
 
-struct WorkspaceObject {
-  PyObject_HEAD drift::ds::api::Workspace* workspace;
+// A workspace and whose turn it is: one thread at a time is inside it (REQ-00740-1), because even a question that only
+// reads may fill what the model keeps (CST-00732-1). A thread waits for its turn only with the GIL released
+// (CST-00740-1): one that waited holding it would keep the thread whose turn it is from ever finishing. Recursive: while
+// a use case describes Python objects, Python may run a finalizer, and one that asks this workspace is let in.
+struct Turns {
+  explicit Turns(const drift::ds::api::Files& files) : workspace(drift::ds::api::Workspace::madeFor(kMetamodel, files)) {}
+  drift::ds::api::Workspace workspace;
+  std::recursive_mutex turn;
+  bool describing = false;  ///< a use case is reading the model: nothing may load it again (read and written in turn)
 };
+
+struct WorkspaceObject {
+  PyObject_HEAD Turns* turns;
+};
+
+Turns& turnsOf(PyObject* self) { return *reinterpret_cast<WorkspaceObject*>(self)->turns; }
+
+const char* const kDescribing = "the workspace is being described: it is neither loaded nor run from inside";
 
 PyTypeObject* workspaceType = nullptr;
 
@@ -178,11 +194,9 @@ PyObject* workspaceNew(PyTypeObject* type, PyObject* args, PyObject*) {
   PyObject* dict = nullptr;
   drift::ds::api::Files files;
   if (!PyArg_ParseTuple(args, "O", &dict) || !filesOf(dict, &files)) return nullptr;
-  drift::ds::api::Workspace* loaded = nullptr;
+  Turns* loaded = nullptr;
   std::string failure;
-  Py_BEGIN_ALLOW_THREADS try {
-    loaded = new drift::ds::api::Workspace(drift::ds::api::Workspace::madeFor(kMetamodel, files));
-  } catch (const std::exception& e) {
+  Py_BEGIN_ALLOW_THREADS try { loaded = new Turns(files); } catch (const std::exception& e) {
     failure = e.what();
   }
   Py_END_ALLOW_THREADS if (!loaded) {
@@ -195,24 +209,31 @@ PyObject* workspaceNew(PyTypeObject* type, PyObject* args, PyObject*) {
     delete loaded;
     return nullptr;
   }
-  self->workspace = loaded;
+  self->turns = loaded;
   return reinterpret_cast<PyObject*>(self);
 }
 
 void workspaceDealloc(PyObject* self) {
-  delete reinterpret_cast<WorkspaceObject*>(self)->workspace;
+  delete reinterpret_cast<WorkspaceObject*>(self)->turns;  // no thread is inside: each one holds a reference
   PyTypeObject* type = Py_TYPE(self);
   auto release = reinterpret_cast<freefunc>(PyType_GetSlot(type, Py_tp_free));
   release(self);
   Py_DECREF(type);
 }
 
-const drift::ds::api::Workspace& held(PyObject* self) { return *reinterpret_cast<WorkspaceObject*>(self)->workspace; }
+// a question of the workspace, asked in turn: run() has released the GIL before the wait
+template <typename F>
+PyObject* asked(PyObject* self, F question) {
+  return run([self, &question] {
+    const std::lock_guard<std::recursive_mutex> turn(turnsOf(self).turn);
+    return question(static_cast<const drift::ds::api::Workspace&>(turnsOf(self).workspace));
+  });
+}
 
 // a question of no argument, of one string, of two strings, or of two strings and an int
 template <std::string (drift::ds::api::Workspace::*Q)() const>
 PyObject* ask0(PyObject* self, PyObject*) {
-  return run([self] { return (held(self).*Q)(); });
+  return asked(self, [](const drift::ds::api::Workspace& w) { return (w.*Q)(); });
 }
 
 template <std::string (drift::ds::api::Workspace::*Q)(const std::string&) const>
@@ -220,7 +241,7 @@ PyObject* ask1(PyObject* self, PyObject* args) {
   const char* a = nullptr;
   if (!PyArg_ParseTuple(args, "s", &a)) return nullptr;
   const std::string x(a);
-  return run([self, x] { return (held(self).*Q)(x); });
+  return asked(self, [&x](const drift::ds::api::Workspace& w) { return (w.*Q)(x); });
 }
 
 template <std::string (drift::ds::api::Workspace::*Q)(const std::string&, const std::string&) const>
@@ -228,7 +249,7 @@ PyObject* ask2(PyObject* self, PyObject* args) {
   const char *a = nullptr, *b = nullptr;
   if (!PyArg_ParseTuple(args, "ss", &a, &b)) return nullptr;
   const std::string x(a), y(b);
-  return run([self, x, y] { return (held(self).*Q)(x, y); });
+  return asked(self, [&x, &y](const drift::ds::api::Workspace& w) { return (w.*Q)(x, y); });
 }
 
 template <std::string (drift::ds::api::Workspace::*Q)(const std::string&, const std::string&, int) const>
@@ -237,7 +258,7 @@ PyObject* ask3(PyObject* self, PyObject* args) {
   int n = 0;
   if (!PyArg_ParseTuple(args, "ssi", &a, &b, &n)) return nullptr;
   const std::string x(a), y(b);
-  return run([self, x, y, n] { return (held(self).*Q)(x, y, n); });
+  return asked(self, [&x, &y, n](const drift::ds::api::Workspace& w) { return (w.*Q)(x, y, n); });
 }
 
 // ---- a use case described as Python objects (DS-459) ----------------------------------------------
@@ -361,14 +382,19 @@ PyObject* workspaceRun(PyObject* self, PyObject* args) {
   drift::ds::service::Request request;
   if (!PyArg_ParseTuple(args, "sO", &name, &dict) || !requestOf(dict, &request)) return nullptr;
   const std::string use(name);
-  drift::ds::api::Workspace* workspace = reinterpret_cast<WorkspaceObject*>(self)->workspace;
+  Turns& turns = turnsOf(self);
+  std::unique_lock<std::recursive_mutex> turn(turns.turn, std::defer_lock);  // one turn for the load and the description
   std::string failure, document, technology;
   enum class Failed { none, request, notImplemented, other } failed = Failed::none;
   const auto said = [&](const std::exception& e, Failed kind) {
     failure = e.what();
     failed = kind;
   };
-  Py_BEGIN_ALLOW_THREADS try { workspace->prepare(use, request); } catch (const drift::ds::service::BadRequest& e) {
+  Py_BEGIN_ALLOW_THREADS try {
+    turn.lock();
+    if (turns.describing) throw std::runtime_error(kDescribing);
+    turns.workspace.prepare(use, request);
+  } catch (const drift::ds::service::BadRequest& e) {
     said(e, Failed::request);
   } catch (const drift::core::emit::NotImplemented& e) {
     said(e, Failed::notImplemented);
@@ -380,8 +406,9 @@ PyObject* workspaceRun(PyObject* self, PyObject* args) {
   Py_END_ALLOW_THREADS PySink sink;
   drift::ds::service::Outcome outcome;
   if (failed == Failed::none) {
+    turns.describing = true;
     try {
-      outcome = workspace->run(use, request, sink);
+      outcome = turns.workspace.run(use, request, sink);
     } catch (const drift::ds::service::BadRequest& e) {
       said(e, Failed::request);
     } catch (const drift::core::emit::NotImplemented& e) {
@@ -391,7 +418,9 @@ PyObject* workspaceRun(PyObject* self, PyObject* args) {
     } catch (const std::exception& e) {
       said(e, Failed::other);
     }
+    turns.describing = false;
   }
+  if (turn.owns_lock()) turn.unlock();  // before anything else is made of Python
   if (failed == Failed::request) {
     PyErr_SetString(PyExc_ValueError, failure.c_str());
     return nullptr;
@@ -419,8 +448,12 @@ PyObject* workspaceReload(PyObject* self, PyObject* args) {
   drift::ds::api::Files files;
   if (!PyArg_ParseTuple(args, "O", &dict) || !filesOf(dict, &files)) return nullptr;
   std::string failure;
-  drift::ds::api::Workspace* workspace = reinterpret_cast<WorkspaceObject*>(self)->workspace;
-  Py_BEGIN_ALLOW_THREADS try { workspace->reload(files); } catch (const std::exception& e) {
+  Turns& turns = turnsOf(self);
+  Py_BEGIN_ALLOW_THREADS try {
+    const std::lock_guard<std::recursive_mutex> turn(turns.turn);
+    if (turns.describing) throw std::runtime_error(kDescribing);
+    turns.workspace.reload(files);
+  } catch (const std::exception& e) {
     failure = e.what();
   } catch (...) {
     failure = "the engine failed";
@@ -438,7 +471,7 @@ PyObject* workspacePage(PyObject* self, PyObject* args) {
   std::vector<std::string> focus;
   if (!PyArg_ParseTuple(args, "sO", &title, &ids) || !stringsOf(ids, &focus)) return nullptr;
   const std::string t(title);
-  return run([self, t, &focus] { return held(self).page(t, focus); });
+  return asked(self, [&t, &focus](const drift::ds::api::Workspace& w) { return w.page(t, focus); });
 }
 
 PyMethodDef kWorkspaceMethods[] = {
