@@ -1,0 +1,2 @@
+manual using  # the chapter says what -j does and how long a read-only view is good (DS-763)
+manual using --json  # the chapter says what -j does and how long a read-only view is good (DS-763)
