@@ -1,6 +1,7 @@
 #include "drift/ds/model/Index.hpp"
 
 #include <algorithm>
+#include <set>
 
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Metamodel.hpp"
@@ -94,22 +95,12 @@ void Index::visitOfKind(const std::string& kind, const std::function<void(const 
 
 std::size_t Index::count() const { return model_.relations_.size(); }
 
-std::vector<std::string> Index::members(const std::string& scope) const {
-  const auto found = model_.indexed_.members.find(scope);
-  if (found == model_.indexed_.members.end()) return {};
-  return {found->second.begin(), found->second.end()};
-}
+std::vector<std::string> Index::members(const std::string& scope) const { return model_.indexed_.declared.members(scope); }
 
-std::string Index::revisionOf(const std::string& artefact) const {
-  const auto found = model_.indexed_.revisions.find(model::ArtefactName(artefact).withoutRevision().text());
-  // the last by identity, as a pass over the entities in their order would leave it
-  return found == model_.indexed_.revisions.end() || found->second.empty() ? "" : *found->second.rbegin();
-}
+std::string Index::revisionOf(const std::string& artefact) const { return model_.indexed_.declared.revisionOf(artefact); }
 
 std::vector<std::string> Index::named(const std::string& package, const std::string& name) const {
-  const auto found = model_.indexed_.named.find({package, name});
-  if (found == model_.indexed_.named.end()) return {};
-  return std::vector<std::string>(found->second.begin(), found->second.end());
+  return model_.indexed_.declared.named(package, name);
 }
 
 // What holds what is a tree: a link that would close a cycle (a model a syntax error left half

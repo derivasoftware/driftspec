@@ -139,9 +139,11 @@ std::string Scope::outerOf(const std::string& text) {
 
 Scope Scope::outer() const { return Scope(outerOf(text_)); }
 
-Scope Scope::package() const {
-  const auto at = Identity::findOutsideParameters(text_, "@", true);
-  return Scope(at == std::string::npos ? "" : text_.substr(0, at + 1));
+Scope Scope::package() const { return Scope(std::string(packageOf(text_))); }
+
+std::string_view Scope::packageOf(const std::string& text) {
+  const auto at = Identity::findOutsideParameters(text, "@", true);
+  return at == std::string::npos ? std::string_view() : std::string_view(text).substr(0, at + 1);
 }
 
 Identity Scope::box() const { return Identity(!text_.empty() && text_.back() == '@' ? text_.substr(0, text_.size() - 1) : text_); }
@@ -177,12 +179,7 @@ int ArtefactName::numberParts(const std::string& text, std::size_t* lastDash) {
   return numbers;
 }
 
-bool ArtefactName::writtenWithRevision(const std::string& text, std::string* stem) {
-  std::size_t lastDash = 0;
-  if (numberParts(text, &lastDash) != 2) return false;
-  if (stem) *stem = text.substr(0, lastDash);
-  return true;
-}
+bool ArtefactName::writtenWithRevision(const std::string& text) { return numberParts(text, nullptr) == 2; }
 
 bool ArtefactName::writtenBare(const std::string& text) { return numberParts(text, nullptr) == 1; }
 
@@ -192,9 +189,11 @@ bool ArtefactName::matches(const std::string& text) { return writtenBare(text) |
 
 bool ArtefactName::hasRevision() const { return writtenWithRevision(text_); }
 
-ArtefactName ArtefactName::withoutRevision() const {
-  std::string stem;
-  return ArtefactName(writtenWithRevision(text_, &stem) ? stem : text_);
+ArtefactName ArtefactName::withoutRevision() const { return ArtefactName(std::string(stemOf(text_))); }
+
+std::string_view ArtefactName::stemOf(const std::string& text) {
+  std::size_t lastDash = 0;
+  return numberParts(text, &lastDash) == 2 ? std::string_view(text).substr(0, lastDash) : std::string_view(text);
 }
 
 }  // namespace model

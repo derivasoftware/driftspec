@@ -206,6 +206,86 @@ module ds {
       }
     }
 
+    // DS-764: the model's answers by name, on names kept once
+    requirement REQ-00730-1 {
+      tags: model, index
+      status: draft
+      @refines SREQ-00001-1
+      title: The model shall answer what a scope declares, the entities only expected there included
+      text:
+        An entity is a member of the scope it stands in, declared or only expected, and of no other.
+      rationale:
+        The resolver and the checks ask this by name, with no pass over the model (DS-171, DS-336); phase 3 keeps the
+        answers on names stored once (DS-764, CST-00730-1), and they stay those of a pass over the entities.
+      verification VER-00730-1 {
+        status: draft
+        title: Integration tests confirm it against a pass over the entities, on DriftSpec's design, every example and every corpus, bound and checked, and after a change
+        method: test
+        tests:
+          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.EveryWorkspaceIsAnsweredAsAPassOverItsEntities
+          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.ARenamedEntityAnswersByItsNewNames
+      }
+    }
+
+    requirement REQ-00731-1 {
+      tags: model, index
+      status: draft
+      @refines SREQ-00001-1
+      title: The model shall answer the declared revision of an artefact named with any revision or with none
+      text:
+        When several are declared, it is the last by identity, as text orders them; nothing declared answers with nothing.
+      rationale:
+        The resolver and the checks ask this by name, with no pass over the model (DS-171, DS-336); phase 3 keeps the
+        answers on names stored once (DS-764, CST-00730-1), and they stay those of a pass over the entities.
+      verification VER-00731-1 {
+        status: draft
+        title: Integration tests confirm it against a pass over the entities, on DriftSpec's design, every example and every corpus, bound and checked, and after a change
+        method: test
+        tests:
+          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.EveryWorkspaceIsAnsweredAsAPassOverItsEntities
+          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.ABehaviourThatTakesAMembersIdentityAnswersInItsPlace
+      }
+    }
+
+    requirement REQ-00732-1 {
+      tags: model, index
+      status: draft
+      @refines SREQ-00001-1
+      title: The model shall answer the declared classes and enums of a package by their simple name
+      text:
+        One only expected is not counted, and neither is an entity of another kind.
+      rationale:
+        The resolver and the checks ask this by name, with no pass over the model (DS-171, DS-336); phase 3 keeps the
+        answers on names stored once (DS-764, CST-00730-1), and they stay those of a pass over the entities.
+      verification VER-00732-1 {
+        status: draft
+        title: Integration tests confirm it against a pass over the entities, on DriftSpec's design, every example and every corpus, bound and checked, and after a change
+        method: test
+        tests:
+          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.EveryWorkspaceIsAnsweredAsAPassOverItsEntities
+          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.ABehaviourThatTakesAMembersIdentityAnswersInItsPlace
+      }
+    }
+
+    requirement REQ-00733-1 {
+      tags: model, index
+      status: draft
+      @refines SREQ-00001-1
+      title: The model shall answer for an entity that was expected and is then declared as its declaration says
+      text:
+        Nothing of its expectation remains: not the scope it was expected in, when the declaration stands in another.
+      rationale:
+        The resolver and the checks ask this by name, with no pass over the model (DS-171, DS-336); phase 3 keeps the
+        answers on names stored once (DS-764, CST-00730-1), and they stay those of a pass over the entities.
+      verification VER-00733-1 {
+        status: draft
+        title: Integration tests confirm it against a pass over the entities, on DriftSpec's design, every example and every corpus, bound and checked, and after a change
+        method: test
+        tests:
+          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.ADeclarationLeavesNoTraceOfWhatWasExpected
+      }
+    }
+
     requirement REQ-00001-1 {
       status: approved
       @refines SREQ-00001-1
@@ -316,6 +396,7 @@ module ds {
       + qualify(name: std::string) -> Identity
       + outer() -> Scope
       + package() -> Scope
+      + static packageOf(text: std::string) -> std::string_view   // as package() gives it, read in place (DS-764)
       + box() -> Identity
       + isSystem() -> bool
       operator ==(other: Scope) -> bool
@@ -343,8 +424,9 @@ module ds {
       + text() -> std::string
       + hasRevision() -> bool
       + withoutRevision() -> ArtefactName
+      + static stemOf(text: std::string) -> std::string_view   // as withoutRevision() gives it, read in place (DS-764)
       operator ==(other: ArtefactName) -> bool
-      - static writtenWithRevision(text: std::string, stem: std::string) -> bool   // PREFIX(-PART)*-NUMBER-REVISION
+      - static writtenWithRevision(text: std::string) -> bool   // PREFIX(-PART)*-NUMBER-REVISION
       - static writtenBare(text: std::string) -> bool                              // PREFIX(-PART)*-NUMBER
       - static numberParts(text: std::string, lastDash: std::size_t) -> int         // the number parts after the letter parts, or -1 (DS-335)
     }
@@ -1225,17 +1307,113 @@ module ds {
     dataclass Indexed {                      // what the model keeps so a question by identity needs no pass over it (DS-171)
       @requirement REQ-00001-1
       @constraint CST-00008-3
+      @constraint CST-00732-1
       + from: std::map<std::string, std::vector<std::size_t>>
       + to: std::map<std::string, std::vector<std::size_t>>
       + kind: std::map<std::string, std::vector<std::size_t>>
-      + members: std::map<std::string, std::set<std::string>>
-      + revisions: std::map<std::string, std::set<std::string>>
-      + named: std::map<std::pair<std::string, std::string>, std::set<std::string>>  // the declared classes and enums by package and simple name (DS-336)
+      + owns declared: DeclaredNames         // what each scope declares, an artefact's revisions, a package's classes and enums by name (DS-764)
       + parent: std::map<std::string, std::string>
       + children: std::map<std::string, std::vector<std::string>>
       + treeStale: bool
       + span: std::unordered_map<std::string, std::pair<std::size_t, std::size_t>>  // each node's pre-order enter and exit, numbered when first asked (DS-506)
       + holders: std::unordered_map<std::string, std::vector<std::string>>         // each id's chain of holders, memoised; both dropped when the tree is built again
+    }
+
+    constraint CST-00730-1 {
+      tags: model, index, memory
+      status: draft
+      category: design
+      bok: BOK-00003-1
+      title: The model's index by name shall keep each name once, however many entities, scopes, artefacts and packages share it
+      rationale:
+        Three maps of string sets copied an identity, its scope and its package at every declaration (STORE phase 3, DS-764).
+    }
+
+    verification VER-00734-1 {
+      @constraint CST-00730-1
+      status: draft
+      title: An integration test enters every workspace's entities, twice, and confirms the names kept are the distinct ones
+      method: test
+      tests:
+        tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.EachNameIsKeptOnce
+    }
+
+    constraint CST-00731-1 {
+      tags: model, index, memory
+      status: draft
+      category: design
+      bok: BOK-00003-1
+      title: Every answer of the model's index by name shall come in the order of the names, whatever order the entities entered in
+      rationale:
+        Ids are given in the order of arrival, which depends on how files are read; an answer in that order would change what every drawing and export writes (CST-00008-3).
+    }
+
+    verification VER-00735-1 {
+      @constraint CST-00731-1
+      status: draft
+      title: An integration test enters entities in two orders and confirms the same answers, in the order of the names
+      method: test
+      tests:
+        tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.AnswersComeInTheOrderOfTheNames
+    }
+
+    constraint CST-00732-1 {
+      tags: model, index, threads
+      status: draft
+      category: design
+      bok: BOK-00003-1
+      title: A model shall be asked by one thread at a time, questions that only read included
+      text:
+        A question to the index may put a list of names in order, or build the tree, and neither holds a lock. Whoever
+        shares a model between threads makes them take turns. -jN parses files on several threads and shares no model.
+      rationale:
+        The review of DS-764 (w2:pC): a comment said it, and -jN makes it easy to forget. A lock would be paid by every
+        question of a check, which one thread makes.
+    }
+
+    verification VER-00736-1 {
+      @constraint CST-00732-1
+      status: draft
+      title: Analysis of every thread driftspec starts confirms none shares a model with another
+      method: analysis
+      evidence:
+        doc/knowledge/guides/GUIDE-answers-as-copies.md
+    }
+
+    dataclass DeclaredList {                 // the names listed under one key, by id; in order once read (DS-764)
+      @requirement REQ-00730-1
+      @constraint CST-00731-1
+      @constraint CST-00732-1
+      + ids: std::vector<std::uint32_t>
+      + sorted: bool
+    }
+
+    // What the model's entities answer by name (DS-764): an identity, its scope, its stem and its package are each kept
+    // once, in driftcore's Strings, and listed by id; the names are put in order when they are read.
+    class DeclaredNames {
+      @requirement REQ-00730-1
+      @requirement REQ-00731-1
+      @requirement REQ-00732-1
+      @requirement REQ-00733-1
+      @constraint CST-00730-1
+      @constraint CST-00731-1
+      - owns names_: driftcore@drift@core::memory::Strings
+      - members_: std::unordered_map<std::uint32_t, DeclaredList>     // by scope
+      - revisions_: std::unordered_map<std::uint32_t, DeclaredList>   // by stem
+      - named_: std::unordered_map<std::uint64_t, DeclaredList>       // by package and simple name
+      + enter(entity: Entity) -> void
+      + leave(entity: Entity) -> void
+      + replace(kept: Entity, entity: Entity) -> void   // what was only expected keeps its place in its scope
+      - enterDeclared(id: std::uint32_t, entity: Entity) -> void
+      + members(scope: std::string_view) -> std::vector<std::string>
+      + revisionOf(artefact: std::string) -> std::string
+      + named(package: std::string_view, name: std::string_view) -> std::vector<std::string>
+      + kept() -> std::size_t              // how many names, each once
+      - static pair(package: std::uint32_t, name: std::uint32_t) -> std::uint64_t
+      - static add(list: DeclaredList, id: std::uint32_t) -> void
+      - static drop(list: DeclaredList, id: std::uint32_t) -> void
+      - sort(list: DeclaredList) -> void      // in the order of the names, once until one more enters
+      - read(list: DeclaredList) -> std::vector<std::string>
     }
 
     // The model's entities by identity in constant time (DS-703): views of the map's own keys, never a copy of them;
@@ -1442,11 +1620,11 @@ module ds {
     // An identity not held: the map keeps a copy of the entity and that copy comes back.
     // One held comes back as it is, or replaced by a declaration of what was only expected.
     sequence Model::declare {
+      local declared: DeclaredNames
       opt the identity is held {
         opt it was only expected, and this declares it / replaces-expected {
-          // the expected node leaves what is indexed and the declaration enters it: its scope may be another
-          -> indexEntity(existing, false)
-          -> indexEntity(existing, true)
+          // the declaration takes the expected node's place in what is indexed: its scope may be another
+          self -> declared.replace(existing, entity)
           return existing
         }
         opt this is one more reference / referenced-again {
@@ -1529,18 +1707,11 @@ module ds {
     }
 
     sequence Model::indexEntity {
-      local name: ArtefactName
-      local scope: Scope
-      self -> name.withoutRevision() -> bare
+      local declared: DeclaredNames
       alt it enters {
-        opt it is declared, not only expected {
-          // its identity is one of the declared revisions of bare
-        }
+        self -> declared.enter(entity)
       } else / leaves {
-      }
-      opt it is a class or an enum / named {
-        // a declared one is one of the classes of its simple name in its package (DS-336)
-        self -> scope.package() -> box
+        self -> declared.leave(entity)
       }
     }
 
@@ -1615,9 +1786,8 @@ module ds {
     }
 
     sequence Index::members {
-      opt the scope declares nothing / none {
-        return found
-      }
+      local declared: DeclaredNames
+      self -> declared.members(scope) -> found
       return found
     }
 
@@ -1655,13 +1825,9 @@ module ds {
     }
 
     sequence Index::revisionOf {
-      local name: ArtefactName
-      self -> name.withoutRevision() -> bare
-      opt nothing declares that artefact / undeclared {
-        return ""
-      }
-      // the last by identity, as a pass over the entities in their order would leave it
-      return declared
+      local declared: DeclaredNames
+      self -> declared.revisionOf(artefact) -> last
+      return last
     }
 
     sequence Model::rename {
@@ -1706,4 +1872,20 @@ module ds {
     }
   }
 }
+}
+
+// The part of driftcore's memory (drift::core::memory) that driftspec names: the table that keeps each name once
+// (DS-764). The design of memory is driftcore's; check_core_surface keeps these names in it.
+package driftcore {
+  package drift {
+    module core {
+      module memory {
+        class Strings {
+          + intern(text: std::string_view) -> NameId
+          + find(text: std::string_view) -> NameId
+          + view(id: NameId) -> std::string_view
+        }
+      }
+    }
+  }
 }

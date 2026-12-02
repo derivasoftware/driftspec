@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <string>
+#include <string_view>
 
 namespace drift {
 namespace ds {
@@ -90,6 +91,9 @@ class Scope {
   Scope outer() const;
   /// The innermost package scope it lies in: p@m::C → p@, app@core@m → app@core@, C → "".
   Scope package() const;
+  /// The package of a scope's text, as package() gives it, read in place (DS-764): a view of `text`.
+  static std::string_view packageOf(const std::string& text);
+  static std::string_view packageOf(const std::string&& text) = delete;  // a view of a temporary would be left dangling
   /// The box it names: a package scope p@ names the package p; any other scope names itself.
   Identity box() const;
   /// The system's: the outermost package scope (p@).
@@ -118,13 +122,15 @@ class ArtefactName {
   bool hasRevision() const;
   /// Without its revision: REQ-00001-2 → REQ-00001 (anything else is kept).
   ArtefactName withoutRevision() const;
+  /// A name's text without its revision, as withoutRevision() gives it, read in place (DS-764): a view of `text`.
+  static std::string_view stemOf(const std::string& text);
+  static std::string_view stemOf(const std::string&& text) = delete;  // a view of a temporary would be left dangling
 
   bool operator==(const ArtefactName& other) const { return text_ == other.text_; }
 
  private:
-  /// Whether `text` is written PREFIX(-PART)*-NUMBER-REVISION (REQ-00001-2, DS-C-0001-0); `stem`, when
-  /// given, takes it without its revision.
-  static bool writtenWithRevision(const std::string& text, std::string* stem = nullptr);
+  /// Whether `text` is written PREFIX(-PART)*-NUMBER-REVISION (REQ-00001-2, DS-C-0001-0).
+  static bool writtenWithRevision(const std::string& text);
   /// Whether `text` is written PREFIX(-PART)*-NUMBER, with no revision.
   static bool writtenBare(const std::string& text);
   /// How many number parts follow the letter parts of `text` (REQ-00001-2: two), or -1 when `text` is not

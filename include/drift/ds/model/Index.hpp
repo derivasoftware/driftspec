@@ -4,11 +4,12 @@
 #include <cstddef>
 #include <functional>
 #include <map>
-#include <set>
 #include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
+
+#include "drift/ds/model/DeclaredNames.hpp"
 
 namespace drift {
 namespace ds {
@@ -22,19 +23,16 @@ struct Relation;
 /// the declared revisions of each artefact; and what holds what, as a tree. The model keeps it in
 /// step with every declare, relate and rename; nothing here is a fact of its own.
 struct Indexed {
-  std::map<std::string, std::vector<std::size_t>> from;    ///< the relations that leave an identity, by position
-  std::map<std::string, std::vector<std::size_t>> to;      ///< the relations that reach it
-  std::map<std::string, std::vector<std::size_t>> kind;    ///< the relations of one kind
-  std::map<std::string, std::set<std::string>> members;    ///< what each scope declares
-  std::map<std::string, std::set<std::string>> revisions;  ///< the declared ids of an artefact, by its id without revision
-  std::map<std::pair<std::string, std::string>, std::set<std::string>>
-      named;                                                 ///< the declared classes and enums, by package and simple name (DS-336)
-  std::map<std::string, std::string> parent;                 ///< what holds each entity
+  std::map<std::string, std::vector<std::size_t>> from;  ///< the relations that leave an identity, by position
+  std::map<std::string, std::vector<std::size_t>> to;    ///< the relations that reach it
+  std::map<std::string, std::vector<std::size_t>> kind;  ///< the relations of one kind
+  DeclaredNames declared;                     ///< what each scope declares, an artefact's revisions, a package's classes and enums by name
+  std::map<std::string, std::string> parent;  ///< what holds each entity
   std::map<std::string, std::vector<std::string>> children;  ///< what each entity holds
   bool treeStale = true;                                     ///< the tree is built again at the next question
   // Built when first asked and dropped whenever the tree is built again (DS-506). The model keeps all of this in a
-  // `mutable` member because a const reader's question fills it: ds reads a model from one thread only (the command
-  // line runs its work on one worker thread, the Python face and the language server one call at a time), so no lock.
+  // `mutable` member because a const reader's question fills it, with no lock: one thread at a time asks a model
+  // (CST-00732-1).
   std::unordered_map<std::string, std::pair<std::size_t, std::size_t>> span;  ///< each node's enter and exit, pre-order
   std::unordered_map<std::string, std::vector<std::string>> holders;          ///< each id's chain of holders, memoised
 };
