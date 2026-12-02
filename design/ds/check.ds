@@ -185,6 +185,13 @@ module ds {
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AFieldComparedInAWhereWaitsForItsVariableAndBindsNothing
           tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ACallFromOutsideTheModelToWhatBuildsTheMetamodelIsTold
       }
+      verification VER-00723-1 {
+        status: draft
+        title: An integration test confirms a variable that only comparisons of its fields and negations name is told as unsafe, and one a positive literal binds is not
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AVariableOnlyFieldComparisonsNameIsUnsafe
+      }
     }
 
     constraint CST-00015-1 {
