@@ -292,6 +292,7 @@ module ds {
 
     class CheckCommand : ICommand {                  // ds check: UC-00001-1 through check-design
       @requirement REQ-00522-1
+      @requirement REQ-00729-1
       @requirement REQ-00205-1
       - refs metamodel_: model::Metamodel
       - workspace_: std::string
@@ -306,6 +307,7 @@ module ds {
 
     class ExportCommand : ICommand {                 // ds export: UC-00005-1 through hand-model
       @requirement REQ-00522-1
+      @requirement REQ-00729-1
       @requirement REQ-00205-1
       - refs metamodel_: model::Metamodel
       - workspace_: std::string
@@ -322,6 +324,7 @@ module ds {
     // it draws itself is a render-IR document someone else produced, which has no workspace and no use case.
     class RenderCommand : ICommand {
       @requirement REQ-00522-1
+      @requirement REQ-00729-1
       @requirement REQ-00205-1
       @requirement REQ-00302-1
       - refs metamodel_: model::Metamodel
@@ -349,6 +352,7 @@ module ds {
 
     class QueryCommand : ICommand {                  // ds query: UC-00004-1 through ask-model
       @requirement REQ-00522-1
+      @requirement REQ-00729-1
       @requirement REQ-00205-1
       - refs metamodel_: model::Metamodel
       - workspace_: std::string
