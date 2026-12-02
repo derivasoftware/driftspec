@@ -97,10 +97,11 @@ ds render examples/hola SEQ_Greet -f svg -o greet.svg
 ds manual                               # how each kind is written, what each finding means
 ```
 
-`examples/` holds five designs that check clean: `c-inih`, a small INI parser in C and the
+`examples/` holds six designs that check clean: `c-inih`, a small INI parser in C and the
 program that reads its settings with it, drawn as a C architect reads a system (its modules, who
 calls whom, call trees, callers) with a walkthrough in that order; `inih`, the same library as its
-module map; `hola`, a greeting service in four boxes; `shop`, a shop from the requirement to the
+module map; `lending`, a library that lends, written from its requirements down; `hola`, a
+greeting service in four boxes; `shop`, a shop from the requirement to the
 code, with a walkthrough; and `states`, a connection whose state machine is checked.
 
 ## Learning the language
@@ -124,11 +125,14 @@ an editor in the browser, the engine compiled to WebAssembly, and twenty-five gu
 
 | Command | What it gives |
 |---|---|
-| `ds check <workspace> [--json]` | The findings, then the counts of the model. Exits 1 when there is an error. |
-| `ds render <workspace> [diagram] [-f html\|svg\|text\|json\|...] [-o file]` | The viewer of the whole model, or one diagram drawn. |
-| `ds query <workspace> <question> [subject] [--json]` | Answers about the model: diagrams, entities, relations, behaviours, findings, coupling and more. |
-| `ds export <workspace>` | The model as JSON, with its metamodel. |
+| `ds check <workspace> [--json] [-j N]` | The findings, then the counts of the model. Exits 1 when there is an error. |
+| `ds render <workspace> [diagram] [-f html\|svg\|text\|json\|...] [-o file] [-j N]` | The viewer of the whole model, or one diagram drawn. |
+| `ds query <workspace> <question> [subject] [--json] [-j N]` | Answers about the model: diagrams, entities, relations, behaviours, findings, coupling and more. |
+| `ds export <workspace> [-j N]` | The model as JSON, with its metamodel. |
 | `ds manual [topic] [--json]` | The manual: its chapters, each kind, each finding code, the commands and their exit codes. |
+
+`-j N` parses `N` files at once, one unless you ask, capped at the machine's threads. The output is
+the same at any `N`.
 
 ## Editors, Python and agents
 
