@@ -750,16 +750,6 @@ package driftspec@driftspec {
     function scenario_of(id: std::string) -> std::string
     function without_revision(id: std::string) -> std::string
 
-    // A workspace and whose turn it is: one thread at a time is inside it (DS-773).
-    class Turns {
-      @requirement REQ-00740-1
-      @requirement REQ-00741-1
-      @requirement REQ-00742-1
-      - owns workspace: driftspec@drift@ds::api::Workspace
-      - turn: std::recursive_mutex
-      - describing: bool              // a use case is reading the model: nothing may load it again
-    }
-
     // A workspace loaded once and kept in the engine (DS-173): the native object a Python Workspace
     // holds; its methods are the operations of the engine's workspace interface, each answer the JSON
     // the engine writes. No reader sees a CPython type yet: argos holds it to no code (DS-90).
@@ -770,7 +760,11 @@ package driftspec@driftspec {
       @requirement REQ-00741-1
       @requirement REQ-00742-1
       @constraint CST-00740-1
-      - owns turns: Turns
+      // in the code these three fields are in the struct Turns, which the object points to (DS-773): argos reads no
+      // code of this class, so nothing checks it
+      - owns workspace: driftspec@drift@ds::api::Workspace
+      - turn: std::recursive_mutex    // whose turn it is: one thread at a time is inside it (DS-773)
+      - describing: bool              // a use case is reading the model: nothing may load it again
       + Workspace(files: std::map<std::string, std::string>)
       + reload(files: std::map<std::string, std::string>) -> none  // loaded again in place (DS-420)
       + export() -> std::string
