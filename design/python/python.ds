@@ -51,6 +51,80 @@ package driftspec@driftspec {
     }
   }
 
+  // DS-773: one workspace, several threads
+  requirement REQ-00740-1 {
+    status: draft
+    @refines REQ-00086-1
+    title: A Python Workspace used from several threads at once shall answer each call as if the calls had been made one after another
+    text:
+      Reads, use cases, drawings and reloads may come from any thread at any time. A call made while another thread is
+      inside the same workspace waits for its turn. Workspaces are apart: calls to two of them do not wait for each other.
+    rationale: The Owner, 2026-12-02 (DS-773). A call releases the GIL and nothing kept two threads out of one model (CST-00732-1), and a test with eight threads that only read ended Python with a segmentation fault every time.
+    tags: python, threads
+    verification VER-00740-1 {
+      status: draft
+      title: Integration tests read one workspace from eight threads, and read and reload one from six, and confirm every answer is what one thread gets of one of its states
+      method: test
+      tests:
+        tests/integration/python/test_workspace_threads.py::TestWorkspaceThreads::test_threads_that_read_one_workspace_get_what_one_thread_gets
+        tests/integration/python/test_workspace_threads.py::TestWorkspaceThreads::test_reads_and_reloads_at_once_answer_as_one_state_of_the_files
+    }
+  }
+
+  requirement REQ-00741-1 {
+    status: draft
+    @refines REQ-00740-1
+    title: A Python Workspace asked a question that only reads from inside its own description shall answer it
+    text:
+      While a use case describes Python objects, Python may run a finalizer in the same thread; what it asks is answered from the model being described.
+    rationale: Python before 3.12 collects garbage while objects are made, so a finalizer that uses the workspace is reached inside the call that describes it (DS-773).
+    tags: python, threads
+    verification VER-00741-1 {
+      status: draft
+      title: An integration test, run in CI on Python 3.10, collects garbage inside a description and confirms a finalizer reads the workspace
+      method: test
+      tests:
+        tests/integration/python/test_workspace_threads.py::TestWorkspaceThreads::test_a_question_asked_inside_a_description_is_answered
+    }
+  }
+
+  requirement REQ-00742-1 {
+    status: draft
+    @refines REQ-00740-1
+    title: A Python Workspace asked to load again or to run a use case from inside its own description shall refuse with RuntimeError
+    text:
+      The model being described stays as it is, and the workspace answers afterwards as before.
+    rationale: Python before 3.12 collects garbage while objects are made, so a finalizer that uses the workspace is reached inside the call that describes it (DS-773).
+    tags: python, threads
+    verification VER-00743-1 {
+      status: draft
+      title: An integration test, run in CI on Python 3.10, collects garbage inside a description and confirms a finalizer is refused a reload and a use case
+      method: test
+      tests:
+        tests/integration/python/test_workspace_threads.py::TestWorkspaceThreads::test_a_load_or_a_use_case_asked_inside_a_description_is_refused
+    }
+  }
+
+  constraint CST-00740-1 {
+    tags: python, threads
+    status: draft
+    category: design
+    bok: BOK-00003-1
+    title: A thread shall wait for its turn in a Python Workspace only with the GIL released
+    rationale:
+      The thread whose turn it is takes the GIL back to build Python objects. One that waited holding the GIL would keep
+      it from ever finishing, and Python would stop (DS-773).
+  }
+
+  verification VER-00742-1 {
+    @constraint CST-00740-1
+    status: draft
+    title: An integration test mixes calls that build Python objects with calls that do not, on eight threads, and confirms every one comes back
+    method: test
+    tests:
+      tests/integration/python/test_workspace_threads.py::TestWorkspaceThreads::test_a_thread_that_waits_its_turn_keeps_no_other_from_running
+  }
+
   requirement REQ-00086-1 {
     status: approved
     @refines SREQ-00015-1
@@ -676,13 +750,27 @@ package driftspec@driftspec {
     function scenario_of(id: std::string) -> std::string
     function without_revision(id: std::string) -> std::string
 
+    // A workspace and whose turn it is: one thread at a time is inside it (DS-773).
+    class Turns {
+      @requirement REQ-00740-1
+      @requirement REQ-00741-1
+      @requirement REQ-00742-1
+      - owns workspace: driftspec@drift@ds::api::Workspace
+      - turn: std::recursive_mutex
+      - describing: bool              // a use case is reading the model: nothing may load it again
+    }
+
     // A workspace loaded once and kept in the engine (DS-173): the native object a Python Workspace
     // holds; its methods are the operations of the engine's workspace interface, each answer the JSON
     // the engine writes. No reader sees a CPython type yet: argos holds it to no code (DS-90).
     class Workspace {
       @requirement REQ-00086-1
       @constraint CST-00009-1
-      - owns workspace: driftspec@drift@ds::api::Workspace
+      @requirement REQ-00740-1
+      @requirement REQ-00741-1
+      @requirement REQ-00742-1
+      @constraint CST-00740-1
+      - owns turns: Turns
       + Workspace(files: std::map<std::string, std::string>)
       + reload(files: std::map<std::string, std::string>) -> none  // loaded again in place (DS-420)
       + export() -> std::string
