@@ -94,6 +94,31 @@ void Facts::index() {
     to.push(ids.at(c.second));
   }
   children_.build(n, from, to);
+  countHeld();
+}
+
+void Facts::countHeld() {
+  const std::uint32_t n = children_.nodes();
+  held_.assign(n, 0);
+  std::vector<bool> met(n, false);
+  std::vector<std::pair<std::uint32_t, bool>> stack;  // an id, and whether all it holds is counted
+  for (std::uint32_t start = 0; start < n; ++start) {
+    if (!met[start]) stack.emplace_back(start, false);
+    while (!stack.empty()) {
+      const auto [at, counted] = stack.back();
+      stack.pop_back();
+      if (counted) {
+        std::uint64_t held = 0;
+        for (const std::uint32_t child : children_.targets(at)) held += std::uint64_t{1} + held_[child];
+        held_[at] = static_cast<std::uint32_t>(std::min<std::uint64_t>(held, kNone));  // an estimate: it stops, never wraps
+      } else if (!met[at]) {
+        met[at] = true;
+        stack.emplace_back(at, true);
+        for (const std::uint32_t child : children_.targets(at))
+          if (!met[child]) stack.emplace_back(child, false);
+      }
+    }
+  }
 }
 
 std::uint32_t Facts::idOf(const std::string* name) const {

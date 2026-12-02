@@ -154,4 +154,14 @@ TEST_F(TestFactsIds, TheFactsAreReadOnceAndTheirNamesStay) {  // CST-00716-1
   EXPECT_THROW(empty.index(), std::logic_error);
 }
 
+TEST_F(TestFactsIds, ABoxCountsWhatItHoldsAtAnyDepth) {  // REQ-00717-1
+  declare(Kind::Module, "p@n", "p");
+  Facts facts(model, metamodel);
+  facts.index();
+  const std::string p = "p", m = "p@m", n = "p@n", nothing = "nothing";
+  EXPECT_EQ(facts.heldCount(&m), 3u);  // A, B and Z
+  EXPECT_EQ(facts.heldCount(&p), 5u);  // the two modules and the three classes
+  for (const std::string& id : {a, n, nothing}) EXPECT_EQ(facts.heldCount(&id), 0u) << id;
+}
+
 }  // namespace

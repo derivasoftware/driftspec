@@ -49,6 +49,14 @@ Measured on `ds check` over driftspec's design:
 | evaluating the rules | 1,652 M | 596 M |
 | the heaviest rule | 86 ms | 8 ms |
 
+## A box is counted too
+
+`x in s`, with `s` known, walks everything `s` holds. The evaluator used to take that as the dearest step of all,
+however small `s` was, and started from a relation of hundreds of pairs instead. The facts now count what each box
+holds at any depth (REQ-00717-1), and the step costs that count (REQ-00718-1, DS-766).
+
+Measured on `ds check` over driftspec's design at `-j1`: 2,112.7 M instructions before, 1,701.5 M after (−19.5%).
+
 ## What it must never change
 
 **The verdict.** The breaches, their witnesses, their order, and the words of each finding are those that walking the

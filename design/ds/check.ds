@@ -356,6 +356,45 @@ module ds {
       }
     }
 
+    requirement REQ-00717-1 {
+      tags: rules, check, performance
+      status: draft
+      @refines REQ-00096-1
+      title: The facts shall count how many entities each box holds at any depth
+      text:
+        The count is what walking everything the box holds meets. A name the facts do not keep holds none.
+      rationale:
+        It is what the solver needs to know before it walks a box (REQ-00718-1).
+      verification VER-00717-1 {
+        status: draft
+        title: An integration test confirms a box counts what it holds at any depth, and a name that holds nothing counts none
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.ABoxCountsWhatItHoldsAtAnyDepth
+      }
+    }
+
+    requirement REQ-00718-1 {
+      tags: rules, check, performance
+      status: draft
+      @refines REQ-00348-1
+      title: The solver shall estimate what a containment literal answers from a known box by how many entities the box holds
+      text:
+        x in s, with s known and x not, is as dear as the entities s holds. When the box is read from a field or a
+        property, or is not known yet, the literal is the dearest, as before.
+      rationale:
+        Taken as dearest always, a small box was passed over for a relation of hundreds of pairs. Counted, ds check on
+        driftspec's design runs 19.5% fewer instructions (DS-766). The verdict does not depend on it (CST-00015-1), and
+        its why is in BOK-00007-1.
+      verification VER-00718-1 {
+        status: draft
+        title: Analysis confirms the rules of driftspec's design are answered with fewer instructions when a box is counted
+        method: analysis
+        evidence:
+          doc/knowledge/guides/GUIDE-rule-join-order.md
+      }
+    }
+
     class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)
       @requirement REQ-00096-1
       @requirement REQ-00348-1
@@ -411,6 +450,7 @@ module ds {
       @requirement REQ-00715-1
       @requirement REQ-00712-1
       @requirement REQ-00713-1
+      @requirement REQ-00717-1
       - names_: std::vector<std::string>                                         // each once, sorted: a name's index is its id (CST-00710-1)
       - others_: std::unordered_set<std::string>                                 // what a formula's names stand for that is no name of the model
       - owns kinds_: std::vector<KindFacts>
@@ -419,6 +459,7 @@ module ds {
       - relationIndex_: std::unordered_map<std::string, int>
       - parent_: std::vector<std::uint32_t>                                      // by id: what holds it, copied from the index (DS-381)
       - owns children_: driftcore@drift@core::memory::Csr                        // by id: what it holds, in the index's order
+      - held_: std::vector<std::uint32_t>                                        // by id: how many it holds at any depth (REQ-00717-1)
       - noMembers_: std::vector<const std::string*>
       - constants_: std::map<std::string, const std::string*>
       - owns patterns_: std::map<std::string, std::regex>                        // the patterns formulas match against, compiled (DS-403)
@@ -470,6 +511,8 @@ module ds {
       + holds(rule: std::string) -> bool
       + parentOf(id: std::string) -> std::string                        // where the facts keep it; none at the top
       + eachChild<Visit>(id: std::string, visit: Visit) -> bool         // each it holds, where the facts keep it
+      + heldCount(id: std::string) -> std::uint32_t
+      - countHeld() -> void
       + contains(outer: std::string, inner: std::string) -> bool
       + argsTo(call: std::string) -> std::vector<std::pair<std::string, std::string>>
       - static key(owner: std::string, written: std::string) -> std::string
@@ -546,7 +589,9 @@ module ds {
       - compiled(owner: std::string, body: std::vector<model::Literal>, variables: Variables) -> CompiledBody
       - solveFrom(owner: std::string, body: std::vector<model::Literal>, compiled: CompiledBody, done: std::vector<bool>, work: std::vector<const std::string*>, first: bool, selective: bool, out_answers: std::vector<std::vector<const std::string*>>) -> bool
       // solved selectively, the cheapest ready literal next by the answers it makes, and a field read waits (DS-707)
-      - extent(literal: model::Literal, compiled: CompiledBody, at: std::size_t, bindings: std::vector<const std::string*>) -> std::size_t
+      - extent(literal: model::Literal, compiled: CompiledBody, at: std::size_t, bindings: std::vector<const std::string*>) -> std::size_t {
+        @requirement REQ-00718-1
+      }
       - static readsUnbound(literal: model::Literal, slots: std::vector<int>, bindings: std::vector<const std::string*>) -> bool
       - static ready(literal: model::Literal, slots: std::vector<int>, bindings: std::vector<const std::string*>) -> bool
       - answers<Next>(owner: std::string, literal: model::Literal, compiled: CompiledBody, at: std::size_t, work: std::vector<const std::string*>, next: Next) -> bool
