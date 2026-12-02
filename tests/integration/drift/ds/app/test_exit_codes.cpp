@@ -65,6 +65,30 @@ class ExitCodes : public ::testing::Test {
 
 class TestExitCodes : public ExitCodes {};
 
+TEST_F(TestExitCodes, EachCommandThatLoadsAWorkspaceTakesJobsAndRefusesNone) {  // REQ-00522-1
+  const std::vector<std::vector<std::string>> commands = {
+      {"ds", "check", hola}, {"ds", "export", hola}, {"ds", "query", hola, "diagrams"}, {"ds", "render", hola, "CL_Hola", "-f", "svg"}};
+  for (const auto& command : commands) {
+    const auto with = [&command](const std::vector<std::string>& jobs) {
+      std::vector<std::string> words = command;
+      words.insert(words.end(), jobs.begin(), jobs.end());
+      return run(words);
+    };
+    EXPECT_EQ(with({"-j", "2"}).code, 0) << command[1];
+    EXPECT_EQ(with({"--jobs", "2"}).code, 0) << command[1];
+    EXPECT_NE(with({"-j", "0"}).code, 0) << command[1];
+  }
+}
+
+TEST_F(TestExitCodes, TheHelpOfACommandThatTakesJobsNamesItsDefaultAndItsBound) {  // REQ-00729-1
+  for (const std::string verb : {"check", "export", "render", "query"}) {
+    const std::string help = run({"ds", verb, "--help"}).out;
+    EXPECT_NE(help.find("--jobs"), std::string::npos) << verb;
+    EXPECT_NE(help.find("default 1"), std::string::npos) << verb;
+    EXPECT_NE(help.find("at most the machine's hardware threads"), std::string::npos) << verb << help;
+  }
+}
+
 TEST_F(TestExitCodes, EachOutcomeOfAVerbEndsInItsExitCode) {
   EXPECT_EQ(run({"ds", "check", hola}).code, 0);                                 // default
   EXPECT_EQ(run({"ds", "check", broken()}).code, 1);                             // errors

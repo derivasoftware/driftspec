@@ -9,13 +9,10 @@ module ds {
   requirement REQ-00522-1 {
     status: draft
     @refines REQ-00107-2
-    title: The command line shall take -j, --jobs N on check, export, render and query, parse the workspace's files on N threads when asked, and write at any N what it writes at one
+    title: The command line shall take -j, --jobs N on check, export, render and query, and parse the workspace's files through an executor of N jobs, one when not asked
     text:
       One job is the default: the files are parsed one after another, as they always were. Given -jN (or --jobs N), the
-      workspace parses its files through driftcore's executor of N jobs, one unit per file (driftcore REQ-00520-1), and
-      every output the command writes is byte for byte the one it writes at -j1. N is at most the machine's hardware
-      threads, as the help says: more is that many (driftcore REQ-00700-1), and a thread the system refuses leaves fewer
-      workers, never a failure (driftcore REQ-00701-1).
+      workspace parses its files through driftcore's executor of N jobs, one unit per file (driftcore REQ-00520-1).
     rationale:
       The Owner, 2026-12-01: parallelism is an option, enabled like make: -j1 by default, -jN on request with
       byte-identical results, every gain measured at -j1 and -jN reported apart. On DriftSpec's design ds check took
@@ -23,10 +20,49 @@ module ds {
     tags: cli, parse, exec
     verification VER-00522-1 {
       status: draft
-      title: An integration test makes a workspace of DriftSpec's design and of the shop at one, two and eight jobs and finds its report, export and viewer page byte for byte the same, a reload included
+      title: An integration test runs check, export, render and query with -j and --jobs, and each refuses zero jobs
       method: test
       tests:
-        tests/integration/drift/ds/api/test_workspace_jobs.cpp::TestWorkspaceJobs.AWorkspaceOfAnyJobsGivesWhatOneJobGives
+        tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.EachCommandThatLoadsAWorkspaceTakesJobsAndRefusesNone
+    }
+  }
+
+  constraint CST-00728-1 {
+    status: draft
+    category: design
+    bok: BOK-00006-1
+    title: What a command writes shall be byte for byte the same at any number of jobs
+    text:
+      At -jN for any N, past the machine's threads too, check, export, render and query write what they write at -j1.
+    rationale:
+      The Owner, 2026-12-01: -j1 is the product, and -jN only changes how long it takes. driftcore's phases give the
+      same at any jobs (driftcore CST-00018-1), past the cap (REQ-00700-1) and short of threads (REQ-00701-1).
+    tags: cli, parse, exec
+  }
+
+  verification VER-00728-1 {
+    status: draft
+    @constraint CST-00728-1
+    title: An integration test makes a workspace of DriftSpec's design and of the shop at one, two and eight jobs and finds its report, export and viewer page byte for byte the same, a reload included
+    method: test
+    tests:
+      tests/integration/drift/ds/api/test_workspace_jobs.cpp::TestWorkspaceJobs.AWorkspaceOfAnyJobsGivesWhatOneJobGives
+  }
+
+  requirement REQ-00729-1 {
+    status: draft
+    @refines REQ-00107-2
+    title: The help of each command that takes -j shall say one job is the default and the machine's hardware threads the most
+    rationale:
+      driftcore gives at most that many jobs whatever is asked (driftcore REQ-00700-1): said where the user chooses N
+      (w2:p23's review of !515, DS-750).
+    tags: cli, exec
+    verification VER-00729-1 {
+      status: draft
+      title: An integration test reads the help of check, export, render and query and finds the default and the bound
+      method: test
+      tests:
+        tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.TheHelpOfACommandThatTakesJobsNamesItsDefaultAndItsBound
     }
   }
 
@@ -167,7 +203,8 @@ module ds {
       // loaded in the language it is given (DS-341), for every question unless it is loaded to draw one diagram (DS-376)
       // made for an output, the doors' until DS-409: checked at once with what that output reads
       + static madeFor(metamodel: model::Metamodel, files: Files, output: Output, diagram: std::string, jobs: std::size_t) -> Workspace {
-        @requirement REQ-00522-1               // its files parsed through an executor of that many jobs
+        @requirement REQ-00522-1
+        @constraint CST-00728-1                // its files parsed through an executor of that many jobs
       }
       // long-lived (DS-408): made over the use cases it serves; it loads what each one it runs needs
       + Workspace(useCases: service::UseCaseFactory)
