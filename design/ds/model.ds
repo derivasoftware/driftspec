@@ -239,7 +239,7 @@ module ds {
         answers on names stored once (DS-764, CST-00730-1), and they stay those of a pass over the entities.
       verification VER-00731-1 {
         status: draft
-        title: Integration tests confirm it against a pass over the entities, on DriftSpec's design, every example and every corpus, bound and checked, and after a change
+        title: Integration tests confirm the last declared revision answers, one only expected left out, and compare every artefact's answer with a pass over the entities on DriftSpec's design, every example and every corpus, bound and checked
         method: test
         tests:
           tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.EveryWorkspaceIsAnsweredAsAPassOverItsEntities

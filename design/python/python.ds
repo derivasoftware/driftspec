@@ -760,6 +760,8 @@ package driftspec@driftspec {
       @requirement REQ-00741-1
       @requirement REQ-00742-1
       @constraint CST-00740-1
+      // in the code these three fields are in the struct Turns, which the object points to (DS-773): argos reads no
+      // code of this class, so nothing checks it
       - owns workspace: driftspec@drift@ds::api::Workspace
       - turn: std::recursive_mutex    // whose turn it is: one thread at a time is inside it (DS-773)
       - describing: bool              // a use case is reading the model: nothing may load it again
