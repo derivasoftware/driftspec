@@ -57,15 +57,15 @@ diagram REQ_Shop {
 }
 ```
 
-Read the links as five verbs:
+Read the links as five verbs. After each comes the word ds uses for it, in `ds query` and in a rule:
 
-- **makes true**: `@requirement` in the part of the design that does it, a package, a module, a
+- **makes true** (`satisfies`): `@requirement` in the part of the design that does it, a package, a module, a
   class, a member, a sequence or a rule.
-- **proves**: a verification nested in what it proves, or with `@requirement` or `@constraint`
+- **proves** (`verifies`): a verification nested in what it proves, or with `@requirement` or `@constraint`
   inside it.
-- **details**: a requirement nested in another, or with `@refines` inside it.
-- **obeys**: `@constraint` in what keeps the constraint.
-- **carries out**: an interface operation names its use case after its signature
+- **details** (`refines`): a requirement nested in another, or with `@refines` inside it.
+- **obeys** (`constrained-by`): `@constraint` in what keeps the constraint.
+- **carries out** (`realises`): an interface operation names its use case after its signature
   (`operation buy(item: string) -> int : UC-00001-1`), and a class names the interface it
   implements (`@interface IPricing`).
 
