@@ -138,11 +138,15 @@ void RuleValidator::checkVacuity(const std::string& id, const model::Formula& fo
     if (const model::KindSpec* k = metamodel_.specNamed(r.kind)) kindOf[r.variable] = k->kind;
   std::vector<const std::vector<model::Literal>*> bodies{&formula.where};
   for (const auto& c : formula.claims) bodies.push_back(&c);
-  for (const auto& c : formula.cases) bodies.push_back(&c);
-  for (const auto* body : bodies)
-    for (const auto& l : *body)
+  const auto learn = [&](const std::vector<model::Literal>& body) {
+    for (const auto& l : body)
       if (l.form == Form::Kind && !l.negated && !l.terms.empty() && l.terms[0].variable)
         if (const model::KindSpec* k = metamodel_.specNamed(l.name)) kindOf.emplace(l.terms[0].text, k->kind);
+  };
+  for (const auto* body : bodies) learn(*body);
+  const std::map<std::string, model::Kind> shared = kindOf;
+  const std::size_t together = bodies.size();
+  for (const auto& c : formula.cases) bodies.push_back(&c);
   const std::string scope = facts_.scopeOf(id);
   const auto kindOfTerm = [&](const model::Term& t, model::Kind* out) {
     if (t.value) return false;
@@ -154,7 +158,12 @@ void RuleValidator::checkVacuity(const std::string& id, const model::Formula& fo
     }
     return facts_.kindOf(resolver_.resolve(t.text, scope), *out);
   };
-  for (const auto* body : bodies)
+  for (std::size_t b = 0; b < bodies.size(); ++b) {
+    const auto* body = bodies[b];
+    if (b >= together) {  // each case of a definition is alone: what a variable is in one says nothing of another
+      kindOf = shared;
+      learn(*body);
+    }
     for (const auto& l : *body) {
       if (l.form != Form::Relation || l.terms.size() != 2) continue;
       const model::RelationSpec* spec = metamodel_.relationOf(l.name);
@@ -171,6 +180,7 @@ void RuleValidator::checkVacuity(const std::string& id, const model::Formula& fo
         break;
       }
     }
+  }
 }
 
 // A field no kind declares and no entity writes, and a value no kind's closed field takes, can never be read (REQ-00752-1)
