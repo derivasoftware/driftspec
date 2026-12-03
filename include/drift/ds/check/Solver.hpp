@@ -1,6 +1,7 @@
 #ifndef DRIFTSPEC_CHECK_SOLVER_HPP
 #define DRIFTSPEC_CHECK_SOLVER_HPP
 
+#include <cstddef>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -41,6 +42,9 @@ class Solver {
   /// Whether a literal tests what is bound and binds nothing: a comparison (!=, <, <=, >, >=), a match against a pattern
   /// or a member's flag (DS-403); it tests only what positive literals bind.
   static bool compares(model::LiteralForm form);
+  /// How many steps its solves have taken: a body looked at for its next literal, or a candidate tried for a literal
+  /// (CST-00719-1). The same design always takes the same.
+  std::size_t steps() const { return steps_; }
 
  private:
   /// The body compiled for `owner`, once, kept by the body's address alone.
@@ -82,6 +86,7 @@ class Solver {
   const Facts& facts_;
   mutable std::unordered_set<std::string> texts_;  ///< what the solver binds from outside the facts: an element never moves
   mutable std::unordered_map<const void*, CompiledBody> compiled_;  ///< each body compiled, by its address alone, never read through
+  mutable std::size_t steps_ = 0;  ///< counted, never read by a solve
 };
 
 }  // namespace check
