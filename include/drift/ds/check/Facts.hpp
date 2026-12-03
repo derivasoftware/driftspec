@@ -6,7 +6,6 @@
 #include <functional>
 #include <map>
 #include <regex>
-#include <set>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -15,6 +14,7 @@
 #include <vector>
 
 #include "drift/core/memory/Csr.hpp"
+#include "drift/ds/check/Extension.hpp"
 #include "drift/ds/check/KindFacts.hpp"
 #include "drift/ds/check/RelationFacts.hpp"
 #include "drift/ds/model/Metamodel.hpp"
@@ -116,15 +116,12 @@ class Facts {
     return out;
   }
   /// What a definition holds for, as derived so far; nullptr when nothing is derived for it.
-  const std::set<std::vector<std::string>>* derived(const std::string& definition) const {
+  const Extension* derived(const std::string& definition) const {
     const auto it = extension_.find(definition);
     return it == extension_.end() ? nullptr : &it->second;
   }
-  /// Adds a tuple a definition holds for; true when it is new.
-  bool derive(const std::string& definition, std::vector<std::string> tuple) {
-    if (readers_) throw std::logic_error("the facts grow only between solves: a binding points into them");
-    return extension_[definition].insert(std::move(tuple)).second;  // moved in: built once by the caller (DS-706)
-  }
+  /// Adds a tuple a definition holds for, each name where the facts keep it; true when it is new (DS-770).
+  bool derive(const std::string& definition, std::vector<const std::string*> tuple);
   /// A solve starts reading the facts, and ends; while one reads, the facts refuse to grow (DS-381).
   void reading() const { ++readers_; }
   void done() const { --readers_; }
@@ -214,19 +211,19 @@ class Facts {
 
   const model::Model& model_;
   const model::Metamodel& metamodel_;
-  std::vector<std::string> names_;                                       ///< every name, each once, sorted: a name's index is its id
-  std::unordered_set<std::string> others_;                               ///< what a formula's names stand for that is no name; never moves
-  std::vector<KindFacts> kinds_;                                         ///< by kind index
-  std::unordered_map<std::string, int> kindIndex_;                       ///< by the kind's name
-  std::vector<RelationFacts> relations_;                                 ///< by relation index
-  std::unordered_map<std::string, int> relationIndex_;                   ///< by the relation's name
-  std::vector<std::uint32_t> parent_;                                    ///< by id: what holds it, copied from the index
-  drift::core::memory::Csr children_;                                    ///< by id: what it holds, in the index's order
-  std::vector<std::uint32_t> held_;                                      ///< by id: how many it holds at any depth
-  std::vector<const std::string*> noMembers_;                            ///< the members of a kind nothing is of
-  std::map<std::string, const std::string*> constants_;                  ///< owner and name as written, to identity
-  std::map<std::string, std::regex> patterns_;                           ///< owner and pattern as written, compiled
-  std::map<std::string, std::set<std::vector<std::string>>> extension_;  ///< what each definition holds for
+  std::vector<std::string> names_;                       ///< every name, each once, sorted: a name's index is its id
+  std::unordered_set<std::string> others_;               ///< what a formula's names stand for that is no name; never moves
+  std::vector<KindFacts> kinds_;                         ///< by kind index
+  std::unordered_map<std::string, int> kindIndex_;       ///< by the kind's name
+  std::vector<RelationFacts> relations_;                 ///< by relation index
+  std::unordered_map<std::string, int> relationIndex_;   ///< by the relation's name
+  std::vector<std::uint32_t> parent_;                    ///< by id: what holds it, copied from the index
+  drift::core::memory::Csr children_;                    ///< by id: what it holds, in the index's order
+  std::vector<std::uint32_t> held_;                      ///< by id: how many it holds at any depth
+  std::vector<const std::string*> noMembers_;            ///< the members of a kind nothing is of
+  std::map<std::string, const std::string*> constants_;  ///< owner and name as written, to identity
+  std::map<std::string, std::regex> patterns_;           ///< owner and pattern as written, compiled
+  std::map<std::string, Extension> extension_;           ///< what each definition holds for
   /// kind and scope, to the entities of that kind the scope holds (DS-503); a new entry never moves the others
   mutable std::map<std::pair<std::string, std::string>, std::vector<const std::string*>> inScope_;
   mutable std::size_t readers_ = 0;  ///< solves reading now

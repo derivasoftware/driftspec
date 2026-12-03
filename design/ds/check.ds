@@ -481,6 +481,26 @@ module ds {
       }
     }
 
+    requirement REQ-00726-1 {
+      tags: rules, check, memory
+      status: draft
+      @refines REQ-00096-1
+      title: The facts shall keep each tuple a definition holds once, as names they keep, and list them in the order of the names
+      text:
+        A tuple is told by its names: the same texts from other places are the same tuple. A name that is none of the
+        model's is kept by the facts too. No name is copied for a tuple.
+      rationale:
+        A set of vectors of texts made a block per tuple and one per text, and compared texts to find a tuple again. The
+        order is part of the answer: the first answer of a walk is the witness a breach names (CST-00015-1, DS-770).
+      verification VER-00726-1 {
+        status: draft
+        title: An integration test confirms a definition's tuples are held once, in the order of the names, as the facts' own names
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.WhatADefinitionHoldsIsItsTuplesOnceInTheOrderOfTheNamesWhereTheyAreKept
+      }
+    }
+
     class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)
       @requirement REQ-00096-1
       @requirement REQ-00348-1
@@ -553,7 +573,7 @@ module ds {
       - noMembers_: std::vector<const std::string*>
       - constants_: std::map<std::string, const std::string*>
       - owns patterns_: std::map<std::string, std::regex>                        // the patterns formulas match against, compiled (DS-403)
-      - owns extension_: std::map<std::string, std::set<std::vector<std::string>>>
+      - owns extension_: std::map<std::string, Extension>
       - owns inScope_: std::map<std::pair<std::string, std::string>, std::vector<const std::string*>>  // kind and scope, to what the scope holds of it (DS-503)
       - readers_: std::size_t                                                      // solves reading now: the facts do not grow meanwhile
       - read_: bool                                                              // whether index() has read the model (CST-00716-1)
@@ -574,8 +594,10 @@ module ds {
       + constant(owner: std::string, written: std::string, out_identity: std::string) -> bool
       + constantOf(owner: std::string, written: std::string) -> std::string   // where the facts keep it; none when never resolved
       + definitionOf(owner: std::string, name: std::string) -> std::string
-      + derived(definition: std::string) -> std::set<std::vector<std::string>>
-      + derive(definition: std::string, tuple: std::vector<std::string>) -> bool
+      + derived(definition: std::string) -> Extension
+      + derive(definition: std::string, tuple: std::vector<const std::string*>) -> bool {
+        @requirement REQ-00726-1
+      }
       + reading() -> void                    // a solve starts reading the facts
       + done() -> void
       + formulas() -> std::map<std::string, model::Formula>
@@ -610,6 +632,28 @@ module ds {
       - kept(name: std::string) -> bool
       - keep(name: std::string) -> std::string
       - each<Visit>(reached: driftcore@drift@core::memory::Csr, at: std::string, visit: Visit) -> bool
+    }
+
+    class Extension {                        // what a definition holds: its tuples flat, each once, in the order of the names (DS-770)
+      @requirement REQ-00726-1
+      - refs names_: std::vector<std::string>
+      - arity_: std::size_t
+      - flat_: std::vector<const std::string*>
+      - table_: std::vector<std::uint32_t>                    // row + 1 by hash of the places; never the order rows are read in
+      - order_: std::vector<std::uint32_t>
+      - sorted_: std::size_t
+      + Extension(names: std::vector<std::string>)
+      + insert(tuple: std::vector<const std::string*>) -> bool
+      + size() -> std::size_t
+      + arity() -> std::size_t
+      + row(k: std::size_t) -> const std::string* const*
+      + lowerBound(first: std::string) -> std::size_t
+      - at(row: std::uint32_t) -> const std::string* const*
+      - before(a: std::string, b: std::string) -> bool
+      - rowBefore(a: std::uint32_t, b: std::uint32_t) -> bool
+      - hash(tuple: const std::string* const*) -> std::size_t
+      - grow() -> void
+      - sort() -> void
     }
 
     dataclass KindFacts {                    // the declared entities of a kind: their names in order and the set of their ids
@@ -670,7 +714,6 @@ module ds {
       - refs facts_: Facts
       - owns texts_: std::unordered_set<std::string>   // what it binds from outside the facts, each once; an element never moves (DS-381)
       - compiled_: std::unordered_map<const void*, CompiledBody>   // each body compiled once, by its address alone (DS-507)
-      - probe_: std::vector<std::string>   // the tuple a call searches its extension with, assigned in place: no allocation once warm (DS-706)
       + Solver(facts: Facts)
       + solve(owner: std::string, body: std::vector<model::Literal>, variables: Variables, bindings: std::vector<const std::string*>, first: bool, selective: bool) -> std::vector<std::vector<const std::string*>>
       + solveDistinct(owner: std::string, body: std::vector<model::Literal>, variables: Variables, slots: std::vector<int>) -> std::vector<std::vector<const std::string*>> {

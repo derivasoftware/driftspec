@@ -225,4 +225,22 @@ TEST_F(TestFactsIds, AKnownBoxSmallerThanARelationIsWalkedFirst) {
   EXPECT_EQ(found, (Names{z, z, a}));  // as the module holds them; the pairs would come a first
 }
 
+TEST_F(TestFactsIds, WhatADefinitionHoldsIsItsTuplesOnceInTheOrderOfTheNamesWhereTheyAreKept) {  // REQ-00726-1
+  Facts facts(model, metamodel);
+  facts.index();
+  const std::string copyOfA = a, copyOfZ = z, other = "p@m::Other", copyOfOther = other;
+  EXPECT_TRUE(facts.derive("p@m::d", {&copyOfZ}));
+  EXPECT_TRUE(facts.derive("p@m::d", {&other}));
+  EXPECT_TRUE(facts.derive("p@m::d", {&copyOfA}));
+  EXPECT_FALSE(facts.derive("p@m::d", {&a}));            // the same text from another place
+  EXPECT_FALSE(facts.derive("p@m::d", {&copyOfOther}));  // a text that is no name of the model too
+  const drift::ds::check::Extension& held = *facts.derived("p@m::d");
+  ASSERT_EQ(held.size(), 3u);
+  EXPECT_EQ(*held.row(0)[0], a);
+  EXPECT_EQ(*held.row(1)[0], other);
+  EXPECT_EQ(*held.row(2)[0], z);
+  EXPECT_EQ(held.row(0)[0], facts.ofKind("class")[0]);  // the facts' own name, not a copy
+  EXPECT_NE(held.row(1)[0], &other);                    // nor the caller's text, which may go
+}
+
 }  // namespace
