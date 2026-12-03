@@ -129,6 +129,16 @@ void UseCaseContracts::checkUseCases() {
             model::Code::W_USECASE_OUTCOME_UNHANDLED,
             op->id + " realises " + pair.first + " and has no scenario for its outcome '" + end + "'", r.location, op->id));
       }
+      std::set<std::string> said;                     // each scenario once, however many branches carry its name
+      for (const auto& other : model_->entities()) {  // a scenario named on a branch that no outcome names (DS-810)
+        const model::Entity& f = other.second;
+        if (f.kind != model::Kind::Frame || model::Identity(f.id).subject().text() != op->id) continue;
+        const std::string& scenario = f.field("scenario");
+        if (scenario.empty() || ends.count(scenario) || !said.insert(scenario).second) continue;
+        found_.push_back(context_->metamodel().finding(model::Code::W_SCENARIO_NO_OUTCOME,
+                                                       op->id + " handles '" + scenario + "', and " + pair.first + " names no such outcome",
+                                                       f.location, op->id));
+      }
       for (const auto& other : model_->entities()) {  // a scenario written apart that no outcome names
         const model::Entity& s = other.second;
         if (s.kind != model::Kind::Sequence || model::Identity(model::Identity(s.id).subject().text()).sequence().text() != behaviour ||

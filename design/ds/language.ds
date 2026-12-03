@@ -562,6 +562,7 @@ module ds {
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AnOperationThatGivesSomethingElseBreaksTheContract
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AnOutcomeNoScenarioHandlesIsReported
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AScenarioNoOutcomeNamesIsReported
+              tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AScenarioOfABranchThatNoOutcomeNamesIsReportedOnce
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AUseCaseNothingRealisesAndAnUnknownOneAreReported
           }
         }
