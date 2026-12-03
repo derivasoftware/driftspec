@@ -421,9 +421,9 @@ drawn, because it is nobody else's. `examples/inih` is a whole library written t
 
 You design what you want to say, and nothing else. A name the design does not declare, in a type,
 a base or a call to a function (a library's `fopen`), is text: `std::string`, `Exception`, a
-library's `Gateway`. A call to an operation that a declared receiver does not have is another
-matter: it is a finding (Behaviour, "Messages are checked"). It relates nothing,
-it is not drawn and it is no finding, so what lives outside your design costs nothing to name.
+library's `Gateway`. Such a name relates nothing, is not drawn and is no finding, so what lives outside your design
+costs nothing to name. A call to an operation that a declared receiver does not have is another matter: that is a
+finding (Behaviour, "Messages are checked").
 A bare name that no scope declares is the one class of that name in the package, as your code
 imports it from a sibling module. With two of that name it relates nothing and
 `W-NAME-AMBIGUOUS` names both; qualify it: `store::Card`.

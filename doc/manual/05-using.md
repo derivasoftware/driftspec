@@ -24,13 +24,16 @@ outside the folder you check: inside it, every entity would be declared twice.
 
 ## The commands
 
+These commands run from a checkout of driftspec, on its example `examples/shop`. For a design of yours, write its folder
+instead, and one of its diagrams instead of `CL_Shop` (`ds query <folder> diagrams` lists them).
+
 ```bash
-ds check design                     # the findings, then the counts of the model
-ds render design                    # the whole design in the viewer, one HTML file
-ds render design CL_Store -f svg    # one diagram drawn: svg, or text for a terminal
-ds query design coverage            # ask the model: what is still open, and more (below)
-ds export design                    # the model as JSON, for another tool
-ds manual                           # this manual; ds manual <chapter>, <kind> or <CODE> for one page
+ds check examples/shop                   # the findings, then the counts of the model
+ds render examples/shop -o shop.html     # the whole design in the viewer, one HTML file
+ds render examples/shop CL_Shop -f svg   # one diagram drawn: svg, or text for a terminal
+ds query examples/shop coverage          # ask the model: what is still open, and more (below)
+ds export examples/shop                  # the model as JSON, for another tool
+ds manual                                # this manual; ds manual <chapter>, <kind> or <CODE> for one page
 ```
 
 `ds check` exits with 0 when no finding is an error, with 1 when one is, and with 2 when it is
@@ -78,11 +81,28 @@ A finding says something is wrong. Coverage says something is not done yet: an a
 requirement that nothing verifies, a verification by test that names no tests, an interface
 operation with no sequence that says how it is handled, an outcome of a use case with no
 scenario. A design written halfway is not a wrong design, so coverage never makes `ds check`
-fail; it is kept apart, and `ds check` only counts it and says where to read it.
+fail; it is kept apart, and `ds check` only counts it and says where to read it. With this as `design/shop.ds`:
+
+```ds
+package shop {
+  requirement REQ-00001-1 {
+    title: A customer shall buy an item
+    status: approved
+  }
+
+  interface shell {
+    kind: cli
+    operation buy(item: string) -> int {
+      @requirement REQ-00001-1
+      command: shop buy <item>
+    }
+  }
+}
+```
 
 ```
 $ ds check design
-7 entities · 0 expected · 7 relations · 0 findings · 2 open
+4 entities · 0 expected · 4 relations · 0 findings · 2 open
 2 open items of coverage: ds query design coverage lists them
 $ ds query design coverage
 W-REQ-NO-VERIFICATION  design/shop.ds:2:3  REQ-00001-1 is approved and nothing verifies it
@@ -148,7 +168,7 @@ and `to`, as the model holds them. What a requirement is made of is asked with `
 class answers for with `artefacts`:
 
 ```
-$ ds query shop relations SREQ-00001-1
+$ ds query examples/shop relations SREQ-00001-1
 about  shop  ->
 verifies  SVER-00001-1  <-
 satisfies  UC-00001-1  <-
@@ -156,7 +176,7 @@ satisfies  shop@sales  <-
 refines  REQ-00001-1  <-
 focuses  diagram:WALK_Buy::1  <-
 points-at  diagram:WALK_Buy::1  <-
-$ ds query shop artefacts shop@sales@desk::Desk
+$ ds query examples/shop artefacts shop@sales@desk::Desk
 satisfies  REQ-00001-1
 verified-by  VER-00001-1  REQ-00001-1
 ```
@@ -211,13 +231,13 @@ playground colours its editor with the same grammar, compiled to WebAssembly.
 ```python
 import driftspec
 
-model = driftspec.load("design")
-model.find("shop@store::Cart").kind       # 'class'
-driftspec.check("design").errors               # the findings of ds check, typed
-driftspec.render("design", "CL_Store", "text", 120)
+model = driftspec.load("examples/shop")
+model.find("shop@sales@desk::Desk").kind        # 'class'
+driftspec.check("examples/shop").errors         # how many of the findings are errors
+driftspec.render("examples/shop", "CL_Shop", "text", 120)
 
-ws = driftspec.Workspace("design")              # loaded once, asked as often as needed
-ws.reload("design")                             # after a change: loaded again in place
+ws = driftspec.Workspace("examples/shop")       # loaded once, asked as often as needed
+ws.reload("examples/shop")                      # after a change: loaded again in place
 driftspec.severities()                          # each severity: whether it fails, how an editor shows it
 ```
 
