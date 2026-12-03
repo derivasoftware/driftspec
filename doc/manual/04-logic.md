@@ -96,7 +96,7 @@ an attribute: `- refs page: web::Page` is a `refs`, and the rule still holds.
 
 | Relation | From | To |
 |---|---|---|
-| `in` | anything | the box that holds it, at any depth |
+| `in` | anything | the box that holds it, at any depth; for a requirement, the package or module it is written in: one nested in a class or a method is what that class or method `satisfies` |
 | `owns`, `refs`, `shares` | an attribute | the class or enum it holds |
 | `uses` | a method, an operation, a sequence | a type its signature or its steps name |
 | `inherits`, `realises` | a class | the class it derives from; the interface it carries out |
