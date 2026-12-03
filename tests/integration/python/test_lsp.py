@@ -49,6 +49,17 @@ class TestLanguageServer:
         drawn = s.call("workspace/executeCommand", {"command": "driftspec.draw", "arguments": [uri(path), line, character, 120]})
         assert drawn["title"] == "hola@core::Greeter" and "Greeter" in drawn["text"]
 
+    @pytest.mark.parametrize("command", ["driftspec.draw", "driftspec.view"])
+    @pytest.mark.parametrize("rest", [[], [0], ["x", 0], [0, -1], [0, True]])
+    def test_a_command_without_its_place_is_told_what_it_takes(self, server, command, rest):
+        root, s = server
+        path = os.path.join(root, "server", "Server.ds")
+        open_file(s, path)
+        rid = s.send("workspace/executeCommand", {"command": command, "arguments": [uri(path), *rest]}, request=True)
+        error = s.until(lambda m: m.get("id") == rid)["error"]
+        assert error["code"] == -32602 and "[uri, line, character]" in error["message"]
+        assert "Traceback" not in str(error)
+
     def test_the_outline_lists_every_declaration_of_the_file(self, server):
         # every kind the file declares, attributes and outcomes included; no message or frame (DS-122)
         root, s = server
