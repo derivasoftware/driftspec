@@ -72,17 +72,25 @@ void Evaluator::nameEntities() {
       own.insert(c.variable);
       (c.form == "field" || c.form == "property" ? copies : bodies).push_back(&c.body);
     }
-    std::map<std::string, int> uses;  // in how many literals a word stands
-    for (const auto* body : bodies)
-      for (const auto& l : *body) {
+    // in how many literals a word stands: of one case, each being alone, and of all the rest together
+    const auto count = [](const std::vector<model::Literal>& body, std::map<std::string, int>& uses) {
+      for (const auto& l : body) {
         std::set<std::string> here;
         for (const auto& t : l.terms)
           if (t.variable) here.insert(t.text);
         for (const auto& word : here) ++uses[word];
       }
+    };
+    std::map<std::string, int> together;
+    std::map<const std::vector<model::Literal>*, std::map<std::string, int>> alone;
+    for (const auto& c : f.cases) count(c, alone[&c]);
+    for (const auto* body : bodies)
+      if (!alone.count(body)) count(*body, together);
     bool changed = false;
     bodies.insert(bodies.end(), copies.begin(), copies.end());
-    for (auto* body : bodies)
+    for (auto* body : bodies) {
+      const auto apart = alone.find(body);
+      std::map<std::string, int>& uses = apart == alone.end() ? together : apart->second;
       for (auto& l : *body)
         for (auto& t : l.terms) {
           if (!t.variable || !t.field.empty() || !t.property.empty() || own.count(t.text)) continue;
@@ -94,6 +102,7 @@ void Evaluator::nameEntities() {
           t.variable = false;
           changed = true;
         }
+    }
     if (changed) model_.state(pair.first, f);
   }
 }
@@ -292,7 +301,8 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
       if (found.empty()) found.push_back(subject);
       for (auto& row : found) rows.insert(std::move(row));
     }
-    subjects.swap(rows);
+    subjects.clear();  // the order is a lambda: such sets merge, and are neither swapped nor assigned
+    subjects.merge(rows);
     for (const auto& l : column.body)
       for (const auto& term : l.terms)
         if (term.variable && variables.slotOf(term.text) >= 0) joined.insert(variables.slotOf(term.text));

@@ -546,7 +546,8 @@ module ds {
       title: A word in a rule that names an artefact, or a top-level package in one literal, shall be that entity
       text:
         In a relation, an in or a definition applied. A variable of a for, a parameter and a table's column stay
-        variables. A package's name used in two literals of the rule is a variable too.
+        variables. A package's name used in two literals of the rule is a variable too. Each case of a definition
+        is counted alone.
       rationale:
         An identity of one word read as a variable: holds m satisfies REQ-00001-1 held for a method that satisfies another
         requirement, and x in ui was x in any box (COR-02, DS-799).
@@ -557,6 +558,7 @@ module ds {
         tests:
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ARequirementNamedInARuleIsThatRequirement
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.APackageNamedInARuleIsThatPackage
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.APackageNamedOnceInEachCaseIsThatPackage
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AVariableNamedAsAPackageStaysAVariable
       }
     }

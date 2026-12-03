@@ -716,6 +716,20 @@ TEST_F(TestRuleEvaluation, AVariableNamedAsAPackageStaysAVariable) {
   EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
 }
 
+// Each case of a definition is alone: a package named once in each of two is that package in both (REQ-00751-1).
+TEST_F(TestRuleEvaluation, APackageNamedOnceInEachCaseIsThatPackage) {
+  load(std::string(kTwoPackages) +
+       "    for class c in core\n    never reaches-ui(c)\n  }\n  definition reaches-ui(c) {\n"
+       "    title: c inherits of ui, or through another\n    if c inherits x, x in ui\n    if c inherits y, y inherits z, z in ui\n  "
+       "}\n}\n");
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 2u);  // A, and C through A
+  model = drift::ds::model::Model{metamodel};
+  load(std::string(kTwoPackages) +
+       "    for class c in ui\n    never reaches-core(c)\n  }\n  definition reaches-core(c) {\n"
+       "    title: c is under core\n    if x inherits c, c in core\n    if c inherits y, y in core\n  }\n}\n");
+  EXPECT_TRUE(messages("E-RULE-BROKEN").empty());  // B is of ui: read as a variable, core was any box and B was told
+}
+
 // What a rule reads must be able to be (REQ-00752-1): a misspelt field, value or kind made a rule that proves nothing.
 TEST_F(TestRuleEvaluation, AFieldOrAValueThatCannotBeIsTold) {
   const auto told = [this](const std::string& claim) {
