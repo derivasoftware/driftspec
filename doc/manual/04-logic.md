@@ -244,14 +244,18 @@ diagram REQ_Shop {
 }
 ```
 
-A comparison of a field reads what its variable is bound to and never says what the variable is. So each part says it for
-itself: a `where`, and each case of a definition, names in a relation, a kind or a containment every variable whose field
-it reads. A variable nothing names so is a finding (E-RULE-UNSAFE), and the rule or definition is not evaluated.
+A comparison of a field reads what its variable is bound to and never says what the variable is. Neither does a `not`.
+So every variable they read must be named somewhere else: by `for`, or by a relation, a kind, a containment or a
+definition, in the same part. The `never`, the `holds` and a table's columns can also use what the `where` named. The
+`where` cannot use what they name. In the rule above, `for` names `r`.
+A variable nothing names so is a finding (E-RULE-UNSAFE), and the rule or definition is not evaluated until it is fixed.
+A table has the same rule for its columns and its `where`: it stays empty until it is fixed.
 
 | Not this | Write this | Why |
 |---|---|---|
 | `where q.status = "draft"`, `never c satisfies q` | `never c satisfies q, q.status = "draft"` | `where` does not say what `q` is; the `never` does not say it for the `where` |
 | `if r.status = "draft"` in `definition draft(r)` | `if r is requirement, r.status = "draft"` | nothing says what `r` is |
+| `column y: y where y.name = "A"` in a table | `column y: y where y is class, y.name = "A"` | nothing says what `y` is |
 
 The order within a part does not matter: `never q.status = "draft", c satisfies q` answers the same.
 
