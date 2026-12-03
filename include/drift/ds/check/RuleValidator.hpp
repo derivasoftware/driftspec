@@ -37,8 +37,11 @@ class RuleValidator {
   std::vector<std::pair<std::string, std::regex>> takePatterns();
 
  private:
-  bool validateBody(const std::string& id, const std::vector<model::Literal>& body, std::set<std::string>& out_bound,
-                    std::set<std::string>& out_told, std::vector<std::pair<std::string, std::string>>& out_resolved);
+  /// The variables more than one literal of these bodies uses, or one literal and a name of the formula (REQ-00750-1).
+  static std::set<std::string> usedAgain(const std::vector<std::vector<model::Literal>>& bodies, const std::vector<std::string>& named);
+  bool validateBody(const std::string& id, const std::vector<model::Literal>& body, const std::set<std::string>& again,
+                    std::set<std::string>& out_bound, std::set<std::string>& out_told,
+                    std::vector<std::pair<std::string, std::string>>& out_resolved);
   /// Whether the pattern a literal matches against is a string that compiles; kept compiled when it does (DS-403).
   bool validatePattern(const std::string& id, const model::Literal& l);
   void report(model::Code code, const std::string& owner, const std::string& message, const drift::core::finding::Location& at);

@@ -635,4 +635,49 @@ TEST_F(TestRuleEvaluation, FindingEachTupleOnceLosesNone) {
   EXPECT_EQ(broken, (std::set<std::string>{"AB", "AC", "AD", "BD", "CD"}));
 }
 
+// A bare word is a variable, and a text read from a field or name(x) gives it no value (REQ-00750-1): a value left
+// without quotes is told, where before it made the rule hold for everything.
+TEST_F(TestRuleEvaluation, AValueWithoutQuotesIsUnsafe) {
+  const auto check = [this](const std::string& rule) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1 {\n    status: draft\n    title: A thing shall be\n  }\n"
+        "  module m {\n    class A { }\n    class B : A { }\n"
+        "    rule r {\n      title: a rule\n      @requirement REQ-00001-1\n" +
+        rule + "    }\n  }\n}\n");
+    return messages("E-RULE-UNSAFE").size();
+  };
+  EXPECT_EQ(check("      for requirement q in p\n      holds q.status = approved\n"), 1u);
+  EXPECT_EQ(check("      for requirement q in p\n      holds approved = q.status\n"), 1u);
+  EXPECT_EQ(check("      for class c in p\n      holds name(c) = Cart\n"), 1u);
+  EXPECT_EQ(check("      for requirement q in p\n      where q.status = approved\n      holds x satisfies q\n"), 1u);
+  // what stays right: a text in quotes, two fields, and an entity by its identity or another variable
+  EXPECT_EQ(check("      for requirement q in p\n      holds q.status = \"approved\"\n"), 0u);
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+  EXPECT_EQ(check("      for class c in p\n      never c inherits x, name(x) = name(c)\n"), 0u);
+  EXPECT_EQ(check("      for class c in p\n      never x = p@m::A, c inherits x\n"), 0u);
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+  EXPECT_EQ(check("      for class c in p\n      never c inherits x, y = x, name(y) = \"A\"\n"), 0u);
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+}
+
+// A word used again is a variable that holds a text (REQ-00750-1): in two literals, across the where and the claim, and as a
+// definition's parameter. Such rules find what they found before.
+TEST_F(TestRuleEvaluation, AVariableThatHoldsATextAndIsUsedTwiceIsKept) {
+  const auto broken = [this](const std::string& rule) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n    class Cart { }\n    class Line { }\n  }\n"
+        "  module n {\n    class Cart { }\n  }\n  module rules {\n"
+        "    definition named(c, n) {\n      title: c has the name n\n      if c is class, n = name(c)\n    }\n"
+        "    rule r {\n      title: a rule\n      @requirement REQ-00001-1\n      for class c in p\n" +
+        rule + "    }\n  }\n}\n");
+    EXPECT_TRUE(messages("E-RULE-UNSAFE").empty()) << rule;
+    return messages("E-RULE-BROKEN").size();
+  };
+  EXPECT_EQ(broken("      never n = name(c), d is class, n = name(d), d != c\n"), 2u);
+  EXPECT_EQ(broken("      where n = name(c)\n      never d is class, n = name(d), d != c\n"), 2u);
+  EXPECT_EQ(broken("      never named(c, n), named(d, n), d != c\n"), 2u);
+}
+
 }  // namespace

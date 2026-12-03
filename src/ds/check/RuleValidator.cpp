@@ -53,20 +53,31 @@ bool RuleValidator::validate(const std::string& id, const model::Formula& formul
     }
     bound.insert(range.variable);
   }
+  const std::vector<std::string> ranged(bound.begin(), bound.end());
+  // a where is followed by every claim and every column, so a variable it shares with one of them is used again
+  std::vector<std::vector<model::Literal>> all = formula.claims;
+  std::vector<std::string> named = ranged;
+  all.push_back(formula.where);
+  for (const auto& column : formula.columns) {
+    all.push_back(column.body);
+    named.push_back(column.variable);
+  }
   if (kind == model::Kind::Diagram) {
-    ok = validateBody(id, formula.where, bound, told, out_resolved) && ok;
+    ok = validateBody(id, formula.where, usedAgain(all, named), bound, told, out_resolved) && ok;
     for (const auto& column : formula.columns) {
       std::set<std::string> inColumn = bound;
       std::set<std::string> toldInColumn = told;
       if (column.form != "field" && column.form != "property")
-        ok = validateBody(id, column.body, inColumn, toldInColumn, out_resolved) && ok;
+        ok = validateBody(id, column.body, usedAgain({formula.where, column.body}, {column.variable}), inColumn, toldInColumn,
+                          out_resolved) &&
+             ok;
     }
   } else if (kind == model::Kind::Rule) {
-    ok = validateBody(id, formula.where, bound, told, out_resolved) && ok;
+    ok = validateBody(id, formula.where, usedAgain(all, named), bound, told, out_resolved) && ok;
     for (const auto& claim : formula.claims) {
       std::set<std::string> inClaim = bound;
       std::set<std::string> toldInClaim = told;
-      ok = validateBody(id, claim, inClaim, toldInClaim, out_resolved) && ok;
+      ok = validateBody(id, claim, usedAgain({formula.where, claim}, ranged), inClaim, toldInClaim, out_resolved) && ok;
     }
   } else {
     const std::string name = facts_.fieldOf(id, "name");
@@ -78,7 +89,7 @@ bool RuleValidator::validate(const std::string& id, const model::Formula& formul
     for (const auto& c : formula.cases) {
       std::set<std::string> inCase;
       std::set<std::string> toldInCase;
-      ok = validateBody(id, c, inCase, toldInCase, out_resolved) && ok;
+      ok = validateBody(id, c, usedAgain({c}, formula.parameters), inCase, toldInCase, out_resolved) && ok;
       for (const auto& p : formula.parameters) {
         if (inCase.count(p) || toldInCase.count(p) || c.empty()) continue;
         report(model::Code::E_RULE_UNSAFE, id,
@@ -161,8 +172,26 @@ void RuleValidator::checkVacuity(const std::string& id, const model::Formula& fo
     }
 }
 
-bool RuleValidator::validateBody(const std::string& id, const std::vector<model::Literal>& body, std::set<std::string>& out_bound,
-                                 std::set<std::string>& out_told, std::vector<std::pair<std::string, std::string>>& out_resolved) {
+std::set<std::string> RuleValidator::usedAgain(const std::vector<std::vector<model::Literal>>& bodies,
+                                               const std::vector<std::string>& named) {
+  std::map<std::string, int> uses;  // in how many literals, or as a name of the formula's own
+  for (const auto& name : named) ++uses[name];
+  for (const auto& body : bodies)
+    for (const auto& l : body) {
+      std::set<std::string> here;
+      for (const auto& t : l.terms)
+        if (t.variable) here.insert(t.text);
+      for (const auto& name : here) ++uses[name];
+    }
+  std::set<std::string> out;
+  for (const auto& use : uses)
+    if (use.second > 1) out.insert(use.first);
+  return out;
+}
+
+bool RuleValidator::validateBody(const std::string& id, const std::vector<model::Literal>& body, const std::set<std::string>& again,
+                                 std::set<std::string>& out_bound, std::set<std::string>& out_told,
+                                 std::vector<std::pair<std::string, std::string>>& out_resolved) {
   bool ok = true;
   const std::string scope = facts_.scopeOf(id);
   for (const auto& l : body) {
@@ -202,6 +231,9 @@ bool RuleValidator::validateBody(const std::string& id, const std::vector<model:
   }
   // safety: what positive literals bind, to a fixpoint; any variable left is never out_bound
   const auto known = [&](const model::Term& t) { return !t.variable || out_bound.count(t.text); };
+  // r.status and name(x) read a text: a word that an = compares with one and nothing else uses is no variable, but a
+  // text without its quotes (REQ-00750-1)
+  const auto reads = [](const model::Term& t) { return !t.field.empty() || !t.property.empty(); };
   for (bool changed = true; changed;) {
     changed = false;
     for (const auto& l : body) {
@@ -209,16 +241,19 @@ bool RuleValidator::validateBody(const std::string& id, const std::vector<model:
       const bool binds = l.form == Form::Relation || l.form == Form::Kind || l.form == Form::Call || l.form == Form::Arg ||
                          std::any_of(l.terms.begin(), l.terms.end(), known);  // in and = bind one side from the other
       if (!binds) continue;
+      const bool text = l.form == Form::Equal && std::any_of(l.terms.begin(), l.terms.end(), reads);
       // name(x) and x.field read what x is bound to and never bind x: the entity comes from a positive literal (DS-403, REQ-00349-1)
       for (const auto& t : l.terms)
-        if (t.variable && t.property.empty() && t.field.empty() && out_bound.insert(t.text).second) changed = true;
+        if (t.variable && t.property.empty() && t.field.empty() && (!text || again.count(t.text)) && out_bound.insert(t.text).second)
+          changed = true;
     }
   }
   for (const auto& l : body)
     for (const auto& t : l.terms)
       if (!known(t) && out_told.insert(t.text).second) {
         report(model::Code::E_RULE_UNSAFE, id,
-               "leaves the variable '" + t.text + "' unbound: a negation or a comparison tests only what a positive literal binds",
+               "leaves the variable '" + t.text + "' unbound: a negation or a comparison tests only what a positive literal binds" +
+                   (!reads(t) && std::any_of(l.terms.begin(), l.terms.end(), reads) ? "; if it is a text, write \"" + t.text + "\"" : ""),
                l.location);
         ok = false;
       }

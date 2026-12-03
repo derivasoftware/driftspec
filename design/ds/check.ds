@@ -518,6 +518,27 @@ module ds {
       }
     }
 
+    requirement REQ-00750-1 {
+      tags: rules, check
+      status: draft
+      @refines REQ-00096-1
+      title: The validator shall tell as unsafe a word that a rule compares by = with a field or a property and uses nowhere else
+      text:
+        r.status = approved. A word used again, in another literal or as a parameter, is a variable that holds the text:
+        n = name(c), n = name(d). So the same word left without quotes in two comparisons is still read as a variable.
+      rationale:
+        A word is a variable, and = gave it the text: holds r.status = approved held for everything, in silence (COR-01,
+        DS-798). REQ-00349-1 speaks of the variable whose field is read. This is the other side of the =.
+      verification VER-00750-1 {
+        status: draft
+        title: An integration test confirms a value without quotes is told as unsafe, and a text in quotes, two fields, an identity and a word used twice are not
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AValueWithoutQuotesIsUnsafe
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AVariableThatHoldsATextAndIsUsedTwiceIsKept
+      }
+    }
+
     class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)
       @requirement REQ-00096-1
       @requirement REQ-00348-1
@@ -703,7 +724,10 @@ module ds {
       + takePatterns() -> std::vector<std::pair<std::string, std::regex>> {     // each compiled once (DS-403)
         @requirement REQ-00196-1
       }
-      - validateBody(id: std::string, body: std::vector<model::Literal>, out_bound: std::set<std::string>, out_told: std::set<std::string>, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
+      - static usedAgain(bodies: std::vector<std::vector<model::Literal>>, named: std::vector<std::string>) -> std::set<std::string> {
+        @requirement REQ-00750-1
+      }
+      - validateBody(id: std::string, body: std::vector<model::Literal>, again: std::set<std::string>, out_bound: std::set<std::string>, out_told: std::set<std::string>, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
       - validatePattern(id: std::string, l: model::Literal) -> bool {          // a string that compiles (DS-403)
         @requirement REQ-00196-1
       }
