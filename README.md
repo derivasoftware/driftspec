@@ -33,12 +33,41 @@ package shop {
     }
   }
 }
+
+diagram SEQ_Checkout {
+  kind: sequence
+  include: shop@store::Cart::checkout
+}
 ```
 
 ```console
 $ ds check shop
 shop/shop.ds:19:7  E-MSG-ARITY  shop@store::Card::pay takes 1 parameter, 0 given
-12 entities · 0 expected · 16 relations · 1 finding
+13 entities · 0 expected · 16 relations · 1 finding
+```
+
+```console
+$ ds render shop SEQ_Checkout -f text
+
+     ╭────────╮            ╭────────────╮      ╭────────────╮
+     │ caller │            │ self: Cart │      │ card: Card │
+     ╰────────╯            ╰────────────╯      ╰────────────╯
+          ┆                       ┆                   ┆
+          ┆ checkout(card: Card)  ┆                   ┆
+          ┆──────────────────────▶┆                   ┆
+          ┆                       ┆                   ┆
+          ┆                       ┆──┐ total()        ┆
+          ┆                       ┆◀─┘                ┆
+          ┆                       ┆                   ┆
+          ┆                       ┆┄┄┐ amount         ┆
+          ┆                       ┆◀┄┘                ┆
+          ┆                       ┆       pay()       ┆
+          ┆                       ┆──────────────────▶┆
+          ┆                       ┆       paid        ┆
+          ┆                       ┆◀┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┆
+          ┆         paid          ┆                   ┆
+          ┆◀┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┆                   ┆
+          ┆                       ┆                   ┆
 ```
 
 ## What it does
