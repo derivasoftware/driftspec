@@ -464,7 +464,10 @@ module ds {
       tags: rules, check, performance
       status: draft
       @refines REQ-00096-1
-      title: The evaluator shall find each tuple of a definition's case once, and walk no other way to a tuple it has found
+      title: The evaluator shall walk no other way to a tuple of a definition's case once it has found it bound to the same places
+      text:
+        Tuples are told apart by the places their names are kept at, not by their texts. A text kept at two places may be
+        found once at each; the definition holds it once, as a set.
       rationale:
         A definition holds a set, so a second way to a tuple adds nothing (DS-768, STORE phase 2's semi-join). Why this
         is sound is CST-00722-1.
