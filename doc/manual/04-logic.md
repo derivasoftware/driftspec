@@ -248,7 +248,7 @@ A comparison of a field reads what its variable is bound to and never says what 
 So every variable they read must be named somewhere else: by `for`, or by a relation, a kind or a containment in the
 same part (the `where`, the `never` or `holds`, or the same case of a definition). In the rule above, `for` names `r`.
 A variable nothing names so is a finding (E-RULE-UNSAFE), and the rule or definition is not evaluated until it is fixed.
-A table has the same rule for its columns and its `where`, and it is not drawn until it is fixed.
+A table has the same rule for its columns and its `where`: it stays empty until it is fixed.
 
 | Not this | Write this | Why |
 |---|---|---|
