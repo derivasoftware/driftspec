@@ -774,10 +774,12 @@ module ds {
         A step is a body looked at for its next literal, or a candidate tried for a literal. The count is the same on every
         machine and every run. It bounds what the rules search. What is kept is bounded by CST-00021-2.
       rationale:
-        The Owner, 2026-12-03 (DS-783): a gain is sealed, so that it cannot be lost silently. The plans of DS-707, DS-766,
-        DS-768 and DS-769 change no output, so no other test fails when one is lost; a time would depend on the machine.
-        A cheaper step (ids for texts, DS-765, or flat sets, DS-770) is not counted here. CI counted 1,342,001 steps for
-        5,886 entities on 2026-12-03, 228 each.
+        The Owner, 2026-12-03 (DS-783): a gain is sealed, so that it cannot be lost silently. A step does not depend on
+        the machine, as a time does. A cheaper step (ids for texts, DS-765, or flat sets, DS-770) is not counted here.
+        Proved: CI counted 1,342,001 steps for 5,886 entities on 2026-12-03, 228 each, under the ceiling of 250. Not
+        proved: that losing one given gain passes 250. The counts with each gain switched off were not taken.
+        Four gains have a test of their own, none of them by steps: by time DS-707 (VER-00409-1), DS-768 (VER-00720-1) and
+        DS-769 (VER-00721-1), and by time and the order of the answers DS-766 (VER-00718-1).
     }
 
     verification VER-00719-1 {
