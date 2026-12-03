@@ -33,6 +33,8 @@ class Evaluator {
   /// Validate every formula, compute the definitions and report each rule that the model breaks.
   /// Evaluate every rule: breaches go into the model, findings come back to the step that runs it.
   std::vector<drift::core::finding::Finding> run();
+  /// How many steps deciding the rules has taken, as the solver counts them (CST-00719-1).
+  std::size_t steps() const { return solver_.steps(); }
 
  private:
   /// How many findings a broken rule gets before the rest are counted in one; every breach is kept.

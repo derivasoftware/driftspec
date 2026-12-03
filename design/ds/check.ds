@@ -539,6 +539,7 @@ module ds {
       - kReportsPerRule: std::size_t            // how many findings a broken rule gets; the rest are counted in one
       + Evaluator(model: model::Model, metamodel: model::Metamodel, resolver: Resolver)
       + run() -> std::vector<driftcore@drift@core::finding::Finding>
+      + steps() -> std::size_t                // how many the solver took (DS-783)
       - computeDefinitions() -> void {
         @requirement REQ-00720-1
         @requirement REQ-00721-1
@@ -724,6 +725,7 @@ module ds {
     // points at the text its variable is bound to, in the facts or among the solver's texts, or is none while unbound
     // (DS-381). A candidate copies a few pointers and never a string.
     class Solver {                           // answers a body over the facts, never the model (DS-380)
+      @constraint CST-00719-1
       @requirement REQ-00096-1
       @requirement REQ-00348-1                 // solved selectively: the cheapest ready literal next (DS-707)
       @requirement REQ-00349-1                 // a field read waits for its variable
@@ -732,12 +734,14 @@ module ds {
       - refs facts_: Facts
       - owns texts_: std::unordered_set<std::string>   // what it binds from outside the facts, each once; an element never moves (DS-381)
       - compiled_: std::unordered_map<const void*, CompiledBody>   // each body compiled once, by its address alone (DS-507)
+      - steps_: std::size_t                     // counted, never read by a solve
       + Solver(facts: Facts)
       + solve(owner: std::string, body: std::vector<model::Literal>, variables: Variables, bindings: std::vector<const std::string*>, first: bool, selective: bool) -> std::vector<std::vector<const std::string*>>
       + solveDistinct(owner: std::string, body: std::vector<model::Literal>, variables: Variables, slots: std::vector<int>) -> std::vector<std::vector<const std::string*>> {
         @requirement REQ-00720-1
       }
       + static compares(form: model::LiteralForm) -> bool
+      + steps() -> std::size_t                // how many steps its solves have taken (DS-783)
       // one working binding, bound, continued and undone: nothing copied per answer (DS-401)
       // each term read by the slot and the constant its body was compiled with, never by its name (DS-507)
       - compiled(owner: std::string, body: std::vector<model::Literal>, variables: Variables) -> CompiledBody
@@ -759,6 +763,34 @@ module ds {
     // a body of a formula as the solver reads it (DS-507): each term's slot, as Variables compiled it, and what its
     // constants stand for and the definition each call applies, resolved in the facts once, the first time it is solved
     // DS-706: the rule engine's allocations, held by a budget a test counts (PLAN-RULES-ALLOC, step 1)
+    // DS-783: what deciding the rules searches, counted, so that a slower plan cannot come back unseen
+    constraint CST-00719-1 {
+      tags: performance, check, rules
+      status: draft
+      category: performance
+      bok: BOK-00007-1
+      title: Deciding the rules of DriftSpec's own design shall take at most two hundred and fifty solver steps per entity of its model
+      text:
+        A step is a body looked at for its next literal, or a candidate tried for a literal. The count is the same on every
+        machine and every run. It bounds what the rules search. What is kept is bounded by CST-00021-2.
+      rationale:
+        The Owner, 2026-12-03 (DS-783): a gain is sealed, so that it cannot be lost silently. A step does not depend on
+        the machine, as a time does. A cheaper step (ids for texts, DS-765, or flat sets, DS-770) is not counted here.
+        Proved: CI counted 1,342,001 steps for 5,886 entities on 2026-12-03, 228 each, under the ceiling of 250. Not
+        proved: that losing one given gain passes 250. The counts with each gain switched off were not taken.
+        Four gains have a test of their own, none of them by steps: by time DS-707 (VER-00409-1), DS-768 (VER-00720-1) and
+        DS-769 (VER-00721-1), and by time and the order of the answers DS-766 (VER-00718-1).
+    }
+
+    verification VER-00719-1 {
+      @constraint CST-00719-1
+      status: draft
+      title: An integration test counts the steps of deciding the rules of DriftSpec's own design, twice the same, and confirms they are within the budget
+      method: test
+      tests:
+        tests/integration/drift/ds/check/test_rule_steps.cpp::TestRuleSteps.DecidingTheRulesOfDriftspecsDesignTakesAtMostItsBudgetOfSteps
+    }
+
     constraint CST-00021-2 {
       tags: performance, check, memory
       status: draft

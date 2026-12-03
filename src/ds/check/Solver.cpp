@@ -139,6 +139,7 @@ const CompiledBody& Solver::compiled(const std::string& owner, const std::vector
 bool Solver::solveFrom(const std::string& owner, const std::vector<model::Literal>& body, const CompiledBody& compiled,
                        std::vector<bool>& done, Bindings& bindings, bool first, bool selective, DistinctAnswers* distinct,
                        std::vector<Bindings>& out_answers) const {
+  ++steps_;
   if (first && !out_answers.empty()) return false;
   if (distinct && distinct->answered(bindings)) return true;  // another way to an answer kept already (REQ-00720-1)
   const Variables::Slots& slots = *compiled.slots;
@@ -251,6 +252,7 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
   // bind the terms to these texts in place, continue, and undo what was bound: the slots it filled, no more (DS-401)
   int touched[4];
   const auto offer = [&](std::initializer_list<std::pair<std::size_t, const std::string*>> values) {
+    ++steps_;
     int n = 0;
     bool fits = true;
     for (const auto& v : values) {
@@ -370,6 +372,7 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
       if (ext->size() > 0 && ext->arity() != l.terms.size()) break;
       std::vector<int> set;  // the slots a tuple filled, one buffer for the walk
       for (std::size_t k = byFirst ? ext->lowerBound(*fixed.front().second) : 0; k < ext->size(); ++k) {
+        ++steps_;
         const std::string* const* tuple = ext->row(k);
         if (byFirst && !facts_.same(tuple[0], fixed.front().second)) break;
         bool fits = true;
