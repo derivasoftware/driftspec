@@ -930,6 +930,25 @@ module ds {
               tests/integration/drift/ds/check/test_rules.cpp::TestRules.ABracketContractDoesNotParse
           }
         }
+        requirement REQ-00781-1 {
+          tags: language
+          status: draft
+          @refines REQ-00032-2
+          title: A field written on one line shall hold its text to the end of the line or to a // that follows a space or starts the value
+          text:
+            rationale: see https://example.com/spec keeps the address whole. title: First // note is First, with a comment.
+          rationale:
+            Independent analysis before 0.3, LANG-02 (DS-806): the address was cut at its //, in the model and in every
+            export and drawing, and nothing said so.
+          verification VER-00781-1 {
+            status: draft
+            title: Integration tests confirm a field on one line keeps an address and any // inside a word, and ends where a comment starts
+            method: test
+            tests:
+              tests/integration/drift/ds/bind/test_line_fields.cpp::TestLineFields.AnAddressIsKeptWhole
+              tests/integration/drift/ds/bind/test_line_fields.cpp::TestLineFields.ACommentEndsTheField
+          }
+        }
         requirement REQ-00101-1 {
           tags: language, lld, class
           status: approved
