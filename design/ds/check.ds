@@ -581,6 +581,26 @@ module ds {
       }
     }
 
+    requirement REQ-00753-1 {
+      tags: rules, check, tables
+      status: draft
+      @refines REQ-00096-1
+      title: A table that shows whether a rule holds shall say not evaluated for a rule that was not evaluated, or that can never match
+      text:
+        A rule with an error, one with no claim or more than one, and one with a literal, not a negated one, that
+        matches nothing, when nothing breaks them. A definition whose every case has such a literal matches nothing too.
+      rationale:
+        holds was "no breach recorded", so a rule nobody evaluated read holds in the view that says whether the model keeps
+        its rules (COR-03, DS-802).
+      verification VER-00753-1 {
+        status: draft
+        title: An integration test confirms a table's verdict of a rule kept, one broken, and each of the rules that are not evaluated
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ATableSaysWhichRulesWereNotEvaluated
+      }
+    }
+
     class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)
       @requirement REQ-00096-1
       @requirement REQ-00348-1
@@ -618,6 +638,12 @@ module ds {
       }
       - breakers(id: std::string, formula: model::Formula, variables: Variables) -> std::vector<std::vector<const std::string*>> {
         @constraint CST-00001-2
+      }
+      - decided(rule: std::string) -> bool {
+        @requirement REQ-00753-1
+      }
+      - matchesNothing(owner: std::string, body: std::vector<model::Literal>, asked: std::set<std::string>) -> bool {
+        @requirement REQ-00753-1
       }
       - tabulate(id: std::string, formula: model::Formula) -> void {
         @requirement REQ-00154-1
@@ -762,10 +788,14 @@ module ds {
       - refs facts_: Facts
       - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       - owns many patterns_: std::vector<std::pair<std::string, std::regex>>      // compiled since the last takePatterns (DS-403)
+      - empty_: std::set<const std::vector<model::Literal>*>       // the bodies with a literal that matches nothing (DS-802)
       + RuleValidator(metamodel: model::Metamodel, resolver: Resolver, facts: Facts)
       + validate(id: std::string, formula: model::Formula, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
       + checkVacuity(id: std::string, formula: model::Formula) -> void {
         @requirement REQ-00117-1
+      }
+      + matchesNothing(body: std::vector<model::Literal>) -> bool {
+        @requirement REQ-00753-1
       }
       + take() -> std::vector<driftcore@drift@core::finding::Finding>
       + takePatterns() -> std::vector<std::pair<std::string, std::regex>> {     // each compiled once (DS-403)

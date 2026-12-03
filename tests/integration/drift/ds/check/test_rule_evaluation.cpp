@@ -742,4 +742,37 @@ TEST_F(TestRuleEvaluation, AFieldOrAValueThatCannotBeIsTold) {
   EXPECT_EQ(told("never x satisfies q, x.colour = \"red\""), 0u);  // no kind declares it, but something writes it
 }
 
+// A table's verdict of a rule (REQ-00753-1): one that was not evaluated says so, where it read holds.
+TEST_F(TestRuleEvaluation, ATableSaysWhichRulesWereNotEvaluated) {
+  const auto rule = [](const std::string& name, const std::string& body) {
+    return "    rule " + name + " {\n      @requirement REQ-00001-1\n      for class c in p\n" + body + "    }\n";
+  };
+  load("package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n    class A { }\n    class B : A { }\n" +
+       rule("a-kept", "      never c inherits c\n") + rule("b-broken", "      never c inherits x\n") +
+       rule("c-unknown", "      never c inherit x\n") + rule("d-unsafe", "      never not c inherits x\n") + rule("e-noclaim", "") +
+       rule("f-vacuous", "      never r inherits x, r is requirement\n") +
+       rule("g-not-vacuous", "      never c inherits c, r is requirement, not r inherits c\n") +
+       "    definition empty(c) {\n      if c is requirement, c inherits x\n    }\n"
+       "    definition half(c) {\n      if c is requirement, c inherits x\n      if c inherits c\n    }\n"
+       "    definition loop(c) {\n      if c is requirement, c inherits x\n      if loop(c)\n    }\n" +
+       rule("h-empty", "      never empty(c)\n") + rule("i-half-empty", "      never half(c)\n") + rule("j-loop", "      never loop(c)\n") +
+       "    definition through(c) {\n      if empty(c)\n    }\n" + rule("k-through", "      never through(c)\n") +
+       rule("l-not-empty", "      never c inherits c, not empty(c)\n") +
+       "  }\n}\n\ndiagram TB_R {\n  kind: table\n  for rule r in p\n  column rule: r.name\n  column model: r.holds\n}\n");
+  ASSERT_EQ(model.tables().size(), 1u);
+  std::vector<std::vector<std::string>> rows = model.tables().begin()->second.rows;
+  EXPECT_EQ(rows, (std::vector<std::vector<std::string>>{{"a-kept", "holds"},
+                                                         {"b-broken", "broken"},
+                                                         {"c-unknown", "not evaluated"},
+                                                         {"d-unsafe", "not evaluated"},
+                                                         {"e-noclaim", "not evaluated"},
+                                                         {"f-vacuous", "not evaluated"},
+                                                         {"g-not-vacuous", "holds"},
+                                                         {"h-empty", "not evaluated"},
+                                                         {"i-half-empty", "holds"},
+                                                         {"j-loop", "not evaluated"},
+                                                         {"k-through", "not evaluated"},
+                                                         {"l-not-empty", "holds"}}));
+}
+
 }  // namespace

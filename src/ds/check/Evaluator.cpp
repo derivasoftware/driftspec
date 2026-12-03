@@ -204,6 +204,30 @@ std::vector<Bindings> Evaluator::breakers(const std::string& id, const model::Fo
   return out;
 }
 
+// A rule with an error, with no one claim, or that can never match says nothing of the model (REQ-00753-1)
+bool Evaluator::decided(const std::string& rule) const {
+  const auto f = facts_.formulas().find(rule);
+  if (f == facts_.formulas().end() || f->second.claims.size() != 1 || invalid_.count(rule)) return false;
+  std::set<std::string> asked;
+  return !matchesNothing(rule, f->second.where, asked) && !matchesNothing(rule, f->second.claims.front(), asked);
+}
+
+bool Evaluator::matchesNothing(const std::string& owner, const std::vector<model::Literal>& body, std::set<std::string>& asked) const {
+  if (validator_.matchesNothing(body)) return true;
+  for (const auto& l : body) {
+    if (l.negated || l.form != model::LiteralForm::Call) continue;
+    const std::string definition = facts_.definitionOf(owner, l.name);
+    const auto f = facts_.formulas().find(definition);
+    if (f == facts_.formulas().end() || f->second.cases.empty()) continue;
+    if (!asked.insert(definition).second) return true;  // asked on the way here: alone it adds nothing
+    bool empty = true;
+    for (const auto& c : f->second.cases) empty = empty && matchesNothing(definition, c, asked);
+    asked.erase(definition);
+    if (empty) return true;
+  }
+  return false;
+}
+
 void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
   const Variables& variables = variables_.at(id);
   const auto order = [&variables](const Bindings& a, const Bindings& b) { return variables.before(a, b); };
@@ -246,8 +270,8 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
         const std::string entity = bound ? *subject[slot] : "";
         if (column.field == "holds" && facts_.kindIs(entity, model::Kind::Rule)) {  // a rule: whether the model keeps it
           const bool holds = facts_.holds(entity);
-          text = holds ? "holds" : "broken";
-          kind = holds ? "" : "against";
+          text = !holds ? "broken" : decided(entity) ? "holds" : "not evaluated";
+          kind = text == "holds" ? "" : "against";
         } else if (bound) {
           text = facts_.fieldOf(entity, column.field);
         }

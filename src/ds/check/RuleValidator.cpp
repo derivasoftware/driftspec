@@ -162,6 +162,7 @@ void RuleValidator::checkVacuity(const std::string& id, const model::Formula& fo
       for (int end = 0; end < 2; ++end) {
         model::Kind kind;
         if (!kindOfTerm(l.terms[end], &kind) || joinsAtEnd(*spec, kind, end == 0)) continue;
+        if (!l.negated) empty_.insert(body);  // a not that matches nothing is always true, and leaves the rest to be tested
         found_.push_back(metamodel_.finding(model::Code::W_RULE_NEVER_MATCHES,
                                             id + " writes '" + l.terms[0].text + " " + l.name + " " + l.terms[1].text + "', and " + l.name +
                                                 (end == 0 ? " never leaves " : " never reaches ") + metamodel_.nameOf(kind) + " (" +
