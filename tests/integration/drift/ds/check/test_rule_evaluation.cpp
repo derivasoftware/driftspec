@@ -775,4 +775,85 @@ TEST_F(TestRuleEvaluation, ATableSaysWhichRulesWereNotEvaluated) {
                                                          {"l-not-empty", "holds"}}));
 }
 
+// x.id where ... in a column keeps the rows it finds nothing for (REQ-00754-1): its where filtered the whole table.
+TEST_F(TestRuleEvaluation, AColumnThatFindsNothingKeepsItsRow) {
+  using Rows = std::vector<std::vector<std::string>>;
+  const auto rows = [this](const std::string& table) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1: one\n  requirement REQ-00002-1: two\n  module m {\n"
+        "    class A {\n      @requirement REQ-00001-1\n    }\n    class B {\n      @requirement REQ-00001-1\n    }\n  }\n}\n\n"
+        "diagram TB_T {\n  kind: table\n  for requirement q in p\n" +
+        table + "}\n");
+    return model.tables().empty() ? Rows{} : model.tables().begin()->second.rows;
+  };
+  const Rows all = {{"REQ-00001-1", "p@m::A"}, {"REQ-00001-1", "p@m::B"}, {"REQ-00002-1", ""}};
+  EXPECT_EQ(rows("  column id: q.id\n  column by: x.id where x satisfies q\n"), all);
+  EXPECT_EQ(rows("  column id: q.id\n  column by: id(x) where x satisfies q\n"), all);
+  EXPECT_EQ(rows("  where x satisfies q\n  column id: q.id\n  column by: x.id\n"), (Rows{all[0], all[1]}));  // the table's where
+  EXPECT_EQ(rows("  column by: q.title\n  column id: q.id where q.title = \"two\"\n"), (Rows{{"two", "REQ-00002-1"}}));
+}
+
+// The where a column says is still checked as the table's is (REQ-00754-1): the other columns know its x, a condition that
+// matches nothing is told, and a broken definition leaves no table.
+TEST_F(TestRuleEvaluation, AColumnsWhereIsCheckedAsTheTablesIs) {
+  using Rows = std::vector<std::vector<std::string>>;
+  const auto rows = [this](const std::string& columns) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1: one\n  requirement REQ-00002-1: two\n  module m {\n"
+        "    class A {\n      @requirement REQ-00001-1\n    }\n    class C : A { }\n"
+        "    definition bad(c, q) {\n      title: broken\n      if c nothing-like-this q\n    }\n  }\n}\n\n"
+        "diagram TB_T {\n  kind: table\n  for requirement q in p\n  column id: q.id\n" +
+        columns + "}\n");
+    return model.tables().empty() ? Rows{} : model.tables().begin()->second.rows;
+  };
+  EXPECT_EQ(rows("  column by: x.id where x satisfies q\n  column root: holds not x inherits x\n  column under: y where y inherits x\n"),
+            (Rows{{"REQ-00001-1", "p@m::A", "yes", "C"}, {"REQ-00002-1", "", "", ""}}));
+  EXPECT_TRUE(messages("E-RULE-UNSAFE").empty());
+  rows("  column by: x.id where x is requirement, x inherits q\n");
+  EXPECT_FALSE(messages("W-RULE-NEVER-MATCHES").empty());
+  EXPECT_TRUE(rows("  column by: x.id where p@m::bad(x, q)\n").empty());
+}
+
+// A filter of the table that uses a column's x is solved with that column's where, as before (REQ-00754-1).
+TEST_F(TestRuleEvaluation, AFilterThatUsesAColumnsVariableKeepsItsWhere) {
+  using Rows = std::vector<std::vector<std::string>>;
+  const auto rows = [this](const std::string& table) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1: one\n  requirement REQ-00002-1: two\n  module m {\n"
+        "    class A {\n      @requirement REQ-00001-1\n    }\n    class B {\n      @requirement REQ-00001-1\n    }\n  }\n}\n\n"
+        "diagram TB_T {\n  kind: table\n  for requirement q in p\n" +
+        table + "}\n");
+    EXPECT_TRUE(messages("E-RULE-UNSAFE").empty()) << table;
+    return model.tables().empty() ? Rows{} : model.tables().begin()->second.rows;
+  };
+  const std::string column = "  column id: q.id\n  column by: x.id where x satisfies q\n";
+  EXPECT_EQ(rows("  where x.name != \"B\"\n" + column), (Rows{{"REQ-00001-1", "p@m::A"}}));
+  EXPECT_EQ(rows("  where not x inherits x\n" + column), (Rows{{"REQ-00001-1", "p@m::A"}, {"REQ-00001-1", "p@m::B"}}));
+  EXPECT_EQ(rows("  where q.title = \"two\"\n" + column), (Rows{{"REQ-00002-1", ""}}));  // a filter of the row alone
+}
+
+// A column whose where uses the x of another waits for it, in either order (REQ-00754-1): with no x it stays empty, and
+// nothing is said of the row that is not so.
+TEST_F(TestRuleEvaluation, AColumnWaitsForTheOneThatFindsItsVariable) {
+  using Rows = std::vector<std::vector<std::string>>;
+  const auto rows = [this](const std::string& columns) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1: one\n  requirement REQ-00002-1: two\n  requirement REQ-00003-1: three\n  module m {\n"
+        "    class A {\n      @requirement REQ-00001-1\n    }\n    class B : A {\n      @requirement REQ-00003-1\n    }\n  }\n}\n\n"
+        "diagram TB_T {\n  kind: table\n  for requirement q in p\n  column id: q.id\n" +
+        columns + "}\n");
+    return model.tables().empty() ? Rows{} : model.tables().begin()->second.rows;
+  };
+  const std::string by = "  column by: x.id where x satisfies q\n", under = "  column under: y.id where y inherits x\n";
+  EXPECT_EQ(rows(by + under), (Rows{{"REQ-00001-1", "p@m::A", "p@m::B"}, {"REQ-00002-1", "", ""}, {"REQ-00003-1", "p@m::B", ""}}));
+  EXPECT_EQ(rows(under + by), (Rows{{"REQ-00001-1", "p@m::B", "p@m::A"}, {"REQ-00002-1", "", ""}, {"REQ-00003-1", "", "p@m::B"}}));
+  // two that wait for each other are solved together, and drop the rows that find nothing
+  EXPECT_EQ(rows("  column by: x.id where x satisfies q, y inherits x\n  column under: y.id where y inherits x\n"),
+            (Rows{{"REQ-00001-1", "p@m::A", "p@m::B"}}));
+}
+
 }  // namespace

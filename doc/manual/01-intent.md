@@ -283,7 +283,8 @@ requirement nothing satisfies or nothing proves.
 `for` ranges over one kind. A column has a one-word name and either reads a field of the row
 (`r.title`, `r.id`) or finds what the row is related to (`x where x satisfies r`): a bare `x`
 writes the short names of all it finds in one cell, and `x.id` writes each full identity in a
-row of its own. Constraints get a table of their own, with `x where x constrained-by c`.
+row of its own, or one row with an empty cell when it finds none. The `where` stands right after that column: a `where`
+after the `for`, or after a column of the row itself, filters the rows. Constraints get a table of their own, with `x where x constrained-by c`.
 A column also reads what the row's entity is, as a rule does: `name(r)`, `id(r)` or `kind(r)`.
 
 ```ds

@@ -1,5 +1,6 @@
 #include "drift/ds/check/Evaluator.hpp"
 
+#include <algorithm>
 #include <functional>
 
 #include "drift/ds/model/Metamodel.hpp"
@@ -234,7 +235,7 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
   std::set<Bindings, decltype(order)> subjects(order);
   std::function<void(std::size_t, const Bindings&)> range = [&](std::size_t i, const Bindings& b) {
     if (i == formula.ranges.size()) {
-      for (auto& w : solver_.solve(id, formula.where, variables, b, false)) subjects.insert(std::move(w));
+      for (auto& w : solver_.solve(id, formula.filter, variables, b, false)) subjects.insert(std::move(w));
       return;
     }
     const model::Range& r = formula.ranges[i];
@@ -254,6 +255,46 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
     }
   };
   range(0, Bindings(variables.size(), nullptr));
+  // a column that reads x.id where ...: a row for each x it finds, and the row kept when it finds none (REQ-00754-1)
+  std::set<int> joined;  // the variables those columns say
+  // a column that asks of an x its row did not find has nothing to say
+  const auto missing = [&](const std::vector<model::Literal>& body, const Bindings& subject) {
+    for (const auto& l : body)
+      for (const auto& term : l.terms) {
+        const int slot = term.variable ? variables.slotOf(term.text) : -1;
+        if (slot >= 0 && joined.count(slot) && !subject[static_cast<std::size_t>(slot)]) return true;
+      }
+    return false;
+  };
+  std::vector<const model::Column*> pending;
+  for (const auto& column : formula.columns)
+    if (!column.body.empty() && (column.form == "field" || column.form == "property")) pending.push_back(&column);
+  while (!pending.empty()) {
+    // the column whose where uses no variable another one is still to find, in whatever order they are written
+    const auto waits = [&](const model::Column* column) {
+      for (const model::Column* other : pending)
+        if (other != column)
+          for (const auto& l : column->body)
+            for (const auto& term : l.terms)
+              if (term.variable && term.text == other->variable) return true;
+      return false;
+    };
+    auto next = std::find_if(pending.begin(), pending.end(), [&](const model::Column* column) { return !waits(column); });
+    if (next == pending.end()) next = pending.begin();  // the binder leaves no two that wait for each other
+    const model::Column& column = **next;
+    pending.erase(next);
+    std::set<Bindings, decltype(order)> rows(order);
+    for (const auto& subject : subjects) {
+      std::vector<Bindings> found;
+      if (!missing(column.body, subject)) found = solver_.solve(id, column.body, variables, subject, false);
+      if (found.empty()) found.push_back(subject);
+      for (auto& row : found) rows.insert(std::move(row));
+    }
+    subjects.swap(rows);
+    for (const auto& l : column.body)
+      for (const auto& term : l.terms)
+        if (term.variable && variables.slotOf(term.text) >= 0) joined.insert(variables.slotOf(term.text));
+  }
   model::Tabulated table;
   for (const auto& column : formula.columns) table.columns.push_back(column.name);
   const auto shown = [&](const std::string& entity) {  // an artefact by its id, anything else by its name
@@ -278,6 +319,8 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
       } else if (column.form == "property") {  // what the entity is, as a rule reads it (DS-437)
         const int slot = variables.slotOf(column.variable);
         if (slot >= 0 && subject[slot]) text = facts_.propertyOf(*subject[slot], column.property);
+      } else if (missing(column.body, subject)) {
+        text.clear();
       } else if (column.form == "related") {
         std::set<std::string> seen;
         const int slot = variables.slotOf(column.variable);

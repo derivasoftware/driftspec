@@ -601,6 +601,30 @@ module ds {
       }
     }
 
+    requirement REQ-00754-1 {
+      tags: check, tables
+      status: draft
+      @refines REQ-00096-1
+      title: A table column that reads x.id where shall keep the rows for which it finds nothing, with an empty cell
+      text:
+        It writes a row for each x it finds, and the where stands right after the column. Any other where filters the rows
+        of the table. Another column that asks of an x the row did not find is empty. A filter that uses x has the column's
+        where with it, and drops the rows that find nothing. So do columns that wait for each other's variable.
+      rationale:
+        The where filtered the whole table, so a requirement that nothing satisfies, the one looked for, was dropped
+        (DIA-01, DS-803).
+      verification VER-00754-1 {
+        status: draft
+        title: An integration test confirms the rows a column finds nothing for are kept, one row for each it finds, and that a where of the table still filters
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AColumnThatFindsNothingKeepsItsRow
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AColumnsWhereIsCheckedAsTheTablesIs
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AFilterThatUsesAColumnsVariableKeepsItsWhere
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AColumnWaitsForTheOneThatFindsItsVariable
+      }
+    }
+
     class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)
       @requirement REQ-00096-1
       @requirement REQ-00348-1
@@ -646,6 +670,7 @@ module ds {
         @requirement REQ-00753-1
       }
       - tabulate(id: std::string, formula: model::Formula) -> void {
+        @requirement REQ-00754-1
         @requirement REQ-00154-1
       }
       - report(code: model::Code, owner: std::string, message: std::string, at: driftcore@drift@core::finding::Location) -> void

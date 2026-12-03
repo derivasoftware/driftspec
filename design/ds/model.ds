@@ -1290,6 +1290,7 @@ module ds {
       @requirement REQ-00095-2
       + owns many ranges: std::vector<Range>
       + owns many where: std::vector<Literal>
+      + owns many filter: std::vector<Literal>             // a table's where without those its columns say (DS-803)
       + many claims: std::vector<std::vector<Literal>>
       + never: bool
       + parameters: std::vector<std::string>

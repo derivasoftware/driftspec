@@ -67,7 +67,7 @@ bool RuleValidator::validate(const std::string& id, const model::Formula& formul
     for (const auto& column : formula.columns) {
       std::set<std::string> inColumn = bound;
       std::set<std::string> toldInColumn = told;
-      if (column.form != "field" && column.form != "property")
+      if (column.form != "field" && column.form != "property")  // a field column says what it is in the where
         ok = validateBody(id, column.body, usedAgain({formula.where, column.body}, {column.variable}), inColumn, toldInColumn,
                           out_resolved) &&
              ok;
