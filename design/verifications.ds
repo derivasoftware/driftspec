@@ -502,4 +502,13 @@ package driftspec {
       tests/system/python/test_manual_commands.py::TestManualCommands::test_what_the_chapter_shows_is_what_ds_prints
   }
 
+  verification VER-00834-1 {
+    status: draft
+    @requirement SREQ-00012-1
+    title: System tests confirm the README and CONTRIBUTING install what the viewer's tests use before they run every test
+    method: test
+    tests:
+      tests/system/python/test_readme.py::TestReadme::test_the_build_instructions_install_what_the_viewer_tests_use
+  }
+
 }
