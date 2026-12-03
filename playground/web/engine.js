@@ -2,11 +2,21 @@
 // (REQ-00113-1), from ds.js + ds.wasm built beside the page (playground/build.py).
 
 let call = null;
+// what is asked as the page opens waits for the engine: a page opened at its own address paints first (DS-804)
+let started, failed;
+export const ready = new Promise((resolve, reject) => { started = resolve; failed = reject; });
+ready.catch(() => {});  // start() says why it failed; whoever waits says it too
 
 export async function start() {
-  const { default: createDs } = await import("./ds.js");
-  const mod = await createDs();
-  call = (request) => mod.ccall("ds_playground", "string", ["string"], [request]);
+  try {
+    const { default: createDs } = await import("./ds.js");
+    const mod = await createDs();
+    call = (request) => mod.ccall("ds_playground", "string", ["string"], [request]);
+  } catch (e) {
+    failed(e);
+    throw e;
+  }
+  started();
   return "wasm";
 }
 
