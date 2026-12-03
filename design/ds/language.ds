@@ -1412,7 +1412,7 @@ module ds {
             returns included; so is one a sequence diagram expands from an unnamed call. Elsewhere (a
             tour, an exit code, the failures that escape) an unnamed call follows the default path.
           rationale: Owner, 2026-11-05. Repeating the opening of every scenario was the largest cost of the design of ds, and a maintenance risk. checkMessage went from twelve sequences to one. Revision 2 (Owner, decision 12, DS-585): a diagram with depth drew an unnamed callee along its default path, which takes no named branch, so a C parser whose branches are all named lost its core in the drawing.
-          verification VER-00070-2 {
+          verification VER-00070-3 {
             title: Integration tests confirm a branch of a sequence names a scenario, a path through that one behaviour, so what scenarios share is written once
             status: approved
             method: test
@@ -1427,6 +1427,8 @@ module ds {
               tests/integration/drift/ds/check/test_branches.cpp::TestBranches.ABehaviourAskedForByItsSubjectIsDrawnWholeWithItsEarlyReturns
               tests/integration/drift/ds/check/test_branches.cpp::TestBranches.AScenarioIsDrawnAsItsPathWithoutTheBranchesItSkips
               tests/integration/drift/ds/check/test_branches.cpp::TestBranches.AnUnnamedCallIsDrawnIntoWholeAndANamedOneAlongItsPath
+              tests/integration/drift/ds/render/test_last_answer.cpp::TestLastAnswer.AnAnswerGivenInEveryBranchIsDrawnOnce
+              tests/integration/drift/ds/render/test_last_answer.cpp::TestLastAnswer.AnAnswerABranchMayNotGiveIsDrawnBelow
           }
         }
         requirement REQ-00110-1 {

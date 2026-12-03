@@ -500,6 +500,9 @@ module ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       + SequenceProjector(model: model::Model, metamodel: model::Metamodel)
+      - endsInEveryBranch(holder: std::string) -> bool {
+        @requirement REQ-00065-1
+      }
       + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
         @requirement REQ-00049-4
         @requirement REQ-00056-1
