@@ -208,6 +208,16 @@ package driftspec@playground {
       title: Inspection confirms the Docs tab lists the five guides and draws the examples of Logic beside their text, with the finding under the one that is wrong
       method: inspection
     }
+
+    verification VER-00830-1 {
+      status: draft
+      title: Tests open the Docs tab from its own address before the engine has started, and find the guide once it has, or why it could not start
+      method: test
+      tests:
+        tests/integration/viewer/playground_docs.test.ts::painted before the engine has started, waits and shows the guide of the address
+        tests/integration/viewer/playground_docs.test.ts::left before the engine has started, does not take the address back
+        tests/integration/viewer/playground_docs.test.ts::says why when the engine cannot start
+    }
   }
 
   requirement REQ-00162-1 {
