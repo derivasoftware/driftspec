@@ -850,7 +850,7 @@ driftspec-live serve design --open</pre>
 <script src="drawings.js"></script>  <!-- a drawing at rest and lit, shared with the viewer (DS-491) -->
 <script src="walkplayer.js"></script>  <!-- the walkthroughs' player, shared with the viewer (DS-696) -->
 <script type="module">
-import { start, ds, manual } from "./engine.js";
+import { start, ready, ds, manual } from "./engine.js";
 import { grammarMode } from "./highlight.js";
 
 const KEYWORDS = "if column package module class dataclass enum interface function sequence state diagram requirement verification constraint usecase outcome operation view rule definition loop alt opt else return on initial attempt fail fails failure realises from to in is not where for holds never otherwise scenario event operator participant local final many optional true false step owns refs shares abstract static const matches";
@@ -2255,11 +2255,13 @@ let marked = null;
 async function paintDocs() {
   if (!docs.guides) {
     ({ marked } = await import("./vendor/marked-12.0.2/marked.esm.js"));
+    await ready;  // the page's own address opens it before the engine has started (DS-804)
     docs.guides = manual("").guides.map((topic) => ({ topic, text: manual(topic).text }));
     for (const g of docs.guides) g.title = (/^# (.+)$/m.exec(g.text) || [0, g.topic])[1];
     $("docnav").innerHTML = docs.guides.map((g) => `<a data-doc="${escapeHtml(g.topic)}">${escapeHtml(g.title)}</a>`).join("");
     for (const a of $("docnav").querySelectorAll("a")) a.onclick = () => showDoc(a.dataset.doc, true);
   }
+  if (document.body.dataset.tab !== "docs") return;  // the reader moved on while the engine started
   showDoc(new URLSearchParams(location.search).get("doc") || docs.guides[0]?.topic, false);
 }
 
@@ -2353,7 +2355,7 @@ function showTab(tab, push) {
   // no size: placed again once the editor is on screen
   if (tab === "editor") requestAnimationFrame(() => { if (coach.el && coach.lesson) { coach.placed = -1; placeCoach(coach.lesson.steps[coach.step]); } });
   if (tab === "home") requestAnimationFrame(() => home.shown?.refresh());
-  if (tab === "docs") paintDocs();
+  if (tab === "docs") paintDocs().catch((e) => { $("docpage").textContent = `${ui("noEngine")}: ${e.message}`; });
   const url = new URL(location.href);
   if (tab === "home") url.searchParams.delete("tab"); else url.searchParams.set("tab", tab);
   history[push ? "pushState" : "replaceState"](null, "", url);
@@ -2374,6 +2376,7 @@ grammarMode(CodeMirror).then((mode) => {
   for (const doc of [EMPTY, ...Object.values(state.docs)]) doc.modeOption = mode;
   editor.setOption("mode", mode);
   if (home.shown) home.shown.setOption("mode", mode);
+  for (const code of $("docpage").querySelectorAll(".CodeMirror")) code.CodeMirror.setOption("mode", mode);
 });
 state.backend = backend;
 $("backend").textContent = ui(backend === "wasm" ? "engineWasm" : "engineDev");

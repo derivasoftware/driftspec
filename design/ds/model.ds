@@ -1011,6 +1011,15 @@ module ds {
         Revision 2: the commands are the manual's, a class of its own that reads the metamodel
         (Owner, 2026-11-23, DS-342).
       tags: manual, guides
+      verification VER-00831-1 {
+        status: draft
+        title: Tests open the playground's Docs tab from its own address before the engine has started, and find the guide once it has, or why it could not start
+        method: test
+        tests:
+          tests/integration/viewer/playground_docs.test.ts::painted before the engine has started, waits and shows the guide of the address
+          tests/integration/viewer/playground_docs.test.ts::left before the engine has started, does not take the address back
+          tests/integration/viewer/playground_docs.test.ts::says why when the engine cannot start
+      }
     }
 
     verification VER-00176-1 {
