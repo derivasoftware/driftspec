@@ -245,8 +245,9 @@ diagram REQ_Shop {
 ```
 
 A comparison of a field reads what its variable is bound to and never says what the variable is. Neither does a `not`.
-So every variable they read must be named somewhere else: by `for`, or by a relation, a kind or a containment in the
-same part (the `where`, the `never` or `holds`, or the same case of a definition). In the rule above, `for` names `r`.
+So every variable they read must be named somewhere else: by `for`, or by a relation, a kind, a containment or a
+definition, in the same part. The `never`, the `holds` and a table's columns can also use what the `where` named. The
+`where` cannot use what they name. In the rule above, `for` names `r`.
 A variable nothing names so is a finding (E-RULE-UNSAFE), and the rule or definition is not evaluated until it is fixed.
 A table has the same rule for its columns and its `where`: it stays empty until it is fixed.
 
