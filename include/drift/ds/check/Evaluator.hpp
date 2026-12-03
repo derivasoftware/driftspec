@@ -40,6 +40,8 @@ class Evaluator {
   /// How many findings a broken rule gets before the rest are counted in one; every breach is kept.
   static constexpr std::size_t kReportsPerRule = 10;
 
+  /// Reads a word that names an artefact or a top-level package as that entity, and no variable (REQ-00751-1).
+  void nameEntities();
   void computeDefinitions();
   void evaluateRule(const std::string& id, const model::Formula& formula);
   /// The bindings of a never rule's ranges and where for which its claim has an answer (DS-707), in the order the

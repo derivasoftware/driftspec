@@ -31,6 +31,7 @@ void Evaluator::report(model::Code code, const std::string& owner, const std::st
 
 std::vector<drift::core::finding::Finding> Evaluator::run() {
   if (facts_.formulas().empty()) return {};
+  nameEntities();
   facts_.index();
   for (const auto& f : facts_.formulas()) variables_.emplace(f.first, Variables(f.second));  // their slots, once (DS-381)
   for (const auto& f : facts_.formulas()) {
@@ -52,6 +53,46 @@ std::vector<drift::core::finding::Finding> Evaluator::run() {
   std::vector<drift::core::finding::Finding> out;
   out.swap(found_);
   return out;
+}
+
+// An artefact and a top-level package have an identity of one word, which reads as a variable: here the word becomes what it
+// names (REQ-00751-1)
+void Evaluator::nameEntities() {
+  std::map<std::string, model::Formula> formulas = facts_.formulas();
+  for (auto& pair : formulas) {
+    model::Formula& f = pair.second;
+    std::vector<std::vector<model::Literal>*> bodies{&f.where};
+    for (auto& c : f.claims) bodies.push_back(&c);
+    for (auto& c : f.cases) bodies.push_back(&c);
+    std::set<std::string> own(f.parameters.begin(), f.parameters.end());  // the formula's own variables
+    for (const auto& r : f.ranges) own.insert(r.variable);
+    for (auto& c : f.columns) {
+      own.insert(c.variable);
+      bodies.push_back(&c.body);
+    }
+    std::map<std::string, int> uses;  // in how many literals a word stands
+    for (const auto* body : bodies)
+      for (const auto& l : *body) {
+        std::set<std::string> here;
+        for (const auto& t : l.terms)
+          if (t.variable) here.insert(t.text);
+        for (const auto& word : here) ++uses[word];
+      }
+    bool changed = false;
+    for (auto* body : bodies)
+      for (auto& l : *body)
+        for (auto& t : l.terms) {
+          if (!t.variable || !t.field.empty() || !t.property.empty() || own.count(t.text)) continue;
+          if (l.form != model::LiteralForm::Relation && l.form != model::LiteralForm::In && l.form != model::LiteralForm::Call) continue;
+          const model::Entity* e = model_.find(t.text);
+          if (!e || e->expected) continue;
+          // an id is the artefact wherever it stands; a package's name used in two literals is a variable
+          if (!metamodel_.isArtefact(e->kind) && !(e->kind == model::Kind::Package && uses[t.text] == 1)) continue;
+          t.variable = false;
+          changed = true;
+        }
+    if (changed) model_.state(pair.first, f);
+  }
 }
 
 void Evaluator::computeDefinitions() {

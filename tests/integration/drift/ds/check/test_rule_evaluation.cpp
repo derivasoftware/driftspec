@@ -680,4 +680,40 @@ TEST_F(TestRuleEvaluation, AVariableThatHoldsATextAndIsUsedTwiceIsKept) {
   EXPECT_EQ(broken("      never named(c, n), named(d, n), d != c\n"), 2u);
 }
 
+// An artefact's id in a rule is that artefact (REQ-00751-1), not a variable that any requirement answers.
+TEST_F(TestRuleEvaluation, ARequirementNamedInARuleIsThatRequirement) {
+  load(
+      "package p {\n  requirement REQ-00001-1: one\n  requirement REQ-00002-1: two\n"
+      "  module m {\n    class A {\n      @requirement REQ-00002-1\n    }\n  }\n"
+      "  rule nothing-keeps-one {\n    @requirement REQ-00001-1\n    for class c in p\n    never c satisfies REQ-00001-1\n  }\n"
+      "  rule all-keep-one {\n    @requirement REQ-00001-1\n    for class c in p\n    holds c satisfies REQ-00001-1\n  }\n"
+      "  rule all-keep-two {\n    @requirement REQ-00001-1\n    for class c in p\n    holds c satisfies REQ-00002-1\n  }\n}\n");
+  EXPECT_EQ(messages("E-RULE-BROKEN"), (std::vector<std::string>{"p@all-keep-one is broken for c = p@m::A"}));
+}
+
+const char* const kTwoPackages =
+    "package core {\n  module m {\n    class A : ui@v::B { }\n    class C : A { }\n  }\n}\n"
+    "package ui {\n  module v {\n    class B { }\n  }\n}\n"
+    "package rules {\n  requirement REQ-00001-1: A thing shall be\n  rule r {\n    @requirement REQ-00001-1\n";
+
+// A package's name in a rule is that package (REQ-00751-1), not any box.
+TEST_F(TestRuleEvaluation, APackageNamedInARuleIsThatPackage) {
+  load(std::string(kTwoPackages) + "    for class c in core\n    never c inherits x, x in ui\n  }\n}\n");
+  ASSERT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+  EXPECT_NE(messages("E-RULE-BROKEN")[0].find("c = core@m::A"), std::string::npos);
+  model = drift::ds::model::Model{metamodel};
+  load(std::string(kTwoPackages) + "    for class c\n    holds c in core\n  }\n}\n");
+  ASSERT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+  EXPECT_NE(messages("E-RULE-BROKEN")[0].find("c = ui@v::B"), std::string::npos);
+}
+
+// A variable of the for, and a word that two literals share, stay variables though a package has that name.
+TEST_F(TestRuleEvaluation, AVariableNamedAsAPackageStaysAVariable) {
+  load(std::string(kTwoPackages) + "    for class ui in core\n    never ui inherits x, x in core\n  }\n}\n");
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);  // C inherits A, both of core
+  model = drift::ds::model::Model{metamodel};
+  load(std::string(kTwoPackages) + "    for class c in core\n    never c inherits ui, ui in core\n  }\n}\n");
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+}
+
 }  // namespace
