@@ -272,7 +272,7 @@ bool RuleValidator::validateBody(const std::string& id, const std::vector<model:
     for (const auto& t : l.terms) {
       if (t.variable || t.value) continue;
       const std::string entity = resolver_.resolve(t.text, scope);
-      if (entity.empty()) {
+      if (entity.empty() || (Facts::idShaped(t.text) && !facts_.declared(entity))) {
         report(model::Code::E_RULE_UNKNOWN, id, "names '" + t.text + "', which nothing declares", l.location);
         ok = false;
       }

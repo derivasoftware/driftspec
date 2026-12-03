@@ -147,6 +147,10 @@ class Facts {
   drift::core::finding::Location locationOf(const std::string& id) const;
   /// A field of an entity: its name, its identity or a field it writes; "" when the model holds none.
   std::string fieldOf(const std::string& id, const std::string& field) const;
+  /// Whether a text has the shape of an artefact's id: capitals, a number and a revision (REQ-00001-1).
+  static bool idShaped(const std::string& text);
+  /// Whether an entity is declared, and not only expected.
+  bool declared(const std::string& id) const;
   /// Whether some entity of the model writes a field.
   bool written(const std::string& field) const;
   /// Whether some entity of the model writes this value in a field.

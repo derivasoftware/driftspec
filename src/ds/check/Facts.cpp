@@ -1,6 +1,7 @@
 #include "drift/ds/check/Facts.hpp"
 
 #include <algorithm>
+#include <regex>
 #include <string_view>
 
 #include "drift/core/memory/Column.hpp"
@@ -164,6 +165,16 @@ drift::core::finding::Location Facts::locationOf(const std::string& id) const {
 std::string Facts::fieldOf(const std::string& id, const std::string& field) const {
   const model::Entity* e = model_.find(id);
   return !e ? "" : field == "name" ? e->name : field == "id" ? e->id : e->field(field);
+}
+
+bool Facts::idShaped(const std::string& text) {
+  static const std::regex kId("[A-Z]+-[0-9]+-[0-9]+");
+  return std::regex_match(text, kId);
+}
+
+bool Facts::declared(const std::string& id) const {
+  const model::Entity* e = model_.find(id);
+  return e && !e->expected;
 }
 
 bool Facts::written(const std::string& field) const {

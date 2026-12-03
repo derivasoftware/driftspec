@@ -94,11 +94,18 @@ void Evaluator::nameEntities() {
       for (auto& l : *body)
         for (auto& t : l.terms) {
           if (!t.variable || !t.field.empty() || !t.property.empty() || own.count(t.text)) continue;
-          if (l.form != model::LiteralForm::Relation && l.form != model::LiteralForm::In && l.form != model::LiteralForm::Call) continue;
           const model::Entity* e = model_.find(t.text);
-          if (!e || e->expected) continue;
-          // an id is the artefact wherever it stands; a package's name used in two literals is a variable
-          if (!metamodel_.isArtefact(e->kind) && !(e->kind == model::Kind::Package && uses[t.text] == 1)) continue;
+          const bool declared = e && !e->expected;
+          // an id is the artefact wherever it stands, one nothing declares too: the validator tells that one
+          const bool id = Facts::idShaped(t.text) || (declared && metamodel_.isArtefact(e->kind));
+          const bool takes =
+              l.form == model::LiteralForm::Relation || l.form == model::LiteralForm::In || l.form == model::LiteralForm::Call;
+          const bool compared = l.form == model::LiteralForm::Equal || l.form == model::LiteralForm::NotEqual;
+          const bool reads =
+              std::any_of(l.terms.begin(), l.terms.end(), [](const model::Term& o) { return !o.field.empty() || !o.property.empty(); });
+          if (!(takes || (id && compared && !reads))) continue;
+          // a package's name used in two literals is a variable
+          if (!id && !(declared && e->kind == model::Kind::Package && uses[t.text] == 1)) continue;
           t.variable = false;
           changed = true;
         }

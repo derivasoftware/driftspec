@@ -890,4 +890,35 @@ TEST_F(TestRuleEvaluation, AWordInAColumnsWhereCountsOnce) {
             (Rows{{"REQ-00001-1", "ui@v::B", "one"}}));
 }
 
+// An id in a rule is that artefact, after = and != too, and one nothing declares is told (REQ-00751-1): both were any
+// requirement, so a typo gave a wrong answer.
+TEST_F(TestRuleEvaluation, AnIdIsThatArtefactOrIsTold) {
+  const auto check = [this](const std::string& claim) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1: one\n  requirement REQ-00002-1: two\n  module m {\n"
+        "    class A {\n      @requirement REQ-00002-1\n      @requirement REQ-00009-1\n    }\n  }\n"
+        "  rule r {\n    @requirement REQ-00001-1\n    for class c in p\n    " +
+        claim + "\n  }\n}\n");
+    return std::make_pair(messages("E-RULE-BROKEN").size(), messages("E-RULE-UNKNOWN").size());
+  };
+  using Told = std::pair<std::size_t, std::size_t>;  // broken, unknown
+  EXPECT_EQ(check("never c satisfies q, q = REQ-00001-1"), Told(0, 0));
+  EXPECT_EQ(check("never c satisfies q, q = REQ-00002-1"), Told(1, 0));
+  EXPECT_EQ(check("never c satisfies q, q != REQ-00001-1, q is requirement"), Told(1, 0));
+  EXPECT_EQ(check("never not c satisfies REQ-00001-1"), Told(1, 0));
+  EXPECT_EQ(check("never c satisfies REQ-00008-1"), Told(0, 1));  // nothing says it
+  EXPECT_EQ(check("holds c satisfies REQ-00009-1"), Told(0, 1));  // said by A, declared by nothing
+  EXPECT_EQ(check("never c satisfies REQ-00002-2"), Told(0, 1));  // another revision
+}
+
+// What one case of a definition says of a variable says nothing of another case (REQ-00753-1).
+TEST_F(TestRuleEvaluation, ACaseIsNotToldForWhatAnotherSaysOfItsVariable) {
+  load(
+      "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n    class A { }\n    class B : A { }\n"
+      "    definition half(c) {\n      title: either\n      if c is requirement, c inherits x\n      if c inherits y\n    }\n  }\n}\n");
+  ASSERT_EQ(messages("W-RULE-NEVER-MATCHES").size(), 1u);
+  EXPECT_NE(messages("W-RULE-NEVER-MATCHES")[0].find("c inherits x"), std::string::npos);
+}
+
 }  // namespace

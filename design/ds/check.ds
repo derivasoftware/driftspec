@@ -545,7 +545,8 @@ module ds {
       @refines REQ-00096-1
       title: A word in a rule that names an artefact, or a top-level package in one literal, shall be that entity
       text:
-        In a relation, an in or a definition applied. A variable of a for, a parameter and a table's column stay
+        In a relation, an in or a definition applied, and an id after = or != too. An id that nothing declares, or of another
+        revision, is told as unknown. A variable of a for, a parameter and a table's column stay
         variables. A package's name used in two literals of the rule is a variable too. Each case of a definition
         is counted alone.
       rationale:
@@ -557,6 +558,7 @@ module ds {
         method: test
         tests:
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ARequirementNamedInARuleIsThatRequirement
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AnIdIsThatArtefactOrIsTold
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.APackageNamedInARuleIsThatPackage
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.APackageNamedOnceInEachCaseIsThatPackage
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AVariableNamedAsAPackageStaysAVariable
@@ -573,7 +575,7 @@ module ds {
         value the design writes, though the field does not list it.
       rationale:
         Such a rule can never fire, or always holds, in silence. A rule on a field nobody writes yet could also be broken
-        (holds c.owner != ""): it is told too, which is for the Owner to decide. A misspelt relation or kind was told already (COR-04, DS-801).
+        (holds c.mentor != ""): it is told too, which is for the Owner to decide. A misspelt relation or kind was told already (COR-04, DS-801).
       verification VER-00752-1 {
         status: draft
         title: An integration test confirms a misspelt field, value and kind are told, and that fields and values that can be are not
@@ -600,6 +602,7 @@ module ds {
         method: test
         tests:
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ATableSaysWhichRulesWereNotEvaluated
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ACaseIsNotToldForWhatAnotherSaysOfItsVariable
       }
     }
 
@@ -746,6 +749,8 @@ module ds {
       + scopeOf(id: std::string) -> std::string
       + locationOf(id: std::string) -> driftcore@drift@core::finding::Location
       + fieldOf(id: std::string, field: std::string) -> std::string
+      + static idShaped(text: std::string) -> bool           // the shape of an artefact's id
+      + declared(id: std::string) -> bool
       + written(field: std::string) -> bool                // whether some entity writes it
       + written(field: std::string, value: std::string) -> bool
       + propertyOf(id: std::string, property: std::string) -> std::string {     // name(x), id(x), kind(x) (DS-403)
