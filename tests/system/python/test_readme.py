@@ -30,3 +30,9 @@ class TestReadme:
             (tmp_path / workspace / f"{workspace}.ds").write_text(example, encoding="utf-8")
             done = subprocess.run([ds_binary(), *command.split()[1:]], cwd=tmp_path, capture_output=True, text=True, check=False)
             assert (done.stdout + done.stderr).splitlines() == shown, command
+
+    def test_the_build_instructions_install_what_the_viewer_tests_use(self):
+        for name in ("README.md", "CONTRIBUTING.md"):  # without npm ci, ctest's viewer_tours fails on a clean checkout (DS-824)
+            blocks = re.findall(r"^```bash\n(.*?)^```", (ROOT / name).read_text(encoding="utf-8"), re.S | re.M)
+            (build,) = [b for b in blocks if "ctest --test-dir build" in b]
+            assert "npm ci" in build and build.index("npm ci") < build.index("ctest"), name
