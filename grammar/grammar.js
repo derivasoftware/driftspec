@@ -280,7 +280,7 @@ module.exports = grammar({
     annotation: $ => seq('@', field('kind', $.name), field('target', $.qualified_name)),
     field: $ => seq(field('key', $.name), optional(field('code', $.number)), ':', optional(field('value', choice($.block_text, $.line_text)))),
     // a comment starts where the value starts or after a space, so a URL is kept whole (DS-806): a word holds any slashes
-    line_text: $ => /(\/[^\/\s]\/*|\/[ \t]|[^\s\/]\/*|[ \t\r])+/,
+    line_text: $ => /(\/[^ \t\r\n\f\v\/]\/*|\/[ \t\r\f\v]|[^ \t\r\n\f\v\/]\/*|[ \t\r\f\v])+/,
     // `pkg@` is one token (no space): `Model` followed by an `@requirement` line is never a package prefix
     qualified_name: $ => seq(repeat(field('package', $.package_prefix)), $.name, repeat(seq('::', choice($.name, '*')))),
     package_prefix: $ => token(seq(NAME, '@')),

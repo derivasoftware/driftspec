@@ -29,7 +29,7 @@ class TestLineFields : public ::testing::Test {
 
 TEST_F(TestLineFields, AnAddressIsKeptWhole) {
   for (const char* written :
-       {"see https://example.com/spec for it", "http://a.b/c//d twice", "file:///etc/x", "/usr//lib", "a/b and 1 / 2"})
+       {"see https://example.com/spec for it", "http://a.b/c//d twice", "file:///etc/x", "/usr//lib", "a/b and 1 / 2", "a\fb\vc\u00a0d"})
     EXPECT_EQ(titleOf(written), written);
 }
 
