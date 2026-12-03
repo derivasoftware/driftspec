@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <chrono>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -587,6 +588,51 @@ TEST_F(TestRuleEvaluation, ATableThatComparesAFieldAnswersAlikeAndAnUnclearColum
   EXPECT_EQ(messages("E-RULE-UNSAFE").size(), 1u);
   EXPECT_TRUE(rows("", "y where y.name = \"A\"").empty());
   EXPECT_EQ(messages("E-RULE-UNSAFE").size(), 1u);
+}
+
+// A definition of 1,200 tuples, each reached through every one of 2,400 classes (REQ-00720-1): one way to each is enough.
+TEST_F(TestRuleEvaluation, EachTupleOfADefinitionIsFoundOnce) {
+#ifdef DS_EVIDENCE_BUILD
+  GTEST_SKIP() << "the evidence build measures no speed; cpp-test runs the budget";
+#endif
+  std::ostringstream ws;
+  ws << "package p {\n  requirement REQ-00001-1: No tiny class shall have company\n  module wide {\n";
+  for (int c = 0; c < 2400; ++c) ws << "    class W" << c << (c > 0 && c <= 1200 ? " : W" + std::to_string(c - 1) : "") << " { }\n";
+  ws << "    definition company(a) {\n      title: a inherits, and shares its box with a class\n"
+     << "      if a inherits b, a in s, x in s, x is class\n    }\n"
+     << "    rule none-has-company {\n      title: no class has company\n      @requirement REQ-00001-1\n"
+     << "      for class c in p\n      never company(c), c inherits y, name(y) = \"W0\"\n    }\n  }\n}\n";
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  binder.bind(parser.parseText("a.ds", ws.str()));
+  const auto checker = drift::ds::check::CheckerFactory::make(model, metamodel);
+  const auto start = std::chrono::steady_clock::now();
+  checker->run(binder.notes());
+  const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+  RecordProperty("ms", static_cast<int>(ms));
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+  EXPECT_LT(ms, 100) << "a definition of 1,200 tuples took " << ms << " ms";
+}
+
+// Finding each tuple once loses none (REQ-00720-1): tuples that share one name, one reached in several ways, and one
+// reached only through the definition itself.
+TEST_F(TestRuleEvaluation, FindingEachTupleOnceLosesNone) {
+  const std::string classes =
+      "package p {\n  requirement REQ-00001-1: No class shall reach another\n  module m {\n"
+      "    class D { }\n    class B : D { }\n    class C : D { }\n    class A : B, C { }\n"
+      "    definition reaches(a, b) {\n      title: a inherits b, at any depth\n      if a inherits b\n"
+      "      if a inherits x, reaches(x, b)\n    }\n";
+  std::set<std::string> broken;
+  for (const std::string from : {"A", "B", "C", "D"})
+    for (const std::string to : {"A", "B", "C", "D"}) {
+      model = drift::ds::model::Model{metamodel};
+      load(classes +
+           "    rule none {\n      title: none\n      @requirement REQ-00001-1\n      for class c in p\n      never reaches(c, x), name(c) "
+           "= \"" +
+           from + "\", name(x) = \"" + to + "\"\n    }\n  }\n}\n");
+      if (!messages("E-RULE-BROKEN").empty()) broken.insert(from + to);
+    }
+  EXPECT_EQ(broken, (std::set<std::string>{"AB", "AC", "AD", "BD", "CD"}));
 }
 
 }  // namespace
