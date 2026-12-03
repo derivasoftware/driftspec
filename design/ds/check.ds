@@ -485,19 +485,36 @@ module ds {
       tags: rules, check, memory
       status: draft
       @refines REQ-00096-1
-      title: The facts shall keep each tuple a definition holds once, as names they keep, and list them in the order of the names
+      title: The facts shall keep each tuple a definition holds once, as names they keep
       text:
-        A tuple is told by its names: the same texts from other places are the same tuple. A name that is none of the
-        model's is kept by the facts too. No name is copied for a tuple.
+        A tuple is told by its names: the same texts from other places are the same tuple. A name is copied at most once,
+        the first time it is met, and only when it is none of the model's.
       rationale:
-        A set of vectors of texts made a block per tuple and one per text, and compared texts to find a tuple again. The
-        order is part of the answer: the first answer of a walk is the witness a breach names (CST-00015-1, DS-770).
+        A set of vectors of texts made a block per tuple and one per text, and compared texts to find a tuple again (DS-770).
+        It keeps where a name is, not its id: a binding of the solver is a place, so a tuple's names are bound as they are,
+        and a name that is none of the model's has a place but no id.
       verification VER-00726-1 {
         status: draft
-        title: An integration test confirms a definition's tuples are held once, in the order of the names, as the facts' own names
+        title: An integration test confirms a definition's tuple is kept once, whatever place its texts come from, as the facts' own names
         method: test
         tests:
-          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.WhatADefinitionHoldsIsItsTuplesOnceInTheOrderOfTheNamesWhereTheyAreKept
+          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.ATupleOfADefinitionIsKeptOnceAsTheFactsOwnNames
+      }
+    }
+
+    requirement REQ-00727-1 {
+      tags: rules, check
+      status: draft
+      @refines REQ-00096-1
+      title: The facts shall list the tuples a definition holds in the order of the names
+      rationale:
+        The order is part of the answer: the first answer of a walk is the witness a breach names (CST-00015-1, DS-770).
+      verification VER-00727-1 {
+        status: draft
+        title: An integration test confirms a definition's tuples come in the order of the names, one that is none of the model's among them
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.TheTuplesOfADefinitionComeInTheOrderOfTheNames
       }
     }
 
@@ -636,6 +653,7 @@ module ds {
 
     class Extension {                        // what a definition holds: its tuples flat, each once, in the order of the names (DS-770)
       @requirement REQ-00726-1
+      @requirement REQ-00727-1
       - refs names_: std::vector<std::string>
       - arity_: std::size_t
       - flat_: std::vector<const std::string*>

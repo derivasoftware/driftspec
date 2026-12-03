@@ -225,7 +225,7 @@ TEST_F(TestFactsIds, AKnownBoxSmallerThanARelationIsWalkedFirst) {
   EXPECT_EQ(found, (Names{z, z, a}));  // as the module holds them; the pairs would come a first
 }
 
-TEST_F(TestFactsIds, WhatADefinitionHoldsIsItsTuplesOnceInTheOrderOfTheNamesWhereTheyAreKept) {  // REQ-00726-1
+TEST_F(TestFactsIds, ATupleOfADefinitionIsKeptOnceAsTheFactsOwnNames) {  // REQ-00726-1
   Facts facts(model, metamodel);
   facts.index();
   const std::string copyOfA = a, copyOfZ = z, other = "p@m::Other", copyOfOther = other;
@@ -236,11 +236,19 @@ TEST_F(TestFactsIds, WhatADefinitionHoldsIsItsTuplesOnceInTheOrderOfTheNamesWher
   EXPECT_FALSE(facts.derive("p@m::d", {&copyOfOther}));  // a text that is no name of the model too
   const drift::ds::check::Extension& held = *facts.derived("p@m::d");
   ASSERT_EQ(held.size(), 3u);
-  EXPECT_EQ(*held.row(0)[0], a);
-  EXPECT_EQ(*held.row(1)[0], other);
-  EXPECT_EQ(*held.row(2)[0], z);
   EXPECT_EQ(held.row(0)[0], facts.ofKind("class")[0]);  // the facts' own name, not a copy
   EXPECT_NE(held.row(1)[0], &other);                    // nor the caller's text, which may go
+}
+
+TEST_F(TestFactsIds, TheTuplesOfADefinitionComeInTheOrderOfTheNames) {  // REQ-00727-1
+  Facts facts(model, metamodel);
+  facts.index();
+  const std::string other = "p@m::Other";  // no name of the model, between B and Z
+  for (const std::string* name : {&z, &other, &a, &b}) facts.derive("p@m::d", {name});
+  const drift::ds::check::Extension& held = *facts.derived("p@m::d");
+  Names listed;
+  for (std::size_t k = 0; k < held.size(); ++k) listed.push_back(*held.row(k)[0]);
+  EXPECT_EQ(listed, (Names{a, b, other, z}));
 }
 
 }  // namespace

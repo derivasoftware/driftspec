@@ -35,9 +35,14 @@ void Extension::grow() {
 }
 
 std::size_t Extension::hash(const std::string* const* tuple) const {
-  std::size_t h = arity_;  // by place: it only says where a row is found again, never in what order rows are read
-  for (std::size_t i = 0; i < arity_; ++i) h = h * 1000003u ^ std::hash<const std::string*>()(tuple[i]);
-  return h ^ (h >> 17);
+  // by place: it only says where a row is found again, never in what order rows are read. Places are evenly spaced, so
+  // their low bits are alike: each step multiplies, and brings the high bits down to where the table looks
+  std::uint64_t h = arity_;
+  for (std::size_t i = 0; i < arity_; ++i) {
+    h = (h ^ std::hash<const std::string*>()(tuple[i])) * 0x9E3779B97F4A7C15ull;
+    h ^= h >> 32;
+  }
+  return static_cast<std::size_t>(h);
 }
 
 bool Extension::before(const std::string* a, const std::string* b) const {
