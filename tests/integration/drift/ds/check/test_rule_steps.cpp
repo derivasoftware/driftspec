@@ -14,7 +14,8 @@
 
 namespace {
 
-constexpr std::size_t kPerEntity = 1'000'000;  // steps deciding the rules may take per entity of the model (CST-00719-1)
+// steps deciding the rules may take per entity of the model (CST-00719-1). 0 until CI has counted them (DS-783)
+constexpr std::size_t kPerEntity = 0;
 
 /// Deciding the rules of DriftSpec's own design takes a bounded number of steps: a count, the same on every machine.
 TEST(TestRuleSteps, DecidingTheRulesOfDriftspecsDesignTakesAtMostItsBudgetOfSteps) {
