@@ -1,6 +1,7 @@
 """driftspec-lsp: a language server for .ds files, on the Python face (DS-85).
 
-    python -m driftspec.lsp        # speaks LSP on stdin/stdout
+    driftspec-lsp                  # speaks LSP on stdin/stdout: an editor starts it
+    driftspec-lsp --version        # the version, then nothing; --help prints this text
 
 The workspace is every .ds file under the root the editor opens, with the buffers it holds on
 top: unsaved text is what is checked. On every change the workspace is loaded again in place and
@@ -18,9 +19,11 @@ import asyncio
 import json
 import os
 import re
+import sys
 from urllib.parse import unquote, urlparse
 
 from lsprotocol import types as lsp
+from pygls.exceptions import JsonRpcInvalidParams
 from pygls.lsp.server import LanguageServer
 
 import driftspec
@@ -93,6 +96,11 @@ def range_of(location: driftspec.Location, source: str | bytes) -> lsp.Range:
         return len(raw[:at].decode("utf-8", "replace")) + max(at - len(raw), 0)
 
     return lsp.Range(lsp.Position(line, chars(start)), lsp.Position(line, max(chars(end), chars(start) + 1)))
+
+
+def is_index(value) -> bool:
+    """Whether a command's argument is a line or a character: a whole number from 0, as a number or as text."""
+    return not isinstance(value, bool) and str(value).isdecimal()
 
 
 def optional(rest: tuple) -> tuple[int, str]:
@@ -225,8 +233,8 @@ class DesignServer:
         self.ls.feature(lsp.TEXT_DOCUMENT_HOVER)(self.handler(self.hover))
         self.ls.feature(lsp.TEXT_DOCUMENT_COMPLETION)(self.handler(self.completion))
         self.ls.feature(lsp.TEXT_DOCUMENT_DOCUMENT_SYMBOL)(self.handler(self.symbols))
-        self.ls.command("driftspec.draw")(self.command(self.draw))
-        self.ls.command("driftspec.view")(self.command(self.view))
+        self.ls.command("driftspec.draw")(self.command("driftspec.draw", self.draw))
+        self.ls.command("driftspec.view")(self.command("driftspec.view", self.view))
 
     @staticmethod
     def handler(feature):
@@ -238,9 +246,13 @@ class DesignServer:
         return handle
 
     @staticmethod
-    def command(feature):
-        """A command as pygls registers it: a function of its own, taking the server and the command's arguments."""
+    def command(name: str, feature):
+        """A command as pygls registers it: a function of its own, taking the server and the command's arguments. One
+        sent without its place is told what it takes (DS-821)."""
         def run(ls: LanguageServer, *args):
+            if len(args) < 3 or not isinstance(args[0], str) or not all(is_index(a) for a in args[1:3]):
+                raise JsonRpcInvalidParams(f"{name} takes [uri, line, character], then a width and a word if you like; "
+                                           "line and character are whole numbers counted from 0")
             return feature(ls, *args)
 
         return run
@@ -406,8 +418,14 @@ class DesignServer:
         return {"path": out, "focus": focus}
 
 
-def main() -> None:
-    DesignServer().ls.start_io()
+def main(argv: list[str] | None = None) -> None:
+    args = sys.argv[1:] if argv is None else argv
+    if "--help" in args or "-h" in args:
+        print(__doc__)
+    elif "--version" in args:
+        print(f"driftspec-lsp {driftspec.__version__}")
+    else:  # an editor may pass --stdio, which is what it does
+        DesignServer().ls.start_io()
 
 
 if __name__ == "__main__":

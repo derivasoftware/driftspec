@@ -6,6 +6,7 @@ import json
 import os
 
 import driftspec.live_http as live_http
+import driftspec
 from driftspec.live import Command, asking, main
 from live_fixtures import no_browser, session, ws  # noqa: F401 (fixtures)
 
@@ -74,3 +75,8 @@ class TestMain:
         main(["serve", ws, "--open", "--port", "4800"])
         assert served[-1] == "served" and no_browser == ["http://localhost:4800/"]
         assert threads[0].__self__.workspace == os.path.realpath(ws)
+
+
+def test_main_says_its_version(capsys):
+    main(["--version"])
+    assert capsys.readouterr().out == f"driftspec-live {driftspec.__version__}\n"

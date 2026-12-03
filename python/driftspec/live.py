@@ -29,6 +29,7 @@ from __future__ import annotations
 import json
 import sys
 
+import driftspec
 from driftspec.live_contract import LIVE, Operation
 from driftspec.live_http import browser_open, handler_for, serve
 from driftspec.live_mcp import TOOLS, call, mcp, tool
@@ -85,7 +86,9 @@ COMMANDS = {
 
 def main(argv: list[str] | None = None) -> None:
     command = Command(sys.argv[1:] if argv is None else argv)
-    if command.name in COMMANDS:
+    if command.name == "--version":
+        print(f"driftspec-live {driftspec.__version__}")
+    elif command.name in COMMANDS:
         COMMANDS[command.name](command)
     else:
         print(__doc__)

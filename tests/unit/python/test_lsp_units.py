@@ -10,9 +10,9 @@ from lsprotocol import types as lsp
 
 import driftspec
 import driftspec.lsp as server
-from driftspec.lsp import DesignServer, Editor, Kinds, holds_ds, location_of, main, optional, path_of, range_of, uri_of
+from driftspec.lsp import DesignServer, Editor, Kinds, holds_ds, is_index, location_of, main, optional, path_of, range_of, uri_of
 
-__covers__ = (DesignServer, Editor, Kinds, path_of, uri_of, holds_ds, location_of, range_of, optional, main)
+__covers__ = (DesignServer, Editor, Kinds, path_of, uri_of, holds_ds, location_of, range_of, is_index, optional, main)
 
 DESIGN = (
     "package p {\n"
@@ -373,5 +373,14 @@ class TestKinds:
 def test_main_speaks_on_stdio(monkeypatch):
     spoke = []
     monkeypatch.setattr(server.LanguageServer, "start_io", lambda self: spoke.append(True))
-    main()
-    assert spoke == [True]
+    main([])
+    main(["--stdio"])  # what an editor may pass
+    assert spoke == [True, True]
+
+
+def test_main_says_its_version_and_its_help_and_does_not_wait(monkeypatch, capsys):
+    monkeypatch.setattr(server.LanguageServer, "start_io", lambda self: pytest.fail("the server started"))
+    main(["--version"])
+    assert capsys.readouterr().out == f"driftspec-lsp {driftspec.__version__}\n"
+    main(["--help"])
+    assert "driftspec-lsp" in capsys.readouterr().out
