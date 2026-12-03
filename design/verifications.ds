@@ -492,4 +492,14 @@ package driftspec {
       tests/system/python/test_readme.py::TestReadme::test_the_example_prints_what_the_readme_shows
   }
 
+  verification VER-00832-1 {
+    status: draft
+    @requirement SREQ-00012-1
+    title: System tests run every command the using chapter lists, and find each output it shows exactly as ds prints it
+    method: test
+    tests:
+      tests/system/python/test_manual_commands.py::TestManualCommands::test_every_command_of_the_list_runs
+      tests/system/python/test_manual_commands.py::TestManualCommands::test_what_the_chapter_shows_is_what_ds_prints
+  }
+
 }

@@ -172,7 +172,8 @@ diagram SEQ_SoldOut {
 ## One call inside another
 
 When a sequence calls an operation that has a sequence of its own, the diagram can follow it.
-`depth:` says how far: `1` stays at the surface, `*` goes all the way down. Each call it expands is
+`depth:` says how far: `0`, or no `depth:`, follows no call, `1` goes one level down and `*` goes all the way down.
+Each call it expands is
 drawn with its callee's body in a frame that names it, `call Cart::total`, so where the body starts and ends is
 drawn, the frames inside it included.
 
@@ -267,8 +268,8 @@ the function's name; its signature is what it says when pointed at, and a privat
 ## A behaviour's calls by depth: a call tree
 
 `kind: calltree` follows one behaviour down: a box for each call its sequence writes, then for each
-call of what it calls, in rows by depth and in the order written. `depth:` says how deep, as in a
-sequence diagram (one level when it is not written, `*` for every level).
+call of what it calls, in rows by depth and in the order written. `depth:` says how deep: `*` for
+every level, and one level when it is not written (a sequence diagram follows none).
 
 ```ds
 package walk {
