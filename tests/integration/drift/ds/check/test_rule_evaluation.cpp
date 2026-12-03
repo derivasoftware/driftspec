@@ -856,4 +856,24 @@ TEST_F(TestRuleEvaluation, AColumnWaitsForTheOneThatFindsItsVariable) {
             (Rows{{"REQ-00001-1", "p@m::A", "p@m::B"}}));
 }
 
+// The where of a column is written once, though kept twice: a word in it counts once (REQ-00750-1, REQ-00751-1, REQ-00754-1).
+TEST_F(TestRuleEvaluation, AWordInAColumnsWhereCountsOnce) {
+  using Rows = std::vector<std::vector<std::string>>;
+  const auto rows = [this](const std::string& table) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1 {\n    status: draft\n    title: one\n  }\n  module m {\n"
+        "    class A {\n      @requirement REQ-00001-1\n    }\n  }\n}\npackage ui {\n  module v {\n"
+        "    class B {\n      @requirement REQ-00001-1\n    }\n  }\n}\n\n"
+        "diagram TB_T {\n  kind: table\n  for requirement q in p\n  column id: q.id\n" +
+        table + "}\n");
+    return model.tables().empty() ? Rows{} : model.tables().begin()->second.rows;
+  };
+  EXPECT_TRUE(rows("  column by: x.id where x satisfies q, q.status = draft\n").empty());
+  EXPECT_EQ(messages("E-RULE-UNSAFE").size(), 1u);
+  EXPECT_EQ(rows("  column by: x.id where x satisfies q, x in ui\n"), (Rows{{"REQ-00001-1", "ui@v::B"}}));
+  EXPECT_EQ(rows("  column by: x.id where x satisfies q\n  column own: q.title where x in ui\n"),
+            (Rows{{"REQ-00001-1", "ui@v::B", "one"}}));
+}
+
 }  // namespace

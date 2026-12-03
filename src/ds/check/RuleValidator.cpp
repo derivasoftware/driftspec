@@ -59,7 +59,7 @@ bool RuleValidator::validate(const std::string& id, const model::Formula& formul
   std::vector<std::string> named = ranged;
   all.push_back(formula.where);
   for (const auto& column : formula.columns) {
-    all.push_back(column.body);
+    if (column.form != "field" && column.form != "property") all.push_back(column.body);  // theirs is in the where already
     named.push_back(column.variable);
   }
   if (kind == model::Kind::Diagram) {

@@ -622,6 +622,7 @@ module ds {
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AColumnsWhereIsCheckedAsTheTablesIs
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AFilterThatUsesAColumnsVariableKeepsItsWhere
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AColumnWaitsForTheOneThatFindsItsVariable
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AWordInAColumnsWhereCountsOnce
       }
     }
 

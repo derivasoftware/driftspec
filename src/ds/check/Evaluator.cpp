@@ -62,14 +62,15 @@ void Evaluator::nameEntities() {
   std::map<std::string, model::Formula> formulas = facts_.formulas();
   for (auto& pair : formulas) {
     model::Formula& f = pair.second;
-    std::vector<std::vector<model::Literal>*> bodies{&f.where};
+    std::vector<std::vector<model::Literal>*> bodies{&f.where};   // what is written, each once
+    std::vector<std::vector<model::Literal>*> copies{&f.filter};  // and the parts of a table's where kept apart (REQ-00754-1)
     for (auto& c : f.claims) bodies.push_back(&c);
     for (auto& c : f.cases) bodies.push_back(&c);
     std::set<std::string> own(f.parameters.begin(), f.parameters.end());  // the formula's own variables
     for (const auto& r : f.ranges) own.insert(r.variable);
     for (auto& c : f.columns) {
       own.insert(c.variable);
-      bodies.push_back(&c.body);
+      (c.form == "field" || c.form == "property" ? copies : bodies).push_back(&c.body);
     }
     std::map<std::string, int> uses;  // in how many literals a word stands
     for (const auto* body : bodies)
@@ -80,6 +81,7 @@ void Evaluator::nameEntities() {
         for (const auto& word : here) ++uses[word];
       }
     bool changed = false;
+    bodies.insert(bodies.end(), copies.begin(), copies.end());
     for (auto* body : bodies)
       for (auto& l : *body)
         for (auto& t : l.terms) {
