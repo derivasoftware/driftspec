@@ -18,6 +18,7 @@ using drift::ds::model::LiteralForm;
 /// The model as facts (DS-380): what a rule is evaluated over, read once from the model.
 class TestFacts : public ::testing::Test {
  protected:
+  const std::string kA = "p@m::A";
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
 
@@ -123,8 +124,8 @@ TEST_F(TestFacts, WhatTheEvaluatorRecordsIsReadBack) {
   EXPECT_EQ(identity, "p@m::A");
   EXPECT_EQ(facts.definitionOf("p@m::r", "d"), "p@m::d");
   EXPECT_EQ(facts.derived("p@m::d"), nullptr);
-  EXPECT_TRUE(facts.derive("p@m::d", {"p@m::A"}));
-  EXPECT_FALSE(facts.derive("p@m::d", {"p@m::A"}));  // already held
+  EXPECT_TRUE(facts.derive("p@m::d", {&kA}));
+  EXPECT_FALSE(facts.derive("p@m::d", {&kA}));  // already held
   EXPECT_EQ(facts.derived("p@m::d")->size(), 1u);
 }
 
@@ -133,10 +134,10 @@ TEST_F(TestFacts, WhileASolveReadsTheFactsRefuseToGrow) {
   drift::ds::check::Facts facts(model, metamodel);
   facts.reading();
   EXPECT_THROW(facts.record("p@m::r", "A", "p@m::A"), std::logic_error);
-  EXPECT_THROW(facts.derive("p@m::d", {"p@m::A"}), std::logic_error);
+  EXPECT_THROW(facts.derive("p@m::d", {&kA}), std::logic_error);
   facts.done();
   facts.record("p@m::r", "A", "p@m::A");
-  EXPECT_TRUE(facts.derive("p@m::d", {"p@m::A"}));
+  EXPECT_TRUE(facts.derive("p@m::d", {&kA}));
 }
 
 TEST_F(TestFacts, AScopedRangeReadsWhatItsScopeHoldsInTheOrderAndStorageOfItsKind) {

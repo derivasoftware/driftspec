@@ -70,10 +70,10 @@ void Evaluator::computeDefinitions() {
         for (const auto& p : f.parameters) parameters.push_back(variables.slotOf(p));
         for (const auto& c : f.cases) {
           for (const auto& b : solver_.solveDistinct(d, c, variables, parameters)) {
-            std::vector<std::string> t;
+            std::vector<const std::string*> t;
             t.reserve(parameters.size());
-            for (const int p : parameters) t.push_back(*b[static_cast<std::size_t>(p)]);
-            if (facts_.derive(d, std::move(t))) changed = true;  // built once and moved in (DS-706)
+            for (const int p : parameters) t.push_back(b[static_cast<std::size_t>(p)]);
+            if (facts_.derive(d, std::move(t))) changed = true;
           }
         }
       }

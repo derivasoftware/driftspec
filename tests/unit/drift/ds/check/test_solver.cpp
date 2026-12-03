@@ -19,6 +19,7 @@ using drift::ds::model::LiteralForm;
 /// A body answered over the facts alone (DS-380): every binding that makes each literal true.
 class TestSolver : public ::testing::Test {
  protected:
+  const std::string kA = "p@m::A";
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
 
@@ -90,7 +91,7 @@ TEST_F(TestSolver, ADefinitionAnswersWhatIsDerivedForIt) {
   drift::ds::check::Facts facts(model, metamodel);
   facts.index();
   facts.record("p@m::r", "call:d", "p@m::d");
-  facts.derive("p@m::d", {"p@m::A"});
+  facts.derive("p@m::d", {&kA});
   const drift::ds::check::Solver solver(facts);
   const auto answers = named(solver, {literal(LiteralForm::Call, "d", {{"x", true}})});
   ASSERT_EQ(answers.size(), 1u);

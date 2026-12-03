@@ -220,7 +220,7 @@ std::size_t Solver::extent(const model::Literal& l, const CompiledBody& compiled
     case Form::Call: {
       if (all) return 0;
       if (known > 0) return kLookup;
-      const std::set<std::vector<std::string>>* ext = facts_.derived(compiled.calls[at] ? *compiled.calls[at] : std::string());
+      const Extension* ext = facts_.derived(compiled.calls[at] ? *compiled.calls[at] : std::string());
       return ext ? ext->size() : 0;
     }
     case Form::In:
@@ -358,7 +358,7 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
     case Form::Call: {
       const std::string* definition = compiled.calls[at];  // resolved once (DS-507)
       static const std::string kNone;                      // a call to no definition asks for "", as a name: never a copy of one (DS-706)
-      const std::set<std::vector<std::string>>* ext = facts_.derived(definition ? *definition : kNone);
+      const Extension* ext = facts_.derived(definition ? *definition : kNone);
       if (!ext) break;
       // what the bindings already fix is tested before anything is copied, and a fixed first argument visits only
       // the tuples that begin with it: they lie together in the ordered extension, in the order a full pass meets
@@ -367,20 +367,20 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
       for (std::size_t i = 0; i < l.terms.size(); ++i)
         if (const std::string* v = value(l.terms[i], slots[i], constants[i], bindings)) fixed.push_back({i, v});
       const bool byFirst = !fixed.empty() && fixed.front().first == 0;
-      if (byFirst) probe_.front() = *fixed.front().second;  // in place: the probe keeps its capacity (DS-706)
-      auto tuple = byFirst ? ext->lower_bound(probe_) : ext->begin();
-      for (; tuple != ext->end(); ++tuple) {
-        if (byFirst && ((*tuple).empty() || (*tuple)[0] != *fixed.front().second)) break;
-        if (tuple->size() != l.terms.size()) continue;
+      if (ext->size() > 0 && ext->arity() != l.terms.size()) break;
+      std::vector<int> set;  // the slots a tuple filled, one buffer for the walk
+      for (std::size_t k = byFirst ? ext->lowerBound(*fixed.front().second) : 0; k < ext->size(); ++k) {
+        const std::string* const* tuple = ext->row(k);
+        if (byFirst && !facts_.same(tuple[0], fixed.front().second)) break;
         bool fits = true;
-        for (std::size_t k = 0; k < fixed.size() && fits; ++k) fits = (*tuple)[fixed[k].first] == *fixed[k].second;
+        for (std::size_t f = 0; f < fixed.size() && fits; ++f) fits = facts_.same(tuple[fixed[f].first], fixed[f].second);
         if (!fits) continue;
-        std::vector<int> set;
-        for (std::size_t i = 0; i < tuple->size() && fits; ++i) {
+        set.clear();
+        for (std::size_t i = 0; i < l.terms.size() && fits; ++i) {
           const model::Term& t = l.terms[i];
           const int slot = t.variable && t.field.empty() && t.property.empty() ? slots[i] : -1;
           const bool open = slot >= 0 && !bindings[slot];
-          fits = unify(t, slots[i], constants[i], &(*tuple)[i], bindings);
+          fits = unify(t, slots[i], constants[i], tuple[i], bindings);
           if (fits && open && bindings[slot]) set.push_back(slot);
         }
         const bool go = fits ? next() : true;

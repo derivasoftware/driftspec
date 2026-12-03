@@ -132,6 +132,13 @@ const std::string* Facts::keep(const std::string& name) {
   return id == kNone ? &*others_.insert(name).first : &names_[id];
 }
 
+bool Facts::derive(const std::string& definition, std::vector<const std::string*> tuple) {
+  if (readers_) throw std::logic_error("the facts grow only between solves: a binding points into them");
+  for (const std::string*& name : tuple)
+    if (!kept(name)) name = keep(*name);
+  return extension_.try_emplace(definition, names_).first->second.insert(tuple);
+}
+
 bool Facts::kindIs(const std::string& id, model::Kind kind) const {
   const model::Entity* e = model_.find(id);
   return e && e->kind == kind;
