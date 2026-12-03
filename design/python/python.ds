@@ -183,6 +183,13 @@ package driftspec@driftspec {
         tests/integration/python/test_lsp.py::TestLanguageServer::test_the_outline_lists_every_declaration_of_the_file
         tests/integration/python/test_lsp.py::TestLanguageServer::test_completion_offers_every_kind_a_reference_names
     }
+    verification VER-00833-1 {
+      status: draft
+      title: Integration tests send the language server a command without its place, or with a wrong one, and find it told what the command takes
+      method: test
+      tests:
+        tests/integration/python/test_lsp.py::TestLanguageServer::test_a_command_without_its_place_is_told_what_it_takes
+    }
     verification VER-00254-1 {
       status: approved
       title: Integration tests confirm the language server publishes each finding with the editor mapping the severity table gives its severity, and never the coverage
@@ -1270,7 +1277,7 @@ package driftspec@driftspec {
       + owns many editors: dict[str, Editor]
       + pending: dict[str, asyncio.TimerHandle]   // the check an edit waits on, by design (DS-628)
       + static handler(feature)                // a feature as pygls registers it: a function of its own
-      + static command(feature)
+      + static command(name: str, feature)      // one sent without its place is told what it takes (DS-821)
       + workspace_of(ls: LanguageServer, path: str) -> str
       + editor_of(ls: LanguageServer, uri: str) -> Editor
       + word_at(ls: LanguageServer, uri: str, position: lsp.Position) -> str
@@ -1293,8 +1300,9 @@ package driftspec@driftspec {
     function holds_ds(directory: str) -> bool
     function location_of(e: driftspec.Entity) -> lsp.Location
     function range_of(location: driftspec.Location, source: str | bytes) -> lsp.Range   // what a diagnostic spans
+    function is_index(value) -> bool
     function optional(rest: tuple) -> tuple[int, str]      // the width and the word typed, from what pygls passes on
-    function main() -> None
+    function main(argv: list[str] | None) -> None
 
     // a folder's own .ds files, by the rule the engine reads a workspace with
     sequence holds_ds {
