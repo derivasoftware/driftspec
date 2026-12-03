@@ -31,7 +31,7 @@ TEST(TestRuleSteps, DecidingTheRulesOfDriftspecsDesignTakesAtMostItsBudgetOfStep
     return evaluator.steps();
   };
   const std::size_t taken = steps();
-  EXPECT_EQ(steps(), taken);  // a count: the same each time
+  EXPECT_EQ(steps(), taken);                  // a count: the same each time
   EXPECT_GT(taken, model.entities().size());  // the rules were decided
   EXPECT_LE(taken, kPerEntity * model.entities().size()) << taken << " steps for " << model.entities().size() << " entities";
   RecordProperty("steps", std::to_string(taken));
