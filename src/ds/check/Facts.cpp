@@ -166,6 +166,18 @@ std::string Facts::fieldOf(const std::string& id, const std::string& field) cons
   return !e ? "" : field == "name" ? e->name : field == "id" ? e->id : e->field(field);
 }
 
+bool Facts::written(const std::string& field) const {
+  return std::any_of(model_.entities().begin(), model_.entities().end(),
+                     [&field](const auto& e) { return e.second.fields.count(field) > 0; });
+}
+
+bool Facts::written(const std::string& field, const std::string& value) const {
+  return std::any_of(model_.entities().begin(), model_.entities().end(), [&](const auto& e) {
+    const auto found = e.second.fields.find(field);
+    return found != e.second.fields.end() && found->second == value;
+  });
+}
+
 std::string Facts::propertyOf(const std::string& id, const std::string& property) const {
   const model::Entity* e = model_.find(id);
   if (!e) return "";

@@ -561,6 +561,26 @@ module ds {
       }
     }
 
+    requirement REQ-00752-1 {
+      tags: rules, check
+      status: draft
+      @refines REQ-00096-1
+      title: The validator shall tell a rule that reads a field no kind declares and nothing writes, or compares a closed field or a kind with a value it never takes
+      text:
+        A field is closed when every kind that declares it lists its values. An empty text is always allowed. So is a
+        value the design writes, though the field does not list it.
+      rationale:
+        Such a rule can never fire, or always holds, in silence. A rule on a field nobody writes yet could also be broken
+        (holds c.owner != ""): it is told too, which is for the Owner to decide. A misspelt relation or kind was told already (COR-04, DS-801).
+      verification VER-00752-1 {
+        status: draft
+        title: An integration test confirms a misspelt field, value and kind are told, and that fields and values that can be are not
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AFieldOrAValueThatCannotBeIsTold
+      }
+    }
+
     class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)
       @requirement REQ-00096-1
       @requirement REQ-00348-1
@@ -672,6 +692,8 @@ module ds {
       + scopeOf(id: std::string) -> std::string
       + locationOf(id: std::string) -> driftcore@drift@core::finding::Location
       + fieldOf(id: std::string, field: std::string) -> std::string
+      + written(field: std::string) -> bool                // whether some entity writes it
+      + written(field: std::string, value: std::string) -> bool
       + propertyOf(id: std::string, property: std::string) -> std::string {     // name(x), id(x), kind(x) (DS-403)
         @requirement REQ-00196-1
       }
@@ -753,6 +775,10 @@ module ds {
         @requirement REQ-00750-1
       }
       - validateBody(id: std::string, body: std::vector<model::Literal>, again: std::set<std::string>, out_bound: std::set<std::string>, out_told: std::set<std::string>, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
+      - validateRead(id: std::string, l: model::Literal) -> bool {
+        @requirement REQ-00752-1
+      }
+      - validateBody(id: std::string, body: std::vector<model::Literal>, out_bound: std::set<std::string>, out_told: std::set<std::string>, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
       - validatePattern(id: std::string, l: model::Literal) -> bool {          // a string that compiles (DS-403)
         @requirement REQ-00196-1
       }

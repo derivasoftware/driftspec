@@ -716,4 +716,30 @@ TEST_F(TestRuleEvaluation, AVariableNamedAsAPackageStaysAVariable) {
   EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
 }
 
+// What a rule reads must be able to be (REQ-00752-1): a misspelt field, value or kind made a rule that proves nothing.
+TEST_F(TestRuleEvaluation, AFieldOrAValueThatCannotBeIsTold) {
+  const auto told = [this](const std::string& claim) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1 {\n    status: draft\n    title: A thing shall be\n  }\n"
+        "  requirement REQ-00002-1 {\n    status: odd\n    title: B thing shall be\n  }\n  module m {\n    class A {\n      colour: red\n  "
+        "  }\n  }\n"
+        "  rule r {\n    @requirement REQ-00001-1\n    for requirement q in p\n    " +
+        claim + "\n  }\n}\n");
+    return messages("E-RULE-UNKNOWN").size();
+  };
+  EXPECT_EQ(told("never q.statu = \"draft\""), 1u);
+  EXPECT_EQ(told("holds q.statu != \"draft\""), 1u);
+  EXPECT_EQ(told("never q.status = \"drfat\""), 1u);
+  EXPECT_EQ(told("never x satisfies q, kind(x) = \"metod\""), 1u);
+  EXPECT_EQ(told("never q.status = \"draft\""), 0u);
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+  EXPECT_EQ(told("never q.status = \"\""), 0u);
+  EXPECT_EQ(told("never q.status = \"odd\""), 0u);  // a value the design writes, though no status lists it
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+  EXPECT_EQ(told("never q.title = \"any text\""), 0u);
+  EXPECT_EQ(told("never x satisfies q, kind(x) = \"method\""), 0u);
+  EXPECT_EQ(told("never x satisfies q, x.colour = \"red\""), 0u);  // no kind declares it, but something writes it
+}
+
 }  // namespace

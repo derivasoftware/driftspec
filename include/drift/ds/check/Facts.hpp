@@ -147,6 +147,10 @@ class Facts {
   drift::core::finding::Location locationOf(const std::string& id) const;
   /// A field of an entity: its name, its identity or a field it writes; "" when the model holds none.
   std::string fieldOf(const std::string& id, const std::string& field) const;
+  /// Whether some entity of the model writes a field.
+  bool written(const std::string& field) const;
+  /// Whether some entity of the model writes this value in a field.
+  bool written(const std::string& field, const std::string& value) const;
   /// What an entity is, as a rule reads it with name(x), id(x) or kind(x): its name, its identity or the name of its
   /// kind; "" when the model holds none of that identity (DS-403).
   std::string propertyOf(const std::string& id, const std::string& property) const;

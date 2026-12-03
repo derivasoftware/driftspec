@@ -172,6 +172,44 @@ void RuleValidator::checkVacuity(const std::string& id, const model::Formula& fo
     }
 }
 
+// A field no kind declares and no entity writes, and a value no kind's closed field takes, can never be read (REQ-00752-1)
+bool RuleValidator::validateRead(const std::string& id, const model::Literal& l) {
+  bool ok = true;
+  const auto tell = [&](const std::string& message) {
+    report(model::Code::E_RULE_UNKNOWN, id, message, l.location);
+    ok = false;
+  };
+  for (const auto& t : l.terms) {
+    if (!t.variable || (t.field.empty() && t.property != "kind")) continue;
+    bool declared = t.field == "name" || t.field == "id";
+    bool closed = !declared;  // every kind that declares the field closes it
+    std::set<std::string> values;
+    for (const auto& kind : metamodel_.kinds()) {
+      if (t.property == "kind") {
+        declared = true;
+        values.insert(metamodel_.nameOf(kind.kind));
+      } else if (const model::FieldSpec* spec = metamodel_.fieldOf(kind.kind, t.field)) {
+        declared = true;
+        closed = closed && !spec->values.empty() && spec->type != model::FieldType::Names;
+        values.insert(spec->values.begin(), spec->values.end());
+      }
+    }
+    if (!declared) {
+      if (!facts_.written(t.field)) tell("reads the field '" + t.field + "', which no kind declares and nothing writes");
+      continue;
+    }
+    if (!closed || (l.form != Form::Equal && l.form != Form::NotEqual)) continue;
+    for (const auto& other : l.terms) {
+      if (!other.value || other.text.size() < 3 || other.text.front() != '"') continue;
+      const std::string value = other.text.substr(1, other.text.size() - 2);
+      if (!values.count(value) && !facts_.written(t.field, value))  // a value the design writes can be, closed or not
+        tell("compares " + (t.field.empty() ? "kind(" + t.text + ")" : t.text + "." + t.field) + " with \"" + value +
+             "\", which it never is");
+    }
+  }
+  return ok;
+}
+
 std::set<std::string> RuleValidator::usedAgain(const std::vector<std::vector<model::Literal>>& bodies,
                                                const std::vector<std::string>& named) {
   std::map<std::string, int> uses;  // in how many literals, or as a name of the formula's own
@@ -219,6 +257,7 @@ bool RuleValidator::validateBody(const std::string& id, const std::vector<model:
         }
       }
     }
+    ok = validateRead(id, l) && ok;
     for (const auto& t : l.terms) {
       if (t.variable || t.value) continue;
       const std::string entity = resolver_.resolve(t.text, scope);
