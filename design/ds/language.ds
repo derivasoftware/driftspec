@@ -3217,6 +3217,10 @@ module ds {
             tests/integration/drift/ds/render/test_calltree_view.cpp::TestCallTreeView.ABoxPerCallSoAFunctionCalledTwiceIsDrawnTwice
             tests/integration/drift/ds/render/test_calltree_view.cpp::TestCallTreeView.EachBoxSaysWhereItsCallSitsAndTheCallerSaysTheLoopOnce
             tests/integration/drift/ds/render/test_calltree_view.cpp::TestCallTreeView.ExitsAreSaidWhereTheyStartAndWhereTheyPassUp
+            tests/integration/drift/ds/query/test_call_tree_exits.cpp::TestCallTreeExits.AFunctionSaysItsExitsAtAnyDepth
+            tests/integration/drift/ds/query/test_call_tree_exits.cpp::TestCallTreeExits.ARecursionSaysTheSameExitsHoweverDeepItIsDrawn
+            tests/integration/drift/ds/query/test_call_tree_exits.cpp::TestCallTreeExits.ACircleOfFunctionsCostsRoundsOverItsCallsAndNoWalkOfItsPaths
+            tests/integration/drift/ds/query/test_call_tree_exits.cpp::TestCallTreeExits.AFunctionInACircleSaysTheExitsOfTheOthers
             tests/integration/drift/ds/render/test_calltree_view.cpp::TestCallTreeView.WhatTheDesignDoesNotDeclareAndWhatIsHandedInSaySo
         }
       }
