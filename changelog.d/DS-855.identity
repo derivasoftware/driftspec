@@ -8,3 +8,4 @@ manual W-DEFINITION-NO-CASE  # what to write (DS-855)
 manual W-DEFINITION-NO-CASE --json  # the same
 manual no such topic  # "did you mean", and the list of topics wrapped on lines of its own (DS-855)
 manual no such topic --json  # the same
+manual --help  # the exit table says a topic one letter off is named too (DS-855, the Owner on !573)
