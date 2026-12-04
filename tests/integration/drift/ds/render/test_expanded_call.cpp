@@ -146,4 +146,20 @@ TEST(TestExpandedCallAgain, ACalleeIsExpandedUnderEachSubjectThatCallsIt) {
   EXPECT_EQ(marked, 0);
 }
 
+// DS-895: a call was taken off the calls being drawn by another name than it was put on with, so one stayed on. The
+// subject's last return then read as a nested one's, and its answer came back to the caller twice: "return error",
+// then "error".
+TEST_F(TestExpandedCall, TheSubjectsAnswerComesBackToTheCallerOnce) {
+  std::string caller;
+  for (const auto& e : doc["edges"])
+    if (e.value("label", "").rfind("ini_parse(", 0) == 0) caller = e.value("from", "");
+  ASSERT_FALSE(caller.empty()) << "the call of ini_parse is drawn from its caller";
+  std::vector<std::string> answers;
+  for (const auto& e : doc["edges"]) {
+    const std::string label = e.value("label", "");
+    if (e.value("to", "") == caller && label.size() >= 5 && label.compare(label.size() - 5, 5, "error") == 0) answers.push_back(label);
+  }
+  EXPECT_EQ(answers, std::vector<std::string>{"error"});
+}
+
 }  // namespace
