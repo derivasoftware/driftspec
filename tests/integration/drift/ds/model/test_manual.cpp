@@ -207,7 +207,7 @@ TEST_F(TestManual, EveryTopicHasAPageAndAnUnknownOneHasNone) {
 /// query read one source.
 TEST_F(TestManual, TheQuestionsAreTheManualsOneTableAndItsUsageIsWhatTheQueryPageSays) {
   const std::vector<drift::ds::model::Question> questions = drift::ds::model::Manual::questions();
-  ASSERT_EQ(questions.size(), 11u);  // walkthroughs the last (DS-471)
+  ASSERT_EQ(questions.size(), 12u);  // walkthroughs the last (DS-471)
   EXPECT_EQ(questions.front().name, "diagrams");
   for (const auto& q : questions) EXPECT_FALSE(q.takes.empty()) << q.name;
   std::string usage;

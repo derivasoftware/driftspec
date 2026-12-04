@@ -40,9 +40,10 @@ class Workspace {
   /// the model it asks (DS-351), for what it is to give (DS-376): every question, unless it is loaded to draw one
   /// diagram; then only the drawing of that diagram is an answer.
   /// `jobs` is how many of its files it parses at once (REQ-00522-1): one unless the caller asks for more, the same
-  /// result whatever the number.
+  /// result whatever the number. `folder` is the workspace folder its files were read from, as its door was given it:
+  /// every drawing names each file from there (REQ-00763-1); "" when the files were named by the caller.
   static Workspace madeFor(const model::Metamodel& metamodel, const Files& files, Output output = Output::Model,
-                           const std::string& diagram = "", std::size_t jobs = 1);
+                           const std::string& diagram = "", std::size_t jobs = 1, const std::string& folder = "");
   /// A workspace that lives as long as its caller (DS-408): made by aggregating the use cases it serves (the factory,
   /// one reference to the metamodel, kept as it is given) and through them the metamodel, which outlives it; it holds
   /// no design until reload gives it files, and loads what each use case it runs needs.
@@ -119,6 +120,7 @@ class Workspace {
   const model::Metamodel& metamodel_;
   Output output_;
   std::string diagram_;
+  std::string folder_;  ///< the workspace folder its files were read from, or "" (REQ-00763-1)
   /// what its files are parsed through: driftcore's sequential executor unless more jobs were asked (REQ-00522-1)
   std::shared_ptr<const drift::core::exec::IExecutor> executor_ = drift::core::exec::ExecutorFactory::of();
   bool given_ = false;  ///< made for an output (the doors before DS-409): every reload checks what that output reads

@@ -190,6 +190,17 @@ package driftspec@driftspec {
       tests:
         tests/integration/python/test_lsp.py::TestLanguageServer::test_a_command_without_its_place_is_told_what_it_takes
     }
+    verification VER-00870-1 {
+      status: draft
+      title: Integration tests complete after an annotation and after a message's arrow, and find only what fits there
+      method: test
+      tests:
+        tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_after_an_annotation_only_what_it_may_name
+        tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_after_an_arrow_who_a_message_can_go_to
+        tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_an_attribute_is_a_receiver_too
+        tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_in_a_frame_of_a_sequence_still_its_names
+        tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_elsewhere_as_before
+    }
     verification VER-00254-1 {
       status: approved
       title: Integration tests confirm the language server publishes each finding with the editor mapping the severity table gives its severity, and never the coverage
@@ -1267,6 +1278,8 @@ package driftspec@driftspec {
       + typed() -> driftspec.Model
       + entities_for(word: str) -> list[driftspec.Entity]
       + enclosing(path: str, line: int) -> driftspec.Entity | None
+      + annotated_by(word: str) -> list[driftspec.Entity]   // what an annotation may name, by the metamodel
+      + receivers(lines: list[str], line: int) -> list[tuple[str, str]]   // who a message can go to
       + subject_of(word: str) -> tuple[str, str]
       + with_focus(files: dict[str, str | bytes], identity: str) -> tuple[dict[str, str | bytes], str]
     }

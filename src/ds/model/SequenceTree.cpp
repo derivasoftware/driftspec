@@ -18,18 +18,20 @@ void SequenceTree::walk(const std::string& holder, const std::string& frame) {
     const Entity* step = model_.find(id);
     if (!step) continue;
     frameOf_[id] = frame;
-    // where it lies on the else side of a frame is told here, once, instead of by a walk up for each question (DS-345)
-    for (const auto& f : sides_) onElse_.insert({f, id});
+    // which side of a frame it lies on is told here, once, instead of by a walk up for each question (DS-345)
+    for (const auto& [f, side] : around_)
+      if (side > 0) sideOf_[{f, id}] = side;
     if (step->kind == Kind::Message) {
       order_[id] = static_cast<int>(messages_.size());
       messages_.push_back(id);
       for (std::string f = frame; !f.empty() && first_[f].empty(); f = frameOf_[f]) first_[f] = id;
-      for (const auto& f : sides_) elseFirst_.emplace(f, id);
+      for (const auto& at : around_) firstOf_.emplace(at, id);
     } else if (step->kind == Kind::Frame && isBranch(*step)) {
-      const bool otherwise = id == Identity(frame).branch(true).text();
-      if (otherwise) sides_.push_back(frame);
+      std::vector<std::string>& sides = written_[frame];
+      around_.push_back({frame, static_cast<int>(sides.size())});
+      sides.push_back(id);
       walk(id, frame);  // its steps are the alt's, on one side
-      if (otherwise) sides_.pop_back();
+      around_.pop_back();
     } else if (step->kind == Kind::Frame) {
       frames_.push_back(id);
       at_[id] = static_cast<int>(messages_.size());
@@ -59,30 +61,46 @@ std::string SequenceTree::first(const std::string& frame) const {
   return found == first_.end() ? "" : found->second;
 }
 
-std::string SequenceTree::elseOf(const std::string& frame) const {
-  const auto found = elseFirst_.find(frame);
-  return found == elseFirst_.end() ? "" : found->second;
+std::vector<std::string> SequenceTree::sides(const std::string& frame) const {
+  const auto found = written_.find(frame);
+  return found == written_.end() ? std::vector<std::string>{} : found->second;
 }
 
 bool SequenceTree::twoSides(const std::string& frame) const {
-  const Entity* otherwise = model_.find(Identity(frame).branch(true).text());
-  return otherwise && (!elseOf(frame).empty() || !otherwise->field("scenario").empty());
+  const int count = static_cast<int>(sides(frame).size());
+  for (int side = 1; side < count; ++side)
+    if (!firstOf(frame, side).empty() || !scenario(frame, side).empty()) return true;
+  return false;
 }
 
-bool SequenceTree::onElse(const std::string& frame, const std::string& id) const { return onElse_.count({frame, id}) > 0; }
+bool SequenceTree::hasElse(const std::string& frame) const {
+  const auto found = written_.find(frame);
+  if (found == written_.end() || found->second.size() < 2) return false;
+  return model_.find(found->second.back())->name == "else";  // told by what it is: an else if may say no condition
+}
 
-std::string SequenceTree::scenario(const std::string& frame, bool elseSide) const {
+std::string SequenceTree::firstOf(const std::string& frame, int side) const {
+  const auto found = firstOf_.find({frame, side});
+  return found == firstOf_.end() ? "" : found->second;
+}
+
+int SequenceTree::sideOf(const std::string& frame, const std::string& id) const {
+  const auto found = sideOf_.find({frame, id});
+  return found == sideOf_.end() ? 0 : found->second;
+}
+
+std::string SequenceTree::scenario(const std::string& frame, int side) const {
   const Entity* f = model_.find(frame);
   if (!f) return "";
-  if (f->field("kind") != "alt") return elseSide ? "" : f->field("scenario");
-  const Entity* side = model_.find(Identity(frame).branch(elseSide).text());
-  return side ? side->field("scenario") : "";
+  if (f->field("kind") != "alt") return side > 0 ? "" : f->field("scenario");
+  const Entity* written = model_.find(Identity(frame).branch(side).text());
+  return written ? written->field("scenario") : "";
 }
 
-std::vector<std::string> SequenceTree::inside(const std::string& frame, bool elseSide) const {
+std::vector<std::string> SequenceTree::inside(const std::string& frame, int side) const {
   std::vector<std::string> out;
   for (const auto& f : frames_)
-    if (frameOf(f) == frame && onElse(frame, f) == elseSide) out.push_back(f);
+    if (frameOf(f) == frame && sideOf(frame, f) == side) out.push_back(f);
   return out;
 }
 

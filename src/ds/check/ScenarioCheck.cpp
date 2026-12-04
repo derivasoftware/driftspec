@@ -46,8 +46,10 @@ void ScenarioCheck::checkScenarios() {
     if (f.kind != model::Kind::Frame || f.field("kind") == "branch") continue;
     // a loop or an opt names its scenario itself; an alt's sides name theirs, where each is written
     std::vector<const model::Entity*> namers{&f};
-    if (f.field("kind") == "alt")
-      namers = {model_->find(model::Identity(f.id).branch(false).text()), model_->find(model::Identity(f.id).branch(true).text())};
+    if (f.field("kind") == "alt") {
+      namers.clear();
+      for (const std::string& side : model_->index().children(f.id)) namers.push_back(model_->find(side));
+    }
     for (const model::Entity* side : namers) {
       if (!side) continue;
       const std::string name = side->field("scenario");

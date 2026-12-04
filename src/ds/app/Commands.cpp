@@ -98,8 +98,8 @@ service::Outcome RenderCommand::run() const {
   if (!why.empty()) return {"no-workspace", why};
   // the viewer shows the findings and what every step derives; a drawing, only what it draws (DS-376)
   const bool viewer = format_ == "html" || format_ == "json";
-  api::Workspace workspace =
-      api::Workspace::madeFor(metamodel_, Disk::files(input_), viewer ? api::Output::Viewer : api::Output::Drawing, diagram_, jobs_);
+  api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::files(input_), viewer ? api::Output::Viewer : api::Output::Drawing,
+                                                     diagram_, jobs_, input_);
   if (!viewer && diagram_.empty()) return {"bad-usage", "which diagram? ds query " + input_ + " diagrams lists them"};
   // every format is see-design's (DS-474): the structure in JSON, the scene and the IR indented for a reader and a
   // layout and its cells compact, a line after (DS-398); a drawing in svg or text and the page in the text sink, as
