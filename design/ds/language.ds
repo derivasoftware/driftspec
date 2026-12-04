@@ -1428,6 +1428,9 @@ module ds {
           verification VER-00759-1 {
             status: draft
             title: An integration test confirms an operation that fails nothing has no failure of that name
+            text:
+              It guards "name == "nothing"" (FailureFlow::pass), which the mutant X02 of ARCH-01 changed and no test noticed. Not
+              proved: nobody ran that mutant on this test.
             method: test
             tests:
               tests/integration/drift/ds/check/test_rule_engine_edges.cpp::TestRuleEngineEdges.AnOperationThatFailsNothingHasNoFailureNamedNothing
@@ -1888,6 +1891,12 @@ module ds {
       verification VER-00758-1 {
         status: draft
         title: Integration tests confirm ordering comparisons, numbers, the reports of a rule broken many times, a variable ranged twice and a related column
+        text:
+          Each test guards one line that the mutants of ARCH-01 changed and no test noticed. Not proved: nobody ran those
+          mutants on these tests. AnOrderingComparison...: "return numbers && x < y" (Solver::compare). AFieldThatIsANumber...:
+          "if (!number(field, ignored))" (Solver::value). ABrokenRuleIsTold...: "++broken > kReportsPerRule"
+          (Evaluator::evaluateRule). AVariableRangedTwice...: "*b[slot] != *entity" (Evaluator::evaluateRule).
+          ARelatedColumn...: "!seen.insert(*answer[slot]).second" (Evaluator::tabulate).
         method: test
         tests:
           tests/integration/drift/ds/check/test_rule_engine_edges.cpp::TestRuleEngineEdges.AnOrderingComparisonLeavesOutOrTakesInItsBound
