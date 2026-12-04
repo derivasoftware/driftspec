@@ -14,7 +14,8 @@ SHELL = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta nam
 /* theme: live, written from the theme (DS-393): tools/theme.py --write */
 :root{--bg:#f4f6f8;--panel:#fff;--fg:#1b2129;--muted:#5a6573;--line:#d5dbe2;--accent:#d9822b;--ok:#2f8a4a;--err:#c2410c;--warn:#a16207;--info:#0e7490;--sel:#2f62c9;--on-sel:#fff;
  font-family:system-ui,"Segoe UI",sans-serif;font-size:13px;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#12161b;--panel:#1a2027;--fg:#e4e9ef;--muted:#9aa6b4;--line:#2f3943;--accent:#f0a35a;--ok:#6cc68a;--err:#f08a5d;--warn:#e3b341;--info:#5cc8d9;--sel:#7aa2f2;color-scheme:dark}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161b;--panel:#1a2027;--fg:#e4e9ef;--muted:#9aa6b4;--line:#2f3943;--accent:#f0a35a;--ok:#6cc68a;--err:#f08a5d;--warn:#e3b341;--info:#5cc8d9;--sel:#7aa2f2;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161b;--panel:#1a2027;--fg:#e4e9ef;--muted:#9aa6b4;--line:#2f3943;--accent:#f0a35a;--ok:#6cc68a;--err:#f08a5d;--warn:#e3b341;--info:#5cc8d9;--sel:#7aa2f2;color-scheme:dark}
 /* end theme: live */
 *{box-sizing:border-box} html,body{height:100%;margin:0;background:var(--bg);color:var(--fg)}
 body{display:grid;grid-template-rows:auto 1fr;grid-template-columns:1fr 300px;height:100%}
@@ -50,12 +51,13 @@ details>summary h3{flex:1} .n{font-size:11px;color:var(--muted)} .acts{display:f
 .thread{display:flex;flex-direction:column;gap:6px} textarea{width:100%;min-height:58px;resize:vertical;font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--fg)}
 .send{display:flex;justify-content:space-between;align-items:center;margin-top:4px} .send button{all:unset;cursor:pointer;font-size:12px;padding:3px 12px;border-radius:999px;background:var(--sel);color:var(--on-sel)}
 .pill.iso{cursor:pointer;border-color:var(--accent);color:var(--accent)}
+#mode{all:unset;cursor:pointer;margin-left:auto;font-size:15px;line-height:1;padding:2px 6px;border-radius:999px;border:1px solid var(--line)} #mode:hover{border-color:var(--muted)}
 .add{color:var(--ok)} .chg{color:var(--accent)}
 @media (max-width:800px){body{grid-template-columns:1fr;grid-template-rows:auto 1fr 40%} aside{border-left:0;border-top:1px solid var(--line)}}
 </style></head><body>
 <header><span class="dot" id="dot"></span><b>__TITLE__</b><span class="pill" id="ver">v0</span><span class="pill" id="counts"></span>
 <span class="pill" id="find"></span>
-<span class="pill iso" id="isop" hidden title="click to show everything again"></span><span class="pill sel" id="sel" hidden></span><span class="v" id="ws">__WS__</span></header>
+<span class="pill iso" id="isop" hidden title="click to show everything again"></span><span class="pill sel" id="sel" hidden></span><span class="v" id="ws">__WS__</span><button id="mode" title="light or dark" aria-label="light or dark">◐</button></header>
 <div id="views"></div>
 <aside id="side">
 <details open data-k="sel"><summary><h3>Selected</h3><span class="n" id="seln">nothing</span></summary><div class="thread" id="thread"><div class="v">select a box, a member or a note in the viewer</div></div>
@@ -72,11 +74,20 @@ const sevOf=name=>SEVERITIES.find(s=>s.name===name)||{}; const tone=name=>{const
 const views=document.getElementById('views'); let cur=null, version=0, keepSel=null, pending=null, busy=false, ann={notes:[],highlights:[]};
 const $=id=>document.getElementById(id); const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function view(){return cur&&cur.contentWindow&&cur.contentWindow.DS_VIEW;}
+// light or dark (DS-893): the reader's choice, kept where the viewer keeps its own, else the system's; the viewer follows
+const THEME_KEY='ds-viewer-theme', SYSTEM=matchMedia('(prefers-color-scheme: dark)');
+function themeOf(chosen,systemDark){return chosen==='light'||chosen==='dark'?chosen:(systemDark?'dark':'light');}
+function chosen(){try{return localStorage.getItem(THEME_KEY);}catch(e){return null;}}
+function theme(){const t=themeOf(chosen(),SYSTEM.matches); document.documentElement.dataset.theme=t;
+  const d=cur&&cur.contentDocument; if(d&&d.documentElement.dataset.theme!==t) d.documentElement.dataset.theme=t;}
+$('mode').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark'; try{localStorage.setItem(THEME_KEY,t);}catch(e){} theme();};
+SYSTEM.addEventListener('change',theme); addEventListener('storage',e=>{if(e.key===THEME_KEY) theme();});
+theme();
 async function swap(state){ // a new viewer loads hidden; it takes the reader's camera and selection, then replaces the old one
   if(busy){pending=state; return;} busy=true;
   const html=await (await fetch('/page?v='+state.version)).text();
   const old=view(); const cam=old?old.cam:null; const sel=old?old.selected:keepSel;
-  const f=document.createElement('iframe'); f.style.visibility='hidden'; f.srcdoc=html; views.appendChild(f);
+  const f=document.createElement('iframe'); f.style.visibility='hidden'; f.srcdoc=html.replace(/^(\s*<!doctype html>\s*)?<html/i,m=>m+' data-theme="'+document.documentElement.dataset.theme+'"'); views.appendChild(f);
   await new Promise(res=>{const on=e=>{if(e.source===f.contentWindow&&e.data&&e.data.ds==='ready'){removeEventListener('message',on); res();}}; addEventListener('message',on); setTimeout(res,4000);});
   const v=f.contentWindow.DS_VIEW;
   if(v){ if(cam) v.setCam(cam); if(sel&&v.has(sel)) v.select(sel); v.highlight(ann.highlights); v.notes(drawnNotes()); }
