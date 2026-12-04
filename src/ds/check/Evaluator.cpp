@@ -306,15 +306,23 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
   const auto& claim = formula.claims.front();
   const Variables& variables = variables_.at(id);
   const auto order = [&variables](const Bindings& a, const Bindings& b) { return variables.before(a, b); };
-  std::set<Bindings, decltype(order)> subjects(order);
+  // the subjects that break the rule, in the order they are told, each with the never's answer: the claim is tried as each
+  // subject is found, so one that keeps the rule is not held (REQ-00757-1)
+  std::map<Bindings, Bindings, decltype(order)> breaking(order);
+  const auto tryClaim = [&](Bindings subject) {
+    const auto found = solver_.solve(id, claim, variables, subject, true);
+    if (found.empty() == formula.never) return;
+    Bindings answer = formula.never ? found.front() : Bindings();
+    breaking.emplace(std::move(subject), std::move(answer));
+  };
   // a never is broken only where its claim has an answer: those bindings, found from the claim's side (DS-707)
   const bool fromClaim = formula.never && claimDrives(id, formula);
   if (fromClaim)
-    for (auto& b : breakers(id, formula, variables)) subjects.insert(std::move(b));
+    for (auto& b : breakers(id, formula, variables)) tryClaim(std::move(b));
   // anything else: every binding of the ranges, then of where
   std::function<void(std::size_t, const Bindings&)> range = [&](std::size_t i, const Bindings& b) {
     if (i == formula.ranges.size()) {
-      for (auto& w : solver_.solve(id, formula.where, variables, b, false)) subjects.insert(std::move(w));
+      for (auto& w : solver_.solve(id, formula.where, variables, b, false)) tryClaim(std::move(w));
       return;
     }
     const model::Range& r = formula.ranges[i];
@@ -336,14 +344,13 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
   };
   if (!fromClaim) range(0, Bindings(variables.size(), nullptr));
   std::size_t broken = 0;
-  for (const auto& subject : subjects) {
-    const auto found = solver_.solve(id, claim, variables, subject, true);
-    const bool answered = !found.empty();
-    if (answered != formula.never) continue;
+  for (const auto& broke : breaking) {
+    const Bindings& subject = broke.first;
+    const bool answered = formula.never;
     Bindings witness(variables.size(), nullptr);  // what the never's answer binds beyond the subject
     if (answered)
       for (std::size_t s = 0; s < variables.size(); ++s)
-        if (!subject[s]) witness[s] = found.front()[s];
+        if (!subject[s]) witness[s] = broke.second[s];
     const std::vector<std::pair<std::string, std::string>> named = variables.pairs(subject);
     const std::vector<std::pair<std::string, std::string>> beyond = variables.pairs(witness);
     const drift::core::finding::Location first = formula.ranges.empty()
@@ -356,7 +363,7 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
     std::string message = "is broken";
     if (!named.empty()) message += " for " + describe(named);
     if (formula.never && !beyond.empty()) message += ": " + describe(beyond);
-    if (formula.never && answered) message += through(id, claim, variables, found.front());
+    if (formula.never && answered) message += through(id, claim, variables, broke.second);
     // the finding sits on what breaks the rule, the first thing it ranges over (a call in its sequence,
     // a class in its file), so the reader lands there; the message names the rule
     report(model::Code::E_RULE_BROKEN, id, message, at);
