@@ -194,7 +194,7 @@ the same at any `N`.
 
 ## driftspec's own design
 
-The design of driftspec is written in driftspec, in [`design/`](design): about 5,500 entities
+The design of driftspec is written in driftspec, in [`design/`](design): almost six thousand entities
 that `ds check design` reads in a fraction of a second. It is the largest example there is.
 
 ## Repository

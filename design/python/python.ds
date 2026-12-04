@@ -190,6 +190,20 @@ package driftspec@driftspec {
       tests:
         tests/integration/python/test_lsp.py::TestLanguageServer::test_a_command_without_its_place_is_told_what_it_takes
     }
+    verification VER-00836-1 {
+      status: draft
+      title: Integration tests open a new buffer that is no file and find it a design of its own, cleared when it is closed
+      method: test
+      tests:
+        tests/integration/python/test_lsp.py::TestANewBuffer::test_is_a_design_of_its_own_until_it_is_closed
+    }
+    verification VER-00837-1 {
+      status: draft
+      title: Integration tests ask the language server for its version and its help and find it answers and ends
+      method: test
+      tests:
+        tests/integration/python/test_lsp.py::TestTheCommandLine::test_says_its_version_and_its_help_and_ends
+    }
     verification VER-00870-1 {
       status: draft
       title: Integration tests complete after an annotation and after a message's arrow, and find only what fits there
@@ -1297,6 +1311,7 @@ package driftspec@driftspec {
       + subject_at(ls: LanguageServer, editor: Editor, uri: str, line: int, character: int, typed: str) -> tuple[str, str]
       + edited(ls: LanguageServer, params) -> None   // a didChange: checked once the typing pauses
       + changed(ls: LanguageServer, params) -> None
+      + closed(ls: LanguageServer, params) -> None    // a buffer that is no file is forgotten (DS-828)
       + definition(ls: LanguageServer, params: lsp.DefinitionParams) -> list[lsp.Location]
       + references(ls: LanguageServer, params: lsp.ReferenceParams) -> list[lsp.Location]
       + hover(ls: LanguageServer, params: lsp.HoverParams) -> lsp.Hover | None {   // an entity's own problems, wherever written
@@ -1308,6 +1323,7 @@ package driftspec@driftspec {
       + view(ls: LanguageServer, uri: str, line: int, character: int, *rest) -> dict
     }
 
+    function on_disk(uri: str) -> bool                     // a new buffer an editor has not saved is not
     function path_of(uri: str) -> str
     function uri_of(path: str) -> str
     function holds_ds(directory: str) -> bool
