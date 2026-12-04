@@ -84,8 +84,8 @@ TEST(TestExpandedCallAgain, ACalleeCalledTwiceIsExpandedAtEachCallAndRecursionSt
   const auto doc = nlohmann::json::parse(drift::ds::test::irJson(drift::ds::render::IrExport(model, metamodel), "diagram:SEQ_Twice"));
   int helpers = 0, loops = 0, saves = 0;
   for (const auto& n : doc["nodes"]) {
-    if (n["kind"] == "frame" && n["label"] == "call helper") ++helpers;
-    if (n["kind"] == "frame" && n["label"] == "call loop") ++loops;
+    if (n["kind"] == "frame" && n["label"] == "call Hub::helper") ++helpers;
+    if (n["kind"] == "frame" && n["label"] == "call Hub::loop") ++loops;
   }
   for (const auto& e : doc["edges"])
     if (e.value("label", "") == "save(n)") ++saves;
