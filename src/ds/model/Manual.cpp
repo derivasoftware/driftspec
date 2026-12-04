@@ -69,6 +69,7 @@ std::vector<Question> Manual::questions() {
           {"findings", "[file | identity]", "a file, or an identity: the entity and everything it holds"},
           {"coverage", "[file | identity]", "a file, or an identity: the entity and everything it holds"},
           {"coupling", "", "no subject"},
+          {"names", "", "no subject"},
           {"walkthroughs", "[walkthrough]", "a walkthrough: its steps in order"}};
 }
 
