@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "drift/ds/check/ByName.hpp"
+
 namespace drift {
 namespace ds {
 namespace check {
@@ -30,6 +32,11 @@ class Extension {
     sort();
     return at(order_[k]);
   }
+  /// The names of the k-th tuple, in the order they were inserted.
+  const std::string* const* inserted(std::size_t k) const { return at(static_cast<std::uint32_t>(k)); }
+  /// The tuples whose name at `position` is kept at `name`, as places in the order of insertion; made on the first ask and
+  /// brought up to date on each (REQ-00756-1).
+  const std::vector<std::uint32_t>& with(std::size_t position, const std::string* name) const;
   /// The first tuple, in the order of the names, whose first name is not before `first`.
   std::size_t lowerBound(const std::string& first) const;
 
@@ -49,6 +56,7 @@ class Extension {
   std::vector<std::uint32_t> table_;          ///< row + 1 by hash, 0 for empty; its length a power of two
   mutable std::vector<std::uint32_t> order_;  ///< the rows; the first sorted_ of them in the order of the names
   mutable std::size_t sorted_ = 0;
+  mutable std::vector<ByName> byName_;  ///< by position: each name's tuples
 };
 
 }  // namespace check

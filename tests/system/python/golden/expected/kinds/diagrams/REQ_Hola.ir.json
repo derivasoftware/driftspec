@@ -118,7 +118,7 @@
       "kind": "box",
       "label": "CST-00001-1",
       "refs": {
-        "location": "kinds/requirements.ds:19"
+        "location": "requirements.ds:19"
       },
       "sections": [
         [
@@ -135,7 +135,7 @@
       "kind": "box",
       "label": "REQ-00001-1",
       "refs": {
-        "location": "kinds/requirements.ds:22"
+        "location": "requirements.ds:22"
       },
       "sections": [
         [
@@ -151,7 +151,7 @@
       "kind": "box",
       "label": "REQ-00002-1",
       "refs": {
-        "location": "kinds/requirements.ds:30"
+        "location": "requirements.ds:30"
       },
       "sections": [
         [
@@ -167,7 +167,7 @@
       "kind": "box",
       "label": "REQ-00003-1",
       "refs": {
-        "location": "kinds/server/Server.ds:6"
+        "location": "server/Server.ds:6"
       },
       "sections": [
         [
@@ -183,7 +183,7 @@
       "kind": "box",
       "label": "SREQ-00001-1",
       "refs": {
-        "location": "kinds/requirements.ds:4"
+        "location": "requirements.ds:4"
       },
       "sections": [
         [
@@ -199,7 +199,7 @@
       "kind": "box",
       "label": "SREQ-00002-1",
       "refs": {
-        "location": "kinds/requirements.ds:9"
+        "location": "requirements.ds:9"
       },
       "sections": [
         [
@@ -215,7 +215,7 @@
       "kind": "box",
       "label": "SREQ-00003-1",
       "refs": {
-        "location": "kinds/requirements.ds:14"
+        "location": "requirements.ds:14"
       },
       "sections": [
         [
@@ -231,7 +231,7 @@
       "kind": "box",
       "label": "UC-00001-1",
       "refs": {
-        "location": "kinds/usecases.ds:9"
+        "location": "usecases.ds:9"
       },
       "sections": [
         [
@@ -246,7 +246,7 @@
       "kind": "box",
       "label": "UC-00002-1",
       "refs": {
-        "location": "kinds/usecases.ds:20"
+        "location": "usecases.ds:20"
       },
       "sections": [
         [
@@ -262,7 +262,7 @@
       "kind": "box",
       "label": "VER-00001-1",
       "refs": {
-        "location": "kinds/verifications.ds:5"
+        "location": "verifications.ds:5"
       },
       "sections": [
         [
@@ -277,7 +277,7 @@
       "kind": "box",
       "label": "VER-00002-1",
       "refs": {
-        "location": "kinds/verifications.ds:16"
+        "location": "verifications.ds:16"
       },
       "sections": [
         [

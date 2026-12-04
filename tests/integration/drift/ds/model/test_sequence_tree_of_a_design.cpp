@@ -88,10 +88,10 @@ TEST_F(TestSequenceTreeOfADesign, AFrameKnowsWhereItOpensAndWhatItHoldsFirst) {
 
 TEST_F(TestSequenceTreeOfADesign, AnAltKnowsItsElseSideAndWhatEachSideNames) {
   const drift::ds::model::SequenceTree tree(model, kSeq);
-  EXPECT_EQ(tree.elseOf(kSeq + "::f0"), kSeq + "::m3");
+  EXPECT_EQ(tree.firstOf(kSeq + "::f0", 1), kSeq + "::m3");
   EXPECT_TRUE(tree.twoSides(kSeq + "::f0"));
-  EXPECT_TRUE(tree.onElse(kSeq + "::f0", kSeq + "::m3"));
-  EXPECT_FALSE(tree.onElse(kSeq + "::f0", kSeq + "::m2"));
+  EXPECT_EQ(tree.sideOf(kSeq + "::f0", kSeq + "::m3"), 1);
+  EXPECT_EQ(tree.sideOf(kSeq + "::f0", kSeq + "::m2"), 0);
   EXPECT_EQ(tree.scenario(kSeq + "::f0", true), "refused");
   EXPECT_EQ(tree.scenario(kSeq + "::f0", false), "");
   EXPECT_EQ(tree.inside(kSeq + "::f0", false), (std::vector<std::string>{kSeq + "::f1"}));

@@ -863,3 +863,41 @@ package p {
         (type))
       (return
         (number)))))
+
+=====================
+an alt with else if: one branch each, the plain else last (DS-582)
+=====================
+package p {
+  sequence f {
+    alt x is 1 {
+      -> a()
+    } else if x is 2 / two {
+      -> b()
+    } else {
+      return 0
+    }
+  }
+}
+---
+
+(source_file
+  (package
+    (name)
+    (sequence
+      (qualified_name
+        (name))
+      (alt
+        (condition)
+        (message
+          (qualified_name
+            (name))
+          (arguments))
+        (else_if
+          (condition)
+          (name)
+          (message
+            (qualified_name
+              (name))
+            (arguments)))
+        (return
+          (number))))))

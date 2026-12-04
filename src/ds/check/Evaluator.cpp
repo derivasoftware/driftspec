@@ -1,5 +1,6 @@
 #include "drift/ds/check/Evaluator.hpp"
 
+#include <algorithm>
 #include <functional>
 
 #include "drift/ds/model/Metamodel.hpp"
@@ -31,6 +32,7 @@ void Evaluator::report(model::Code code, const std::string& owner, const std::st
 
 std::vector<drift::core::finding::Finding> Evaluator::run() {
   if (facts_.formulas().empty()) return {};
+  nameEntities();
   facts_.index();
   for (const auto& f : facts_.formulas()) variables_.emplace(f.first, Variables(f.second));  // their slots, once (DS-381)
   for (const auto& f : facts_.formulas()) {
@@ -54,31 +56,114 @@ std::vector<drift::core::finding::Finding> Evaluator::run() {
   return out;
 }
 
+// An artefact and a top-level package have an identity of one word, which reads as a variable: here the word becomes what it
+// names (REQ-00751-1)
+void Evaluator::nameEntities() {
+  std::map<std::string, model::Formula> formulas = facts_.formulas();
+  for (auto& pair : formulas) {
+    model::Formula& f = pair.second;
+    std::vector<std::vector<model::Literal>*> bodies{&f.where};   // what is written, each once
+    std::vector<std::vector<model::Literal>*> copies{&f.filter};  // and the parts of a table's where kept apart (REQ-00754-1)
+    for (auto& c : f.claims) bodies.push_back(&c);
+    for (auto& c : f.cases) bodies.push_back(&c);
+    std::set<std::string> own(f.parameters.begin(), f.parameters.end());  // the formula's own variables
+    for (const auto& r : f.ranges) own.insert(r.variable);
+    for (auto& c : f.columns) {
+      own.insert(c.variable);
+      (c.form == "field" || c.form == "property" ? copies : bodies).push_back(&c.body);
+    }
+    // in how many literals a word stands: of one case, each being alone, and of all the rest together
+    const auto count = [](const std::vector<model::Literal>& body, std::map<std::string, int>& uses) {
+      for (const auto& l : body) {
+        std::set<std::string> here;
+        for (const auto& t : l.terms)
+          if (t.variable) here.insert(t.text);
+        for (const auto& word : here) ++uses[word];
+      }
+    };
+    std::map<std::string, int> together;
+    std::map<const std::vector<model::Literal>*, std::map<std::string, int>> alone;
+    for (const auto& c : f.cases) count(c, alone[&c]);
+    for (const auto* body : bodies)
+      if (!alone.count(body)) count(*body, together);
+    bool changed = false;
+    bodies.insert(bodies.end(), copies.begin(), copies.end());
+    for (auto* body : bodies) {
+      const auto apart = alone.find(body);
+      std::map<std::string, int>& uses = apart == alone.end() ? together : apart->second;
+      for (auto& l : *body)
+        for (auto& t : l.terms) {
+          if (!t.variable || !t.field.empty() || !t.property.empty() || own.count(t.text)) continue;
+          const model::Entity* e = model_.find(t.text);
+          const bool declared = e && !e->expected;
+          // an id is the artefact wherever it stands, one nothing declares too: the validator tells that one
+          const bool id = Facts::idShaped(t.text) || (declared && metamodel_.isArtefact(e->kind));
+          const bool takes =
+              l.form == model::LiteralForm::Relation || l.form == model::LiteralForm::In || l.form == model::LiteralForm::Call;
+          const bool compared = l.form == model::LiteralForm::Equal || l.form == model::LiteralForm::NotEqual;
+          const bool reads =
+              std::any_of(l.terms.begin(), l.terms.end(), [](const model::Term& o) { return !o.field.empty() || !o.property.empty(); });
+          if (!(takes || (id && compared && !reads))) continue;
+          // a package's name used in two literals is a variable
+          if (!id && !(declared && e->kind == model::Kind::Package && uses[t.text] == 1)) continue;
+          t.variable = false;
+          changed = true;
+        }
+    }
+    if (changed) model_.state(pair.first, f);
+  }
+}
+
 void Evaluator::computeDefinitions() {
   for (const auto& level : strata_.levels(invalid_)) {
     // a stratum where no definition reaches itself through the others is fixed in one pass, each definition after
-    // those of its stratum it applies; one with recursion keeps the passes to its fixpoint (DS-338)
+    // those of its stratum it applies (DS-338)
     const std::vector<std::string> order = strata_.dependencyOrder(level.second);
     const bool recursive = order.empty() && !level.second.empty();
-    const std::vector<std::string>& definitions = recursive ? level.second : order;
-    for (bool changed = true; changed;) {
-      changed = false;
-      for (const auto& d : definitions) {
-        const model::Formula& f = facts_.formulas().at(d);
-        const Variables& variables = variables_.at(d);
-        std::vector<int> parameters;  // what a tuple is made of: one answer for each is enough
-        for (const auto& p : f.parameters) parameters.push_back(variables.slotOf(p));
-        for (const auto& c : f.cases) {
-          for (const auto& b : solver_.solveDistinct(d, c, variables, parameters)) {
-            std::vector<const std::string*> t;
-            t.reserve(parameters.size());
-            for (const int p : parameters) t.push_back(b[static_cast<std::size_t>(p)]);
-            if (facts_.derive(d, std::move(t))) changed = true;
-          }
+    for (const auto& d : recursive ? level.second : order)
+      for (const auto& c : facts_.formulas().at(d).cases) deriveCase(d, c, nullptr);
+    if (recursive) reachFixpoint(level.second);
+  }
+}
+
+// one with recursion takes more: each pass solves a case once for each of its calls to a definition of the stratum, that
+// call reading what the pass before found and no more, until a pass finds nothing (REQ-00755-1)
+void Evaluator::reachFixpoint(const std::vector<std::string>& definitions) {
+  const auto held = [this](const std::string& d) {
+    const Extension* extension = facts_.derived(d);
+    return extension ? extension->size() : 0;
+  };
+  std::map<std::string, std::size_t> from;  // where what the pass before found begins; at first, all there is
+  for (const auto& d : definitions) from[d] = 0;
+  for (bool found = true; found;) {
+    found = false;
+    std::map<std::string, std::size_t> to;
+    for (const auto& d : definitions) to[d] = held(d);
+    for (const auto& d : definitions) {
+      for (const auto& c : facts_.formulas().at(d).cases)
+        for (std::size_t i = 0; i < c.size(); ++i) {
+          if (c[i].negated || c[i].form != model::LiteralForm::Call) continue;
+          const std::string callee = facts_.definitionOf(d, c[i].name);
+          const auto end = to.find(callee);
+          if (end == to.end() || from[callee] == end->second) continue;
+          const FreshRows fresh{i, from[callee], end->second};
+          deriveCase(d, c, &fresh);
         }
-      }
-      if (!recursive) break;  // every definition was computed after what it applies: a second pass adds nothing
     }
+    for (const auto& d : definitions) found = found || held(d) > to[d];
+    from = to;
+  }
+}
+
+void Evaluator::deriveCase(const std::string& d, const std::vector<model::Literal>& body, const FreshRows* fresh) {
+  const Variables& variables = variables_.at(d);
+  std::vector<int> parameters;  // what a tuple is made of: one answer for each is enough
+  for (const auto& p : facts_.formulas().at(d).parameters) parameters.push_back(variables.slotOf(p));
+  for (const auto& b : solver_.solveDistinct(d, body, variables, parameters, fresh)) {
+    std::vector<const std::string*> t;
+    t.reserve(parameters.size());
+    for (const int p : parameters) t.push_back(b[static_cast<std::size_t>(p)]);
+    facts_.derive(d, std::move(t));
   }
 }
 
@@ -163,13 +248,37 @@ std::vector<Bindings> Evaluator::breakers(const std::string& id, const model::Fo
   return out;
 }
 
+// A rule with an error, with no one claim, or that can never match says nothing of the model (REQ-00753-1)
+bool Evaluator::decided(const std::string& rule) const {
+  const auto f = facts_.formulas().find(rule);
+  if (f == facts_.formulas().end() || f->second.claims.size() != 1 || invalid_.count(rule)) return false;
+  std::set<std::string> asked;
+  return !matchesNothing(rule, f->second.where, asked) && !matchesNothing(rule, f->second.claims.front(), asked);
+}
+
+bool Evaluator::matchesNothing(const std::string& owner, const std::vector<model::Literal>& body, std::set<std::string>& asked) const {
+  if (validator_.matchesNothing(body)) return true;
+  for (const auto& l : body) {
+    if (l.negated || l.form != model::LiteralForm::Call) continue;
+    const std::string definition = facts_.definitionOf(owner, l.name);
+    const auto f = facts_.formulas().find(definition);
+    if (f == facts_.formulas().end() || f->second.cases.empty()) continue;
+    if (!asked.insert(definition).second) return true;  // asked on the way here: alone it adds nothing
+    bool empty = true;
+    for (const auto& c : f->second.cases) empty = empty && matchesNothing(definition, c, asked);
+    asked.erase(definition);
+    if (empty) return true;
+  }
+  return false;
+}
+
 void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
   const Variables& variables = variables_.at(id);
   const auto order = [&variables](const Bindings& a, const Bindings& b) { return variables.before(a, b); };
   std::set<Bindings, decltype(order)> subjects(order);
   std::function<void(std::size_t, const Bindings&)> range = [&](std::size_t i, const Bindings& b) {
     if (i == formula.ranges.size()) {
-      for (auto& w : solver_.solve(id, formula.where, variables, b, false)) subjects.insert(std::move(w));
+      for (auto& w : solver_.solve(id, formula.filter, variables, b, false)) subjects.insert(std::move(w));
       return;
     }
     const model::Range& r = formula.ranges[i];
@@ -189,6 +298,47 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
     }
   };
   range(0, Bindings(variables.size(), nullptr));
+  // a column that reads x.id where ...: a row for each x it finds, and the row kept when it finds none (REQ-00754-1)
+  std::set<int> joined;  // the variables those columns say
+  // a column that asks of an x its row did not find has nothing to say
+  const auto missing = [&](const std::vector<model::Literal>& body, const Bindings& subject) {
+    for (const auto& l : body)
+      for (const auto& term : l.terms) {
+        const int slot = term.variable ? variables.slotOf(term.text) : -1;
+        if (slot >= 0 && joined.count(slot) && !subject[static_cast<std::size_t>(slot)]) return true;
+      }
+    return false;
+  };
+  std::vector<const model::Column*> pending;
+  for (const auto& column : formula.columns)
+    if (!column.body.empty() && (column.form == "field" || column.form == "property")) pending.push_back(&column);
+  while (!pending.empty()) {
+    // the column whose where uses no variable another one is still to find, in whatever order they are written
+    const auto waits = [&](const model::Column* column) {
+      for (const model::Column* other : pending)
+        if (other != column)
+          for (const auto& l : column->body)
+            for (const auto& term : l.terms)
+              if (term.variable && term.text == other->variable) return true;
+      return false;
+    };
+    auto next = std::find_if(pending.begin(), pending.end(), [&](const model::Column* column) { return !waits(column); });
+    if (next == pending.end()) next = pending.begin();  // the binder leaves no two that wait for each other
+    const model::Column& column = **next;
+    pending.erase(next);
+    std::set<Bindings, decltype(order)> rows(order);
+    for (const auto& subject : subjects) {
+      std::vector<Bindings> found;
+      if (!missing(column.body, subject)) found = solver_.solve(id, column.body, variables, subject, false);
+      if (found.empty()) found.push_back(subject);
+      for (auto& row : found) rows.insert(std::move(row));
+    }
+    subjects.clear();  // the order is a lambda: such sets merge, and are neither swapped nor assigned
+    subjects.merge(rows);
+    for (const auto& l : column.body)
+      for (const auto& term : l.terms)
+        if (term.variable && variables.slotOf(term.text) >= 0) joined.insert(variables.slotOf(term.text));
+  }
   model::Tabulated table;
   for (const auto& column : formula.columns) table.columns.push_back(column.name);
   const auto shown = [&](const std::string& entity) {  // an artefact by its id, anything else by its name
@@ -205,14 +355,16 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
         const std::string entity = bound ? *subject[slot] : "";
         if (column.field == "holds" && facts_.kindIs(entity, model::Kind::Rule)) {  // a rule: whether the model keeps it
           const bool holds = facts_.holds(entity);
-          text = holds ? "holds" : "broken";
-          kind = holds ? "" : "against";
+          text = !holds ? "broken" : decided(entity) ? "holds" : "not evaluated";
+          kind = text == "holds" ? "" : "against";
         } else if (bound) {
           text = facts_.fieldOf(entity, column.field);
         }
       } else if (column.form == "property") {  // what the entity is, as a rule reads it (DS-437)
         const int slot = variables.slotOf(column.variable);
         if (slot >= 0 && subject[slot]) text = facts_.propertyOf(*subject[slot], column.property);
+      } else if (missing(column.body, subject)) {
+        text.clear();
       } else if (column.form == "related") {
         std::set<std::string> seen;
         const int slot = variables.slotOf(column.variable);
@@ -281,15 +433,23 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
   const auto& claim = formula.claims.front();
   const Variables& variables = variables_.at(id);
   const auto order = [&variables](const Bindings& a, const Bindings& b) { return variables.before(a, b); };
-  std::set<Bindings, decltype(order)> subjects(order);
+  // the subjects that break the rule, in the order they are told, each with the never's answer: the claim is tried as each
+  // subject is found, so one that keeps the rule is not held (REQ-00757-1)
+  std::map<Bindings, Bindings, decltype(order)> breaking(order);
+  const auto tryClaim = [&](Bindings subject) {
+    const auto found = solver_.solve(id, claim, variables, subject, true);
+    if (found.empty() == formula.never) return;
+    Bindings answer = formula.never ? found.front() : Bindings();
+    breaking.emplace(std::move(subject), std::move(answer));
+  };
   // a never is broken only where its claim has an answer: those bindings, found from the claim's side (DS-707)
   const bool fromClaim = formula.never && claimDrives(id, formula);
   if (fromClaim)
-    for (auto& b : breakers(id, formula, variables)) subjects.insert(std::move(b));
+    for (auto& b : breakers(id, formula, variables)) tryClaim(std::move(b));
   // anything else: every binding of the ranges, then of where
   std::function<void(std::size_t, const Bindings&)> range = [&](std::size_t i, const Bindings& b) {
     if (i == formula.ranges.size()) {
-      for (auto& w : solver_.solve(id, formula.where, variables, b, false)) subjects.insert(std::move(w));
+      for (auto& w : solver_.solve(id, formula.where, variables, b, false)) tryClaim(std::move(w));
       return;
     }
     const model::Range& r = formula.ranges[i];
@@ -311,14 +471,13 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
   };
   if (!fromClaim) range(0, Bindings(variables.size(), nullptr));
   std::size_t broken = 0;
-  for (const auto& subject : subjects) {
-    const auto found = solver_.solve(id, claim, variables, subject, true);
-    const bool answered = !found.empty();
-    if (answered != formula.never) continue;
+  for (const auto& broke : breaking) {
+    const Bindings& subject = broke.first;
+    const bool answered = formula.never;
     Bindings witness(variables.size(), nullptr);  // what the never's answer binds beyond the subject
     if (answered)
       for (std::size_t s = 0; s < variables.size(); ++s)
-        if (!subject[s]) witness[s] = found.front()[s];
+        if (!subject[s]) witness[s] = broke.second[s];
     const std::vector<std::pair<std::string, std::string>> named = variables.pairs(subject);
     const std::vector<std::pair<std::string, std::string>> beyond = variables.pairs(witness);
     const drift::core::finding::Location first = formula.ranges.empty()
@@ -331,7 +490,7 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
     std::string message = "is broken";
     if (!named.empty()) message += " for " + describe(named);
     if (formula.never && !beyond.empty()) message += ": " + describe(beyond);
-    if (formula.never && answered) message += through(id, claim, variables, found.front());
+    if (formula.never && answered) message += through(id, claim, variables, broke.second);
     // the finding sits on what breaks the rule, the first thing it ranges over (a call in its sequence,
     // a class in its file), so the reader lands there; the message names the rule
     report(model::Code::E_RULE_BROKEN, id, message, at);

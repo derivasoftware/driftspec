@@ -6,6 +6,7 @@
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Walkthroughs.hpp"
+#include "drift/ds/query/LooseNames.hpp"
 #include "drift/ds/query/Pattern.hpp"
 
 namespace drift {
@@ -47,6 +48,7 @@ std::vector<Answer> Query::ask(const std::string& question, const std::string& s
   if (question == "findings") return findings(subject);
   if (question == "coverage") return coverage(subject);
   if (question == "walkthroughs") return walkthroughs(subject);
+  if (question == "names") return LooseNames(model_).all();
   return coupling();
 }
 

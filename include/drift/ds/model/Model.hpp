@@ -178,7 +178,8 @@ struct Tabulated {
 /// What a rule or a definition says, read from its syntax and never from prose.
 struct Formula {
   std::vector<Range> ranges;                 ///< a rule's for
-  std::vector<Literal> where;                ///< a rule's where
+  std::vector<Literal> where;                ///< a rule's where; a table's, with those its columns say (REQ-00754-1)
+  std::vector<Literal> filter;               ///< a table's where without those its columns say: what filters its rows
   std::vector<std::vector<Literal>> claims;  ///< a rule's holds or never lines (one is expected)
   bool never = false;                        ///< the claim is a never
   std::vector<std::string> parameters;       ///< a definition's parameters

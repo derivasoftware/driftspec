@@ -68,4 +68,30 @@ TEST_F(TestCallsWalk, ACallOfAnEventIsFoundWithTheStatesItsReceiverMayBeIn) {
   EXPECT_TRUE(found[0].fits);
 }
 
+TEST_F(TestCallsWalk, ACallThatDoesNotFitOnANamedPathIsFoundWithItsScenario) {
+  load(std::string(kOrder) +
+       "    class Desk {\n"
+       "      - owns order: Order\n"
+       "      + run() -> none\n"
+       "    }\n"
+       "    sequence Desk::run {\n"
+       "      self -> order.ship()\n"
+       "      opt again / twice {\n"
+       "        self -> order.ship()\n"
+       "      }\n"
+       "    }\n");
+  const drift::ds::model::Entity& machine = *model.find("p@m::Order::state");
+  const std::vector<drift::ds::machine::Jump> jumps = drift::ds::machine::Jump::of(machine);
+  const std::vector<std::string> states = drift::ds::machine::Machine(model, machine).states();
+  const std::string subject = "p@m::Order";
+  std::vector<drift::ds::machine::Call> found;
+  drift::ds::machine::Calls(model, subject, jumps, states).onNamedPaths(*model.find("p@m::Desk::run::sequence"), found);
+  ASSERT_EQ(found.size(), 1u);
+  EXPECT_EQ(found[0].behaviour, "Desk::run / twice");
+  EXPECT_EQ(found[0].from, std::vector<std::string>{"Shipped"});
+  const auto misfits = drift::ds::machine::Machine(model, machine).misfitsOnNamedPaths();
+  ASSERT_EQ(misfits.size(), 1u);
+  EXPECT_EQ(misfits[0].message, found[0].message);
+}
+
 }  // namespace

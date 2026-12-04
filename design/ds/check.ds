@@ -518,6 +518,182 @@ module ds {
       }
     }
 
+    requirement REQ-00750-1 {
+      tags: rules, check
+      status: draft
+      @refines REQ-00096-1
+      title: The validator shall tell as unsafe a word that a rule compares by = with a field or a property and uses nowhere else
+      text:
+        r.status = approved. A word used again, in another literal or as a parameter, is a variable that holds the text:
+        n = name(c), n = name(d). So the same word left without quotes in two comparisons is still read as a variable.
+      rationale:
+        A word is a variable, and = gave it the text: holds r.status = approved held for everything, in silence (COR-01,
+        DS-798). REQ-00349-1 speaks of the variable whose field is read. This is the other side of the =.
+      verification VER-00750-1 {
+        status: draft
+        title: An integration test confirms a value without quotes is told as unsafe, and a text in quotes, two fields, an identity and a word used twice are not
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AValueWithoutQuotesIsUnsafe
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AVariableThatHoldsATextAndIsUsedTwiceIsKept
+      }
+    }
+
+    requirement REQ-00751-1 {
+      tags: rules, check, language
+      status: draft
+      @refines REQ-00096-1
+      title: A word in a rule that names an artefact, or a top-level package in one literal, shall be that entity
+      text:
+        In a relation, an in or a definition applied, and an id after = or != too. An id that nothing declares, or of another
+        revision, is told as unknown. A variable of a for, a parameter and a table's column stay
+        variables. A package's name used in two literals of the rule is a variable too. Each case of a definition
+        is counted alone.
+      rationale:
+        An identity of one word read as a variable: holds m satisfies REQ-00001-1 held for a method that satisfies another
+        requirement, and x in ui was x in any box (COR-02, DS-799).
+      verification VER-00751-1 {
+        status: draft
+        title: An integration test confirms a requirement and a package named in a rule are those, and that the variables of the rule stay variables
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ARequirementNamedInARuleIsThatRequirement
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AnIdIsThatArtefactOrIsTold
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.APackageNamedInARuleIsThatPackage
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.APackageNamedOnceInEachCaseIsThatPackage
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AVariableNamedAsAPackageStaysAVariable
+      }
+    }
+
+    requirement REQ-00752-1 {
+      tags: rules, check
+      status: draft
+      @refines REQ-00096-1
+      title: The validator shall tell a rule that reads a field no kind declares and nothing writes when it looks like a misspelling of one that exists, or compares a closed field or a kind with a value it never takes
+      text:
+        A field is closed when every kind that declares it lists its values. An empty text is always allowed. So is a
+        value the design writes, though the field does not list it. A field no kind declares and nothing writes is
+        told only when it is one letter from a field that exists, declared or written, and has three letters or
+        more; the message names that field. Any other such field is no error: it may be written later.
+      rationale:
+        Such a rule can never fire, or always holds, in silence. A misspelt relation or kind was told already (COR-04,
+        DS-801). The Owner, 2026-12-04: a field nobody writes yet (holds c.mentor != "") is an error only when it looks
+        like a misspelling of a field that exists; otherwise it is no error.
+      verification VER-00752-1 {
+        status: draft
+        title: An integration test confirms a misspelt field, value and kind are told, and that fields and values that can be are not
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AFieldOrAValueThatCannotBeIsTold
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AFieldNobodyWritesIsToldOnlyWhenItLooksLikeAMisspelling
+      }
+    }
+
+    requirement REQ-00753-1 {
+      tags: rules, check, tables
+      status: draft
+      @refines REQ-00096-1
+      title: A table that shows whether a rule holds shall say not evaluated for a rule that was not evaluated, or that can never match
+      text:
+        A rule with an error, one with no claim or more than one, and one with a literal, not a negated one, that
+        matches nothing, when nothing breaks them. A definition whose every case has such a literal matches nothing too.
+      rationale:
+        holds was "no breach recorded", so a rule nobody evaluated read holds in the view that says whether the model keeps
+        its rules (COR-03, DS-802).
+      verification VER-00753-1 {
+        status: draft
+        title: An integration test confirms a table's verdict of a rule kept, one broken, and each of the rules that are not evaluated
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ATableSaysWhichRulesWereNotEvaluated
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ACaseIsNotToldForWhatAnotherSaysOfItsVariable
+      }
+    }
+
+    requirement REQ-00754-1 {
+      tags: check, tables
+      status: draft
+      @refines REQ-00096-1
+      title: A table column that reads x.id where shall keep the rows for which it finds nothing, with an empty cell
+      text:
+        It writes a row for each x it finds, and the where stands on the column's own line. Any other where, one on the
+        line under the column too, filters the rows of the table. Another column that asks of an x the row did not find is empty. A filter that uses x has the column's
+        where with it, and drops the rows that find nothing. So do columns that wait for each other's variable.
+      rationale:
+        The where filtered the whole table, so a requirement that nothing satisfies, the one looked for, was dropped
+        (DIA-01, DS-803). The Owner, 2026-12-04: a where on the line under a column filters the whole table, as before.
+      verification VER-00754-1 {
+        status: draft
+        title: An integration test confirms the rows a column finds nothing for are kept, one row for each it finds, and that a where of the table still filters
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AColumnThatFindsNothingKeepsItsRow
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AColumnsWhereIsCheckedAsTheTablesIs
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AFilterThatUsesAColumnsVariableKeepsItsWhere
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AColumnWaitsForTheOneThatFindsItsVariable
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AWordInAColumnsWhereCountsOnce
+      }
+    }
+
+    requirement REQ-00757-1 {
+      tags: rules, check, performance, memory
+      status: draft
+      @refines REQ-00096-1
+      title: The evaluator shall hold only the bindings that break a rule, trying the claim as each binding is found
+      text:
+        The breaches are told in the same order as before, the order of the bindings.
+      rationale:
+        Every binding of the ranges was held before the claim was tried: 4,000 classes and a rule over two ranges took 1.5 GB
+        (PERF-01, DS-842).
+      verification VER-00757-1 {
+        status: draft
+        title: An integration test counts the blocks held at once while a rule over 90,000 pairs that keep it is decided
+        method: test
+        tests:
+          tests/integration/drift/ds/check/budget/test_allocation_budget.cpp::TestAllocationBudget.ARuleOverTwoRangesHoldsOnlyThePairsThatBreakIt
+      }
+    }
+
+    requirement REQ-00755-1 {
+      tags: rules, check, performance
+      status: draft
+      @refines REQ-00096-1
+      title: The evaluator shall answer a recursive definition pass by pass, each from what the pass before found
+      text:
+        A pass solves each case once for each of its calls to a definition of the group, that call reading only the tuples
+        the pass before found. It ends when a pass finds none. What the definitions hold is the same.
+      rationale:
+        Every pass solved every case over all there was, so a chain of 240 classes took 2 s and one of 500 took 20 s
+        (PERF-02, DS-834).
+      verification VER-00755-1 {
+        status: draft
+        title: Integration tests confirm a recursive definition holds what it did, for one call, two calls and two definitions that call each other, and that its steps grow with what it finds
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ARecursiveDefinitionHoldsAllItReaches
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.TheStepsOfARecursiveDefinitionGrowWithWhatItFinds
+      }
+    }
+
+    requirement REQ-00756-1 {
+      tags: rules, check, performance
+      status: draft
+      @refines REQ-00755-1
+      title: A pass of a recursive definition shall find the tuples of a call from any argument it knows
+      text:
+        Only there: elsewhere the order of the answers is the witness's, and the first argument finds them.
+      rationale:
+        In reaches(a, b), reaches(b, c) the new tuples are read first, so the first call knows its second argument, and read
+        every tuple for each: a chain of 240 classes took eight times what main did (w2:pC, review of !556).
+      verification VER-00756-1 {
+        status: draft
+        title: An integration test confirms the steps of a definition with two calls to itself, and of one whose step is a definition, stay within a bound
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.TheStepsOfTwoCallsStayWithinABound
+      }
+    }
+
     class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)
       @requirement REQ-00096-1
       @requirement REQ-00348-1
@@ -540,12 +716,21 @@ module ds {
       + Evaluator(model: model::Model, metamodel: model::Metamodel, resolver: Resolver)
       + run() -> std::vector<driftcore@drift@core::finding::Finding>
       + steps() -> std::size_t                // how many the solver took (DS-783)
+      - nameEntities() -> void {
+        @requirement REQ-00751-1
+      }
+      - reachFixpoint(definitions: std::vector<std::string>) -> void {
+        @requirement REQ-00755-1
+      }
+      - deriveCase(definition: std::string, body: std::vector<model::Literal>, fresh: FreshRows) -> void
       - computeDefinitions() -> void {
         @requirement REQ-00720-1
         @requirement REQ-00721-1
         @constraint CST-00722-1
       }
-      - evaluateRule(id: std::string, formula: model::Formula) -> void
+      - evaluateRule(id: std::string, formula: model::Formula) -> void {
+        @requirement REQ-00757-1
+      }
       // a never is broken only where its claim answers: found from the claim's side when that is cheaper (DS-707)
       - claimDrives(id: std::string, formula: model::Formula) -> bool {
         @constraint CST-00001-2
@@ -553,7 +738,14 @@ module ds {
       - breakers(id: std::string, formula: model::Formula, variables: Variables) -> std::vector<std::vector<const std::string*>> {
         @constraint CST-00001-2
       }
+      - decided(rule: std::string) -> bool {
+        @requirement REQ-00753-1
+      }
+      - matchesNothing(owner: std::string, body: std::vector<model::Literal>, asked: std::set<std::string>) -> bool {
+        @requirement REQ-00753-1
+      }
       - tabulate(id: std::string, formula: model::Formula) -> void {
+        @requirement REQ-00754-1
         @requirement REQ-00154-1
       }
       - report(code: model::Code, owner: std::string, message: std::string, at: driftcore@drift@core::finding::Location) -> void
@@ -598,6 +790,7 @@ module ds {
       + Facts(model: model::Model, metamodel: model::Metamodel)
       + index() -> void
       + idOf(name: std::string) -> std::uint32_t
+      + placeOf(name: std::string) -> std::string
       + same(a: std::string, b: std::string) -> bool
       + kindIndex(kind: std::string) -> int
       + members(kind: int) -> std::vector<const std::string*>
@@ -626,6 +819,11 @@ module ds {
       + scopeOf(id: std::string) -> std::string
       + locationOf(id: std::string) -> driftcore@drift@core::finding::Location
       + fieldOf(id: std::string, field: std::string) -> std::string
+      + static idShaped(text: std::string) -> bool           // the shape of an artefact's id
+      + declared(id: std::string) -> bool
+      + written(field: std::string) -> bool                // whether some entity writes it
+      + written(field: std::string, value: std::string) -> bool
+      + writtenFields() -> std::set<std::string>          // every field some entity writes
       + propertyOf(id: std::string, property: std::string) -> std::string {     // name(x), id(x), kind(x) (DS-403)
         @requirement REQ-00196-1
       }
@@ -661,11 +859,16 @@ module ds {
       - table_: std::vector<std::uint32_t>                    // row + 1 by hash of the places; never the order rows are read in
       - order_: std::vector<std::uint32_t>
       - sorted_: std::size_t
+      - owns many byName_: std::vector<ByName>                          // by position: each name's tuples
       + Extension(names: std::vector<std::string>)
       + insert(tuple: std::vector<const std::string*>) -> bool
       + size() -> std::size_t
       + arity() -> std::size_t
       + row(k: std::size_t) -> const std::string* const*
+      + inserted(k: std::size_t) -> const std::string* const*
+      + with(position: std::size_t, name: std::string) -> std::vector<std::uint32_t> {
+        @requirement REQ-00756-1
+      }
       + lowerBound(first: std::string) -> std::size_t
       - at(row: std::uint32_t) -> const std::string* const*
       - before(a: std::string, b: std::string) -> bool
@@ -694,14 +897,26 @@ module ds {
       - refs facts_: Facts
       - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       - owns many patterns_: std::vector<std::pair<std::string, std::regex>>      // compiled since the last takePatterns (DS-403)
+      - empty_: std::set<const std::vector<model::Literal>*>       // the bodies with a literal that matches nothing (DS-802)
       + RuleValidator(metamodel: model::Metamodel, resolver: Resolver, facts: Facts)
       + validate(id: std::string, formula: model::Formula, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
       + checkVacuity(id: std::string, formula: model::Formula) -> void {
         @requirement REQ-00117-1
       }
+      + matchesNothing(body: std::vector<model::Literal>) -> bool {
+        @requirement REQ-00753-1
+      }
       + take() -> std::vector<driftcore@drift@core::finding::Finding>
       + takePatterns() -> std::vector<std::pair<std::string, std::regex>> {     // each compiled once (DS-403)
         @requirement REQ-00196-1
+      }
+      - static usedAgain(bodies: std::vector<std::vector<model::Literal>>, named: std::vector<std::string>) -> std::set<std::string> {
+        @requirement REQ-00750-1
+      }
+      - validateBody(id: std::string, body: std::vector<model::Literal>, again: std::set<std::string>, out_bound: std::set<std::string>, out_told: std::set<std::string>, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
+      - misspelt(field: std::string) -> std::string     // the field that exists one letter away, or ""
+      - validateRead(id: std::string, l: model::Literal) -> bool {
+        @requirement REQ-00752-1
       }
       - validateBody(id: std::string, body: std::vector<model::Literal>, out_bound: std::set<std::string>, out_told: std::set<std::string>, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
       - validatePattern(id: std::string, l: model::Literal) -> bool {          // a string that compiles (DS-403)
@@ -737,7 +952,8 @@ module ds {
       - steps_: std::size_t                     // counted, never read by a solve
       + Solver(facts: Facts)
       + solve(owner: std::string, body: std::vector<model::Literal>, variables: Variables, bindings: std::vector<const std::string*>, first: bool, selective: bool) -> std::vector<std::vector<const std::string*>>
-      + solveDistinct(owner: std::string, body: std::vector<model::Literal>, variables: Variables, slots: std::vector<int>) -> std::vector<std::vector<const std::string*>> {
+      + solveDistinct(owner: std::string, body: std::vector<model::Literal>, variables: Variables, slots: std::vector<int>, fresh: FreshRows) -> std::vector<std::vector<const std::string*>> {
+        @requirement REQ-00755-1
         @requirement REQ-00720-1
       }
       + static compares(form: model::LiteralForm) -> bool
@@ -745,13 +961,13 @@ module ds {
       // one working binding, bound, continued and undone: nothing copied per answer (DS-401)
       // each term read by the slot and the constant its body was compiled with, never by its name (DS-507)
       - compiled(owner: std::string, body: std::vector<model::Literal>, variables: Variables) -> CompiledBody
-      - solveFrom(owner: std::string, body: std::vector<model::Literal>, compiled: CompiledBody, done: std::vector<bool>, work: std::vector<const std::string*>, first: bool, selective: bool, distinct: DistinctAnswers, out_answers: std::vector<std::vector<const std::string*>>) -> bool
+      - solveFrom(owner: std::string, body: std::vector<model::Literal>, compiled: CompiledBody, done: std::vector<bool>, work: std::vector<const std::string*>, first: bool, selective: bool, distinct: DistinctAnswers, fresh: FreshRows, out_answers: std::vector<std::vector<const std::string*>>) -> bool
       // solved selectively, the cheapest ready literal next by the answers it makes, and a field read waits (DS-707)
       - extent(literal: model::Literal, compiled: CompiledBody, at: std::size_t, bindings: std::vector<const std::string*>) -> std::size_t {
         @requirement REQ-00718-1
       }
       - static ready(literal: model::Literal, slots: std::vector<int>, bindings: std::vector<const std::string*>) -> bool
-      - answers<Next>(owner: std::string, literal: model::Literal, compiled: CompiledBody, at: std::size_t, work: std::vector<const std::string*>, next: Next) -> bool
+      - answers<Next>(owner: std::string, literal: model::Literal, compiled: CompiledBody, at: std::size_t, fresh: FreshRows, work: std::vector<const std::string*>, next: Next) -> bool
       - value(term: model::Term, slot: int, constant: std::string, bindings: std::vector<const std::string*>) -> std::string
       - unify(term: model::Term, slot: int, constant: std::string, entity: std::string, out_bindings: std::vector<const std::string*>) -> bool
       - text(text: std::string) -> std::string
@@ -845,6 +1061,19 @@ module ds {
       + relations: std::vector<int>                                // per literal: its relation's index; -1 for none (DS-765)
       + kinds: std::vector<int>                                    // per literal: its kind's index; -1 for none (DS-765)
       + patterns: std::vector<const std::regex*>                   // per literal: the pattern a match compiled to, looked up once (DS-706)
+    }
+
+    dataclass ByName {                       // each name's tuples at one position, and how many tuples are in it (DS-834)
+      @requirement REQ-00756-1
+      + rows: std::unordered_map<const std::string*, std::vector<std::uint32_t>>
+      + done: std::size_t
+    }
+
+    dataclass FreshRows {                    // what one call of a body reads in a pass of a recursive definition (DS-834)
+      @requirement REQ-00755-1
+      + literal: std::size_t
+      + from: std::size_t
+      + to: std::size_t
     }
 
     class DistinctAnswers {                  // what a solve has answered, told apart by some slots of a binding (DS-768)
@@ -1471,6 +1700,7 @@ module ds {
     // the calls of the behaviours written, held to the machine of what they are made on (DS-250)
     class CallOrder : ACheck {
       @requirement REQ-00145-1
+      @requirement REQ-00782-1
       + CallOrder(context: Context)                 // given what it reads once, when it is made (DS-425)
       - refs context_: Context                // what it reads, given at construction (DS-425)
       + name() -> std::string

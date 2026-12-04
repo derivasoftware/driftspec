@@ -37,6 +37,11 @@ const paint = (e: any, shown: string[], tab = 'docs') => {
     (s: string) => s, (topic: string) => shown.push(topic));
 };
 const later = () => new Promise((r) => setTimeout(r, 20));
+// until this test's engine has loaded its ds.js and waits for go804, however long the import takes (DS-873): a fixed
+// wait lost the race on a busy runner, and go804 was not yet a function, or still the last test's
+const loaded = async () => {
+  while (typeof (globalThis as any).go804 !== 'function') await new Promise((r) => setTimeout(r, 5));
+};
 
 // the page's openDocs and engineLabel, with the words of the page standing in
 const said = (e: any, asked: any = e.manual) => {
@@ -72,7 +77,9 @@ describe('the Docs tab', () => {
     const e = await engine(GUIDES);
     const shown: string[] = [];
     const painted = paint(e, shown)();
+    delete (globalThis as any).go804;
     const started = e.start();
+    await loaded();
     await later();
     assert.deepEqual(shown, []);
     (globalThis as any).go804();
@@ -85,12 +92,30 @@ describe('the Docs tab', () => {
     const e = await engine(GUIDES);
     const shown: string[] = [];
     const painted = paint(e, shown, 'home')();
+    delete (globalThis as any).go804;
     const started = e.start();
+    await loaded();
     await later();
     (globalThis as any).go804();
     await started;
     await painted;
     assert.deepEqual(shown, []);
+  });
+
+  test('waits for an engine that is slow to load, however long it takes (DS-873)', async () => {
+    // a ds.js that takes 50 ms to load, as on a busy runner: the fixed 20 ms wait lost this race
+    const e = await engine('await new Promise((w) => setTimeout(w, 50));\n' + GUIDES);
+    const shown: string[] = [];
+    const painted = paint(e, shown)();
+    delete (globalThis as any).go804;
+    const started = e.start();
+    await loaded();
+    await later();
+    assert.deepEqual(shown, []);
+    (globalThis as any).go804();
+    await started;
+    await painted;
+    assert.deepEqual(shown, ['logic']);
   });
 
   test('says why when the engine cannot start', async () => {

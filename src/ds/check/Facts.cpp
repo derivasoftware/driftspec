@@ -1,6 +1,7 @@
 #include "drift/ds/check/Facts.hpp"
 
 #include <algorithm>
+#include <regex>
 #include <string_view>
 
 #include "drift/core/memory/Column.hpp"
@@ -127,6 +128,13 @@ std::uint32_t Facts::idOf(const std::string* name) const {
   return at != names_.end() && *at == *name ? static_cast<std::uint32_t>(at - names_.begin()) : kNone;
 }
 
+const std::string* Facts::placeOf(const std::string* name) const {
+  const std::uint32_t id = idOf(name);
+  if (id != kNone) return &names_[id];
+  const auto other = others_.find(*name);
+  return other == others_.end() ? nullptr : &*other;
+}
+
 const std::string* Facts::keep(const std::string& name) {
   const std::uint32_t id = idOf(&name);
   return id == kNone ? &*others_.insert(name).first : &names_[id];
@@ -164,6 +172,35 @@ drift::core::finding::Location Facts::locationOf(const std::string& id) const {
 std::string Facts::fieldOf(const std::string& id, const std::string& field) const {
   const model::Entity* e = model_.find(id);
   return !e ? "" : field == "name" ? e->name : field == "id" ? e->id : e->field(field);
+}
+
+bool Facts::idShaped(const std::string& text) {
+  static const std::regex kId("[A-Z]+-[0-9]+-[0-9]+");
+  return std::regex_match(text, kId);
+}
+
+bool Facts::declared(const std::string& id) const {
+  const model::Entity* e = model_.find(id);
+  return e && !e->expected;
+}
+
+bool Facts::written(const std::string& field) const {
+  return std::any_of(model_.entities().begin(), model_.entities().end(),
+                     [&field](const auto& e) { return e.second.fields.count(field) > 0; });
+}
+
+std::set<std::string> Facts::writtenFields() const {
+  std::set<std::string> out;
+  for (const auto& e : model_.entities())
+    for (const auto& f : e.second.fields) out.insert(f.first);
+  return out;
+}
+
+bool Facts::written(const std::string& field, const std::string& value) const {
+  return std::any_of(model_.entities().begin(), model_.entities().end(), [&](const auto& e) {
+    const auto found = e.second.fields.find(field);
+    return found != e.second.fields.end() && found->second == value;
+  });
 }
 
 std::string Facts::propertyOf(const std::string& id, const std::string& property) const {

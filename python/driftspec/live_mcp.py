@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 
 from driftspec.live_contract import CONTRACT, LIVE, Operation, Tool
@@ -15,8 +16,14 @@ from driftspec.live_http import browser_open, serve
 def call(port: int, path: str, data: dict | None = None) -> dict:
     req = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=None if data is None else json.dumps(data).encode(),
                                  method="GET" if data is None else "POST", headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=5) as r:
-        return json.loads(r.read() or b"{}")
+    try:
+        with urllib.request.urlopen(req, timeout=5) as r:
+            return json.loads(r.read() or b"{}")
+    except urllib.error.URLError as e:
+        if isinstance(e.reason, ConnectionRefusedError):  # nothing listens there (DS-837)
+            raise ConnectionError(f"no live session on port {port}: start one with driftspec-live serve <workspace>, "
+                                  "or call live_open") from e
+        raise
 
 
 # ---------------------------------------------------------------- MCP over stdio: the same contract, for an agent
