@@ -785,6 +785,26 @@ module ds {
               tests/integration/drift/ds/check/test_types_as_text.cpp::TestTypesAsText.OnlyTheNamesTheDesignDeclaresRelateTheRestIsText
           }
         }
+        requirement REQ-00780-1 {
+          tags: language, lld, class
+          status: draft
+          @refines REQ-00026-2
+          title: One of the language's annotations written after a type on the same line shall be reported as E-ANNOTATION-IN-TYPE
+          text:
+            + total() -> int @requirement REQ-00001-1 reads the annotation as part of the type and links nothing. It is
+            said where the member is written. Any other word after an @ is the code's: some @unchecked Sendable is a type.
+          rationale:
+            Independent analysis before 0.3, LANG-01 (DS-800): the line checked clean, and a link its author believed
+            in was not there.
+          verification VER-00780-1 {
+            status: draft
+            title: Integration tests confirm an annotation after the type of a member, a parameter, a function or a base is reported on its line, and the code's own annotations are not
+            method: test
+            tests:
+              tests/integration/drift/ds/bind/test_annotation_in_type.cpp::TestAnnotationInType.OneAfterATypeIsReportedOnItsLine
+              tests/integration/drift/ds/bind/test_annotation_in_type.cpp::TestAnnotationInType.TheCodesOwnAreNot
+          }
+        }
         requirement REQ-00170-1 {
           tags: language, lld, class
           status: approved

@@ -545,6 +545,9 @@ module ds {
         @requirement REQ-00024-3
       }
       + static params(reader: driftcore@drift@core::parse::TreeReader, node: TSNode) -> std::vector<std::string>
+      + static noAnnotationIn(text: std::string, ctx: BindContext, from: std::string, location: driftcore@drift@core::finding::Location) -> void {
+        @requirement REQ-00780-1
+      }
       - static isOwnership(relation: std::string) -> bool
       - static contains(items: std::vector<std::string>, item: std::string) -> bool
     }
