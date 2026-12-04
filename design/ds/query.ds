@@ -110,8 +110,9 @@ module ds {
       text:
         A name looks like a declared one when it is one letter off (added, dropped, changed, or two neighbours swapped)
         with the same first letter in capital or not, or when it is the same last word written with another separator
-        (shop::store::Stock for shop@store::Stock). Names of three letters or fewer, names written more than three
-        times, and a template's own parameters are not listed. It is an answer, never a finding: a name the design
+        (shop::store::Stock for shop@store::Stock). A name one letter off is not listed when it has three letters or
+        fewer, or is written in types more than three times. A template's own parameters, and a receiver the sequence
+        makes (a local, or the result of an earlier call), are not listed. It is an answer, never a finding: a name the design
         does not declare is the code's, and its absence says nothing.
       rationale: Independent analysis before 0.3, LANG-03 (DS-831): a misspelt name stayed text, and nothing told it from a name of the code.
       tags: query
@@ -125,6 +126,9 @@ module ds {
           tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.AMisspeltReceiverIsListedWithTheAttribute
           tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.NamesOfTheCodeAndTemplateParametersAreNotListed
           tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.TheyAreNoFindings
+          tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.AShortNameOrOneWrittenOftenIsNoSlip
+          tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.AThirdUseOfASlipIsStillListed
+          tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.AReceiverTheSequenceMakesIsNoSlip
       }
     }
 
@@ -608,6 +612,7 @@ module ds {
       - static lastOf(name: std::string) -> std::string
       - static qualifies(written: std::string, id: std::string) -> bool
       - ofType(holder: model::Entity, type: std::string, out: std::vector<Answer>) -> void
+      - boundIn(sequence: std::string) -> std::set<std::string>   // the locals and the results of its calls
       - ofReceiver(message: model::Entity, out: std::vector<Answer>) -> void
     }
 

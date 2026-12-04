@@ -2,6 +2,7 @@
 #define DRIFTSPEC_QUERY_LOOSENAMES_HPP
 
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -30,6 +31,8 @@ class LooseNames {
   /// Whether the names before the last one of `written` are all in the identity.
   static bool qualifies(const std::string& written, const std::string& id);
   void ofType(const model::Entity& holder, const std::string& type, std::vector<Answer>& out) const;
+  /// The names a sequence makes: its locals, and the results of its calls.
+  std::set<std::string> boundIn(const std::string& sequence) const;
   void ofReceiver(const model::Entity& message, std::vector<Answer>& out) const;
   const model::Model& model_;
   std::map<std::string, std::vector<std::string>> declared_;  ///< the identities of the types declared, by their last name

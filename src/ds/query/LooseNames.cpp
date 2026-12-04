@@ -116,10 +116,23 @@ void LooseNames::ofReceiver(const model::Entity& message, std::vector<Answer>& o
     if (!subject) continue;
     for (const model::Param& p : subject->params) names.insert(p.name);
   }
-  if (names.count(receiver)) return;
+  if (names.count(receiver) || boundIn(message.scope).count(receiver)) return;  // a value the sequence makes is no slip
   for (const std::string& name : names)
     if (name.size() > 3 && model::Spelling::oneEditApart(receiver, name))
       out.push_back({"name", message.scope, receiver + " links nothing: did you mean " + holder + "::" + name});
+}
+
+std::set<std::string> LooseNames::boundIn(const std::string& sequence) const {
+  std::set<std::string> out;
+  if (const model::Entity* behaviour = model_.find(sequence))
+    for (const auto& [key, value] : behaviour->fields)
+      if (key.rfind("local.", 0) == 0) out.insert(key.substr(6));  // local stock: Stock
+  for (const std::string& id : model_.index().members(sequence))
+    if (const model::Entity* step = model_.find(id)) {
+      const std::string result = step->field("result");  // -> make() -> stocks
+      if (!result.empty()) out.insert(result);
+    }
+  return out;
 }
 
 std::vector<Answer> LooseNames::all() const {

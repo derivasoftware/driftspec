@@ -69,6 +69,27 @@ TEST_F(TestLooseNames, NamesOfTheCodeAndTemplateParametersAreNotListed) {
   for (const auto& a : own) ADD_FAILURE() << a.id << " " << a.detail;
 }
 
+TEST_F(TestLooseNames, AShortNameOrOneWrittenOftenIsNoSlip) {
+  // Stk is one letter off nothing; Bag is three letters, one off the class Bog: too short to call a slip
+  EXPECT_TRUE(namesOf("package p {\n  module m {\n    class Bog { }\n    class C {\n      - b: Bag\n    }\n  }\n}\n").empty());
+  // Stokc written four times is a name of the code, not a slip of the hand; written three times it is listed
+  const std::string four = shop("      - a: Stokc\n      - b: Stokc\n      - c: Stokc\n      - d: Stokc");
+  EXPECT_TRUE(namesOf(four).empty());
+}
+
+TEST_F(TestLooseNames, AThirdUseOfASlipIsStillListed) {
+  EXPECT_EQ(namesOf(shop("      - a: Stokc\n      - b: Stokc\n      - c: Stokc")).size(), 3u);
+}
+
+TEST_F(TestLooseNames, AReceiverTheSequenceMakesIsNoSlip) {
+  const auto answers = namesOf(
+      "package shop {\n  module store {\n    class Stock {\n      + has(item: string) -> bool\n    }\n    class Cart {\n"
+      "      - stock: Stock\n      + add(item: string) -> bool\n      + make() -> Box\n    }\n    sequence Cart::add {\n"
+      "      local stokc: Box\n      -> make() -> stocks\n      self -> stocks.has(item) -> ok\n      self -> stokc.has(item) -> ok\n"
+      "      return ok\n    }\n  }\n}\n");
+  for (const auto& a : answers) ADD_FAILURE() << a.id << " " << a.detail;
+}
+
 TEST_F(TestLooseNames, TheyAreNoFindings) {
   EXPECT_FALSE(namesOf(shop("      - stock: Stokc")).empty());
   for (const auto& f : drift::ds::query::Query(model, metamodel).ask("findings", ""))
