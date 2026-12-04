@@ -6,7 +6,7 @@
       "label": "render(input: path, diagram: string)",
       "order": 0,
       "refs": {
-        "location": "design/ds/cli.ds:30"
+        "location": "ds/cli.ds:30"
       },
       "title": "driftspec@ds@cli::render",
       "to": "driftspec@ds@cli"
@@ -18,7 +18,7 @@
       "order": 1,
       "refs": {
         "expands": "driftspec@ds@app::main::sequence/render",
-        "location": "design/ds/cli.ds:81",
+        "location": "ds/cli.ds:81",
         "span": "2-52"
       },
       "title": "driftspec@ds@app::app::main\nexpanded below: main/render",
@@ -31,7 +31,7 @@
       "order": 2,
       "refs": {
         "expands": "driftspec@ds@app::loadWorkspace::sequence",
-        "location": "design/ds/app.ds:113",
+        "location": "ds/app.ds:113",
         "span": "3-7"
       },
       "title": "driftspec@ds@app::loadWorkspace\nexpanded below: loadWorkspace",
@@ -43,7 +43,7 @@
       "label": "isDirectory(dir)",
       "order": 3,
       "refs": {
-        "location": "design/ds/app.ds:46"
+        "location": "ds/app.ds:46"
       },
       "title": "driftspec@ds@app::isDirectory",
       "to": "driftspec@ds@app"
@@ -72,7 +72,7 @@
       "order": 6,
       "refs": {
         "expands": "driftspec@ds@app::load::sequence",
-        "location": "design/ds/app.ds:50"
+        "location": "ds/app.ds:50"
       },
       "title": "driftspec@ds@app::load\nexpands to: load",
       "to": "driftspec@ds@app"
@@ -100,7 +100,7 @@
       "order": 9,
       "refs": {
         "expands": "driftspec@ds@query::Query::ask::sequence",
-        "location": "design/ds/app.ds:115",
+        "location": "ds/app.ds:115",
         "span": "10-34"
       },
       "title": "driftspec@ds@query::Query::ask\nexpanded below: Query::ask",
@@ -114,7 +114,7 @@
       "order": 10,
       "refs": {
         "expands": "driftspec@ds@query::Query::diagrams::sequence",
-        "location": "design/ds/query.ds:264"
+        "location": "ds/query.ds:264"
       },
       "title": "driftspec@ds@query::Query::diagrams\nexpands to: Query::diagrams",
       "to": "driftspec@ds@query::Query|query"
@@ -143,7 +143,7 @@
       "order": 13,
       "refs": {
         "expands": "driftspec@ds@query::Query::entities::sequence",
-        "location": "design/ds/query.ds:268"
+        "location": "ds/query.ds:268"
       },
       "title": "driftspec@ds@query::Query::entities\nexpands to: Query::entities",
       "to": "driftspec@ds@query::Query|query"
@@ -172,7 +172,7 @@
       "order": 16,
       "refs": {
         "expands": "driftspec@ds@query::Query::relations::sequence",
-        "location": "design/ds/query.ds:272"
+        "location": "ds/query.ds:272"
       },
       "title": "driftspec@ds@query::Query::relations\nexpands to: Query::relations",
       "to": "driftspec@ds@query::Query|query"
@@ -201,7 +201,7 @@
       "order": 19,
       "refs": {
         "expands": "driftspec@ds@query::Query::artefacts::sequence",
-        "location": "design/ds/query.ds:276"
+        "location": "ds/query.ds:276"
       },
       "title": "driftspec@ds@query::Query::artefacts\nexpands to: Query::artefacts",
       "to": "driftspec@ds@query::Query|query"
@@ -230,7 +230,7 @@
       "order": 22,
       "refs": {
         "expands": "driftspec@ds@query::Query::behaviours::sequence",
-        "location": "design/ds/query.ds:280"
+        "location": "ds/query.ds:280"
       },
       "title": "driftspec@ds@query::Query::behaviours\nexpands to: Query::behaviours",
       "to": "driftspec@ds@query::Query|query"
@@ -257,7 +257,7 @@
       "label": "failures(subject)",
       "order": 25,
       "refs": {
-        "location": "design/ds/query.ds:284"
+        "location": "ds/query.ds:284"
       },
       "title": "driftspec@ds@query::Query::failures",
       "to": "driftspec@ds@query::Query|query"
@@ -286,7 +286,7 @@
       "order": 28,
       "refs": {
         "expands": "driftspec@ds@query::Query::shows::sequence",
-        "location": "design/ds/query.ds:288"
+        "location": "ds/query.ds:288"
       },
       "title": "driftspec@ds@query::Query::shows\nexpands to: Query::shows",
       "to": "driftspec@ds@query::Query|query"
@@ -315,7 +315,7 @@
       "order": 31,
       "refs": {
         "expands": "driftspec@ds@query::Query::findings::sequence",
-        "location": "design/ds/query.ds:292"
+        "location": "ds/query.ds:292"
       },
       "title": "driftspec@ds@query::Query::findings\nexpands to: Query::findings",
       "to": "driftspec@ds@query::Query|query"
@@ -358,7 +358,7 @@
       "label": "titleOf(argv)",
       "order": 36,
       "refs": {
-        "location": "design/ds/app.ds:117"
+        "location": "ds/app.ds:117"
       },
       "title": "driftspec@ds@app::titleOf",
       "to": "driftspec@ds@app"
@@ -377,7 +377,7 @@
       "label": "readFile(css)",
       "order": 38,
       "refs": {
-        "location": "design/ds/app.ds:118"
+        "location": "ds/app.ds:118"
       },
       "title": "driftspec@ds@app::readFile",
       "to": "driftspec@ds@app"
@@ -397,7 +397,7 @@
       "order": 40,
       "refs": {
         "expands": "driftspec@ds@scene::Scene::build::sequence",
-        "location": "design/ds/app.ds:119",
+        "location": "ds/app.ds:119",
         "span": "41-41"
       },
       "title": "driftspec@ds@scene::Scene::build\nexpanded below: Scene::build",
@@ -409,7 +409,7 @@
       "label": "decorate(document)",
       "order": 41,
       "refs": {
-        "location": "design/ds/scene.ds:745"
+        "location": "ds/scene.ds:745"
       },
       "title": "driftspec@ds@scene::ILayer::decorate",
       "to": "driftspec@ds@scene::ILayer|layer"
@@ -428,7 +428,7 @@
       "label": "format::sceneFormats()",
       "order": 43,
       "refs": {
-        "location": "design/ds/app.ds:120"
+        "location": "ds/app.ds:120"
       },
       "title": "driftspec@ds@format::format::sceneFormats",
       "to": "driftspec@ds@format"
@@ -448,7 +448,7 @@
       "order": 45,
       "refs": {
         "expands": "driftspec@ds@format::SceneHtml::write::sequence",
-        "location": "design/ds/app.ds:121",
+        "location": "ds/app.ds:121",
         "span": "46-49"
       },
       "title": "driftspec@ds@format::SceneHtml::write\nexpanded below: SceneHtml::write",
@@ -460,7 +460,7 @@
       "label": "common::encode(document, false)",
       "order": 46,
       "refs": {
-        "location": "design/ds/format.ds:220"
+        "location": "ds/format.ds:220"
       },
       "title": "driftspec@ds@format::common::common::encode",
       "to": "driftspec@ds@format::common"
@@ -479,7 +479,7 @@
       "label": "common::pack(json)",
       "order": 48,
       "refs": {
-        "location": "design/ds/format.ds:221"
+        "location": "ds/format.ds:221"
       },
       "title": "driftspec@ds@format::common::common::pack",
       "to": "driftspec@ds@format::common"
@@ -506,7 +506,7 @@
       "label": "emit(output, page)",
       "order": 51,
       "refs": {
-        "location": "design/ds/app.ds:122"
+        "location": "ds/app.ds:122"
       },
       "title": "driftspec@ds@app::emit",
       "to": "driftspec@ds@app"
@@ -552,7 +552,7 @@
       "kind": "lifeline",
       "label": "self: cli",
       "refs": {
-        "location": "design/ds/cli.ds:6"
+        "location": "ds/cli.ds:6"
       },
       "title": "driftspec@ds@cli"
     },
@@ -563,7 +563,7 @@
       "kind": "lifeline",
       "label": "app",
       "refs": {
-        "location": "design/ds/app.ds:8"
+        "location": "ds/app.ds:8"
       },
       "title": "driftspec@ds@app"
     },
@@ -604,7 +604,7 @@
       "kind": "lifeline",
       "label": "query: Query",
       "refs": {
-        "location": "design/ds/query.ds:225"
+        "location": "ds/query.ds:225"
       },
       "title": "driftspec@ds@query::Query"
     },
@@ -715,7 +715,7 @@
       "kind": "lifeline",
       "label": "scene: Scene",
       "refs": {
-        "location": "design/ds/scene.ds:731"
+        "location": "ds/scene.ds:731"
       },
       "title": "driftspec@ds@scene::Scene"
     },
@@ -736,7 +736,7 @@
       "kind": "lifeline",
       "label": "layer: ILayer",
       "refs": {
-        "location": "design/ds/scene.ds:655"
+        "location": "ds/scene.ds:655"
       },
       "title": "driftspec@ds@scene::ILayer"
     },
@@ -757,7 +757,7 @@
       "kind": "lifeline",
       "label": "format",
       "refs": {
-        "location": "design/ds/format.ds:50"
+        "location": "ds/format.ds:50"
       },
       "title": "driftspec@ds@format"
     },
@@ -768,7 +768,7 @@
       "kind": "lifeline",
       "label": "html: SceneHtml",
       "refs": {
-        "location": "design/ds/format.ds:131"
+        "location": "ds/format.ds:131"
       },
       "title": "driftspec@ds@format::SceneHtml"
     },
@@ -789,7 +789,7 @@
       "kind": "lifeline",
       "label": "common",
       "refs": {
-        "location": "design/ds/format.ds:99"
+        "location": "ds/format.ds:99"
       },
       "title": "driftspec@ds@format::common"
     },

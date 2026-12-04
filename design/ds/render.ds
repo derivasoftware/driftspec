@@ -34,6 +34,30 @@ module ds {
       tags: render, diagrams
     }
 
+    requirement REQ-00763-1 {
+      tags: render, diagrams, safety
+      status: draft
+      @refines REQ-00006-1
+      title: Every door shall name each file a drawing shows from the workspace folder it read the files from
+      text:
+        ds render, its viewer page and a walkthrough's cards, and the engine made over a folder, all alike: the same design
+        gives the same drawing from any folder and by any path to it. A door handed files by name, with no folder, keeps
+        their names. Findings still name files as the workspace was given.
+      rationale:
+        An SVG carried /home/<user>/.../shop.ds:61, a local path that left the machine with it, and CI's drawing never
+        equalled a local one (DIA-13, DS-850). Named in one place, a card stays what render draws and the command line's
+        page stays the engine's (code-f3, option B).
+      verification VER-00763-1 {
+        status: draft
+        title: Integration tests confirm a drawing is the same by a relative and an absolute path and names its files from the workspace, and the command line's page is the engine's made over the same folder
+        method: test
+        tests:
+          tests/integration/drift/ds/app/test_exit_codes.cpp::ExitCodes.ADrawingNamesItsFilesFromTheWorkspace
+          tests/integration/drift/ds/app/test_render_page.cpp::TestRenderPage.TheCommandLinesPageIsTheEnginesWithTheWalkthroughsCardsOnlyWhenThereAreWalkthroughs
+          tests/integration/drift/ds/app/test_render_page.cpp::TestRenderPage.ThePageFramedOnADiagramIsTheEnginesFramedOnWhatItShows
+      }
+    }
+
     requirement REQ-00760-1 {
       tags: render, diagrams
       status: draft
@@ -302,7 +326,10 @@ module ds {
       @requirement REQ-00244-1
       + static svg(model: model::Model, metamodel: model::Metamodel, look: Look, diagram: std::string, width: int) -> std::string
       + static svg(document: driftcore@drift@core::render::IrDocument, look: Look, width: int) -> std::string   // of a document already exported
-      + static of(model: model::Model, metamodel: model::Metamodel, look: Look) -> std::map<std::string, std::string>
+      + static of(model: model::Model, metamodel: model::Metamodel, look: Look, workspace: std::string) -> std::map<std::string, std::string>   // files named as render names them
+      + static fromWorkspace(workspace: std::string, out_document: driftcore@drift@core::render::IrDocument) -> void {   // each file a drawing names, from the workspace
+        @requirement REQ-00763-1
+      }
     }
 
     // the projection (DS-369): the projector of a diagram's kind draws its body, from what the query's filter of the

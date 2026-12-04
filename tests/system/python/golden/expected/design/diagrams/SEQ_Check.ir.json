@@ -6,7 +6,7 @@
       "label": "check(workspace: path)",
       "order": 0,
       "refs": {
-        "location": "design/ds/cli.ds:12"
+        "location": "ds/cli.ds:12"
       },
       "title": "driftspec@ds@cli::check",
       "to": "driftspec@ds@cli"
@@ -18,7 +18,7 @@
       "order": 1,
       "refs": {
         "expands": "driftspec@ds@app::main::sequence/check",
-        "location": "design/ds/cli.ds:61",
+        "location": "ds/cli.ds:61",
         "span": "2-117"
       },
       "title": "driftspec@ds@app::app::main\nexpanded below: main/check",
@@ -31,7 +31,7 @@
       "order": 2,
       "refs": {
         "expands": "driftspec@ds@app::check::sequence",
-        "location": "design/ds/app.ds:75",
+        "location": "ds/app.ds:75",
         "span": "3-116"
       },
       "title": "driftspec@ds@app::check\nexpanded below: check",
@@ -44,7 +44,7 @@
       "order": 3,
       "refs": {
         "expands": "driftspec@ds@app::loadWorkspace::sequence",
-        "location": "design/ds/app.ds:58",
+        "location": "ds/app.ds:58",
         "span": "4-109"
       },
       "title": "driftspec@ds@app::loadWorkspace\nexpanded below: loadWorkspace",
@@ -56,7 +56,7 @@
       "label": "isDirectory(dir)",
       "order": 4,
       "refs": {
-        "location": "design/ds/app.ds:46"
+        "location": "ds/app.ds:46"
       },
       "title": "driftspec@ds@app::isDirectory",
       "to": "driftspec@ds@app"
@@ -84,7 +84,7 @@
       "order": 7,
       "refs": {
         "expands": "driftspec@ds@app::load::sequence",
-        "location": "design/ds/app.ds:50",
+        "location": "ds/app.ds:50",
         "span": "8-108"
       },
       "title": "driftspec@ds@app::load\nexpanded below: load",
@@ -97,7 +97,7 @@
       "order": 8,
       "refs": {
         "expands": "driftspec@ds@parse::Parser::parseDirectory::sequence",
-        "location": "design/ds/app.ds:68",
+        "location": "ds/app.ds:68",
         "span": "9-32"
       },
       "title": "driftspec@ds@parse::Parser::parseDirectory\nexpanded below: Parser::parseDirectory",
@@ -134,7 +134,7 @@
       "order": 12,
       "refs": {
         "expands": "driftspec@ds@parse::Parser::parseFile::sequence",
-        "location": "design/ds/parse.ds:239"
+        "location": "ds/parse.ds:239"
       },
       "title": "driftspec@ds@parse::Parser::parseFile\nexpanded below: Parser::parseFile",
       "to": "driftspec@ds@parse::Parser|parser"
@@ -154,7 +154,7 @@
       "order": 14,
       "refs": {
         "expands": "driftspec@ds@parse::Parser::parseFile::sequence",
-        "location": "design/ds/parse.ds:242",
+        "location": "ds/parse.ds:242",
         "span": "15-31"
       },
       "title": "driftspec@ds@parse::Parser::parseFile\nexpanded below: Parser::parseFile",
@@ -175,7 +175,7 @@
       "order": 16,
       "refs": {
         "expands": "driftspec@ds@parse::Parser::parseText::sequence",
-        "location": "design/ds/parse.ds:220",
+        "location": "ds/parse.ds:220",
         "span": "17-30"
       },
       "title": "driftspec@ds@parse::Parser::parseText\nexpanded below: Parser::parseText",
@@ -188,7 +188,7 @@
       "order": 17,
       "refs": {
         "expands": "driftspec@ds@parse::SyntaxError::place::sequence",
-        "location": "design/ds/parse.ds:183",
+        "location": "ds/parse.ds:183",
         "span": "18-29"
       },
       "title": "driftspec@ds@parse::SyntaxError::place\nexpanded below: SyntaxError::place",
@@ -201,7 +201,7 @@
       "order": 18,
       "refs": {
         "expands": "driftspec@ds@parse::SyntaxError::place::sequence",
-        "location": "design/ds/parse.ds:192"
+        "location": "ds/parse.ds:192"
       },
       "title": "driftspec@ds@parse::SyntaxError::place\nexpanded below: SyntaxError::place",
       "to": "driftspec@ds@parse::SyntaxError|error"
@@ -228,7 +228,7 @@
       "label": "contextOf(node)",
       "order": 21,
       "refs": {
-        "location": "design/ds/parse.ds:199"
+        "location": "ds/parse.ds:199"
       },
       "title": "driftspec@ds@parse::SyntaxError::contextOf",
       "to": "driftspec@ds@parse::SyntaxError|error"
@@ -247,7 +247,7 @@
       "label": "expectedAt(node)",
       "order": 23,
       "refs": {
-        "location": "design/ds/parse.ds:200"
+        "location": "ds/parse.ds:200"
       },
       "title": "driftspec@ds@parse::SyntaxError::expectedAt",
       "to": "driftspec@ds@parse::SyntaxError|error"
@@ -283,7 +283,7 @@
       "order": 27,
       "refs": {
         "expands": "driftspec@ds@parse::SyntaxError::place::sequence",
-        "location": "design/ds/parse.ds:207"
+        "location": "ds/parse.ds:207"
       },
       "title": "driftspec@ds@parse::SyntaxError::place\nexpanded below: SyntaxError::place",
       "to": "driftspec@ds@parse::SyntaxError|error"
@@ -343,7 +343,7 @@
       "order": 34,
       "refs": {
         "expands": "driftspec@ds@api::Api::load::sequence",
-        "location": "design/ds/app.ds:69",
+        "location": "ds/app.ds:69",
         "span": "35-107"
       },
       "title": "driftspec@ds@api::Api::load\nexpanded below: Api::load",
@@ -364,7 +364,7 @@
       "order": 36,
       "refs": {
         "expands": "driftspec@ds@bind::Binder::bind::sequence",
-        "location": "design/ds/api.ds:198",
+        "location": "ds/api.ds:198",
         "span": "37-74"
       },
       "title": "driftspec@ds@bind::Binder::bind\nexpanded below: Binder::bind",
@@ -376,7 +376,7 @@
       "label": "root()",
       "order": 37,
       "refs": {
-        "location": "design/ds/bind.ds:190"
+        "location": "ds/bind.ds:190"
       },
       "title": "driftspec@ds@parse::TreeReader::root",
       "to": "driftspec@ds@parse::TreeReader|reader"
@@ -396,7 +396,7 @@
       "order": 39,
       "refs": {
         "expands": "driftspec@ds@bind::BindContext::children::sequence",
-        "location": "design/ds/bind.ds:191",
+        "location": "ds/bind.ds:191",
         "span": "40-74"
       },
       "title": "driftspec@ds@bind::BindContext::children\nexpanded below: BindContext::children",
@@ -409,7 +409,7 @@
       "order": 40,
       "refs": {
         "expands": "driftspec@ds@bind::Dispatch::bindChildren::sequence",
-        "location": "design/ds/bind.ds:196",
+        "location": "ds/bind.ds:196",
         "span": "41-74"
       },
       "title": "driftspec@ds@bind::Dispatch::bindChildren\nexpanded below: Dispatch::bindChildren",
@@ -421,7 +421,7 @@
       "label": "of(child)",
       "order": 41,
       "refs": {
-        "location": "design/ds/bind.ds:411"
+        "location": "ds/bind.ds:411"
       },
       "title": "driftspec@ds@bind::Dispatch::of",
       "to": "driftspec@ds@bind::Dispatch|dispatch"
@@ -441,7 +441,7 @@
       "order": 43,
       "refs": {
         "expands": "driftspec@ds@bind::INodeBinder::bind::sequence",
-        "location": "design/ds/bind.ds:413",
+        "location": "ds/bind.ds:413",
         "span": "44-74"
       },
       "title": "driftspec@ds@bind::INodeBinder::bind\nexpanded below: INodeBinder::bind",
@@ -454,7 +454,7 @@
       "order": 44,
       "refs": {
         "expands": "driftspec@ds@bind::BindContext::declare::sequence",
-        "location": "design/ds/bind.ds:205",
+        "location": "ds/bind.ds:205",
         "span": "45-62"
       },
       "title": "driftspec@ds@bind::BindContext::declare\nexpanded below: BindContext::declare",
@@ -467,7 +467,7 @@
       "order": 45,
       "refs": {
         "expands": "driftspec@ds@model::Model::declare::sequence",
-        "location": "design/ds/bind.ds:217",
+        "location": "ds/bind.ds:217",
         "span": "46-61"
       },
       "title": "driftspec@ds@model::Model::declare\nexpanded below: Model::declare",
@@ -480,7 +480,7 @@
       "order": 46,
       "refs": {
         "expands": "driftspec@ds@model::Model::indexEntity::sequence",
-        "location": "design/ds/model.ds:1066",
+        "location": "ds/model.ds:1066",
         "span": "47-52"
       },
       "title": "driftspec@ds@model::Model::indexEntity\nexpanded below: Model::indexEntity",
@@ -492,7 +492,7 @@
       "label": "withoutRevision()",
       "order": 47,
       "refs": {
-        "location": "design/ds/model.ds:1151"
+        "location": "ds/model.ds:1151"
       },
       "title": "driftspec@ds@model::ArtefactName::withoutRevision",
       "to": "driftspec@ds@model::ArtefactName|name"
@@ -527,7 +527,7 @@
       "label": "package()",
       "order": 51,
       "refs": {
-        "location": "design/ds/model.ds:1160"
+        "location": "ds/model.ds:1160"
       },
       "title": "driftspec@ds@model::Scope::package",
       "to": "driftspec@ds@model::Scope|scope"
@@ -547,7 +547,7 @@
       "order": 53,
       "refs": {
         "expands": "driftspec@ds@model::Model::indexEntity::sequence",
-        "location": "design/ds/model.ds:1067"
+        "location": "ds/model.ds:1067"
       },
       "title": "driftspec@ds@model::Model::indexEntity\nexpanded below: Model::indexEntity",
       "to": "driftspec@ds@model::Model|model"
@@ -575,7 +575,7 @@
       "order": 56,
       "refs": {
         "expands": "driftspec@ds@model::Model::reportDuplicate::sequence",
-        "location": "design/ds/model.ds:1075",
+        "location": "ds/model.ds:1075",
         "span": "57-59"
       },
       "title": "driftspec@ds@model::Model::reportDuplicate\nexpanded below: Model::reportDuplicate",
@@ -587,7 +587,7 @@
       "label": "nameOf(entity.kind)",
       "order": 57,
       "refs": {
-        "location": "design/ds/model.ds:1084"
+        "location": "ds/model.ds:1084"
       },
       "title": "driftspec@ds@model::Metamodel::nameOf",
       "to": "driftspec@ds@model::Metamodel|metamodel_"
@@ -606,7 +606,7 @@
       "label": "report(finding)",
       "order": 59,
       "refs": {
-        "location": "design/ds/model.ds:1086"
+        "location": "ds/model.ds:1086"
       },
       "title": "driftspec@ds@model::Model::report",
       "to": "driftspec@ds@model::Model|model"
@@ -626,7 +626,7 @@
       "order": 61,
       "refs": {
         "expands": "driftspec@ds@model::Model::indexEntity::sequence",
-        "location": "design/ds/model.ds:1079"
+        "location": "ds/model.ds:1079"
       },
       "title": "driftspec@ds@model::Model::indexEntity\nexpanded below: Model::indexEntity",
       "to": "driftspec@ds@model::Model|model"
@@ -654,7 +654,7 @@
       "order": 64,
       "refs": {
         "expands": "driftspec@ds@bind::BindContext::annotate::sequence",
-        "location": "design/ds/bind.ds:207",
+        "location": "ds/bind.ds:207",
         "span": "65-67"
       },
       "title": "driftspec@ds@bind::BindContext::annotate\nexpanded below: BindContext::annotate",
@@ -667,7 +667,7 @@
       "order": 65,
       "refs": {
         "expands": "driftspec@ds@model::Model::annotate::sequence",
-        "location": "design/ds/bind.ds:226",
+        "location": "ds/bind.ds:226",
         "span": "66-67"
       },
       "title": "driftspec@ds@model::Model::annotate\nexpanded below: Model::annotate",
@@ -679,7 +679,7 @@
       "label": "held(id)",
       "order": 66,
       "refs": {
-        "location": "design/ds/model.ds:1091"
+        "location": "ds/model.ds:1091"
       },
       "title": "driftspec@ds@model::Model::held",
       "to": "driftspec@ds@model::Model|model"
@@ -699,7 +699,7 @@
       "order": 68,
       "refs": {
         "expands": "driftspec@ds@bind::BindContext::relate::sequence",
-        "location": "design/ds/bind.ds:210",
+        "location": "ds/bind.ds:210",
         "span": "69-73"
       },
       "title": "driftspec@ds@bind::BindContext::relate\nexpanded below: BindContext::relate",
@@ -712,7 +712,7 @@
       "order": 69,
       "refs": {
         "expands": "driftspec@ds@model::Model::relate::sequence",
-        "location": "design/ds/bind.ds:222",
+        "location": "ds/bind.ds:222",
         "span": "70-73"
       },
       "title": "driftspec@ds@model::Model::relate\nexpanded below: Model::relate",
@@ -724,7 +724,7 @@
       "label": "relationOf(relation.kind)",
       "order": 70,
       "refs": {
-        "location": "design/ds/model.ds:1139"
+        "location": "ds/model.ds:1139"
       },
       "title": "driftspec@ds@model::Metamodel::relationOf",
       "to": "driftspec@ds@model::Metamodel|metamodel_"
@@ -760,7 +760,7 @@
       "order": 74,
       "refs": {
         "expands": "driftspec@ds@bind::BindContext::children::sequence",
-        "location": "design/ds/bind.ds:212"
+        "location": "ds/bind.ds:212"
       },
       "title": "driftspec@ds@bind::BindContext::children\nexpanded below: BindContext::children",
       "to": "driftspec@ds@bind::BindContext|ctx"
@@ -772,7 +772,7 @@
       "order": 75,
       "refs": {
         "expands": "driftspec@ds@api::Api::stepsFor::sequence",
-        "location": "design/ds/api.ds:201",
+        "location": "ds/api.ds:201",
         "span": "76-83"
       },
       "title": "driftspec@ds@api::Api::stepsFor\nexpanded below: Api::stepsFor",
@@ -784,7 +784,7 @@
       "label": "check::Selection::every()",
       "order": 76,
       "refs": {
-        "location": "design/ds/api.ds:217"
+        "location": "ds/api.ds:217"
       },
       "title": "driftspec@ds@check::Selection::check::Selection::every",
       "to": "driftspec@ds@check::Selection"
@@ -811,7 +811,7 @@
       "label": "check::Selection::of(steps)",
       "order": 79,
       "refs": {
-        "location": "design/ds/api.ds:220"
+        "location": "ds/api.ds:220"
       },
       "title": "driftspec@ds@check::Selection::check::Selection::of",
       "to": "driftspec@ds@check::Selection"
@@ -830,7 +830,7 @@
       "label": "with(step)",
       "order": 81,
       "refs": {
-        "location": "design/ds/api.ds:222"
+        "location": "ds/api.ds:222"
       },
       "title": "driftspec@ds@check::Selection::with",
       "to": "driftspec@ds@check::Selection|drawing"
@@ -866,7 +866,7 @@
       "order": 85,
       "refs": {
         "expands": "driftspec@ds@check::steps::sequence",
-        "location": "design/ds/api.ds:202",
+        "location": "ds/api.ds:202",
         "span": "86-89"
       },
       "title": "driftspec@ds@check::check::steps\nexpanded below: steps",
@@ -878,7 +878,7 @@
       "label": "has(kind)",
       "order": 86,
       "refs": {
-        "location": "design/ds/check.ds:338"
+        "location": "ds/check.ds:338"
       },
       "title": "driftspec@ds@check::Selection::has",
       "to": "driftspec@ds@check::Selection|selection"
@@ -897,7 +897,7 @@
       "label": "needs()",
       "order": 88,
       "refs": {
-        "location": "design/ds/check.ds:341"
+        "location": "ds/check.ds:341"
       },
       "title": "driftspec@ds@check::IStep::needs",
       "to": "driftspec@ds@check::IStep|step"
@@ -924,7 +924,7 @@
       "label": "notes()",
       "order": 91,
       "refs": {
-        "location": "design/ds/api.ds:203"
+        "location": "ds/api.ds:203"
       },
       "title": "driftspec@ds@bind::Binder::notes",
       "to": "driftspec@ds@bind::Binder|binder"
@@ -944,7 +944,7 @@
       "order": 93,
       "refs": {
         "expands": "driftspec@ds@check::Checker::run::sequence",
-        "location": "design/ds/api.ds:204",
+        "location": "ds/api.ds:204",
         "span": "94-102"
       },
       "title": "driftspec@ds@check::Checker::run\nexpanded below: Checker::run",
@@ -956,7 +956,7 @@
       "label": "order()",
       "order": 94,
       "refs": {
-        "location": "design/ds/check.ds:657"
+        "location": "ds/check.ds:657"
       },
       "title": "driftspec@ds@check::Checker::order",
       "to": "driftspec@ds@check::Checker|checker"
@@ -975,7 +975,7 @@
       "label": "run(context)",
       "order": 96,
       "refs": {
-        "location": "design/ds/check.ds:659"
+        "location": "ds/check.ds:659"
       },
       "title": "driftspec@ds@check::IStep::run",
       "to": "driftspec@ds@check::IStep|step"
@@ -994,7 +994,7 @@
       "label": "report(finding)",
       "order": 98,
       "refs": {
-        "location": "design/ds/check.ds:661"
+        "location": "ds/check.ds:661"
       },
       "title": "driftspec@ds@model::Model::report",
       "to": "driftspec@ds@model::Model|model_"
@@ -1006,7 +1006,7 @@
       "order": 99,
       "refs": {
         "expands": "driftspec@ds@model::Model::cover::sequence",
-        "location": "design/ds/check.ds:665",
+        "location": "ds/check.ds:665",
         "span": "100-102"
       },
       "title": "driftspec@ds@model::Model::cover\nexpanded below: Model::cover",
@@ -1018,7 +1018,7 @@
       "label": "severityOf(severity)",
       "order": 100,
       "refs": {
-        "location": "design/ds/model.ds:1107"
+        "location": "ds/model.ds:1107"
       },
       "title": "driftspec@ds@model::Metamodel::severityOf",
       "to": "driftspec@ds@model::Metamodel|metamodel_"
@@ -1046,7 +1046,7 @@
       "order": 103,
       "refs": {
         "expands": "driftspec@ds@model::Model::withdrawEchoes::sequence",
-        "location": "design/ds/api.ds:206",
+        "location": "ds/api.ds:206",
         "span": "104-106"
       },
       "title": "driftspec@ds@model::Model::withdrawEchoes\nexpanded below: Model::withdrawEchoes",
@@ -1083,7 +1083,7 @@
       "order": 107,
       "refs": {
         "expands": "driftspec@ds@model::Model::sortFindings::sequence",
-        "location": "design/ds/api.ds:207"
+        "location": "ds/api.ds:207"
       },
       "title": "driftspec@ds@model::Model::sortFindings\nexpanded below: Model::sortFindings",
       "to": "driftspec@ds@model::Model|model"
@@ -1118,7 +1118,7 @@
       "label": "check::Report::of(model, metamodel)",
       "order": 111,
       "refs": {
-        "location": "design/ds/app.ds:59"
+        "location": "ds/app.ds:59"
       },
       "title": "driftspec@ds@check::Report::check::Report::of",
       "to": "driftspec@ds@check::Report"
@@ -1137,7 +1137,7 @@
       "label": "format::reportFormats()",
       "order": 113,
       "refs": {
-        "location": "design/ds/app.ds:60"
+        "location": "ds/app.ds:60"
       },
       "title": "driftspec@ds@format::format::reportFormats",
       "to": "driftspec@ds@format"
@@ -1156,7 +1156,7 @@
       "label": "write(report, options)",
       "order": 115,
       "refs": {
-        "location": "design/ds/app.ds:61"
+        "location": "ds/app.ds:61"
       },
       "title": "driftspec@ds@format::ReportText::write",
       "to": "driftspec@ds@format::ReportText|chosen"
@@ -1210,7 +1210,7 @@
       "kind": "lifeline",
       "label": "self: cli",
       "refs": {
-        "location": "design/ds/cli.ds:6"
+        "location": "ds/cli.ds:6"
       },
       "title": "driftspec@ds@cli"
     },
@@ -1221,7 +1221,7 @@
       "kind": "lifeline",
       "label": "app",
       "refs": {
-        "location": "design/ds/app.ds:8"
+        "location": "ds/app.ds:8"
       },
       "title": "driftspec@ds@app"
     },
@@ -1272,7 +1272,7 @@
       "kind": "lifeline",
       "label": "parser: Parser",
       "refs": {
-        "location": "design/ds/parse.ds:141"
+        "location": "ds/parse.ds:141"
       },
       "title": "driftspec@ds@parse::Parser"
     },
@@ -1313,7 +1313,7 @@
       "kind": "lifeline",
       "label": "error: SyntaxError",
       "refs": {
-        "location": "design/ds/parse.ds:156"
+        "location": "ds/parse.ds:156"
       },
       "title": "driftspec@ds@parse::SyntaxError"
     },
@@ -1480,7 +1480,7 @@
       "kind": "lifeline",
       "label": "api: Api",
       "refs": {
-        "location": "design/ds/api.ds:154"
+        "location": "ds/api.ds:154"
       },
       "title": "driftspec@ds@api::Api"
     },
@@ -1501,7 +1501,7 @@
       "kind": "lifeline",
       "label": "binder: Binder",
       "refs": {
-        "location": "design/ds/bind.ds:159"
+        "location": "ds/bind.ds:159"
       },
       "title": "driftspec@ds@bind::Binder"
     },
@@ -1522,7 +1522,7 @@
       "kind": "lifeline",
       "label": "reader: TreeReader",
       "refs": {
-        "location": "design/ds/parse.ds:255"
+        "location": "ds/parse.ds:255"
       },
       "title": "driftspec@ds@parse::TreeReader"
     },
@@ -1533,7 +1533,7 @@
       "kind": "lifeline",
       "label": "ctx: BindContext",
       "refs": {
-        "location": "design/ds/bind.ds:353"
+        "location": "ds/bind.ds:353"
       },
       "title": "driftspec@ds@bind::BindContext"
     },
@@ -1554,7 +1554,7 @@
       "kind": "lifeline",
       "label": "dispatch: Dispatch",
       "refs": {
-        "location": "design/ds/bind.ds:397"
+        "location": "ds/bind.ds:397"
       },
       "title": "driftspec@ds@bind::Dispatch"
     },
@@ -1575,7 +1575,7 @@
       "kind": "lifeline",
       "label": "binder: INodeBinder",
       "refs": {
-        "location": "design/ds/bind.ds:417"
+        "location": "ds/bind.ds:417"
       },
       "title": "driftspec@ds@bind::INodeBinder"
     },
@@ -1606,7 +1606,7 @@
       "kind": "lifeline",
       "label": "model: Model",
       "refs": {
-        "location": "design/ds/model.ds:1000"
+        "location": "ds/model.ds:1000"
       },
       "title": "driftspec@ds@model::Model"
     },
@@ -1637,7 +1637,7 @@
       "kind": "lifeline",
       "label": "name: ArtefactName",
       "refs": {
-        "location": "design/ds/model.ds:147"
+        "location": "ds/model.ds:147"
       },
       "title": "driftspec@ds@model::ArtefactName"
     },
@@ -1648,7 +1648,7 @@
       "kind": "lifeline",
       "label": "scope: Scope",
       "refs": {
-        "location": "design/ds/model.ds:128"
+        "location": "ds/model.ds:128"
       },
       "title": "driftspec@ds@model::Scope"
     },
@@ -1699,7 +1699,7 @@
       "kind": "lifeline",
       "label": "metamodel_: Metamodel",
       "refs": {
-        "location": "design/ds/model.ds:490"
+        "location": "ds/model.ds:490"
       },
       "title": "driftspec@ds@model::Metamodel"
     },
@@ -1866,7 +1866,7 @@
       "kind": "lifeline",
       "label": "Selection",
       "refs": {
-        "location": "design/ds/check.ds:323"
+        "location": "ds/check.ds:323"
       },
       "title": "driftspec@ds@check::Selection"
     },
@@ -1877,7 +1877,7 @@
       "kind": "lifeline",
       "label": "drawing: Selection",
       "refs": {
-        "location": "design/ds/check.ds:323"
+        "location": "ds/check.ds:323"
       },
       "title": "driftspec@ds@check::Selection"
     },
@@ -1908,7 +1908,7 @@
       "kind": "lifeline",
       "label": "check",
       "refs": {
-        "location": "design/ds/check.ds:9"
+        "location": "ds/check.ds:9"
       },
       "title": "driftspec@ds@check"
     },
@@ -1929,7 +1929,7 @@
       "kind": "lifeline",
       "label": "selection: Selection",
       "refs": {
-        "location": "design/ds/check.ds:323"
+        "location": "ds/check.ds:323"
       },
       "title": "driftspec@ds@check::Selection"
     },
@@ -1940,7 +1940,7 @@
       "kind": "lifeline",
       "label": "step: IStep",
       "refs": {
-        "location": "design/ds/check.ds:234"
+        "location": "ds/check.ds:234"
       },
       "title": "driftspec@ds@check::IStep"
     },
@@ -1971,7 +1971,7 @@
       "kind": "lifeline",
       "label": "checker: Checker",
       "refs": {
-        "location": "design/ds/check.ds:292"
+        "location": "ds/check.ds:292"
       },
       "title": "driftspec@ds@check::Checker"
     },
@@ -1992,7 +1992,7 @@
       "kind": "lifeline",
       "label": "model_: Model",
       "refs": {
-        "location": "design/ds/model.ds:1000"
+        "location": "ds/model.ds:1000"
       },
       "title": "driftspec@ds@model::Model"
     },
@@ -2123,7 +2123,7 @@
       "kind": "lifeline",
       "label": "Report",
       "refs": {
-        "location": "design/ds/check.ds:218"
+        "location": "ds/check.ds:218"
       },
       "title": "driftspec@ds@check::Report"
     },
@@ -2134,7 +2134,7 @@
       "kind": "lifeline",
       "label": "format",
       "refs": {
-        "location": "design/ds/format.ds:50"
+        "location": "ds/format.ds:50"
       },
       "title": "driftspec@ds@format"
     },
@@ -2145,7 +2145,7 @@
       "kind": "lifeline",
       "label": "chosen: ReportText",
       "refs": {
-        "location": "design/ds/format.ds:206"
+        "location": "ds/format.ds:206"
       },
       "title": "driftspec@ds@format::ReportText"
     }
