@@ -352,6 +352,9 @@ std::string ClassProjector::memberLine(const model::Entity& m) {
   line += m.name + "(" + m.field("params") + ")";
   const std::string returns = m.field("returns");
   if (!returns.empty()) line += " -> " + returns;
+  // what it may fail with, as its signature says it (DIA-07); "fails nothing" promises nothing to draw
+  const std::string fails = m.field("fails");
+  if (!fails.empty() && fails != "nothing") line += " fails " + fails;
   return line;
 }
 
