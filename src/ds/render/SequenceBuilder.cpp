@@ -75,13 +75,15 @@ std::string SequenceBuilder::shortName(const std::string& id) {
   return at == std::string::npos ? id : id.substr(at + 2);
 }
 
-void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine, const std::string& backLine, const std::string& path,
-                           int depth, std::set<std::string>& stack) {
+std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine, const std::string& backLine,
+                                  const std::string& path, int depth, std::set<std::string>& stack) {
   const std::string key = model::Identity(seq.id).withScenario(path).text();
-  if (stack.count(key)) return;  // recursion: drawn once
+  if (stack.count(key)) return "";  // recursion: drawn once
   stack.insert(key);
   std::map<std::string, int> firstOrder, lastOrder;  // by frame id
   std::map<std::string, std::map<int, int>> opens;   // by frame id, the row each side of an alt opens at (DS-582)
+  bool branched = false;                             // whether a branch has drawn its own answer
+  std::string given;                                 // what its last return gives, told by the arrow back
   // a path draws only the messages it takes, and only the frames it cannot tell; every branch otherwise
   std::set<std::string> kept;
   const bool whole = path == query::kEveryBranch;
@@ -136,9 +138,14 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
       // a return inside a frame ends that branch early: it is drawn, so the frame is never empty
       std::string frame = tree.frameOf(m->id);
       while (!frame.empty() && !drawn(frame)) frame = tree.frameOf(frame);
-      const std::string fails = m->field("fails");                         // a path that ends failing is drawn wherever it ends (DS-187)
-      if (backLine.empty() || (frame.empty() && fails.empty())) continue;  // the last return: the arrow back tells it
-      if (selfLine == backLine && boxLines_.count(selfLine)) continue;     // inside a closed box: nothing crosses
+      const std::string fails = m->field("fails");  // a path that ends failing is drawn wherever it ends (DS-187)
+      // the last return: the arrow back tells it. One of an expanded call whose branches have drawn theirs is drawn as they
+      // are, since an arrow back that named it would read as the answer whatever the branch (DIA-02)
+      const bool last = frame.empty() && fails.empty();
+      const bool asBranch = last && branched && stack.size() > 1 && !m->field("result").empty();
+      if (last && !branched) given = m->field("result");
+      if (backLine.empty() || (last && !asBranch)) continue;
+      if (selfLine == backLine && boxLines_.count(selfLine)) continue;  // inside a closed box: nothing crosses
       for (std::string f = frame; !f.empty(); f = tree.frameOf(f)) {
         if (!drawn(f)) continue;
         if (!firstOrder.count(f)) firstOrder[f] = order;
@@ -146,6 +153,7 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
       }
       const std::string value = m->field("result");
       drift::core::render::IrEdge back = drift::core::render::IrEdge::between(selfLine, backLine, "message");
+      branched = true;
       back.order = order++;
       back.label = !fails.empty() ? "fail " + fails : value.empty() ? "return" : "return " + value;
       back.dashed = true;
@@ -221,10 +229,11 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
     edge.title = title;
     const size_t at = edges.size();
     edges.push_back(edge);
+    std::string returned;
     if (goesOn) {
       const int first = order;
       const size_t framesBefore = nodes.size();
-      emit(*model_.find(expands), target, from, followed(taken), depth - 1, stack);
+      returned = emit(*model_.find(expands), target, from, followed(taken), depth - 1, stack);
       if (order > first) {
         refs["span"] = std::to_string(first) + "-" + std::to_string(order - 1);  // the rows the expansion occupies
         // the callee's body in a frame that names it, so where it starts and ends is drawn, not guessed (DS-713); listed
@@ -243,7 +252,8 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
     if (!result.empty()) {
       drift::core::render::IrEdge answer = drift::core::render::IrEdge::between(target, from, "message");
       answer.order = order++;
-      answer.label = result;
+      // the caller's name for it and, of a call drawn expanded, what the path returns (DIA-02)
+      answer.label = returned.empty() || returned == result ? result : result + " = " + returned;
       answer.dashed = true;
       edges.push_back(answer);
     }
@@ -286,6 +296,7 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
     nodes.push_back(frame);
   }
   stack.erase(seq.id);
+  return given;
 }
 
 }  // namespace render

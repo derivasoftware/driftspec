@@ -48,8 +48,9 @@ class SequenceBuilder {
   /// Emits the messages of one behaviour; `selfLine` is the lifeline its subject runs on.
   /// `backLine` is whoever called it, where an early return goes. `path` is the scenario it follows: its name,
   /// "" for the default path that takes no named branch, or query::kEveryBranch for every branch, as written.
-  void emit(const model::Entity& seq, const std::string& selfLine, const std::string& backLine, const std::string& path, int depth,
-            std::set<std::string>& stack);
+  /// Gives what its last return gives, when no branch drew an answer of its own; "" otherwise.
+  std::string emit(const model::Entity& seq, const std::string& selfLine, const std::string& backLine, const std::string& path, int depth,
+                   std::set<std::string>& stack);
 
  private:
   const model::Model& model_;

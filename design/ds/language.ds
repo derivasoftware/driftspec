@@ -1429,6 +1429,8 @@ module ds {
               tests/integration/drift/ds/check/test_branches.cpp::TestBranches.AnUnnamedCallIsDrawnIntoWholeAndANamedOneAlongItsPath
               tests/integration/drift/ds/render/test_last_answer.cpp::TestLastAnswer.AnAnswerGivenInEveryBranchIsDrawnOnce
               tests/integration/drift/ds/render/test_last_answer.cpp::TestLastAnswer.AnAnswerABranchMayNotGiveIsDrawnBelow
+              tests/integration/drift/ds/render/test_expanded_answer.cpp::TestExpandedAnswer.TheReplyOfAScenarioSaysWhatThePathReturns
+              tests/integration/drift/ds/render/test_expanded_answer.cpp::TestExpandedAnswer.AnAnswerAfterABranchsOwnIsDrawnInTheBody
           }
         }
         requirement REQ-00110-1 {
