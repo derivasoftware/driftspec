@@ -1352,6 +1352,7 @@ module ds {
             method: test
             tests:
               tests/integration/drift/ds/api/test_else_if_is_nested.cpp::TestElseIfIsNested.GeneratedSequencesAnswerTheSameInBothForms
+              tests/integration/drift/ds/api/test_else_if_is_nested.cpp::TestElseIfIsNested.AnElseIfWithNoConditionIsNotAPlainElse
               tests/integration/drift/ds/render/test_else_if_drawn.cpp::TestElseIfDrawn.AChainIsOneFrameWithADividerPerBranch
               tests/integration/drift/ds/render/test_else_if_drawn.cpp::TestElseIfDrawn.AnEmptyLastElseIfHasARowInsideItsFrame
               tests/integration/drift/ds/parse/test_grammar_corpus.cpp::TestGrammarCorpus.EveryCaseParsesToTheTreeItRecords
