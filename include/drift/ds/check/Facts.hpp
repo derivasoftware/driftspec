@@ -6,6 +6,7 @@
 #include <functional>
 #include <map>
 #include <regex>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -149,6 +150,16 @@ class Facts {
   drift::core::finding::Location locationOf(const std::string& id) const;
   /// A field of an entity: its name, its identity or a field it writes; "" when the model holds none.
   std::string fieldOf(const std::string& id, const std::string& field) const;
+  /// Whether a text has the shape of an artefact's id: capitals, a number and a revision (REQ-00001-1).
+  static bool idShaped(const std::string& text);
+  /// Whether an entity is declared, and not only expected.
+  bool declared(const std::string& id) const;
+  /// Whether some entity of the model writes a field.
+  bool written(const std::string& field) const;
+  /// Whether some entity of the model writes this value in a field.
+  bool written(const std::string& field, const std::string& value) const;
+  /// Every field some entity of the model writes.
+  std::set<std::string> writtenFields() const;
   /// What an entity is, as a rule reads it with name(x), id(x) or kind(x): its name, its identity or the name of its
   /// kind; "" when the model holds none of that identity (DS-403).
   std::string propertyOf(const std::string& id, const std::string& property) const;

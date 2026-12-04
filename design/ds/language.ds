@@ -2098,6 +2098,8 @@ module ds {
         method: test
         tests:
           tests/integration/drift/ds/api/test_walkthrough_page.cpp::TestWalkthroughPage.EveryCardIsTheDiagramAsRenderDrawsItByteForByte
+          tests/integration/drift/ds/render/test_walkthrough_text.cpp::TestWalkthroughText.AsTextItIsItsTitleAndItsStepsNumbered
+          tests/integration/drift/ds/render/test_walkthrough_text.cpp::TestWalkthroughText.AsSvgOrIrItIsAskedOfItsPage
           tests/integration/drift/ds/api/test_walkthrough_page.cpp::TestWalkthroughPage.APageWithNoWalkthroughCarriesNeitherTheCardsNorTheMode
           tests/integration/drift/ds/api/test_walkthrough_page.cpp::TestWalkthroughPage.AStepLightsARequirementByItsIdentity
           tests/integration/viewer/walkthroughs.test.ts::each step comes with its diagram by name and what it lights by identity, in the order written
@@ -3218,6 +3220,9 @@ module ds {
           tests:
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.ADocumentOfItsKindWithABoxPerFunctionInItsModule
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.AnArrowFromEachCallerToEachFunctionItCallsOnce
+            tests/integration/drift/ds/render/test_self_links.cpp::TestSelfLinks.AClassDiagramDrawsWhatAClassHoldsOfItsOwnType
+            tests/integration/drift/ds/render/test_self_links.cpp::TestSelfLinks.ACallsDiagramDrawsAFunctionThatCallsItself
+            tests/integration/drift/ds/render/test_self_links.cpp::TestSelfLinks.AClosedBoxDrawsNothingOfWhatIsInsideIt
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.ACallThroughAParameterIsDashedToItsContractAndNamesIt
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.WhatTheDesignDoesNotDeclareIsListedInTheCallersBox
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.AFunctionReadsByItsNameAndSaysItsSignatureWhenPointedAt
