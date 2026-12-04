@@ -30,7 +30,8 @@ void Calls::of(const model::Entity& sequence, std::vector<Call>& found) const {
 void Calls::walk(const model::Entity& sequence, const std::string& holder, May& may, std::vector<Call>& found) const {
   for (const std::string& id : model_.index().children(holder)) {
     const model::Entity* step = model_.find(id);
-    if (!step) continue;
+    if (!step || (step->kind == model::Kind::Frame && step->field("kind") == "handler")) continue;  // its attempt walks it
+
     if (step->kind == model::Kind::Message) {
       call(sequence, *step, may, found);
     } else if (step->kind == model::Kind::Frame) {
@@ -41,12 +42,25 @@ void Calls::walk(const model::Entity& sequence, const std::string& holder, May& 
 
 void Calls::walkFrame(const model::Entity& sequence, const std::string& id, May& may, std::vector<Call>& found) const {
   std::vector<std::string> sides;
+  std::vector<std::string> handlers;
   for (const std::string& side : model_.index().children(id)) {
     const model::Entity* branch = model_.find(side);
     if (branch && branch->kind == model::Kind::Frame && branch->field("kind") == "branch") sides.push_back(side);
+    if (branch && branch->kind == model::Kind::Frame && branch->field("kind") == "handler") handlers.push_back(side);
   }
-  May after = may;  // it may not happen
-  if (sides.size() > 1) {
+  May after = may;          // it may not happen
+  if (!handlers.empty()) {  // an attempt: its steps, or one of its handlers after any step that failed (DS-826)
+    May tried = may;
+    attempted(sequence, id, tried);
+    May done = may;
+    walk(sequence, id, done, found);
+    after = done;
+    for (const std::string& handler : handlers) {
+      May handled = tried;
+      walk(sequence, handler, handled, found);
+      after = either(after, handled);
+    }
+  } else if (sides.size() > 1) {
     for (std::size_t i = 0; i < sides.size(); ++i) {
       May side = may;
       walk(sequence, sides[i], side, found);

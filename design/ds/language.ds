@@ -1869,6 +1869,7 @@ module ds {
             tests:
               tests/integration/drift/ds/check/test_states.cpp::TestStates.ACallOfAnEventTheMachineLetsHappenFromNoStateItsReceiverMayBeInIsAFindingWhereItIsMade
               tests/integration/drift/ds/check/test_states.cpp::TestStates.CallsInTheOrderOfTheMachineACallAfterAFrameThatMayNotHappenAndAFirstCallAreNoFinding
+              tests/integration/drift/ds/check/test_states.cpp::TestStates.ACallInAFailureHandlerFindsTheReceiverAsItWasBeforeAnyStepOfTheAttempt
           }
         }
 
