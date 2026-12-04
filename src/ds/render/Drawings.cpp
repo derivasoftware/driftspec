@@ -15,8 +15,12 @@ std::string Drawings::svg(const model::Model& model, const model::Metamodel& met
   const std::optional<drift::core::render::IrDocument> document =
       IrExport(model, metamodel).document(model::Identity::ofDiagram(diagram).text());
   if (!document) return "";
+  return svg(*document, look, width);
+}
+
+std::string Drawings::svg(const drift::core::render::IrDocument& document, const Look& look, int width) {
   return drift::core::render::Svg(look.theme(), look.notation())
-      .render(*document, width);  // as the svg writer drew it before it went (DS-474)
+      .render(document, width);  // as the svg writer drew it before it went (DS-474)
 }
 
 std::map<std::string, std::string> Drawings::of(const model::Model& model, const model::Metamodel& metamodel, const Look& look) {

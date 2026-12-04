@@ -42,6 +42,19 @@ std::optional<drift::core::render::IrDocument> SeeDesign::diagram(const model::M
   return render::IrExport(model, metamodel_).document(model::Identity::ofDiagram(name).text());
 }
 
+// a file is named in a drawing from the workspace, not as the door was given it (REQ-00763-1): the same design gives
+// the same drawing from any folder, and an absolute path never leaves the machine in it
+void SeeDesign::fromWorkspace(const std::string& workspace, drift::core::render::IrDocument& out_document) {
+  if (workspace.empty()) return;
+  const std::string folder = workspace.back() == '/' ? workspace : workspace + "/";
+  const auto cut = [&folder](std::map<std::string, std::string>& refs) {
+    const auto at = refs.find("location");
+    if (at != refs.end() && at->second.rfind(folder, 0) == 0) at->second.erase(0, folder.size());
+  };
+  for (auto& node : out_document.nodes) cut(node.refs);
+  for (auto& edge : out_document.edges) cut(edge.refs);
+}
+
 // a diagram is not drawn of what did not read whole (DS-433): a file of its own, or one that declares what it shows,
 // that did not parse may hold the very boxes it draws. A diagram that is missing or shows nothing may have been lost to
 // any of them; a file it does not read stops nothing (DS-411)
@@ -130,15 +143,14 @@ Outcome SeeDesign::drawn(const model::Model& model, const std::string& format, c
     const std::string why = unread(model, name, request.getOr("workspace", ""));
     if (!why.empty()) return {"no-diagram", why};
   }
+  std::optional<drift::core::render::IrDocument> document = diagram(model, name);
+  if (!document) return {"no-diagram", "no diagram named " + name};
+  fromWorkspace(request.getOr("workspace", ""), *document);
   if (format == "svg" || format == "text") {
     // a drawing, drawn here and handed to the sink as it is: a bridge until a figure is described as marks (DS-463)
-    const std::optional<std::string> drawing = picture(model, format, name, request);
-    if (!drawing) return {"no-diagram", "no diagram named " + name};
-    sink.verbatim(*drawing);
+    sink.verbatim(picture(*document, format, request));
     return {"default"};
   }
-  const std::optional<drift::core::render::IrDocument> document = diagram(model, name);
-  if (!document) return {"no-diagram", "no diagram named " + name};
   // each is handed the document (DS-458): the sink lent receives the drawing alone, never read back
   if (format == "ir") {
     format::DescriptionFactory::ir(*document)->describe(sink);
@@ -151,16 +163,10 @@ Outcome SeeDesign::drawn(const model::Model& model, const std::string& format, c
   return {"default"};
 }
 
-std::optional<std::string> SeeDesign::picture(const model::Model& model, const std::string& format, const std::string& name,
-                                              const Request& request) const {
-  if (format == "svg") {  // the one path from a diagram to its svg, as a walkthrough's cards take it (DS-470)
-    const std::string drawing = render::Drawings::svg(model, metamodel_, look_, name, request.number("width", "0"));
-    if (drawing.empty()) return std::nullopt;
-    return drawing;
-  }
-  const std::optional<drift::core::render::IrDocument> document = diagram(model, name);
-  if (!document) return std::nullopt;
-  return drift::core::render::Text(look_.theme(), look_.notation()).render(*document, request.flag("color"), request.number("width", "0"));
+std::string SeeDesign::picture(const drift::core::render::IrDocument& document, const std::string& format, const Request& request) const {
+  const int width = request.number("width", "0");
+  if (format == "svg") return render::Drawings::svg(document, look_, width);  // as a walkthrough's cards are drawn (DS-470)
+  return drift::core::render::Text(look_.theme(), look_.notation()).render(document, request.flag("color"), width);
 }
 
 // ---- UC-00004-1 ------------------------------------------------------------------------------------------------

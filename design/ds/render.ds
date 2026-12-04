@@ -282,6 +282,7 @@ module ds {
     class Drawings {
       @requirement REQ-00244-1
       + static svg(model: model::Model, metamodel: model::Metamodel, look: Look, diagram: std::string, width: int) -> std::string
+      + static svg(document: driftcore@drift@core::render::IrDocument, look: Look, width: int) -> std::string   // of a document already exported
       + static of(model: model::Model, metamodel: model::Metamodel, look: Look) -> std::map<std::string, std::string>
     }
 
