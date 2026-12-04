@@ -71,6 +71,18 @@ void Extension::sort() const {
   sorted_ = order_.size();
 }
 
+const std::vector<std::uint32_t>& Extension::with(std::size_t position, const std::string* name) const {
+  static const std::vector<std::uint32_t> kNone;
+  if (byName_.size() < arity_) byName_.resize(arity_);
+  ByName& index = byName_[position];
+  for (; index.done < size(); ++index.done) {
+    const auto row = static_cast<std::uint32_t>(index.done);
+    index.rows[at(row)[position]].push_back(row);
+  }
+  const auto found = index.rows.find(name);
+  return found == index.rows.end() ? kNone : found->second;
+}
+
 std::size_t Extension::lowerBound(const std::string& first) const {
   if (arity_ == 0) return 0;
   sort();

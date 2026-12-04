@@ -45,6 +45,8 @@ class Facts {
 
   /// The dense id of a name, by its place when it is one the facts keep, else by its text; none when they keep none.
   std::uint32_t idOf(const std::string* name) const;
+  /// Where the facts keep a text; nullptr when they keep no such one.
+  const std::string* placeOf(const std::string* name) const;
   /// Whether two names are the same: by place when the facts keep both, by text otherwise.
   bool same(const std::string* a, const std::string* b) const { return a == b || (!(kept(a) && kept(b)) && *a == *b); }
 

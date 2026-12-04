@@ -9,6 +9,8 @@
 #include "drift/core/parse/Parser.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
+#include "drift/ds/check/Evaluator.hpp"
+#include "drift/ds/check/Resolver.hpp"
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
@@ -943,6 +945,91 @@ TEST_F(TestRuleEvaluation, ACaseIsNotToldForWhatAnotherSaysOfItsVariable) {
       "    definition half(c) {\n      title: either\n      if c is requirement, c inherits x\n      if c inherits y\n    }\n  }\n}\n");
   ASSERT_EQ(messages("W-RULE-NEVER-MATCHES").size(), 1u);
   EXPECT_NE(messages("W-RULE-NEVER-MATCHES")[0].find("c inherits x"), std::string::npos);
+}
+
+// A recursive definition holds all it reaches (REQ-00755-1), however it calls itself: checked against reach worked out apart.
+TEST_F(TestRuleEvaluation, ARecursiveDefinitionHoldsAllItReaches) {
+  const std::vector<std::string> definitions = {
+      "definition up(a, b) {\n      if a inherits b\n      if a inherits c, up(c, b)\n    }\n",    // one call
+      "definition up(a, b) {\n      if a inherits b\n      if up(a, c), up(c, b)\n    }\n",        // two calls
+      "definition up(a, b) {\n      if a inherits b\n      if a inherits c, other(c, b)\n    }\n"  // each other
+      "    definition other(a, b) {\n      if a inherits b\n      if a inherits c, up(c, b)\n    }\n"};
+  for (int seed = 1; seed <= 6; ++seed) {
+    const int n = 9;
+    std::vector<std::vector<bool>> reach(n, std::vector<bool>(n, false));
+    std::string classes;
+    unsigned x = static_cast<unsigned>(seed) * 2654435761u;
+    for (int i = 0; i < n; ++i) {
+      classes += "    class C" + std::to_string(i);
+      std::string bases;
+      for (int j = 0; j < i; ++j) {
+        x = x * 1103515245u + 12345u;
+        if ((x >> 16) % 3 != 0) continue;
+        reach[i][j] = true;
+        bases += (bases.empty() ? " : C" : ", C") + std::to_string(j);
+      }
+      classes += bases + " { }\n";
+    }
+    for (int k = 0; k < n; ++k)
+      for (int i = 0; i < n; ++i)
+        for (int j = 0; j < n; ++j) reach[i][j] = reach[i][j] || (reach[i][k] && reach[k][j]);
+    for (const std::string& definition : definitions) {
+      model = drift::ds::model::Model{metamodel};
+      load("package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n" + classes + "    " + definition +
+           "  }\n}\n\n"
+           "diagram TB_T {\n  kind: table\n  for class a in p, class b in p\n  where p@m::up(a, b)\n  column a: a.name\n  column b: "
+           "b.name\n}\n");
+      std::vector<std::vector<std::string>> expected;
+      for (int i = 0; i < n; ++i)
+        for (int j = 0; j < n; ++j)
+          if (reach[i][j]) expected.push_back({"C" + std::to_string(i), "C" + std::to_string(j)});
+      ASSERT_EQ(model.tables().size(), 1u);
+      EXPECT_EQ(model.tables().begin()->second.rows, expected) << seed << definition;
+    }
+  }
+}
+
+// Twice the chain is four times the pairs it finds, and about four times the steps (REQ-00755-1): it was over eight times.
+TEST_F(TestRuleEvaluation, TheStepsOfARecursiveDefinitionGrowWithWhatItFinds) {
+  const auto steps = [this](int n) {
+    model = drift::ds::model::Model{metamodel};
+    std::string classes;
+    for (int i = 0; i < n; ++i) classes += "    class C" + std::to_string(i) + (i ? " : C" + std::to_string(i - 1) : "") + " { }\n";
+    load("package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n" + classes +
+         "    definition up(a, b) {\n      if a inherits b\n      if a inherits c, up(c, b)\n    }\n"
+         "    rule r {\n      @requirement REQ-00001-1\n      for class c in p\n      never up(c, c)\n    }\n  }\n}\n");
+    const drift::ds::check::Resolver resolver(model);
+    drift::ds::check::Evaluator evaluator(model, metamodel, resolver);
+    evaluator.run();
+    return evaluator.steps();
+  };
+  const std::size_t small = steps(60), large = steps(120);
+  EXPECT_LT(large, 5 * small) << small << " steps for 60 classes, " << large << " for 120";
+}
+
+// A pass finds a call's tuples from any argument it knows (REQ-00756-1): two calls to itself, and a step that is a definition.
+TEST_F(TestRuleEvaluation, TheStepsOfTwoCallsStayWithinABound) {
+  const auto steps = [this](const std::string& body, int n) {
+    model = drift::ds::model::Model{metamodel};
+    std::string classes;
+    for (int i = 0; i < n; ++i) classes += "    class C" + std::to_string(i) + (i ? " : C" + std::to_string(i - 1) : "") + " { }\n";
+    load("package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n" + classes +
+         "    definition step(a, b) {\n      if a inherits b\n    }\n"
+         "    definition up(a, b) {\n      if step(a, b)\n      if " +
+         body +
+         "\n    }\n"
+         "    rule r {\n      @requirement REQ-00001-1\n      for class c in p\n      never up(c, c)\n    }\n  }\n}\n");
+    const drift::ds::check::Resolver resolver(model);
+    drift::ds::check::Evaluator evaluator(model, metamodel, resolver);
+    evaluator.run();
+    return evaluator.steps();
+  };
+  for (const std::string body : {"step(a, c), up(c, b)", "up(a, c), step(c, b)"}) {
+    const std::size_t small = steps(body, 60), large = steps(body, 120);
+    EXPECT_LT(large, 5 * small) << body << " " << small << " " << large;
+  }
+  const std::size_t small = steps("up(a, c), up(c, b)", 60), large = steps("up(a, c), up(c, b)", 120);
+  EXPECT_LT(large, 10 * small) << small << " " << large;  // every split of every pair: the cube of the chain
 }
 
 }  // namespace

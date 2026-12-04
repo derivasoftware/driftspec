@@ -208,9 +208,10 @@ that `ds check design` reads in a fraction of a second. It is the largest exampl
 | `examples/` | Designs to start from. |
 | `tests/` | Unit and system tests, and the corpora that hold each rule's expected findings. |
 
-To build and run every test:
+To build and run every test (the viewer's tests need Node.js; `npm ci` installs what they use):
 
 ```bash
+npm ci
 cmake -S . -B build && cmake --build build -j
 ctest --test-dir build
 ```

@@ -43,6 +43,10 @@ class Evaluator {
   /// Reads a word that names an artefact or a top-level package as that entity, and no variable (REQ-00751-1).
   void nameEntities();
   void computeDefinitions();
+  /// The definitions of a stratum that reach themselves, from what one pass found until none finds more.
+  void reachFixpoint(const std::vector<std::string>& definitions);
+  /// Solves a case of a definition and keeps its answers; with `fresh`, from what the pass before found alone.
+  void deriveCase(const std::string& definition, const std::vector<model::Literal>& body, const FreshRows* fresh);
   void evaluateRule(const std::string& id, const model::Formula& formula);
   /// The bindings of a never rule's ranges and where for which its claim has an answer (DS-707), in the order the
   /// evaluator keeps its subjects: the ranges, the where and the claim solved as one body, each step from the literal

@@ -635,6 +635,65 @@ module ds {
       }
     }
 
+    requirement REQ-00757-1 {
+      tags: rules, check, performance, memory
+      status: draft
+      @refines REQ-00096-1
+      title: The evaluator shall hold only the bindings that break a rule, trying the claim as each binding is found
+      text:
+        The breaches are told in the same order as before, the order of the bindings.
+      rationale:
+        Every binding of the ranges was held before the claim was tried: 4,000 classes and a rule over two ranges took 1.5 GB
+        (PERF-01, DS-842).
+      verification VER-00757-1 {
+        status: draft
+        title: An integration test counts the blocks held at once while a rule over 90,000 pairs that keep it is decided
+        method: test
+        tests:
+          tests/integration/drift/ds/check/budget/test_allocation_budget.cpp::TestAllocationBudget.ARuleOverTwoRangesHoldsOnlyThePairsThatBreakIt
+      }
+    }
+
+    requirement REQ-00755-1 {
+      tags: rules, check, performance
+      status: draft
+      @refines REQ-00096-1
+      title: The evaluator shall answer a recursive definition pass by pass, each from what the pass before found
+      text:
+        A pass solves each case once for each of its calls to a definition of the group, that call reading only the tuples
+        the pass before found. It ends when a pass finds none. What the definitions hold is the same.
+      rationale:
+        Every pass solved every case over all there was, so a chain of 240 classes took 2 s and one of 500 took 20 s
+        (PERF-02, DS-834).
+      verification VER-00755-1 {
+        status: draft
+        title: Integration tests confirm a recursive definition holds what it did, for one call, two calls and two definitions that call each other, and that its steps grow with what it finds
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ARecursiveDefinitionHoldsAllItReaches
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.TheStepsOfARecursiveDefinitionGrowWithWhatItFinds
+      }
+    }
+
+    requirement REQ-00756-1 {
+      tags: rules, check, performance
+      status: draft
+      @refines REQ-00755-1
+      title: A pass of a recursive definition shall find the tuples of a call from any argument it knows
+      text:
+        Only there: elsewhere the order of the answers is the witness's, and the first argument finds them.
+      rationale:
+        In reaches(a, b), reaches(b, c) the new tuples are read first, so the first call knows its second argument, and read
+        every tuple for each: a chain of 240 classes took eight times what main did (w2:pC, review of !556).
+      verification VER-00756-1 {
+        status: draft
+        title: An integration test confirms the steps of a definition with two calls to itself, and of one whose step is a definition, stay within a bound
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.TheStepsOfTwoCallsStayWithinABound
+      }
+    }
+
     class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)
       @requirement REQ-00096-1
       @requirement REQ-00348-1
@@ -660,12 +719,18 @@ module ds {
       - nameEntities() -> void {
         @requirement REQ-00751-1
       }
+      - reachFixpoint(definitions: std::vector<std::string>) -> void {
+        @requirement REQ-00755-1
+      }
+      - deriveCase(definition: std::string, body: std::vector<model::Literal>, fresh: FreshRows) -> void
       - computeDefinitions() -> void {
         @requirement REQ-00720-1
         @requirement REQ-00721-1
         @constraint CST-00722-1
       }
-      - evaluateRule(id: std::string, formula: model::Formula) -> void
+      - evaluateRule(id: std::string, formula: model::Formula) -> void {
+        @requirement REQ-00757-1
+      }
       // a never is broken only where its claim answers: found from the claim's side when that is cheaper (DS-707)
       - claimDrives(id: std::string, formula: model::Formula) -> bool {
         @constraint CST-00001-2
@@ -725,6 +790,7 @@ module ds {
       + Facts(model: model::Model, metamodel: model::Metamodel)
       + index() -> void
       + idOf(name: std::string) -> std::uint32_t
+      + placeOf(name: std::string) -> std::string
       + same(a: std::string, b: std::string) -> bool
       + kindIndex(kind: std::string) -> int
       + members(kind: int) -> std::vector<const std::string*>
@@ -793,11 +859,16 @@ module ds {
       - table_: std::vector<std::uint32_t>                    // row + 1 by hash of the places; never the order rows are read in
       - order_: std::vector<std::uint32_t>
       - sorted_: std::size_t
+      - owns many byName_: std::vector<ByName>                          // by position: each name's tuples
       + Extension(names: std::vector<std::string>)
       + insert(tuple: std::vector<const std::string*>) -> bool
       + size() -> std::size_t
       + arity() -> std::size_t
       + row(k: std::size_t) -> const std::string* const*
+      + inserted(k: std::size_t) -> const std::string* const*
+      + with(position: std::size_t, name: std::string) -> std::vector<std::uint32_t> {
+        @requirement REQ-00756-1
+      }
       + lowerBound(first: std::string) -> std::size_t
       - at(row: std::uint32_t) -> const std::string* const*
       - before(a: std::string, b: std::string) -> bool
@@ -881,7 +952,8 @@ module ds {
       - steps_: std::size_t                     // counted, never read by a solve
       + Solver(facts: Facts)
       + solve(owner: std::string, body: std::vector<model::Literal>, variables: Variables, bindings: std::vector<const std::string*>, first: bool, selective: bool) -> std::vector<std::vector<const std::string*>>
-      + solveDistinct(owner: std::string, body: std::vector<model::Literal>, variables: Variables, slots: std::vector<int>) -> std::vector<std::vector<const std::string*>> {
+      + solveDistinct(owner: std::string, body: std::vector<model::Literal>, variables: Variables, slots: std::vector<int>, fresh: FreshRows) -> std::vector<std::vector<const std::string*>> {
+        @requirement REQ-00755-1
         @requirement REQ-00720-1
       }
       + static compares(form: model::LiteralForm) -> bool
@@ -889,13 +961,13 @@ module ds {
       // one working binding, bound, continued and undone: nothing copied per answer (DS-401)
       // each term read by the slot and the constant its body was compiled with, never by its name (DS-507)
       - compiled(owner: std::string, body: std::vector<model::Literal>, variables: Variables) -> CompiledBody
-      - solveFrom(owner: std::string, body: std::vector<model::Literal>, compiled: CompiledBody, done: std::vector<bool>, work: std::vector<const std::string*>, first: bool, selective: bool, distinct: DistinctAnswers, out_answers: std::vector<std::vector<const std::string*>>) -> bool
+      - solveFrom(owner: std::string, body: std::vector<model::Literal>, compiled: CompiledBody, done: std::vector<bool>, work: std::vector<const std::string*>, first: bool, selective: bool, distinct: DistinctAnswers, fresh: FreshRows, out_answers: std::vector<std::vector<const std::string*>>) -> bool
       // solved selectively, the cheapest ready literal next by the answers it makes, and a field read waits (DS-707)
       - extent(literal: model::Literal, compiled: CompiledBody, at: std::size_t, bindings: std::vector<const std::string*>) -> std::size_t {
         @requirement REQ-00718-1
       }
       - static ready(literal: model::Literal, slots: std::vector<int>, bindings: std::vector<const std::string*>) -> bool
-      - answers<Next>(owner: std::string, literal: model::Literal, compiled: CompiledBody, at: std::size_t, work: std::vector<const std::string*>, next: Next) -> bool
+      - answers<Next>(owner: std::string, literal: model::Literal, compiled: CompiledBody, at: std::size_t, fresh: FreshRows, work: std::vector<const std::string*>, next: Next) -> bool
       - value(term: model::Term, slot: int, constant: std::string, bindings: std::vector<const std::string*>) -> std::string
       - unify(term: model::Term, slot: int, constant: std::string, entity: std::string, out_bindings: std::vector<const std::string*>) -> bool
       - text(text: std::string) -> std::string
@@ -989,6 +1061,19 @@ module ds {
       + relations: std::vector<int>                                // per literal: its relation's index; -1 for none (DS-765)
       + kinds: std::vector<int>                                    // per literal: its kind's index; -1 for none (DS-765)
       + patterns: std::vector<const std::regex*>                   // per literal: the pattern a match compiled to, looked up once (DS-706)
+    }
+
+    dataclass ByName {                       // each name's tuples at one position, and how many tuples are in it (DS-834)
+      @requirement REQ-00756-1
+      + rows: std::unordered_map<const std::string*, std::vector<std::uint32_t>>
+      + done: std::size_t
+    }
+
+    dataclass FreshRows {                    // what one call of a body reads in a pass of a recursive definition (DS-834)
+      @requirement REQ-00755-1
+      + literal: std::size_t
+      + from: std::size_t
+      + to: std::size_t
     }
 
     class DistinctAnswers {                  // what a solve has answered, told apart by some slots of a binding (DS-768)

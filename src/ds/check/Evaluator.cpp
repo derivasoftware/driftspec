@@ -117,28 +117,53 @@ void Evaluator::nameEntities() {
 void Evaluator::computeDefinitions() {
   for (const auto& level : strata_.levels(invalid_)) {
     // a stratum where no definition reaches itself through the others is fixed in one pass, each definition after
-    // those of its stratum it applies; one with recursion keeps the passes to its fixpoint (DS-338)
+    // those of its stratum it applies (DS-338)
     const std::vector<std::string> order = strata_.dependencyOrder(level.second);
     const bool recursive = order.empty() && !level.second.empty();
-    const std::vector<std::string>& definitions = recursive ? level.second : order;
-    for (bool changed = true; changed;) {
-      changed = false;
-      for (const auto& d : definitions) {
-        const model::Formula& f = facts_.formulas().at(d);
-        const Variables& variables = variables_.at(d);
-        std::vector<int> parameters;  // what a tuple is made of: one answer for each is enough
-        for (const auto& p : f.parameters) parameters.push_back(variables.slotOf(p));
-        for (const auto& c : f.cases) {
-          for (const auto& b : solver_.solveDistinct(d, c, variables, parameters)) {
-            std::vector<const std::string*> t;
-            t.reserve(parameters.size());
-            for (const int p : parameters) t.push_back(b[static_cast<std::size_t>(p)]);
-            if (facts_.derive(d, std::move(t))) changed = true;
-          }
+    for (const auto& d : recursive ? level.second : order)
+      for (const auto& c : facts_.formulas().at(d).cases) deriveCase(d, c, nullptr);
+    if (recursive) reachFixpoint(level.second);
+  }
+}
+
+// one with recursion takes more: each pass solves a case once for each of its calls to a definition of the stratum, that
+// call reading what the pass before found and no more, until a pass finds nothing (REQ-00755-1)
+void Evaluator::reachFixpoint(const std::vector<std::string>& definitions) {
+  const auto held = [this](const std::string& d) {
+    const Extension* extension = facts_.derived(d);
+    return extension ? extension->size() : 0;
+  };
+  std::map<std::string, std::size_t> from;  // where what the pass before found begins; at first, all there is
+  for (const auto& d : definitions) from[d] = 0;
+  for (bool found = true; found;) {
+    found = false;
+    std::map<std::string, std::size_t> to;
+    for (const auto& d : definitions) to[d] = held(d);
+    for (const auto& d : definitions) {
+      for (const auto& c : facts_.formulas().at(d).cases)
+        for (std::size_t i = 0; i < c.size(); ++i) {
+          if (c[i].negated || c[i].form != model::LiteralForm::Call) continue;
+          const std::string callee = facts_.definitionOf(d, c[i].name);
+          const auto end = to.find(callee);
+          if (end == to.end() || from[callee] == end->second) continue;
+          const FreshRows fresh{i, from[callee], end->second};
+          deriveCase(d, c, &fresh);
         }
-      }
-      if (!recursive) break;  // every definition was computed after what it applies: a second pass adds nothing
     }
+    for (const auto& d : definitions) found = found || held(d) > to[d];
+    from = to;
+  }
+}
+
+void Evaluator::deriveCase(const std::string& d, const std::vector<model::Literal>& body, const FreshRows* fresh) {
+  const Variables& variables = variables_.at(d);
+  std::vector<int> parameters;  // what a tuple is made of: one answer for each is enough
+  for (const auto& p : facts_.formulas().at(d).parameters) parameters.push_back(variables.slotOf(p));
+  for (const auto& b : solver_.solveDistinct(d, body, variables, parameters, fresh)) {
+    std::vector<const std::string*> t;
+    t.reserve(parameters.size());
+    for (const int p : parameters) t.push_back(b[static_cast<std::size_t>(p)]);
+    facts_.derive(d, std::move(t));
   }
 }
 
@@ -408,15 +433,23 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
   const auto& claim = formula.claims.front();
   const Variables& variables = variables_.at(id);
   const auto order = [&variables](const Bindings& a, const Bindings& b) { return variables.before(a, b); };
-  std::set<Bindings, decltype(order)> subjects(order);
+  // the subjects that break the rule, in the order they are told, each with the never's answer: the claim is tried as each
+  // subject is found, so one that keeps the rule is not held (REQ-00757-1)
+  std::map<Bindings, Bindings, decltype(order)> breaking(order);
+  const auto tryClaim = [&](Bindings subject) {
+    const auto found = solver_.solve(id, claim, variables, subject, true);
+    if (found.empty() == formula.never) return;
+    Bindings answer = formula.never ? found.front() : Bindings();
+    breaking.emplace(std::move(subject), std::move(answer));
+  };
   // a never is broken only where its claim has an answer: those bindings, found from the claim's side (DS-707)
   const bool fromClaim = formula.never && claimDrives(id, formula);
   if (fromClaim)
-    for (auto& b : breakers(id, formula, variables)) subjects.insert(std::move(b));
+    for (auto& b : breakers(id, formula, variables)) tryClaim(std::move(b));
   // anything else: every binding of the ranges, then of where
   std::function<void(std::size_t, const Bindings&)> range = [&](std::size_t i, const Bindings& b) {
     if (i == formula.ranges.size()) {
-      for (auto& w : solver_.solve(id, formula.where, variables, b, false)) subjects.insert(std::move(w));
+      for (auto& w : solver_.solve(id, formula.where, variables, b, false)) tryClaim(std::move(w));
       return;
     }
     const model::Range& r = formula.ranges[i];
@@ -438,14 +471,13 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
   };
   if (!fromClaim) range(0, Bindings(variables.size(), nullptr));
   std::size_t broken = 0;
-  for (const auto& subject : subjects) {
-    const auto found = solver_.solve(id, claim, variables, subject, true);
-    const bool answered = !found.empty();
-    if (answered != formula.never) continue;
+  for (const auto& broke : breaking) {
+    const Bindings& subject = broke.first;
+    const bool answered = formula.never;
     Bindings witness(variables.size(), nullptr);  // what the never's answer binds beyond the subject
     if (answered)
       for (std::size_t s = 0; s < variables.size(); ++s)
-        if (!subject[s]) witness[s] = found.front()[s];
+        if (!subject[s]) witness[s] = broke.second[s];
     const std::vector<std::pair<std::string, std::string>> named = variables.pairs(subject);
     const std::vector<std::pair<std::string, std::string>> beyond = variables.pairs(witness);
     const drift::core::finding::Location first = formula.ranges.empty()
@@ -458,7 +490,7 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
     std::string message = "is broken";
     if (!named.empty()) message += " for " + describe(named);
     if (formula.never && !beyond.empty()) message += ": " + describe(beyond);
-    if (formula.never && answered) message += through(id, claim, variables, found.front());
+    if (formula.never && answered) message += through(id, claim, variables, broke.second);
     // the finding sits on what breaks the rule, the first thing it ranges over (a call in its sequence,
     // a class in its file), so the reader lands there; the message names the rule
     report(model::Code::E_RULE_BROKEN, id, message, at);

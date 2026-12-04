@@ -13,8 +13,9 @@ written, so that nobody's design breaks for something that may not stay.
 ## Building and testing
 
 ```bash
+npm ci                                       # what the viewer's tests use (needs Node.js)
 cmake -S . -B build && cmake --build build -j
-ctest --test-dir build                       # the engine, the command line and the grammar
+ctest --test-dir build                       # the engine, the command line, the grammar and the viewer
 pip install ".[lsp]" pytest && python -m pytest  # the Python package, the language server, the live session
 pre-commit run --all-files                   # formatting: clang-format, cmake-format, the usual hygiene
 ```
