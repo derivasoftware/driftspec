@@ -55,6 +55,8 @@ module ds {
         tests:
           tests/integration/drift/ds/check/test_conformance.cpp::TestMetamodelConformance.EveryEntityAndRelationIsOneTheMetamodelDeclares
           tests/integration/drift/ds/check/test_conformance.cpp::TestMetamodelConformance.ARelationTheLanguageDoesNotAllowIsReportedAndNotBound
+          tests/integration/drift/ds/check/test_relation_kind_hint.cpp::TestRelationKindHint.AnAnnotationOfTheWrongKindIsToldTheOneThatJoinsThem
+          tests/integration/drift/ds/check/test_relation_kind_hint.cpp::TestRelationKindHint.NoAnnotationIsToldWhenNoneJoinsThem
           tests/integration/drift/ds/check/test_audit_defects.cpp::TestAuditDefects.AnAttributeThatOwnsAnInterfaceIsToldToWriteRefs
           tests/integration/drift/ds/check/test_audit_defects.cpp::TestAuditDefects.AStarWrittenAsABaseIsToldABaseIsOneClass
           tests/integration/drift/ds/model/test_metamodel_truth.cpp::TestMetamodelTruth.EveryKindIsDeclaredInWhatTheGrammarLetsItBeWrittenIn
@@ -1124,6 +1126,8 @@ module ds {
           method: test
           tests:
             tests/integration/drift/ds/check/test_behaviour.cpp::TestBehaviour.TheOracleFindings
+            tests/integration/drift/ds/check/test_behaviour_of_nothing.cpp::TestBehaviourOfNothing.ASequenceOfAMisspeltMethodIsNotToldAClassIsMissing
+            tests/integration/drift/ds/check/test_behaviour_of_nothing.cpp::TestBehaviourOfNothing.AnyOtherNameNobodyDeclaresIsSaidAsBefore
         }
         title: A sequence shall be the behaviour of a method, identified by it
         rationale: block 3, 2026-10-25.

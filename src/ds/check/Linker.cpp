@@ -128,11 +128,16 @@ void Linker::resolveReference(const bind::Reference& reference, const std::strin
     // a use case nobody declares is said once, by the use case check (W-USECASE-UNDECLARED), as before its
     // links were resolved here (DS-116)
     if (reference.expectedKind != model::Kind::UseCase && context_->reported().insert(target).second) {
-      context_->report(context_->metamodel().finding(model::Code::W_REF_UNDECLARED,
-                                                     metamodel_->nameOf(expected.kind) + " " +
-                                                         model::Identity(reference.target).diagramName() + " is referenced by " +
-                                                         reference.from + " but declared nowhere in the workspace",
-                                                     reference.location, reference.from));
+      const std::string name = model::Identity(reference.target).diagramName();
+      // what a behaviour is of may be a class, a method or a function: not called a class when nothing has the name
+      // (DS-859, LANG-06)
+      const std::string message =
+          reference.relation == "behaviour-of"
+              ? name + ", which " + reference.from +
+                    " is the behaviour of, is declared nowhere in the workspace: no class, method or function has that name"
+              : metamodel_->nameOf(expected.kind) + " " + name + " is referenced by " + reference.from +
+                    " but declared nowhere in the workspace";
+      context_->report(context_->metamodel().finding(model::Code::W_REF_UNDECLARED, message, reference.location, reference.from));
     }
   }
   if (reference.relation == "part-of") {  // a package reopened by its path: the outer package contains it, as nesting would say
@@ -166,6 +171,16 @@ bool Linker::kindAllowed(const bind::Reference& reference, const std::string& ta
   else if (reference.relation == "inherits" && to->kind == model::Kind::Interface)
     message =
         reference.from + " names the interface " + target + " as its base: a class realises an interface, write @interface " + to->name;
+  else
+    for (const model::AnnotationSpec& a : metamodel_->annotations()) {  // the annotation that does join them (DS-859, LANG-06)
+      // a known annotation, written with its @; not the row of any other word, which only refers
+      if (a.name.size() < 2 || a.name[0] != '@' || a.name[1] == '<' || a.relation == "refers" || a.relation == reference.relation) continue;
+      const model::RelationSpec* fits = metamodel_->relationOf(a.relation);
+      if (fits && metamodel_->joins(*fits, from->kind, to->kind)) {
+        message += "; write " + a.name + " " + reference.target.substr(0, reference.target.find('<'));
+        break;
+      }
+    }
   context_->report(context_->metamodel().finding(model::Code::E_RELATION_KIND, message, reference.location, reference.from));
   return false;
 }

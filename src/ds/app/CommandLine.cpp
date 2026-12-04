@@ -1,6 +1,7 @@
 #include "drift/ds/app/CommandLine.hpp"
 
 #include <CLI/CLI.hpp>
+#include <algorithm>
 #include <iostream>
 #include <map>
 #include <memory>
@@ -56,6 +57,17 @@ int CommandLine::execute(const std::vector<std::string>& argv) const {
   // CLI11 takes the words after the program's name, last first, as it reads a C command line itself
   std::vector<std::string> words(argv.rbegin(), argv.rend());
   if (!words.empty()) words.pop_back();
+  // a first word that is no option and no command is said so, with the commands: CLI11 says only "A subcommand is
+  // required" (DS-859, LANG-06)
+  if (!words.empty() && !words.back().empty() && words.back()[0] != '-') {
+    const std::vector<std::string> names = CommandFactory::names();
+    if (std::find(names.begin(), names.end(), words.back()) == names.end()) {
+      std::string list;
+      for (const auto& n : names) list += (list.empty() ? "" : ", ") + n;
+      std::cerr << "ds: " << words.back() << " is not a command; the commands are " << list << "\n";
+      return 2;
+    }
+  }
   try {
     app.parse(std::move(words));
   } catch (const CLI::ParseError& e) {
