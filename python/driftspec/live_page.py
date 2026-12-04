@@ -74,14 +74,16 @@ const sevOf=name=>SEVERITIES.find(s=>s.name===name)||{}; const tone=name=>{const
 const views=document.getElementById('views'); let cur=null, version=0, keepSel=null, pending=null, busy=false, ann={notes:[],highlights:[]};
 const $=id=>document.getElementById(id); const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function view(){return cur&&cur.contentWindow&&cur.contentWindow.DS_VIEW;}
-// light or dark (DS-893): the reader's choice, kept where the viewer keeps its own, else the system's; the viewer follows
+// light or dark (DS-893): the reader's choice, kept where the viewer keeps its own, else the system's; the viewer follows,
+// and the page's switch is the one switch: the viewer's own leaves its toolbar here (the Owner, 2026-12-04)
 const THEME_KEY='ds-viewer-theme', SYSTEM=matchMedia('(prefers-color-scheme: dark)');
 function themeOf(chosen,systemDark){return chosen==='light'||chosen==='dark'?chosen:(systemDark?'dark':'light');}
 function chosen(){try{return localStorage.getItem(THEME_KEY);}catch(e){return null;}}
 function theme(){const t=themeOf(chosen(),SYSTEM.matches); document.documentElement.dataset.theme=t;
   const d=cur&&cur.contentDocument; if(d&&d.documentElement.dataset.theme!==t) d.documentElement.dataset.theme=t;}
 $('mode').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark'; try{localStorage.setItem(THEME_KEY,t);}catch(e){} theme();};
-SYSTEM.addEventListener('change',theme); addEventListener('storage',e=>{if(e.key===THEME_KEY) theme();});
+SYSTEM.addEventListener('change',theme); addEventListener('storage',e=>{if(e.key===THEME_KEY) theme();});  // a choice made in another tab
+function oneSwitch(d){const m=d&&d.getElementById('mode'); if(m) m.remove();}
 theme();
 async function swap(state){ // a new viewer loads hidden; it takes the reader's camera and selection, then replaces the old one
   if(busy){pending=state; return;} busy=true;
@@ -89,7 +91,7 @@ async function swap(state){ // a new viewer loads hidden; it takes the reader's 
   const old=view(); const cam=old?old.cam:null; const sel=old?old.selected:keepSel;
   const f=document.createElement('iframe'); f.style.visibility='hidden'; f.srcdoc=html.replace(/^(\s*<!doctype html>\s*)?<html/i,m=>m+' data-theme="'+document.documentElement.dataset.theme+'"'); views.appendChild(f);
   await new Promise(res=>{const on=e=>{if(e.source===f.contentWindow&&e.data&&e.data.ds==='ready'){removeEventListener('message',on); res();}}; addEventListener('message',on); setTimeout(res,4000);});
-  const v=f.contentWindow.DS_VIEW;
+  oneSwitch(f.contentDocument); const v=f.contentWindow.DS_VIEW;
   if(v){ if(cam) v.setCam(cam); if(sel&&v.has(sel)) v.select(sel); v.highlight(ann.highlights); v.notes(drawnNotes()); }
   if(v){v.perspective_(PERSP); if(ACTIVE) v.lightRule(ACTIVE); if(v.isolate&&ISOLATED.length) v.isolate(ISOLATED); paint();}
   f.style.visibility='visible'; if(cur) cur.remove(); cur=f; busy=false;
