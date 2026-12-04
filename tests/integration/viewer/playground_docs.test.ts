@@ -38,6 +38,35 @@ const paint = (e: any, shown: string[], tab = 'docs') => {
 };
 const later = () => new Promise((r) => setTimeout(r, 20));
 
+// the page's openDocs and engineLabel, with the words of the page standing in
+const said = (e: any, asked: any = e.manual) => {
+  const page: Record<string, any> = {};
+  const $ = (id: string) => (page[id] ??= { innerHTML: '', textContent: '', querySelectorAll: () => [] });
+  const words: Record<string, string> = { noEngine: 'no engine', engineWasm: 'engine: wasm', engineDev: 'engine: dev server' };
+  const made = new Function('$', 'document', 'location', 'ready', 'manual', 'escapeHtml', 'showDoc', 'ui',
+    `${painting}\nreturn { openDocs, engineLabel };`)($, { body: { dataset: { tab: 'docs' } } }, { search: '' }, e.ready, asked,
+    (s: string) => s, () => undefined, (k: string) => words[k]);
+  return { page, ...made };
+};
+
+describe('what the page says of its engine', () => {
+  test('its version beside its name, and none when the engine says none', () => {
+    const label = (version?: string) => said({ ready: Promise.resolve() }, () => ({ guides: [], version })).engineLabel;
+    assert.equal(label('0.3.0')('wasm'), 'engine: wasm 0.3.0');
+    assert.equal(label('0.3.0')('dev'), 'engine: dev server 0.3.0');
+    assert.equal(label()('wasm'), 'engine: wasm');
+  });
+
+  test('in the Docs tab, why it cannot start', async () => {
+    const e = await engine('export default async () => { throw new Error("no wasm"); };');
+    const { page, openDocs } = said(e);
+    const opened = openDocs();
+    await assert.rejects(e.start(), /no wasm/);
+    await opened;
+    assert.equal(page.docpage.textContent, 'no engine: no wasm');
+  });
+});
+
 describe('the Docs tab', () => {
   test('painted before the engine has started, waits and shows the guide of the address', async () => {
     const e = await engine(GUIDES);
