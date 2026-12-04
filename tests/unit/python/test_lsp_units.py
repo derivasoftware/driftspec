@@ -10,9 +10,9 @@ from lsprotocol import types as lsp
 
 import driftspec
 import driftspec.lsp as server
-from driftspec.lsp import DesignServer, Editor, Kinds, holds_ds, is_index, location_of, main, optional, path_of, range_of, uri_of
+from driftspec.lsp import DesignServer, Editor, Kinds, holds_ds, is_index, location_of, main, on_disk, optional, path_of, range_of, uri_of
 
-__covers__ = (DesignServer, Editor, Kinds, path_of, uri_of, holds_ds, location_of, range_of, is_index, optional, main)
+__covers__ = (DesignServer, Editor, Kinds, path_of, uri_of, holds_ds, location_of, range_of, is_index, on_disk, optional, main)
 
 DESIGN = (
     "package p {\n"
@@ -83,6 +83,10 @@ class TestPaths:
         path = os.path.join(os.path.realpath(tmp_path), "a b.ds")
         assert uri_of(path) == "file://" + path
         assert path_of("file://" + path.replace(" ", "%20")) == path
+
+    def test_a_buffer_that_is_no_file_is_named_by_its_uri(self):
+        assert not on_disk("untitled:Untitled-1") and on_disk("file:///a.ds") and on_disk("/a.ds")
+        assert path_of("untitled:Untitled-1") == uri_of("untitled:Untitled-1") == "untitled:Untitled-1"
 
     def test_a_folder_holds_ds_when_a_file_in_it_ends_so(self, project):
         _, design, _ = project

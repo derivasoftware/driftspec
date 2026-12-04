@@ -1,7 +1,8 @@
 """driftspec-lsp: a language server for .ds files, on the Python face (DS-85).
 
     driftspec-lsp                  # speaks LSP on stdin/stdout: an editor starts it
-    driftspec-lsp --version        # the version, then nothing; --help prints this text
+    driftspec-lsp --version        # prints the version and ends
+    driftspec-lsp --help           # prints this text and ends
 
 The workspace is every .ds file under the root the editor opens, with the buffers it holds on
 top: unsaved text is what is checked. On every change the workspace is loaded again in place and
@@ -60,12 +61,18 @@ class Kinds:
         return set(cls.SYMBOL)
 
 
+def on_disk(uri: str) -> bool:
+    """Whether a document is a file: a new buffer an editor has not saved (untitled:Untitled-1) is not."""
+    return urlparse(uri).scheme in ("", "file")
+
+
 def path_of(uri: str) -> str:
-    return os.path.realpath(unquote(urlparse(uri).path))
+    """The file a document is; one that is no file is named by its URI, which no path starts as."""
+    return os.path.realpath(unquote(urlparse(uri).path)) if on_disk(uri) else uri
 
 
 def uri_of(path: str) -> str:
-    return "file://" + os.path.abspath(path)
+    return "file://" + os.path.abspath(path) if on_disk(path) else path
 
 
 def holds_ds(directory: str) -> bool:
@@ -105,7 +112,7 @@ def is_index(value) -> bool:
 
 def optional(rest: tuple) -> tuple[int, str]:
     """The width to draw at and the word the editor sees under the cursor, from what pygls passes on."""
-    width = int(rest[0]) if len(rest) > 0 and rest[0] else 0
+    width = int(rest[0]) if len(rest) > 0 and rest[0] else 0  # DesignServer.command has checked it is a number
     typed = str(rest[1]) if len(rest) > 1 and rest[1] else ""
     return width, typed
 
@@ -121,7 +128,11 @@ class Editor:
         self.published: set[str] = set()           # the files that carry diagnostics
 
     def files(self, ls: LanguageServer) -> dict[str, str | bytes]:
-        """The design's files, the buffers on top: unsaved text is what is checked."""
+        """The design's files, the buffers on top: unsaved text is what is checked. A buffer that is no file is a design
+        of its own (DS-828)."""
+        if not on_disk(self.root):
+            doc = ls.workspace.text_documents.get(self.root)
+            return {self.root: doc.source} if doc else {}
         files = {os.path.realpath(p): text for p, text in driftspec.read(self.root).items()}
         for uri, doc in ls.workspace.text_documents.items():  # the buffers, saved or not, win over the disk
             path = path_of(uri)
@@ -227,6 +238,7 @@ class DesignServer:
         self.pending: dict[str, asyncio.TimerHandle] = {}  # the check an edit waits on, by design (DS-628)
         for feature in (lsp.TEXT_DOCUMENT_DID_OPEN, lsp.TEXT_DOCUMENT_DID_SAVE):
             self.ls.feature(feature)(self.handler(self.changed))
+        self.ls.feature(lsp.TEXT_DOCUMENT_DID_CLOSE)(self.handler(self.closed))
         self.ls.feature(lsp.TEXT_DOCUMENT_DID_CHANGE)(self.handler(self.edited))
         self.ls.feature(lsp.TEXT_DOCUMENT_DEFINITION)(self.handler(self.definition))
         self.ls.feature(lsp.TEXT_DOCUMENT_REFERENCES)(self.handler(self.references))
@@ -253,6 +265,8 @@ class DesignServer:
             if len(args) < 3 or not isinstance(args[0], str) or not all(is_index(a) for a in args[1:3]):
                 raise JsonRpcInvalidParams(f"{name} takes [uri, line, character], then a width and a word if you like; "
                                            "line and character are whole numbers counted from 0")
+            if len(args) > 3 and args[3] and not is_index(args[3]):
+                raise JsonRpcInvalidParams(f"{name}: the width is a whole number, or 0 for none")
             return feature(ls, *args)
 
         return run
@@ -260,7 +274,9 @@ class DesignServer:
     def workspace_of(self, ls: LanguageServer, path: str) -> str:
         """The design a file belongs to: from its folder up while the folder above holds .ds files of its own, never
         past the project root. design/ds/scene.ds is design/; examples/hola/core/x.ds is examples/hola/, apart from
-        every other example."""
+        every other example. A buffer that is no file belongs to no folder: it is a design of its own (DS-828)."""
+        if not on_disk(path):
+            return path
         top = os.path.realpath(ls.workspace.root_path or "/")
         here = os.path.dirname(path)
         while True:
@@ -322,6 +338,16 @@ class DesignServer:
         if ws not in self.editors:
             self.editors[ws] = Editor(ws)
         self.editors[ws].refresh(ls)
+
+    def closed(self, ls: LanguageServer, params) -> None:
+        """A buffer that is no file is gone once closed: its diagnostics are cleared and its design forgotten."""
+        ws = params.text_document.uri
+        if on_disk(ws):
+            return
+        if ws in self.pending:
+            self.pending.pop(ws).cancel()
+        if self.editors.pop(ws, None) is not None:
+            ls.text_document_publish_diagnostics(lsp.PublishDiagnosticsParams(uri=ws, diagnostics=[]))
 
     def definition(self, ls: LanguageServer, params: lsp.DefinitionParams) -> list[lsp.Location]:
         editor = self.editor_of(ls, params.text_document.uri)
