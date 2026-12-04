@@ -190,6 +190,7 @@ TEST_F(ExitCodes, AnEmptyDrawingSaysSoAndEndsWell) {
                                  "diagram CALLS_None {\n  kind: calls\n  include: p@gone\n}\n"
                                  "diagram TREE_None {\n  kind: calltree\n  include: p@gone\n}\n"
                                  "diagram ST_None {\n  kind: state\n  include: p@gone\n}\n"
+                                 "diagram WALK_M {\n  kind: walkthrough\n}\n"
                                  "diagram X_Kind {\n  kind: clas\n  include: p@m\n}\n"
                                  "diagram TB_One {\n  kind: table\n  for class c in p\n  column id: c.id\n}\n"
                                  "diagram TB_NoRow {\n  kind: table\n  for class c in p\n  where name(c) = \"none\"\n"
@@ -201,6 +202,7 @@ TEST_F(ExitCodes, AnEmptyDrawingSaysSoAndEndsWell) {
       return ran.err;
     };
     EXPECT_EQ(err("CL_Full"), "") << format;
+    EXPECT_EQ(err("WALK_M"), "") << format;
     for (const std::string none : {"CL_None", "CALLS_None", "TREE_None", "ST_None", "TB_NoRow"})
       EXPECT_NE(err(none).find(none + " is empty: No"), std::string::npos) << none << " " << format;
     EXPECT_NE(err("TB_One").find("A table with one column is not drawn"), std::string::npos) << format;

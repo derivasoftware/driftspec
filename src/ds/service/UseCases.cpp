@@ -130,52 +130,42 @@ Outcome SeeDesign::drawn(const model::Model& model, const std::string& format, c
     const std::string why = unread(model, name, request.getOr("workspace", ""));
     if (!why.empty()) return {"no-diagram", why};
   }
-  if (format == "svg" || format == "text") {
-    // a drawing, drawn here and handed to the sink as it is: a bridge until a figure is described as marks (DS-463)
-    const std::optional<std::string> drawing = picture(model, format, name, request);
-    if (!drawing) return {"no-diagram", "no diagram named " + name};
-    sink.verbatim(*drawing);
-    return {"default", warning(model, name)};
-  }
   const std::optional<drift::core::render::IrDocument> document = diagram(model, name);
   if (!document) return {"no-diagram", "no diagram named " + name};
+  const std::string said = warning(*document);
+  if (format == "svg" || format == "text") {
+    // a drawing, drawn here and handed to the sink as it is: a bridge until a figure is described as marks (DS-463)
+    sink.verbatim(picture(*document, format, request));
+    return {"default", said};
+  }
   // each is handed the document (DS-458): the sink lent receives the drawing alone, never read back
   if (format == "ir") {
     format::DescriptionFactory::ir(*document)->describe(sink);
-    return {"default", warning(model, name)};
+    return {"default", said};
   }
   const int width = request.number("width", "0");
   const auto description = format == "layout" ? format::DescriptionFactory::layout(*document, look_, width)
                                               : format::DescriptionFactory::cells(*document, look_, width);
   description->describe(sink);
-  return {"default", warning(model, name)};
+  return {"default", said};
 }
 
-std::string SeeDesign::warning(const model::Model& model, const std::string& name) const {
-  const model::Entity* d = model.find(model::Identity::ofDiagram(name).text());
-  const std::optional<drift::core::render::IrDocument> document = diagram(model, name);
-  if (!d || !document) return "";
+std::string SeeDesign::warning(const drift::core::render::IrDocument& document) const {
   std::string said;
-  const std::string kind = d->field("kind");
-  const model::FieldSpec* spec = metamodel_.fieldOf(d->kind, "kind");
-  if (spec && !kind.empty() && std::find(spec->values.begin(), spec->values.end(), kind) == spec->values.end())
-    said = name + ": " + kind + " is not a kind of diagram; drawn as a class diagram";
-  const bool table = document->table && !document->table->columns.empty() && !document->table->rows.empty();
-  if (!table && document->nodes.empty() && document->edges.empty() && !document->notice.empty())
-    said += (said.empty() ? "" : "\n") + name + " is empty: " + document->notice;
+  const std::string& name = document.title;
+  const model::FieldSpec* spec = metamodel_.fieldOf(model::Kind::Diagram, "kind");
+  if (spec && std::find(spec->values.begin(), spec->values.end(), document.kind) == spec->values.end())
+    said = name + ": " + document.kind + " is not a kind of diagram; drawn as a class diagram";
+  const bool table = document.table && !document.table->columns.empty() && !document.table->rows.empty();
+  if (!table && document.nodes.empty() && document.edges.empty() && !document.notice.empty())
+    said += (said.empty() ? "" : "\n") + name + " is empty: " + document.notice;
   return said;
 }
 
-std::optional<std::string> SeeDesign::picture(const model::Model& model, const std::string& format, const std::string& name,
-                                              const Request& request) const {
-  if (format == "svg") {  // the one path from a diagram to its svg, as a walkthrough's cards take it (DS-470)
-    const std::string drawing = render::Drawings::svg(model, metamodel_, look_, name, request.number("width", "0"));
-    if (drawing.empty()) return std::nullopt;
-    return drawing;
-  }
-  const std::optional<drift::core::render::IrDocument> document = diagram(model, name);
-  if (!document) return std::nullopt;
-  return drift::core::render::Text(look_.theme(), look_.notation()).render(*document, request.flag("color"), request.number("width", "0"));
+std::string SeeDesign::picture(const drift::core::render::IrDocument& document, const std::string& format, const Request& request) const {
+  const int width = request.number("width", "0");
+  if (format == "svg") return render::Drawings::svg(document, look_, width);  // as a walkthrough's cards are drawn (DS-470)
+  return drift::core::render::Text(look_.theme(), look_.notation()).render(document, request.flag("color"), width);
 }
 
 // ---- UC-00004-1 ------------------------------------------------------------------------------------------------

@@ -32,7 +32,7 @@ void IrExport::documentHead(const model::Entity& diagram, drift::core::render::I
 }
 
 void IrExport::sayEmpty(drift::core::render::IrDocument& out_document) {
-  if (!out_document.notice.empty()) return;
+  if (!out_document.notice.empty() || out_document.kind == "walkthrough") return;  // the viewer shows a walkthrough
   if (out_document.table) {
     if (out_document.table->columns.empty())
       out_document.notice = "A table with one column is not drawn: write a second column.";

@@ -40,7 +40,7 @@ module ds {
       @refines REQ-00006-1
       title: A drawing that is empty shall say so and why, in its notice and on stderr, with exit code 0
       text:
-        Said of every kind of diagram, of a table with one column, which is not drawn, and of one with no row. A kind the
+        Said of every kind of diagram but a walkthrough, which the viewer shows, of a table with one column, which is not drawn, and of one with no row. A kind the
         language does not have is drawn as classes, and said on stderr.
       rationale:
         An include that matched nothing gave an empty picture, exit code 0 and no word (DIA-17, DS-778, DS-848).
@@ -301,6 +301,7 @@ module ds {
     class Drawings {
       @requirement REQ-00244-1
       + static svg(model: model::Model, metamodel: model::Metamodel, look: Look, diagram: std::string, width: int) -> std::string
+      + static svg(document: driftcore@drift@core::render::IrDocument, look: Look, width: int) -> std::string   // of a document already exported
       + static of(model: model::Model, metamodel: model::Metamodel, look: Look) -> std::map<std::string, std::string>
     }
 
