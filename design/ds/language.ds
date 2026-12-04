@@ -1871,6 +1871,33 @@ module ds {
               tests/integration/drift/ds/check/test_states.cpp::TestStates.CallsInTheOrderOfTheMachineACallAfterAFrameThatMayNotHappenAndAFirstCallAreNoFinding
           }
         }
+
+        requirement REQ-00782-1 {
+          tags: language, lld, state, logic, check
+          status: draft
+          @refines REQ-00145-1
+          title: The checker shall report a call of an event that the machine of its receiver lets happen from no state the receiver may be in on the path of a scenario that a branch names
+          text:
+            The path of a scenario goes through the branches that carry its name and the frames around them, and ends
+            at a return on it. Every other frame may not happen. Of an attempt whose handler is on the path, each
+            call may have moved its receiver or not. The call is W-STATE-ORDER, said of the behaviour and
+            the scenario: Desk::urgent / urgent calls order.cancel(). A call that fits on no path is said once, of the
+            behaviour.
+          rationale:
+            Independent analysis before 0.3, COR-06 (DS-811): a path its author named contradicted the machine and
+            nothing was said. A loop is still read once, as REQ-00145-1 says.
+          verification VER-00782-1 {
+            status: draft
+            title: Integration tests confirm a call that fits on no state of a named path is reported with it, a path that may be right is not, and a call wrong on every path is reported once
+            method: test
+            tests:
+              tests/integration/drift/ds/check/test_order_on_named_paths.cpp::TestOrderOnNamedPaths.ACallThatFitsNoStateOnANamedPathIsReportedWithItsPath
+              tests/integration/drift/ds/check/test_order_on_named_paths.cpp::TestOrderOnNamedPaths.APathThatMayBeRightIsNoFinding
+              tests/integration/drift/ds/check/test_order_on_named_paths.cpp::TestOrderOnNamedPaths.AfterAFailureEachCallOfTheAttemptMayHaveHappenedOrNot
+              tests/integration/drift/ds/check/test_order_on_named_paths.cpp::TestOrderOnNamedPaths.TheSideOfAnAltThatIsNotOnThePathIsNotWalked
+              tests/integration/drift/ds/check/test_order_on_named_paths.cpp::TestOrderOnNamedPaths.ACallWrongOnEveryPathIsReportedOnce
+          }
+        }
       }
 
     }
