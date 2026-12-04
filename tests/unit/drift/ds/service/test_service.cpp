@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <memory>
 #include <stdexcept>
@@ -182,6 +183,19 @@ TEST_F(TestLearnLanguage, APageIsDescribedAndOneTheManualLacksIsNoTopic) {
   EXPECT_EQ(run(learn, {}).second, "default");
   EXPECT_EQ(run(learn, {{{"topic", "no-such-topic"}}}), (std::pair<std::string, std::string>{"", "no-topic"}));
   EXPECT_FALSE(learn.needs(model, {}).has(drift::ds::check::Step::Linker));  // it reads no design
+}
+
+// a topic in other capitals is named; an unknown one lists the topics a line at a time (DS-855)
+TEST_F(TestLearnLanguage, ATopicInOtherCapitalsIsNamedAndTheTopicsComeInShortLines) {
+  const drift::ds::service::LearnLanguage learn(metamodel);
+  const auto sink = drift::core::emit::SinkFactory::json(false);
+  EXPECT_EQ(learn.run(model, {{{"topic", "e-syntax"}}}, *sink).message, "no page 'e-syntax' in the manual: did you mean E-SYNTAX?");
+  const std::string listed = learn.run(model, {{{"topic", "weather"}}}, *sink).message;
+  EXPECT_NE(listed.find("E-SYNTAX"), std::string::npos);
+  std::size_t longest = 0, from = 0;
+  for (std::size_t at = listed.find('\n'); at != std::string::npos; from = at + 1, at = listed.find('\n', from))
+    longest = std::max(longest, at - from);
+  EXPECT_LE(std::max(longest, listed.size() - from), 120U);
 }
 
 TEST_F(TestEditDesign, TheWordsThatMayComeAtAPlaceAreDescribedAndALineThatIsNoNumberIsABadRequest) {

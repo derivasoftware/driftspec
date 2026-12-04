@@ -1,6 +1,7 @@
 #include "drift/ds/service/UseCases.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <set>
 
 #include "drift/core/emit/NotImplemented.hpp"
@@ -203,9 +204,21 @@ Outcome LearnLanguage::run(const model::Model&, const Request& request, drift::c
   const model::Manual book(metamodel_);
   const std::string text = book.page(topic);
   if (text.empty()) {
-    std::string topics;
-    for (const auto& t : book.topics()) topics += " " + t;
-    return {"no-topic", "no page '" + topic + "' in the manual; there are:" + topics};
+    // a topic written in other capitals is named, and the topics come a line at a time, not as one line (DS-855)
+    const auto lower = [](std::string s) {
+      for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+      return s;
+    };
+    std::string topics, line;
+    for (const auto& t : book.topics()) {
+      if (lower(t) == lower(topic)) return {"no-topic", "no page '" + topic + "' in the manual: did you mean " + t + "?"};
+      if (!line.empty() && line.size() + t.size() > 100) {
+        topics += "\n" + line;
+        line.clear();
+      }
+      line += (line.empty() ? "  " : " ") + t;
+    }
+    return {"no-topic", "no page '" + topic + "' in the manual; there are:" + topics + "\n" + line};
   }
   sink.beginRecord();
   if (const drift::core::finding::CodeRow<drift::ds::model::Code>* c = metamodel_.codeOf(topic)) {

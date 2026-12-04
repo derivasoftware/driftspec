@@ -1,0 +1,8 @@
+manual commands  # -j N on the commands that take it (DS-855)
+manual commands --json  # the same
+manual W-SCENARIO-TWICE  # what to write (DS-855)
+manual W-SCENARIO-TWICE --json  # the same
+manual W-STATE-IMPOSSIBLE  # what to write (DS-855)
+manual W-STATE-IMPOSSIBLE --json  # the same
+manual W-DEFINITION-NO-CASE  # what to write (DS-855)
+manual W-DEFINITION-NO-CASE --json  # the same
