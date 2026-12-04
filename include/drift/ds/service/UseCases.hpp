@@ -62,6 +62,9 @@ class SeeDesign : public IUseCase {
   /// when asked; none when the workspace has no diagram of that name.
   std::optional<std::string> picture(const model::Model& model, const std::string& format, const std::string& name,
                                      const Request& request) const;
+  /// What the reader of a drawing is told beside it (REQ-00760-1): that it is empty and why, and that its kind is none
+  /// the language has, so it is drawn as classes; "" when neither.
+  std::string warning(const model::Model& model, const std::string& name) const;
   /// The formats it is asked in, for a message.
   static std::vector<std::string> formats();
 

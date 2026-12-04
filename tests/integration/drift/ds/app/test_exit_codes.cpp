@@ -180,4 +180,34 @@ TEST_F(TestExitCodes, ADocumentIsWrittenToTheFileOutputNames) {
   EXPECT_EQ(written, run({"ds", "render", hola, "-f", "json"}).out);
 }
 
+// DIA-17, DS-778 (REQ-00760-1): each was drawn empty, exit code 0 and no word.
+TEST_F(ExitCodes, AnEmptyDrawingSaysSoAndEndsWell) {
+  const auto dir = root / "nothing";
+  std::filesystem::create_directories(dir);
+  std::ofstream(dir / "a.ds") << "package p {\n  module m {\n    class A { }\n  }\n}\n"
+                                 "diagram CL_Full {\n  include: p@m\n}\n"
+                                 "diagram CL_None {\n  include: p@gone\n}\n"
+                                 "diagram CALLS_None {\n  kind: calls\n  include: p@gone\n}\n"
+                                 "diagram TREE_None {\n  kind: calltree\n  include: p@gone\n}\n"
+                                 "diagram ST_None {\n  kind: state\n  include: p@gone\n}\n"
+                                 "diagram X_Kind {\n  kind: clas\n  include: p@m\n}\n"
+                                 "diagram TB_One {\n  kind: table\n  for class c in p\n  column id: c.id\n}\n"
+                                 "diagram TB_NoRow {\n  kind: table\n  for class c in p\n  where name(c) = \"none\"\n"
+                                 "  column id: c.id\n  column name: c.name\n}\n";
+  for (const std::string format : {"svg", "text", "cells", "ir", "layout"}) {
+    const auto err = [&](const std::string& diagram) {
+      const Ran ran = run({"ds", "render", dir.string(), diagram, "-f", format});
+      EXPECT_EQ(ran.code, 0) << diagram << " " << format;
+      return ran.err;
+    };
+    EXPECT_EQ(err("CL_Full"), "") << format;
+    for (const std::string none : {"CL_None", "CALLS_None", "TREE_None", "ST_None", "TB_NoRow"})
+      EXPECT_NE(err(none).find(none + " is empty: No"), std::string::npos) << none << " " << format;
+    EXPECT_NE(err("TB_One").find("A table with one column is not drawn"), std::string::npos) << format;
+    EXPECT_EQ(err("X_Kind"), "X_Kind: clas is not a kind of diagram; drawn as a class diagram\n") << format;
+  }
+  const Ran drawn = run({"ds", "render", dir.string(), "CL_None", "-f", "svg"});
+  EXPECT_NE(drawn.out.find("Nothing selected"), std::string::npos) << drawn.out;
+}
+
 }  // namespace

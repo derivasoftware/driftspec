@@ -135,20 +135,35 @@ Outcome SeeDesign::drawn(const model::Model& model, const std::string& format, c
     const std::optional<std::string> drawing = picture(model, format, name, request);
     if (!drawing) return {"no-diagram", "no diagram named " + name};
     sink.verbatim(*drawing);
-    return {"default"};
+    return {"default", warning(model, name)};
   }
   const std::optional<drift::core::render::IrDocument> document = diagram(model, name);
   if (!document) return {"no-diagram", "no diagram named " + name};
   // each is handed the document (DS-458): the sink lent receives the drawing alone, never read back
   if (format == "ir") {
     format::DescriptionFactory::ir(*document)->describe(sink);
-    return {"default"};
+    return {"default", warning(model, name)};
   }
   const int width = request.number("width", "0");
   const auto description = format == "layout" ? format::DescriptionFactory::layout(*document, look_, width)
                                               : format::DescriptionFactory::cells(*document, look_, width);
   description->describe(sink);
-  return {"default"};
+  return {"default", warning(model, name)};
+}
+
+std::string SeeDesign::warning(const model::Model& model, const std::string& name) const {
+  const model::Entity* d = model.find(model::Identity::ofDiagram(name).text());
+  const std::optional<drift::core::render::IrDocument> document = diagram(model, name);
+  if (!d || !document) return "";
+  std::string said;
+  const std::string kind = d->field("kind");
+  const model::FieldSpec* spec = metamodel_.fieldOf(d->kind, "kind");
+  if (spec && !kind.empty() && std::find(spec->values.begin(), spec->values.end(), kind) == spec->values.end())
+    said = name + ": " + kind + " is not a kind of diagram; drawn as a class diagram";
+  const bool table = document->table && !document->table->columns.empty() && !document->table->rows.empty();
+  if (!table && document->nodes.empty() && document->edges.empty() && !document->notice.empty())
+    said += (said.empty() ? "" : "\n") + name + " is empty: " + document->notice;
+  return said;
 }
 
 std::optional<std::string> SeeDesign::picture(const model::Model& model, const std::string& format, const std::string& name,

@@ -34,6 +34,25 @@ module ds {
       tags: render, diagrams
     }
 
+    requirement REQ-00760-1 {
+      tags: render, diagrams
+      status: draft
+      @refines REQ-00006-1
+      title: A drawing that is empty shall say so and why, in its notice and on stderr, with exit code 0
+      text:
+        Said of every kind of diagram, of a table with one column, which is not drawn, and of one with no row. A kind the
+        language does not have is drawn as classes, and said on stderr.
+      rationale:
+        An include that matched nothing gave an empty picture, exit code 0 and no word (DIA-17, DS-778, DS-848).
+      verification VER-00760-1 {
+        status: draft
+        title: Integration tests confirm ds render says on stderr that a drawing is empty or of no known kind, and says nothing of one that draws
+        method: test
+        tests:
+          tests/integration/drift/ds/app/test_exit_codes.cpp::ExitCodes.AnEmptyDrawingSaysSoAndEndsWell
+      }
+    }
+
     requirement REQ-00007-1 {
       status: approved
       @refines SREQ-00005-1
@@ -299,6 +318,9 @@ module ds {
         @requirement REQ-00057-1
       }
       - static documentHead(diagram: model::Entity, out_document: driftcore@drift@core::render::IrDocument) -> void   // the diagram's kind and title, filled in one place (DS-443)
+      - static sayEmpty(out_document: driftcore@drift@core::render::IrDocument) -> void {   // what one that draws nothing says
+        @requirement REQ-00760-1
+      }
     }
 
     sequence IrExport::diagrams {
@@ -318,6 +340,7 @@ module ds {
       -> ProjectorFactory::of(kind, model_, metamodel_) -> made
       -> projector.project(diagram) -> ir
       -> documentHead(diagram, ir) -> headed
+      -> sayEmpty(ir) -> told
       return ir
     }
 
