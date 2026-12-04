@@ -150,6 +150,7 @@ TEST_F(TestJsonOfADesign, EveryAnswerOfTheDoorsReadsBackAsNlohmannWritesIt) {
       if (e.second.kind == drift::ds::model::Kind::Diagram) {
         const std::string name = drift::ds::model::Identity(id).diagramName();
         asNlohmannWrites(ws.shows(name), false, id + " shows");
+        if (e.second.field("kind") == "walkthrough") continue;  // no single drawing: its steps, or its page (DS-857)
         for (const char* format : {"layout", "cells"}) {
           std::string drawn = ws.render(name, format, 0);
           if (drawn.empty()) continue;

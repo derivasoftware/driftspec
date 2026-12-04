@@ -7,6 +7,7 @@
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/parse/Parser.hpp"
 #include "drift/core/render/Text.hpp"
+#include "drift/core/text/Text.hpp"
 #include "drift/ds/export/JsonExport.hpp"
 #include "drift/ds/format/DescriptionFactory.hpp"
 #include "drift/ds/format/FormatFactory.hpp"
@@ -130,6 +131,17 @@ Outcome SeeDesign::drawn(const model::Model& model, const std::string& format, c
     const std::string why = unread(model, name, request.getOr("workspace", ""));
     if (!why.empty()) return {"no-diagram", why};
   }
+  // a walkthrough is no single picture (DS-857): as text it is its steps, numbered; any other drawing is asked of its page
+  for (const model::Walkthrough& walk : model::Walkthroughs::of(model)) {
+    if (walk.name != name) continue;
+    if (format != "text") {
+      const std::string workspace = request.getOr("workspace", "<workspace>");
+      throw BadRequest("a walkthrough is no single drawing: ds render " + workspace + " -f html shows it in its page, ds render " +
+                       workspace + " " + name + " -f text lists its steps");
+    }
+    sink.verbatim(steps(walk));
+    return {"default"};
+  }
   std::optional<drift::core::render::IrDocument> document = diagram(model, name);
   if (!document) return {"no-diagram", "no diagram named " + name};
   render::Drawings::fromWorkspace(request.getOr("workspace", ""), *document);
@@ -149,6 +161,16 @@ Outcome SeeDesign::drawn(const model::Model& model, const std::string& format, c
                                               : format::DescriptionFactory::cells(*document, look_, width);
   description->describe(sink);
   return {"default", said};
+}
+
+std::string SeeDesign::steps(const model::Walkthrough& walk) {
+  std::string out = (walk.title.empty() ? walk.name : walk.title) + "\n";
+  for (const model::WalkStep& step : walk.steps) {
+    out += "\n" + std::to_string(step.n) + ". " + step.title + "\n";
+    out += "   shows " + step.show + (step.scenario.empty() ? "" : " / " + step.scenario) + "\n";
+    for (const std::string& line : drift::core::text::wrap(step.text, 76)) out += "   " + line + "\n";
+  }
+  return out;
 }
 
 std::string SeeDesign::warning(const drift::core::render::IrDocument& document) const {

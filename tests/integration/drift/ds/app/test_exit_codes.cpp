@@ -229,7 +229,13 @@ TEST_F(ExitCodes, AnEmptyDrawingSaysSoAndEndsWell) {
       return ran.err;
     };
     EXPECT_EQ(err("CL_Full"), "") << format;
-    EXPECT_EQ(err("WALK_M"), "") << format;
+    // a walkthrough is no single drawing (DS-857): as text its steps, said well; any other drawing points to its page
+    const Ran walk = run({"ds", "render", dir.string(), "WALK_M", "-f", format});
+    EXPECT_EQ(walk.code, format == "text" ? 0 : 2) << format;
+    if (format == "text")
+      EXPECT_EQ(walk.err, "") << format;
+    else
+      EXPECT_NE(walk.err.find("-f html"), std::string::npos) << walk.err;
     for (const std::string none : {"CL_None", "CALLS_None", "TREE_None", "ST_None", "TB_NoRow", "CL_All"})
       EXPECT_NE(err(none).find(none + " is empty: No"), std::string::npos) << none << " " << format;
     EXPECT_NE(err("TB_One").find("A table with one column is not drawn"), std::string::npos) << format;
