@@ -127,6 +127,13 @@ std::uint32_t Facts::idOf(const std::string* name) const {
   return at != names_.end() && *at == *name ? static_cast<std::uint32_t>(at - names_.begin()) : kNone;
 }
 
+const std::string* Facts::placeOf(const std::string* name) const {
+  const std::uint32_t id = idOf(name);
+  if (id != kNone) return &names_[id];
+  const auto other = others_.find(*name);
+  return other == others_.end() ? nullptr : &*other;
+}
+
 const std::string* Facts::keep(const std::string& name) {
   const std::uint32_t id = idOf(&name);
   return id == kNone ? &*others_.insert(name).first : &names_[id];

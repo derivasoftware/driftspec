@@ -57,28 +57,53 @@ std::vector<drift::core::finding::Finding> Evaluator::run() {
 void Evaluator::computeDefinitions() {
   for (const auto& level : strata_.levels(invalid_)) {
     // a stratum where no definition reaches itself through the others is fixed in one pass, each definition after
-    // those of its stratum it applies; one with recursion keeps the passes to its fixpoint (DS-338)
+    // those of its stratum it applies (DS-338)
     const std::vector<std::string> order = strata_.dependencyOrder(level.second);
     const bool recursive = order.empty() && !level.second.empty();
-    const std::vector<std::string>& definitions = recursive ? level.second : order;
-    for (bool changed = true; changed;) {
-      changed = false;
-      for (const auto& d : definitions) {
-        const model::Formula& f = facts_.formulas().at(d);
-        const Variables& variables = variables_.at(d);
-        std::vector<int> parameters;  // what a tuple is made of: one answer for each is enough
-        for (const auto& p : f.parameters) parameters.push_back(variables.slotOf(p));
-        for (const auto& c : f.cases) {
-          for (const auto& b : solver_.solveDistinct(d, c, variables, parameters)) {
-            std::vector<const std::string*> t;
-            t.reserve(parameters.size());
-            for (const int p : parameters) t.push_back(b[static_cast<std::size_t>(p)]);
-            if (facts_.derive(d, std::move(t))) changed = true;
-          }
+    for (const auto& d : recursive ? level.second : order)
+      for (const auto& c : facts_.formulas().at(d).cases) deriveCase(d, c, nullptr);
+    if (recursive) reachFixpoint(level.second);
+  }
+}
+
+// one with recursion takes more: each pass solves a case once for each of its calls to a definition of the stratum, that
+// call reading what the pass before found and no more, until a pass finds nothing (REQ-00755-1)
+void Evaluator::reachFixpoint(const std::vector<std::string>& definitions) {
+  const auto held = [this](const std::string& d) {
+    const Extension* extension = facts_.derived(d);
+    return extension ? extension->size() : 0;
+  };
+  std::map<std::string, std::size_t> from;  // where what the pass before found begins; at first, all there is
+  for (const auto& d : definitions) from[d] = 0;
+  for (bool found = true; found;) {
+    found = false;
+    std::map<std::string, std::size_t> to;
+    for (const auto& d : definitions) to[d] = held(d);
+    for (const auto& d : definitions) {
+      for (const auto& c : facts_.formulas().at(d).cases)
+        for (std::size_t i = 0; i < c.size(); ++i) {
+          if (c[i].negated || c[i].form != model::LiteralForm::Call) continue;
+          const std::string callee = facts_.definitionOf(d, c[i].name);
+          const auto end = to.find(callee);
+          if (end == to.end() || from[callee] == end->second) continue;
+          const FreshRows fresh{i, from[callee], end->second};
+          deriveCase(d, c, &fresh);
         }
-      }
-      if (!recursive) break;  // every definition was computed after what it applies: a second pass adds nothing
     }
+    for (const auto& d : definitions) found = found || held(d) > to[d];
+    from = to;
+  }
+}
+
+void Evaluator::deriveCase(const std::string& d, const std::vector<model::Literal>& body, const FreshRows* fresh) {
+  const Variables& variables = variables_.at(d);
+  std::vector<int> parameters;  // what a tuple is made of: one answer for each is enough
+  for (const auto& p : facts_.formulas().at(d).parameters) parameters.push_back(variables.slotOf(p));
+  for (const auto& b : solver_.solveDistinct(d, body, variables, parameters, fresh)) {
+    std::vector<const std::string*> t;
+    t.reserve(parameters.size());
+    for (const int p : parameters) t.push_back(b[static_cast<std::size_t>(p)]);
+    facts_.derive(d, std::move(t));
   }
 }
 
