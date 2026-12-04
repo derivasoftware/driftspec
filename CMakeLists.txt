@@ -543,7 +543,7 @@ if(DS_PYTHON3)
     COMMAND
       ${DS_PYTHON3}
       ${CMAKE_SOURCE_DIR}/tests/system/python/test_evidence_build.py --check
-      --cmake ${CMAKE_COMMAND}
+      --cmake ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 else()
   add_test(NAME evidence_flags COMMAND ${CMAKE_COMMAND} -E false)
