@@ -362,9 +362,7 @@ std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& s
   }
   // only a body that drew something is "above": one whose steps all stay inside a box drew nothing to point back at
   expanded_[key] = order > start;
-  // erased by its id, not by the key it was inserted with, as main has it: the last answer's arrow depends on it
-  // (DS-858's merge; see the MR)
-  stack.erase(seq.id);
+  stack.erase(key);  // by the key it was inserted with: one left behind made the subject's answer drawn twice (DS-895)
   return given;
 }
 
