@@ -207,6 +207,7 @@ package driftspec {
     method: test
     tests:
       tests/system/ds/test_qualification.cpp::TestQualification.AHundredClassesCheckAndDrawInUnderAHundredMilliseconds
+      tests/system/python/test_evidence_build.py::test_every_test_file_is_compiled_with_ds_evidence_build_in_the_evidence_build
   }
 
   verification SVER-00013-2 {
@@ -375,6 +376,8 @@ package driftspec {
       tests/system/python/test_identity_declared.py::TestIdentityDeclared::test_the_declared_difference_passes
       tests/system/python/test_identity_declared.py::TestIdentityDeclared::test_a_declared_output_that_does_not_differ_fails
       tests/system/python/test_identity_declared.py::TestIdentityDeclared::test_a_declaration_says_why_and_comments_are_skipped
+      tests/system/python/test_identity_declared.py::TestTheOrderUnitsRunIn::test_the_large_workspace_runs_first_then_design_then_the_rest_as_written
+      tests/system/python/test_identity_declared.py::TestTheOrderUnitsRunIn::test_with_no_large_workspace_design_runs_first
   }
 
   verification VER-00641-1 {

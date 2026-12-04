@@ -379,7 +379,7 @@ module ds {
       + scenario() -> std::string
       + subject() -> Identity
       + machineSubject() -> Identity
-      + branch(elseSide: bool) -> Identity      // alt::b0, or alt::b1 after its else (DS-345)
+      + branch(side: int) -> Identity           // a side of an alt by its place: alt::b0, alt::b1, ... (DS-345, DS-582)
       operator ==(other: Identity) -> bool
       - kSequence: std::string      // what a sequence adds to its subject: ::sequence
       - kState: std::string         // what a state machine adds to its subject: ::state
@@ -439,6 +439,11 @@ module ds {
       - static startsName(c: char) -> bool
     }
 
+    class Spelling {               // how two names are spelled, one against the other (DS-831)
+      @requirement REQ-00084-1
+      + static oneEditApart(a: std::string, b: std::string) -> bool
+    }
+
     // a walkthrough as written, its steps resolved: built once and written by each document in its own
     // convention, the export by identity and the scene by index (DS-471)
     dataclass Walkthrough {
@@ -488,14 +493,22 @@ module ds {
       - static fieldIn(e: Entity, key: std::string) -> std::string
     }
 
-    // the frames of one behaviour, read from its tree, and for each what its two sides name: Paths's own, defined
+    - dataclass Choice {                        // which way a path goes at a frame, and the sides it may take (DS-582)
+      @requirement REQ-00810-1
+      + way: Way
+      + sides: std::set<int>
+    }
+
+    // the frames of one behaviour, read from its tree, and for each what each of its sides names: Paths's own, defined
     // in src/ds/model/Paths.cpp and in no header, and made by pathOf over the tree it walks
     - class Branches {
       @requirement REQ-00065-1
+      @requirement REQ-00810-1
       - refs tree_: SequenceTree
       + Branches(tree: SequenceTree)
-      + names(f: Entity, elseSide: bool) -> std::set<std::string>
-      + decide(f: Entity, scenario: std::string) -> Way
+      + names(f: Entity, side: int) -> std::set<std::string>
+      + decide(f: Entity, scenario: std::string) -> Choice
+      + level(f: Entity, side: int, scenario: std::string, named: std::vector<std::set<std::string>>) -> Choice
     }
 
     // A behaviour's steps are kept as the tree they are written in (DS-172): each message and frame
@@ -504,6 +517,7 @@ module ds {
     // around a step or where an alt's else begins asks the same tree, and none rebuilds it.
     class SequenceTree {
       @requirement REQ-00065-1
+      @requirement REQ-00810-1
       @requirement REQ-00049-4
       - refs model_: Model
       - messages_: std::vector<std::string>
@@ -512,9 +526,10 @@ module ds {
       - frameOf_: std::map<std::string, std::string>
       - at_: std::map<std::string, int>
       - first_: std::map<std::string, std::string>
-      - onElse_: std::set<std::pair<std::string, std::string>>   // (frame, step) on the else side of a frame, told by the walk (DS-345)
-      - elseFirst_: std::map<std::string, std::string>
-      - sides_: std::vector<std::string>
+      - sideOf_: std::map<std::pair<std::string, std::string>, int>     // (frame, step), its side when it is not the first (DS-345)
+      - firstOf_: std::map<std::pair<std::string, int>, std::string>
+      - written_: std::map<std::string, std::vector<std::string>>       // alt, its sides in the order written (DS-582)
+      - around_: std::vector<std::pair<std::string, int>>
       + SequenceTree(model: Model, sequence: std::string)
       + model() -> Model
       + messages() -> std::vector<std::string>
@@ -523,11 +538,13 @@ module ds {
       + frameOf(id: std::string) -> std::string
       + at(frame: std::string) -> int
       + first(frame: std::string) -> std::string
-      + elseOf(frame: std::string) -> std::string
+      + sides(frame: std::string) -> std::vector<std::string>
       + twoSides(frame: std::string) -> bool
-      + onElse(frame: std::string, id: std::string) -> bool
-      + scenario(frame: std::string, elseSide: bool) -> std::string
-      + inside(frame: std::string, elseSide: bool) -> std::vector<std::string>
+      + hasElse(frame: std::string) -> bool
+      + firstOf(frame: std::string, side: int) -> std::string
+      + sideOf(frame: std::string, id: std::string) -> int
+      + scenario(frame: std::string, side: int) -> std::string
+      + inside(frame: std::string, side: int) -> std::vector<std::string>
       - walk(holder: std::string, frame: std::string) -> void
       - static isBranch(e: Entity) -> bool
     }
@@ -715,7 +732,7 @@ module ds {
 
     enum Code {                              // a finding code of the catalogue, in its order: E-SYNTAX is E_SYNTAX (DS-379)
       @requirement REQ-00190-1
-      E_SYNTAX, E_ENCODING, E_NAME_RESERVED, E_DUPLICATE_IDENTITY, E_MSG_ARITY, E_MODIFIER_CONFLICT, E_OPERATOR_UNDECLARED,
+      E_SYNTAX, E_ENCODING, E_NAME_RESERVED, E_DUPLICATE_IDENTITY, E_MSG_ARITY, E_MODIFIER_CONFLICT, E_ANNOTATION_IN_TYPE, E_OPERATOR_UNDECLARED,
       E_OWNERSHIP_CYCLE, E_RELATION_KIND, E_REF_UNPINNED, E_REFINES_CYCLE, E_INHERITANCE_CYCLE, E_TEMPLATE_BOUND,
       E_DATACLASS_ABSTRACT, W_REF_UNDECLARED, W_NAME_AMBIGUOUS, W_REVISION_DRIFT, W_PARENT_IGNORED, W_FIELD_UNKNOWN,
       W_ANNOTATION_UNKNOWN, W_DIAGRAM_UNDECLARED, W_RULE_NEVER_MATCHES, W_REFINES_UPWARD, W_SATISFIES_OUTSIDE_HOME,
@@ -1018,6 +1035,7 @@ module ds {
         tests:
           tests/integration/viewer/playground_docs.test.ts::painted before the engine has started, waits and shows the guide of the address
           tests/integration/viewer/playground_docs.test.ts::left before the engine has started, does not take the address back
+          tests/integration/viewer/playground_docs.test.ts::waits for an engine that is slow to load, however long it takes (DS-873)
           tests/integration/viewer/playground_docs.test.ts::says why when the engine cannot start
           tests/integration/viewer/playground_docs.test.ts::in the Docs tab, why it cannot start
       }

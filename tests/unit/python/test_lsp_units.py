@@ -248,6 +248,38 @@ class TestNames:
         assert {"p", "m", "C", "D", "n", "c"} <= set(names)
 
 
+class TestReceivers:
+    """Who a message can go to is asked only inside a sequence (DS-847, the review of !561): the walk up stops at the
+    first block around the line, and a state machine written after a sequence is not that sequence."""
+
+    TEXT = (
+        "package p {\n  module m {\n    class Cart {\n      + stock: int\n      + add(item: int) -> bool\n    }\n"
+        "    sequence Cart::add {\n      local box: int\n      opt nothing to add {\n        return false\n      }\n"
+        "      return true\n    }\n    state Cart {\n      initial Open\n      Open -> Paid on pay\n    }\n  }\n}\n"
+    )
+
+    def asked(self, tmp_path, srv, after: str, typed: str):
+        design = os.path.join(os.path.realpath(tmp_path), "design")
+        os.makedirs(design, exist_ok=True)
+        path = os.path.join(design, "p.ds")
+        with open(path, "w") as fh:
+            fh.write(self.TEXT)
+        client = Client(os.path.realpath(tmp_path))
+        editor = srv.editor_of(client, uri_of(path))
+        lines = self.TEXT.split("\n")
+        at = next(i for i, l in enumerate(lines) if after in l) + 1
+        lines.insert(at, typed)
+        return dict(editor.receivers(lines, at))
+
+    def test_in_a_state_machine_after_a_sequence_nothing(self, tmp_path, srv):
+        assert self.asked(tmp_path, srv, "Open -> Paid on pay", "      Open -> ") == {}
+
+    def test_in_a_sequence_and_in_its_frames_its_names(self, tmp_path, srv):
+        in_sequence = self.asked(tmp_path, srv, "local box: int", "      self -> ")
+        assert in_sequence == {"box": "local", "item": "parameter", "stock": "attribute", "add": "method"}
+        assert self.asked(tmp_path, srv, "return false", "        self -> ")["box"] == "local"
+
+
 class TestSubject:
     def test_a_diagram_an_entity_or_what_the_cursor_is_written_in(self, project, srv):
         _, design, client = project

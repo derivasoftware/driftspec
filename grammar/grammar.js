@@ -237,7 +237,10 @@ module.exports = grammar({
     // a branch may name a scenario: `opt <prose> / refused {`, a path through this one behaviour (2026-11-05)
     loop: $ => seq('loop', field('condition', $.condition), optional($._branch_name), '{', repeat($._sequence_item), '}'),
     alt: $ => seq('alt', field('condition', $.condition), optional($._branch_name), '{', repeat($._sequence_item), '}',
+      repeat($.else_if),
       optional(seq('else', optional(seq('/', field('else_scenario', $.name))), '{', repeat(field('otherwise', $._sequence_item)), '}'))),
+    // one more branch of the alt, with its own condition (DS-582): any number, before the plain else, in the same frame
+    else_if: $ => seq('else', 'if', field('condition', $.condition), optional($._branch_name), '{', repeat($._sequence_item), '}'),
     opt: $ => seq('opt', field('condition', $.condition), optional($._branch_name), '{', repeat($._sequence_item), '}'),
     _branch_name: $ => seq('/', field('scenario', $.name)),
     // what the steps of an attempt may fail with, each handled on its own: resolved, translated
@@ -276,7 +279,8 @@ module.exports = grammar({
     // ---- common -----------------------------------------------------------
     annotation: $ => seq('@', field('kind', $.name), field('target', $.qualified_name)),
     field: $ => seq(field('key', $.name), optional(field('code', $.number)), ':', optional(field('value', choice($.block_text, $.line_text)))),
-    line_text: $ => /([^\/\n]|\/[^\/\n])+/,
+    // a comment starts where the value starts or after a space, so a URL is kept whole (DS-806): a word holds any slashes
+    line_text: $ => /(\/[^ \t\r\n\f\v\/]\/*|\/[ \t\r\f\v]|[^ \t\r\n\f\v\/]\/*|[ \t\r\f\v])+/,
     // `pkg@` is one token (no space): `Model` followed by an `@requirement` line is never a package prefix
     qualified_name: $ => seq(repeat(field('package', $.package_prefix)), $.name, repeat(seq('::', choice($.name, '*')))),
     package_prefix: $ => token(seq(NAME, '@')),

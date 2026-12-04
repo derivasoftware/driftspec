@@ -58,6 +58,8 @@ class Machine {
   /// where they were; an operation that is no event of the machine moves nothing. A call no jump lets
   /// happen from any of them does not fit.
   std::vector<Call> calls() const;
+  /// The calls that do not fit on the path of a scenario a branch names (REQ-00782-1).
+  std::vector<Call> misfitsOnNamedPaths() const;
 
  private:
   /// Where a line of the machine is written: the machine's place, on that line when it is known.

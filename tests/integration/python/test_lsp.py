@@ -140,6 +140,47 @@ class TestTheCommandLine:
         assert done.returncode == 0 and says in done.stdout
 
 
+class TestCompletionFitsThePlace:
+    @pytest.fixture
+    def shop(self, tmp_path, lsp):
+        root = os.path.join(tmp_path, "shop")
+        shutil.copytree(os.path.join(ROOT, "examples", "shop"), root)
+        path = os.path.join(root, "shop.ds")
+        return path, open(path).read(), lsp(root)
+
+    def labels(self, shop, after, typed):
+        """What is offered where `typed` is written on a line of its own after the line that holds `after`."""
+        path, text, s = shop
+        lines = text.split("\n")
+        at = next(i for i, l in enumerate(lines) if after in l) + 1
+        lines.insert(at, typed)
+        s.send("textDocument/didOpen", {"textDocument": {"uri": uri(path), "languageId": "driftspec", "version": 1,
+                                                         "text": "\n".join(lines)}})
+        found = s.call("textDocument/completion", {"textDocument": {"uri": uri(path)},
+                                                   "position": {"line": at, "character": len(typed)}})
+        return {i["label"]: i.get("detail") for i in found["items"]}
+
+    def test_after_an_annotation_only_what_it_may_name(self, shop):
+        labels = self.labels(shop, "class Desk", "        @requirement ")
+        assert {"REQ-00001-1", "SREQ-00001-1"} <= set(labels) and set(labels.values()) == {"requirement"}
+
+    def test_after_an_arrow_who_a_message_can_go_to(self, shop):
+        labels = self.labels(shop, "local desk: shop@sales@desk::Desk", "    self -> ")
+        assert labels["desk"] == "local" and labels["item"] == "parameter"
+        assert not [l for l in labels if l.startswith(("REQ-", "SREQ-", "VER-", "UC-"))]
+
+    def test_an_attribute_is_a_receiver_too(self, shop):
+        assert self.labels(shop, "sequence Desk::sell", "        self -> ")["counter"] == "attribute"
+
+    def test_in_a_frame_of_a_sequence_still_its_names(self, shop):
+        labels = self.labels(shop, "opt the warehouse does not hold it", "          self -> ")
+        assert labels["counter"] == "attribute"
+
+    def test_elsewhere_as_before(self, shop):
+        labels = self.labels(shop, "module desk", "    ")
+        assert "class" in labels and labels.get("Desk") == "class"
+
+
 class TestSeverityThroughTheTable:
     """DS-386: the language server shows each finding as the severity table's editor mapping says, and no severity by
     its name; it publishes the findings only, never the coverage."""

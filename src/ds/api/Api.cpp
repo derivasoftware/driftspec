@@ -86,8 +86,12 @@ Unclosed Api::unclosedBlock(const std::string& text) {
 
 check::Selection Api::stepsFor(Output output, const model::Model& bound, const std::string& diagram) {
   if (output != Output::Drawing) return check::Selection::every();  // findings, the model, answers and the viewer read all
-  // a drawing shows relations, calls and couplings, and stereotypes; it reads no finding, coverage, escape or breach
-  const check::Selection drawing = check::Selection::of({check::Step::Linker, check::Step::Behaviour, check::Step::Derivation});
+  // a drawing shows relations, calls and couplings, and stereotypes; it reads no finding, coverage or breach
+  check::Selection drawing = check::Selection::of({check::Step::Linker, check::Step::Behaviour, check::Step::Derivation});
+  // a sequence drawn along a handler reads which steps can fail so (DS-836)
+  const model::Entity* drawn = bound.find(model::Identity::ofDiagram(diagram).text());
+  const std::string kind = drawn ? drawn->field("kind") : "";
+  if (kind == "sequence" || kind == "tour") drawing = drawing.with(check::Step::Failures);
   // a table written as rows and columns is the answers of its rules (DS-268): they are computed for it
   return bound.formulas().count(model::Identity::ofDiagram(diagram).text()) ? drawing.with(check::Step::Rules) : drawing;
 }

@@ -36,6 +36,17 @@ WORD = re.compile(r"[A-Za-z_][\w-]*(?:(?:::|@)[A-Za-z_][\w-]*)*")
 # character there (a brace, an arrow), in the bytes the engine counts columns in.
 SPAN = re.compile(rb"[\w@:.-]+|\S")
 
+# The two places completion knows what fits (DS-847): after an annotation's word, and after a message's arrow.
+ANNOTATED = re.compile(r"@([a-z]+)\s+[\w-]*$")
+SENT = re.compile(r"^\s*(?:[\w.]+\s+)?->\s*\w*$")
+OPENS = re.compile(r"^\s*sequence\s+([\w@:.-]+)")
+LOCAL = re.compile(r"^\s*local\s+(\w+)\s*:")
+# the frames a sequence holds: a block of one of them is still inside the sequence
+FRAME = re.compile(r"^\s*(?:\}\s*)?(?:opt|alt|else|loop|attempt|on)\b")
+# The relation each annotation makes: what it may name is what the metamodel says that relation goes to.
+ANNOTATIONS = {"requirement": "satisfies", "refines": "refines", "constraint": "constrained-by", "interface": "realises",
+               "consumes": "consumes", "verification": "exercised-by"}
+
 # How long an edit waits for the next before the design is checked again (DS-628): typing checks once per pause.
 DEBOUNCE = 0.15
 
@@ -198,6 +209,41 @@ class Editor:
             subject = model.find(best.fields.get("subject", "")) or model.find(best.scope)
             return subject or best
         return best
+
+    def annotated_by(self, word: str) -> list[driftspec.Entity]:
+        """What an annotation may name: the entities of the kinds its relation goes to."""
+        model = self.typed()
+        kinds = {k for r in model.metamodel.get("relations", []) if r["kind"] == ANNOTATIONS.get(word) for k in r["to"]}
+        return [e for e in model.entities.values() if e.kind in kinds and not e.expected]
+
+    def receivers(self, lines: list[str], line: int) -> list[tuple[str, str]]:
+        """Who a message of the sequence a line is in can go to, each with what it is: its locals, the parameters of
+        its subject, the attributes and the methods of its subject's class, and the functions beside it."""
+        out: list[tuple[str, str]] = []
+        subject = None
+        depth = 0  # blocks closed below, walking up: what they hold is not around the line
+        for text in reversed(lines[:line]):
+            if m := LOCAL.match(text):
+                out.append((m.group(1), "local"))
+            depth += text.count("}") - text.count("{")
+            if depth >= 0:
+                continue
+            # the first block around the line: a sequence answers, one of its frames is passed, anything else ends it
+            if m := OPENS.match(text):
+                subject = next(iter(self.entities_for(m.group(1))), None)
+                break
+            if not FRAME.match(text):
+                return []
+            depth = 0
+        if subject is None:
+            return []
+        out += [(name, "parameter") for name in re.findall(r"(\w+)\s*:(?!:)", str(subject.fields.get("params", "")))]
+        model = self.typed()
+        holder = subject if subject.kind == "class" else model.entities.get(subject.scope)
+        if holder is not None:
+            out += [(e.name, e.kind) for e in model.entities.values()
+                    if e.scope == holder.id and e.kind in ("attribute", "method", "function")]
+        return list(dict.fromkeys(out))
 
     def subject_of(self, word: str) -> tuple[str, str]:
         """('diagram', name) when the word names a diagram, ('entity', id) when it names an entity, or ('', '')."""
@@ -388,6 +434,15 @@ class DesignServer:
     def completion(self, ls: LanguageServer, params: lsp.CompletionParams) -> lsp.CompletionList:
         editor = self.editor_of(ls, params.text_document.uri)
         doc = ls.workspace.get_text_document(params.text_document.uri)
+        line = doc.lines[params.position.line] if params.position.line < len(doc.lines) else ""
+        before = line[:params.position.character]
+        if (m := ANNOTATED.search(before)) and m.group(1) in ANNOTATIONS:
+            return lsp.CompletionList(is_incomplete=False, items=[
+                lsp.CompletionItem(label=e.name, kind=lsp.CompletionItemKind.Class, detail=e.kind)
+                for e in editor.annotated_by(m.group(1))])
+        if SENT.match(before) and (found := editor.receivers(doc.lines, params.position.line)):
+            return lsp.CompletionList(is_incomplete=False, items=[
+                lsp.CompletionItem(label=name, kind=lsp.CompletionItemKind.Variable, detail=what) for name, what in found])
         items = [
             lsp.CompletionItem(label=w, kind=lsp.CompletionItemKind.Keyword)
             for w in driftspec.expected_at(doc.source, params.position.line, params.position.character)

@@ -114,6 +114,10 @@ module ds {
       + sources(event: std::string) -> std::vector<std::string>
       // every call of one of its events in the behaviours written, each behaviour in the order written
       + calls() -> std::vector<Call>
+      // the calls that do not fit on the path of a scenario a branch names (DS-811)
+      + misfitsOnNamedPaths() -> std::vector<Call> {
+        @requirement REQ-00782-1
+      }
       - static at(machine: model::Entity, line: int) -> driftcore@drift@core::finding::Location
       - static note(all: std::vector<std::string>, name: std::string) -> void
     }
@@ -154,13 +158,19 @@ module ds {
 
     class Calls {                            // one walk of the behaviours written, for the calls of one machine's events (DS-250)
       @requirement REQ-00145-1
+      @requirement REQ-00782-1
       - refs model_: model::Model
       - subject_: std::string
       - refs many jumps_: std::vector<Jump>
       - states_: std::vector<std::string>
       + Calls(model: model::Model, subject: std::string, jumps: std::vector<Jump>, states: std::vector<std::string>)
       + of(sequence: model::Entity, found: std::vector<Call>) -> void
+      + onNamedPaths(sequence: model::Entity, found: std::vector<Call>) -> void   // what does not fit on the path of each scenario a branch names (DS-811)
       - walk(sequence: model::Entity, holder: std::string, may: May, found: std::vector<Call>) -> void
+      - walkFrame(sequence: model::Entity, id: std::string, may: May, found: std::vector<Call>) -> void
+      - walkPath(sequence: model::Entity, holder: std::string, scenario: std::string, may: May, found: std::vector<Call>) -> bool
+      - attempted(sequence: model::Entity, id: std::string, may: May) -> void   // each of its calls may have moved its receiver or not
+      - leadsTo(frame: model::Entity, scenario: std::string) -> bool
       - call(sequence: model::Entity, m: model::Entity, may: May, found: std::vector<Call>) -> void
       - static named(sequence: model::Entity) -> std::string
       - static either(a: May, b: May) -> May

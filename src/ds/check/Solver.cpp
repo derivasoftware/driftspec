@@ -93,19 +93,19 @@ std::vector<Bindings> Solver::solve(const std::string& owner, const std::vector<
   facts_.reading();  // a binding points into the facts: they do not grow while it is made
   std::vector<bool> done(body.size(), false);
   Bindings work = bindings;
-  solveFrom(owner, body, compiled(owner, body, variables), done, work, first, selective, nullptr, out);  // compiled once (DS-507)
+  solveFrom(owner, body, compiled(owner, body, variables), done, work, first, selective, nullptr, nullptr, out);  // compiled once (DS-507)
   facts_.done();
   return out;
 }
 
 std::vector<Bindings> Solver::solveDistinct(const std::string& owner, const std::vector<model::Literal>& body, const Variables& variables,
-                                            const std::vector<int>& slots) const {
+                                            const std::vector<int>& slots, const FreshRows* fresh) const {
   std::vector<Bindings> out;
   DistinctAnswers distinct(slots);
   facts_.reading();
   std::vector<bool> done(body.size(), false);
   Bindings work(variables.size(), nullptr);
-  solveFrom(owner, body, compiled(owner, body, variables), done, work, false, true, &distinct, out);
+  solveFrom(owner, body, compiled(owner, body, variables), done, work, false, true, &distinct, fresh, out);
   facts_.done();
   return out;
 }
@@ -138,7 +138,7 @@ const CompiledBody& Solver::compiled(const std::string& owner, const std::vector
 
 bool Solver::solveFrom(const std::string& owner, const std::vector<model::Literal>& body, const CompiledBody& compiled,
                        std::vector<bool>& done, Bindings& bindings, bool first, bool selective, DistinctAnswers* distinct,
-                       std::vector<Bindings>& out_answers) const {
+                       const FreshRows* fresh, std::vector<Bindings>& out_answers) const {
   ++steps_;
   if (first && !out_answers.empty()) return false;
   if (distinct && distinct->answered(bindings)) return true;  // another way to an answer kept already (REQ-00720-1)
@@ -148,6 +148,10 @@ bool Solver::solveFrom(const std::string& owner, const std::vector<model::Litera
   std::size_t bestKnown = 0;
   for (std::size_t i = 0; i < body.size(); ++i) {
     if (done[i] || !ready(body[i], slots[i], bindings)) continue;
+    if (fresh && fresh->literal == i) {  // what the pass before found, walked once: the rest is looked up from it
+      best = static_cast<int>(i);
+      break;
+    }
     std::size_t known = 0;
     const auto& terms = body[i].terms;
     for (std::size_t k = 0; k < terms.size(); ++k) {
@@ -180,14 +184,14 @@ bool Solver::solveFrom(const std::string& owner, const std::vector<model::Litera
   bool go = true;
   if (l.negated) {
     bool any = false;
-    answers(owner, l, compiled, static_cast<std::size_t>(best), bindings, [&any]() {
+    answers(owner, l, compiled, static_cast<std::size_t>(best), fresh, bindings, [&any]() {
       any = true;
       return false;  // one answer is enough to know it is not empty
     });
-    if (!any) go = solveFrom(owner, body, compiled, done, bindings, first, selective, distinct, out_answers);
+    if (!any) go = solveFrom(owner, body, compiled, done, bindings, first, selective, distinct, fresh, out_answers);
   } else {
-    go = answers(owner, l, compiled, static_cast<std::size_t>(best), bindings, [&]() {
-      const bool on = solveFrom(owner, body, compiled, done, bindings, first, selective, distinct, out_answers);
+    go = answers(owner, l, compiled, static_cast<std::size_t>(best), fresh, bindings, [&]() {
+      const bool on = solveFrom(owner, body, compiled, done, bindings, first, selective, distinct, fresh, out_answers);
       enough = fixed && distinct->answered(bindings);  // the one answer there is: no other way to it is walked
       return on && !enough;
     });
@@ -245,8 +249,8 @@ bool Solver::unify(const model::Term& term, int slot, const std::string* constan
 }
 
 template <class Next>
-bool Solver::answers(const std::string& owner, const model::Literal& l, const CompiledBody& compiled, std::size_t at, Bindings& bindings,
-                     Next&& next) const {
+bool Solver::answers(const std::string& owner, const model::Literal& l, const CompiledBody& compiled, std::size_t at,
+                     const FreshRows* fresh, Bindings& bindings, Next&& next) const {
   const std::vector<int>& slots = (*compiled.slots)[at];
   const std::vector<const std::string*>& constants = compiled.constants[at];
   // bind the terms to these texts in place, continue, and undo what was bound: the slots it filled, no more (DS-401)
@@ -371,10 +375,22 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
       const bool byFirst = !fixed.empty() && fixed.front().first == 0;
       if (ext->size() > 0 && ext->arity() != l.terms.size()) break;
       std::vector<int> set;  // the slots a tuple filled, one buffer for the walk
-      for (std::size_t k = byFirst ? ext->lowerBound(*fixed.front().second) : 0; k < ext->size(); ++k) {
+      const bool only = fresh && fresh->literal == at && !l.negated;
+      // a pass reads its answers as a set, so any fixed argument finds its tuples, in whatever order they came in; elsewhere
+      // the order is the witness's, and only the first argument finds them
+      const std::vector<std::uint32_t>* listed = nullptr;
+      if (fresh && !only && !byFirst && !l.negated && !fixed.empty() && ext->size() > 0) {
+        for (const auto& f : fixed) {
+          const std::string* place = facts_.placeOf(f.second);
+          const std::vector<std::uint32_t>& rows = ext->with(f.first, place);
+          if (!listed || rows.size() < listed->size()) listed = &rows;
+        }
+      }
+      const std::size_t last = listed ? listed->size() : only ? fresh->to : ext->size();
+      for (std::size_t k = listed ? 0 : only ? fresh->from : byFirst ? ext->lowerBound(*fixed.front().second) : 0; k < last; ++k) {
         ++steps_;
-        const std::string* const* tuple = ext->row(k);
-        if (byFirst && !facts_.same(tuple[0], fixed.front().second)) break;
+        const std::string* const* tuple = listed ? ext->inserted((*listed)[k]) : only ? ext->inserted(k) : ext->row(k);
+        if (byFirst && !only && !listed && !facts_.same(tuple[0], fixed.front().second)) break;
         bool fits = true;
         for (std::size_t f = 0; f < fixed.size() && fits; ++f) fits = facts_.same(tuple[fixed[f].first], fixed[f].second);
         if (!fits) continue;
