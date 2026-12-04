@@ -1,7 +1,8 @@
 """driftspec-lsp: a language server for .ds files, on the Python face (DS-85).
 
     driftspec-lsp                  # speaks LSP on stdin/stdout: an editor starts it
-    driftspec-lsp --version        # the version, then nothing; --help prints this text
+    driftspec-lsp --version        # prints the version and ends
+    driftspec-lsp --help           # prints this text and ends
 
 The workspace is every .ds file under the root the editor opens, with the buffers it holds on
 top: unsaved text is what is checked. On every change the workspace is loaded again in place and
@@ -35,6 +36,17 @@ WORD = re.compile(r"[A-Za-z_][\w-]*(?:(?:::|@)[A-Za-z_][\w-]*)*")
 # character there (a brace, an arrow), in the bytes the engine counts columns in.
 SPAN = re.compile(rb"[\w@:.-]+|\S")
 
+# The two places completion knows what fits (DS-847): after an annotation's word, and after a message's arrow.
+ANNOTATED = re.compile(r"@([a-z]+)\s+[\w-]*$")
+SENT = re.compile(r"^\s*(?:[\w.]+\s+)?->\s*\w*$")
+OPENS = re.compile(r"^\s*sequence\s+([\w@:.-]+)")
+LOCAL = re.compile(r"^\s*local\s+(\w+)\s*:")
+# the frames a sequence holds: a block of one of them is still inside the sequence
+FRAME = re.compile(r"^\s*(?:\}\s*)?(?:opt|alt|else|loop|attempt|on)\b")
+# The relation each annotation makes: what it may name is what the metamodel says that relation goes to.
+ANNOTATIONS = {"requirement": "satisfies", "refines": "refines", "constraint": "constrained-by", "interface": "realises",
+               "consumes": "consumes", "verification": "exercised-by"}
+
 # How long an edit waits for the next before the design is checked again (DS-628): typing checks once per pause.
 DEBOUNCE = 0.15
 
@@ -60,12 +72,18 @@ class Kinds:
         return set(cls.SYMBOL)
 
 
+def on_disk(uri: str) -> bool:
+    """Whether a document is a file: a new buffer an editor has not saved (untitled:Untitled-1) is not."""
+    return urlparse(uri).scheme in ("", "file")
+
+
 def path_of(uri: str) -> str:
-    return os.path.realpath(unquote(urlparse(uri).path))
+    """The file a document is; one that is no file is named by its URI, which no path starts as."""
+    return os.path.realpath(unquote(urlparse(uri).path)) if on_disk(uri) else uri
 
 
 def uri_of(path: str) -> str:
-    return "file://" + os.path.abspath(path)
+    return "file://" + os.path.abspath(path) if on_disk(path) else path
 
 
 def holds_ds(directory: str) -> bool:
@@ -105,7 +123,7 @@ def is_index(value) -> bool:
 
 def optional(rest: tuple) -> tuple[int, str]:
     """The width to draw at and the word the editor sees under the cursor, from what pygls passes on."""
-    width = int(rest[0]) if len(rest) > 0 and rest[0] else 0
+    width = int(rest[0]) if len(rest) > 0 and rest[0] else 0  # DesignServer.command has checked it is a number
     typed = str(rest[1]) if len(rest) > 1 and rest[1] else ""
     return width, typed
 
@@ -121,7 +139,11 @@ class Editor:
         self.published: set[str] = set()           # the files that carry diagnostics
 
     def files(self, ls: LanguageServer) -> dict[str, str | bytes]:
-        """The design's files, the buffers on top: unsaved text is what is checked."""
+        """The design's files, the buffers on top: unsaved text is what is checked. A buffer that is no file is a design
+        of its own (DS-828)."""
+        if not on_disk(self.root):
+            doc = ls.workspace.text_documents.get(self.root)
+            return {self.root: doc.source} if doc else {}
         files = {os.path.realpath(p): text for p, text in driftspec.read(self.root).items()}
         for uri, doc in ls.workspace.text_documents.items():  # the buffers, saved or not, win over the disk
             path = path_of(uri)
@@ -188,6 +210,41 @@ class Editor:
             return subject or best
         return best
 
+    def annotated_by(self, word: str) -> list[driftspec.Entity]:
+        """What an annotation may name: the entities of the kinds its relation goes to."""
+        model = self.typed()
+        kinds = {k for r in model.metamodel.get("relations", []) if r["kind"] == ANNOTATIONS.get(word) for k in r["to"]}
+        return [e for e in model.entities.values() if e.kind in kinds and not e.expected]
+
+    def receivers(self, lines: list[str], line: int) -> list[tuple[str, str]]:
+        """Who a message of the sequence a line is in can go to, each with what it is: its locals, the parameters of
+        its subject, the attributes and the methods of its subject's class, and the functions beside it."""
+        out: list[tuple[str, str]] = []
+        subject = None
+        depth = 0  # blocks closed below, walking up: what they hold is not around the line
+        for text in reversed(lines[:line]):
+            if m := LOCAL.match(text):
+                out.append((m.group(1), "local"))
+            depth += text.count("}") - text.count("{")
+            if depth >= 0:
+                continue
+            # the first block around the line: a sequence answers, one of its frames is passed, anything else ends it
+            if m := OPENS.match(text):
+                subject = next(iter(self.entities_for(m.group(1))), None)
+                break
+            if not FRAME.match(text):
+                return []
+            depth = 0
+        if subject is None:
+            return []
+        out += [(name, "parameter") for name in re.findall(r"(\w+)\s*:(?!:)", str(subject.fields.get("params", "")))]
+        model = self.typed()
+        holder = subject if subject.kind == "class" else model.entities.get(subject.scope)
+        if holder is not None:
+            out += [(e.name, e.kind) for e in model.entities.values()
+                    if e.scope == holder.id and e.kind in ("attribute", "method", "function")]
+        return list(dict.fromkeys(out))
+
     def subject_of(self, word: str) -> tuple[str, str]:
         """('diagram', name) when the word names a diagram, ('entity', id) when it names an entity, or ('', '')."""
         model = self.typed()
@@ -227,6 +284,7 @@ class DesignServer:
         self.pending: dict[str, asyncio.TimerHandle] = {}  # the check an edit waits on, by design (DS-628)
         for feature in (lsp.TEXT_DOCUMENT_DID_OPEN, lsp.TEXT_DOCUMENT_DID_SAVE):
             self.ls.feature(feature)(self.handler(self.changed))
+        self.ls.feature(lsp.TEXT_DOCUMENT_DID_CLOSE)(self.handler(self.closed))
         self.ls.feature(lsp.TEXT_DOCUMENT_DID_CHANGE)(self.handler(self.edited))
         self.ls.feature(lsp.TEXT_DOCUMENT_DEFINITION)(self.handler(self.definition))
         self.ls.feature(lsp.TEXT_DOCUMENT_REFERENCES)(self.handler(self.references))
@@ -253,6 +311,8 @@ class DesignServer:
             if len(args) < 3 or not isinstance(args[0], str) or not all(is_index(a) for a in args[1:3]):
                 raise JsonRpcInvalidParams(f"{name} takes [uri, line, character], then a width and a word if you like; "
                                            "line and character are whole numbers counted from 0")
+            if len(args) > 3 and args[3] and not is_index(args[3]):
+                raise JsonRpcInvalidParams(f"{name}: the width is a whole number, or 0 for none")
             return feature(ls, *args)
 
         return run
@@ -260,7 +320,9 @@ class DesignServer:
     def workspace_of(self, ls: LanguageServer, path: str) -> str:
         """The design a file belongs to: from its folder up while the folder above holds .ds files of its own, never
         past the project root. design/ds/scene.ds is design/; examples/hola/core/x.ds is examples/hola/, apart from
-        every other example."""
+        every other example. A buffer that is no file belongs to no folder: it is a design of its own (DS-828)."""
+        if not on_disk(path):
+            return path
         top = os.path.realpath(ls.workspace.root_path or "/")
         here = os.path.dirname(path)
         while True:
@@ -323,6 +385,16 @@ class DesignServer:
             self.editors[ws] = Editor(ws)
         self.editors[ws].refresh(ls)
 
+    def closed(self, ls: LanguageServer, params) -> None:
+        """A buffer that is no file is gone once closed: its diagnostics are cleared and its design forgotten."""
+        ws = params.text_document.uri
+        if on_disk(ws):
+            return
+        if ws in self.pending:
+            self.pending.pop(ws).cancel()
+        if self.editors.pop(ws, None) is not None:
+            ls.text_document_publish_diagnostics(lsp.PublishDiagnosticsParams(uri=ws, diagnostics=[]))
+
     def definition(self, ls: LanguageServer, params: lsp.DefinitionParams) -> list[lsp.Location]:
         editor = self.editor_of(ls, params.text_document.uri)
         return [location_of(e) for e in editor.entities_for(self.word_at(ls, params.text_document.uri, params.position))]
@@ -362,6 +434,15 @@ class DesignServer:
     def completion(self, ls: LanguageServer, params: lsp.CompletionParams) -> lsp.CompletionList:
         editor = self.editor_of(ls, params.text_document.uri)
         doc = ls.workspace.get_text_document(params.text_document.uri)
+        line = doc.lines[params.position.line] if params.position.line < len(doc.lines) else ""
+        before = line[:params.position.character]
+        if (m := ANNOTATED.search(before)) and m.group(1) in ANNOTATIONS:
+            return lsp.CompletionList(is_incomplete=False, items=[
+                lsp.CompletionItem(label=e.name, kind=lsp.CompletionItemKind.Class, detail=e.kind)
+                for e in editor.annotated_by(m.group(1))])
+        if SENT.match(before) and (found := editor.receivers(doc.lines, params.position.line)):
+            return lsp.CompletionList(is_incomplete=False, items=[
+                lsp.CompletionItem(label=name, kind=lsp.CompletionItemKind.Variable, detail=what) for name, what in found])
         items = [
             lsp.CompletionItem(label=w, kind=lsp.CompletionItemKind.Keyword)
             for w in driftspec.expected_at(doc.source, params.position.line, params.position.character)

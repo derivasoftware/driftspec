@@ -6,7 +6,7 @@
       "label": "run(notes: bind::Notes)",
       "order": 0,
       "refs": {
-        "location": "design/ds/check.ds:300"
+        "location": "ds/check.ds:300"
       },
       "title": "driftspec@ds@check::Checker::run",
       "to": "driftspec@ds@check::Checker"
@@ -17,7 +17,7 @@
       "label": "order()",
       "order": 1,
       "refs": {
-        "location": "design/ds/check.ds:657"
+        "location": "ds/check.ds:657"
       },
       "title": "driftspec@ds@check::Checker::order",
       "to": "driftspec@ds@check::Checker"
@@ -36,7 +36,7 @@
       "label": "run(context)",
       "order": 3,
       "refs": {
-        "location": "design/ds/check.ds:659"
+        "location": "ds/check.ds:659"
       },
       "title": "driftspec@ds@check::IStep::run",
       "to": "driftspec@ds@check::IStep|step"
@@ -55,7 +55,7 @@
       "label": "report(finding)",
       "order": 5,
       "refs": {
-        "location": "design/ds/check.ds:661"
+        "location": "ds/check.ds:661"
       },
       "title": "driftspec@ds@model::Model::report",
       "to": "driftspec@ds@model::Model|model_"
@@ -68,7 +68,7 @@
       "order": 6,
       "refs": {
         "expands": "driftspec@ds@model::Model::cover::sequence",
-        "location": "design/ds/check.ds:665"
+        "location": "ds/check.ds:665"
       },
       "title": "driftspec@ds@model::Model::cover\nexpands to: Model::cover",
       "to": "driftspec@ds@model::Model|model_"
@@ -98,7 +98,7 @@
       "kind": "lifeline",
       "label": "self: Checker",
       "refs": {
-        "location": "design/ds/check.ds:292"
+        "location": "ds/check.ds:292"
       },
       "title": "driftspec@ds@check::Checker"
     },
@@ -109,7 +109,7 @@
       "kind": "lifeline",
       "label": "step: IStep",
       "refs": {
-        "location": "design/ds/check.ds:234"
+        "location": "ds/check.ds:234"
       },
       "title": "driftspec@ds@check::IStep"
     },
@@ -120,7 +120,7 @@
       "kind": "lifeline",
       "label": "model_: Model",
       "refs": {
-        "location": "design/ds/model.ds:1000"
+        "location": "ds/model.ds:1000"
       },
       "title": "driftspec@ds@model::Model"
     },

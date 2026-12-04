@@ -1,3 +1,4 @@
+#include <set>
 #include <string>
 #include <vector>
 
@@ -27,8 +28,13 @@ std::vector<drift::core::finding::Finding> CallOrder::check() {
     const model::Entity& e = pair.second;
     if (e.kind != model::Kind::State || e.transitions.empty()) continue;
     const machine::Machine written(model, e);
-    for (const machine::Call& call : written.calls()) {
-      if (call.fits) continue;
+    std::vector<machine::Call> misfits;
+    std::set<std::string> said;  // a call that fits on no path is said once, of its behaviour
+    for (const machine::Call& call : written.calls())
+      if (!call.fits && said.insert(call.message).second) misfits.push_back(call);
+    for (const machine::Call& call : written.misfitsOnNamedPaths())
+      if (!said.count(call.message)) misfits.push_back(call);
+    for (const machine::Call& call : misfits) {
       const model::Entity* message = model.find(call.message);
       const bool own = call.receiver == "self";  // a behaviour of the subject calling an event of its own
       found.push_back(context_->metamodel().finding(model::Code::W_STATE_ORDER,

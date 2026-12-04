@@ -207,6 +207,7 @@ package driftspec {
     method: test
     tests:
       tests/system/ds/test_qualification.cpp::TestQualification.AHundredClassesCheckAndDrawInUnderAHundredMilliseconds
+      tests/system/python/test_evidence_build.py::test_every_test_file_is_compiled_with_ds_evidence_build_in_the_evidence_build
   }
 
   verification SVER-00013-2 {
@@ -511,6 +512,15 @@ package driftspec {
     method: test
     tests:
       tests/system/python/test_readme.py::TestReadme::test_the_build_instructions_install_what_the_viewer_tests_use
+  }
+
+  verification VER-00838-1 {
+    status: draft
+    @requirement SREQ-00012-1
+    title: System tests confirm every link between the documents leads to a file and a heading that are there
+    method: test
+    tests:
+      tests/system/python/test_document_links.py::TestDocumentLinks::test_every_link_leads_to_a_file_and_a_heading_that_are_there
   }
 
 }

@@ -34,6 +34,49 @@ module ds {
       tags: render, diagrams
     }
 
+    requirement REQ-00763-1 {
+      tags: render, diagrams, safety
+      status: draft
+      @refines REQ-00006-1
+      title: Every door shall name each file a drawing shows from the workspace folder it read the files from
+      text:
+        ds render, its viewer page and a walkthrough's cards, and the engine made over a folder, all alike: the same design
+        gives the same drawing from any folder and by any path to it. A door handed files by name, with no folder, keeps
+        their names. Findings still name files as the workspace was given.
+      rationale:
+        An SVG carried /home/<user>/.../shop.ds:61, a local path that left the machine with it, and CI's drawing never
+        equalled a local one (DIA-13, DS-850). Named in one place, a card stays what render draws and the command line's
+        page stays the engine's (code-f3, option B).
+      verification VER-00763-1 {
+        status: draft
+        title: Integration tests confirm a drawing is the same by a relative and an absolute path and names its files from the workspace, and the command line's page is the engine's made over the same folder
+        method: test
+        tests:
+          tests/integration/drift/ds/app/test_exit_codes.cpp::ExitCodes.ADrawingNamesItsFilesFromTheWorkspace
+          tests/integration/drift/ds/app/test_render_page.cpp::TestRenderPage.TheCommandLinesPageIsTheEnginesWithTheWalkthroughsCardsOnlyWhenThereAreWalkthroughs
+          tests/integration/drift/ds/app/test_render_page.cpp::TestRenderPage.ThePageFramedOnADiagramIsTheEnginesFramedOnWhatItShows
+      }
+    }
+
+    requirement REQ-00760-1 {
+      tags: render, diagrams
+      status: draft
+      @refines REQ-00006-1
+      title: The export shall give the document of a drawing that is empty a notice of why, which ds render says on stderr
+      text:
+        For every kind of diagram but a walkthrough, which the viewer shows; a table with one column, which is not drawn,
+        and one with no row are empty. The SVG of boxes shows the notice; a drawing in text does not.
+      rationale:
+        An include that matched nothing gave an empty picture, exit code 0 and no word (DIA-17, DS-778, DS-848).
+      verification VER-00760-1 {
+        status: draft
+        title: Integration tests confirm ds render says on stderr that a drawing is empty, ends well, and says nothing of one that draws
+        method: test
+        tests:
+          tests/integration/drift/ds/app/test_exit_codes.cpp::ExitCodes.AnEmptyDrawingSaysSoAndEndsWell
+      }
+    }
+
     requirement REQ-00007-1 {
       status: approved
       @refines SREQ-00005-1
@@ -187,6 +230,27 @@ module ds {
       }
     }
 
+    requirement REQ-00764-1 {
+      tags: render, class, interface
+      status: draft
+      @refines REQ-00006-1
+      title: An operation's line in a class or interface drawing shall say what it may fail with, as its signature does
+      text:
+        A method or an operation written with "fails A, B" is drawn with " fails A, B" after what it returns, so the
+        drawing tells the reader what the call can end in. "fails nothing" promises no failure and adds nothing.
+      rationale:
+        DIA-07 (driftspec 0.3 analysis): no drawing showed what an operation fails with, though the language makes a
+        reader write it. How an interface's exit codes are drawn is the Owner's to choose (OWNER-SEES).
+      verification VER-00764-1 {
+        status: draft
+        title: Integration tests confirm an interface's operation and a class's method are drawn with what they fail with
+        method: test
+        tests:
+          tests/integration/drift/ds/render/test_operation_fails.cpp::TestOperationFails.AnInterfacesOperationSaysWhatItFailsWith
+          tests/integration/drift/ds/render/test_operation_fails.cpp::TestOperationFails.AMethodSaysWhatItFailsWithAndFailsNothingSaysNothing
+      }
+    }
+
     // what draws a diagram: the SVG and the terminal drawings (DS-464)
     definition draws(c) {
       title: c is one of the drawings, which draw a composed figure
@@ -282,7 +346,11 @@ module ds {
     class Drawings {
       @requirement REQ-00244-1
       + static svg(model: model::Model, metamodel: model::Metamodel, look: Look, diagram: std::string, width: int) -> std::string
-      + static of(model: model::Model, metamodel: model::Metamodel, look: Look) -> std::map<std::string, std::string>
+      + static svg(document: driftcore@drift@core::render::IrDocument, look: Look, width: int) -> std::string   // of a document already exported
+      + static of(model: model::Model, metamodel: model::Metamodel, look: Look, workspace: std::string) -> std::map<std::string, std::string>   // files named as render names them
+      + static fromWorkspace(workspace: std::string, out_document: driftcore@drift@core::render::IrDocument) -> void {   // each file a drawing names, from the workspace
+        @requirement REQ-00763-1
+      }
     }
 
     // the projection (DS-369): the projector of a diagram's kind draws its body, from what the query's filter of the
@@ -299,6 +367,9 @@ module ds {
         @requirement REQ-00057-1
       }
       - static documentHead(diagram: model::Entity, out_document: driftcore@drift@core::render::IrDocument) -> void   // the diagram's kind and title, filled in one place (DS-443)
+      - static sayEmpty(out_document: driftcore@drift@core::render::IrDocument) -> void {   // what one that draws nothing says
+        @requirement REQ-00760-1
+      }
     }
 
     sequence IrExport::diagrams {
@@ -318,6 +389,7 @@ module ds {
       -> ProjectorFactory::of(kind, model_, metamodel_) -> made
       -> projector.project(diagram) -> ir
       -> documentHead(diagram, ir) -> headed
+      -> sayEmpty(ir) -> told
       return ir
     }
 
@@ -374,6 +446,7 @@ module ds {
     // a class diagram: the boxes a diagram takes, and the cut it is lifted onto
     class ClassProjector : IProjector {
       @requirement REQ-00121-1
+      @requirement REQ-00764-1
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       + ClassProjector(model: model::Model, metamodel: model::Metamodel)
@@ -449,6 +522,9 @@ module ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       + SequenceProjector(model: model::Model, metamodel: model::Metamodel)
+      - endsInEveryBranch(holder: std::string) -> bool {
+        @requirement REQ-00065-1
+      }
       + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
         @requirement REQ-00049-4
         @requirement REQ-00056-1
@@ -477,6 +553,7 @@ module ds {
       - lifelineOf_: std::map<std::string, std::string>
       - typeOf_: std::map<std::string, std::string>   // a lifeline's type: a call on self stays on its object (DS-585)
       - boxLines_: std::set<std::string>       // the lifelines that are closed boxes
+      - expanded_: std::map<std::string, bool> // the behaviours expanded for this subject, and whether they drew: a later call is marked "as above" (DIA-08)
       + SequenceBuilder(model: model::Model, cut: axis::Cut)
       + closedAround(typeId: std::string) -> std::string
       + boxLine(box: std::string) -> std::string
@@ -485,7 +562,16 @@ module ds {
       + static followed(taken: query::Taken) -> std::string   // the path a call is drawn into: its scenario, or every branch (DS-585)
       + lifeline(key: std::string, label: std::string, classifier: std::string, typeId: std::string) -> std::string
       + shortName(id: std::string) -> std::string
-      + emit(seq: model::Entity, selfLine: std::string, backLine: std::string, path: std::string, depth: int, stack: std::set<std::string>) -> void
+      + emit(seq: model::Entity, selfLine: std::string, backLine: std::string, path: std::string, depth: int, stack: std::set<std::string>) -> std::string
+      - failureOn(tree: model::SequenceTree, out_steps: std::vector<query::Taken>, out_kept: std::set<std::string>) -> std::map<std::string, std::string> {
+        @requirement REQ-00110-1
+      }
+      - handles(frame: std::string, failure: std::string) -> bool {
+        @requirement REQ-00110-1
+      }
+      - mayFail(message: model::Entity, failure: std::string) -> bool {
+        @requirement REQ-00110-1
+      }
     }
 
     // a tour (DS-245): the boxes that take part in a behaviour and its sequence, two parts of one drawing on one cut,

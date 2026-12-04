@@ -2191,7 +2191,7 @@ function applyLanguage() {
   $("phead").title = ui("toggleProblems");
   $("pfold").title = ui("hideProblems");
   $("count").title = ui("problemsKey");
-  if (state.backend) $("backend").textContent = ui(state.backend === "wasm" ? "engineWasm" : "engineDev");
+  if (state.backend) $("backend").textContent = engineLabel(state.backend);
   for (const p of state.panes.values()) {
     const name = p.el.querySelector("h3 .name"), max = p.el.querySelector("h3 button");
     if (name) name.title = ui("goToDecl");
@@ -2263,6 +2263,17 @@ async function paintDocs() {
   }
   if (document.body.dataset.tab !== "docs") return;  // the reader moved on while the engine started
   showDoc(new URLSearchParams(location.search).get("doc") || docs.guides[0]?.topic, false);
+}
+
+// the Docs tab, or why it has nothing to show
+function openDocs() {
+  return paintDocs().catch((e) => { $("docpage").textContent = `${ui("noEngine")}: ${e.message}`; });
+}
+
+// which engine the page runs, with its version; an engine that says none shows none
+function engineLabel(backend) {
+  const { version } = manual("");
+  return ui(backend === "wasm" ? "engineWasm" : "engineDev") + (version ? ` ${version}` : "");
 }
 
 function showDoc(topic, push) {
@@ -2355,7 +2366,7 @@ function showTab(tab, push) {
   // no size: placed again once the editor is on screen
   if (tab === "editor") requestAnimationFrame(() => { if (coach.el && coach.lesson) { coach.placed = -1; placeCoach(coach.lesson.steps[coach.step]); } });
   if (tab === "home") requestAnimationFrame(() => home.shown?.refresh());
-  if (tab === "docs") paintDocs().catch((e) => { $("docpage").textContent = `${ui("noEngine")}: ${e.message}`; });
+  if (tab === "docs") openDocs();
   const url = new URL(location.href);
   if (tab === "home") url.searchParams.delete("tab"); else url.searchParams.set("tab", tab);
   history[push ? "pushState" : "replaceState"](null, "", url);
@@ -2379,7 +2390,7 @@ grammarMode(CodeMirror).then((mode) => {
   for (const code of $("docpage").querySelectorAll(".CodeMirror")) code.CodeMirror.setOption("mode", mode);
 });
 state.backend = backend;
-$("backend").textContent = ui(backend === "wasm" ? "engineWasm" : "engineDev");
+$("backend").textContent = engineLabel(backend);
 paintHome().catch(() => {});
 state.examples = await (await fetch("examples.json", { cache: "no-cache" })).json();
 const sel = $("example");

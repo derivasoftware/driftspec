@@ -309,8 +309,9 @@ package shop {
 
 A table lists whatever a rule may range over. This one lists the rules of the shop: what each
 says, the requirement it answers to, and whether the model satisfies it. `r.holds` in a column
-is that verdict, `holds` or `broken`; `r.never` is the text of a `never`. A table and its
-columns are written as in the intent chapter.
+is that verdict: `holds`, `broken`, or `not evaluated` for a rule that was not evaluated (it has an error, or not exactly one
+claim) or that can never match (one of its conditions matches nothing). `r.never` is the text of a `never`. A table and its
+columns are written as in the intent chapter, where a `where` on the same line as a column such as `x.id` belongs to that column, and one on the line under it filters the table.
 
 ```ds
 package shop {

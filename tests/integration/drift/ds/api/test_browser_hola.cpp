@@ -62,6 +62,7 @@ TEST_F(TestBrowserOverHola, TheManualIsAnsweredByItsOwnRequest) {
   const auto index = nlohmann::json::parse(drift::ds::api::Browser(metamodel).answer(nlohmann::json{{"manual", ""}}.dump()))["manual"];
   ASSERT_FALSE(index["guides"].empty());
   EXPECT_FALSE(index["topics"].empty());
+  EXPECT_EQ(index["version"], metamodel.version());  // the page says which driftspec it runs (DS-825)
   const std::string first = index["guides"][0];
   const auto page = nlohmann::json::parse(drift::ds::api::Browser(metamodel).answer(nlohmann::json{{"manual", first}}.dump()))["manual"];
   EXPECT_EQ(page["topic"], first);
