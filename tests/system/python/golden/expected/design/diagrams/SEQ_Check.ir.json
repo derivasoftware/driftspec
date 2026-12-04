@@ -197,13 +197,13 @@
     {
       "from": "driftspec@ds@parse::SyntaxError|error",
       "kind": "message",
-      "label": "place(child, file) (as above)",
+      "label": "place(child, file)",
       "order": 18,
       "refs": {
         "expands": "driftspec@ds@parse::SyntaxError::place::sequence",
         "location": "design/ds/parse.ds:192"
       },
-      "title": "driftspec@ds@parse::SyntaxError::place\nexpanded below: SyntaxError::place\nexpanded above: SyntaxError::place",
+      "title": "driftspec@ds@parse::SyntaxError::place\nexpanded below: SyntaxError::place",
       "to": "driftspec@ds@parse::SyntaxError|error"
     },
     {
@@ -279,13 +279,13 @@
     {
       "from": "driftspec@ds@parse::SyntaxError|error",
       "kind": "message",
-      "label": "place(child, file) (as above)",
+      "label": "place(child, file)",
       "order": 27,
       "refs": {
         "expands": "driftspec@ds@parse::SyntaxError::place::sequence",
         "location": "design/ds/parse.ds:207"
       },
-      "title": "driftspec@ds@parse::SyntaxError::place\nexpanded below: SyntaxError::place\nexpanded above: SyntaxError::place",
+      "title": "driftspec@ds@parse::SyntaxError::place\nexpanded below: SyntaxError::place",
       "to": "driftspec@ds@parse::SyntaxError|error"
     },
     {
@@ -543,13 +543,13 @@
     {
       "from": "driftspec@ds@model::Model|model",
       "kind": "message",
-      "label": "indexEntity(existing, true) (as above)",
+      "label": "indexEntity(existing, true)",
       "order": 53,
       "refs": {
         "expands": "driftspec@ds@model::Model::indexEntity::sequence",
         "location": "design/ds/model.ds:1067"
       },
-      "title": "driftspec@ds@model::Model::indexEntity\nexpanded below: Model::indexEntity\nexpanded above: Model::indexEntity",
+      "title": "driftspec@ds@model::Model::indexEntity\nexpanded below: Model::indexEntity",
       "to": "driftspec@ds@model::Model|model"
     },
     {
@@ -622,13 +622,13 @@
     {
       "from": "driftspec@ds@model::Model|model",
       "kind": "message",
-      "label": "indexEntity(entity, true) (as above)",
+      "label": "indexEntity(entity, true)",
       "order": 61,
       "refs": {
         "expands": "driftspec@ds@model::Model::indexEntity::sequence",
         "location": "design/ds/model.ds:1079"
       },
-      "title": "driftspec@ds@model::Model::indexEntity\nexpanded below: Model::indexEntity\nexpanded above: Model::indexEntity",
+      "title": "driftspec@ds@model::Model::indexEntity\nexpanded below: Model::indexEntity",
       "to": "driftspec@ds@model::Model|model"
     },
     {
@@ -756,13 +756,13 @@
     {
       "from": "driftspec@ds@bind::INodeBinder|binder",
       "kind": "message",
-      "label": "children(node) (as above)",
+      "label": "children(node)",
       "order": 74,
       "refs": {
         "expands": "driftspec@ds@bind::BindContext::children::sequence",
         "location": "design/ds/bind.ds:212"
       },
-      "title": "driftspec@ds@bind::BindContext::children\nexpanded below: BindContext::children\nexpanded above: BindContext::children",
+      "title": "driftspec@ds@bind::BindContext::children\nexpanded below: BindContext::children",
       "to": "driftspec@ds@bind::BindContext|ctx"
     },
     {

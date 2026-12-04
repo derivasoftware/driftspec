@@ -120,4 +120,30 @@ TEST(TestExpandedCallAgain, DoubleCallsAtEveryLevelGrowWithTheLevelsNotTheirCopi
   EXPECT_LT(doc["edges"].size(), 200u) << "each level is drawn once, with a later call marked";
 }
 
+/// Each subject is drawn whole: a callee expanded under one subject is expanded again under the next, not marked as
+/// above a drawing it is not in (DS-858; tests/corpus/behaviour SEQ_Modules lost a loop this way).
+TEST(TestExpandedCallAgain, ACalleeIsExpandedUnderEachSubjectThatCallsIt) {
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  binder.bind(parser.parseText("a.ds",
+                               "package app {\n  module m {\n    class Store {\n      + save(n: int) -> int\n    }\n"
+                               "    class Hub {\n      - store: Store\n      + one() -> int\n      + two() -> int\n"
+                               "      + helper(n: int) -> int\n    }\n"
+                               "    sequence Hub::helper {\n      self -> store.save(n) -> r\n      return r\n    }\n"
+                               "    sequence Hub::one {\n      -> helper(1) -> a\n      return a\n    }\n"
+                               "    sequence Hub::two {\n      -> helper(2) -> b\n      return b\n    }\n  }\n}\n"
+                               "diagram SEQ_Both {\n  kind: sequence\n  include: app@m::Hub::one, app@m::Hub::two\n  depth: *\n}\n"));
+  drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  const auto doc = nlohmann::json::parse(drift::ds::test::irJson(drift::ds::render::IrExport(model, metamodel), "diagram:SEQ_Both"));
+  int helpers = 0, marked = 0;
+  for (const auto& n : doc["nodes"])
+    if (n["kind"] == "frame" && n["label"] == "call Hub::helper") ++helpers;
+  for (const auto& e : doc["edges"])
+    if (e.value("label", "").find("(as above)") != std::string::npos) ++marked;
+  EXPECT_EQ(helpers, 2);
+  EXPECT_EQ(marked, 0);
+}
+
 }  // namespace

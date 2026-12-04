@@ -2537,6 +2537,7 @@ module ds {
             tests/integration/drift/ds/render/test_expanded_call.cpp::TestExpandedCall.TheCallFrameIsListedBeforeTheCalleesFramesSoItHoldsOneOverTheSameRows
             tests/integration/drift/ds/render/test_expanded_call.cpp::TestExpandedCallAgain.ALaterCallOfAnExpandedCalleeIsMarkedAsAbove
             tests/integration/drift/ds/render/test_expanded_call.cpp::TestExpandedCallAgain.DoubleCallsAtEveryLevelGrowWithTheLevelsNotTheirCopies
+            tests/integration/drift/ds/render/test_expanded_call.cpp::TestExpandedCallAgain.ACalleeIsExpandedUnderEachSubjectThatCallsIt
         }
       }
       requirement REQ-00129-1 {

@@ -78,9 +78,11 @@ std::string SequenceBuilder::shortName(const std::string& id) {
 void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine, const std::string& backLine, const std::string& path,
                            int depth, std::set<std::string>& stack) {
   const std::string key = model::Identity(seq.id).withScenario(path).text();
-  if (stack.count(key)) return;  // recursion: a call of what is being drawn is not expanded inside itself
+  if (stack.empty()) expanded_.clear();  // each subject is drawn whole: what another subject expanded is not "above"
+  if (stack.count(key)) return;          // recursion: a call of what is being drawn is not expanded inside itself
   stack.insert(key);
-  expanded_.insert(key);
+  expanded_[key] = false;
+  const int start = order;
   std::map<std::string, int> firstOrder, lastOrder, elseOrder;  // by frame id
   // a path draws only the messages it takes, and only the frames it cannot tell; every branch otherwise
   std::set<std::string> kept;
@@ -165,7 +167,7 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
       // both ends have the same representative: the message is internal and is not drawn. What it calls may
       // still cross, so it is followed like any other, and a frame is drawn around what crosses inside it
       const int before = order;
-      if (goesOn && !expanded_.count(model::Identity(entered).withScenario(followed(taken)).text()))
+      if (goesOn && !expanded_.count(model::Identity(entered).withScenario(followed(taken)).text()))  // inside a box: nothing to mark
         emit(*model_.find(entered), target, from, followed(taken), depth - 1, stack);
       if (order > before) {
         for (std::string f = frame; !f.empty(); f = tree.frameOf(f)) {
@@ -205,8 +207,9 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
     }
     // a callee expanded at an earlier call is not drawn again: the call says so (DIA-08), and the drawing grows with
     // the calls, not with their copies
-    const bool again = goesOn && expanded_.count(model::Identity(expands).withScenario(followed(taken)).text());
-    if (again) {
+    const auto seen = goesOn ? expanded_.find(model::Identity(expands).withScenario(followed(taken)).text()) : expanded_.end();
+    const bool again = seen != expanded_.end();
+    if (again && seen->second) {
       edge.label += " (as above)";
       title += "\nexpanded above: " + model_.find(expands)->name;
     }
@@ -254,7 +257,9 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
     if (elseOrder.count(f.first)) frame.dividers = {{elseOrder[f.first], "else"}};
     nodes.push_back(frame);
   }
-  stack.erase(key);  // the calls being drawn, not those drawn: a callee called again is expanded again (DIA-08)
+  // only a body that drew something is "above": one whose steps all stay inside a box drew nothing to point back at
+  expanded_[key] = order > start;
+  stack.erase(key);  // the calls being drawn, not those drawn
 }
 
 }  // namespace render
