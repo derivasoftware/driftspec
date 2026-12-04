@@ -35,7 +35,14 @@ TEST(TestDriftSpecLanguage, EveryFieldIsAFieldOfTheGrammarByItsName) {
 TEST(TestDriftSpecLanguage, ItSaysWhereAnErrorSitsInDriftSpecsWords) {
   const auto language = DriftSpecLanguage::language();
   EXPECT_EQ(language, DriftSpecLanguage::language());
-  EXPECT_EQ(language->places.size(), 14u);
+  EXPECT_EQ(language->places.size(), 16u);
+  const auto said = [&language](const std::string& node) {
+    for (const auto& p : language->places)
+      if (p.first == node) return p.second;
+    return std::string();
+  };
+  EXPECT_EQ(said("rule"), "in a rule");  // not the module around it (DS-853, LANG-04)
+  EXPECT_EQ(said("definition"), "in a definition");
   EXPECT_EQ(language->places.front(), std::make_pair(std::string("class_body"), std::string("in a class")));
   EXPECT_EQ(language->elsewhere, "at the top of the file");
 }

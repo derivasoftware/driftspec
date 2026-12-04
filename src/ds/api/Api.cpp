@@ -5,6 +5,7 @@
 
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/parse/Parser.hpp"
+#include "drift/ds/api/SyntaxHint.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
 #include "drift/ds/check/Report.hpp"
@@ -124,6 +125,7 @@ Bound Api::bound(const std::vector<drift::core::parse::ParsedFile>& files) const
           std::string detail = e.detail.empty() ? "" : ": " + e.detail;
           const std::string letter = nonAsciiAt(parsed.text, e.line, e.column);  // DS-620
           if (!letter.empty()) detail += "; a name is written in ASCII letters, digits, _ and -, and " + letter + " is not one";
+          if (letter.empty()) detail += SyntaxHint::of(parsed.text, e.line, e.detail);  // DS-853
           model.report(metamodel_.finding(model::Code::E_SYNTAX, "the file does not parse" + detail, {parsed.path, e.line, e.column}));
         }
       }

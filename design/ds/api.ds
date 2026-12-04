@@ -425,6 +425,14 @@ module ds {
       + opener: std::string
     }
 
+    // what to write instead, when a syntax error stops at a form brought from code or from PlantUML (DS-853)
+    class SyntaxHint {
+      @requirement REQ-00787-1
+      + static of(text: std::string, line: int, where: std::string) -> std::string
+      - static lineOf(text: std::string, line: int) -> std::string
+      - static forLine(written: std::string, where: std::string) -> std::string
+      - static startsWith(text: std::string, start: std::string) -> bool
+    }
     class Api {                              // the engine, called in process, over the metamodel it is given (DS-341)
       @interface engine                      // the class the binary interface is linked against
       @requirement REQ-00085-2
