@@ -53,13 +53,21 @@ def without_the_definition(cmake: str, build: pathlib.Path | None = None) -> lis
                   if "DS_EVIDENCE_BUILD" not in c.get("command", " ".join(c.get("arguments", []))))
 
 
+def a_build_here() -> pathlib.Path | None:
+    """A build of this tree already configured beside it, whose dependencies are reused: build locally, build-py in
+    CI's python job. None when there is none, and then the dependencies are fetched."""
+    for cache in sorted(ROOT.glob("*/CMakeCache.txt"), key=lambda c: c.parent.name != "build"):
+        if f"CMAKE_HOME_DIRECTORY:INTERNAL={ROOT}" in cache.read_text():
+            return cache.parent
+    return None
+
+
 def test_every_test_file_is_compiled_with_ds_evidence_build_in_the_evidence_build():
     if shutil.which("cmake") is None:
         import pytest
 
         pytest.skip("no cmake here: ctest runs it in cpp-test")
-    built = ROOT / "build"
-    assert without_the_definition("cmake", built if (built / "CMakeCache.txt").is_file() else None) == []
+    assert without_the_definition("cmake", a_build_here()) == []
 
 
 def main(argv: list[str] | None = None) -> int:
