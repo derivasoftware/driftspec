@@ -79,7 +79,7 @@ module ds {
         guide to using ds, every command with its exit codes, and the index of every topic, so it never says other
         than ds manual. ds skill print writes it on stdout, for the agent to put where it decides. ds skill install
         writes it in ~/.claude/skills/driftspec/SKILL.md, or in the folder --dir names, making the folder when it is
-        missing, and says the file it wrote; a file it cannot write ends in 1, and no home folder without --dir in 2.
+        missing, and replacing a SKILL.md already there, and says the file it wrote; a file it cannot write ends in 1, and no home folder without --dir in 2.
         ds manual skill is the same page.
       rationale:
         The Owner, 2026-12-04 (DS-898): an agent that uses ds learns it from ds itself, and the skill cannot fall

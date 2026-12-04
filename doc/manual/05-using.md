@@ -213,7 +213,8 @@ ds skill print                    # the same text on stdout, for the agent to pu
 ```
 
 The skill is made from the manual of the `ds` that writes it, so it says what `ds manual` says.
-After `ds` is updated, `ds skill install` writes it again. `ds manual skill` shows the same page.
+After `ds` is updated, `ds skill install` writes it again: it replaces a `SKILL.md` already in the
+folder without asking, so keep your own notes in another file beside it. `ds manual skill` shows the same page.
 
 ## In your editor: the language server
 

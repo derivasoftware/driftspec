@@ -89,6 +89,9 @@ TEST_F(TestSkill, InstallWritesSkillMdInTheFolderDirNamesAndMakesItWhenMissing) 
   ASSERT_EQ(installed.code, 0) << installed.err;
   EXPECT_EQ(installed.out, (dir / "SKILL.md").string() + "\n") << "it says where it wrote";
   EXPECT_EQ(read(dir / "SKILL.md"), run({"ds", "skill", "print"}).out);
+  std::ofstream(dir / "SKILL.md") << "an older skill\n";  // one already there is replaced, as the help says
+  EXPECT_EQ(run({"ds", "skill", "install", "--dir", dir.string()}).code, 0);
+  EXPECT_EQ(read(dir / "SKILL.md"), run({"ds", "skill", "print"}).out);
 }
 
 TEST_F(TestSkill, InstallWithoutDirWritesItUnderTheHomeFolderForClaude) {

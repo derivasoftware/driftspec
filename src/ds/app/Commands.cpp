@@ -213,7 +213,8 @@ std::string SkillCommand::summary() const { return "a skill on how to use ds, ma
 void SkillCommand::declare(CLI::App& sub) {
   sub.require_subcommand(1);
   sub.add_subcommand("print", "the skill on stdout, for the agent to put where it decides");
-  install_ = sub.add_subcommand("install", "the skill written as SKILL.md, in ~/.claude/skills/driftspec unless --dir says");
+  install_ = sub.add_subcommand(
+      "install", "the skill written as SKILL.md, in ~/.claude/skills/driftspec unless --dir says; one already there is replaced");
   install_->add_option("--dir", dir_, "the folder SKILL.md is written in, made when it is missing");
 }
 
