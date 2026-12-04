@@ -72,7 +72,8 @@ drift::core::render::IrDocument CallsProjector::project(const model::Entity& dia
       const std::string kind = call.through.empty() ? "call" : "dependency";  // a call through a parameter is dashed
       const model::Entity* callee = model_.find(call.callee);
       const std::string label = !call.through.empty() ? call.through : (callee && to != call.callee ? callee->name : "");
-      if (to == id || !drawn.insert(id + "|" + to + "|" + kind + "|" + label).second) continue;
+      // inside a box nothing is drawn; a function that calls itself is no inside of it (DS-845)
+      if ((to == id && call.callee != id) || !drawn.insert(id + "|" + to + "|" + kind + "|" + label).second) continue;
       drift::core::render::IrEdge edge = drift::core::render::IrEdge::between(id, to, kind);
       edge.label = label;
       out.edges.push_back(edge);

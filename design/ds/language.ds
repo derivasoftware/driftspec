@@ -3218,6 +3218,9 @@ module ds {
           tests:
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.ADocumentOfItsKindWithABoxPerFunctionInItsModule
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.AnArrowFromEachCallerToEachFunctionItCallsOnce
+            tests/integration/drift/ds/render/test_self_links.cpp::TestSelfLinks.AClassDiagramDrawsWhatAClassHoldsOfItsOwnType
+            tests/integration/drift/ds/render/test_self_links.cpp::TestSelfLinks.ACallsDiagramDrawsAFunctionThatCallsItself
+            tests/integration/drift/ds/render/test_self_links.cpp::TestSelfLinks.AClosedBoxDrawsNothingOfWhatIsInsideIt
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.ACallThroughAParameterIsDashedToItsContractAndNamesIt
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.WhatTheDesignDoesNotDeclareIsListedInTheCallersBox
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.AFunctionReadsByItsNameAndSaysItsSignatureWhenPointedAt
