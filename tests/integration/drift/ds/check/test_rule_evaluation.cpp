@@ -668,7 +668,7 @@ TEST_F(TestRuleEvaluation, ARecursiveDefinitionHoldsAllItReaches) {
       load(
           "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n" + classes + "    " + definition +
           "  }\n}\n\n"
-          "diagram TB_T {\n  kind: table\n  for class a in p, class b in p\n  where up(a, b)\n  column a: a.name\n  column b: b.name\n}\n");
+          "diagram TB_T {\n  kind: table\n  for class a in p, class b in p\n  where p@m::up(a, b)\n  column a: a.name\n  column b: b.name\n}\n");
       std::vector<std::vector<std::string>> expected;
       for (int i = 0; i < n; ++i)
         for (int j = 0; j < n; ++j)
