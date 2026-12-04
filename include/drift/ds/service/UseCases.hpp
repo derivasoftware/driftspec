@@ -61,7 +61,7 @@ class SeeDesign : public IUseCase {
   /// A diagram drawn in svg, through render's Drawings (DS-470), or in text, wrapped to the width asked and in colour
   /// when asked.
   std::string picture(const drift::core::render::IrDocument& document, const std::string& format, const Request& request) const;
-  /// What the reader of a drawing is told beside it (REQ-00760-1): that it is empty and why, and that its kind is none
+  /// What the reader of a drawing is told beside it (REQ-00760-1, REQ-00762-1): that it is empty and why, and that its kind is none
   /// the language has, so it is drawn as classes; "" when neither.
   std::string warning(const drift::core::render::IrDocument& document) const;
   /// The formats it is asked in, for a message.

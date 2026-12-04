@@ -39,7 +39,7 @@ void IrExport::sayEmpty(drift::core::render::IrDocument& out_document) {
     else if (out_document.table->rows.empty())
       out_document.notice = "No row selected: nothing answers the table's for and where.";
   } else if (out_document.nodes.empty() && out_document.edges.empty()) {
-    out_document.notice = "Nothing selected: include names nothing this diagram draws.";
+    out_document.notice = "Nothing is left to draw.";
   }
 }
 

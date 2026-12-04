@@ -38,18 +38,34 @@ module ds {
       tags: render, diagrams
       status: draft
       @refines REQ-00006-1
-      title: A drawing that is empty shall say so and why, in its notice and on stderr, with exit code 0
+      title: The export shall give the document of a drawing that is empty a notice of why, which ds render says on stderr
       text:
-        Said of every kind of diagram but a walkthrough, which the viewer shows, of a table with one column, which is not drawn, and of one with no row. A kind the
-        language does not have is drawn as classes, and said on stderr.
+        For every kind of diagram but a walkthrough, which the viewer shows; a table with one column, which is not drawn,
+        and one with no row are empty. The SVG of boxes shows the notice; a drawing in text does not.
       rationale:
         An include that matched nothing gave an empty picture, exit code 0 and no word (DIA-17, DS-778, DS-848).
       verification VER-00760-1 {
         status: draft
-        title: Integration tests confirm ds render says on stderr that a drawing is empty or of no known kind, and says nothing of one that draws
+        title: Integration tests confirm ds render says on stderr that a drawing is empty, ends well, and says nothing of one that draws
         method: test
         tests:
           tests/integration/drift/ds/app/test_exit_codes.cpp::ExitCodes.AnEmptyDrawingSaysSoAndEndsWell
+      }
+    }
+
+    requirement REQ-00762-1 {
+      tags: render, diagrams
+      status: draft
+      @refines REQ-00006-1
+      title: ds render shall say on stderr that a diagram's kind is none the language has, and draw it as classes
+      rationale:
+        A misspelled kind was drawn as a class diagram with no word (DIA-17, DS-848).
+      verification VER-00762-1 {
+        status: draft
+        title: An integration test confirms ds render says a kind is none, ends well, and says nothing of a kind there is
+        method: test
+        tests:
+          tests/integration/drift/ds/app/test_exit_codes.cpp::ExitCodes.AKindThatIsNoneIsSaidAndDrawnAsClasses
       }
     }
 
