@@ -78,7 +78,7 @@ std::string SequenceBuilder::shortName(const std::string& id) {
 void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine, const std::string& backLine, const std::string& path,
                            int depth, std::set<std::string>& stack) {
   const std::string key = model::Identity(seq.id).withScenario(path).text();
-  if (stack.count(key)) return;  // recursion: drawn once
+  if (stack.count(key)) return;  // recursion: a call of what is being drawn is not expanded inside itself
   stack.insert(key);
   std::map<std::string, int> firstOrder, lastOrder, elseOrder;  // by frame id
   // a path draws only the messages it takes, and only the frames it cannot tell; every branch otherwise
@@ -245,7 +245,7 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
     if (elseOrder.count(f.first)) frame.dividers = {{elseOrder[f.first], "else"}};
     nodes.push_back(frame);
   }
-  stack.erase(seq.id);
+  stack.erase(key);  // the calls being drawn, not those drawn: a callee called again is expanded again (DIA-08)
 }
 
 }  // namespace render
