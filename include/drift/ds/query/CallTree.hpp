@@ -6,18 +6,12 @@
 
 #include "drift/ds/model/Model.hpp"
 #include "drift/ds/query/Calls.hpp"
+#include "drift/ds/query/Exit.hpp"
+#include "drift/ds/query/ExitFlow.hpp"
 
 namespace drift {
 namespace ds {
 namespace query {
-
-/// One way out of a call (DS-675): a return or a fail that ends a scenario, where it starts, as it reaches a caller.
-struct Exit {
-  std::string scenario;  ///< the scenario it ends, or the condition it is under
-  std::string value;     ///< what it returns; "" for a fail
-  std::string fails;     ///< the failure; "" for a return
-  std::string from;      ///< the function it starts in; "" when it starts in the call itself
-};
 
 /// One call of a call tree (DS-675): what it calls as written and, when the design declares it, what that is; the
 /// calls it makes in turn, in the order written; the exits that start in it and the ones that pass up through it.
@@ -49,10 +43,8 @@ class CallTree {
   static std::string labelOf(const std::vector<std::string>& fragments);
 
  private:
-  /// One node, its children grown while levels remain; `path` holds the functions above it.
-  CallNode grow(CallNode node, std::vector<std::string>& path, int levels) const;
-  /// The exits that start in the behaviours of `subject`: a return or a fail that ends a scenario, and every fail.
-  std::vector<Exit> starts(const std::string& subject) const;
+  /// One node, its children grown while levels remain, and how its function can end; `path` holds the functions above it.
+  CallNode grow(CallNode node, std::vector<std::string>& path, int levels, const ExitFlow& flow) const;
 
   const model::Model& model_;
   const Calls calls_;

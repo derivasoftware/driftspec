@@ -9,6 +9,7 @@
 #include "drift/core/render/Ir.hpp"
 #include "drift/ds/check/Report.hpp"
 #include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/model/Walkthrough.hpp"
 #include "drift/ds/query/Query.hpp"
 #include "drift/ds/render/IrExport.hpp"
 #include "drift/ds/render/Look.hpp"
@@ -58,10 +59,14 @@ class SeeDesign : public IUseCase {
   /// One diagram in the format asked: its IR, layout and cells described into the sink, its drawing in svg or text
   /// handed to it as a verbatim text. Asked whole, one that reads a file that did not read whole is not drawn (DS-433).
   Outcome drawn(const model::Model& model, const std::string& format, const Request& request, drift::core::emit::ISink& sink) const;
+  /// A walkthrough as text (DS-857): its title, then each step numbered, with the diagram it shows and what it says.
+  static std::string steps(const model::Walkthrough& walk);
   /// A diagram drawn in svg, through render's Drawings (DS-470), or in text, wrapped to the width asked and in colour
-  /// when asked; none when the workspace has no diagram of that name.
-  std::optional<std::string> picture(const model::Model& model, const std::string& format, const std::string& name,
-                                     const Request& request) const;
+  /// when asked.
+  std::string picture(const drift::core::render::IrDocument& document, const std::string& format, const Request& request) const;
+  /// What the reader of a drawing is told beside it (REQ-00760-1, REQ-00762-1): that it is empty and why, and that its kind is none
+  /// the language has, so it is drawn as classes; "" when neither.
+  std::string warning(const drift::core::render::IrDocument& document) const;
   /// The formats it is asked in, for a message.
   static std::vector<std::string> formats();
 

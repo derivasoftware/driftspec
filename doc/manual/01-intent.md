@@ -9,7 +9,7 @@ else points at them.
 
 Everything in a design points at the requirement it serves, and a link is always written inside
 the thing that points: an `@` word and the id of what it points at. This small shop has every kind
-of link, each marked with a comment; the drawing beside it shows them as arrows.
+of link, each marked with a comment; its drawing shows them as arrows.
 
 ```ds
 package shop {
@@ -283,7 +283,8 @@ requirement nothing satisfies or nothing proves.
 `for` ranges over one kind. A column has a one-word name and either reads a field of the row
 (`r.title`, `r.id`) or finds what the row is related to (`x where x satisfies r`): a bare `x`
 writes the short names of all it finds in one cell, and `x.id` writes each full identity in a
-row of its own. Constraints get a table of their own, with `x where x constrained-by c`.
+row of its own, or one row with an empty cell when it finds none. The `where` stands on that column's own line: a `where`
+on a line of its own, under the `for` or under any column, filters the rows. Constraints get a table of their own, with `x where x constrained-by c`.
 A column also reads what the row's entity is, as a rule does: `name(r)`, `id(r)` or `kind(r)`.
 
 ```ds

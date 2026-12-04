@@ -130,6 +130,30 @@ diagram IF_Shell {
 }
 ```
 
+The same two words serve every kind of interface. For an HTTP API, `command:` says how an operation is called, and
+`exit <code>:` names the scenario an answer stands for. There are no separate words for a method, a path or a status.
+
+```ds
+package links {
+  interface web {
+    kind: http
+    operation open(code: string) -> string {
+      command: GET /{code}
+      exit 200: default
+      exit 404: unknown
+    }
+  }
+
+  sequence web::open {
+    return code
+  }
+
+  sequence web::open / unknown {
+    return code
+  }
+}
+```
+
 A box that goes through an interface of another says so with `@consumes`, and the arrow between
 the two tells which interface it is when you point at it.
 

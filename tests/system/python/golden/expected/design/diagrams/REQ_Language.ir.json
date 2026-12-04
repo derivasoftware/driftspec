@@ -712,7 +712,7 @@
       "kind": "box",
       "label": "REQ-00012-1",
       "refs": {
-        "location": "design/ds/language.ds:13"
+        "location": "ds/language.ds:13"
       },
       "sections": [
         [
@@ -730,7 +730,7 @@
       "kind": "box",
       "label": "REQ-00013-1",
       "refs": {
-        "location": "design/ds/language.ds:186"
+        "location": "ds/language.ds:186"
       },
       "sections": [
         [
@@ -747,7 +747,7 @@
       "kind": "box",
       "label": "REQ-00014-1",
       "refs": {
-        "location": "design/ds/language.ds:201"
+        "location": "ds/language.ds:201"
       },
       "sections": [
         [
@@ -764,7 +764,7 @@
       "kind": "box",
       "label": "REQ-00015-1",
       "refs": {
-        "location": "design/ds/language.ds:215"
+        "location": "ds/language.ds:215"
       },
       "sections": [
         [
@@ -781,7 +781,7 @@
       "kind": "box",
       "label": "REQ-00017-2",
       "refs": {
-        "location": "design/ds/language.ds:243"
+        "location": "ds/language.ds:243"
       },
       "sections": [
         [
@@ -799,7 +799,7 @@
       "kind": "box",
       "label": "REQ-00018-1",
       "refs": {
-        "location": "design/ds/language.ds:287"
+        "location": "ds/language.ds:287"
       },
       "sections": [
         [
@@ -817,7 +817,7 @@
       "kind": "box",
       "label": "REQ-00019-1",
       "refs": {
-        "location": "design/ds/language.ds:303"
+        "location": "ds/language.ds:303"
       },
       "sections": [
         [
@@ -833,7 +833,7 @@
       "kind": "box",
       "label": "REQ-00020-2",
       "refs": {
-        "location": "design/ds/language.ds:315"
+        "location": "ds/language.ds:315"
       },
       "sections": [
         [
@@ -851,7 +851,7 @@
       "kind": "box",
       "label": "REQ-00021-1",
       "refs": {
-        "location": "design/ds/language.ds:498"
+        "location": "ds/language.ds:498"
       },
       "sections": [
         [
@@ -868,7 +868,7 @@
       "kind": "box",
       "label": "REQ-00022-1",
       "refs": {
-        "location": "design/ds/language.ds:512"
+        "location": "ds/language.ds:512"
       },
       "sections": [
         [
@@ -884,7 +884,7 @@
       "kind": "box",
       "label": "REQ-00023-1",
       "refs": {
-        "location": "design/ds/language.ds:525"
+        "location": "ds/language.ds:525"
       },
       "sections": [
         [
@@ -902,7 +902,7 @@
       "kind": "box",
       "label": "REQ-00024-3",
       "refs": {
-        "location": "design/ds/language.ds:541"
+        "location": "ds/language.ds:541"
       },
       "sections": [
         [
@@ -920,7 +920,7 @@
       "kind": "box",
       "label": "REQ-00025-1",
       "refs": {
-        "location": "design/ds/language.ds:601"
+        "location": "ds/language.ds:601"
       },
       "sections": [
         [
@@ -936,7 +936,7 @@
       "kind": "box",
       "label": "REQ-00026-2",
       "refs": {
-        "location": "design/ds/language.ds:615"
+        "location": "ds/language.ds:615"
       },
       "sections": [
         [
@@ -953,7 +953,7 @@
       "kind": "box",
       "label": "REQ-00028-2",
       "refs": {
-        "location": "design/ds/language.ds:665"
+        "location": "ds/language.ds:665"
       },
       "sections": [
         [
@@ -972,7 +972,7 @@
       "kind": "box",
       "label": "REQ-00029-2",
       "refs": {
-        "location": "design/ds/language.ds:694"
+        "location": "ds/language.ds:694"
       },
       "sections": [
         [
@@ -991,7 +991,7 @@
       "kind": "box",
       "label": "REQ-00030-1",
       "refs": {
-        "location": "design/ds/language.ds:716"
+        "location": "ds/language.ds:716"
       },
       "sections": [
         [
@@ -1008,7 +1008,7 @@
       "kind": "box",
       "label": "REQ-00031-2",
       "refs": {
-        "location": "design/ds/language.ds:730"
+        "location": "ds/language.ds:730"
       },
       "sections": [
         [
@@ -1024,7 +1024,7 @@
       "kind": "box",
       "label": "REQ-00032-2",
       "refs": {
-        "location": "design/ds/language.ds:746"
+        "location": "ds/language.ds:746"
       },
       "sections": [
         [
@@ -1041,7 +1041,7 @@
       "kind": "box",
       "label": "REQ-00033-1",
       "refs": {
-        "location": "design/ds/language.ds:781"
+        "location": "ds/language.ds:781"
       },
       "sections": [
         [
@@ -1057,7 +1057,7 @@
       "kind": "box",
       "label": "REQ-00034-1",
       "refs": {
-        "location": "design/ds/language.ds:894"
+        "location": "ds/language.ds:894"
       },
       "sections": [
         [
@@ -1073,7 +1073,7 @@
       "kind": "box",
       "label": "REQ-00035-1",
       "refs": {
-        "location": "design/ds/language.ds:907"
+        "location": "ds/language.ds:907"
       },
       "sections": [
         [
@@ -1091,7 +1091,7 @@
       "kind": "box",
       "label": "REQ-00036-2",
       "refs": {
-        "location": "design/ds/language.ds:920"
+        "location": "ds/language.ds:920"
       },
       "sections": [
         [
@@ -1109,7 +1109,7 @@
       "kind": "box",
       "label": "REQ-00037-1",
       "refs": {
-        "location": "design/ds/language.ds:1323"
+        "location": "ds/language.ds:1323"
       },
       "sections": [
         [
@@ -1127,7 +1127,7 @@
       "kind": "box",
       "label": "REQ-00038-2",
       "refs": {
-        "location": "design/ds/language.ds:1359"
+        "location": "ds/language.ds:1359"
       },
       "sections": [
         [
@@ -1146,7 +1146,7 @@
       "kind": "box",
       "label": "REQ-00039-1",
       "refs": {
-        "location": "design/ds/language.ds:1382"
+        "location": "ds/language.ds:1382"
       },
       "sections": [
         [
@@ -1162,7 +1162,7 @@
       "kind": "box",
       "label": "REQ-00040-1",
       "refs": {
-        "location": "design/ds/language.ds:1395"
+        "location": "ds/language.ds:1395"
       },
       "sections": [
         [
@@ -1180,7 +1180,7 @@
       "kind": "box",
       "label": "REQ-00042-1",
       "refs": {
-        "location": "design/ds/language.ds:1704"
+        "location": "ds/language.ds:1704"
       },
       "sections": [
         [
@@ -1197,7 +1197,7 @@
       "kind": "box",
       "label": "REQ-00043-1",
       "refs": {
-        "location": "design/ds/language.ds:1717"
+        "location": "ds/language.ds:1717"
       },
       "sections": [
         [
@@ -1214,7 +1214,7 @@
       "kind": "box",
       "label": "REQ-00044-1",
       "refs": {
-        "location": "design/ds/language.ds:1767"
+        "location": "ds/language.ds:1767"
       },
       "sections": [
         [
@@ -1232,7 +1232,7 @@
       "kind": "box",
       "label": "REQ-00045-1",
       "refs": {
-        "location": "design/ds/language.ds:1884"
+        "location": "ds/language.ds:1884"
       },
       "sections": [
         [
@@ -1251,7 +1251,7 @@
       "kind": "box",
       "label": "REQ-00047-1",
       "refs": {
-        "location": "design/ds/language.ds:1901"
+        "location": "ds/language.ds:1901"
       },
       "sections": [
         [
@@ -1268,7 +1268,7 @@
       "kind": "box",
       "label": "REQ-00048-1",
       "refs": {
-        "location": "design/ds/language.ds:1915"
+        "location": "ds/language.ds:1915"
       },
       "sections": [
         [
@@ -1285,7 +1285,7 @@
       "kind": "box",
       "label": "REQ-00049-3",
       "refs": {
-        "location": "design/ds/language.ds:1954"
+        "location": "ds/language.ds:1954"
       },
       "sections": [
         [
@@ -1302,7 +1302,7 @@
       "kind": "box",
       "label": "REQ-00050-1",
       "refs": {
-        "location": "design/ds/language.ds:2458"
+        "location": "ds/language.ds:2458"
       },
       "sections": [
         [
@@ -1319,7 +1319,7 @@
       "kind": "box",
       "label": "REQ-00051-1",
       "refs": {
-        "location": "design/grammar/grammar.ds:7"
+        "location": "grammar/grammar.ds:7"
       },
       "sections": [
         [
@@ -1335,7 +1335,7 @@
       "kind": "box",
       "label": "REQ-00052-1",
       "refs": {
-        "location": "design/grammar/grammar.ds:35"
+        "location": "grammar/grammar.ds:35"
       },
       "sections": [
         [
@@ -1351,7 +1351,7 @@
       "kind": "box",
       "label": "REQ-00053-2",
       "refs": {
-        "location": "design/ds/language.ds:115"
+        "location": "ds/language.ds:115"
       },
       "sections": [
         [
@@ -1368,7 +1368,7 @@
       "kind": "box",
       "label": "REQ-00054-2",
       "refs": {
-        "location": "design/ds/language.ds:827"
+        "location": "ds/language.ds:827"
       },
       "sections": [
         [
@@ -1386,7 +1386,7 @@
       "kind": "box",
       "label": "REQ-00055-2",
       "refs": {
-        "location": "design/ds/language.ds:849"
+        "location": "ds/language.ds:849"
       },
       "sections": [
         [
@@ -1403,7 +1403,7 @@
       "kind": "box",
       "label": "REQ-00056-1",
       "refs": {
-        "location": "design/ds/language.ds:863"
+        "location": "ds/language.ds:863"
       },
       "sections": [
         [
@@ -1421,7 +1421,7 @@
       "kind": "box",
       "label": "REQ-00057-1",
       "refs": {
-        "location": "design/ds/language.ds:880"
+        "location": "ds/language.ds:880"
       },
       "sections": [
         [
@@ -1437,7 +1437,7 @@
       "kind": "box",
       "label": "REQ-00058-3",
       "refs": {
-        "location": "design/ds/language.ds:1292"
+        "location": "ds/language.ds:1292"
       },
       "sections": [
         [
@@ -1455,7 +1455,7 @@
       "kind": "box",
       "label": "REQ-00059-2",
       "refs": {
-        "location": "design/ds/language.ds:1102"
+        "location": "ds/language.ds:1102"
       },
       "sections": [
         [
@@ -1473,7 +1473,7 @@
       "kind": "box",
       "label": "REQ-00060-1",
       "refs": {
-        "location": "design/ds/language.ds:1123"
+        "location": "ds/language.ds:1123"
       },
       "sections": [
         [
@@ -1492,7 +1492,7 @@
       "kind": "box",
       "label": "REQ-00061-1",
       "refs": {
-        "location": "design/ds/language.ds:1146"
+        "location": "ds/language.ds:1146"
       },
       "sections": [
         [
@@ -1511,7 +1511,7 @@
       "kind": "box",
       "label": "REQ-00062-1",
       "refs": {
-        "location": "design/ds/language.ds:2308"
+        "location": "ds/language.ds:2308"
       },
       "sections": [
         [
@@ -1529,7 +1529,7 @@
       "kind": "box",
       "label": "REQ-00063-1",
       "refs": {
-        "location": "design/ds/language.ds:796"
+        "location": "ds/language.ds:796"
       },
       "sections": [
         [
@@ -1546,7 +1546,7 @@
       "kind": "box",
       "label": "REQ-00064-5",
       "refs": {
-        "location": "design/ds/language.ds:2153"
+        "location": "ds/language.ds:2153"
       },
       "sections": [
         [
@@ -1564,7 +1564,7 @@
       "kind": "box",
       "label": "REQ-00065-1",
       "refs": {
-        "location": "design/ds/language.ds:1166"
+        "location": "ds/language.ds:1166"
       },
       "sections": [
         [
@@ -1582,7 +1582,7 @@
       "kind": "box",
       "label": "REQ-00066-1",
       "refs": {
-        "location": "design/ds/language.ds:31"
+        "location": "ds/language.ds:31"
       },
       "sections": [
         [
@@ -1601,7 +1601,7 @@
       "kind": "box",
       "label": "REQ-00067-1",
       "refs": {
-        "location": "design/ds/language.ds:66"
+        "location": "ds/language.ds:66"
       },
       "sections": [
         [
@@ -1618,7 +1618,7 @@
       "kind": "box",
       "label": "REQ-00081-1",
       "refs": {
-        "location": "design/ds/language.ds:439"
+        "location": "ds/language.ds:439"
       },
       "sections": [
         [
@@ -1637,7 +1637,7 @@
       "kind": "box",
       "label": "REQ-00082-1",
       "refs": {
-        "location": "design/ds/language.ds:467"
+        "location": "ds/language.ds:467"
       },
       "sections": [
         [
@@ -1655,7 +1655,7 @@
       "kind": "box",
       "label": "REQ-00084-1",
       "refs": {
-        "location": "design/ds/language.ds:261"
+        "location": "ds/language.ds:261"
       },
       "sections": [
         [
@@ -1674,7 +1674,7 @@
       "kind": "box",
       "label": "REQ-00088-1",
       "refs": {
-        "location": "design/ds/language.ds:336"
+        "location": "ds/language.ds:336"
       },
       "sections": [
         [
@@ -1692,7 +1692,7 @@
       "kind": "box",
       "label": "REQ-00093-1",
       "refs": {
-        "location": "design/ds/language.ds:362"
+        "location": "ds/language.ds:362"
       },
       "sections": [
         [
@@ -1711,7 +1711,7 @@
       "kind": "box",
       "label": "REQ-00094-2",
       "refs": {
-        "location": "design/ds/language.ds:387"
+        "location": "ds/language.ds:387"
       },
       "sections": [
         [
@@ -1731,7 +1731,7 @@
       "kind": "box",
       "label": "REQ-00095-2",
       "refs": {
-        "location": "design/ds/language.ds:1559"
+        "location": "ds/language.ds:1559"
       },
       "sections": [
         [
@@ -1751,7 +1751,7 @@
       "kind": "box",
       "label": "REQ-00096-1",
       "refs": {
-        "location": "design/ds/language.ds:1620"
+        "location": "ds/language.ds:1620"
       },
       "sections": [
         [
@@ -1769,7 +1769,7 @@
       "kind": "box",
       "label": "REQ-00097-1",
       "refs": {
-        "location": "design/ds/language.ds:1655"
+        "location": "ds/language.ds:1655"
       },
       "sections": [
         [
@@ -1788,7 +1788,7 @@
       "kind": "box",
       "label": "REQ-00098-1",
       "refs": {
-        "location": "design/ds/language.ds:1680"
+        "location": "ds/language.ds:1680"
       },
       "sections": [
         [
@@ -1807,7 +1807,7 @@
       "kind": "box",
       "label": "REQ-00101-1",
       "refs": {
-        "location": "design/ds/language.ds:762"
+        "location": "ds/language.ds:762"
       },
       "sections": [
         [
@@ -1824,7 +1824,7 @@
       "kind": "box",
       "label": "REQ-00108-1",
       "refs": {
-        "location": "design/ds/language.ds:1337"
+        "location": "ds/language.ds:1337"
       },
       "sections": [
         [
@@ -1842,7 +1842,7 @@
       "kind": "box",
       "label": "REQ-00109-2",
       "refs": {
-        "location": "design/ds/language.ds:1410"
+        "location": "ds/language.ds:1410"
       },
       "sections": [
         [
@@ -1860,7 +1860,7 @@
       "kind": "box",
       "label": "REQ-00110-1",
       "refs": {
-        "location": "design/ds/language.ds:1196"
+        "location": "ds/language.ds:1196"
       },
       "sections": [
         [
@@ -1878,7 +1878,7 @@
       "kind": "box",
       "label": "REQ-00111-1",
       "refs": {
-        "location": "design/ds/language.ds:1221"
+        "location": "ds/language.ds:1221"
       },
       "sections": [
         [
@@ -1896,7 +1896,7 @@
       "kind": "box",
       "label": "REQ-00112-1",
       "refs": {
-        "location": "design/ds/language.ds:1248"
+        "location": "ds/language.ds:1248"
       },
       "sections": [
         [
@@ -1914,7 +1914,7 @@
       "kind": "box",
       "label": "REQ-00114-1",
       "refs": {
-        "location": "design/ds/language.ds:1782"
+        "location": "ds/language.ds:1782"
       },
       "sections": [
         [
@@ -1932,7 +1932,7 @@
       "kind": "box",
       "label": "REQ-00115-2",
       "refs": {
-        "location": "design/ds/language.ds:87"
+        "location": "ds/language.ds:87"
       },
       "sections": [
         [
@@ -1949,7 +1949,7 @@
       "kind": "box",
       "label": "REQ-00116-1",
       "refs": {
-        "location": "design/ds/language.ds:1928"
+        "location": "ds/language.ds:1928"
       },
       "sections": [
         [
@@ -1968,7 +1968,7 @@
       "kind": "box",
       "label": "REQ-00117-1",
       "refs": {
-        "location": "design/ds/language.ds:1596"
+        "location": "ds/language.ds:1596"
       },
       "sections": [
         [
@@ -1986,7 +1986,7 @@
       "kind": "box",
       "label": "REQ-00118-1",
       "refs": {
-        "location": "design/ds/language.ds:1803"
+        "location": "ds/language.ds:1803"
       },
       "sections": [
         [
@@ -2005,7 +2005,7 @@
       "kind": "box",
       "label": "REQ-00119-2",
       "refs": {
-        "location": "design/ds/language.ds:415"
+        "location": "ds/language.ds:415"
       },
       "sections": [
         [
@@ -2024,7 +2024,7 @@
       "kind": "box",
       "label": "REQ-00120-1",
       "refs": {
-        "location": "design/ds/language.ds:2109"
+        "location": "ds/language.ds:2109"
       },
       "sections": [
         [
@@ -2041,7 +2041,7 @@
       "kind": "box",
       "label": "REQ-00121-1",
       "refs": {
-        "location": "design/ds/language.ds:2130"
+        "location": "ds/language.ds:2130"
       },
       "sections": [
         [
@@ -2060,7 +2060,7 @@
       "kind": "box",
       "label": "REQ-00122-1",
       "refs": {
-        "location": "design/ds/language.ds:2436"
+        "location": "ds/language.ds:2436"
       },
       "sections": [
         [
@@ -2078,7 +2078,7 @@
       "kind": "box",
       "label": "REQ-00123-1",
       "refs": {
-        "location": "design/ds/language.ds:1271"
+        "location": "ds/language.ds:1271"
       },
       "sections": [
         [
@@ -2096,7 +2096,7 @@
       "kind": "box",
       "label": "REQ-00124-1",
       "refs": {
-        "location": "design/ds/language.ds:1856"
+        "location": "ds/language.ds:1856"
       },
       "sections": [
         [
@@ -2114,7 +2114,7 @@
       "kind": "box",
       "label": "REQ-00125-1",
       "refs": {
-        "location": "design/ds/language.ds:1742"
+        "location": "ds/language.ds:1742"
       },
       "sections": [
         [
@@ -2132,7 +2132,7 @@
       "kind": "box",
       "label": "REQ-00126-1",
       "refs": {
-        "location": "design/ds/language.ds:2188"
+        "location": "ds/language.ds:2188"
       },
       "sections": [
         [
@@ -2150,7 +2150,7 @@
       "kind": "box",
       "label": "REQ-00127-1",
       "refs": {
-        "location": "design/ds/language.ds:2216"
+        "location": "ds/language.ds:2216"
       },
       "sections": [
         [
@@ -2167,7 +2167,7 @@
       "kind": "box",
       "label": "REQ-00128-1",
       "refs": {
-        "location": "design/ds/language.ds:2237"
+        "location": "ds/language.ds:2237"
       },
       "sections": [
         [
@@ -2184,7 +2184,7 @@
       "kind": "box",
       "label": "REQ-00129-1",
       "refs": {
-        "location": "design/ds/language.ds:1990"
+        "location": "ds/language.ds:1990"
       },
       "sections": [
         [
@@ -2203,7 +2203,7 @@
       "kind": "box",
       "label": "REQ-00130-1",
       "refs": {
-        "location": "design/ds/language.ds:2026"
+        "location": "ds/language.ds:2026"
       },
       "sections": [
         [
@@ -2222,7 +2222,7 @@
       "kind": "box",
       "label": "REQ-00131-1",
       "refs": {
-        "location": "design/ds/language.ds:2057"
+        "location": "ds/language.ds:2057"
       },
       "sections": [
         [
@@ -2240,7 +2240,7 @@
       "kind": "box",
       "label": "REQ-00132-1",
       "refs": {
-        "location": "design/ds/language.ds:946"
+        "location": "ds/language.ds:946"
       },
       "sections": [
         [
@@ -2258,7 +2258,7 @@
       "kind": "box",
       "label": "REQ-00133-2",
       "refs": {
-        "location": "design/ds/language.ds:972"
+        "location": "ds/language.ds:972"
       },
       "sections": [
         [
@@ -2276,7 +2276,7 @@
       "kind": "box",
       "label": "REQ-00134-1",
       "refs": {
-        "location": "design/ds/language.ds:995"
+        "location": "ds/language.ds:995"
       },
       "sections": [
         [
@@ -2294,7 +2294,7 @@
       "kind": "box",
       "label": "REQ-00135-1",
       "refs": {
-        "location": "design/ds/language.ds:1016"
+        "location": "ds/language.ds:1016"
       },
       "sections": [
         [
@@ -2313,7 +2313,7 @@
       "kind": "box",
       "label": "REQ-00136-1",
       "refs": {
-        "location": "design/ds/language.ds:1044"
+        "location": "ds/language.ds:1044"
       },
       "sections": [
         [
@@ -2332,7 +2332,7 @@
       "kind": "box",
       "label": "REQ-00137-1",
       "refs": {
-        "location": "design/ds/language.ds:2259"
+        "location": "ds/language.ds:2259"
       },
       "sections": [
         [
@@ -2351,7 +2351,7 @@
       "kind": "box",
       "label": "REQ-00138-1",
       "refs": {
-        "location": "design/ds/language.ds:1079"
+        "location": "ds/language.ds:1079"
       },
       "sections": [
         [
@@ -2368,7 +2368,7 @@
       "kind": "box",
       "label": "REQ-00139-1",
       "refs": {
-        "location": "design/ds/language.ds:2076"
+        "location": "ds/language.ds:2076"
       },
       "sections": [
         [
@@ -2386,7 +2386,7 @@
       "kind": "box",
       "label": "REQ-00140-1",
       "refs": {
-        "location": "design/ds/language.ds:1435"
+        "location": "ds/language.ds:1435"
       },
       "sections": [
         [
@@ -2404,7 +2404,7 @@
       "kind": "box",
       "label": "REQ-00141-1",
       "refs": {
-        "location": "design/ds/language.ds:1461"
+        "location": "ds/language.ds:1461"
       },
       "sections": [
         [
@@ -2422,7 +2422,7 @@
       "kind": "box",
       "label": "REQ-00142-1",
       "refs": {
-        "location": "design/ds/language.ds:1486"
+        "location": "ds/language.ds:1486"
       },
       "sections": [
         [
@@ -2439,7 +2439,7 @@
       "kind": "box",
       "label": "REQ-00143-1",
       "refs": {
-        "location": "design/ds/language.ds:1509"
+        "location": "ds/language.ds:1509"
       },
       "sections": [
         [
@@ -2457,7 +2457,7 @@
       "kind": "box",
       "label": "REQ-00144-1",
       "refs": {
-        "location": "design/ds/language.ds:2330"
+        "location": "ds/language.ds:2330"
       },
       "sections": [
         [
@@ -2474,7 +2474,7 @@
       "kind": "box",
       "label": "REQ-00145-1",
       "refs": {
-        "location": "design/ds/language.ds:1527"
+        "location": "ds/language.ds:1527"
       },
       "sections": [
         [
@@ -2492,7 +2492,7 @@
       "kind": "box",
       "label": "REQ-00146-1",
       "refs": {
-        "location": "design/ds/language.ds:2348"
+        "location": "ds/language.ds:2348"
       },
       "sections": [
         [
@@ -2509,7 +2509,7 @@
       "kind": "box",
       "label": "REQ-00147-2",
       "refs": {
-        "location": "design/ds/language.ds:2365"
+        "location": "ds/language.ds:2365"
       },
       "sections": [
         [
@@ -2528,7 +2528,7 @@
       "kind": "box",
       "label": "REQ-00148-2",
       "refs": {
-        "location": "design/ds/language.ds:2390"
+        "location": "ds/language.ds:2390"
       },
       "sections": [
         [
@@ -2546,7 +2546,7 @@
       "kind": "box",
       "label": "REQ-00154-1",
       "refs": {
-        "location": "design/ds/language.ds:2408"
+        "location": "ds/language.ds:2408"
       },
       "sections": [
         [
@@ -2564,7 +2564,7 @@
       "kind": "box",
       "label": "REQ-00155-1",
       "refs": {
-        "location": "design/ds/language.ds:2286"
+        "location": "ds/language.ds:2286"
       },
       "sections": [
         [
@@ -2583,7 +2583,7 @@
       "kind": "box",
       "label": "REQ-00164-1",
       "refs": {
-        "location": "design/ds/language.ds:146"
+        "location": "ds/language.ds:146"
       },
       "sections": [
         [
@@ -2601,7 +2601,7 @@
       "kind": "box",
       "label": "REQ-00168-1",
       "refs": {
-        "location": "design/ds/language.ds:1827"
+        "location": "ds/language.ds:1827"
       },
       "sections": [
         [
@@ -2621,7 +2621,7 @@
       "kind": "box",
       "label": "REQ-00169-2",
       "refs": {
-        "location": "design/ds/language.ds:568"
+        "location": "ds/language.ds:568"
       },
       "sections": [
         [
@@ -2639,7 +2639,7 @@
       "kind": "box",
       "label": "REQ-00170-1",
       "refs": {
-        "location": "design/ds/language.ds:637"
+        "location": "ds/language.ds:637"
       },
       "sections": [
         [
@@ -2657,7 +2657,7 @@
       "kind": "box",
       "label": "REQ-00171-1",
       "refs": {
-        "location": "design/ds/bind.ds:58"
+        "location": "ds/bind.ds:58"
       },
       "sections": [
         [
@@ -2675,7 +2675,7 @@
       "kind": "box",
       "label": "REQ-00172-1",
       "refs": {
-        "location": "design/ds/bind.ds:81"
+        "location": "ds/bind.ds:81"
       },
       "sections": [
         [
@@ -2692,7 +2692,7 @@
       "kind": "box",
       "label": "REQ-00173-1",
       "refs": {
-        "location": "design/ds/bind.ds:102"
+        "location": "ds/bind.ds:102"
       },
       "sections": [
         [
@@ -2710,7 +2710,7 @@
       "kind": "box",
       "label": "REQ-00174-1",
       "refs": {
-        "location": "design/ds/model.ds:457"
+        "location": "ds/model.ds:457"
       },
       "sections": [
         [
@@ -2727,7 +2727,7 @@
       "kind": "box",
       "label": "REQ-00178-1",
       "refs": {
-        "location": "design/ds/text.ds:9"
+        "location": "ds/text.ds:9"
       },
       "sections": [
         [
@@ -2744,7 +2744,7 @@
       "kind": "box",
       "label": "REQ-00179-1",
       "refs": {
-        "location": "design/ds/text.ds:30"
+        "location": "ds/text.ds:30"
       },
       "sections": [
         [
@@ -2760,7 +2760,7 @@
       "kind": "box",
       "label": "REQ-00180-1",
       "refs": {
-        "location": "design/ds/axis.ds:14"
+        "location": "ds/axis.ds:14"
       },
       "sections": [
         [
@@ -2778,7 +2778,7 @@
       "kind": "box",
       "label": "REQ-00181-1",
       "refs": {
-        "location": "design/ds/axis.ds:35"
+        "location": "ds/axis.ds:35"
       },
       "sections": [
         [
@@ -2795,7 +2795,7 @@
       "kind": "box",
       "label": "REQ-00192-1",
       "refs": {
-        "location": "design/ds/check.ds:16"
+        "location": "ds/check.ds:16"
       },
       "sections": [
         [

@@ -1,0 +1,5 @@
+manual --json  # the catalogue of findings gains E-ANNOTATION-IN-TYPE (DS-800)
+manual codes  # the catalogue of findings gains E-ANNOTATION-IN-TYPE (DS-800)
+manual codes --json  # the catalogue of findings gains E-ANNOTATION-IN-TYPE (DS-800)
+manual no such topic  # the catalogue of findings gains E-ANNOTATION-IN-TYPE (DS-800)
+manual no such topic --json  # the catalogue of findings gains E-ANNOTATION-IN-TYPE (DS-800)

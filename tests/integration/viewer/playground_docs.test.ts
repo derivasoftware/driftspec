@@ -37,13 +37,49 @@ const paint = (e: any, shown: string[], tab = 'docs') => {
     (s: string) => s, (topic: string) => shown.push(topic));
 };
 const later = () => new Promise((r) => setTimeout(r, 20));
+// until this test's engine has loaded its ds.js and waits for go804, however long the import takes (DS-873): a fixed
+// wait lost the race on a busy runner, and go804 was not yet a function, or still the last test's
+const loaded = async () => {
+  while (typeof (globalThis as any).go804 !== 'function') await new Promise((r) => setTimeout(r, 5));
+};
+
+// the page's openDocs and engineLabel, with the words of the page standing in
+const said = (e: any, asked: any = e.manual) => {
+  const page: Record<string, any> = {};
+  const $ = (id: string) => (page[id] ??= { innerHTML: '', textContent: '', querySelectorAll: () => [] });
+  const words: Record<string, string> = { noEngine: 'no engine', engineWasm: 'engine: wasm', engineDev: 'engine: dev server' };
+  const made = new Function('$', 'document', 'location', 'ready', 'manual', 'escapeHtml', 'showDoc', 'ui',
+    `${painting}\nreturn { openDocs, engineLabel };`)($, { body: { dataset: { tab: 'docs' } } }, { search: '' }, e.ready, asked,
+    (s: string) => s, () => undefined, (k: string) => words[k]);
+  return { page, ...made };
+};
+
+describe('what the page says of its engine', () => {
+  test('its version beside its name, and none when the engine says none', () => {
+    const label = (version?: string) => said({ ready: Promise.resolve() }, () => ({ guides: [], version })).engineLabel;
+    assert.equal(label('0.3.0')('wasm'), 'engine: wasm 0.3.0');
+    assert.equal(label('0.3.0')('dev'), 'engine: dev server 0.3.0');
+    assert.equal(label()('wasm'), 'engine: wasm');
+  });
+
+  test('in the Docs tab, why it cannot start', async () => {
+    const e = await engine('export default async () => { throw new Error("no wasm"); };');
+    const { page, openDocs } = said(e);
+    const opened = openDocs();
+    await assert.rejects(e.start(), /no wasm/);
+    await opened;
+    assert.equal(page.docpage.textContent, 'no engine: no wasm');
+  });
+});
 
 describe('the Docs tab', () => {
   test('painted before the engine has started, waits and shows the guide of the address', async () => {
     const e = await engine(GUIDES);
     const shown: string[] = [];
     const painted = paint(e, shown)();
+    delete (globalThis as any).go804;
     const started = e.start();
+    await loaded();
     await later();
     assert.deepEqual(shown, []);
     (globalThis as any).go804();
@@ -56,12 +92,30 @@ describe('the Docs tab', () => {
     const e = await engine(GUIDES);
     const shown: string[] = [];
     const painted = paint(e, shown, 'home')();
+    delete (globalThis as any).go804;
     const started = e.start();
+    await loaded();
     await later();
     (globalThis as any).go804();
     await started;
     await painted;
     assert.deepEqual(shown, []);
+  });
+
+  test('waits for an engine that is slow to load, however long it takes (DS-873)', async () => {
+    // a ds.js that takes 50 ms to load, as on a busy runner: the fixed 20 ms wait lost this race
+    const e = await engine('await new Promise((w) => setTimeout(w, 50));\n' + GUIDES);
+    const shown: string[] = [];
+    const painted = paint(e, shown)();
+    delete (globalThis as any).go804;
+    const started = e.start();
+    await loaded();
+    await later();
+    assert.deepEqual(shown, []);
+    (globalThis as any).go804();
+    await started;
+    await painted;
+    assert.deepEqual(shown, ['logic']);
   });
 
   test('says why when the engine cannot start', async () => {

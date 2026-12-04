@@ -110,6 +110,16 @@ TEST_F(TestUseCases, AScenarioNoOutcomeNamesIsReported) {
   EXPECT_TRUE(has("W-SCENARIO-NO-OUTCOME"));
 }
 
+TEST_F(TestUseCases, AScenarioOfABranchThatNoOutcomeNamesIsReportedOnce) {
+  load(contract("    operation greet(name: string) -> int : UC-00001-1\n",
+                "  sequence shell::greet {\n    opt no name / empty-name {\n      return 2\n    }\n"
+                "    opt odd / too-long {\n      return 3\n    }\n    opt odder / too-long {\n      return 3\n    }\n    return 0\n  }\n"));
+  int said = 0;
+  for (const auto& code : codes()) said += code == "W-SCENARIO-NO-OUTCOME" ? 1 : 0;
+  EXPECT_EQ(said, 1);
+  EXPECT_FALSE(has("W-USECASE-OUTCOME-UNHANDLED"));  // empty-name is handled, by its branch
+}
+
 TEST_F(TestUseCases, ASpecificUseCaseInheritsTheOutcomesOfItsGeneric) {
   // UC-2 adds nothing of its own: an operation that realises it still owes empty-name
   load(contract("    operation greet(name: string) -> int : UC-00002-1\n", "  sequence shell::greet {\n    return 0\n  }\n",

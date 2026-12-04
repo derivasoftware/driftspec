@@ -6,7 +6,7 @@
       "label": "check(workspace: path)",
       "order": 0,
       "refs": {
-        "location": "design/ds/cli.ds:12"
+        "location": "ds/cli.ds:12"
       },
       "title": "driftspec@ds@cli::check",
       "to": "driftspec@ds@cli"
@@ -18,8 +18,8 @@
       "order": 1,
       "refs": {
         "expands": "driftspec@ds@app::main::sequence/check-errors",
-        "location": "design/ds/cli.ds:65",
-        "span": "2-8"
+        "location": "ds/cli.ds:65",
+        "span": "2-9"
       },
       "title": "driftspec@ds@app::app::main\nexpanded below: main/check-errors",
       "to": "driftspec@ds@app"
@@ -31,8 +31,8 @@
       "order": 2,
       "refs": {
         "expands": "driftspec@ds@app::loadWorkspace::sequence",
-        "location": "design/ds/app.ds:82",
-        "span": "3-7"
+        "location": "ds/app.ds:82",
+        "span": "3-8"
       },
       "title": "driftspec@ds@app::loadWorkspace\nexpanded below: loadWorkspace",
       "to": "driftspec@ds@app"
@@ -43,7 +43,7 @@
       "label": "isDirectory(dir)",
       "order": 3,
       "refs": {
-        "location": "design/ds/app.ds:46"
+        "location": "ds/app.ds:46"
       },
       "title": "driftspec@ds@app::isDirectory",
       "to": "driftspec@ds@app"
@@ -72,7 +72,7 @@
       "order": 6,
       "refs": {
         "expands": "driftspec@ds@app::load::sequence",
-        "location": "design/ds/app.ds:50"
+        "location": "ds/app.ds:50"
       },
       "title": "driftspec@ds@app::load\nexpands to: load",
       "to": "driftspec@ds@app"
@@ -89,7 +89,7 @@
       "dashed": true,
       "from": "driftspec@ds@app",
       "kind": "message",
-      "label": "found",
+      "label": "return true",
       "order": 8,
       "to": "driftspec@ds@app"
     },
@@ -97,8 +97,16 @@
       "dashed": true,
       "from": "driftspec@ds@app",
       "kind": "message",
-      "label": "code",
+      "label": "found",
       "order": 9,
+      "to": "driftspec@ds@app"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@app",
+      "kind": "message",
+      "label": "code = 1",
+      "order": 10,
       "to": "driftspec@ds@cli"
     },
     {
@@ -106,7 +114,7 @@
       "from": "driftspec@ds@cli",
       "kind": "message",
       "label": "none",
-      "order": 10,
+      "order": 11,
       "to": "caller"
     }
   ],
@@ -126,7 +134,7 @@
       "kind": "lifeline",
       "label": "self: cli",
       "refs": {
-        "location": "design/ds/cli.ds:6"
+        "location": "ds/cli.ds:6"
       },
       "title": "driftspec@ds@cli"
     },
@@ -137,7 +145,7 @@
       "kind": "lifeline",
       "label": "app",
       "refs": {
-        "location": "design/ds/app.ds:8"
+        "location": "ds/app.ds:8"
       },
       "title": "driftspec@ds@app"
     },
@@ -148,7 +156,7 @@
       "label": "call main/check-errors",
       "span": [
         2,
-        8
+        9
       ]
     },
     {
@@ -158,7 +166,7 @@
       "label": "call loadWorkspace",
       "span": [
         3,
-        7
+        8
       ]
     },
     {

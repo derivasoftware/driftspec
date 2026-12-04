@@ -36,6 +36,10 @@ class TestTool:
         st = answering(LIVE_STATE)(port, {}, {})
         assert st["version"] == 1 and len(st["findings"]) <= 30 and list(st) == STATE
 
+    def test_a_tool_with_no_session_says_so_and_how_to_start_one(self, free_port):
+        with pytest.raises(ConnectionError, match=f"no live session on port {free_port}.*live_open"):
+            tool(free_port, "live_state", {}, {})
+
     def test_open_refuses_a_port_that_serves_another_workspace(self, session, tmp_path):
         assert tool(session.port, "live_open", {"workspace": str(tmp_path)}, {}).startswith("error: port")
 

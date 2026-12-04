@@ -181,7 +181,8 @@ TEST_F(TestTextOfADesign, EveryDrawingOfADesignIsWrittenAsItIsByTheTextSinkAndRe
     const drift::ds::model::Model& model = loaded.workspace->model();
     const drift::ds::render::IrExport ir(model, metamodel());
     for (const auto& id : ir.diagrams()) {
-      const std::string name = id.substr(id.find("diagram:") + 8);  // ...diagram:NAME
+      const std::string name = id.substr(id.find("diagram:") + 8);   // ...diagram:NAME
+      if (model.find(id)->field("kind") == "walkthrough") continue;  // no single drawing: its steps, or its page (DS-857)
       const drift::core::render::IrDocument diagram = *ir.document(id);
       for (const std::string format : {"svg", "text"}) {
         const auto text = drift::core::emit::SinkFactory::text();
