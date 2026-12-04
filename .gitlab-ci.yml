@@ -78,6 +78,35 @@ cpp-test:
   extends: [.ccache]
   variables:
     DS_JSON_CHECK: "1"
+    # how many test programs run at once (DS-871): one after another, they took 63 s of the job's 83 s
+    TEST_JOBS: "2"
+  # ci-templates' script with its one loop run TEST_JOBS at a time (DS-871). test_integration_drift_ds_check is split
+  # in two halves (gtest's own sharding): it took 29 s alone, each of about 100 tests checking the whole design again.
+  # Each program writes its own log; they are printed in order after, and the job fails if any failed.
+  script:
+    - cmake -S "$CMAKE_SOURCE_DIR" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release
+    - cmake --build "$BUILD_DIR" --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
+    - |
+      set -euo pipefail
+      runs="$BUILD_DIR/test-runs.txt" failed="$BUILD_DIR/test-failed.txt"
+      : > "$runs"; : > "$failed"
+      for test_bin in "$BUILD_DIR"/test_*; do
+        [ -x "$test_bin" ] && [ -f "$test_bin" ] || continue
+        if [ "$(basename "$test_bin")" = test_integration_drift_ds_check ]; then
+          printf '%s 0 2\n%s 1 2\n' "$test_bin" "$test_bin" >> "$runs"
+        else
+          printf '%s 0 1\n' "$test_bin" >> "$runs"
+        fi
+      done
+      run() {
+        local name; name="$(basename "$1")-$2"
+        GTEST_SHARD_INDEX="$2" GTEST_TOTAL_SHARDS="$3" "$1" --gtest_output="xml:$BUILD_DIR/$name.junit.xml" \
+          > "$BUILD_DIR/$name.log" 2>&1 || echo "$name" >> "$FAILED"
+      }
+      export -f run; export BUILD_DIR FAILED="$failed"
+      xargs -P "$TEST_JOBS" -L 1 bash -c 'run "$@"' _ < "$runs"
+      while read -r test_bin index total; do cat "$BUILD_DIR/$(basename "$test_bin")-$index.log"; done < "$runs"
+      [ ! -s "$failed" ] || { echo "failed:"; cat "$failed"; exit 1; }
   artifacts:
     when: always
     paths:
@@ -302,7 +331,9 @@ golden:
 identity:
   extends: [.ccache]
   stage: test
-  needs: [cpp-test]
+  # it builds this merge request's ds itself (about 15 s, from the cache) and so starts with cpp-test, not after its
+  # 63 s of tests (DS-871)
+  needs: []
   rules:
     - if: $ARGOS_ON_DEMAND
       when: never
@@ -333,6 +364,9 @@ identity:
       # the outputs this merge request declares meant to differ: the declarations it adds or changes
       declared=()
       for f in $(git diff --name-only --diff-filter=AMR "$base" HEAD -- 'changelog.d/*.identity'); do declared+=(--declared "$f"); done
+      cmake -S . -B build-ci -DCMAKE_BUILD_TYPE=Release
+      cmake --build build-ci --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}" --target ds
+      # two at a time, as the host's other jobs (the top of this file): four took no less on the shared runners (DS-871)
       IDENTITY_JOBS=2 python3 tools/identity.py "$wt/build-ci/ds" "$CI_PROJECT_DIR/build-ci/ds" --report identity.json "${declared[@]}"
   after_script:
     - git worktree remove --force "$CI_PROJECT_DIR/../identity-base-$CI_JOB_ID" || true
