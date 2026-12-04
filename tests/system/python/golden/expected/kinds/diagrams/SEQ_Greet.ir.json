@@ -130,7 +130,7 @@
       "dashed": true,
       "from": "hola@app::App|app",
       "kind": "message",
-      "label": "code",
+      "label": "code = 0",
       "order": 12,
       "to": "hola@app"
     },
