@@ -107,7 +107,7 @@ TEST_F(TestExitCodes, EachOutcomeOfAVerbEndsInItsExitCode) {
   EXPECT_EQ(weather.err.rfind("weather: not a question ds answers\nquestions: diagrams", 0), 0u) << weather.err;
   const Ran topic = run({"ds", "manual", "no-such-topic"});  // no-topic
   EXPECT_EQ(topic.code, 1);
-  EXPECT_EQ(topic.err.rfind("no page 'no-such-topic' in the manual; there are: ", 0), 0u) << topic.err;
+  EXPECT_EQ(topic.err.rfind("no page 'no-such-topic' in the manual; there are:\n  ", 0), 0u) << topic.err;
   const Ran which = run({"ds", "render", hola, "-f", "svg"});  // bad-usage, the door's
   EXPECT_EQ(which.code, 2);
   EXPECT_EQ(which.err, "which diagram? ds query " + hola + " diagrams lists them\n");
