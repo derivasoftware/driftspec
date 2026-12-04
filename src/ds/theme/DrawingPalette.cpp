@@ -371,11 +371,11 @@ void viewedAsThePlayground(std::map<std::string, std::vector<Token>>& pages_) {
       }
 }
 
-// The dark palette is taken by a drawing inside a page and by a drawing that is the document itself, opened on its own
-// or used as an image, where no element is above it (DS-861).
 // ---- where each value goes, page by page: the stylesheets driftcore's theme fills with the values above
 // The stylesheet of plantuml-render's engine (shared.ts STYLE): one theming contract. Where each value goes; the values
 // are the theme's.
+// The dark palette is taken by a drawing inside a page and by a drawing that is the document itself, opened on its own
+// or used as an image, where no element is above it (DS-861).
 const char* const kDrawing = R"CSS(
   .pr-diagram { font-family: var(--pr-font, {{font-family}}); font-size: {{font-size}}px;
     --pr-text: {{text}}; --pr-muted: {{muted}}; --pr-stroke: {{stroke}}; --pr-edge: {{edge}}; --pr-box-fill: {{box-fill}}; --pr-container-fill: {{container-fill}}; --pr-container-stroke: {{container-stroke}};
