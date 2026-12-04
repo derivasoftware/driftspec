@@ -171,6 +171,16 @@ bool Linker::kindAllowed(const bind::Reference& reference, const std::string& ta
   else if (reference.relation == "inherits" && to->kind == model::Kind::Interface)
     message =
         reference.from + " names the interface " + target + " as its base: a class realises an interface, write @interface " + to->name;
+  else
+    for (const model::AnnotationSpec& a : metamodel_->annotations()) {  // the annotation that does join them (DS-859, LANG-06)
+      // a known annotation, written with its @; not the row of any other word, which only refers
+      if (a.name.size() < 2 || a.name[0] != '@' || a.name[1] == '<' || a.relation == "refers" || a.relation == reference.relation) continue;
+      const model::RelationSpec* fits = metamodel_->relationOf(a.relation);
+      if (fits && metamodel_->joins(*fits, from->kind, to->kind)) {
+        message += "; write " + a.name + " " + reference.target.substr(0, reference.target.find('<'));
+        break;
+      }
+    }
   context_->report(context_->metamodel().finding(model::Code::E_RELATION_KIND, message, reference.location, reference.from));
   return false;
 }
