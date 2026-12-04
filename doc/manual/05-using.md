@@ -34,6 +34,7 @@ ds render examples/shop CL_Shop -f svg   # one diagram drawn: svg, or text for a
 ds query examples/shop coverage          # ask the model: what is still open, and more (below)
 ds export examples/shop                  # the model as JSON, for another tool
 ds manual                                # this manual; ds manual <chapter>, <kind> or <CODE> for one page
+ds skill install                         # this guide and the commands as a skill for an agent (below)
 ```
 
 `ds check` exits with 0 when no finding is an error, with 1 when one is, and with 2 when it is
@@ -198,6 +199,21 @@ Windows, from the Developer Command Prompt of Visual Studio 2022 (its Build Tool
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
+
+## For an agent: a skill
+
+`ds skill` gives an agent this manual as a skill, a `SKILL.md` in the Agent Skills format: its
+name and when to use it, then this guide, every command with its exit codes, and the index of
+the manual.
+
+```bash
+ds skill install                  # writes ~/.claude/skills/driftspec/SKILL.md, making the folder
+ds skill install --dir skills/ds  # writes skills/ds/SKILL.md instead
+ds skill print                    # the same text on stdout, for the agent to put where it decides
+```
+
+The skill is made from the manual of the `ds` that writes it, so it says what `ds manual` says.
+After `ds` is updated, `ds skill install` writes it again. `ds manual skill` shows the same page.
 
 ## In your editor: the language server
 

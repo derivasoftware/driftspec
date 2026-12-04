@@ -13,10 +13,11 @@ std::unique_ptr<ICommand> CommandFactory::of(const std::string& name) const {
   if (name == "render") return std::make_unique<RenderCommand>(metamodel_, look_);
   if (name == "query") return std::make_unique<QueryCommand>(metamodel_);
   if (name == "manual") return std::make_unique<ManualCommand>(metamodel_);
+  if (name == "skill") return std::make_unique<SkillCommand>(metamodel_);
   throw drift::core::emit::NotImplemented("", name, names());
 }
 
-std::vector<std::string> CommandFactory::names() { return {"check", "export", "render", "query", "manual"}; }
+std::vector<std::string> CommandFactory::names() { return {"check", "export", "render", "query", "manual", "skill"}; }
 
 }  // namespace app
 }  // namespace ds
