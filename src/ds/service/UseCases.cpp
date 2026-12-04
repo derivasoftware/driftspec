@@ -14,6 +14,7 @@
 #include "drift/ds/format/FormatFactory.hpp"
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Manual.hpp"
+#include "drift/ds/model/Spelling.hpp"
 #include "drift/ds/model/Walkthroughs.hpp"
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
 #include "drift/ds/render/Drawings.hpp"
@@ -232,20 +233,22 @@ Outcome LearnLanguage::run(const model::Model&, const Request& request, drift::c
   const model::Manual book(metamodel_);
   const std::string text = book.page(topic);
   if (text.empty()) {
-    // a topic written in other capitals is named, and the topics come a line at a time, not as one line (DS-855)
+    // a topic written in other capitals or one letter off is named, and the topics come a line at a time (DS-855)
     const auto lower = [](std::string s) {
       for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
       return s;
     };
-    std::string topics, line;
+    std::string topics, line, near;
     for (const auto& t : book.topics()) {
       if (lower(t) == lower(topic)) return {"no-topic", "no page '" + topic + "' in the manual: did you mean " + t + "?"};
+      if (near.empty() && t.size() >= 3 && model::Spelling::oneEditApart(lower(topic), lower(t))) near = t;
       if (!line.empty() && line.size() + t.size() > 100) {
         topics += "\n" + line;
         line.clear();
       }
       line += (line.empty() ? "  " : " ") + t;
     }
+    if (!near.empty()) return {"no-topic", "no page '" + topic + "' in the manual: did you mean " + near + "?"};
     return {"no-topic", "no page '" + topic + "' in the manual; there are:" + topics + "\n" + line};
   }
   sink.beginRecord();

@@ -54,7 +54,9 @@ std::vector<CommandSpec> Manual::buildCommands() {
       {"manual",
        "ds manual [topic] [--json]",
        "this manual: the index, a kind (class, sequence...), a finding code (W-REF-UNDECLARED...), annotations, commands or codes",
-       {{0, "the page"}, {1, "no such topic"}, {2, "bad usage"}}},
+       {{0, "the page"},
+        {1, "no such topic: it names the one meant if written in other capitals or one letter off, else lists them"},
+        {2, "bad usage"}}},
   };
 }
 

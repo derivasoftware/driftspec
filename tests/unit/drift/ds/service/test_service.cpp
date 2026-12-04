@@ -198,6 +198,14 @@ TEST_F(TestLearnLanguage, ATopicInOtherCapitalsIsNamedAndTheTopicsComeInShortLin
   EXPECT_LE(std::max(longest, listed.size() - from), 120U);
 }
 
+// a topic one letter off is named too, with the spelling the rest of ds uses (the Owner on !573, DS-855)
+TEST_F(TestLearnLanguage, ATopicOneLetterOffIsNamed) {
+  const drift::ds::service::LearnLanguage learn(metamodel);
+  const auto sink = drift::core::emit::SinkFactory::json(false);
+  EXPECT_EQ(learn.run(model, {{{"topic", "comands"}}}, *sink).message, "no page 'comands' in the manual: did you mean commands?");
+  EXPECT_EQ(learn.run(model, {{{"topic", "Comands"}}}, *sink).message, "no page 'Comands' in the manual: did you mean commands?");
+}
+
 TEST_F(TestEditDesign, TheWordsThatMayComeAtAPlaceAreDescribedAndALineThatIsNoNumberIsABadRequest) {
   const drift::ds::service::EditDesign edit;
   EXPECT_FALSE(edit.expectedAt("package p {\n}\n", 1, 0).empty());
