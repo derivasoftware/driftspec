@@ -7,32 +7,11 @@
 #include <vector>
 
 #include "drift/ds/check/Solver.hpp"
+#include "drift/ds/check/Spelling.hpp"
 
 namespace drift {
 namespace ds {
 namespace check {
-
-namespace {
-
-// one letter added, dropped, changed, or two neighbours swapped (as Derivation's)
-bool oneEditApart(const std::string& a, const std::string& b) {
-  if (a == b) return false;
-  if (a.size() == b.size()) {
-    std::vector<std::size_t> differ;
-    for (std::size_t i = 0; i < a.size(); ++i)
-      if (a[i] != b[i]) differ.push_back(i);
-    if (differ.size() == 1) return true;
-    return differ.size() == 2 && differ[1] == differ[0] + 1 && a[differ[0]] == b[differ[1]] && a[differ[1]] == b[differ[0]];
-  }
-  const std::string& longer = a.size() > b.size() ? a : b;
-  const std::string& shorter = a.size() > b.size() ? b : a;
-  if (longer.size() != shorter.size() + 1) return false;
-  std::size_t i = 0;
-  while (i < shorter.size() && shorter[i] == longer[i]) ++i;
-  return shorter.compare(i, std::string::npos, longer, i + 1, std::string::npos) == 0;
-}
-
-}  // namespace
 
 using Form = model::LiteralForm;
 
@@ -218,7 +197,7 @@ std::string RuleValidator::misspelt(const std::string& field) const {
     for (const auto& f : kind.fields)
       if (f.name.find('*') == std::string::npos) known.insert(f.name);  // a family (local.*) is no one name
   for (const auto& k : known)
-    if (k.size() >= 3 && oneEditApart(field, k)) return k;
+    if (k.size() >= 3 && Spelling::oneEditApart(field, k)) return k;
   return "";
 }
 
