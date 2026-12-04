@@ -98,6 +98,7 @@ module ds {
       tests:
         tests/integration/drift/ds/theme/test_drawing_palette.cpp::TestDrawingPalette.DriftcoresThemeWritesEachPageTheColoursItCarries
         tests/integration/drift/ds/theme/test_drawing_palette.cpp::TestDrawingPalette.ItsDrawingsCarryThePinnedStyleSheetsAndBadges
+        tests/integration/drift/ds/theme/test_drawing_palette.cpp::TestDrawingPalette.ADrawingThatIsTheWholeDocumentTakesTheDarkPalette
         tests/integration/drift/ds/render/test_drawing_notation.cpp::TestDrawingNotation.ItBadgesEveryClassifierWithItsLetter
         tests/integration/drift/ds/render/test_drawing_notation.cpp::TestDrawingNotation.ItsMembersSectionsHierarchiesActorAndCurves
     }
