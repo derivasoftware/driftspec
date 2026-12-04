@@ -1425,6 +1425,13 @@ module ds {
             operation is held to its signature only when it writes one. An operation with no behaviour
             fails as its signature says, so a call into a library can be said to fail.
           rationale: Owner, 2026-11-13 (DS-180, DS-189). noexcept is the promise that nothing escapes, decided per operation by the design, not by a rule over every method.
+          verification VER-00759-1 {
+            status: draft
+            title: An integration test confirms an operation that fails nothing has no failure of that name
+            method: test
+            tests:
+              tests/integration/drift/ds/check/test_rule_engine_edges.cpp::TestRuleEngineEdges.AnOperationThatFailsNothingHasNoFailureNamedNothing
+          }
           verification VER-00128-1 {
             title: Tests confirm a signature is held to what escapes, a boundary says what escapes it, and an operation with no behaviour fails as its signature says
             status: approved
@@ -1878,6 +1885,17 @@ module ds {
         Owner, 2026-11-07 (DS-94): structural rules are always decidable in the design, in a formal
         or semi-formal syntax; nothing is inferred from prose or keywords. Rules about behaviour wait
         for contracts and recorded runs.
+      verification VER-00758-1 {
+        status: draft
+        title: Integration tests confirm ordering comparisons, numbers, the reports of a rule broken many times, a variable ranged twice and a related column
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_engine_edges.cpp::TestRuleEngineEdges.AnOrderingComparisonLeavesOutOrTakesInItsBound
+          tests/integration/drift/ds/check/test_rule_engine_edges.cpp::TestRuleEngineEdges.AFieldThatIsANumberComparesAsANumber
+          tests/integration/drift/ds/check/test_rule_engine_edges.cpp::TestRuleEngineEdges.ABrokenRuleIsToldTenTimesAndTheRestCounted
+          tests/integration/drift/ds/check/test_rule_engine_edges.cpp::TestRuleEngineEdges.AVariableRangedTwiceIsWhatBothRangesHold
+          tests/integration/drift/ds/check/test_rule_engine_edges.cpp::TestRuleEngineEdges.ARelatedColumnWritesAnAnswerFoundTwoWaysOnce
+      }
       verification VER-00105-4 {
         title: Integration tests confirm rules are decided over the model, broken bindings are reported with their answer, whichever argument of a definition is bound and in whatever order its stratum is fixed, malformed or undecidable formulas are rejected, and the rules of a file that stops parsing are decided to the end
         status: approved
