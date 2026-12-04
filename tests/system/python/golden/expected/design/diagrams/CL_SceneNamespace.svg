@@ -75,22 +75,6 @@
   .pr-diagram marker path { fill: var(--pr-box-fill); stroke: var(--pr-edge); }
   .pr-diagram marker .pr-filled { fill: var(--pr-edge); }
   .pr-diagram marker .pr-open { fill: none; }
-  .pr-diagram { --pr-added: #15803d; --pr-removed: #b91c1c; --pr-changed: #b45309; --pr-renamed: #1d4ed8; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-diagram { --pr-added: #4ade80; --pr-removed: #f87171; --pr-changed: #fbbf24; --pr-renamed: #93c5fd; } }
-  [data-theme="dark"] .pr-diagram { --pr-added: #4ade80; --pr-removed: #f87171; --pr-changed: #fbbf24; --pr-renamed: #93c5fd; }
-  .pr-diagram .pr-change-added > rect { stroke: var(--pr-added); stroke-width: 2; }
-  .pr-diagram .pr-change-added .pr-header { fill: var(--pr-added); }
-  .pr-diagram .pr-change-removed > rect { stroke: var(--pr-removed); stroke-dasharray: 5 3; }
-  .pr-diagram .pr-change-removed text { fill: var(--pr-removed); opacity: .8; }
-  .pr-diagram .pr-change-removed .pr-head { fill: none; }
-  .pr-diagram .pr-change-changed > rect { stroke: var(--pr-changed); stroke-width: 2; }
-  .pr-diagram .pr-change-changed .pr-header { fill: var(--pr-changed); }
-  .pr-diagram .pr-change-renamed > rect { stroke: var(--pr-renamed); stroke-width: 2; }
-  .pr-diagram .pr-change-renamed .pr-header { fill: var(--pr-renamed); }
-  .pr-diagram .pr-edge-change-added { stroke: var(--pr-added); stroke-width: 2; }
-  .pr-diagram .pr-edge-change-removed { stroke: var(--pr-removed); stroke-dasharray: 3 3; }
-  .pr-diagram .pr-edge-change-added + text, .pr-diagram .pr-edge-change-removed + text { font-weight: 700; }
-  .pr-diagram .pr-edge-change-changed { stroke: var(--pr-changed); stroke-width: 2; } .pr-diagram .pr-edge-change-renamed { stroke: var(--pr-renamed); stroke-width: 2; }
 </style>
 <defs>
   <marker id="prgir24o-tri" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" orient="auto"><path d="M1,1 L13,6 L1,11 Z"/></marker>
