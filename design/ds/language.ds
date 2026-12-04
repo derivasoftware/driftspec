@@ -1456,6 +1456,11 @@ module ds {
               tests/integration/drift/ds/check/test_failures.cpp::TestFailures.AnAttemptRunsOnEveryPathAndAHandlerOnlyOnThePathThatNamesIt
               tests/integration/drift/ds/check/test_failures.cpp::TestFailures.AHandlerKeepsTheFailureItHandles
               tests/integration/drift/ds/check/test_failures.cpp::TestFailures.TheSequenceDiagramDrawsTheFailureAndTheHandlers
+              tests/integration/drift/ds/render/test_handler_drawn.cpp::TestHandlerDrawn.OneStepThatCanFailEndsTheAttemptThere
+              tests/integration/drift/ds/render/test_handler_drawn.cpp::TestHandlerDrawn.SeveralStepsThatCanFailAreAllDrawn
+              tests/integration/drift/ds/render/test_handler_drawn.cpp::TestHandlerDrawn.NoStepKnownToFailIsAllDrawn
+              tests/integration/drift/ds/render/test_handler_drawn.cpp::TestHandlerDrawn.AStepThatFailsInALoopDropsNoneOfItsSteps
+              tests/integration/drift/ds/render/test_handler_drawn.cpp::TestHandlerDrawn.TheWholeBehaviourIsDrawnAsWritten
           }
         }
         requirement REQ-00111-1 {

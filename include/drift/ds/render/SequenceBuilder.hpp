@@ -9,6 +9,7 @@
 #include "drift/core/render/Ir.hpp"
 #include "drift/ds/axis/Cut.hpp"
 #include "drift/ds/model/Model.hpp"
+#include "drift/ds/model/SequenceTree.hpp"
 #include "drift/ds/query/Walk.hpp"
 
 namespace drift {
@@ -53,6 +54,15 @@ class SequenceBuilder {
                    std::set<std::string>& stack);
 
  private:
+  /// What a path that goes through a handler shows of its failure (DS-836): the handler is kept as a frame and, when the
+  /// model knows exactly one step of its attempt on this path that can fail so, the steps after it are dropped. Gives
+  /// that step and the failure it ends with.
+  std::map<std::string, std::string> failureOn(const model::SequenceTree& tree, std::vector<query::Taken>& out_steps,
+                                               std::set<std::string>& out_kept) const;
+  /// Whether a frame is an attempt with a handler of that failure.
+  bool handles(const std::string& frame, const std::string& failure) const;
+  /// Whether the model knows that a step can end with that failure: it says so, or what it calls lets it escape.
+  bool mayFail(const model::Entity& message, const std::string& failure) const;
   const model::Model& model_;
   const axis::Cut& cut_;                           // the cut the lifelines stand on, and the calls it follows (DS-231)
   std::map<std::string, std::string> lifelineOf_;  // key → lifeline id

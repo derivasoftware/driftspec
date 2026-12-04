@@ -540,6 +540,15 @@ module ds {
       + lifeline(key: std::string, label: std::string, classifier: std::string, typeId: std::string) -> std::string
       + shortName(id: std::string) -> std::string
       + emit(seq: model::Entity, selfLine: std::string, backLine: std::string, path: std::string, depth: int, stack: std::set<std::string>) -> std::string
+      - failureOn(tree: model::SequenceTree, out_steps: std::vector<query::Taken>, out_kept: std::set<std::string>) -> std::map<std::string, std::string> {
+        @requirement REQ-00110-1
+      }
+      - handles(frame: std::string, failure: std::string) -> bool {
+        @requirement REQ-00110-1
+      }
+      - mayFail(message: model::Entity, failure: std::string) -> bool {
+        @requirement REQ-00110-1
+      }
     }
 
     // a tour (DS-245): the boxes that take part in a behaviour and its sequence, two parts of one drawing on one cut,

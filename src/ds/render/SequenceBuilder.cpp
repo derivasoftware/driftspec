@@ -75,6 +75,61 @@ std::string SequenceBuilder::shortName(const std::string& id) {
   return at == std::string::npos ? id : id.substr(at + 2);
 }
 
+std::map<std::string, std::string> SequenceBuilder::failureOn(const model::SequenceTree& tree, std::vector<query::Taken>& out_steps,
+                                                              std::set<std::string>& out_kept) const {
+  std::map<std::string, std::string> out;
+  std::set<std::string> handlers;
+  for (const query::Taken& step : out_steps)
+    for (std::string f = tree.frameOf(step.message); !f.empty(); f = tree.frameOf(f))
+      if (model_.find(f)->field("kind") == "handler") handlers.insert(f);
+  for (const std::string& handler : handlers) {
+    out_kept.insert(handler);
+    const std::string attempt = tree.frameOf(handler);
+    const std::string failure = model_.find(handler)->field("failure");
+    // the attempt's own steps on this path, and which of them the model knows can fail so
+    std::vector<std::string> own, can;
+    for (const query::Taken& step : out_steps) {
+      bool inside = false, handled = false;
+      for (std::string f = tree.frameOf(step.message); !f.empty() && !inside && !handled; f = tree.frameOf(f)) {
+        inside = f == attempt;
+        handled = !inside && (model_.find(f)->field("kind") == "handler" || handles(f, failure));
+      }
+      if (!inside) continue;
+      own.push_back(step.message);
+      if (mayFail(*model_.find(step.message), failure)) can.push_back(step.message);
+    }
+    if (can.size() != 1) continue;  // several may, or none is known to: where it fails is not said, so it is not drawn
+    bool repeated = false;          // in a loop, the steps after it did happen in an earlier round, and it did not fail then
+    for (std::string f = tree.frameOf(can[0]); !f.empty() && f != attempt; f = tree.frameOf(f))
+      repeated = repeated || model_.find(f)->field("kind") == "loop";
+    if (repeated) continue;
+    if (model_.find(can[0])->field("return") != "true") out[can[0]] = failure;
+    const std::set<std::string> skipped(std::find(own.begin(), own.end(), can[0]) + 1, own.end());
+    out_steps.erase(std::remove_if(out_steps.begin(), out_steps.end(), [&](const query::Taken& t) { return skipped.count(t.message) > 0; }),
+                    out_steps.end());
+  }
+  return out;
+}
+
+bool SequenceBuilder::handles(const std::string& frame, const std::string& failure) const {
+  for (const std::string& held : model_.index().children(frame)) {
+    const model::Entity* h = model_.find(held);
+    if (h && h->field("kind") == "handler" && h->field("failure") == failure) return true;
+  }
+  return false;
+}
+
+bool SequenceBuilder::mayFail(const model::Entity& message, const std::string& failure) const {
+  if (message.field("fails") == failure) return true;
+  for (const auto& call : model_.index().fromOfKind(message.id, "calls")) {
+    const model::Entity* called = model_.find(call.to);
+    if (!called) continue;
+    for (const std::string& name : drift::core::text::splitTrimmed(called->field("escapes"), ','))
+      if (name == failure) return true;
+  }
+  return false;
+}
+
 std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine, const std::string& backLine,
                                   const std::string& path, int depth, std::set<std::string>& stack) {
   const std::string key = model::Identity(seq.id).withScenario(path).text();
@@ -88,8 +143,11 @@ std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& s
   std::set<std::string> kept;
   const bool whole = path == query::kEveryBranch;
   // what it takes and where each call goes on: the one walk of a behaviour (DS-130)
-  const std::vector<query::Taken> steps = query::Walker(model_).steps(seq.id, path, whole ? nullptr : &kept);
+  std::vector<query::Taken> steps = query::Walker(model_).steps(seq.id, path, whole ? nullptr : &kept);
   const model::SequenceTree tree(model_, seq.id);  // the frame around each step, where an alt's else begins (DS-172)
+  // the path of a handler draws its handler, and stops its attempt at the step that fails, when the model knows one (DIA-03)
+  std::map<std::string, std::string> failing;  // step -> the failure it ends with on this path
+  if (!whole) failing = failureOn(tree, steps, kept);
   auto drawn = [&](const std::string& frame) { return whole || kept.count(frame); };
   // a frame that holds no message (only prose, or a branch that ends with nothing) still has a row of its own
   // and so does an else if that is the last branch and holds no message: its divider needs a row to stand on (DS-582)
@@ -248,12 +306,13 @@ std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& s
       }
     }
     edges[at].refs = refs;
-    const std::string result = m->field("result");
+    const auto failed = failing.find(m->id);
+    const std::string result = failed == failing.end() ? m->field("result") : "fail " + failed->second;
     if (!result.empty()) {
       drift::core::render::IrEdge answer = drift::core::render::IrEdge::between(target, from, "message");
       answer.order = order++;
       // the caller's name for it and, of a call drawn expanded, what the path returns (DIA-02)
-      answer.label = returned.empty() || returned == result ? result : result + " = " + returned;
+      answer.label = failed != failing.end() || returned.empty() || returned == result ? result : result + " = " + returned;
       answer.dashed = true;
       edges.push_back(answer);
     }
