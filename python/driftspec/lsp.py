@@ -40,6 +40,8 @@ ANNOTATED = re.compile(r"@([a-z]+)\s+[\w-]*$")
 SENT = re.compile(r"^\s*(?:[\w.]+\s+)?->\s*\w*$")
 OPENS = re.compile(r"^\s*sequence\s+([\w@:.-]+)")
 LOCAL = re.compile(r"^\s*local\s+(\w+)\s*:")
+# the frames a sequence holds: a block of one of them is still inside the sequence
+FRAME = re.compile(r"^\s*(?:\}\s*)?(?:opt|alt|else|loop|attempt|on)\b")
 # The relation each annotation makes: what it may name is what the metamodel says that relation goes to.
 ANNOTATIONS = {"requirement": "satisfies", "refines": "refines", "constraint": "constrained-by", "interface": "realises",
                "consumes": "consumes", "verification": "exercised-by"}
@@ -208,14 +210,22 @@ class Editor:
         its subject, the attributes and the methods of its subject's class, and the functions beside it."""
         out: list[tuple[str, str]] = []
         subject = None
+        depth = 0  # blocks closed below, walking up: what they hold is not around the line
         for text in reversed(lines[:line]):
             if m := LOCAL.match(text):
                 out.append((m.group(1), "local"))
+            depth += text.count("}") - text.count("{")
+            if depth >= 0:
+                continue
+            # the first block around the line: a sequence answers, one of its frames is passed, anything else ends it
             if m := OPENS.match(text):
                 subject = next(iter(self.entities_for(m.group(1))), None)
                 break
+            if not FRAME.match(text):
+                return []
+            depth = 0
         if subject is None:
-            return out
+            return []
         out += [(name, "parameter") for name in re.findall(r"(\w+)\s*:(?!:)", str(subject.fields.get("params", "")))]
         model = self.typed()
         holder = subject if subject.kind == "class" else model.entities.get(subject.scope)

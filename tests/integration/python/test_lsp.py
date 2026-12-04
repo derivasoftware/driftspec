@@ -122,6 +122,10 @@ class TestCompletionFitsThePlace:
     def test_an_attribute_is_a_receiver_too(self, shop):
         assert self.labels(shop, "sequence Desk::sell", "        self -> ")["counter"] == "attribute"
 
+    def test_in_a_frame_of_a_sequence_still_its_names(self, shop):
+        labels = self.labels(shop, "opt the warehouse does not hold it", "          self -> ")
+        assert labels["counter"] == "attribute"
+
     def test_elsewhere_as_before(self, shop):
         labels = self.labels(shop, "module desk", "    ")
         assert "class" in labels and labels.get("Desk") == "class"

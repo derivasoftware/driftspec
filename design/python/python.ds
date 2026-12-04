@@ -198,6 +198,7 @@ package driftspec@driftspec {
         tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_after_an_annotation_only_what_it_may_name
         tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_after_an_arrow_who_a_message_can_go_to
         tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_an_attribute_is_a_receiver_too
+        tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_in_a_frame_of_a_sequence_still_its_names
         tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_elsewhere_as_before
     }
     verification VER-00254-1 {
