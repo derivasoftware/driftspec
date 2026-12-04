@@ -61,6 +61,7 @@ module ds {
           tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.EachOutcomeOfAVerbEndsInItsExitCode
           tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.AWrongCommandLineIsBadUsageAndHelpIsNot
           tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.APathThatIsNoWorkspaceIsSaidAndEveryVerbExitsTwo
+          tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.AWordThatIsNoCommandIsSaidWithTheCommands
           tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.AFileThatCannotBeReadIsSaidWithTheCodeOfBadInput
           tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.AFileThatCannotBeWrittenIsSaidAndExitsOne
           tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.ADocumentIsWrittenToTheFileOutputNames

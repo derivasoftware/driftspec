@@ -90,6 +90,13 @@ TEST_F(TestExitCodes, TheHelpOfACommandThatTakesJobsNamesItsDefaultAndItsBound) 
   }
 }
 
+TEST_F(TestExitCodes, AWordThatIsNoCommandIsSaidWithTheCommands) {  // DS-859, LANG-06
+  const Ran ran = run({"ds", "chekc", "."});
+  EXPECT_EQ(ran.code, 2);
+  EXPECT_EQ(ran.err.rfind("ds: chekc is not a command; the commands are ", 0), 0u) << ran.err;
+  EXPECT_NE(ran.err.find("check"), std::string::npos) << ran.err;
+}
+
 TEST_F(TestExitCodes, EachOutcomeOfAVerbEndsInItsExitCode) {
   EXPECT_EQ(run({"ds", "check", hola}).code, 0);                                 // default
   EXPECT_EQ(run({"ds", "check", broken()}).code, 1);                             // errors
