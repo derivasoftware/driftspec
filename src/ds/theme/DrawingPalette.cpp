@@ -56,10 +56,6 @@ std::vector<Token> drawingTokens() {
       {"container-stroke-width", "1", ""},
       {"edge-width", "1", ""},
       {"edge-hit", "12", ""},
-      {"added", "#15803d", "#4ade80"},
-      {"removed", "#b91c1c", "#f87171"},
-      {"changed", "#b45309", "#fbbf24"},
-      {"renamed", "#1d4ed8", "#93c5fd"},
       {"frame-alt", "#4338ca", "#a5b4fc"},
       {"frame-loop", "#047857", "#6ee7b7"},
       {"frame-opt", "#b45309", "#fcd34d"},
@@ -449,22 +445,6 @@ const char* const kDrawing = R"CSS(
   .pr-diagram marker path { fill: var(--pr-box-fill); stroke: var(--pr-edge); }
   .pr-diagram marker .pr-filled { fill: var(--pr-edge); }
   .pr-diagram marker .pr-open { fill: none; }
-  .pr-diagram { --pr-added: {{added}}; --pr-removed: {{removed}}; --pr-changed: {{changed}}; --pr-renamed: {{renamed}}; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-diagram { --pr-added: {{added:dark}}; --pr-removed: {{removed:dark}}; --pr-changed: {{changed:dark}}; --pr-renamed: {{renamed:dark}}; } }
-  [data-theme="dark"] .pr-diagram { --pr-added: {{added:dark}}; --pr-removed: {{removed:dark}}; --pr-changed: {{changed:dark}}; --pr-renamed: {{renamed:dark}}; }
-  .pr-diagram .pr-change-added > rect { stroke: var(--pr-added); stroke-width: 2; }
-  .pr-diagram .pr-change-added .pr-header { fill: var(--pr-added); }
-  .pr-diagram .pr-change-removed > rect { stroke: var(--pr-removed); stroke-dasharray: 5 3; }
-  .pr-diagram .pr-change-removed text { fill: var(--pr-removed); opacity: .8; }
-  .pr-diagram .pr-change-removed .pr-head { fill: none; }
-  .pr-diagram .pr-change-changed > rect { stroke: var(--pr-changed); stroke-width: 2; }
-  .pr-diagram .pr-change-changed .pr-header { fill: var(--pr-changed); }
-  .pr-diagram .pr-change-renamed > rect { stroke: var(--pr-renamed); stroke-width: 2; }
-  .pr-diagram .pr-change-renamed .pr-header { fill: var(--pr-renamed); }
-  .pr-diagram .pr-edge-change-added { stroke: var(--pr-added); stroke-width: 2; }
-  .pr-diagram .pr-edge-change-removed { stroke: var(--pr-removed); stroke-dasharray: 3 3; }
-  .pr-diagram .pr-edge-change-added + text, .pr-diagram .pr-edge-change-removed + text { font-weight: 700; }
-  .pr-diagram .pr-edge-change-changed { stroke: var(--pr-changed); stroke-width: 2; } .pr-diagram .pr-edge-change-renamed { stroke: var(--pr-renamed); stroke-width: 2; }
 )CSS";
 
 // viewer/scene.html: where each value of the page goes; the values are the theme's.

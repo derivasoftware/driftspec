@@ -189,16 +189,15 @@ TEST_F(TestLayout, ParallelRelationsAreBundledWithTheirLabelsStacked) {
   EXPECT_TRUE(stacked);
 }
 
-/// Every change a diff marks on a relation has its style in the SVG (DS-419): a changed or renamed relation is drawn in
-/// its colour, not as one that did not change.
-TEST_F(TestLayout, EveryChangeOfARelationHasItsStyleInTheSvg) {
+/// A drawing carries no style for the old diff mark (DS-878, ARCH-04): the language has no change field, so nothing it
+/// draws is marked added, removed, changed or renamed, and the styles for it are gone from the palette.
+TEST_F(TestLayout, TheSvgCarriesNoStyleForTheOldDiffMark) {
   const IrDocument doc = IrDocument::parse(R"({"ir": 1, "title": "diff", "nodes": [{"id": "A", "kind": "box", "label": "A"},
     {"id": "B", "kind": "box", "label": "B"}],
-    "edges": [{"from": "A", "to": "B", "kind": "dependency", "label": "alters", "refs": {"change": "changed"}}]})");
+    "edges": [{"from": "A", "to": "B", "kind": "dependency", "label": "alters"}]})");
   const std::string svg = drift::core::render::Svg(theme(), look().notation()).render(doc);
-  EXPECT_NE(svg.find("pr-edge-change-changed"), std::string::npos);
-  for (const char* change : {"added", "removed", "changed", "renamed"})
-    EXPECT_NE(svg.find(std::string(".pr-diagram .pr-edge-change-") + change + " {"), std::string::npos) << change;
+  for (const char* style : {"pr-change-", "pr-edge-change-", "--pr-added", "--pr-removed", "--pr-changed", "--pr-renamed"})
+    EXPECT_EQ(svg.find(style), std::string::npos) << style;
 }
 
 TEST_F(TestLayout, TheSvgIsDeterministicAndCarriesStableIds) {
