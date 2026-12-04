@@ -460,7 +460,7 @@ module ds {
       + page(files: Files, title: std::string, focus: std::vector<std::string>) -> std::string
       - static unclosedBlock(text: std::string) -> Unclosed   // the block a file leaves open, read from its indentation (DS-304, DS-477)
       - static nonAsciiAt(text: std::string, line: int, column: int) -> std::string   // the letter a file stops at, when not ASCII (DS-620)
-      - static independentErrors(errors: std::vector<drift::core::parse::FileError>) -> std::vector<drift::core::parse::FileError>   // a file's own mistakes, no echo (DS-654)
+      - static independentErrors(errors: std::vector<drift::core::parse::FileError>, text: std::string) -> std::vector<drift::core::parse::FileError>   // a file's own mistakes, no echo (DS-654)
     }
 
     // The engine for a page in a browser (DS-203): one request of texts in, one document out, a copy
