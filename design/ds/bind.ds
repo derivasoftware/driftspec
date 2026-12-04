@@ -472,6 +472,7 @@ module ds {
     class FieldBinder {                      // the key: value fields every construct may write (DS-356)
       + bind(node: TSNode, ctx: BindContext, out_entity: model::Entity) -> void {
         @requirement REQ-00032-2
+        @requirement REQ-00781-1
       }
     }
     class FormulaBinder {                    // what a rule, a definition or a table says, as the model's formula (DS-356)
