@@ -366,8 +366,8 @@ identity:
       for f in $(git diff --name-only --diff-filter=AMR "$base" HEAD -- 'changelog.d/*.identity'); do declared+=(--declared "$f"); done
       cmake -S . -B build-ci -DCMAKE_BUILD_TYPE=Release
       cmake --build build-ci --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}" --target ds
-      # four at a time (DS-871): two took 161 s of the job's 169 s; four took 30% less on a workstation
-      IDENTITY_JOBS=4 python3 tools/identity.py "$wt/build-ci/ds" "$CI_PROJECT_DIR/build-ci/ds" --report identity.json "${declared[@]}"
+      # two at a time, as the host's other jobs (the top of this file): four took no less on the shared runners (DS-871)
+      IDENTITY_JOBS=2 python3 tools/identity.py "$wt/build-ci/ds" "$CI_PROJECT_DIR/build-ci/ds" --report identity.json "${declared[@]}"
   after_script:
     - git worktree remove --force "$CI_PROJECT_DIR/../identity-base-$CI_JOB_ID" || true
     - CCACHE_STATSLOG="$CI_PROJECT_DIR/ccache-stats.log" "$HOME/.cache/ccache-4.10.2/ccache" --show-log-stats || true
