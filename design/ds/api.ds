@@ -458,6 +458,10 @@ module ds {
       // a text drawing instead (DS-453)
       + render(files: Files, diagram: std::string, format: std::string, width: int) -> std::string fails NotImplemented
       + page(files: Files, title: std::string, focus: std::vector<std::string>) -> std::string
+      - kDeepest: int                           // the most blocks a file may nest, one inside the other: 400
+      - static tooDeepAt(file: driftcore@drift@core::parse::ParsedFile) -> int {   // the line where it nests deeper, 0 when it does not
+        @requirement REQ-00785-1
+      }
       - static unclosedBlock(text: std::string) -> Unclosed   // the block a file leaves open, read from its indentation (DS-304, DS-477)
       - static nonAsciiAt(text: std::string, line: int, column: int) -> std::string   // the letter a file stops at, when not ASCII (DS-620)
       - static independentErrors(errors: std::vector<drift::core::parse::FileError>) -> std::vector<drift::core::parse::FileError>   // a file's own mistakes, no echo (DS-654)

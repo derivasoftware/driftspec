@@ -910,6 +910,30 @@ module ds {
               tests/integration/drift/ds/check/test_rules.cpp::TestRules.ABracketContractDoesNotParse
           }
         }
+        requirement REQ-00785-1 {
+          tags: language
+          status: draft
+          @refines REQ-00032-2
+          title: A file that nests more than four hundred blocks, one inside the other, shall be reported as E-SYNTAX where it does, and not be read
+          text:
+            A block is what opens with { and closes with its own }: a package, a module, a class with its body, a
+            requirement, a sequence, an alt. A file of exactly four hundred is read. The other files of the workspace
+            are read as usual.
+          rationale:
+            Independent analysis before 0.3, SAFE-01 (DS-827): a design nested 6,000 deep ended the Python process, and
+            one nested 4,000 deep took 85 seconds. The deepest of 498 design files nests 8 blocks. The Owner, 2026-12-04:
+            400 everywhere, and the approved test of 3,000 nested requirements (SVER-00022-2) changes to 400, since
+            3,000 crashed on a 1 MB stack and under the sanitizers.
+          verification VER-00785-1 {
+            status: draft
+            title: Integration tests check, on a thread with a small stack, files nested 6,000 and 401 blocks deep, which are refused, and 100 and 400 deep, which are read
+            method: test
+            tests:
+              tests/integration/drift/ds/api/test_too_deep.cpp::TestTooDeep.AFileNestedThousandsDeepIsRefusedWithAFinding
+              tests/integration/drift/ds/api/test_too_deep.cpp::TestTooDeep.AFileNestedAHundredDeepIsRead
+              tests/integration/drift/ds/api/test_too_deep.cpp::TestTooDeep.FourHundredBlocksAreReadAndFourHundredAndOneAreNot
+          }
+        }
         requirement REQ-00101-1 {
           tags: language, lld, class
           status: approved
