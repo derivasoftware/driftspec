@@ -128,11 +128,16 @@ void Linker::resolveReference(const bind::Reference& reference, const std::strin
     // a use case nobody declares is said once, by the use case check (W-USECASE-UNDECLARED), as before its
     // links were resolved here (DS-116)
     if (reference.expectedKind != model::Kind::UseCase && context_->reported().insert(target).second) {
-      context_->report(context_->metamodel().finding(model::Code::W_REF_UNDECLARED,
-                                                     metamodel_->nameOf(expected.kind) + " " +
-                                                         model::Identity(reference.target).diagramName() + " is referenced by " +
-                                                         reference.from + " but declared nowhere in the workspace",
-                                                     reference.location, reference.from));
+      const std::string name = model::Identity(reference.target).diagramName();
+      // what a behaviour is of may be a class, a method or a function: not called a class when nothing has the name
+      // (DS-859, LANG-06)
+      const std::string message =
+          reference.relation == "behaviour-of"
+              ? name + ", which " + reference.from +
+                    " is the behaviour of, is declared nowhere in the workspace: no class, method or function has that name"
+              : metamodel_->nameOf(expected.kind) + " " + name + " is referenced by " + reference.from +
+                    " but declared nowhere in the workspace";
+      context_->report(context_->metamodel().finding(model::Code::W_REF_UNDECLARED, message, reference.location, reference.from));
     }
   }
   if (reference.relation == "part-of") {  // a package reopened by its path: the outer package contains it, as nesting would say

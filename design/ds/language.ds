@@ -1124,6 +1124,8 @@ module ds {
           method: test
           tests:
             tests/integration/drift/ds/check/test_behaviour.cpp::TestBehaviour.TheOracleFindings
+            tests/integration/drift/ds/check/test_behaviour_of_nothing.cpp::TestBehaviourOfNothing.ASequenceOfAMisspeltMethodIsNotToldAClassIsMissing
+            tests/integration/drift/ds/check/test_behaviour_of_nothing.cpp::TestBehaviourOfNothing.AnyOtherNameNobodyDeclaresIsSaidAsBefore
         }
         title: A sequence shall be the behaviour of a method, identified by it
         rationale: block 3, 2026-10-25.
