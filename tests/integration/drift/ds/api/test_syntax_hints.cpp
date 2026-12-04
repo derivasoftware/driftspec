@@ -49,6 +49,12 @@ TEST_F(TestSyntaxHints, AnImportIsToldThereIsNone) {
   EXPECT_NE(report.find("there is no import"), std::string::npos) << report;
 }
 
+TEST_F(TestSyntaxHints, AStrayBraceAtTheEndOfAFileIsNotShownAWholeFile) {  // review of !563
+  const std::string report = check(shop("") + "}\n");
+  EXPECT_NE(report.find("E-SYNTAX"), std::string::npos) << report;
+  EXPECT_EQ(report.find("a file holds packages and diagrams"), std::string::npos) << report;
+}
+
 TEST_F(TestSyntaxHints, AFileThatParsesHasNoHint) {
   const std::string report = check(shop("    sequence Cart::add {\n      self -> stock.has(item) -> ok\n      return ok\n    }\n"));
   EXPECT_EQ(report.find("E-SYNTAX"), std::string::npos) << report;

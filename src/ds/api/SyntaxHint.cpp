@@ -27,7 +27,9 @@ std::string SyntaxHint::forLine(const std::string& written, const std::string& w
   const bool ruled =
       startsWith(written, "for ") || startsWith(written, "holds ") || startsWith(written, "never ") || startsWith(written, "where ");
   if (startsWith(written, "import ")) return "; there is no import: write a name of another package whole, as shop@store::Cart";
-  if (where.find("at the top of the file") != std::string::npos && !startsWith(written, "package ") && !startsWith(written, "diagram "))
+  // only a line that opens a block is shown a whole file: a stray } or a lone word is not (review of !563)
+  if (where.find("at the top of the file") != std::string::npos && !startsWith(written, "package ") && !startsWith(written, "diagram ") &&
+      !startsWith(written, "}") && written.find('{') != std::string::npos)
     return "; a file holds packages and diagrams: package shop { module store { class Cart { } } }";
   if (written.find("-->") != std::string::npos || startsWith(written, "[*]"))
     return "; a state machine writes initial Open, Open -> Paid on pay, and final Paid";

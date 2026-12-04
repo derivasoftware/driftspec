@@ -22,6 +22,11 @@ TEST_F(TestSyntaxHint, TheTopOfAFileTakesPackagesAndDiagramsAndNoImport) {
   EXPECT_EQ(hint("class Cart {", "at the top of the file"), hint("pakage shop {", "at the top of the file"));
 }
 
+TEST_F(TestSyntaxHint, AStrayBraceOrALoneWordAtTheTopOfAFileHasNoHint) {  // review of !563
+  EXPECT_EQ(hint("}", "at the top of the file"), "");
+  EXPECT_EQ(hint("foo", "at the top of the file"), "");
+}
+
 TEST_F(TestSyntaxHint, ACallWrittenAsCodeIsShownWithItsArrows) {
   const std::string call = "; a call is written self -> stock.has(item) -> ok";
   EXPECT_EQ(hint("stock.has(item)"), call);
