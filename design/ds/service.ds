@@ -204,6 +204,22 @@ module ds {
     @requirement REQ-00209-1                 // every operation of the service is a member of a class (DS-476)
 
     // ---- the service's architecture (DS-406, DS-476), as requirements and the rules that hold them ------------------
+    requirement REQ-00762-1 {
+      tags: render, diagrams
+      status: draft
+      @refines REQ-00261-1
+      title: ds render shall say on stderr that a diagram's kind is none the language has, and draw it as classes
+      rationale:
+        A misspelled kind was drawn as a class diagram with no word (DIA-17, DS-848).
+      verification VER-00762-1 {
+        status: draft
+        title: An integration test confirms ds render says a kind is none, ends well, and says nothing of a kind there is
+        method: test
+        tests:
+          tests/integration/drift/ds/app/test_exit_codes.cpp::ExitCodes.AKindThatIsNoneIsSaidAndDrawnAsClasses
+      }
+    }
+
     requirement REQ-00207-1 {
       status: approved
       @refines REQ-00261-1
@@ -374,6 +390,9 @@ module ds {
       - page(model: model::Model, request: Request, sink: driftcore@drift@core::emit::ISink) -> Outcome fails BadRequest, NotImplemented, std::logic_error   // the viewer's page, a verbatim text
       - drawn(model: model::Model, format: std::string, request: Request, sink: driftcore@drift@core::emit::ISink) -> Outcome fails BadRequest, NotImplemented, std::invalid_argument, std::logic_error
       - picture(document: driftcore@drift@core::render::IrDocument, format: std::string, request: Request) -> std::string fails BadRequest, std::invalid_argument   // svg through Drawings, or text
+      - warning(document: driftcore@drift@core::render::IrDocument) -> std::string {   // that it is empty (REQ-00760-1), or of no known kind; "" when neither
+        @requirement REQ-00762-1
+      }
       - static formats() -> std::vector<std::string>    // the formats it is asked in, for a message
     }
 
@@ -509,6 +528,7 @@ module ds {
       }
       -> diagram(model, name) -> ir
       -> render::Drawings::fromWorkspace(workspace, ir) -> named
+      -> warning(ir) -> said
       alt a drawing in svg or text / drawing {
         -> picture(ir, format, request) -> drawing
         -> sink.verbatim(drawing)

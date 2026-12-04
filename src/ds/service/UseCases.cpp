@@ -133,21 +133,34 @@ Outcome SeeDesign::drawn(const model::Model& model, const std::string& format, c
   std::optional<drift::core::render::IrDocument> document = diagram(model, name);
   if (!document) return {"no-diagram", "no diagram named " + name};
   render::Drawings::fromWorkspace(request.getOr("workspace", ""), *document);
+  const std::string said = warning(*document);
   if (format == "svg" || format == "text") {
     // a drawing, drawn here and handed to the sink as it is: a bridge until a figure is described as marks (DS-463)
     sink.verbatim(picture(*document, format, request));
-    return {"default"};
+    return {"default", said};
   }
   // each is handed the document (DS-458): the sink lent receives the drawing alone, never read back
   if (format == "ir") {
     format::DescriptionFactory::ir(*document)->describe(sink);
-    return {"default"};
+    return {"default", said};
   }
   const int width = request.number("width", "0");
   const auto description = format == "layout" ? format::DescriptionFactory::layout(*document, look_, width)
                                               : format::DescriptionFactory::cells(*document, look_, width);
   description->describe(sink);
-  return {"default"};
+  return {"default", said};
+}
+
+std::string SeeDesign::warning(const drift::core::render::IrDocument& document) const {
+  std::string said;
+  const std::string& name = document.title;
+  const model::FieldSpec* spec = metamodel_.fieldOf(model::Kind::Diagram, "kind");
+  if (spec && std::find(spec->values.begin(), spec->values.end(), document.kind) == spec->values.end())
+    said = name + ": " + document.kind + " is not a kind of diagram; drawn as a class diagram";
+  const bool table = document.table && !document.table->columns.empty() && !document.table->rows.empty();
+  if (!table && document.nodes.empty() && document.edges.empty() && !document.notice.empty())
+    said += (said.empty() ? "" : "\n") + name + " is empty: " + document.notice;
+  return said;
 }
 
 std::string SeeDesign::picture(const drift::core::render::IrDocument& document, const std::string& format, const Request& request) const {

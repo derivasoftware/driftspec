@@ -152,12 +152,14 @@ std::string Workspace::tree(const std::string& sequence) const {
         .field("at")
         .integer(tree.at(f))
         .field("else")
-        .value(tree.elseOf(f))
+        .value(tree.hasElse(f) ? tree.firstOf(f, static_cast<int>(tree.sides(f).size()) - 1) : "")
         .field("else_scenario")
-        .value(tree.scenario(f, true));
+        .value(tree.hasElse(f) ? tree.scenario(f, static_cast<int>(tree.sides(f).size()) - 1) : "");
     sink->field("first").value(tree.first(f)).field("frame").value(tree.frameOf(f)).field("id").value(f);
-    sink->field("kind").value(model_.find(f)->field("kind")).field("scenario").value(tree.scenario(f, false));
-    sink->field("two_sides").boolean(tree.twoSides(f)).endRecord();
+    sink->field("kind").value(model_.find(f)->field("kind")).field("scenario").value(tree.scenario(f, 0));
+    sink->field("two_sides")
+        .boolean(tree.sides(f).size() > 2 || (tree.hasElse(f) && (!tree.firstOf(f, 1).empty() || !tree.scenario(f, 1).empty())))
+        .endRecord();
   }
   sink->endList().field("messages").beginList();
   for (const auto& m : tree.messages()) sink->beginRecord().field("frame").value(tree.frameOf(m)).field("id").value(m).endRecord();

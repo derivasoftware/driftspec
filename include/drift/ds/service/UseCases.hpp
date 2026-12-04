@@ -58,9 +58,12 @@ class SeeDesign : public IUseCase {
   /// One diagram in the format asked: its IR, layout and cells described into the sink, its drawing in svg or text
   /// handed to it as a verbatim text. Asked whole, one that reads a file that did not read whole is not drawn (DS-433).
   Outcome drawn(const model::Model& model, const std::string& format, const Request& request, drift::core::emit::ISink& sink) const;
-  /// A diagram's document drawn in svg, through render's Drawings (DS-470), or in text, wrapped to the width asked and
-  /// in colour when asked.
+  /// A diagram drawn in svg, through render's Drawings (DS-470), or in text, wrapped to the width asked and in colour
+  /// when asked.
   std::string picture(const drift::core::render::IrDocument& document, const std::string& format, const Request& request) const;
+  /// What the reader of a drawing is told beside it (REQ-00760-1, REQ-00762-1): that it is empty and why, and that its kind is none
+  /// the language has, so it is drawn as classes; "" when neither.
+  std::string warning(const drift::core::render::IrDocument& document) const;
   /// The formats it is asked in, for a message.
   static std::vector<std::string> formats();
 

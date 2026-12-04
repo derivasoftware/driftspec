@@ -163,6 +163,17 @@ std::vector<Call> Machine::calls() const {
   return out;
 }
 
+std::vector<Call> Machine::misfitsOnNamedPaths() const {
+  std::vector<Call> out;
+  const std::vector<Jump> jumps = Jump::of(machine_);
+  if (jumps.empty()) return out;
+  const std::vector<std::string> everyState = states();
+  const Calls walk(model_, subject_, jumps, everyState);
+  for (const auto& pair : model_.entities())
+    if (pair.second.kind == model::Kind::Sequence) walk.onNamedPaths(pair.second, out);
+  return out;
+}
+
 }  // namespace machine
 }  // namespace ds
 }  // namespace drift

@@ -656,6 +656,11 @@ module ds {
         tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
         tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ASelectionOfStepsNamedOutsideTheApiIsTold
         tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.StepsMadeOutsideTheApiAreTold
+        tests/integration/drift/ds/check/test_design_rules.cpp::TestDesignRules.TheRuleCheckAloneFindsWhatEveryStepFindsInTheDesignAsItIs
+        tests/integration/drift/ds/check/test_design_rules.cpp::TestDesignRules.TheRuleCheckAloneFindsWhatEveryStepFindsInABrokenClass
+        tests/integration/drift/ds/check/test_design_rules.cpp::TestDesignRules.TheRuleCheckAloneFindsWhatEveryStepFindsInABrokenSequence
+        tests/integration/drift/ds/check/test_design_rules.cpp::TestDesignRules.TheRuleCheckAloneFindsWhatEveryStepFindsInABrokenDoor
+        tests/integration/drift/ds/check/test_design_rules.cpp::TestDesignRules.TheRuleCheckAloneFindsWhatEveryStepFindsInABrokenEmitter
     }
   }
 
