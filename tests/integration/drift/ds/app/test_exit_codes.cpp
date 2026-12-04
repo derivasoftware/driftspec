@@ -77,6 +77,7 @@ TEST_F(TestExitCodes, EachCommandThatLoadsAWorkspaceTakesJobsAndRefusesNone) {  
     EXPECT_EQ(with({"-j", "2"}).code, 0) << command[1];
     EXPECT_EQ(with({"--jobs", "2"}).code, 0) << command[1];
     EXPECT_NE(with({"-j", "0"}).code, 0) << command[1];
+    EXPECT_NE(with({"-j", "0"}).err.find("takes a whole number, 1 or more, not 0"), std::string::npos) << command[1];  // DS-859
   }
 }
 
@@ -87,6 +88,13 @@ TEST_F(TestExitCodes, TheHelpOfACommandThatTakesJobsNamesItsDefaultAndItsBound) 
     EXPECT_NE(help.find("default 1"), std::string::npos) << verb;
     EXPECT_NE(help.find("at most the machine's hardware threads"), std::string::npos) << verb << help;
   }
+}
+
+TEST_F(TestExitCodes, AWordThatIsNoCommandIsSaidWithTheCommands) {  // DS-859, LANG-06
+  const Ran ran = run({"ds", "chekc", "."});
+  EXPECT_EQ(ran.code, 2);
+  EXPECT_EQ(ran.err.rfind("ds: chekc is not a command; the commands are ", 0), 0u) << ran.err;
+  EXPECT_NE(ran.err.find("check"), std::string::npos) << ran.err;
 }
 
 TEST_F(TestExitCodes, EachOutcomeOfAVerbEndsInItsExitCode) {
@@ -138,6 +146,8 @@ TEST_F(TestExitCodes, APathThatIsNoWorkspaceIsSaidAndEveryVerbExitsTwo) {
     EXPECT_EQ(ran.err, "cannot read " + file + ": not a directory\n") << verb;
     words[2] = empty;
     EXPECT_EQ(run(words).err, "no .ds file under " + empty + ": it is not a workspace\n") << verb;
+    words[2] = (root / "nothing-here").string();  // a path nothing is at (DS-859)
+    EXPECT_EQ(run(words).err, "cannot read " + words[2] + ": it does not exist\n") << verb;
   }
   const std::string missing = (root / "missing").string();
   const Ran nothing = run({"ds", "render", missing, "-f", "svg"});
