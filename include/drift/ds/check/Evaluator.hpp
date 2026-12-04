@@ -40,6 +40,8 @@ class Evaluator {
   /// How many findings a broken rule gets before the rest are counted in one; every breach is kept.
   static constexpr std::size_t kReportsPerRule = 10;
 
+  /// Reads a word that names an artefact or a top-level package as that entity, and no variable (REQ-00751-1).
+  void nameEntities();
   void computeDefinitions();
   /// The definitions of a stratum that reach themselves, from what one pass found until none finds more.
   void reachFixpoint(const std::vector<std::string>& definitions);
@@ -56,6 +58,11 @@ class Evaluator {
   std::vector<std::vector<const std::string*>> breakers(const std::string& id, const model::Formula& formula, const Variables& variables);
   /// A table (DS-268): a row per binding of its ranges that passes its where, a cell per column.
   void tabulate(const std::string& id, const model::Formula& formula);
+  /// Whether a rule was evaluated, so that keeping it says something of the model (REQ-00753-1).
+  bool decided(const std::string& rule) const;
+  /// Whether a body has a literal that matches nothing, or applies a definition each of whose cases does; `asked` holds the
+  /// definitions on the way here.
+  bool matchesNothing(const std::string& owner, const std::vector<model::Literal>& body, std::set<std::string>& asked) const;
   void report(model::Code code, const std::string& owner, const std::string& message, const drift::core::finding::Location& at);
   /// What a never's answer went through in each definition its claim applies (DS-438): the first case of the
   /// definition that holds for the arguments the answer gives, as the bindings that case adds, "(depends: m = a::k)";

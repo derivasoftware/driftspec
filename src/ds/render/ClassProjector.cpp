@@ -161,9 +161,11 @@ drift::core::render::IrDocument ClassProjector::project(const model::Entity& ent
     if (!from || !to) continue;
     if (to->kind == model::Kind::Enum && kind == "composition") kind = "association";  // a value has no lifetime to own
     const std::string fromClass = query::ClassBoxes::drawnFrom(model_, *from);         // a behaviour's relation is its subject's (DS-219)
-    if (!placed.count(fromClass) || !placed.count(r.to) || fromClass == r.to) continue;
+    if (!placed.count(fromClass) || !placed.count(r.to)) continue;
+    const bool held = r.kind == "owns" || r.kind == "refs" || r.kind == "shares";
+    if (fromClass == r.to && !held) continue;  // of itself a class shows what it holds, not what it uses (DS-845)
     std::string label;
-    if (r.kind == "owns" || r.kind == "refs" || r.kind == "shares") {
+    if (held) {
       if (shows("ownership")) label = from->name;
       if (shows("multiplicity") && !r.multiplicity.empty()) label += (label.empty() ? "" : " ") + r.multiplicity;
     } else if (r.kind == "bounded-by") {
@@ -294,7 +296,8 @@ drift::core::render::IrDocument ClassProjector::closeBoxes(drift::core::render::
   for (drift::core::render::IrEdge e : doc.edges) {
     const std::string from = visible(e.from);
     const std::string to = visible(e.to);
-    if (from == to) continue;  // what happens inside a closed box stays inside it
+    // what happens inside a closed box stays inside it; what a class holds of its own type is drawn (DS-845)
+    if (from == to && (from != e.from || to != e.to || bondOf(e, "") != "structural")) continue;
     if (from != e.from || to != e.to) {
       // lifted, a relation is one of two things, a use or a structural bond: one arrow of each at most (DS-230)
       const std::string bond = bondOf(e, "uses");
@@ -342,6 +345,9 @@ std::string ClassProjector::memberLine(const model::Entity& m) {
   line += m.name + "(" + m.field("params") + ")";
   const std::string returns = m.field("returns");
   if (!returns.empty()) line += " -> " + returns;
+  // what it may fail with, as its signature says it (DIA-07); "fails nothing" promises nothing to draw
+  const std::string fails = m.field("fails");
+  if (!fails.empty() && fails != "nothing") line += " fails " + fails;
   return line;
 }
 

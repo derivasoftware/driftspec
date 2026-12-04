@@ -23,7 +23,7 @@ that shows what it taught.
 |---|---|---|---|
 | 0 | A tour | what driftspec is and what the playground is; the four parts of the page; the three perspectives over driftspec's own design: the HLD and the interfaces a use goes through, classes, a sequence and a tour played, rules and a table of them, requirements, a constraint, use cases; a finding | the map of everything the lessons detail |
 | **Static: the parts** ||||
-| 1 | A class and its diagram | package, module, class, identity; a diagram is a question; `owns`; a reference to nothing is a finding | `CL_Store`: Cart, Line, Money |
+| 1 | A class and its diagram | package, module, class, identity; a diagram is a question; `owns`; a name nobody declares is text | `CL_Store`: Cart, Line, Money |
 | 2 | Members | attributes and methods, visibility `+ - #`, every form of default, `dataclass`, `enum`; abstract is derived from the members | a richer `CL_Store` |
 | 3 | Relations | `owns` / `refs` / `shares`, inheritance `class X : Base`, uses from parameters; an ownership cycle is an error | relations lit by kind |
 | 4 | Modules and names | several modules, qualified names, bare names resolve outwards, private members, a name nobody designs is text | `CL_Shop`, the whole package |

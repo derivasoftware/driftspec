@@ -19,8 +19,8 @@
       },
       "shows": "ST_Cart",
       "text": {
-        "en": "A cart's life ends: once it is shipped, or cancelled, nothing more happens to it. `final` says which states are an end. The machine draws each of them with an arrow to the end, the filled circle, and nothing may leave one.",
-        "es": "La vida de un carrito termina: una vez enviado, o cancelado, ya no le pasa nada más. `final` dice qué estados son un final. La máquina dibuja cada uno con una flecha hacia el final, el círculo relleno, y de ellos no puede salir nada."
+        "en": "A cart's life ends: once it is shipped, or cancelled, nothing more happens to it. `final` says which states are an end. The machine draws each of them with an arrow to the end, a dot inside a circle, and nothing may leave one.",
+        "es": "La vida de un carrito termina: una vez enviado, o cancelado, ya no le pasa nada más. `final` dice qué estados son un final. La máquina dibuja cada uno con una flecha hacia el final, un punto dentro de un círculo, y de ellos no puede salir nada."
       },
       "done": {
         "ack": {

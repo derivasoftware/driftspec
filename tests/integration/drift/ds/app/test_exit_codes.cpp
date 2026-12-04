@@ -77,6 +77,7 @@ TEST_F(TestExitCodes, EachCommandThatLoadsAWorkspaceTakesJobsAndRefusesNone) {  
     EXPECT_EQ(with({"-j", "2"}).code, 0) << command[1];
     EXPECT_EQ(with({"--jobs", "2"}).code, 0) << command[1];
     EXPECT_NE(with({"-j", "0"}).code, 0) << command[1];
+    EXPECT_NE(with({"-j", "0"}).err.find("takes a whole number, 1 or more, not 0"), std::string::npos) << command[1];  // DS-859
   }
 }
 
@@ -87,6 +88,13 @@ TEST_F(TestExitCodes, TheHelpOfACommandThatTakesJobsNamesItsDefaultAndItsBound) 
     EXPECT_NE(help.find("default 1"), std::string::npos) << verb;
     EXPECT_NE(help.find("at most the machine's hardware threads"), std::string::npos) << verb << help;
   }
+}
+
+TEST_F(TestExitCodes, AWordThatIsNoCommandIsSaidWithTheCommands) {  // DS-859, LANG-06
+  const Ran ran = run({"ds", "chekc", "."});
+  EXPECT_EQ(ran.code, 2);
+  EXPECT_EQ(ran.err.rfind("ds: chekc is not a command; the commands are ", 0), 0u) << ran.err;
+  EXPECT_NE(ran.err.find("check"), std::string::npos) << ran.err;
 }
 
 TEST_F(TestExitCodes, EachOutcomeOfAVerbEndsInItsExitCode) {
@@ -138,6 +146,8 @@ TEST_F(TestExitCodes, APathThatIsNoWorkspaceIsSaidAndEveryVerbExitsTwo) {
     EXPECT_EQ(ran.err, "cannot read " + file + ": not a directory\n") << verb;
     words[2] = empty;
     EXPECT_EQ(run(words).err, "no .ds file under " + empty + ": it is not a workspace\n") << verb;
+    words[2] = (root / "nothing-here").string();  // a path nothing is at (DS-859)
+    EXPECT_EQ(run(words).err, "cannot read " + words[2] + ": it does not exist\n") << verb;
   }
   const std::string missing = (root / "missing").string();
   const Ran nothing = run({"ds", "render", missing, "-f", "svg"});
@@ -178,6 +188,86 @@ TEST_F(TestExitCodes, ADocumentIsWrittenToTheFileOutputNames) {
   std::ifstream in(to, std::ios::binary);
   const std::string written((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
   EXPECT_EQ(written, run({"ds", "render", hola, "-f", "json"}).out);
+}
+
+// DIA-13 (REQ-00763-1): the SVG named each file as the workspace was given, so an absolute path left the machine in it.
+TEST_F(ExitCodes, ADrawingNamesItsFilesFromTheWorkspace) {
+  const auto dir = root / "shop";
+  std::filesystem::create_directories(dir / "inner");
+  std::ofstream(dir / "inner" / "a.ds")
+      << "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n"
+         "    class A {\n      @requirement REQ-00001-1\n      @requirement REQ-00009-1\n      + go() -> int\n    }\n"
+         "    sequence A::go {\n      return 1\n    }\n  }\n}\n"
+         "diagram REQ_P {\n  kind: requirement\n  include: p@*\n}\n"
+         "diagram SEQ_Go {\n  kind: sequence\n  include: p@m::A::go\n}\n";
+  const std::string absolute = std::filesystem::absolute(dir).string();
+  const auto cwd = std::filesystem::current_path();
+  std::filesystem::current_path(root);
+  for (const std::string diagram : {"REQ_P", "SEQ_Go"})
+    for (const std::string format : {"svg", "ir", "layout"}) {
+      const Ran near = run({"ds", "render", "shop", diagram, "-f", format});
+      const Ran far = run({"ds", "render", absolute, diagram, "-f", format});
+      EXPECT_EQ(near.code, 0) << diagram << " " << format;
+      EXPECT_EQ(near.out, far.out) << diagram << " " << format;
+      EXPECT_EQ(far.out.find(absolute), std::string::npos) << diagram << " " << format;
+      if (format == "svg") EXPECT_NE(near.out.find("\"inner/a.ds:"), std::string::npos) << diagram << near.out.substr(0, 400);
+    }
+  EXPECT_NE(run({"ds", "check", absolute}).out.find(absolute), std::string::npos) << "a finding still names it as given";
+  std::filesystem::current_path(cwd);
+}
+
+// DIA-17, DS-778 (REQ-00760-1): each was drawn empty, exit code 0 and no word.
+TEST_F(ExitCodes, AnEmptyDrawingSaysSoAndEndsWell) {
+  const auto dir = root / "nothing";
+  std::filesystem::create_directories(dir);
+  std::ofstream(dir / "a.ds") << "package p {\n  module m {\n    class A { }\n  }\n}\n"
+                                 "diagram CL_Full {\n  include: p@m\n}\n"
+                                 "diagram CL_None {\n  include: p@gone\n}\n"
+                                 "diagram CALLS_None {\n  kind: calls\n  include: p@gone\n}\n"
+                                 "diagram TREE_None {\n  kind: calltree\n  include: p@gone\n}\n"
+                                 "diagram ST_None {\n  kind: state\n  include: p@gone\n}\n"
+                                 "diagram WALK_M {\n  kind: walkthrough\n}\n"
+                                 "diagram CL_All {\n  include: p@m\n  exclude: p@m\n}\n"
+                                 "diagram CL_Bare {\n  kind: class\n}\n"
+                                 "diagram TB_One {\n  kind: table\n  for class c in p\n  column id: c.id\n}\n"
+                                 "diagram TB_NoRow {\n  kind: table\n  for class c in p\n  where name(c) = \"none\"\n"
+                                 "  column id: c.id\n  column name: c.name\n}\n";
+  for (const std::string format : {"svg", "text", "cells", "ir", "layout"}) {
+    const auto err = [&](const std::string& diagram) {
+      const Ran ran = run({"ds", "render", dir.string(), diagram, "-f", format});
+      EXPECT_EQ(ran.code, 0) << diagram << " " << format;
+      return ran.err;
+    };
+    EXPECT_EQ(err("CL_Full"), "") << format;
+    // a walkthrough is no single drawing (DS-857): as text its steps, said well; any other drawing points to its page
+    const Ran walk = run({"ds", "render", dir.string(), "WALK_M", "-f", format});
+    EXPECT_EQ(walk.code, format == "text" ? 0 : 2) << format;
+    if (format == "text")
+      EXPECT_EQ(walk.err, "") << format;
+    else
+      EXPECT_NE(walk.err.find("-f html"), std::string::npos) << walk.err;
+    for (const std::string none : {"CL_None", "CALLS_None", "TREE_None", "ST_None", "TB_NoRow", "CL_All"})
+      EXPECT_NE(err(none).find(none + " is empty: No"), std::string::npos) << none << " " << format;
+    EXPECT_NE(err("TB_One").find("A table with one column is not drawn"), std::string::npos) << format;
+  }
+  const Ran drawn = run({"ds", "render", dir.string(), "CL_None", "-f", "svg"});
+  EXPECT_NE(drawn.out.find("Nothing is left to draw."), std::string::npos) << drawn.out;
+}
+
+// DIA-17 (REQ-00762-1): a misspelled kind was drawn as classes and no word.
+TEST_F(ExitCodes, AKindThatIsNoneIsSaidAndDrawnAsClasses) {
+  const auto dir = root / "kinds";
+  std::filesystem::create_directories(dir);
+  std::ofstream(dir / "a.ds") << "package p {\n  module m {\n    class A { }\n  }\n}\n"
+                                 "diagram X_Kind {\n  kind: clas\n  include: p@m\n}\n"
+                                 "diagram CL_Kind {\n  kind: class\n  include: p@m\n}\n";
+  for (const std::string format : {"svg", "text", "cells", "ir", "layout"}) {
+    const Ran none = run({"ds", "render", dir.string(), "X_Kind", "-f", format});
+    EXPECT_EQ(none.code, 0) << format;
+    EXPECT_EQ(none.err, "X_Kind: clas is not a kind of diagram; drawn as a class diagram\n") << format;
+    EXPECT_EQ(run({"ds", "render", dir.string(), "CL_Kind", "-f", format}).err, "") << format;
+  }
+  EXPECT_NE(run({"ds", "render", dir.string(), "X_Kind", "-f", "svg"}).out.find(">A<"), std::string::npos);
 }
 
 }  // namespace

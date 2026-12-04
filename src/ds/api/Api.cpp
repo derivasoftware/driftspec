@@ -7,6 +7,7 @@
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/parse/Parser.hpp"
 #include "drift/ds/api/EchoOfAMisspelling.hpp"
+#include "drift/ds/api/SyntaxHint.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
 #include "drift/ds/check/Report.hpp"
@@ -92,8 +93,12 @@ Unclosed Api::unclosedBlock(const std::string& text) {
 
 check::Selection Api::stepsFor(Output output, const model::Model& bound, const std::string& diagram) {
   if (output != Output::Drawing) return check::Selection::every();  // findings, the model, answers and the viewer read all
-  // a drawing shows relations, calls and couplings, and stereotypes; it reads no finding, coverage, escape or breach
-  const check::Selection drawing = check::Selection::of({check::Step::Linker, check::Step::Behaviour, check::Step::Derivation});
+  // a drawing shows relations, calls and couplings, and stereotypes; it reads no finding, coverage or breach
+  check::Selection drawing = check::Selection::of({check::Step::Linker, check::Step::Behaviour, check::Step::Derivation});
+  // a sequence drawn along a handler reads which steps can fail so (DS-836)
+  const model::Entity* drawn = bound.find(model::Identity::ofDiagram(diagram).text());
+  const std::string kind = drawn ? drawn->field("kind") : "";
+  if (kind == "sequence" || kind == "tour") drawing = drawing.with(check::Step::Failures);
   // a table written as rows and columns is the answers of its rules (DS-268): they are computed for it
   return bound.formulas().count(model::Identity::ofDiagram(diagram).text()) ? drawing.with(check::Step::Rules) : drawing;
 }
@@ -102,6 +107,48 @@ model::Model Api::load(const std::vector<drift::core::parse::ParsedFile>& files,
   Bound b = bound(files);
   const check::Selection selection = stepsFor(output, b.model, diagram);
   return checked(std::move(b), selection);
+}
+
+int Api::tooDeepAt(const drift::core::parse::ParsedFile& file) {
+  // walked with a cursor, so the depth costs no stack. A level is a block: a named node that ends in its own }, so a
+  // class and its body, which end at the same }, are one (the Owner, 2026-12-04: more than 400 levels is refused)
+  TSTreeCursor cursor = ts_tree_cursor_new(ts_tree_root_node(file.tree.get()));
+  const std::string& text = file.text;
+  std::vector<uint32_t> ends;  // where each node around the cursor ends
+  std::vector<bool> counted;   // whether each node from the root down to the cursor's is a block
+  int blocks = 0;
+  int line = 0;
+  const auto enter = [&](TSNode node) {  // the cursor is on `node`, a child of the node that ends at ends.back()
+    const uint32_t end = ts_node_end_byte(node);
+    const bool block = ts_node_is_named(node) && end > ts_node_start_byte(node) && end <= text.size() && text[end - 1] == '}' &&
+                       (ends.empty() || end != ends.back());
+    counted.push_back(block);
+    if (block && ++blocks > kDeepest) line = static_cast<int>(ts_node_start_point(node).row) + 1;
+  };
+  enter(ts_tree_cursor_current_node(&cursor));
+  for (bool more = true; more && line == 0;) {
+    // a block is written with two characters at least: a node shorter than the blocks left is not walked
+    const TSNode node = ts_tree_cursor_current_node(&cursor);
+    const bool mayReach = ts_node_end_byte(node) - ts_node_start_byte(node) >= static_cast<uint32_t>(kDeepest - blocks);
+    if (mayReach && ts_tree_cursor_goto_first_child(&cursor)) {
+      ends.push_back(ts_node_end_byte(node));
+      enter(ts_tree_cursor_current_node(&cursor));
+      continue;
+    }
+    for (;;) {
+      blocks -= counted.back() ? 1 : 0;
+      counted.pop_back();
+      if (ts_tree_cursor_goto_next_sibling(&cursor)) {
+        enter(ts_tree_cursor_current_node(&cursor));
+        break;
+      }
+      more = ts_tree_cursor_goto_parent(&cursor);
+      if (!more) break;
+      ends.pop_back();
+    }
+  }
+  ts_tree_cursor_delete(&cursor);
+  return line;
 }
 
 Bound Api::bound(const std::vector<drift::core::parse::ParsedFile>& files) const {
@@ -130,9 +177,18 @@ Bound Api::bound(const std::vector<drift::core::parse::ParsedFile>& files) const
           std::string detail = e.detail.empty() ? "" : ": " + e.detail;
           const std::string letter = nonAsciiAt(parsed.text, e.line, e.column);  // DS-620
           if (!letter.empty()) detail += "; a name is written in ASCII letters, digits, _ and -, and " + letter + " is not one";
+          if (letter.empty()) detail += SyntaxHint::of(parsed.text, e.line, e.detail);  // DS-853
           model.report(metamodel_.finding(model::Code::E_SYNTAX, "the file does not parse" + detail, {parsed.path, e.line, e.column}));
         }
       }
+    }
+    const int deep = tooDeepAt(parsed);
+    if (deep > 0) {  // read no further: what reads a tree calls itself at each level, on whatever stack its caller has (DS-827)
+      broken.insert(parsed.path);
+      model.report(metamodel_.finding(model::Code::E_SYNTAX,
+                                      "the file nests more than " + std::to_string(kDeepest) + " levels deep here; nothing of it is read",
+                                      {parsed.path, deep, 1}));
+      continue;
     }
     binder.bind(parsed);  // a file that is not UTF-8 has the empty tree: nothing of it is bound
   }

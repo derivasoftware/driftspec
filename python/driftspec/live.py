@@ -89,7 +89,10 @@ def main(argv: list[str] | None = None) -> None:
     if command.name == "--version":
         print(f"driftspec-live {driftspec.__version__}")
     elif command.name in COMMANDS:
-        COMMANDS[command.name](command)
+        try:
+            COMMANDS[command.name](command)
+        except ConnectionError as e:
+            sys.exit(f"driftspec-live: {e}")
     else:
         print(__doc__)
 

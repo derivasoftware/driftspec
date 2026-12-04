@@ -68,3 +68,18 @@ class TestIdentityDeclared:
         f.write_text("manual limits\n")
         with pytest.raises(SystemExit, match="why it is meant to differ"):
             identity.declarations([f])
+
+
+class TestTheOrderUnitsRunIn:
+    """The slowest units run first (DS-882): the generated workspace's, then design's, beside the others in the pool,
+    where the generated one ran alone before any other began; the report keeps the order it is written in."""
+
+    def test_the_large_workspace_runs_first_then_design_then_the_rest_as_written(self):
+        written = ["generated", "generated", "examples/hola", "design", "tests/corpus/cut", "design", "examples/hola"]
+        run = identity.slowest_first(written, ["generated"])
+        assert [written[i] for i in run] == ["generated", "generated", "design", "design", "examples/hola",
+                                             "tests/corpus/cut", "examples/hola"]
+        assert sorted(run) == list(range(len(written)))  # every unit runs, once
+
+    def test_with_no_large_workspace_design_runs_first(self):
+        assert identity.slowest_first(["a", "design", "b"], []) == [1, 0, 2]

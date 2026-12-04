@@ -1,5 +1,6 @@
 #include "drift/ds/check/Evaluator.hpp"
 
+#include <algorithm>
 #include <functional>
 
 #include "drift/ds/model/Metamodel.hpp"
@@ -31,6 +32,7 @@ void Evaluator::report(model::Code code, const std::string& owner, const std::st
 
 std::vector<drift::core::finding::Finding> Evaluator::run() {
   if (facts_.formulas().empty()) return {};
+  nameEntities();
   facts_.index();
   for (const auto& f : facts_.formulas()) variables_.emplace(f.first, Variables(f.second));  // their slots, once (DS-381)
   for (const auto& f : facts_.formulas()) {
@@ -52,6 +54,64 @@ std::vector<drift::core::finding::Finding> Evaluator::run() {
   std::vector<drift::core::finding::Finding> out;
   out.swap(found_);
   return out;
+}
+
+// An artefact and a top-level package have an identity of one word, which reads as a variable: here the word becomes what it
+// names (REQ-00751-1)
+void Evaluator::nameEntities() {
+  std::map<std::string, model::Formula> formulas = facts_.formulas();
+  for (auto& pair : formulas) {
+    model::Formula& f = pair.second;
+    std::vector<std::vector<model::Literal>*> bodies{&f.where};   // what is written, each once
+    std::vector<std::vector<model::Literal>*> copies{&f.filter};  // and the parts of a table's where kept apart (REQ-00754-1)
+    for (auto& c : f.claims) bodies.push_back(&c);
+    for (auto& c : f.cases) bodies.push_back(&c);
+    std::set<std::string> own(f.parameters.begin(), f.parameters.end());  // the formula's own variables
+    for (const auto& r : f.ranges) own.insert(r.variable);
+    for (auto& c : f.columns) {
+      own.insert(c.variable);
+      (c.form == "field" || c.form == "property" ? copies : bodies).push_back(&c.body);
+    }
+    // in how many literals a word stands: of one case, each being alone, and of all the rest together
+    const auto count = [](const std::vector<model::Literal>& body, std::map<std::string, int>& uses) {
+      for (const auto& l : body) {
+        std::set<std::string> here;
+        for (const auto& t : l.terms)
+          if (t.variable) here.insert(t.text);
+        for (const auto& word : here) ++uses[word];
+      }
+    };
+    std::map<std::string, int> together;
+    std::map<const std::vector<model::Literal>*, std::map<std::string, int>> alone;
+    for (const auto& c : f.cases) count(c, alone[&c]);
+    for (const auto* body : bodies)
+      if (!alone.count(body)) count(*body, together);
+    bool changed = false;
+    bodies.insert(bodies.end(), copies.begin(), copies.end());
+    for (auto* body : bodies) {
+      const auto apart = alone.find(body);
+      std::map<std::string, int>& uses = apart == alone.end() ? together : apart->second;
+      for (auto& l : *body)
+        for (auto& t : l.terms) {
+          if (!t.variable || !t.field.empty() || !t.property.empty() || own.count(t.text)) continue;
+          const model::Entity* e = model_.find(t.text);
+          const bool declared = e && !e->expected;
+          // an id is the artefact wherever it stands, one nothing declares too: the validator tells that one
+          const bool id = Facts::idShaped(t.text) || (declared && metamodel_.isArtefact(e->kind));
+          const bool takes =
+              l.form == model::LiteralForm::Relation || l.form == model::LiteralForm::In || l.form == model::LiteralForm::Call;
+          const bool compared = l.form == model::LiteralForm::Equal || l.form == model::LiteralForm::NotEqual;
+          const bool reads =
+              std::any_of(l.terms.begin(), l.terms.end(), [](const model::Term& o) { return !o.field.empty() || !o.property.empty(); });
+          if (!(takes || (id && compared && !reads))) continue;
+          // a package's name used in two literals is a variable
+          if (!id && !(declared && e->kind == model::Kind::Package && uses[t.text] == 1)) continue;
+          t.variable = false;
+          changed = true;
+        }
+    }
+    if (changed) model_.state(pair.first, f);
+  }
 }
 
 void Evaluator::computeDefinitions() {
@@ -188,13 +248,37 @@ std::vector<Bindings> Evaluator::breakers(const std::string& id, const model::Fo
   return out;
 }
 
+// A rule with an error, with no one claim, or that can never match says nothing of the model (REQ-00753-1)
+bool Evaluator::decided(const std::string& rule) const {
+  const auto f = facts_.formulas().find(rule);
+  if (f == facts_.formulas().end() || f->second.claims.size() != 1 || invalid_.count(rule)) return false;
+  std::set<std::string> asked;
+  return !matchesNothing(rule, f->second.where, asked) && !matchesNothing(rule, f->second.claims.front(), asked);
+}
+
+bool Evaluator::matchesNothing(const std::string& owner, const std::vector<model::Literal>& body, std::set<std::string>& asked) const {
+  if (validator_.matchesNothing(body)) return true;
+  for (const auto& l : body) {
+    if (l.negated || l.form != model::LiteralForm::Call) continue;
+    const std::string definition = facts_.definitionOf(owner, l.name);
+    const auto f = facts_.formulas().find(definition);
+    if (f == facts_.formulas().end() || f->second.cases.empty()) continue;
+    if (!asked.insert(definition).second) return true;  // asked on the way here: alone it adds nothing
+    bool empty = true;
+    for (const auto& c : f->second.cases) empty = empty && matchesNothing(definition, c, asked);
+    asked.erase(definition);
+    if (empty) return true;
+  }
+  return false;
+}
+
 void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
   const Variables& variables = variables_.at(id);
   const auto order = [&variables](const Bindings& a, const Bindings& b) { return variables.before(a, b); };
   std::set<Bindings, decltype(order)> subjects(order);
   std::function<void(std::size_t, const Bindings&)> range = [&](std::size_t i, const Bindings& b) {
     if (i == formula.ranges.size()) {
-      for (auto& w : solver_.solve(id, formula.where, variables, b, false)) subjects.insert(std::move(w));
+      for (auto& w : solver_.solve(id, formula.filter, variables, b, false)) subjects.insert(std::move(w));
       return;
     }
     const model::Range& r = formula.ranges[i];
@@ -214,6 +298,47 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
     }
   };
   range(0, Bindings(variables.size(), nullptr));
+  // a column that reads x.id where ...: a row for each x it finds, and the row kept when it finds none (REQ-00754-1)
+  std::set<int> joined;  // the variables those columns say
+  // a column that asks of an x its row did not find has nothing to say
+  const auto missing = [&](const std::vector<model::Literal>& body, const Bindings& subject) {
+    for (const auto& l : body)
+      for (const auto& term : l.terms) {
+        const int slot = term.variable ? variables.slotOf(term.text) : -1;
+        if (slot >= 0 && joined.count(slot) && !subject[static_cast<std::size_t>(slot)]) return true;
+      }
+    return false;
+  };
+  std::vector<const model::Column*> pending;
+  for (const auto& column : formula.columns)
+    if (!column.body.empty() && (column.form == "field" || column.form == "property")) pending.push_back(&column);
+  while (!pending.empty()) {
+    // the column whose where uses no variable another one is still to find, in whatever order they are written
+    const auto waits = [&](const model::Column* column) {
+      for (const model::Column* other : pending)
+        if (other != column)
+          for (const auto& l : column->body)
+            for (const auto& term : l.terms)
+              if (term.variable && term.text == other->variable) return true;
+      return false;
+    };
+    auto next = std::find_if(pending.begin(), pending.end(), [&](const model::Column* column) { return !waits(column); });
+    if (next == pending.end()) next = pending.begin();  // the binder leaves no two that wait for each other
+    const model::Column& column = **next;
+    pending.erase(next);
+    std::set<Bindings, decltype(order)> rows(order);
+    for (const auto& subject : subjects) {
+      std::vector<Bindings> found;
+      if (!missing(column.body, subject)) found = solver_.solve(id, column.body, variables, subject, false);
+      if (found.empty()) found.push_back(subject);
+      for (auto& row : found) rows.insert(std::move(row));
+    }
+    subjects.clear();  // the order is a lambda: such sets merge, and are neither swapped nor assigned
+    subjects.merge(rows);
+    for (const auto& l : column.body)
+      for (const auto& term : l.terms)
+        if (term.variable && variables.slotOf(term.text) >= 0) joined.insert(variables.slotOf(term.text));
+  }
   model::Tabulated table;
   for (const auto& column : formula.columns) table.columns.push_back(column.name);
   const auto shown = [&](const std::string& entity) {  // an artefact by its id, anything else by its name
@@ -230,14 +355,16 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
         const std::string entity = bound ? *subject[slot] : "";
         if (column.field == "holds" && facts_.kindIs(entity, model::Kind::Rule)) {  // a rule: whether the model keeps it
           const bool holds = facts_.holds(entity);
-          text = holds ? "holds" : "broken";
-          kind = holds ? "" : "against";
+          text = !holds ? "broken" : decided(entity) ? "holds" : "not evaluated";
+          kind = text == "holds" ? "" : "against";
         } else if (bound) {
           text = facts_.fieldOf(entity, column.field);
         }
       } else if (column.form == "property") {  // what the entity is, as a rule reads it (DS-437)
         const int slot = variables.slotOf(column.variable);
         if (slot >= 0 && subject[slot]) text = facts_.propertyOf(*subject[slot], column.property);
+      } else if (missing(column.body, subject)) {
+        text.clear();
       } else if (column.form == "related") {
         std::set<std::string> seen;
         const int slot = variables.slotOf(column.variable);

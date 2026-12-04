@@ -501,13 +501,19 @@ TEST_F(TestQualification, InputThatCannotBeReadIsBadUsageAndDeepNestingIsRead) {
   if (!std::ifstream(tmp + "/unreadable/a.ds").good()) {
     EXPECT_EQ(ds("check " + tmp + "/unreadable").code, 2);
   }
-  std::ofstream deep(tmp + "/deep/a.ds");
-  deep << "package q {\n";
-  for (int i = 0; i < 3000; ++i) deep << "requirement REQ-" << 10000 + i << "-1 {\n title: The x shall y\n";
-  for (int i = 0; i < 3000; ++i) deep << "}\n";
-  deep << "}\n";
-  deep.close();
+  // 400 blocks, the package and 399 requirements, are read; one more is refused (the Owner, 2026-12-04: it was 3,000,
+  // which crashed on a 1 MB stack and under the sanitizers)
+  const auto write = [&tmp](int requirements) {
+    std::ofstream deep(tmp + "/deep/a.ds");
+    deep << "package q {\n";
+    for (int i = 0; i < requirements; ++i) deep << "requirement REQ-" << 10000 + i << "-1 {\n title: The x shall y\n";
+    for (int i = 0; i < requirements; ++i) deep << "}\n";
+    deep << "}\n";
+  };
+  write(399);
   EXPECT_EQ(ds("check " + tmp + "/deep").code, 0);
+  write(400);
+  EXPECT_EQ(ds("check " + tmp + "/deep").code, 1);
   std::filesystem::permissions(tmp + "/unreadable/a.ds", std::filesystem::perms::owner_read | std::filesystem::perms::owner_write);
   std::filesystem::remove_all(tmp);
 }
