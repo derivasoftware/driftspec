@@ -190,12 +190,6 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
     const std::string& expands = taken.next;
     std::string title;
     if (!typeId.empty()) title = typeId + "::" + m->field("op");
-    const std::string change = m->field("change");  // a diff marks messages too
-    if (!change.empty()) {
-      refs["change"] = change;
-      const std::string detail = m->field("change-detail");
-      title = change + (detail.empty() ? "" : ": " + detail) + (title.empty() ? "" : "\n" + title);
-    }
     if (!expands.empty()) {
       refs["expands"] = expands;
       title += (title.empty() ? "" : "\n") + std::string(goesOn ? "expanded below: " : "expands to: ") + model_.find(expands)->name;
