@@ -6,3 +6,5 @@ manual W-STATE-IMPOSSIBLE  # what to write (DS-855)
 manual W-STATE-IMPOSSIBLE --json  # the same
 manual W-DEFINITION-NO-CASE  # what to write (DS-855)
 manual W-DEFINITION-NO-CASE --json  # the same
+manual no such topic  # "did you mean", and the list of topics wrapped on lines of its own (DS-855)
+manual no such topic --json  # the same

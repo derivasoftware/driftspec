@@ -206,8 +206,12 @@ TEST_F(TestManual, EveryTopicHasAPageAndAnUnknownOneHasNone) {
       EXPECT_NE  // each but the manual takes -j N (DS-855)
           (c.synopsis.find("[-j N]"), std::string::npos)
           << c.name;
-  for (const char* code : {"W-SCENARIO-TWICE", "W-STATE-IMPOSSIBLE", "W-DEFINITION-NO-CASE"})  // each says what to write
-    EXPECT_GT(manual.page(code).size() - manual.page(code).find("What to do:"), 60U) << code;
+  for (const char* code : {"W-SCENARIO-TWICE", "W-STATE-IMPOSSIBLE", "W-DEFINITION-NO-CASE"}) {  // each says what to write
+    const std::string page = manual.page(code);
+    const std::size_t todo = page.find("What to do:");
+    ASSERT_NE(todo, std::string::npos) << code;
+    EXPECT_GT(page.size() - todo, 60U) << code;
+  }
 }
 
 /// The questions ds query answers are the manual's one table (DS-436, DS-474): each with the subject it takes and what

@@ -425,6 +425,23 @@ module ds {
       + opener: std::string
     }
 
+    // which syntax errors only echo a misspelt opener (DS-875, NEW-25): read from the opener's own error and the text
+    class EchoOfAMisspelling {
+      @requirement REQ-00167-1
+      - blockEnd_: int                         // the line where the misspelt block closes
+      - aroundEnd_: int                        // the line where the block around it closes
+      - place_: std::string                    // the place the opener's error names, "in a module"
+      - takes_: std::set<std::string>          // what that place takes, as the opener's error lists it
+      - EchoOfAMisspelling(blockEnd: int, aroundEnd: int, place: std::string, takes: std::set<std::string>)
+      + static of(opener: drift::core::parse::FileError, text: std::string) -> std::optional<EchoOfAMisspelling>   // none unless a misspelt opener
+      + echoes(e: drift::core::parse::FileError) -> bool   // an error after the opener that only echoes it
+      - static placeIn(detail: std::string) -> std::string
+      - static takenIn(detail: std::string) -> std::set<std::string>
+      - static firstWord(detail: std::string) -> std::string
+      - static misspeltWord(detail: std::string) -> std::string
+      - static blockEnds(text: std::string, line: int) -> std::pair<int, int>
+    }
+
     class Api {                              // the engine, called in process, over the metamodel it is given (DS-341)
       @interface engine                      // the class the binary interface is linked against
       @requirement REQ-00085-2

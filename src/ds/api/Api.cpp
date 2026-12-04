@@ -1,13 +1,12 @@
 #include "drift/ds/api/Api.hpp"
 
-#include <regex>
+#include <optional>
 #include <set>
-#include <sstream>
-#include <tuple>
 #include <vector>
 
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/parse/Parser.hpp"
+#include "drift/ds/api/EchoOfAMisspelling.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
 #include "drift/ds/check/Report.hpp"
@@ -37,99 +36,14 @@ std::string Api::nonAsciiAt(const std::string& text, int line, int column) {
   return text.substr(at, end - at);
 }
 
-namespace {
-
-// The place an error names, "in a module": what follows its quoted text, up to a list of what the place takes.
-std::string placeIn(const std::string& detail) {
-  const std::size_t open = detail.find('`');
-  const std::size_t close = open == std::string::npos ? std::string::npos : detail.find('`', open + 1);
-  if (close == std::string::npos || close + 2 > detail.size()) return "";
-  const std::string rest = detail.substr(close + 2);
-  return rest.substr(0, rest.find_first_of(";,"));
-}
-
-// What the place of an error takes, as its message lists it after "; it takes ".
-std::set<std::string> takenIn(const std::string& detail) {
-  std::set<std::string> out;
-  const std::size_t list = detail.find("; it takes ");
-  if (list == std::string::npos) return out;
-  std::stringstream takes(detail.substr(list + 11));
-  for (std::string word; std::getline(takes, word, ',');) {
-    word.erase(0, word.find_first_not_of(' '));
-    out.insert(word);
-  }
-  return out;
-}
-
-// The first word of what an error found unexpected: "dataclass" in "unexpected `dataclass Box {`".
-std::string firstWord(const std::string& detail) {
-  const std::size_t open = detail.find('`');
-  if (open == std::string::npos) return "";
-  const std::string text = detail.substr(open + 1);
-  return text.substr(0, text.find_first_of(" (`"));
-}
-
-// The word a misspelt opener starts with, as in "unexpected `clas Shelf {`": a word and a name, then a brace, where the
-// word is none of those the place takes. Empty for any other error.
-std::string misspeltOpener(const std::string& detail) {
-  static const std::regex opener(R"(^unexpected `([a-z]+) [A-Za-z_][A-Za-z0-9_-]* \{`)");
-  std::smatch m;
-  if (!std::regex_search(detail, m, opener)) return "";
-  const std::set<std::string> takes = takenIn(detail);
-  return takes.empty() || takes.count(m[1].str()) ? "" : m[1].str();
-}
-
-// From the line of a block's opening brace: the line where that block closes, and the line where the block around it
-// closes. Braces in a comment or in quotes are not counted; 0 where the text ends first.
-std::pair<int, int> blockEnds(const std::string& text, int line) {
-  std::pair<int, int> ends{0, 0};
-  int depth = 0, at = 1;
-  bool quoted = false, comment = false, opened = false;
-  for (std::size_t i = 0; i < text.size(); ++i) {
-    const char c = text[i];
-    if (c == '\n') {
-      ++at;
-      comment = false;
-      continue;
-    }
-    if (at < line || comment) continue;
-    if (c == '"') quoted = !quoted;
-    if (quoted) continue;
-    if (c == '/' && i + 1 < text.size() && text[i + 1] == '/') {
-      comment = true;
-    } else if (c == '{') {
-      ++depth;
-      opened = true;
-    } else if (c == '}' && opened) {
-      if (--depth == 0 && ends.first == 0) ends.first = at;
-      if (depth < 0) {
-        ends.second = at;
-        return ends;
-      }
-    }
-  }
-  return ends;
-}
-
-}  // namespace
-
 std::vector<drift::core::parse::FileError> Api::independentErrors(const std::vector<drift::core::parse::FileError>& errors,
                                                                   const std::string& text) {
   const auto starts = [](const std::string& text, const char* prefix) { return text.rfind(prefix, 0) == 0; };
   std::vector<drift::core::parse::FileError> out;
-  // a misspelt opener (DS-875, NEW-25): until the block around it closes, what the parser then reads only echoes it:
-  // what is in the block it never saw, what it places elsewhere, and a line that starts with a word the place takes
-  int blockEnd = 0, aroundEnd = 0;
-  std::string place;
-  std::set<std::string> takes;
+  std::optional<EchoOfAMisspelling> echo;  // after a misspelt opener, what only echoes it (DS-875, NEW-25)
   for (const auto& e : errors) {
-    if (!out.empty() && e.line <= aroundEnd && (e.line <= blockEnd || placeIn(e.detail) != place || takes.count(firstWord(e.detail))))
-      continue;
-    if (!misspeltOpener(e.detail).empty()) {
-      std::tie(blockEnd, aroundEnd) = blockEnds(text, e.line);
-      place = placeIn(e.detail);
-      takes = takenIn(e.detail);
-    }
+    if (!out.empty() && echo && echo->echoes(e)) continue;
+    if (auto opener = EchoOfAMisspelling::of(e, text)) echo = opener;
     // a brace after an earlier error, left over or used up, is that error's: the block it broke, closing
     if (!out.empty() && (starts(e.detail, "unexpected `}`") || starts(e.detail, "missing `}`"))) continue;
     if (!out.empty() && out.back().line == e.line) {
