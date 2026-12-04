@@ -509,7 +509,7 @@ module ds {
       -> request.number(height, fallback) -> tall
       -> viewer(model) -> document
       opt its scene has a walkthrough: the cards its steps show, drawn as render draws them (DS-470) / walked {
-        -> render::Drawings::of(model, metamodel_, look_) -> drawings
+        -> render::Drawings::of(model, metamodel_, look_, workspace) -> drawings
       }
       -> driftcore@drift@core::emit::SinkFactory::json(false) -> inside
       -> format::FormatFactory::scene() -> writers
@@ -527,6 +527,7 @@ module ds {
         -> unread(model, name, workspace) -> why
       }
       -> diagram(model, name) -> ir
+      -> render::Drawings::fromWorkspace(workspace, ir) -> named
       -> warning(ir) -> said
       alt a drawing in svg or text / drawing {
         -> picture(ir, format, request) -> drawing

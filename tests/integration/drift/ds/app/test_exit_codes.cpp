@@ -180,6 +180,32 @@ TEST_F(TestExitCodes, ADocumentIsWrittenToTheFileOutputNames) {
   EXPECT_EQ(written, run({"ds", "render", hola, "-f", "json"}).out);
 }
 
+// DIA-13 (REQ-00763-1): the SVG named each file as the workspace was given, so an absolute path left the machine in it.
+TEST_F(ExitCodes, ADrawingNamesItsFilesFromTheWorkspace) {
+  const auto dir = root / "shop";
+  std::filesystem::create_directories(dir / "inner");
+  std::ofstream(dir / "inner" / "a.ds")
+      << "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n"
+         "    class A {\n      @requirement REQ-00001-1\n      @requirement REQ-00009-1\n      + go() -> int\n    }\n"
+         "    sequence A::go {\n      return 1\n    }\n  }\n}\n"
+         "diagram REQ_P {\n  kind: requirement\n  include: p@*\n}\n"
+         "diagram SEQ_Go {\n  kind: sequence\n  include: p@m::A::go\n}\n";
+  const std::string absolute = std::filesystem::absolute(dir).string();
+  const auto cwd = std::filesystem::current_path();
+  std::filesystem::current_path(root);
+  for (const std::string diagram : {"REQ_P", "SEQ_Go"})
+    for (const std::string format : {"svg", "ir", "layout"}) {
+      const Ran near = run({"ds", "render", "shop", diagram, "-f", format});
+      const Ran far = run({"ds", "render", absolute, diagram, "-f", format});
+      EXPECT_EQ(near.code, 0) << diagram << " " << format;
+      EXPECT_EQ(near.out, far.out) << diagram << " " << format;
+      EXPECT_EQ(far.out.find(absolute), std::string::npos) << diagram << " " << format;
+      if (format == "svg") EXPECT_NE(near.out.find("\"inner/a.ds:"), std::string::npos) << diagram << near.out.substr(0, 400);
+    }
+  EXPECT_NE(run({"ds", "check", absolute}).out.find(absolute), std::string::npos) << "a finding still names it as given";
+  std::filesystem::current_path(cwd);
+}
+
 // DIA-17, DS-778 (REQ-00760-1): each was drawn empty, exit code 0 and no word.
 TEST_F(ExitCodes, AnEmptyDrawingSaysSoAndEndsWell) {
   const auto dir = root / "nothing";

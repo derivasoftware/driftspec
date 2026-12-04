@@ -115,7 +115,7 @@ Outcome SeeDesign::page(const model::Model& model, const Request& request, drift
   // a page whose scene has a walkthrough carries every diagram drawn as render draws it in svg, the cards its steps
   // show (DS-470); any other page is written as it was
   const scene::SceneDocument document = viewer(model);
-  if (!document.walkthroughs.empty()) options.drawings = render::Drawings::of(model, metamodel_, look_);
+  if (!document.walkthroughs.empty()) options.drawings = render::Drawings::of(model, metamodel_, look_, request.getOr("workspace", ""));
   // the page is the scene in JSON inside its template: the scene and the focus travel compact inside it, written into
   // a sink of their own; the page, written whole, is handed to the sink lent
   const auto inside = drift::core::emit::SinkFactory::json(false);
@@ -130,8 +130,9 @@ Outcome SeeDesign::drawn(const model::Model& model, const std::string& format, c
     const std::string why = unread(model, name, request.getOr("workspace", ""));
     if (!why.empty()) return {"no-diagram", why};
   }
-  const std::optional<drift::core::render::IrDocument> document = diagram(model, name);
+  std::optional<drift::core::render::IrDocument> document = diagram(model, name);
   if (!document) return {"no-diagram", "no diagram named " + name};
+  render::Drawings::fromWorkspace(request.getOr("workspace", ""), *document);
   const std::string said = warning(*document);
   if (format == "svg" || format == "text") {
     // a drawing, drawn here and handed to the sink as it is: a bridge until a figure is described as marks (DS-463)
