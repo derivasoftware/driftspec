@@ -31,9 +31,9 @@ class SequenceBinder : public INodeBinder {
   // every method binds through its context: the model and the notes are written there and nowhere else (DS-354)
   void bindSteps(const BindContext& ctx, TSNode node, const model::Entity& sequence, const std::string& holder, int& out_order,
                  int& out_frames) const;
-  /// One side of an alt (DS-172): a frame of kind branch the alt contains, `side` 0 for the first, 1 for the else.
+  /// One side of an alt (DS-172): a frame of kind branch the alt contains, `side` its place in the order written.
   std::string branch(const BindContext& ctx, TSNode at, const std::string& sequence, const std::string& alt, int side,
-                     const std::string& scenario) const;
+                     const std::string& name, const std::string& condition, const std::string& scenario) const;
   const FieldBinder& fields_;
   const AnnotationBinder& annotations_;
   const TypeBinder& types_;

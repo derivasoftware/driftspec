@@ -55,7 +55,7 @@ class TestMetamodelTruth : public ::testing::Test {
   // a loop, an alt, an opt, an attempt and its handlers are written by their own rules and are each a
   // frame of the model (DS-172, DS-187)
   static std::string kindOfRule(const std::string& rule) {
-    return rule == "alt" || rule == "opt" || rule == "loop" || rule == "attempt" || rule == "handler" ? "frame" : rule;
+    return rule == "alt" || rule == "else_if" || rule == "opt" || rule == "loop" || rule == "attempt" || rule == "handler" ? "frame" : rule;
   }
 
   // the rules a kind is written in, seen through the lists, bodies and frames between them
