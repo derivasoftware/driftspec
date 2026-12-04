@@ -59,7 +59,8 @@ TEST(TestWalkthroughCli, TheCommandLinesViewerPageCarriesTheCardsAndIsTheDoorsPa
   ASSERT_NE(page.find("const DRAWINGS='"), std::string::npos) << "the page carries no cards";
   EXPECT_NE(packed(page, "VIEWER").find("function walkDecode("), std::string::npos) << "nor the mode that plays them";
   const drift::ds::model::Metamodel metamodel;
-  const auto ws = drift::ds::api::Workspace::madeFor(metamodel, filesOf(kShop), drift::ds::api::Output::Viewer);
+  const auto ws = drift::ds::api::Workspace::madeFor(metamodel, filesOf(kShop), drift::ds::api::Output::Viewer, "", 1,
+                                                     kShop);                     // the same folder (REQ-00763-1)
   EXPECT_EQ(packed(page, "DRAWINGS"), packed(ws.page("shop", {}), "DRAWINGS"));  // the same cards as the door's page
 }
 

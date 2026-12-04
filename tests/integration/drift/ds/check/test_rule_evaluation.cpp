@@ -637,6 +637,316 @@ TEST_F(TestRuleEvaluation, FindingEachTupleOnceLosesNone) {
   EXPECT_EQ(broken, (std::set<std::string>{"AB", "AC", "AD", "BD", "CD"}));
 }
 
+// A bare word is a variable, and a text read from a field or name(x) gives it no value (REQ-00750-1): a value left
+// without quotes is told, where before it made the rule hold for everything.
+TEST_F(TestRuleEvaluation, AValueWithoutQuotesIsUnsafe) {
+  const auto check = [this](const std::string& rule) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1 {\n    status: draft\n    title: A thing shall be\n  }\n"
+        "  module m {\n    class A { }\n    class B : A { }\n"
+        "    rule r {\n      title: a rule\n      @requirement REQ-00001-1\n" +
+        rule + "    }\n  }\n}\n");
+    return messages("E-RULE-UNSAFE").size();
+  };
+  EXPECT_EQ(check("      for requirement q in p\n      holds q.status = approved\n"), 1u);
+  EXPECT_EQ(check("      for requirement q in p\n      holds approved = q.status\n"), 1u);
+  EXPECT_EQ(check("      for class c in p\n      holds name(c) = Cart\n"), 1u);
+  EXPECT_EQ(check("      for requirement q in p\n      where q.status = approved\n      holds x satisfies q\n"), 1u);
+  // what stays right: a text in quotes, two fields, and an entity by its identity or another variable
+  EXPECT_EQ(check("      for requirement q in p\n      holds q.status = \"approved\"\n"), 0u);
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+  EXPECT_EQ(check("      for class c in p\n      never c inherits x, name(x) = name(c)\n"), 0u);
+  EXPECT_EQ(check("      for class c in p\n      never x = p@m::A, c inherits x\n"), 0u);
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+  EXPECT_EQ(check("      for class c in p\n      never c inherits x, y = x, name(y) = \"A\"\n"), 0u);
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+}
+
+// A word used again is a variable that holds a text (REQ-00750-1): in two literals, across the where and the claim, and as a
+// definition's parameter. Such rules find what they found before.
+TEST_F(TestRuleEvaluation, AVariableThatHoldsATextAndIsUsedTwiceIsKept) {
+  const auto broken = [this](const std::string& rule) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n    class Cart { }\n    class Line { }\n  }\n"
+        "  module n {\n    class Cart { }\n  }\n  module rules {\n"
+        "    definition named(c, n) {\n      title: c has the name n\n      if c is class, n = name(c)\n    }\n"
+        "    rule r {\n      title: a rule\n      @requirement REQ-00001-1\n      for class c in p\n" +
+        rule + "    }\n  }\n}\n");
+    EXPECT_TRUE(messages("E-RULE-UNSAFE").empty()) << rule;
+    return messages("E-RULE-BROKEN").size();
+  };
+  EXPECT_EQ(broken("      never n = name(c), d is class, n = name(d), d != c\n"), 2u);
+  EXPECT_EQ(broken("      where n = name(c)\n      never d is class, n = name(d), d != c\n"), 2u);
+  EXPECT_EQ(broken("      never named(c, n), named(d, n), d != c\n"), 2u);
+}
+
+// An artefact's id in a rule is that artefact (REQ-00751-1), not a variable that any requirement answers.
+TEST_F(TestRuleEvaluation, ARequirementNamedInARuleIsThatRequirement) {
+  load(
+      "package p {\n  requirement REQ-00001-1: one\n  requirement REQ-00002-1: two\n"
+      "  module m {\n    class A {\n      @requirement REQ-00002-1\n    }\n  }\n"
+      "  rule nothing-keeps-one {\n    @requirement REQ-00001-1\n    for class c in p\n    never c satisfies REQ-00001-1\n  }\n"
+      "  rule all-keep-one {\n    @requirement REQ-00001-1\n    for class c in p\n    holds c satisfies REQ-00001-1\n  }\n"
+      "  rule all-keep-two {\n    @requirement REQ-00001-1\n    for class c in p\n    holds c satisfies REQ-00002-1\n  }\n}\n");
+  EXPECT_EQ(messages("E-RULE-BROKEN"), (std::vector<std::string>{"p@all-keep-one is broken for c = p@m::A"}));
+}
+
+const char* const kTwoPackages =
+    "package core {\n  module m {\n    class A : ui@v::B { }\n    class C : A { }\n  }\n}\n"
+    "package ui {\n  module v {\n    class B { }\n  }\n}\n"
+    "package rules {\n  requirement REQ-00001-1: A thing shall be\n  rule r {\n    @requirement REQ-00001-1\n";
+
+// A package's name in a rule is that package (REQ-00751-1), not any box.
+TEST_F(TestRuleEvaluation, APackageNamedInARuleIsThatPackage) {
+  load(std::string(kTwoPackages) + "    for class c in core\n    never c inherits x, x in ui\n  }\n}\n");
+  ASSERT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+  EXPECT_NE(messages("E-RULE-BROKEN")[0].find("c = core@m::A"), std::string::npos);
+  model = drift::ds::model::Model{metamodel};
+  load(std::string(kTwoPackages) + "    for class c\n    holds c in core\n  }\n}\n");
+  ASSERT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+  EXPECT_NE(messages("E-RULE-BROKEN")[0].find("c = ui@v::B"), std::string::npos);
+}
+
+// A variable of the for, and a word that two literals share, stay variables though a package has that name.
+TEST_F(TestRuleEvaluation, AVariableNamedAsAPackageStaysAVariable) {
+  load(std::string(kTwoPackages) + "    for class ui in core\n    never ui inherits x, x in core\n  }\n}\n");
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);  // C inherits A, both of core
+  model = drift::ds::model::Model{metamodel};
+  load(std::string(kTwoPackages) + "    for class c in core\n    never c inherits ui, ui in core\n  }\n}\n");
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+}
+
+// Each case of a definition is alone: a package named once in each of two is that package in both (REQ-00751-1).
+TEST_F(TestRuleEvaluation, APackageNamedOnceInEachCaseIsThatPackage) {
+  load(std::string(kTwoPackages) +
+       "    for class c in core\n    never reaches-ui(c)\n  }\n  definition reaches-ui(c) {\n"
+       "    title: c inherits of ui, or through another\n    if c inherits x, x in ui\n    if c inherits y, y inherits z, z in ui\n  "
+       "}\n}\n");
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 2u);  // A, and C through A
+  model = drift::ds::model::Model{metamodel};
+  load(std::string(kTwoPackages) +
+       "    for class c in ui\n    never reaches-core(c)\n  }\n  definition reaches-core(c) {\n"
+       "    title: c is under core\n    if x inherits c, c in core\n    if c inherits y, y in core\n  }\n}\n");
+  EXPECT_TRUE(messages("E-RULE-BROKEN").empty());  // B is of ui: read as a variable, core was any box and B was told
+}
+
+// What a rule reads must be able to be (REQ-00752-1): a misspelt field, value or kind made a rule that proves nothing.
+TEST_F(TestRuleEvaluation, AFieldOrAValueThatCannotBeIsTold) {
+  const auto told = [this](const std::string& claim) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1 {\n    status: draft\n    title: A thing shall be\n  }\n"
+        "  requirement REQ-00002-1 {\n    status: odd\n    title: B thing shall be\n  }\n  module m {\n    class A {\n      colour: red\n  "
+        "  }\n  }\n"
+        "  rule r {\n    @requirement REQ-00001-1\n    for requirement q in p\n    " +
+        claim + "\n  }\n}\n");
+    return messages("E-RULE-UNKNOWN").size();
+  };
+  EXPECT_EQ(told("never q.statu = \"draft\""), 1u);
+  EXPECT_EQ(told("holds q.statu != \"draft\""), 1u);
+  EXPECT_EQ(told("never q.status = \"drfat\""), 1u);
+  EXPECT_EQ(told("never x satisfies q, kind(x) = \"metod\""), 1u);
+  EXPECT_EQ(told("never q.status = \"draft\""), 0u);
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+  EXPECT_EQ(told("never q.status = \"\""), 0u);
+  EXPECT_EQ(told("never q.status = \"odd\""), 0u);  // a value the design writes, though no status lists it
+  EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+  EXPECT_EQ(told("never q.title = \"any text\""), 0u);
+  EXPECT_EQ(told("never x satisfies q, kind(x) = \"method\""), 0u);
+  EXPECT_EQ(told("never x satisfies q, x.colour = \"red\""), 0u);  // no kind declares it, but something writes it
+}
+
+// A field nobody writes yet is no error unless it looks like a misspelling of a field that exists (the Owner, for
+// REQ-00752-1): it may come later. One letter off a declared field or a written one is told, naming that field.
+TEST_F(TestRuleEvaluation, AFieldNobodyWritesIsToldOnlyWhenItLooksLikeAMisspelling) {
+  const auto told = [this](const std::string& claim) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1 {\n    status: draft\n    title: A thing shall be\n  }\n  module m {\n"
+        "    class A {\n      colour: red\n    }\n  }\n"
+        "  rule r {\n    @requirement REQ-00001-1\n    for requirement q in p\n    " +
+        claim + "\n  }\n}\n");
+    return messages("E-RULE-UNKNOWN");
+  };
+  EXPECT_TRUE(told("holds q.mentor != \"\"").empty());  // nobody writes a mentor yet, and it is no other field
+  EXPECT_TRUE(told("never q.ab = \"x\"").empty());      // too short to be a misspelling of anything
+  const auto statu = told("never q.statu = \"draft\"");
+  ASSERT_EQ(statu.size(), 1u);
+  EXPECT_NE(statu[0].find("'status'"), std::string::npos) << statu[0];
+  const auto colur = told("never x satisfies q, x.colur = \"red\"");  // one letter off a field only the design writes
+  ASSERT_EQ(colur.size(), 1u);
+  EXPECT_NE(colur[0].find("'colour'"), std::string::npos) << colur[0];
+}
+
+// A table's verdict of a rule (REQ-00753-1): one that was not evaluated says so, where it read holds.
+TEST_F(TestRuleEvaluation, ATableSaysWhichRulesWereNotEvaluated) {
+  const auto rule = [](const std::string& name, const std::string& body) {
+    return "    rule " + name + " {\n      @requirement REQ-00001-1\n      for class c in p\n" + body + "    }\n";
+  };
+  load("package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n    class A { }\n    class B : A { }\n" +
+       rule("a-kept", "      never c inherits c\n") + rule("b-broken", "      never c inherits x\n") +
+       rule("c-unknown", "      never c inherit x\n") + rule("d-unsafe", "      never not c inherits x\n") + rule("e-noclaim", "") +
+       rule("f-vacuous", "      never r inherits x, r is requirement\n") +
+       rule("g-not-vacuous", "      never c inherits c, r is requirement, not r inherits c\n") +
+       "    definition empty(c) {\n      if c is requirement, c inherits x\n    }\n"
+       "    definition half(c) {\n      if c is requirement, c inherits x\n      if c inherits c\n    }\n"
+       "    definition loop(c) {\n      if c is requirement, c inherits x\n      if loop(c)\n    }\n" +
+       rule("h-empty", "      never empty(c)\n") + rule("i-half-empty", "      never half(c)\n") + rule("j-loop", "      never loop(c)\n") +
+       "    definition through(c) {\n      if empty(c)\n    }\n" + rule("k-through", "      never through(c)\n") +
+       rule("l-not-empty", "      never c inherits c, not empty(c)\n") +
+       "  }\n}\n\ndiagram TB_R {\n  kind: table\n  for rule r in p\n  column rule: r.name\n  column model: r.holds\n}\n");
+  ASSERT_EQ(model.tables().size(), 1u);
+  std::vector<std::vector<std::string>> rows = model.tables().begin()->second.rows;
+  EXPECT_EQ(rows, (std::vector<std::vector<std::string>>{{"a-kept", "holds"},
+                                                         {"b-broken", "broken"},
+                                                         {"c-unknown", "not evaluated"},
+                                                         {"d-unsafe", "not evaluated"},
+                                                         {"e-noclaim", "not evaluated"},
+                                                         {"f-vacuous", "not evaluated"},
+                                                         {"g-not-vacuous", "holds"},
+                                                         {"h-empty", "not evaluated"},
+                                                         {"i-half-empty", "holds"},
+                                                         {"j-loop", "not evaluated"},
+                                                         {"k-through", "not evaluated"},
+                                                         {"l-not-empty", "holds"}}));
+}
+
+// x.id where ... in a column keeps the rows it finds nothing for (REQ-00754-1): its where filtered the whole table.
+TEST_F(TestRuleEvaluation, AColumnThatFindsNothingKeepsItsRow) {
+  using Rows = std::vector<std::vector<std::string>>;
+  const auto rows = [this](const std::string& table) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1: one\n  requirement REQ-00002-1: two\n  module m {\n"
+        "    class A {\n      @requirement REQ-00001-1\n    }\n    class B {\n      @requirement REQ-00001-1\n    }\n  }\n}\n\n"
+        "diagram TB_T {\n  kind: table\n  for requirement q in p\n" +
+        table + "}\n");
+    return model.tables().empty() ? Rows{} : model.tables().begin()->second.rows;
+  };
+  const Rows all = {{"REQ-00001-1", "p@m::A"}, {"REQ-00001-1", "p@m::B"}, {"REQ-00002-1", ""}};
+  EXPECT_EQ(rows("  column id: q.id\n  column by: x.id where x satisfies q\n"), all);
+  EXPECT_EQ(rows("  column id: q.id\n  column by: id(x) where x satisfies q\n"), all);
+  EXPECT_EQ(rows("  where x satisfies q\n  column id: q.id\n  column by: x.id\n"), (Rows{all[0], all[1]}));  // the table's where
+  // the same where on the line under the column filters the whole table, as before (the Owner)
+  EXPECT_EQ(rows("  column id: q.id\n  column by: x.id\n  where x satisfies q\n"), (Rows{all[0], all[1]}));
+  EXPECT_EQ(rows("  column by: q.title\n  column id: q.id where q.title = \"two\"\n"), (Rows{{"two", "REQ-00002-1"}}));
+}
+
+// The where a column says is still checked as the table's is (REQ-00754-1): the other columns know its x, a condition that
+// matches nothing is told, and a broken definition leaves no table.
+TEST_F(TestRuleEvaluation, AColumnsWhereIsCheckedAsTheTablesIs) {
+  using Rows = std::vector<std::vector<std::string>>;
+  const auto rows = [this](const std::string& columns) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1: one\n  requirement REQ-00002-1: two\n  module m {\n"
+        "    class A {\n      @requirement REQ-00001-1\n    }\n    class C : A { }\n"
+        "    definition bad(c, q) {\n      title: broken\n      if c nothing-like-this q\n    }\n  }\n}\n\n"
+        "diagram TB_T {\n  kind: table\n  for requirement q in p\n  column id: q.id\n" +
+        columns + "}\n");
+    return model.tables().empty() ? Rows{} : model.tables().begin()->second.rows;
+  };
+  EXPECT_EQ(rows("  column by: x.id where x satisfies q\n  column root: holds not x inherits x\n  column under: y where y inherits x\n"),
+            (Rows{{"REQ-00001-1", "p@m::A", "yes", "C"}, {"REQ-00002-1", "", "", ""}}));
+  EXPECT_TRUE(messages("E-RULE-UNSAFE").empty());
+  rows("  column by: x.id where x is requirement, x inherits q\n");
+  EXPECT_FALSE(messages("W-RULE-NEVER-MATCHES").empty());
+  EXPECT_TRUE(rows("  column by: x.id where p@m::bad(x, q)\n").empty());
+}
+
+// A filter of the table that uses a column's x is solved with that column's where, as before (REQ-00754-1).
+TEST_F(TestRuleEvaluation, AFilterThatUsesAColumnsVariableKeepsItsWhere) {
+  using Rows = std::vector<std::vector<std::string>>;
+  const auto rows = [this](const std::string& table) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1: one\n  requirement REQ-00002-1: two\n  module m {\n"
+        "    class A {\n      @requirement REQ-00001-1\n    }\n    class B {\n      @requirement REQ-00001-1\n    }\n  }\n}\n\n"
+        "diagram TB_T {\n  kind: table\n  for requirement q in p\n" +
+        table + "}\n");
+    EXPECT_TRUE(messages("E-RULE-UNSAFE").empty()) << table;
+    return model.tables().empty() ? Rows{} : model.tables().begin()->second.rows;
+  };
+  const std::string column = "  column id: q.id\n  column by: x.id where x satisfies q\n";
+  EXPECT_EQ(rows("  where x.name != \"B\"\n" + column), (Rows{{"REQ-00001-1", "p@m::A"}}));
+  EXPECT_EQ(rows("  where not x inherits x\n" + column), (Rows{{"REQ-00001-1", "p@m::A"}, {"REQ-00001-1", "p@m::B"}}));
+  EXPECT_EQ(rows("  where q.title = \"two\"\n" + column), (Rows{{"REQ-00002-1", ""}}));  // a filter of the row alone
+}
+
+// A column whose where uses the x of another waits for it, in either order (REQ-00754-1): with no x it stays empty, and
+// nothing is said of the row that is not so.
+TEST_F(TestRuleEvaluation, AColumnWaitsForTheOneThatFindsItsVariable) {
+  using Rows = std::vector<std::vector<std::string>>;
+  const auto rows = [this](const std::string& columns) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1: one\n  requirement REQ-00002-1: two\n  requirement REQ-00003-1: three\n  module m {\n"
+        "    class A {\n      @requirement REQ-00001-1\n    }\n    class B : A {\n      @requirement REQ-00003-1\n    }\n  }\n}\n\n"
+        "diagram TB_T {\n  kind: table\n  for requirement q in p\n  column id: q.id\n" +
+        columns + "}\n");
+    return model.tables().empty() ? Rows{} : model.tables().begin()->second.rows;
+  };
+  const std::string by = "  column by: x.id where x satisfies q\n", under = "  column under: y.id where y inherits x\n";
+  EXPECT_EQ(rows(by + under), (Rows{{"REQ-00001-1", "p@m::A", "p@m::B"}, {"REQ-00002-1", "", ""}, {"REQ-00003-1", "p@m::B", ""}}));
+  EXPECT_EQ(rows(under + by), (Rows{{"REQ-00001-1", "p@m::B", "p@m::A"}, {"REQ-00002-1", "", ""}, {"REQ-00003-1", "", "p@m::B"}}));
+  // two that wait for each other are solved together, and drop the rows that find nothing
+  EXPECT_EQ(rows("  column by: x.id where x satisfies q, y inherits x\n  column under: y.id where y inherits x\n"),
+            (Rows{{"REQ-00001-1", "p@m::A", "p@m::B"}}));
+}
+
+// The where of a column is written once, though kept twice: a word in it counts once (REQ-00750-1, REQ-00751-1, REQ-00754-1).
+TEST_F(TestRuleEvaluation, AWordInAColumnsWhereCountsOnce) {
+  using Rows = std::vector<std::vector<std::string>>;
+  const auto rows = [this](const std::string& table) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1 {\n    status: draft\n    title: one\n  }\n  module m {\n"
+        "    class A {\n      @requirement REQ-00001-1\n    }\n  }\n}\npackage ui {\n  module v {\n"
+        "    class B {\n      @requirement REQ-00001-1\n    }\n  }\n}\n\n"
+        "diagram TB_T {\n  kind: table\n  for requirement q in p\n  column id: q.id\n" +
+        table + "}\n");
+    return model.tables().empty() ? Rows{} : model.tables().begin()->second.rows;
+  };
+  EXPECT_TRUE(rows("  column by: x.id where x satisfies q, q.status = draft\n").empty());
+  EXPECT_EQ(messages("E-RULE-UNSAFE").size(), 1u);
+  EXPECT_EQ(rows("  column by: x.id where x satisfies q, x in ui\n"), (Rows{{"REQ-00001-1", "ui@v::B"}}));
+  EXPECT_EQ(rows("  column by: x.id where x satisfies q\n  column own: q.title where x in ui\n"),
+            (Rows{{"REQ-00001-1", "ui@v::B", "one"}}));
+}
+
+// An id in a rule is that artefact, after = and != too, and one nothing declares is told (REQ-00751-1): both were any
+// requirement, so a typo gave a wrong answer.
+TEST_F(TestRuleEvaluation, AnIdIsThatArtefactOrIsTold) {
+  const auto check = [this](const std::string& claim) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1: one\n  requirement REQ-00002-1: two\n  module m {\n"
+        "    class A {\n      @requirement REQ-00002-1\n      @requirement REQ-00009-1\n    }\n  }\n"
+        "  rule r {\n    @requirement REQ-00001-1\n    for class c in p\n    " +
+        claim + "\n  }\n}\n");
+    return std::make_pair(messages("E-RULE-BROKEN").size(), messages("E-RULE-UNKNOWN").size());
+  };
+  using Told = std::pair<std::size_t, std::size_t>;  // broken, unknown
+  EXPECT_EQ(check("never c satisfies q, q = REQ-00001-1"), Told(0, 0));
+  EXPECT_EQ(check("never c satisfies q, q = REQ-00002-1"), Told(1, 0));
+  EXPECT_EQ(check("never c satisfies q, q != REQ-00001-1, q is requirement"), Told(1, 0));
+  EXPECT_EQ(check("never not c satisfies REQ-00001-1"), Told(1, 0));
+  EXPECT_EQ(check("never c satisfies REQ-00008-1"), Told(0, 1));  // nothing says it
+  EXPECT_EQ(check("holds c satisfies REQ-00009-1"), Told(0, 1));  // said by A, declared by nothing
+  EXPECT_EQ(check("never c satisfies REQ-00002-2"), Told(0, 1));  // another revision
+}
+
+// What one case of a definition says of a variable says nothing of another case (REQ-00753-1).
+TEST_F(TestRuleEvaluation, ACaseIsNotToldForWhatAnotherSaysOfItsVariable) {
+  load(
+      "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n    class A { }\n    class B : A { }\n"
+      "    definition half(c) {\n      title: either\n      if c is requirement, c inherits x\n      if c inherits y\n    }\n  }\n}\n");
+  ASSERT_EQ(messages("W-RULE-NEVER-MATCHES").size(), 1u);
+  EXPECT_NE(messages("W-RULE-NEVER-MATCHES")[0].find("c inherits x"), std::string::npos);
+}
+
 // A recursive definition holds all it reaches (REQ-00755-1), however it calls itself: checked against reach worked out apart.
 TEST_F(TestRuleEvaluation, ARecursiveDefinitionHoldsAllItReaches) {
   const std::vector<std::string> definitions = {

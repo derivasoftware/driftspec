@@ -6,7 +6,7 @@
       "label": "greet(name: string)",
       "order": 0,
       "refs": {
-        "location": "kinds/interfaces/shell.ds:12"
+        "location": "interfaces/shell.ds:12"
       },
       "title": "hola@shell::greet",
       "to": "hola@shell"
@@ -18,7 +18,7 @@
       "order": 1,
       "refs": {
         "expands": "hola@app::main::sequence",
-        "location": "kinds/interfaces/shell.ds:22",
+        "location": "interfaces/shell.ds:22",
         "span": "2-12"
       },
       "title": "hola@app::app::main\nexpanded below: main",
@@ -31,7 +31,7 @@
       "order": 2,
       "refs": {
         "expands": "hola@app::App::run::sequence",
-        "location": "kinds/app/main.ds:11",
+        "location": "app/main.ds:11",
         "span": "3-11"
       },
       "title": "hola@app::App::run\nexpanded below: App::run",
@@ -43,7 +43,7 @@
       "label": "valid(name)",
       "order": 3,
       "refs": {
-        "location": "kinds/app/App.ds:21"
+        "location": "app/App.ds:21"
       },
       "title": "hola@core::Greeter::valid",
       "to": "hola@core::Greeter|greeter"
@@ -63,7 +63,7 @@
       "order": 5,
       "refs": {
         "expands": "hola@core::Greeter::greet::sequence",
-        "location": "kinds/app/App.ds:22",
+        "location": "app/App.ds:22",
         "span": "6-9"
       },
       "title": "hola@core::Greeter::greet\nexpanded below: Greeter::greet",
@@ -75,7 +75,7 @@
       "label": "format(name)",
       "order": 6,
       "refs": {
-        "location": "kinds/core/Greeter.ds:19"
+        "location": "core/Greeter.ds:19"
       },
       "title": "hola@core::Greeter::format",
       "to": "hola@core::Greeter|greeter"
@@ -94,7 +94,7 @@
       "label": "apply(text)",
       "order": 8,
       "refs": {
-        "location": "kinds/core/Greeter.ds:20"
+        "location": "core/Greeter.ds:20"
       },
       "title": "hola@core::Style::apply",
       "to": "hola@core::Style|style"
@@ -121,7 +121,7 @@
       "label": "print(greeting)",
       "order": 11,
       "refs": {
-        "location": "kinds/app/App.ds:23"
+        "location": "app/App.ds:23"
       },
       "title": "hola@app::App::print",
       "to": "hola@app::App|app"
@@ -130,7 +130,7 @@
       "dashed": true,
       "from": "hola@app::App|app",
       "kind": "message",
-      "label": "code",
+      "label": "code = 0",
       "order": 12,
       "to": "hola@app"
     },
@@ -167,7 +167,7 @@
       "kind": "lifeline",
       "label": "self: shell",
       "refs": {
-        "location": "kinds/interfaces/shell.ds:6"
+        "location": "interfaces/shell.ds:6"
       },
       "title": "hola@shell"
     },
@@ -178,7 +178,7 @@
       "kind": "lifeline",
       "label": "app",
       "refs": {
-        "location": "kinds/app/App.ds:5"
+        "location": "app/App.ds:5"
       },
       "title": "hola@app"
     },
@@ -199,7 +199,7 @@
       "kind": "lifeline",
       "label": "app: App",
       "refs": {
-        "location": "kinds/app/App.ds:6"
+        "location": "app/App.ds:6"
       },
       "title": "hola@app::App"
     },
@@ -220,7 +220,7 @@
       "kind": "lifeline",
       "label": "greeter: Greeter",
       "refs": {
-        "location": "kinds/core/Greeter.ds:7"
+        "location": "core/Greeter.ds:7"
       },
       "title": "hola@core::Greeter"
     },
@@ -241,7 +241,7 @@
       "kind": "lifeline",
       "label": "style: Style",
       "refs": {
-        "location": "kinds/core/Style.ds:6"
+        "location": "core/Style.ds:6"
       },
       "title": "hola@core::Style"
     }

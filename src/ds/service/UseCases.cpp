@@ -115,7 +115,7 @@ Outcome SeeDesign::page(const model::Model& model, const Request& request, drift
   // a page whose scene has a walkthrough carries every diagram drawn as render draws it in svg, the cards its steps
   // show (DS-470); any other page is written as it was
   const scene::SceneDocument document = viewer(model);
-  if (!document.walkthroughs.empty()) options.drawings = render::Drawings::of(model, metamodel_, look_);
+  if (!document.walkthroughs.empty()) options.drawings = render::Drawings::of(model, metamodel_, look_, request.getOr("workspace", ""));
   // the page is the scene in JSON inside its template: the scene and the focus travel compact inside it, written into
   // a sink of their own; the page, written whole, is handed to the sink lent
   const auto inside = drift::core::emit::SinkFactory::json(false);
@@ -130,37 +130,43 @@ Outcome SeeDesign::drawn(const model::Model& model, const std::string& format, c
     const std::string why = unread(model, name, request.getOr("workspace", ""));
     if (!why.empty()) return {"no-diagram", why};
   }
+  std::optional<drift::core::render::IrDocument> document = diagram(model, name);
+  if (!document) return {"no-diagram", "no diagram named " + name};
+  render::Drawings::fromWorkspace(request.getOr("workspace", ""), *document);
+  const std::string said = warning(*document);
   if (format == "svg" || format == "text") {
     // a drawing, drawn here and handed to the sink as it is: a bridge until a figure is described as marks (DS-463)
-    const std::optional<std::string> drawing = picture(model, format, name, request);
-    if (!drawing) return {"no-diagram", "no diagram named " + name};
-    sink.verbatim(*drawing);
-    return {"default"};
+    sink.verbatim(picture(*document, format, request));
+    return {"default", said};
   }
-  const std::optional<drift::core::render::IrDocument> document = diagram(model, name);
-  if (!document) return {"no-diagram", "no diagram named " + name};
   // each is handed the document (DS-458): the sink lent receives the drawing alone, never read back
   if (format == "ir") {
     format::DescriptionFactory::ir(*document)->describe(sink);
-    return {"default"};
+    return {"default", said};
   }
   const int width = request.number("width", "0");
   const auto description = format == "layout" ? format::DescriptionFactory::layout(*document, look_, width)
                                               : format::DescriptionFactory::cells(*document, look_, width);
   description->describe(sink);
-  return {"default"};
+  return {"default", said};
 }
 
-std::optional<std::string> SeeDesign::picture(const model::Model& model, const std::string& format, const std::string& name,
-                                              const Request& request) const {
-  if (format == "svg") {  // the one path from a diagram to its svg, as a walkthrough's cards take it (DS-470)
-    const std::string drawing = render::Drawings::svg(model, metamodel_, look_, name, request.number("width", "0"));
-    if (drawing.empty()) return std::nullopt;
-    return drawing;
-  }
-  const std::optional<drift::core::render::IrDocument> document = diagram(model, name);
-  if (!document) return std::nullopt;
-  return drift::core::render::Text(look_.theme(), look_.notation()).render(*document, request.flag("color"), request.number("width", "0"));
+std::string SeeDesign::warning(const drift::core::render::IrDocument& document) const {
+  std::string said;
+  const std::string& name = document.title;
+  const model::FieldSpec* spec = metamodel_.fieldOf(model::Kind::Diagram, "kind");
+  if (spec && std::find(spec->values.begin(), spec->values.end(), document.kind) == spec->values.end())
+    said = name + ": " + document.kind + " is not a kind of diagram; drawn as a class diagram";
+  const bool table = document.table && !document.table->columns.empty() && !document.table->rows.empty();
+  if (!table && document.nodes.empty() && document.edges.empty() && !document.notice.empty())
+    said += (said.empty() ? "" : "\n") + name + " is empty: " + document.notice;
+  return said;
+}
+
+std::string SeeDesign::picture(const drift::core::render::IrDocument& document, const std::string& format, const Request& request) const {
+  const int width = request.number("width", "0");
+  if (format == "svg") return render::Drawings::svg(document, look_, width);  // as a walkthrough's cards are drawn (DS-470)
+  return drift::core::render::Text(look_.theme(), look_.notation()).render(document, request.flag("color"), width);
 }
 
 // ---- UC-00004-1 ------------------------------------------------------------------------------------------------
@@ -286,7 +292,7 @@ void PlayDesign::manual(const std::string& topic, drift::core::emit::ISink& sink
   if (topic.empty()) {
     sink.field("topics").beginList();
     for (const auto& t : book.topics()) sink.value(t);
-    sink.endList();
+    sink.endList().field("version").value(metamodel_.version());  // the driftspec this engine is (DS-825)
   }
   sink.endRecord().endRecord();
 }

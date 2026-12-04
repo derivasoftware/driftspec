@@ -931,6 +931,30 @@ module ds {
               tests/integration/drift/ds/check/test_rules.cpp::TestRules.ABracketContractDoesNotParse
           }
         }
+        requirement REQ-00785-1 {
+          tags: language
+          status: draft
+          @refines REQ-00032-2
+          title: A file that nests more than four hundred blocks, one inside the other, shall be reported as E-SYNTAX where it does, and not be read
+          text:
+            A block is what opens with { and closes with its own }: a package, a module, a class with its body, a
+            requirement, a sequence, an alt. A file of exactly four hundred is read. The other files of the workspace
+            are read as usual.
+          rationale:
+            Independent analysis before 0.3, SAFE-01 (DS-827): a design nested 6,000 deep ended the Python process, and
+            one nested 4,000 deep took 85 seconds. The deepest of 498 design files nests 8 blocks. The Owner, 2026-12-04:
+            400 everywhere, and the approved test of 3,000 nested requirements (SVER-00022-2) changes to 400, since
+            3,000 crashed on a 1 MB stack and under the sanitizers.
+          verification VER-00785-1 {
+            status: draft
+            title: Integration tests check, on a thread with a small stack, files nested 6,000 and 401 blocks deep, which are refused, and 100 and 400 deep, which are read
+            method: test
+            tests:
+              tests/integration/drift/ds/api/test_too_deep.cpp::TestTooDeep.AFileNestedThousandsDeepIsRefusedWithAFinding
+              tests/integration/drift/ds/api/test_too_deep.cpp::TestTooDeep.AFileNestedAHundredDeepIsRead
+              tests/integration/drift/ds/api/test_too_deep.cpp::TestTooDeep.FourHundredBlocksAreReadAndFourHundredAndOneAreNot
+          }
+        }
         requirement REQ-00781-1 {
           tags: language
           status: draft
@@ -1412,7 +1436,7 @@ module ds {
             returns included; so is one a sequence diagram expands from an unnamed call. Elsewhere (a
             tour, an exit code, the failures that escape) an unnamed call follows the default path.
           rationale: Owner, 2026-11-05. Repeating the opening of every scenario was the largest cost of the design of ds, and a maintenance risk. checkMessage went from twelve sequences to one. Revision 2 (Owner, decision 12, DS-585): a diagram with depth drew an unnamed callee along its default path, which takes no named branch, so a C parser whose branches are all named lost its core in the drawing.
-          verification VER-00070-2 {
+          verification VER-00070-3 {
             title: Integration tests confirm a branch of a sequence names a scenario, a path through that one behaviour, so what scenarios share is written once
             status: approved
             method: test
@@ -1427,6 +1451,10 @@ module ds {
               tests/integration/drift/ds/check/test_branches.cpp::TestBranches.ABehaviourAskedForByItsSubjectIsDrawnWholeWithItsEarlyReturns
               tests/integration/drift/ds/check/test_branches.cpp::TestBranches.AScenarioIsDrawnAsItsPathWithoutTheBranchesItSkips
               tests/integration/drift/ds/check/test_branches.cpp::TestBranches.AnUnnamedCallIsDrawnIntoWholeAndANamedOneAlongItsPath
+              tests/integration/drift/ds/render/test_last_answer.cpp::TestLastAnswer.AnAnswerGivenInEveryBranchIsDrawnOnce
+              tests/integration/drift/ds/render/test_last_answer.cpp::TestLastAnswer.AnAnswerABranchMayNotGiveIsDrawnBelow
+              tests/integration/drift/ds/render/test_expanded_answer.cpp::TestExpandedAnswer.TheReplyOfAScenarioSaysWhatThePathReturns
+              tests/integration/drift/ds/render/test_expanded_answer.cpp::TestExpandedAnswer.AnAnswerAfterABranchsOwnIsDrawnInTheBody
           }
         }
         requirement REQ-00110-1 {
@@ -1452,6 +1480,11 @@ module ds {
               tests/integration/drift/ds/check/test_failures.cpp::TestFailures.AnAttemptRunsOnEveryPathAndAHandlerOnlyOnThePathThatNamesIt
               tests/integration/drift/ds/check/test_failures.cpp::TestFailures.AHandlerKeepsTheFailureItHandles
               tests/integration/drift/ds/check/test_failures.cpp::TestFailures.TheSequenceDiagramDrawsTheFailureAndTheHandlers
+              tests/integration/drift/ds/render/test_handler_drawn.cpp::TestHandlerDrawn.OneStepThatCanFailEndsTheAttemptThere
+              tests/integration/drift/ds/render/test_handler_drawn.cpp::TestHandlerDrawn.SeveralStepsThatCanFailAreAllDrawn
+              tests/integration/drift/ds/render/test_handler_drawn.cpp::TestHandlerDrawn.NoStepKnownToFailIsAllDrawn
+              tests/integration/drift/ds/render/test_handler_drawn.cpp::TestHandlerDrawn.AStepThatFailsInALoopDropsNoneOfItsSteps
+              tests/integration/drift/ds/render/test_handler_drawn.cpp::TestHandlerDrawn.TheWholeBehaviourIsDrawnAsWritten
           }
         }
         requirement REQ-00111-1 {
@@ -3185,6 +3218,9 @@ module ds {
           tests:
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.ADocumentOfItsKindWithABoxPerFunctionInItsModule
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.AnArrowFromEachCallerToEachFunctionItCallsOnce
+            tests/integration/drift/ds/render/test_self_links.cpp::TestSelfLinks.AClassDiagramDrawsWhatAClassHoldsOfItsOwnType
+            tests/integration/drift/ds/render/test_self_links.cpp::TestSelfLinks.ACallsDiagramDrawsAFunctionThatCallsItself
+            tests/integration/drift/ds/render/test_self_links.cpp::TestSelfLinks.AClosedBoxDrawsNothingOfWhatIsInsideIt
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.ACallThroughAParameterIsDashedToItsContractAndNamesIt
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.WhatTheDesignDoesNotDeclareIsListedInTheCallersBox
             tests/integration/drift/ds/render/test_calls_view.cpp::TestCallsView.AFunctionReadsByItsNameAndSaysItsSignatureWhenPointedAt
@@ -3213,6 +3249,10 @@ module ds {
             tests/integration/drift/ds/render/test_calltree_view.cpp::TestCallTreeView.ABoxPerCallSoAFunctionCalledTwiceIsDrawnTwice
             tests/integration/drift/ds/render/test_calltree_view.cpp::TestCallTreeView.EachBoxSaysWhereItsCallSitsAndTheCallerSaysTheLoopOnce
             tests/integration/drift/ds/render/test_calltree_view.cpp::TestCallTreeView.ExitsAreSaidWhereTheyStartAndWhereTheyPassUp
+            tests/integration/drift/ds/query/test_call_tree_exits.cpp::TestCallTreeExits.AFunctionSaysItsExitsAtAnyDepth
+            tests/integration/drift/ds/query/test_call_tree_exits.cpp::TestCallTreeExits.ARecursionSaysTheSameExitsHoweverDeepItIsDrawn
+            tests/integration/drift/ds/query/test_call_tree_exits.cpp::TestCallTreeExits.ACircleOfFunctionsCostsRoundsOverItsCallsAndNoWalkOfItsPaths
+            tests/integration/drift/ds/query/test_call_tree_exits.cpp::TestCallTreeExits.AFunctionInACircleSaysTheExitsOfTheOthers
             tests/integration/drift/ds/render/test_calltree_view.cpp::TestCallTreeView.WhatTheDesignDoesNotDeclareAndWhatIsHandedInSaySo
         }
       }
