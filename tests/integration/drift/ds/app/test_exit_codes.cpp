@@ -180,4 +180,52 @@ TEST_F(TestExitCodes, ADocumentIsWrittenToTheFileOutputNames) {
   EXPECT_EQ(written, run({"ds", "render", hola, "-f", "json"}).out);
 }
 
+// DIA-17, DS-778 (REQ-00760-1): each was drawn empty, exit code 0 and no word.
+TEST_F(ExitCodes, AnEmptyDrawingSaysSoAndEndsWell) {
+  const auto dir = root / "nothing";
+  std::filesystem::create_directories(dir);
+  std::ofstream(dir / "a.ds") << "package p {\n  module m {\n    class A { }\n  }\n}\n"
+                                 "diagram CL_Full {\n  include: p@m\n}\n"
+                                 "diagram CL_None {\n  include: p@gone\n}\n"
+                                 "diagram CALLS_None {\n  kind: calls\n  include: p@gone\n}\n"
+                                 "diagram TREE_None {\n  kind: calltree\n  include: p@gone\n}\n"
+                                 "diagram ST_None {\n  kind: state\n  include: p@gone\n}\n"
+                                 "diagram WALK_M {\n  kind: walkthrough\n}\n"
+                                 "diagram CL_All {\n  include: p@m\n  exclude: p@m\n}\n"
+                                 "diagram CL_Bare {\n  kind: class\n}\n"
+                                 "diagram TB_One {\n  kind: table\n  for class c in p\n  column id: c.id\n}\n"
+                                 "diagram TB_NoRow {\n  kind: table\n  for class c in p\n  where name(c) = \"none\"\n"
+                                 "  column id: c.id\n  column name: c.name\n}\n";
+  for (const std::string format : {"svg", "text", "cells", "ir", "layout"}) {
+    const auto err = [&](const std::string& diagram) {
+      const Ran ran = run({"ds", "render", dir.string(), diagram, "-f", format});
+      EXPECT_EQ(ran.code, 0) << diagram << " " << format;
+      return ran.err;
+    };
+    EXPECT_EQ(err("CL_Full"), "") << format;
+    EXPECT_EQ(err("WALK_M"), "") << format;
+    for (const std::string none : {"CL_None", "CALLS_None", "TREE_None", "ST_None", "TB_NoRow", "CL_All"})
+      EXPECT_NE(err(none).find(none + " is empty: No"), std::string::npos) << none << " " << format;
+    EXPECT_NE(err("TB_One").find("A table with one column is not drawn"), std::string::npos) << format;
+  }
+  const Ran drawn = run({"ds", "render", dir.string(), "CL_None", "-f", "svg"});
+  EXPECT_NE(drawn.out.find("Nothing is left to draw."), std::string::npos) << drawn.out;
+}
+
+// DIA-17 (REQ-00762-1): a misspelled kind was drawn as classes and no word.
+TEST_F(ExitCodes, AKindThatIsNoneIsSaidAndDrawnAsClasses) {
+  const auto dir = root / "kinds";
+  std::filesystem::create_directories(dir);
+  std::ofstream(dir / "a.ds") << "package p {\n  module m {\n    class A { }\n  }\n}\n"
+                                 "diagram X_Kind {\n  kind: clas\n  include: p@m\n}\n"
+                                 "diagram CL_Kind {\n  kind: class\n  include: p@m\n}\n";
+  for (const std::string format : {"svg", "text", "cells", "ir", "layout"}) {
+    const Ran none = run({"ds", "render", dir.string(), "X_Kind", "-f", format});
+    EXPECT_EQ(none.code, 0) << format;
+    EXPECT_EQ(none.err, "X_Kind: clas is not a kind of diagram; drawn as a class diagram\n") << format;
+    EXPECT_EQ(run({"ds", "render", dir.string(), "CL_Kind", "-f", format}).err, "") << format;
+  }
+  EXPECT_NE(run({"ds", "render", dir.string(), "X_Kind", "-f", "svg"}).out.find(">A<"), std::string::npos);
+}
+
 }  // namespace

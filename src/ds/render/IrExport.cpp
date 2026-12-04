@@ -21,6 +21,7 @@ std::optional<drift::core::render::IrDocument> IrExport::document(const std::str
   if (!diagram || diagram->kind != model::Kind::Diagram) return std::nullopt;
   drift::core::render::IrDocument ir = ProjectorFactory::of(diagram->field("kind"), model_, metamodel_)->project(*diagram);
   documentHead(*diagram, ir);
+  sayEmpty(ir);
   return ir;
 }
 
@@ -28,6 +29,18 @@ void IrExport::documentHead(const model::Entity& diagram, drift::core::render::I
   const std::string kind = diagram.field("kind");
   out_document.kind = kind.empty() ? "class" : kind;
   out_document.title = diagram.name;
+}
+
+void IrExport::sayEmpty(drift::core::render::IrDocument& out_document) {
+  if (!out_document.notice.empty() || out_document.kind == "walkthrough") return;  // the viewer shows a walkthrough
+  if (out_document.table) {
+    if (out_document.table->columns.empty())
+      out_document.notice = "A table with one column is not drawn: write a second column.";
+    else if (out_document.table->rows.empty())
+      out_document.notice = "No row selected: nothing answers the table's for and where.";
+  } else if (out_document.nodes.empty() && out_document.edges.empty()) {
+    out_document.notice = "Nothing is left to draw.";
+  }
 }
 
 }  // namespace render

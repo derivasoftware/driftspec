@@ -35,6 +35,9 @@ class IrExport {
   /// diagram), and its title. The contract's version is the description's to write.
   static void documentHead(const model::Entity& diagram, drift::core::render::IrDocument& out_document);
 
+  /// What a document that draws nothing says (REQ-00760-1), when its projector says nothing: no box or behaviour was
+  /// selected, a table has one column, which is not drawn, or no row.
+  static void sayEmpty(drift::core::render::IrDocument& out_document);
   const model::Model& model_;
   const model::Metamodel& metamodel_;
 };
