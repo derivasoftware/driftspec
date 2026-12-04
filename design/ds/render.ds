@@ -553,6 +553,7 @@ module ds {
       - lifelineOf_: std::map<std::string, std::string>
       - typeOf_: std::map<std::string, std::string>   // a lifeline's type: a call on self stays on its object (DS-585)
       - boxLines_: std::set<std::string>       // the lifelines that are closed boxes
+      - expanded_: std::map<std::string, bool> // the behaviours expanded for this subject, and whether they drew: a later call is marked "as above" (DIA-08)
       + SequenceBuilder(model: model::Model, cut: axis::Cut)
       + closedAround(typeId: std::string) -> std::string
       + boxLine(box: std::string) -> std::string

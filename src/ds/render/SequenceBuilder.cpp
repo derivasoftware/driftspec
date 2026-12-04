@@ -133,8 +133,11 @@ bool SequenceBuilder::mayFail(const model::Entity& message, const std::string& f
 std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine, const std::string& backLine,
                                   const std::string& path, int depth, std::set<std::string>& stack) {
   const std::string key = model::Identity(seq.id).withScenario(path).text();
-  if (stack.count(key)) return "";  // recursion: drawn once
+  if (stack.empty()) expanded_.clear();  // each subject is drawn whole: what another subject expanded is not "above"
+  if (stack.count(key)) return "";       // recursion: a call of what is being drawn is not expanded inside itself
   stack.insert(key);
+  expanded_[key] = false;
+  const int start = order;
   std::map<std::string, int> firstOrder, lastOrder;  // by frame id
   std::map<std::string, std::map<int, int>> opens;   // by frame id, the row each side of an alt opens at (DS-582)
   bool branched = false;                             // whether a branch has drawn its own answer
@@ -247,7 +250,8 @@ std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& s
       // both ends have the same representative: the message is internal and is not drawn. What it calls may
       // still cross, so it is followed like any other, and a frame is drawn around what crosses inside it
       const int before = order;
-      if (goesOn) emit(*model_.find(entered), target, from, followed(taken), depth - 1, stack);
+      if (goesOn && !expanded_.count(model::Identity(entered).withScenario(followed(taken)).text()))  // inside a box: nothing to mark
+        emit(*model_.find(entered), target, from, followed(taken), depth - 1, stack);
       if (order > before) {
         for (std::string f = frame; !f.empty(); f = tree.frameOf(f)) {
           if (!drawn(f)) continue;
@@ -284,11 +288,19 @@ std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& s
       title += (title.empty() ? "" : "\n") + std::string(goesOn ? "expanded below: " : "expands to: ") + model_.find(expands)->name;
       if (!goesOn) edge.href = "#" + expands;  // a page that also shows the child lands on it
     }
+    // a callee expanded at an earlier call is not drawn again: the call says so (DIA-08), and the drawing grows with
+    // the calls, not with their copies
+    const auto seen = goesOn ? expanded_.find(model::Identity(expands).withScenario(followed(taken)).text()) : expanded_.end();
+    const bool again = seen != expanded_.end();
+    if (again && seen->second) {
+      edge.label += " (as above)";
+      title += "\nexpanded above: " + model_.find(expands)->name;
+    }
     edge.title = title;
     const size_t at = edges.size();
     edges.push_back(edge);
     std::string returned;
-    if (goesOn) {
+    if (goesOn && !again) {
       const int first = order;
       const size_t framesBefore = nodes.size();
       returned = emit(*model_.find(expands), target, from, followed(taken), depth - 1, stack);
@@ -354,6 +366,10 @@ std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& s
     frame.dividers = dividers;
     nodes.push_back(frame);
   }
+  // only a body that drew something is "above": one whose steps all stay inside a box drew nothing to point back at
+  expanded_[key] = order > start;
+  // erased by its id, not by the key it was inserted with, as main has it: the last answer's arrow depends on it
+  // (DS-858's merge; see the MR)
   stack.erase(seq.id);
   return given;
 }

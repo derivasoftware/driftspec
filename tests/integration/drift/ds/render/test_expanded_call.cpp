@@ -1,7 +1,9 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <nlohmann/json.hpp>
 #include <string>
+#include <vector>
 
 #include "IrJson.hpp"
 #include "drift/core/parse/Parser.hpp"
@@ -62,6 +64,86 @@ TEST_F(TestExpandedCall, TheCallFrameIsListedBeforeTheCalleesFramesSoItHoldsOneO
   ASSERT_GE(call, 0);
   ASSERT_GE(loop, 0);
   EXPECT_LT(call, loop);
+}
+
+/// A callee is expanded at its first call, and a later call says it is expanded above (DIA-08, DS-858): the second
+/// call was drawn bare, with no frame and no mark. A call of itself still stops.
+TEST(TestExpandedCallAgain, ALaterCallOfAnExpandedCalleeIsMarkedAsAbove) {
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  binder.bind(parser.parseText("a.ds",
+                               "package app {\n  module m {\n    class Store {\n      + save(n: int) -> int\n    }\n"
+                               "    class Hub {\n      - store: Store\n      + twice() -> int\n      + helper(n: int) -> int\n"
+                               "      + loop(n: int) -> int\n    }\n"
+                               "    sequence Hub::helper {\n      self -> store.save(n) -> r\n      return r\n    }\n"
+                               "    sequence Hub::loop {\n      -> loop(n) -> r\n      return r\n    }\n"
+                               "    sequence Hub::twice {\n      -> helper(1) -> a\n      -> helper(2) -> b\n      -> loop(3) -> c\n"
+                               "      return b\n    }\n  }\n}\n"
+                               "diagram SEQ_Twice {\n  kind: sequence\n  include: app@m::Hub::twice\n  depth: *\n}\n"));
+  drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  const auto doc = nlohmann::json::parse(drift::ds::test::irJson(drift::ds::render::IrExport(model, metamodel), "diagram:SEQ_Twice"));
+  int helpers = 0, loops = 0, saves = 0;
+  for (const auto& n : doc["nodes"]) {
+    if (n["kind"] == "frame" && n["label"] == "call Hub::helper") ++helpers;
+    if (n["kind"] == "frame" && n["label"] == "call Hub::loop") ++loops;
+  }
+  std::vector<std::string> labels;
+  for (const auto& e : doc["edges"]) {
+    labels.push_back(e.value("label", ""));
+    if (e.value("label", "") == "save(n)") ++saves;
+  }
+  EXPECT_EQ(helpers, 1);  // expanded at its first call
+  EXPECT_EQ(saves, 1);
+  EXPECT_NE(std::find(labels.begin(), labels.end(), "helper(1)"), labels.end());
+  EXPECT_NE(std::find(labels.begin(), labels.end(), "helper(2) (as above)"), labels.end());
+  EXPECT_EQ(loops, 1);  // loop(3) expanded once; its call of itself is drawn and not expanded again
+}
+
+/// A chain where each level calls the next twice stays as small as its levels: 16 levels gave 2^16 copies (w2:pC).
+TEST(TestExpandedCallAgain, DoubleCallsAtEveryLevelGrowWithTheLevelsNotTheirCopies) {
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  std::string text = "package app {\n  module m {\n    class Hub {\n";
+  for (int i = 0; i <= 16; ++i) text += "      + f" + std::to_string(i) + "() -> int\n";
+  text += "    }\n";
+  for (int i = 0; i < 16; ++i)
+    text += "    sequence Hub::f" + std::to_string(i) + " {\n      -> f" + std::to_string(i + 1) + "() -> a\n      -> f" +
+            std::to_string(i + 1) + "() -> b\n      return b\n    }\n";
+  text += "  }\n}\ndiagram SEQ_Deep {\n  kind: sequence\n  include: app@m::Hub::f0\n  depth: *\n}\n";
+  binder.bind(parser.parseText("a.ds", text));
+  drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  const auto doc = nlohmann::json::parse(drift::ds::test::irJson(drift::ds::render::IrExport(model, metamodel), "diagram:SEQ_Deep"));
+  EXPECT_LT(doc["edges"].size(), 200u) << "each level is drawn once, with a later call marked";
+}
+
+/// Each subject is drawn whole: a callee expanded under one subject is expanded again under the next, not marked as
+/// above a drawing it is not in (DS-858; tests/corpus/behaviour SEQ_Modules lost a loop this way).
+TEST(TestExpandedCallAgain, ACalleeIsExpandedUnderEachSubjectThatCallsIt) {
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  binder.bind(parser.parseText("a.ds",
+                               "package app {\n  module m {\n    class Store {\n      + save(n: int) -> int\n    }\n"
+                               "    class Hub {\n      - store: Store\n      + one() -> int\n      + two() -> int\n"
+                               "      + helper(n: int) -> int\n    }\n"
+                               "    sequence Hub::helper {\n      self -> store.save(n) -> r\n      return r\n    }\n"
+                               "    sequence Hub::one {\n      -> helper(1) -> a\n      return a\n    }\n"
+                               "    sequence Hub::two {\n      -> helper(2) -> b\n      return b\n    }\n  }\n}\n"
+                               "diagram SEQ_Both {\n  kind: sequence\n  include: app@m::Hub::one, app@m::Hub::two\n  depth: *\n}\n"));
+  drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  const auto doc = nlohmann::json::parse(drift::ds::test::irJson(drift::ds::render::IrExport(model, metamodel), "diagram:SEQ_Both"));
+  int helpers = 0, marked = 0;
+  for (const auto& n : doc["nodes"])
+    if (n["kind"] == "frame" && n["label"] == "call Hub::helper") ++helpers;
+  for (const auto& e : doc["edges"])
+    if (e.value("label", "").find("(as above)") != std::string::npos) ++marked;
+  EXPECT_EQ(helpers, 2);
+  EXPECT_EQ(marked, 0);
 }
 
 }  // namespace

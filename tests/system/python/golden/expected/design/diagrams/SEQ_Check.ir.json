@@ -567,13 +567,13 @@
     {
       "from": "driftspec@ds@model::Model|model",
       "kind": "message",
-      "label": "indexEntity(existing, true)",
+      "label": "indexEntity(existing, true) (as above)",
       "order": 56,
       "refs": {
         "expands": "driftspec@ds@model::Model::indexEntity::sequence",
         "location": "ds/model.ds:1067"
       },
-      "title": "driftspec@ds@model::Model::indexEntity\nexpanded below: Model::indexEntity",
+      "title": "driftspec@ds@model::Model::indexEntity\nexpanded below: Model::indexEntity\nexpanded above: Model::indexEntity",
       "to": "driftspec@ds@model::Model|model"
     },
     {
@@ -646,13 +646,13 @@
     {
       "from": "driftspec@ds@model::Model|model",
       "kind": "message",
-      "label": "indexEntity(entity, true)",
+      "label": "indexEntity(entity, true) (as above)",
       "order": 64,
       "refs": {
         "expands": "driftspec@ds@model::Model::indexEntity::sequence",
         "location": "ds/model.ds:1079"
       },
-      "title": "driftspec@ds@model::Model::indexEntity\nexpanded below: Model::indexEntity",
+      "title": "driftspec@ds@model::Model::indexEntity\nexpanded below: Model::indexEntity\nexpanded above: Model::indexEntity",
       "to": "driftspec@ds@model::Model|model"
     },
     {
