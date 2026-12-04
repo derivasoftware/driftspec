@@ -103,13 +103,38 @@ module ds {
       }
     }
 
+    requirement REQ-00786-1 {
+      status: draft
+      @refines SREQ-00011-1
+      title: The query shall list, when asked for the names, each name in a type or a receiver that links nothing and looks like one the design declares, with the identity it looks like
+      text:
+        A name looks like a declared one when it is one letter off (added, dropped, changed, or two neighbours swapped)
+        with the same first letter in capital or not, or when it is the same last word written with another separator
+        (shop::store::Stock for shop@store::Stock). Names of three letters or fewer, names written more than three
+        times, and a template's own parameters are not listed. It is an answer, never a finding: a name the design
+        does not declare is the code's, and its absence says nothing.
+      rationale: Independent analysis before 0.3, LANG-03 (DS-831): a misspelt name stayed text, and nothing told it from a name of the code.
+      tags: query
+      verification VER-00786-1 {
+        status: draft
+        title: Integration tests check that a misspelt type, a path with another separator and a misspelt receiver are listed with what they look like, that a name of the code is not, and that nothing is a finding
+        method: test
+        tests:
+          tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.AMisspeltTypeIsListedWithTheOneItLooksLike
+          tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.APathWithAnotherSeparatorIsListed
+          tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.AMisspeltReceiverIsListedWithTheAttribute
+          tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.NamesOfTheCodeAndTemplateParametersAreNotListed
+          tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.TheyAreNoFindings
+      }
+    }
+
     requirement REQ-00260-1 {
       status: approved
       @refines SREQ-00011-1
       title: The query shall say which subject each question takes, answer a subject of another kind with an error that says what it takes, and take a file or an identity for the findings and the coverage
       text:
         Each question names the subject it takes, in one table the usage, the help and the check of a
-        subject read: none (diagrams, coupling), a scope (entities, optional; written with * after it as a
+        subject read: none (diagrams, coupling, names), a scope (entities, optional; written with * after it as a
         diagram's include writes it, shop@*, everything it holds at any depth, one line each), any identity (relations),
         a design element (artefacts), what has a behaviour (behaviours), what a failure may escape
         (failures), a diagram (shows), a file or an identity (findings, coverage, optional). What each
@@ -567,6 +592,23 @@ module ds {
         @requirement REQ-00260-1
       }
       - static isFile(subject: std::string) -> bool              // a subject that names a file: ends in .ds
+    }
+
+    // the names that link nothing and look like one declared (DS-831): an answer, never a finding
+    class LooseNames {
+      @requirement REQ-00786-1
+      - refs model_: model::Model
+      - declared_: std::map<std::string, std::vector<std::string>>   // the identities of the types declared, by last name
+      - written_: std::map<std::string, int>                         // how often each name is written in a type
+      + LooseNames(model: model::Model)
+      + all() -> std::vector<Answer>
+      - static typesOf(e: model::Entity) -> std::string
+      - static namesIn(type: std::string) -> std::vector<std::string>
+      - static capital(name: std::string) -> bool
+      - static lastOf(name: std::string) -> std::string
+      - static qualifies(written: std::string, id: std::string) -> bool
+      - ofType(holder: model::Entity, type: std::string, out: std::vector<Answer>) -> void
+      - ofReceiver(message: model::Entity, out: std::vector<Answer>) -> void
     }
 
     // the one place that names the query (DS-397), as FilterFactory names the filters: what asks the model a
