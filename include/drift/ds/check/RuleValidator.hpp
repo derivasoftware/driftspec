@@ -30,6 +30,8 @@ class RuleValidator {
   bool validate(const std::string& id, const model::Formula& formula, std::vector<std::pair<std::string, std::string>>& out_resolved);
   /// A relation literal whose bound end is a kind the relation never joins there (W-RULE-NEVER-MATCHES, DS-213).
   void checkVacuity(const std::string& id, const model::Formula& formula);
+  /// Whether checkVacuity found a literal of this body, not a negated one, that matches nothing (REQ-00753-1).
+  bool matchesNothing(const std::vector<model::Literal>& body) const { return empty_.count(&body) > 0; }
   /// What it has found so far, in the order found; the list is left empty.
   std::vector<drift::core::finding::Finding> take();
   /// The patterns the formula it last validated matches against, each as written and compiled once (DS-403); the list
@@ -37,8 +39,14 @@ class RuleValidator {
   std::vector<std::pair<std::string, std::regex>> takePatterns();
 
  private:
-  bool validateBody(const std::string& id, const std::vector<model::Literal>& body, std::set<std::string>& out_bound,
-                    std::set<std::string>& out_told, std::vector<std::pair<std::string, std::string>>& out_resolved);
+  /// Whether what a literal reads, a field or a kind, is one that can be, and compared with a value it can take (REQ-00752-1).
+  bool validateRead(const std::string& id, const model::Literal& l);
+  std::string misspelt(const std::string& field) const;
+  /// The variables more than one literal of these bodies uses, or one literal and a name of the formula (REQ-00750-1).
+  static std::set<std::string> usedAgain(const std::vector<std::vector<model::Literal>>& bodies, const std::vector<std::string>& named);
+  bool validateBody(const std::string& id, const std::vector<model::Literal>& body, const std::set<std::string>& again,
+                    std::set<std::string>& out_bound, std::set<std::string>& out_told,
+                    std::vector<std::pair<std::string, std::string>>& out_resolved);
   /// Whether the pattern a literal matches against is a string that compiles; kept compiled when it does (DS-403).
   bool validatePattern(const std::string& id, const model::Literal& l);
   void report(model::Code code, const std::string& owner, const std::string& message, const drift::core::finding::Location& at);
@@ -49,6 +57,7 @@ class RuleValidator {
   const Resolver& resolver_;
   const Facts& facts_;
   std::vector<drift::core::finding::Finding> found_;
+  std::set<const std::vector<model::Literal>*> empty_;        ///< the bodies with a literal that matches nothing, by their address
   std::vector<std::pair<std::string, std::regex>> patterns_;  ///< compiled since the last takePatterns
 };
 
