@@ -76,7 +76,7 @@ TEST_F(TestRuleEngineEdges, AVariableRangedTwiceIsWhatBothRangesHold) {
   load(
       "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n    class A { }\n    class B { }\n  }\n"
       "  module n {\n    class C { }\n  }\n"
-      "  rule r {\n    @requirement REQ-00001-1\n    for class c in p, class c in p@m\n    never c is class\n  }\n}\n");
+      "  rule r {\n    @requirement REQ-00001-1\n    for class c in p@m, class c in p\n    never c is class\n  }\n}\n");
   EXPECT_EQ(messages("E-RULE-BROKEN").size(), 2u);  // A and B, and not C
 }
 
