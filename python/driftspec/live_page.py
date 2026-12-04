@@ -88,10 +88,15 @@ let RULES=[], ACTIVE=null, FILTER='all', SELID=null, PERSP='structure', FINDS=[]
 // selection, only the findings about what is selected or what it holds
 function about(f,id){const x=f.subject||''; return !!id&&(x===id||x.startsWith(id+'::')||x.startsWith(id+'@'));}
 function finds(){const keep=f=>FILTER!=='sel'||about(f,SELID);
-  const li=f=>`<li class="f"${f.subject?` data-id="${esc(f.subject)}"`:''}><code class="${tone(f.severity)}">${esc(f.code)}</code> ${esc(f.file)}:${f.line}<br>${esc(f.message)}</li>`;
+  const li=f=>`<li class="f${sevOf(f.severity).fails?' fails':''}"${f.subject?` data-id="${esc(f.subject)}"`:''}><code class="${tone(f.severity)}">${esc(f.code)}</code> ${esc(f.file)}:${f.line}<br>${esc(f.message)}</li>`;
   const none=FILTER==='sel'?(SELID?'<li class="v">none about it</li>':'<li class="v">select something in the viewer</li>'):'<li class="v">none</li>';
   $('findings').innerHTML=FINDS.filter(keep).slice(0,60).map(li).join('')||none;
   $('coverage').innerHTML=COVS.filter(keep).slice(0,60).map(li).join('')||none;}
+// the list of findings opens by itself when errors appear where there were none, at the first of them (DS-874,
+// NEW-25); folded again by the reader, it stays folded while those errors stay
+let FAILING=0;
+function followErrors(was,now,box,list){if(was>0||now===0) return false; box.open=true;
+  const first=list.querySelector('li.fails'); if(first&&first.scrollIntoView) first.scrollIntoView({block:'nearest'}); return true;}
 function perspective(p){PERSP=p; $('rulesbox').hidden=p!=='logic'; if(p!=='logic'&&ACTIVE){const v=view(); if(v&&v.rule) v.lightRule(v.rule); ACTIVE=null; rules();}}
 function paint(){const v=view(); if(!v) return; v.highlight(ann.highlights); v.notes(drawnNotes());}
 // ---- the reader's side (DS-102, DS-139, DS-147): folded and seen notes, comments, isolation
@@ -147,6 +152,7 @@ function side(s){
   $('find').textContent=n?`${failing} failing`+(rest?` · ${rest}`:''):'no findings'; $('find').className='pill'+(failing?' err':(n?' warn':'')); $('findn').textContent=n?String(n):'';
   const cov=s.coverage||[]; $('covn').textContent=cov.length?String(cov.length):'';
   FINDS=s.findings||[]; COVS=cov; finds();
+  followErrors(FAILING,failing,document.querySelector('details[data-k="find"]'),$('findings')); FAILING=failing;
   ISOLATED=s.isolated||ISOLATED; isoPill();
   RULES=s.rules||[]; if(ACTIVE&&!RULES.find(r=>r.id===ACTIVE)) ACTIVE=null; rules();
   $('hist').innerHTML=(s.history||[]).slice().reverse().map(h=>`<li class="v">v${h.version} · ${h.at} · ${h.ms} ms</li>`).join('');
@@ -168,7 +174,7 @@ function connect(){const es=new EventSource('/events'); es.onopen=()=>$('dot').c
   es.addEventListener('focus',e=>{const d=JSON.parse(e.data); const v=view(); if(v){const k=v.show(d.id); if(k!=='node') v.frameAny([d.id].concat(d.also||[]));}});
   es.addEventListener('annotate',e=>{const d=JSON.parse(e.data); applyAnn(d); const v=view(); if(v&&d.frame&&d.frame.length) v.frameAny(d.frame);});
   es.addEventListener('isolate',e=>{const d=JSON.parse(e.data); ISOLATED=d.ids||[]; isoPill(); const v=view(); if(v&&v.isolate) v.isolate(ISOLATED);});
-  es.addEventListener('error',e=>{if(e.data){$('dot').className='dot err'; $('findings').innerHTML=`<li class="f"><code>error</code> ${esc(JSON.parse(e.data).message)}</li>`;}});
+  es.addEventListener('error',e=>{if(e.data){$('dot').className='dot err'; document.querySelector('details[data-k="find"]').open=true; $('findings').innerHTML=`<li class="f fails"><code>error</code> ${esc(JSON.parse(e.data).message)}</li>`;}});
   es.onerror=()=>{$('dot').className='dot'; };}
 connect();
 </script></body></html>"""
