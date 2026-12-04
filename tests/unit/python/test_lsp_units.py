@@ -10,9 +10,9 @@ from lsprotocol import types as lsp
 
 import driftspec
 import driftspec.lsp as server
-from driftspec.lsp import DesignServer, Editor, Kinds, holds_ds, is_index, location_of, main, optional, path_of, range_of, uri_of
+from driftspec.lsp import DesignServer, Editor, Kinds, holds_ds, is_index, location_of, main, on_disk, optional, path_of, range_of, uri_of
 
-__covers__ = (DesignServer, Editor, Kinds, path_of, uri_of, holds_ds, location_of, range_of, is_index, optional, main)
+__covers__ = (DesignServer, Editor, Kinds, path_of, uri_of, holds_ds, location_of, range_of, is_index, on_disk, optional, main)
 
 DESIGN = (
     "package p {\n"
@@ -83,6 +83,10 @@ class TestPaths:
         path = os.path.join(os.path.realpath(tmp_path), "a b.ds")
         assert uri_of(path) == "file://" + path
         assert path_of("file://" + path.replace(" ", "%20")) == path
+
+    def test_a_buffer_that_is_no_file_is_named_by_its_uri(self):
+        assert not on_disk("untitled:Untitled-1") and on_disk("file:///a.ds") and on_disk("/a.ds")
+        assert path_of("untitled:Untitled-1") == uri_of("untitled:Untitled-1") == "untitled:Untitled-1"
 
     def test_a_folder_holds_ds_when_a_file_in_it_ends_so(self, project):
         _, design, _ = project
@@ -242,6 +246,38 @@ class TestNames:
         _, design, client = project
         names = [s.name for s in srv.symbols(client, at(os.path.join(design, "p.ds"), 0, 0))]
         assert {"p", "m", "C", "D", "n", "c"} <= set(names)
+
+
+class TestReceivers:
+    """Who a message can go to is asked only inside a sequence (DS-847, the review of !561): the walk up stops at the
+    first block around the line, and a state machine written after a sequence is not that sequence."""
+
+    TEXT = (
+        "package p {\n  module m {\n    class Cart {\n      + stock: int\n      + add(item: int) -> bool\n    }\n"
+        "    sequence Cart::add {\n      local box: int\n      opt nothing to add {\n        return false\n      }\n"
+        "      return true\n    }\n    state Cart {\n      initial Open\n      Open -> Paid on pay\n    }\n  }\n}\n"
+    )
+
+    def asked(self, tmp_path, srv, after: str, typed: str):
+        design = os.path.join(os.path.realpath(tmp_path), "design")
+        os.makedirs(design, exist_ok=True)
+        path = os.path.join(design, "p.ds")
+        with open(path, "w") as fh:
+            fh.write(self.TEXT)
+        client = Client(os.path.realpath(tmp_path))
+        editor = srv.editor_of(client, uri_of(path))
+        lines = self.TEXT.split("\n")
+        at = next(i for i, l in enumerate(lines) if after in l) + 1
+        lines.insert(at, typed)
+        return dict(editor.receivers(lines, at))
+
+    def test_in_a_state_machine_after_a_sequence_nothing(self, tmp_path, srv):
+        assert self.asked(tmp_path, srv, "Open -> Paid on pay", "      Open -> ") == {}
+
+    def test_in_a_sequence_and_in_its_frames_its_names(self, tmp_path, srv):
+        in_sequence = self.asked(tmp_path, srv, "local box: int", "      self -> ")
+        assert in_sequence == {"box": "local", "item": "parameter", "stock": "attribute", "add": "method"}
+        assert self.asked(tmp_path, srv, "return false", "        self -> ")["box"] == "local"
 
 
 class TestSubject:

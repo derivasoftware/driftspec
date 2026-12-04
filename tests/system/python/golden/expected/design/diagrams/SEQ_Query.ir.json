@@ -19,7 +19,7 @@
       "refs": {
         "expands": "driftspec@ds@app::main::sequence/query",
         "location": "ds/cli.ds:93",
-        "span": "2-39"
+        "span": "2-40"
       },
       "title": "driftspec@ds@app::app::main\nexpanded below: main/query",
       "to": "driftspec@ds@app"
@@ -32,7 +32,7 @@
       "refs": {
         "expands": "driftspec@ds@app::loadWorkspace::sequence",
         "location": "ds/app.ds:179",
-        "span": "3-7"
+        "span": "3-8"
       },
       "title": "driftspec@ds@app::loadWorkspace\nexpanded below: loadWorkspace",
       "to": "driftspec@ds@app"
@@ -89,19 +89,27 @@
       "dashed": true,
       "from": "driftspec@ds@app",
       "kind": "message",
-      "label": "found",
+      "label": "return true",
       "order": 8,
+      "to": "driftspec@ds@app"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@app",
+      "kind": "message",
+      "label": "found",
+      "order": 9,
       "to": "driftspec@ds@app"
     },
     {
       "from": "driftspec@ds@app",
       "kind": "message",
       "label": "ask(question, subject)",
-      "order": 9,
+      "order": 10,
       "refs": {
         "expands": "driftspec@ds@query::Query::ask::sequence",
         "location": "ds/app.ds:180",
-        "span": "10-34"
+        "span": "11-35"
       },
       "title": "driftspec@ds@query::Query::ask\nexpanded below: Query::ask",
       "to": "driftspec@ds@query::Query|query"
@@ -111,7 +119,7 @@
       "href": "#driftspec@ds@query::Query::diagrams::sequence",
       "kind": "message",
       "label": "diagrams()",
-      "order": 10,
+      "order": 11,
       "refs": {
         "expands": "driftspec@ds@query::Query::diagrams::sequence",
         "location": "ds/query.ds:264"
@@ -124,7 +132,7 @@
       "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "answers",
-      "order": 11,
+      "order": 12,
       "to": "driftspec@ds@query::Query|query"
     },
     {
@@ -132,7 +140,7 @@
       "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "return answers",
-      "order": 12,
+      "order": 13,
       "to": "driftspec@ds@app"
     },
     {
@@ -140,7 +148,7 @@
       "href": "#driftspec@ds@query::Query::entities::sequence",
       "kind": "message",
       "label": "entities(subject)",
-      "order": 13,
+      "order": 14,
       "refs": {
         "expands": "driftspec@ds@query::Query::entities::sequence",
         "location": "ds/query.ds:268"
@@ -153,7 +161,7 @@
       "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "answers",
-      "order": 14,
+      "order": 15,
       "to": "driftspec@ds@query::Query|query"
     },
     {
@@ -161,7 +169,7 @@
       "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "return answers",
-      "order": 15,
+      "order": 16,
       "to": "driftspec@ds@app"
     },
     {
@@ -169,7 +177,7 @@
       "href": "#driftspec@ds@query::Query::relations::sequence",
       "kind": "message",
       "label": "relations(subject)",
-      "order": 16,
+      "order": 17,
       "refs": {
         "expands": "driftspec@ds@query::Query::relations::sequence",
         "location": "ds/query.ds:272"
@@ -182,7 +190,7 @@
       "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "answers",
-      "order": 17,
+      "order": 18,
       "to": "driftspec@ds@query::Query|query"
     },
     {
@@ -190,7 +198,7 @@
       "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "return answers",
-      "order": 18,
+      "order": 19,
       "to": "driftspec@ds@app"
     },
     {
@@ -198,7 +206,7 @@
       "href": "#driftspec@ds@query::Query::artefacts::sequence",
       "kind": "message",
       "label": "artefacts(subject)",
-      "order": 19,
+      "order": 20,
       "refs": {
         "expands": "driftspec@ds@query::Query::artefacts::sequence",
         "location": "ds/query.ds:276"
@@ -211,7 +219,7 @@
       "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "answers",
-      "order": 20,
+      "order": 21,
       "to": "driftspec@ds@query::Query|query"
     },
     {
@@ -219,7 +227,7 @@
       "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "return answers",
-      "order": 21,
+      "order": 22,
       "to": "driftspec@ds@app"
     },
     {
@@ -227,7 +235,7 @@
       "href": "#driftspec@ds@query::Query::behaviours::sequence",
       "kind": "message",
       "label": "behaviours(subject)",
-      "order": 22,
+      "order": 23,
       "refs": {
         "expands": "driftspec@ds@query::Query::behaviours::sequence",
         "location": "ds/query.ds:280"
@@ -240,7 +248,7 @@
       "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "answers",
-      "order": 23,
+      "order": 24,
       "to": "driftspec@ds@query::Query|query"
     },
     {
@@ -248,14 +256,14 @@
       "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "return answers",
-      "order": 24,
+      "order": 25,
       "to": "driftspec@ds@app"
     },
     {
       "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "failures(subject)",
-      "order": 25,
+      "order": 26,
       "refs": {
         "location": "ds/query.ds:284"
       },
@@ -267,7 +275,7 @@
       "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "answers",
-      "order": 26,
+      "order": 27,
       "to": "driftspec@ds@query::Query|query"
     },
     {
@@ -275,7 +283,7 @@
       "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "return answers",
-      "order": 27,
+      "order": 28,
       "to": "driftspec@ds@app"
     },
     {
@@ -283,7 +291,7 @@
       "href": "#driftspec@ds@query::Query::shows::sequence",
       "kind": "message",
       "label": "shows(subject)",
-      "order": 28,
+      "order": 29,
       "refs": {
         "expands": "driftspec@ds@query::Query::shows::sequence",
         "location": "ds/query.ds:288"
@@ -296,7 +304,7 @@
       "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "answers",
-      "order": 29,
+      "order": 30,
       "to": "driftspec@ds@query::Query|query"
     },
     {
@@ -304,7 +312,7 @@
       "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "return answers",
-      "order": 30,
+      "order": 31,
       "to": "driftspec@ds@app"
     },
     {
@@ -312,7 +320,7 @@
       "href": "#driftspec@ds@query::Query::findings::sequence",
       "kind": "message",
       "label": "findings(subject)",
-      "order": 31,
+      "order": 32,
       "refs": {
         "expands": "driftspec@ds@query::Query::findings::sequence",
         "location": "ds/query.ds:292"
@@ -325,7 +333,7 @@
       "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "answers",
-      "order": 32,
+      "order": 33,
       "to": "driftspec@ds@query::Query|query"
     },
     {
@@ -333,14 +341,6 @@
       "from": "driftspec@ds@query::Query|query",
       "kind": "message",
       "label": "return answers",
-      "order": 33,
-      "to": "driftspec@ds@app"
-    },
-    {
-      "dashed": true,
-      "from": "driftspec@ds@query::Query|query",
-      "kind": "message",
-      "label": "return error",
       "order": 34,
       "to": "driftspec@ds@app"
     },
@@ -348,15 +348,23 @@
       "dashed": true,
       "from": "driftspec@ds@query::Query|query",
       "kind": "message",
-      "label": "answers",
+      "label": "return error",
       "order": 35,
+      "to": "driftspec@ds@app"
+    },
+    {
+      "dashed": true,
+      "from": "driftspec@ds@query::Query|query",
+      "kind": "message",
+      "label": "answers",
+      "order": 36,
       "to": "driftspec@ds@app"
     },
     {
       "from": "driftspec@ds@app",
       "kind": "message",
       "label": "format::answerFormats()",
-      "order": 36,
+      "order": 37,
       "refs": {
         "location": "ds/app.ds:181"
       },
@@ -368,14 +376,14 @@
       "from": "driftspec@ds@format",
       "kind": "message",
       "label": "formats",
-      "order": 37,
+      "order": 38,
       "to": "driftspec@ds@app"
     },
     {
       "from": "driftspec@ds@app",
       "kind": "message",
       "label": "write(answers, options)",
-      "order": 38,
+      "order": 39,
       "refs": {
         "location": "ds/app.ds:182"
       },
@@ -387,15 +395,15 @@
       "from": "driftspec@ds@format::AnswersText|chosen",
       "kind": "message",
       "label": "text",
-      "order": 39,
+      "order": 40,
       "to": "driftspec@ds@app"
     },
     {
       "dashed": true,
       "from": "driftspec@ds@app",
       "kind": "message",
-      "label": "code",
-      "order": 40,
+      "label": "code = 0",
+      "order": 41,
       "to": "driftspec@ds@cli"
     },
     {
@@ -403,7 +411,7 @@
       "from": "driftspec@ds@cli",
       "kind": "message",
       "label": "none",
-      "order": 41,
+      "order": 42,
       "to": "caller"
     }
   ],
@@ -445,7 +453,7 @@
       "label": "call main/query",
       "span": [
         2,
-        39
+        40
       ]
     },
     {
@@ -455,7 +463,7 @@
       "label": "call loadWorkspace",
       "span": [
         3,
-        7
+        8
       ]
     },
     {
@@ -485,8 +493,8 @@
       "kind": "frame",
       "label": "call Query::ask",
       "span": [
-        10,
-        34
+        11,
+        35
       ]
     },
     {
@@ -495,8 +503,8 @@
       "kind": "frame",
       "label": "opt question is diagrams",
       "span": [
-        10,
-        12
+        11,
+        13
       ]
     },
     {
@@ -505,8 +513,8 @@
       "kind": "frame",
       "label": "opt question is entities",
       "span": [
-        13,
-        15
+        14,
+        16
       ]
     },
     {
@@ -515,8 +523,8 @@
       "kind": "frame",
       "label": "opt question is relations",
       "span": [
-        16,
-        18
+        17,
+        19
       ]
     },
     {
@@ -525,8 +533,8 @@
       "kind": "frame",
       "label": "opt question is artefacts",
       "span": [
-        19,
-        21
+        20,
+        22
       ]
     },
     {
@@ -535,8 +543,8 @@
       "kind": "frame",
       "label": "opt question is behaviours",
       "span": [
-        22,
-        24
+        23,
+        25
       ]
     },
     {
@@ -545,8 +553,8 @@
       "kind": "frame",
       "label": "opt question is failures",
       "span": [
-        25,
-        27
+        26,
+        28
       ]
     },
     {
@@ -555,8 +563,8 @@
       "kind": "frame",
       "label": "opt question is shows",
       "span": [
-        28,
-        30
+        29,
+        31
       ]
     },
     {
@@ -565,8 +573,8 @@
       "kind": "frame",
       "label": "opt question is findings",
       "span": [
-        31,
-        33
+        32,
+        34
       ]
     },
     {
@@ -575,8 +583,8 @@
       "kind": "frame",
       "label": "opt none of them is the question",
       "span": [
-        34,
-        34
+        35,
+        35
       ]
     },
     {

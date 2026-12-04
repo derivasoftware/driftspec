@@ -230,6 +230,27 @@ module ds {
       }
     }
 
+    requirement REQ-00764-1 {
+      tags: render, class, interface
+      status: draft
+      @refines REQ-00006-1
+      title: An operation's line in a class or interface drawing shall say what it may fail with, as its signature does
+      text:
+        A method or an operation written with "fails A, B" is drawn with " fails A, B" after what it returns, so the
+        drawing tells the reader what the call can end in. "fails nothing" promises no failure and adds nothing.
+      rationale:
+        DIA-07 (driftspec 0.3 analysis): no drawing showed what an operation fails with, though the language makes a
+        reader write it. How an interface's exit codes are drawn is the Owner's to choose (OWNER-SEES).
+      verification VER-00764-1 {
+        status: draft
+        title: Integration tests confirm an interface's operation and a class's method are drawn with what they fail with
+        method: test
+        tests:
+          tests/integration/drift/ds/render/test_operation_fails.cpp::TestOperationFails.AnInterfacesOperationSaysWhatItFailsWith
+          tests/integration/drift/ds/render/test_operation_fails.cpp::TestOperationFails.AMethodSaysWhatItFailsWithAndFailsNothingSaysNothing
+      }
+    }
+
     // what draws a diagram: the SVG and the terminal drawings (DS-464)
     definition draws(c) {
       title: c is one of the drawings, which draw a composed figure
@@ -425,6 +446,7 @@ module ds {
     // a class diagram: the boxes a diagram takes, and the cut it is lifted onto
     class ClassProjector : IProjector {
       @requirement REQ-00121-1
+      @requirement REQ-00764-1
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       + ClassProjector(model: model::Model, metamodel: model::Metamodel)
@@ -500,6 +522,9 @@ module ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       + SequenceProjector(model: model::Model, metamodel: model::Metamodel)
+      - endsInEveryBranch(holder: std::string) -> bool {
+        @requirement REQ-00065-1
+      }
       + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
         @requirement REQ-00049-4
         @requirement REQ-00056-1
@@ -536,7 +561,16 @@ module ds {
       + static followed(taken: query::Taken) -> std::string   // the path a call is drawn into: its scenario, or every branch (DS-585)
       + lifeline(key: std::string, label: std::string, classifier: std::string, typeId: std::string) -> std::string
       + shortName(id: std::string) -> std::string
-      + emit(seq: model::Entity, selfLine: std::string, backLine: std::string, path: std::string, depth: int, stack: std::set<std::string>) -> void
+      + emit(seq: model::Entity, selfLine: std::string, backLine: std::string, path: std::string, depth: int, stack: std::set<std::string>) -> std::string
+      - failureOn(tree: model::SequenceTree, out_steps: std::vector<query::Taken>, out_kept: std::set<std::string>) -> std::map<std::string, std::string> {
+        @requirement REQ-00110-1
+      }
+      - handles(frame: std::string, failure: std::string) -> bool {
+        @requirement REQ-00110-1
+      }
+      - mayFail(message: model::Entity, failure: std::string) -> bool {
+        @requirement REQ-00110-1
+      }
     }
 
     // a tour (DS-245): the boxes that take part in a behaviour and its sequence, two parts of one drawing on one cut,

@@ -439,6 +439,11 @@ module ds {
       - static startsName(c: char) -> bool
     }
 
+    class Spelling {               // how two names are spelled, one against the other (DS-831)
+      @requirement REQ-00084-1
+      + static oneEditApart(a: std::string, b: std::string) -> bool
+    }
+
     // a walkthrough as written, its steps resolved: built once and written by each document in its own
     // convention, the export by identity and the scene by index (DS-471)
     dataclass Walkthrough {
@@ -1032,6 +1037,7 @@ module ds {
           tests/integration/viewer/playground_docs.test.ts::left before the engine has started, does not take the address back
           tests/integration/viewer/playground_docs.test.ts::waits for an engine that is slow to load, however long it takes (DS-873)
           tests/integration/viewer/playground_docs.test.ts::says why when the engine cannot start
+          tests/integration/viewer/playground_docs.test.ts::in the Docs tab, why it cannot start
       }
     }
 
@@ -1312,6 +1318,7 @@ module ds {
       @requirement REQ-00095-2
       + owns many ranges: std::vector<Range>
       + owns many where: std::vector<Literal>
+      + owns many filter: std::vector<Literal>             // a table's where without those its columns say (DS-803)
       + many claims: std::vector<std::vector<Literal>>
       + never: bool
       + parameters: std::vector<std::string>

@@ -71,7 +71,7 @@
       "dashed": true,
       "from": "hola@app::App|app",
       "kind": "message",
-      "label": "code",
+      "label": "code = 2",
       "order": 6,
       "to": "hola@app"
     },

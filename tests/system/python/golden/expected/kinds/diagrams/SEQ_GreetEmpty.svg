@@ -10,7 +10,7 @@
     --pr-port-in: #2563eb; --pr-port-out: #c2730a; --pr-focus: #c2730a; --pr-dimmed: .25;
     --pr-stroke-width: 1; --pr-container-stroke-width: 1; --pr-edge-width: 1; --pr-edge-hit: 12;
     --pr-line-requirement: #168a4d; --pr-line-constraint: #7a3fd6; --pr-line-usecase: #0b8794; --pr-line-verification: #1f6fd6; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-diagram { --pr-text: #e9e9e9; --pr-muted: #929292; --pr-stroke: #5a5a5a; --pr-edge: #5a5a5a; --pr-box-fill: #202020; --pr-container-fill: #1b1b1b; --pr-container-stroke: #333333;
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-diagram, .pr-diagram:root:not([data-theme="light"]) { --pr-text: #e9e9e9; --pr-muted: #929292; --pr-stroke: #5a5a5a; --pr-edge: #5a5a5a; --pr-box-fill: #202020; --pr-container-fill: #1b1b1b; --pr-container-stroke: #333333;
     --pr-note-fill: #2a2a2a; --pr-note-stroke: #333333; --pr-head-class: #202020; --pr-head-interface: #202020; --pr-head-enum: #202020; --pr-head-function: #202020; --pr-head-abstract: #202020;
     --pr-badge-class: #a5b4fc; --pr-badge-interface: #f9a8d4; --pr-badge-enum: #6ee7b7; --pr-badge-function: #929292; --pr-badge-abstract: #a5b4fc; --pr-badge-dataclass: #fcd34d; --pr-badge-requirement: #cbd5e1; --pr-badge-verification: #6ee7b7; --pr-badge-constraint: #fcd34d;
     --pr-name: #e9e9e9; --pr-type: #4ec9b0; --pr-param: #9cdcfe; --pr-punct: #929292; --pr-vis-public: #56c271; --pr-vis-private: #f0616d; --pr-vis-protected: #e6c84a; --pr-vis-package: #929292; --pr-port-in: #60a5fa; --pr-port-out: #fbbf24; --pr-focus: #fbbf24; --pr-dimmed: .3; --pr-line-requirement: #4fd08a; --pr-line-constraint: #b58cff; --pr-line-usecase: #36c9d6; --pr-line-verification: #5aa9ff; } }
@@ -76,7 +76,7 @@
   .pr-diagram marker .pr-filled { fill: var(--pr-edge); }
   .pr-diagram marker .pr-open { fill: none; }
   .pr-diagram { --pr-added: #15803d; --pr-removed: #b91c1c; --pr-changed: #b45309; --pr-renamed: #1d4ed8; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-diagram { --pr-added: #4ade80; --pr-removed: #f87171; --pr-changed: #fbbf24; --pr-renamed: #93c5fd; } }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-diagram, .pr-diagram:root:not([data-theme="light"]) { --pr-added: #4ade80; --pr-removed: #f87171; --pr-changed: #fbbf24; --pr-renamed: #93c5fd; } }
   [data-theme="dark"] .pr-diagram { --pr-added: #4ade80; --pr-removed: #f87171; --pr-changed: #fbbf24; --pr-renamed: #93c5fd; }
   .pr-diagram .pr-change-added > rect { stroke: var(--pr-added); stroke-width: 2; }
   .pr-diagram .pr-change-added .pr-header { fill: var(--pr-added); }
@@ -151,7 +151,7 @@ expanded below: App::run/empty-name</title><path class="pr-edge-hit" d="M504,184
 <g class="pr-row pr-msg-group" data-row="3" data-y="194" data-h="60" data-from="hola@app::App|app" data-to="hola@core::Greeter|greeter" data-ref-location="app/App.ds:28"><title>hola@core::Greeter::valid</title><path class="pr-edge-hit" d="M712,244 L926,244"/><path class="pr-msg" d="M712,244 L926,244" marker-end="url(#priqf7ej-msg)"/><text class="pr-msg-label" x="820" y="239">valid(name)</text></g>
 <g class="pr-row pr-msg-group pr-msg-return" data-row="4" data-y="254" data-h="30" data-from="hola@core::Greeter|greeter" data-to="hola@app::App|app"><path class="pr-edge-hit" d="M928,274 L714,274"/><path class="pr-msg pr-msg-dashed" d="M928,274 L714,274" marker-end="url(#priqf7ej-arrow)"/><text class="pr-msg-label" x="820" y="269">ok</text></g>
 <g class="pr-row pr-msg-group pr-msg-self" data-row="5" data-y="284" data-h="50" data-from="hola@app::App|app" data-to="hola@app::App|app" data-ref-location="app/App.ds:29"><title>hola@app::App::fail</title><path class="pr-edge-hit" d="M712,304 H744 V320 H715"/><path class="pr-msg" d="M712,304 H744 V320 H715" marker-end="url(#priqf7ej-msg)"/><text class="pr-msg-label" x="750" y="316">fail(reason)</text></g>
-<g class="pr-row pr-msg-group pr-msg-return" data-row="6" data-y="334" data-h="38" data-from="hola@app::App|app" data-to="hola@app"><path class="pr-edge-hit" d="M712,354 L506,354"/><path class="pr-msg pr-msg-dashed" d="M712,354 L506,354" marker-end="url(#priqf7ej-arrow)"/><text class="pr-msg-label" x="608" y="349">code</text></g>
+<g class="pr-row pr-msg-group pr-msg-return" data-row="6" data-y="334" data-h="38" data-from="hola@app::App|app" data-to="hola@app"><path class="pr-edge-hit" d="M712,354 L506,354"/><path class="pr-msg pr-msg-dashed" d="M712,354 L506,354" marker-end="url(#priqf7ej-arrow)"/><text class="pr-msg-label" x="608" y="349">code = 2</text></g>
 <g class="pr-row pr-msg-group pr-msg-return" data-row="7" data-y="372" data-h="30" data-from="hola@app" data-to="hola@shell"><path class="pr-edge-hit" d="M504,392 L250,392"/><path class="pr-msg pr-msg-dashed" d="M504,392 L250,392" marker-end="url(#priqf7ej-arrow)"/><text class="pr-msg-label" x="376" y="387">code</text></g>
 <g class="pr-row pr-msg-group pr-msg-return" data-row="8" data-y="402" data-h="30" data-from="hola@shell" data-to="caller"><path class="pr-edge-hit" d="M248,422 L66,422"/><path class="pr-msg pr-msg-dashed" d="M248,422 L66,422" marker-end="url(#priqf7ej-arrow)"/><text class="pr-msg-label" x="156" y="417">core::Greeting</text></g>
 <script><![CDATA[

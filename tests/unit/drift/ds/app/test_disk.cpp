@@ -44,6 +44,21 @@ TEST_F(TestDisk, WhyAPathIsNoWorkspaceIsSaidAndAWorkspaceHasNoWhy) {
   EXPECT_EQ(drift::ds::app::Disk::whyNoWorkspace(hola), "");
   EXPECT_EQ(drift::ds::app::Disk::whyNoWorkspace(file), "cannot read " + file + ": not a directory");
   EXPECT_EQ(drift::ds::app::Disk::whyNoWorkspace(empty), "no .ds file under " + empty + ": it is not a workspace");
+  // a path nothing is at is said so, not called "not a directory" (DS-859, LANG-06)
+  EXPECT_EQ(drift::ds::app::Disk::whyNoWorkspace(hola + "/no-such-thing"), "cannot read " + hola + "/no-such-thing: it does not exist");
+}
+
+TEST_F(TestDisk, APathUnderAFolderThatCannotBeOpenedIsNotSaidToBeMissing) {  // review of !568
+  const auto closed = root / "closed";
+  std::filesystem::create_directories(closed / "inside");
+  std::filesystem::permissions(closed, std::filesystem::perms::none);
+  std::error_code probe;
+  std::filesystem::exists(closed / "inside", probe);
+  if (probe) {  // as root, or on a system with no such permission, every folder opens: then nothing to try
+    EXPECT_EQ(drift::ds::app::Disk::whyNoWorkspace((closed / "inside").string()),
+              "cannot read " + (closed / "inside").string() + ": it cannot be opened");
+  }
+  std::filesystem::permissions(closed, std::filesystem::perms::owner_all);  // so the folder can be removed again
 }
 
 TEST_F(TestDisk, TheFilesOfAWorkspaceAreEveryDsFileUnderItReadWholeByItsPath) {
