@@ -104,7 +104,7 @@ Identity Identity::machineSubject() const {
   return Identity(at != std::string::npos && at + kState.size() == text_.size() ? text_.substr(0, at) : "");
 }
 
-Identity Identity::branch(bool elseSide) const { return Identity(text_ + (elseSide ? "::b1" : "::b0")); }
+Identity Identity::branch(int side) const { return Identity(text_ + "::b" + std::to_string(side)); }
 
 // ---- Scope ------------------------------------------------------------------------------------
 

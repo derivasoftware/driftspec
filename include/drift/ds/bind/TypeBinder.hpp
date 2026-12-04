@@ -21,6 +21,10 @@ class TypeBinder {
   /// The names of a template parameter list, <F, G: Bound>.
   static std::vector<std::string> params(const drift::core::parse::TreeReader& reader, TSNode node);
 
+  /// E-ANNOTATION-IN-TYPE when one of the language's annotations is written after the type on its line (REQ-00780-1).
+  static void noAnnotationIn(const std::string& text, const BindContext& ctx, const std::string& from,
+                             const drift::core::finding::Location& location);
+
  private:
   /// Whether a relation holds what it names: owns, refs or shares.
   static bool isOwnership(const std::string& relation);

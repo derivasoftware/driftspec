@@ -1,3 +1,3 @@
 [ (package) (module) (requirement) (constraint) (verification) (usecase) (interface) (view) (operation) (class) (class_body)
-  (member_body) (enum) (function) (sequence) (loop) (alt) (opt) (attempt) (handler) (state) (rule) (definition) (diagram)
+  (member_body) (enum) (function) (sequence) (loop) (alt) (else_if) (opt) (attempt) (handler) (state) (rule) (definition) (diagram)
   (walk_step) ] @fold

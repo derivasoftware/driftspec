@@ -34,26 +34,104 @@ void Calls::walk(const model::Entity& sequence, const std::string& holder, May& 
     if (step->kind == model::Kind::Message) {
       call(sequence, *step, may, found);
     } else if (step->kind == model::Kind::Frame) {
-      std::vector<std::string> sides;
+      walkFrame(sequence, id, may, found);
+    }
+  }
+}
+
+void Calls::walkFrame(const model::Entity& sequence, const std::string& id, May& may, std::vector<Call>& found) const {
+  std::vector<std::string> sides;
+  for (const std::string& side : model_.index().children(id)) {
+    const model::Entity* branch = model_.find(side);
+    if (branch && branch->kind == model::Kind::Frame && branch->field("kind") == "branch") sides.push_back(side);
+  }
+  May after = may;  // it may not happen
+  if (sides.size() > 1) {
+    for (std::size_t i = 0; i < sides.size(); ++i) {
+      May side = may;
+      walk(sequence, sides[i], side, found);
+      after = i == 0 ? side : either(after, side);  // one of its sides happens
+    }
+    // a chain of else if with no plain else: none of its sides may happen (DS-582)
+    if (model_.find(sides.back())->name != "else") after = either(after, may);
+  } else {
+    May inside = may;
+    walk(sequence, id, inside, found);
+    after = either(may, inside);
+  }
+  may = after;
+}
+
+bool Calls::leadsTo(const model::Entity& frame, const std::string& scenario) const {
+  if (frame.field("scenario") == scenario) return true;
+  for (const std::string& id : model_.index().children(frame.id)) {
+    const model::Entity* inner = model_.find(id);
+    if (inner && inner->kind == model::Kind::Frame && leadsTo(*inner, scenario)) return true;
+  }
+  return false;
+}
+
+void Calls::onNamedPaths(const model::Entity& sequence, std::vector<Call>& found) const {
+  std::set<std::string> scenarios;
+  for (const std::string& id : model_.index().members(sequence.id)) {
+    const model::Entity* frame = model_.find(id);
+    if (frame && frame->kind == model::Kind::Frame && !frame->field("scenario").empty()) scenarios.insert(frame->field("scenario"));
+  }
+  for (const std::string& scenario : scenarios) {
+    May may;
+    std::vector<Call> made;
+    walkPath(sequence, sequence.id, scenario, may, made);
+    for (Call& call : made) {
+      if (call.fits) continue;
+      call.behaviour += " / " + scenario;
+      found.push_back(call);
+    }
+  }
+}
+
+void Calls::attempted(const model::Entity& sequence, const std::string& id, May& may) const {
+  std::vector<Call> inside;  // what does not fit here is said of the behaviour, not of this path
+  for (const std::string& step : model_.index().children(id)) {
+    const model::Entity* e = model_.find(step);
+    if (!e || (e->kind == model::Kind::Frame && e->field("kind") == "handler")) continue;
+    May after = may;
+    if (e->kind == model::Kind::Message) {
+      if (e->field("return") == "true") return;
+      call(sequence, *e, after, inside);
+    } else if (e->kind == model::Kind::Frame) {
+      walkFrame(sequence, step, after, inside);
+    }
+    may = either(may, after);  // the failure came before it, or after
+  }
+}
+
+bool Calls::walkPath(const model::Entity& sequence, const std::string& holder, const std::string& scenario, May& may,
+                     std::vector<Call>& found) const {
+  for (const std::string& id : model_.index().children(holder)) {
+    const model::Entity* step = model_.find(id);
+    if (!step) continue;
+    if (step->kind == model::Kind::Message) {
+      if (step->field("return") == "true") return false;  // the path ends here
+      call(sequence, *step, may, found);
+    } else if (step->kind == model::Kind::Frame && leadsTo(*step, scenario)) {
+      std::string taken = id;  // of an alt the side that leads there, of an attempt the handler
+      bool handled = false;
       for (const std::string& side : model_.index().children(id)) {
-        const model::Entity* branch = model_.find(side);
-        if (branch && branch->kind == model::Kind::Frame && branch->field("kind") == "branch") sides.push_back(side);
+        const model::Entity* inner = model_.find(side);
+        if (!inner || inner->kind != model::Kind::Frame || !leadsTo(*inner, scenario)) continue;
+        handled = inner->field("kind") == "handler";
+        if (handled || inner->field("kind") == "branch") taken = side;
       }
-      May after = may;  // it may not happen
-      if (sides.size() > 1) {
-        for (std::size_t i = 0; i < sides.size(); ++i) {
-          May side = may;
-          walk(sequence, sides[i], side, found);
-          after = i == 0 ? side : either(after, side);  // one of its sides happens
-        }
-      } else {
-        May inside = may;
-        walk(sequence, id, inside, found);
-        after = either(may, inside);
-      }
+      if (handled) attempted(sequence, id, may);
+      if (!walkPath(sequence, taken, scenario, may, found)) return false;
+    } else if (step->kind == model::Kind::Frame) {
+      May after = may;  // it may not happen, and what is wrong inside it is said of the behaviour, not of this path
+      std::vector<Call> inside;
+      walkFrame(sequence, id, after, inside);
       may = after;
     }
   }
+  return true;
 }
 
 void Calls::call(const model::Entity& sequence, const model::Entity& m, May& may, std::vector<Call>& found) const {

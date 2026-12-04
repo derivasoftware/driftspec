@@ -52,7 +52,7 @@
       "kind": "state",
       "label": "Home",
       "refs": {
-        "location": "kinds/interfaces/web.ds:18"
+        "location": "interfaces/web.ds:18"
       },
       "sectionKinds": [
         "attributes",
@@ -78,7 +78,7 @@
       "kind": "state",
       "label": "Result",
       "refs": {
-        "location": "kinds/interfaces/web.ds:27"
+        "location": "interfaces/web.ds:27"
       },
       "sectionKinds": [
         "attributes",
@@ -100,7 +100,7 @@
       "kind": "state",
       "label": "About",
       "refs": {
-        "location": "kinds/interfaces/web.ds:33"
+        "location": "interfaces/web.ds:33"
       },
       "sectionKinds": [
         "attributes"
