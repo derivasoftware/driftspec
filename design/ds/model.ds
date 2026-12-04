@@ -1018,6 +1018,7 @@ module ds {
         tests:
           tests/integration/viewer/playground_docs.test.ts::painted before the engine has started, waits and shows the guide of the address
           tests/integration/viewer/playground_docs.test.ts::left before the engine has started, does not take the address back
+          tests/integration/viewer/playground_docs.test.ts::waits for an engine that is slow to load, however long it takes (DS-873)
           tests/integration/viewer/playground_docs.test.ts::says why when the engine cannot start
       }
     }
