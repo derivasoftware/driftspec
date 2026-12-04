@@ -1,7 +1,7 @@
-"""driftspec, DriftSpec for Python: the engine in process, its model as typed objects (DS-84, a spike).
+"""driftspec for Python: the engine in process, its model as typed objects.
 
     import driftspec
-    ws = driftspec.Workspace("design/")          # loaded once, kept in the engine (DS-173) ...
+    ws = driftspec.Workspace("design/")          # loaded once, kept in the engine ...
     ws.relations_from("p@m::C"); ws.tree("p@m::C::run::sequence"); ws.ask("coupling")
     ws.render("CL_Model", "text")
     model = ws.model()                       # ... and the whole of it, typed, when that is wanted
@@ -388,7 +388,8 @@ def load(source: Source) -> Model:
 
 
 def check(source: Source) -> Report:
-    return Workspace(source).report()  # what `ds check --json` prints (DS-120)
+    """The findings of a design, as `ds check --json` gives them: `.findings` is each one, `.errors` how many are errors."""
+    return Workspace(source).report()
 
 
 def render(source: Source, diagram: str, format: str = "text", width: int = 0) -> str:

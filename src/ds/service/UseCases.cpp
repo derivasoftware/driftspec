@@ -292,7 +292,7 @@ void PlayDesign::manual(const std::string& topic, drift::core::emit::ISink& sink
   if (topic.empty()) {
     sink.field("topics").beginList();
     for (const auto& t : book.topics()) sink.value(t);
-    sink.endList();
+    sink.endList().field("version").value(metamodel_.version());  // the driftspec this engine is (DS-825)
   }
   sink.endRecord().endRecord();
 }
