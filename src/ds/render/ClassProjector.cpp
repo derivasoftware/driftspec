@@ -118,13 +118,6 @@ drift::core::render::IrDocument ClassProjector::project(const model::Entity& ent
       }
     }
     const std::string note = e.field("note");
-    const std::string change = e.field("change");
-    if (!change.empty()) {
-      node.refs = {{"change", change}};
-      const std::string detail = e.field("change-detail");
-      const std::string from = e.field("change-from");
-      node.title = change + (from.empty() ? "" : " from " + from) + (detail.empty() ? "" : ": " + detail);
-    }
     out.nodes.push_back(node);
     placed.insert(id);
     if (shows("notes") && !note.empty()) {

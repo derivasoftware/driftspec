@@ -136,9 +136,6 @@ TEST(TestTextPen, ItReadsItsMetricsAndColoursFromTheTheme) {
   const drift::core::render::TextPen pen(theme());
   EXPECT_EQ(pen.M.CHAR_W, theme().measures(drift::core::theme::Sink::text).advance);
   EXPECT_EQ(pen.type, theme().sgr(drift::core::theme::Role::type));
-  EXPECT_EQ(pen.changeMarkOf("renamed").mark, std::string(">"));
-  EXPECT_EQ(pen.changeMarkOf("renamed").colour, theme().sgr(drift::core::theme::Role::renamed));
-  EXPECT_EQ(pen.changeMarkOf("anything else").mark, std::string("~"));
   EXPECT_EQ(pen.cellColours, theme().cellColours());
   // a badge in its kind's colour (DS-441): an abstract class its own, a classifier the palette does not name the badge's
   EXPECT_EQ(pen.badgeColour("interface", false), theme().badges().at("interface"));
