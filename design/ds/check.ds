@@ -518,6 +518,27 @@ module ds {
       }
     }
 
+    requirement REQ-00755-1 {
+      tags: rules, check, performance
+      status: draft
+      @refines REQ-00096-1
+      title: The evaluator shall answer a recursive definition pass by pass, each from what the pass before found
+      text:
+        A pass solves each case once for each of its calls to a definition of the group, that call reading only the tuples
+        the pass before found. It ends when a pass finds none. What the definitions hold is the same.
+      rationale:
+        Every pass solved every case over all there was, so a chain of 240 classes took 2 s and one of 500 took 20 s
+        (PERF-02, DS-834).
+      verification VER-00755-1 {
+        status: draft
+        title: Integration tests confirm a recursive definition holds what it did, for one call, two calls and two definitions that call each other, and that its steps grow with what it finds
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ARecursiveDefinitionHoldsAllItReaches
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.TheStepsOfARecursiveDefinitionGrowWithWhatItFinds
+      }
+    }
+
     class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)
       @requirement REQ-00096-1
       @requirement REQ-00348-1
@@ -540,6 +561,10 @@ module ds {
       + Evaluator(model: model::Model, metamodel: model::Metamodel, resolver: Resolver)
       + run() -> std::vector<driftcore@drift@core::finding::Finding>
       + steps() -> std::size_t                // how many the solver took (DS-783)
+      - reachFixpoint(definitions: std::vector<std::string>) -> void {
+        @requirement REQ-00755-1
+      }
+      - deriveCase(definition: std::string, body: std::vector<model::Literal>, fresh: FreshRows) -> void
       - computeDefinitions() -> void {
         @requirement REQ-00720-1
         @requirement REQ-00721-1
@@ -666,6 +691,7 @@ module ds {
       + size() -> std::size_t
       + arity() -> std::size_t
       + row(k: std::size_t) -> const std::string* const*
+      + inserted(k: std::size_t) -> const std::string* const*
       + lowerBound(first: std::string) -> std::size_t
       - at(row: std::uint32_t) -> const std::string* const*
       - before(a: std::string, b: std::string) -> bool
@@ -737,7 +763,8 @@ module ds {
       - steps_: std::size_t                     // counted, never read by a solve
       + Solver(facts: Facts)
       + solve(owner: std::string, body: std::vector<model::Literal>, variables: Variables, bindings: std::vector<const std::string*>, first: bool, selective: bool) -> std::vector<std::vector<const std::string*>>
-      + solveDistinct(owner: std::string, body: std::vector<model::Literal>, variables: Variables, slots: std::vector<int>) -> std::vector<std::vector<const std::string*>> {
+      + solveDistinct(owner: std::string, body: std::vector<model::Literal>, variables: Variables, slots: std::vector<int>, fresh: FreshRows) -> std::vector<std::vector<const std::string*>> {
+        @requirement REQ-00755-1
         @requirement REQ-00720-1
       }
       + static compares(form: model::LiteralForm) -> bool
@@ -745,13 +772,13 @@ module ds {
       // one working binding, bound, continued and undone: nothing copied per answer (DS-401)
       // each term read by the slot and the constant its body was compiled with, never by its name (DS-507)
       - compiled(owner: std::string, body: std::vector<model::Literal>, variables: Variables) -> CompiledBody
-      - solveFrom(owner: std::string, body: std::vector<model::Literal>, compiled: CompiledBody, done: std::vector<bool>, work: std::vector<const std::string*>, first: bool, selective: bool, distinct: DistinctAnswers, out_answers: std::vector<std::vector<const std::string*>>) -> bool
+      - solveFrom(owner: std::string, body: std::vector<model::Literal>, compiled: CompiledBody, done: std::vector<bool>, work: std::vector<const std::string*>, first: bool, selective: bool, distinct: DistinctAnswers, fresh: FreshRows, out_answers: std::vector<std::vector<const std::string*>>) -> bool
       // solved selectively, the cheapest ready literal next by the answers it makes, and a field read waits (DS-707)
       - extent(literal: model::Literal, compiled: CompiledBody, at: std::size_t, bindings: std::vector<const std::string*>) -> std::size_t {
         @requirement REQ-00718-1
       }
       - static ready(literal: model::Literal, slots: std::vector<int>, bindings: std::vector<const std::string*>) -> bool
-      - answers<Next>(owner: std::string, literal: model::Literal, compiled: CompiledBody, at: std::size_t, work: std::vector<const std::string*>, next: Next) -> bool
+      - answers<Next>(owner: std::string, literal: model::Literal, compiled: CompiledBody, at: std::size_t, fresh: FreshRows, work: std::vector<const std::string*>, next: Next) -> bool
       - value(term: model::Term, slot: int, constant: std::string, bindings: std::vector<const std::string*>) -> std::string
       - unify(term: model::Term, slot: int, constant: std::string, entity: std::string, out_bindings: std::vector<const std::string*>) -> bool
       - text(text: std::string) -> std::string
@@ -845,6 +872,13 @@ module ds {
       + relations: std::vector<int>                                // per literal: its relation's index; -1 for none (DS-765)
       + kinds: std::vector<int>                                    // per literal: its kind's index; -1 for none (DS-765)
       + patterns: std::vector<const std::regex*>                   // per literal: the pattern a match compiled to, looked up once (DS-706)
+    }
+
+    dataclass FreshRows {                    // what one call of a body reads in a pass of a recursive definition (DS-834)
+      @requirement REQ-00755-1
+      + literal: std::size_t
+      + from: std::size_t
+      + to: std::size_t
     }
 
     class DistinctAnswers {                  // what a solve has answered, told apart by some slots of a binding (DS-768)

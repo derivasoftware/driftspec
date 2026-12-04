@@ -30,6 +30,8 @@ class Extension {
     sort();
     return at(order_[k]);
   }
+  /// The names of the k-th tuple, in the order they were inserted.
+  const std::string* const* inserted(std::size_t k) const { return at(static_cast<std::uint32_t>(k)); }
   /// The first tuple, in the order of the names, whose first name is not before `first`.
   std::size_t lowerBound(const std::string& first) const;
 
