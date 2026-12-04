@@ -381,6 +381,13 @@ module ds {
 
     // what the command line reads from the disk: whether a path is a workspace, its files as the Api takes them, a
     // file read whole (a stylesheet, a render-IR document), the title of a workspace's page
+    // how many files a command parses at once, as -j and --jobs take it: a whole number, 1 or more (DS-859)
+    class Jobs {
+      @requirement REQ-00205-1
+      + static why(written: std::string) -> std::string
+      + static validator() -> CLI::Validator
+    }
+
     class Disk {
       @requirement REQ-00205-1
       + static isDirectory(path: std::string) -> bool

@@ -77,6 +77,7 @@ TEST_F(TestExitCodes, EachCommandThatLoadsAWorkspaceTakesJobsAndRefusesNone) {  
     EXPECT_EQ(with({"-j", "2"}).code, 0) << command[1];
     EXPECT_EQ(with({"--jobs", "2"}).code, 0) << command[1];
     EXPECT_NE(with({"-j", "0"}).code, 0) << command[1];
+    EXPECT_NE(with({"-j", "0"}).err.find("takes a whole number, 1 or more, not 0"), std::string::npos) << command[1];  // DS-859
   }
 }
 

@@ -366,8 +366,13 @@ find_package(Threads REQUIRED) # the work runs on a thread with a large stack
 # unit tests link it (DS-311)
 add_library(
   ds_app STATIC
-  src/ds/app/App.cpp src/ds/app/CommandFactory.cpp src/ds/app/CommandLine.cpp
-  src/ds/app/Commands.cpp src/ds/app/Disk.cpp src/ds/app/Output.cpp)
+  src/ds/app/App.cpp
+  src/ds/app/CommandFactory.cpp
+  src/ds/app/CommandLine.cpp
+  src/ds/app/Commands.cpp
+  src/ds/app/Disk.cpp
+  src/ds/app/Jobs.cpp
+  src/ds/app/Output.cpp)
 target_link_libraries(
   ds_app
   PUBLIC driftspec CLI11::CLI11 # a verb declares itself on a CLI11 subcommand
