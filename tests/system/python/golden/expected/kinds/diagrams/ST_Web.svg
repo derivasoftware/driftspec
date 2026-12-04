@@ -10,7 +10,7 @@
     --pr-port-in: #2563eb; --pr-port-out: #c2730a; --pr-focus: #c2730a; --pr-dimmed: .25;
     --pr-stroke-width: 1; --pr-container-stroke-width: 1; --pr-edge-width: 1; --pr-edge-hit: 12;
     --pr-line-requirement: #168a4d; --pr-line-constraint: #7a3fd6; --pr-line-usecase: #0b8794; --pr-line-verification: #1f6fd6; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-diagram { --pr-text: #e9e9e9; --pr-muted: #929292; --pr-stroke: #5a5a5a; --pr-edge: #5a5a5a; --pr-box-fill: #202020; --pr-container-fill: #1b1b1b; --pr-container-stroke: #333333;
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-diagram, .pr-diagram:root:not([data-theme="light"]) { --pr-text: #e9e9e9; --pr-muted: #929292; --pr-stroke: #5a5a5a; --pr-edge: #5a5a5a; --pr-box-fill: #202020; --pr-container-fill: #1b1b1b; --pr-container-stroke: #333333;
     --pr-note-fill: #2a2a2a; --pr-note-stroke: #333333; --pr-head-class: #202020; --pr-head-interface: #202020; --pr-head-enum: #202020; --pr-head-function: #202020; --pr-head-abstract: #202020;
     --pr-badge-class: #a5b4fc; --pr-badge-interface: #f9a8d4; --pr-badge-enum: #6ee7b7; --pr-badge-function: #929292; --pr-badge-abstract: #a5b4fc; --pr-badge-dataclass: #fcd34d; --pr-badge-requirement: #cbd5e1; --pr-badge-verification: #6ee7b7; --pr-badge-constraint: #fcd34d;
     --pr-name: #e9e9e9; --pr-type: #4ec9b0; --pr-param: #9cdcfe; --pr-punct: #929292; --pr-vis-public: #56c271; --pr-vis-private: #f0616d; --pr-vis-protected: #e6c84a; --pr-vis-package: #929292; --pr-port-in: #60a5fa; --pr-port-out: #fbbf24; --pr-focus: #fbbf24; --pr-dimmed: .3; --pr-line-requirement: #4fd08a; --pr-line-constraint: #b58cff; --pr-line-usecase: #36c9d6; --pr-line-verification: #5aa9ff; } }
@@ -76,7 +76,7 @@
   .pr-diagram marker .pr-filled { fill: var(--pr-edge); }
   .pr-diagram marker .pr-open { fill: none; }
   .pr-diagram { --pr-added: #15803d; --pr-removed: #b91c1c; --pr-changed: #b45309; --pr-renamed: #1d4ed8; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-diagram { --pr-added: #4ade80; --pr-removed: #f87171; --pr-changed: #fbbf24; --pr-renamed: #93c5fd; } }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-diagram, .pr-diagram:root:not([data-theme="light"]) { --pr-added: #4ade80; --pr-removed: #f87171; --pr-changed: #fbbf24; --pr-renamed: #93c5fd; } }
   [data-theme="dark"] .pr-diagram { --pr-added: #4ade80; --pr-removed: #f87171; --pr-changed: #fbbf24; --pr-renamed: #93c5fd; }
   .pr-diagram .pr-change-added > rect { stroke: var(--pr-added); stroke-width: 2; }
   .pr-diagram .pr-change-added .pr-header { fill: var(--pr-added); }
@@ -108,9 +108,9 @@
 <g id="prm43fcn-hola@web::state::Home" data-id="hola@web::state::Home" class="pr-state pr-box pr-classifier-state" data-ref-location="interfaces/web.ds:18"><rect x="160" y="74" width="320" height="172" rx="10"/><text class="pr-header" x="320" y="96" text-anchor="middle">Home</text><line class="pr-sep" x1="160" y1="106" x2="480" y2="106"/><text x="170" y="118"><tspan class="pr-name">A field for the name and a button to</tspan></text><text x="170" y="136"><tspan class="pr-name">greet. When the name is empty the</tspan></text><text x="170" y="154"><tspan class="pr-name">button says why it did nothing, next</tspan></text><text x="170" y="172"><tspan class="pr-name">to the field, and what was typed</tspan></text><text x="170" y="190"><tspan class="pr-name">stays there.</tspan></text><line class="pr-sep" x1="160" y1="200" x2="480" y2="200"/><text x="170" y="212"><tspan class="pr-name">SREQ-00003-1</tspan></text><text x="170" y="230"><tspan class="pr-name">CST-00001-1</tspan></text></g>
 <g id="prm43fcn-hola@web::state::Result" data-id="hola@web::state::Result" class="pr-state pr-box pr-classifier-state" data-ref-location="interfaces/web.ds:27"><rect x="0" y="302" width="312" height="100" rx="10"/><text class="pr-header" x="156" y="324" text-anchor="middle">Result</text><line class="pr-sep" x1="0" y1="334" x2="312" y2="334"/><text x="10" y="346"><tspan class="pr-name">The greeting, large, and a way back</tspan></text><text x="10" y="364"><tspan class="pr-name">to greet someone else.</tspan></text><line class="pr-sep" x1="0" y1="374" x2="312" y2="374"/><text x="10" y="386"><tspan class="pr-name">CST-00001-1</tspan></text></g>
 <g id="prm43fcn-hola@web::state::About" data-id="hola@web::state::About" class="pr-state pr-box pr-classifier-state" data-ref-location="interfaces/web.ds:33"><rect x="352" y="302" width="264" height="60" rx="10"/><text class="pr-header" x="484" y="324" text-anchor="middle">About</text><line class="pr-sep" x1="352" y1="334" x2="616" y2="334"/><text x="362" y="346"><tspan class="pr-name">What this is and who made it.</tspan></text></g>
-<text class="pr-edge-label" x="255" y="274">greet</text>
-<text class="pr-edge-label" x="526" y="156">greet [empty name]</text>
-<text class="pr-edge-label" text-anchor="end" x="428" y="261">about</text>
-<text class="pr-edge-label" x="211" y="263">back</text>
-<text class="pr-edge-label" text-anchor="end" x="399" y="273">back</text>
+<g class="pr-edge-label-group"><rect class="pr-label-back" style="fill: var(--pr-box-fill)" x="252" y="263" width="42" height="14" rx="2"/><text class="pr-edge-label" x="255" y="274">greet</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back" style="fill: var(--pr-box-fill)" x="523" y="145" width="138" height="14" rx="2"/><text class="pr-edge-label" x="526" y="156">greet [empty name]</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back" style="fill: var(--pr-box-fill)" x="389" y="250" width="42" height="14" rx="2"/><text class="pr-edge-label" text-anchor="end" x="428" y="261">about</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back" style="fill: var(--pr-box-fill)" x="208" y="252" width="35" height="14" rx="2"/><text class="pr-edge-label" x="211" y="263">back</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back" style="fill: var(--pr-box-fill)" x="367" y="262" width="35" height="14" rx="2"/><text class="pr-edge-label" text-anchor="end" x="399" y="273">back</text></g>
 </svg>

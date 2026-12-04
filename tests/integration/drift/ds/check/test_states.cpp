@@ -114,6 +114,32 @@ TEST_F(TestStates, CallsInTheOrderOfTheMachineACallAfterAFrameThatMayNotHappenAn
   EXPECT_FALSE(says("W-STATE-ORDER", "Desk::label"));  // ship as the first call: the order may be in any state
 }
 
+/// A failure handler runs because a step of its attempt failed: it finds the receiver as it was before any of the
+/// steps, not as all of them leave it (DS-826). Its own design, so the corpus and its drawings stay as they are.
+TEST_F(TestStates, ACallInAFailureHandlerFindsTheReceiverAsItWasBeforeAnyStepOfTheAttempt) {
+  drift::ds::model::Model own{metamodel};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(own, metamodel);
+  binder.bind(parser.parseText(
+      "a.ds",
+      "package p {\n  module m {\n    class Order {\n      + pay() -> void\n      + ship() -> void\n"
+      "      + cancel() -> void\n      + note() -> void\n    }\n    state Order {\n      initial Open\n      Open -> Paid on pay\n"
+      "      Paid -> Shipped on ship\n      Open -> Cancelled on cancel\n      Paid -> Cancelled on cancel\n"
+      "    }\n    class Till {\n      - owns order: Order\n      + undo() -> void\n      + late() -> void\n    }\n"
+      "    sequence Till::undo {\n      attempt {\n        self -> order.pay()\n        self -> order.ship()\n"
+      "      } on Declined {\n        self -> order.cancel()\n      }\n    }\n"
+      "    sequence Till::late {\n      self -> order.pay()\n      self -> order.ship()\n"
+      "      attempt {\n        self -> order.note()\n      } on Declined {\n        self -> order.cancel()\n      }\n"
+      "    }\n  }\n}\n"));
+  drift::ds::check::CheckerFactory::make(own, metamodel)->run(binder.notes());
+  std::vector<std::string> order;
+  for (const auto& f : own.findings())
+    if (f.code == "W-STATE-ORDER") order.push_back(f.message.substr(0, f.message.find(" when")));
+  // undo: pay or ship failed, so the order is open or paid, and may cancel. late: shipped before an attempt whose one
+  // step is no event, so the handler finds it shipped, and the cancel in it is still a finding
+  EXPECT_EQ(order, (std::vector<std::string>{"Till::late calls order.cancel()"}));
+}
+
 /// A transition out of a final state is a contradiction, said where the machine is written (DS-442); a state nothing
 /// leaves is not taken as final, and a machine that says no end says nothing of one.
 TEST_F(TestStates, ATransitionOutOfAFinalStateIsAFindingAndAStateWithNoWayOutIsNotTakenAsFinal) {

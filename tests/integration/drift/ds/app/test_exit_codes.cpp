@@ -77,6 +77,7 @@ TEST_F(TestExitCodes, EachCommandThatLoadsAWorkspaceTakesJobsAndRefusesNone) {  
     EXPECT_EQ(with({"-j", "2"}).code, 0) << command[1];
     EXPECT_EQ(with({"--jobs", "2"}).code, 0) << command[1];
     EXPECT_NE(with({"-j", "0"}).code, 0) << command[1];
+    EXPECT_NE(with({"-j", "0"}).err.find("takes a whole number, 1 or more, not 0"), std::string::npos) << command[1];  // DS-859
   }
 }
 
@@ -87,6 +88,13 @@ TEST_F(TestExitCodes, TheHelpOfACommandThatTakesJobsNamesItsDefaultAndItsBound) 
     EXPECT_NE(help.find("default 1"), std::string::npos) << verb;
     EXPECT_NE(help.find("at most the machine's hardware threads"), std::string::npos) << verb << help;
   }
+}
+
+TEST_F(TestExitCodes, AWordThatIsNoCommandIsSaidWithTheCommands) {  // DS-859, LANG-06
+  const Ran ran = run({"ds", "chekc", "."});
+  EXPECT_EQ(ran.code, 2);
+  EXPECT_EQ(ran.err.rfind("ds: chekc is not a command; the commands are ", 0), 0u) << ran.err;
+  EXPECT_NE(ran.err.find("check"), std::string::npos) << ran.err;
 }
 
 TEST_F(TestExitCodes, EachOutcomeOfAVerbEndsInItsExitCode) {
@@ -138,6 +146,8 @@ TEST_F(TestExitCodes, APathThatIsNoWorkspaceIsSaidAndEveryVerbExitsTwo) {
     EXPECT_EQ(ran.err, "cannot read " + file + ": not a directory\n") << verb;
     words[2] = empty;
     EXPECT_EQ(run(words).err, "no .ds file under " + empty + ": it is not a workspace\n") << verb;
+    words[2] = (root / "nothing-here").string();  // a path nothing is at (DS-859)
+    EXPECT_EQ(run(words).err, "cannot read " + words[2] + ": it does not exist\n") << verb;
   }
   const std::string missing = (root / "missing").string();
   const Ran nothing = run({"ds", "render", missing, "-f", "svg"});
@@ -229,7 +239,13 @@ TEST_F(ExitCodes, AnEmptyDrawingSaysSoAndEndsWell) {
       return ran.err;
     };
     EXPECT_EQ(err("CL_Full"), "") << format;
-    EXPECT_EQ(err("WALK_M"), "") << format;
+    // a walkthrough is no single drawing (DS-857): as text its steps, said well; any other drawing points to its page
+    const Ran walk = run({"ds", "render", dir.string(), "WALK_M", "-f", format});
+    EXPECT_EQ(walk.code, format == "text" ? 0 : 2) << format;
+    if (format == "text")
+      EXPECT_EQ(walk.err, "") << format;
+    else
+      EXPECT_NE(walk.err.find("-f html"), std::string::npos) << walk.err;
     for (const std::string none : {"CL_None", "CALLS_None", "TREE_None", "ST_None", "TB_NoRow", "CL_All"})
       EXPECT_NE(err(none).find(none + " is empty: No"), std::string::npos) << none << " " << format;
     EXPECT_NE(err("TB_One").find("A table with one column is not drawn"), std::string::npos) << format;

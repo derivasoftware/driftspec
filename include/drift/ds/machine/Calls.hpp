@@ -28,9 +28,11 @@ class Calls {
   /// The states a receiver may be in, by the name it has in a behaviour; a name that is not there may be in any.
   using May = std::map<std::string, std::set<std::string>>;
   /// What a behaviour or a frame holds, in the order written. A frame may not happen: what comes after it
-  /// finds its receivers as the frame leaves them or as they were; the sides of an alt are each one way.
+  /// finds its receivers as the frame leaves them or as they were; the sides of an alt are each one way. A handler
+  /// is walked by its attempt, not here.
   void walk(const model::Entity& sequence, const std::string& holder, May& may, std::vector<Call>& found) const;
-  /// One frame: what comes after it, as it happens or not.
+  /// One frame: what comes after it, as it happens or not. An attempt happens: its steps all, or one of its handlers,
+  /// which starts where any of the steps may have failed (DS-826).
   void walkFrame(const model::Entity& sequence, const std::string& id, May& may, std::vector<Call>& found) const;
   /// The path of one scenario: the frames that lead to its branch happen, the others may not. False once it returns.
   bool walkPath(const model::Entity& sequence, const std::string& holder, const std::string& scenario, May& may,

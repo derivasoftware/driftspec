@@ -65,7 +65,7 @@ TEST_F(TestCheckCommand, AWorkspaceIsCheckedAndAPathThatHoldsNoDesignIsTheDoorsB
   EXPECT_EQ(nlohmann::json::parse(checked.out)["errors"], 0);
   const Ended none = run({"check", hola + "/no-such-thing"});
   EXPECT_EQ(none.outcome.name, "bad-usage");
-  EXPECT_EQ(none.outcome.message, "cannot read " + hola + "/no-such-thing: not a directory");
+  EXPECT_EQ(none.outcome.message, "cannot read " + hola + "/no-such-thing: it does not exist");
   EXPECT_EQ(none.out, "");
 }
 

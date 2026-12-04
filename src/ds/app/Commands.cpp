@@ -14,6 +14,7 @@
 #include "drift/core/render/Svg.hpp"
 #include "drift/core/render/Text.hpp"
 #include "drift/ds/app/Disk.hpp"
+#include "drift/ds/app/Jobs.hpp"
 #include "drift/ds/app/Output.hpp"
 #include "drift/ds/format/DescriptionFactory.hpp"
 #include "drift/ds/model/Manual.hpp"
@@ -31,7 +32,7 @@ void CheckCommand::declare(CLI::App& sub) {
   sub.add_flag("--json", json_, "the findings and the counts as JSON");
   sub.add_option("-j,--jobs", jobs_,
                  "parse this many files at once (default 1, at most the machine's hardware threads); the output is the same")
-      ->check(CLI::PositiveNumber);
+      ->check(Jobs::validator());
 }
 
 service::Outcome CheckCommand::run() const {
@@ -55,7 +56,7 @@ void ExportCommand::declare(CLI::App& sub) {
   sub.add_option("workspace", workspace_, "a directory of .ds files")->required();
   sub.add_option("-j,--jobs", jobs_,
                  "parse this many files at once (default 1, at most the machine's hardware threads); the output is the same")
-      ->check(CLI::PositiveNumber);
+      ->check(Jobs::validator());
 }
 
 service::Outcome ExportCommand::run() const {
@@ -77,7 +78,7 @@ void RenderCommand::declare(CLI::App& sub) {
   sub.add_option("input", input_, "a workspace, or a render-IR document to draw")->required();
   sub.add_option("-j,--jobs", jobs_,
                  "parse this many files at once (default 1, at most the machine's hardware threads); the output is the same")
-      ->check(CLI::PositiveNumber);
+      ->check(Jobs::validator());
   sub.add_option("diagram", diagram_, "a diagram: the viewer opens framed on it, or it is drawn alone");
   sub.add_option("-f,--format", format_, "html: the viewer · json: its scene · svg, text, cells: a diagram drawn · ir, layout: its data")
       ->check(CLI::IsMember({"html", "json", "svg", "text", "cells", "ir", "layout"}))
@@ -167,7 +168,7 @@ void QueryCommand::declare(CLI::App& sub) {
   sub.add_option("question", question_, "what to ask")->required();
   sub.add_option("-j,--jobs", jobs_,
                  "parse this many files at once (default 1, at most the machine's hardware threads); the output is the same")
-      ->check(CLI::PositiveNumber);
+      ->check(Jobs::validator());
   std::string takes = "what it is asked about:";  // each question's, from the manual's table the query reads (DS-436, DS-474)
   for (const auto& q : model::Manual::questions()) takes += "\n  " + q.name + ": " + q.takes;
   sub.add_option("subject", subject_, takes);

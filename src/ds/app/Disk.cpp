@@ -25,6 +25,10 @@ bool Disk::holdsDesign(const std::string& dir) {
 
 std::string Disk::whyNoWorkspace(const std::string& dir) {
   // every command then ends in the door's outcome, exit 2: the command line names no design (DS-83)
+  std::error_code error;
+  const bool there = std::filesystem::exists(dir, error);
+  if (error) return "cannot read " + dir + ": it cannot be opened";  // a folder above it is closed: nobody can say it is not there
+  if (!there) return "cannot read " + dir + ": it does not exist";   // not "not a directory" (DS-859)
   if (!isDirectory(dir)) return "cannot read " + dir + ": not a directory";
   if (!holdsDesign(dir)) return "no .ds file under " + dir + ": it is not a workspace";
   return "";
