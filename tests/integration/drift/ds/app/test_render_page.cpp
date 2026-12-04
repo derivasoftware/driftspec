@@ -29,9 +29,9 @@ class TestRenderPage : public ::testing::Test {
     return out;
   }
 
-  /// The engine's workspace over the same files the command line reads.
+  /// The engine's workspace over the same files the command line reads, from the same folder (REQ-00763-1).
   drift::ds::api::Workspace loaded(const std::string& dir) const {
-    return drift::ds::api::Workspace::madeFor(metamodel, drift::ds::app::Disk::files(dir));
+    return drift::ds::api::Workspace::madeFor(metamodel, drift::ds::app::Disk::files(dir), drift::ds::api::Output::Model, "", 1, dir);
   }
 };
 

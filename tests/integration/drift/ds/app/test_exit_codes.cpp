@@ -184,11 +184,12 @@ TEST_F(TestExitCodes, ADocumentIsWrittenToTheFileOutputNames) {
 TEST_F(ExitCodes, ADrawingNamesItsFilesFromTheWorkspace) {
   const auto dir = root / "shop";
   std::filesystem::create_directories(dir / "inner");
-  std::ofstream(dir / "inner" / "a.ds") << "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n"
-                                           "    class A {\n      @requirement REQ-00001-1\n      + go() -> int\n    }\n"
-                                           "    sequence A::go {\n      return 1\n    }\n  }\n}\n"
-                                           "diagram REQ_P {\n  kind: requirement\n  include: p@*\n}\n"
-                                           "diagram SEQ_Go {\n  kind: sequence\n  include: p@m::A::go\n}\n";
+  std::ofstream(dir / "inner" / "a.ds")
+      << "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n"
+         "    class A {\n      @requirement REQ-00001-1\n      @requirement REQ-00009-1\n      + go() -> int\n    }\n"
+         "    sequence A::go {\n      return 1\n    }\n  }\n}\n"
+         "diagram REQ_P {\n  kind: requirement\n  include: p@*\n}\n"
+         "diagram SEQ_Go {\n  kind: sequence\n  include: p@m::A::go\n}\n";
   const std::string absolute = std::filesystem::absolute(dir).string();
   const auto cwd = std::filesystem::current_path();
   std::filesystem::current_path(root);

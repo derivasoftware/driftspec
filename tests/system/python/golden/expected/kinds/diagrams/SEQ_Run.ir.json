@@ -6,7 +6,7 @@
       "label": "run(name: std::string)",
       "order": 0,
       "refs": {
-        "location": "kinds/app/App.ds:10"
+        "location": "app/App.ds:10"
       },
       "title": "hola@app::App::run",
       "to": "hola@app::App"
@@ -17,7 +17,7 @@
       "label": "valid(name)",
       "order": 1,
       "refs": {
-        "location": "kinds/app/App.ds:21"
+        "location": "app/App.ds:21"
       },
       "title": "hola@core::Greeter::valid",
       "to": "hola@core::Greeter|greeter"
@@ -37,7 +37,7 @@
       "order": 3,
       "refs": {
         "expands": "hola@core::Greeter::greet::sequence",
-        "location": "kinds/app/App.ds:22",
+        "location": "app/App.ds:22",
         "span": "4-7"
       },
       "title": "hola@core::Greeter::greet\nexpanded below: Greeter::greet",
@@ -49,7 +49,7 @@
       "label": "format(name)",
       "order": 4,
       "refs": {
-        "location": "kinds/core/Greeter.ds:19"
+        "location": "core/Greeter.ds:19"
       },
       "title": "hola@core::Greeter::format",
       "to": "hola@core::Greeter|greeter"
@@ -68,7 +68,7 @@
       "label": "apply(text)",
       "order": 6,
       "refs": {
-        "location": "kinds/core/Greeter.ds:20"
+        "location": "core/Greeter.ds:20"
       },
       "title": "hola@core::Style::apply",
       "to": "hola@core::Style|style"
@@ -95,7 +95,7 @@
       "label": "print(greeting)",
       "order": 9,
       "refs": {
-        "location": "kinds/app/App.ds:23"
+        "location": "app/App.ds:23"
       },
       "title": "hola@app::App::print",
       "to": "hola@app::App"
@@ -125,7 +125,7 @@
       "kind": "lifeline",
       "label": "self: App",
       "refs": {
-        "location": "kinds/app/App.ds:6"
+        "location": "app/App.ds:6"
       },
       "title": "hola@app::App"
     },
@@ -136,7 +136,7 @@
       "kind": "lifeline",
       "label": "greeter: Greeter",
       "refs": {
-        "location": "kinds/core/Greeter.ds:7"
+        "location": "core/Greeter.ds:7"
       },
       "title": "hola@core::Greeter"
     },
@@ -157,7 +157,7 @@
       "kind": "lifeline",
       "label": "style: Style",
       "refs": {
-        "location": "kinds/core/Style.ds:6"
+        "location": "core/Style.ds:6"
       },
       "title": "hola@core::Style"
     }

@@ -18,11 +18,12 @@ namespace ds {
 namespace api {
 
 Workspace Workspace::madeFor(const model::Metamodel& metamodel, const Files& files, Output output, const std::string& diagram,
-                             std::size_t jobs) {
+                             std::size_t jobs, const std::string& folder) {
   Workspace made{service::UseCaseFactory(metamodel)};
   if (jobs > 1) made.executor_ = drift::core::exec::ExecutorFactory::of(jobs);  // -jN, asked for
   made.output_ = output;
   made.diagram_ = diagram;
+  made.folder_ = folder;
   made.given_ = true;
   made.reload(files);
   return made;
@@ -216,8 +217,10 @@ std::string Workspace::render(const std::string& diagram, const std::string& for
 // A BadRequest becomes NotImplemented only because these doors build their own request: one here would be a bug in
 // Workspace, said as the one failure render promises.
 service::Outcome Workspace::seen(const service::Request& request, drift::core::emit::ISink& sink) const {
+  service::Request asked = request;  // every drawing names its files from the folder they were read from (REQ-00763-1)
+  if (!folder_.empty() && !asked.arguments.count("workspace")) asked.arguments["workspace"] = folder_;
   try {
-    return useCases_.of("see-design")->run(model_, request, sink);
+    return useCases_.of("see-design")->run(model_, asked, sink);
   } catch (const service::BadRequest& e) {
     throw drift::core::emit::NotImplemented("diagram", request.getOr("format", ""), {});
   }

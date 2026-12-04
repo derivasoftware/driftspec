@@ -42,19 +42,6 @@ std::optional<drift::core::render::IrDocument> SeeDesign::diagram(const model::M
   return render::IrExport(model, metamodel_).document(model::Identity::ofDiagram(name).text());
 }
 
-// a file is named in a drawing from the workspace, not as the door was given it (REQ-00763-1): the same design gives
-// the same drawing from any folder, and an absolute path never leaves the machine in it
-void SeeDesign::fromWorkspace(const std::string& workspace, drift::core::render::IrDocument& out_document) {
-  if (workspace.empty()) return;
-  const std::string folder = workspace.back() == '/' ? workspace : workspace + "/";
-  const auto cut = [&folder](std::map<std::string, std::string>& refs) {
-    const auto at = refs.find("location");
-    if (at != refs.end() && at->second.rfind(folder, 0) == 0) at->second.erase(0, folder.size());
-  };
-  for (auto& node : out_document.nodes) cut(node.refs);
-  for (auto& edge : out_document.edges) cut(edge.refs);
-}
-
 // a diagram is not drawn of what did not read whole (DS-433): a file of its own, or one that declares what it shows,
 // that did not parse may hold the very boxes it draws. A diagram that is missing or shows nothing may have been lost to
 // any of them; a file it does not read stops nothing (DS-411)
@@ -128,7 +115,7 @@ Outcome SeeDesign::page(const model::Model& model, const Request& request, drift
   // a page whose scene has a walkthrough carries every diagram drawn as render draws it in svg, the cards its steps
   // show (DS-470); any other page is written as it was
   const scene::SceneDocument document = viewer(model);
-  if (!document.walkthroughs.empty()) options.drawings = render::Drawings::of(model, metamodel_, look_);
+  if (!document.walkthroughs.empty()) options.drawings = render::Drawings::of(model, metamodel_, look_, request.getOr("workspace", ""));
   // the page is the scene in JSON inside its template: the scene and the focus travel compact inside it, written into
   // a sink of their own; the page, written whole, is handed to the sink lent
   const auto inside = drift::core::emit::SinkFactory::json(false);
@@ -145,7 +132,7 @@ Outcome SeeDesign::drawn(const model::Model& model, const std::string& format, c
   }
   std::optional<drift::core::render::IrDocument> document = diagram(model, name);
   if (!document) return {"no-diagram", "no diagram named " + name};
-  fromWorkspace(request.getOr("workspace", ""), *document);
+  render::Drawings::fromWorkspace(request.getOr("workspace", ""), *document);
   if (format == "svg" || format == "text") {
     // a drawing, drawn here and handed to the sink as it is: a bridge until a figure is described as marks (DS-463)
     sink.verbatim(picture(*document, format, request));
