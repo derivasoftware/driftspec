@@ -80,6 +80,7 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
   const std::string key = model::Identity(seq.id).withScenario(path).text();
   if (stack.count(key)) return;  // recursion: a call of what is being drawn is not expanded inside itself
   stack.insert(key);
+  expanded_.insert(key);
   std::map<std::string, int> firstOrder, lastOrder, elseOrder;  // by frame id
   // a path draws only the messages it takes, and only the frames it cannot tell; every branch otherwise
   std::set<std::string> kept;
@@ -164,7 +165,8 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
       // both ends have the same representative: the message is internal and is not drawn. What it calls may
       // still cross, so it is followed like any other, and a frame is drawn around what crosses inside it
       const int before = order;
-      if (goesOn) emit(*model_.find(entered), target, from, followed(taken), depth - 1, stack);
+      if (goesOn && !expanded_.count(model::Identity(entered).withScenario(followed(taken)).text()))
+        emit(*model_.find(entered), target, from, followed(taken), depth - 1, stack);
       if (order > before) {
         for (std::string f = frame; !f.empty(); f = tree.frameOf(f)) {
           if (!drawn(f)) continue;
@@ -201,10 +203,17 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
       title += (title.empty() ? "" : "\n") + std::string(goesOn ? "expanded below: " : "expands to: ") + model_.find(expands)->name;
       if (!goesOn) edge.href = "#" + expands;  // a page that also shows the child lands on it
     }
+    // a callee expanded at an earlier call is not drawn again: the call says so (DIA-08), and the drawing grows with
+    // the calls, not with their copies
+    const bool again = goesOn && expanded_.count(model::Identity(expands).withScenario(followed(taken)).text());
+    if (again) {
+      edge.label += " (as above)";
+      title += "\nexpanded above: " + model_.find(expands)->name;
+    }
     edge.title = title;
     const size_t at = edges.size();
     edges.push_back(edge);
-    if (goesOn) {
+    if (goesOn && !again) {
       const int first = order;
       const size_t framesBefore = nodes.size();
       emit(*model_.find(expands), target, from, followed(taken), depth - 1, stack);

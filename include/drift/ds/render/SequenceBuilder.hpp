@@ -57,6 +57,7 @@ class SequenceBuilder {
   std::map<std::string, std::string> lifelineOf_;  // key → lifeline id
   std::map<std::string, std::string> typeOf_;      // lifeline id → the type it is an object of (DS-585)
   std::set<std::string> boxLines_;                 // the lifelines that are closed boxes
+  std::set<std::string> expanded_;                 // the behaviours already expanded: a later call is marked, not drawn again (DIA-08)
 };
 
 }  // namespace render

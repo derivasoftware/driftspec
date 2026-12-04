@@ -1,7 +1,9 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <nlohmann/json.hpp>
 #include <string>
+#include <vector>
 
 #include "IrJson.hpp"
 #include "drift/core/parse/Parser.hpp"
@@ -64,9 +66,9 @@ TEST_F(TestExpandedCall, TheCallFrameIsListedBeforeTheCalleesFramesSoItHoldsOneO
   EXPECT_LT(call, loop);
 }
 
-/// A callee called twice is expanded at each call, and one that calls itself is not expanded inside itself (DIA-08,
-/// DS-858): the second call was drawn bare, with no frame and no mark.
-TEST(TestExpandedCallAgain, ACalleeCalledTwiceIsExpandedAtEachCallAndRecursionStops) {
+/// A callee is expanded at its first call, and a later call says it is expanded above (DIA-08, DS-858): the second
+/// call was drawn bare, with no frame and no mark. A call of itself still stops.
+TEST(TestExpandedCallAgain, ALaterCallOfAnExpandedCalleeIsMarkedAsAbove) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
@@ -87,11 +89,35 @@ TEST(TestExpandedCallAgain, ACalleeCalledTwiceIsExpandedAtEachCallAndRecursionSt
     if (n["kind"] == "frame" && n["label"] == "call Hub::helper") ++helpers;
     if (n["kind"] == "frame" && n["label"] == "call Hub::loop") ++loops;
   }
-  for (const auto& e : doc["edges"])
+  std::vector<std::string> labels;
+  for (const auto& e : doc["edges"]) {
+    labels.push_back(e.value("label", ""));
     if (e.value("label", "") == "save(n)") ++saves;
-  EXPECT_EQ(helpers, 2);  // one frame at each call
-  EXPECT_EQ(saves, 2);
+  }
+  EXPECT_EQ(helpers, 1);  // expanded at its first call
+  EXPECT_EQ(saves, 1);
+  EXPECT_NE(std::find(labels.begin(), labels.end(), "helper(1)"), labels.end());
+  EXPECT_NE(std::find(labels.begin(), labels.end(), "helper(2) (as above)"), labels.end());
   EXPECT_EQ(loops, 1);  // loop(3) expanded once; its call of itself is drawn and not expanded again
+}
+
+/// A chain where each level calls the next twice stays as small as its levels: 16 levels gave 2^16 copies (w2:pC).
+TEST(TestExpandedCallAgain, DoubleCallsAtEveryLevelGrowWithTheLevelsNotTheirCopies) {
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  std::string text = "package app {\n  module m {\n    class Hub {\n";
+  for (int i = 0; i <= 16; ++i) text += "      + f" + std::to_string(i) + "() -> int\n";
+  text += "    }\n";
+  for (int i = 0; i < 16; ++i)
+    text += "    sequence Hub::f" + std::to_string(i) + " {\n      -> f" + std::to_string(i + 1) + "() -> a\n      -> f" +
+            std::to_string(i + 1) + "() -> b\n      return b\n    }\n";
+  text += "  }\n}\ndiagram SEQ_Deep {\n  kind: sequence\n  include: app@m::Hub::f0\n  depth: *\n}\n";
+  binder.bind(parser.parseText("a.ds", text));
+  drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  const auto doc = nlohmann::json::parse(drift::ds::test::irJson(drift::ds::render::IrExport(model, metamodel), "diagram:SEQ_Deep"));
+  EXPECT_LT(doc["edges"].size(), 200u) << "each level is drawn once, with a later call marked";
 }
 
 }  // namespace

@@ -2535,7 +2535,8 @@ module ds {
             tests/integration/drift/ds/check/test_behaviour.cpp::TestBehaviour.ASequenceDiagramExpandsByDepthAndLinksAtDepthZero
             tests/integration/drift/ds/render/test_expanded_call.cpp::TestExpandedCall.AnExpandedCallsBodyIsAFrameThatNamesTheCallee
             tests/integration/drift/ds/render/test_expanded_call.cpp::TestExpandedCall.TheCallFrameIsListedBeforeTheCalleesFramesSoItHoldsOneOverTheSameRows
-            tests/integration/drift/ds/render/test_expanded_call.cpp::TestExpandedCallAgain.ACalleeCalledTwiceIsExpandedAtEachCallAndRecursionStops
+            tests/integration/drift/ds/render/test_expanded_call.cpp::TestExpandedCallAgain.ALaterCallOfAnExpandedCalleeIsMarkedAsAbove
+            tests/integration/drift/ds/render/test_expanded_call.cpp::TestExpandedCallAgain.DoubleCallsAtEveryLevelGrowWithTheLevelsNotTheirCopies
         }
       }
       requirement REQ-00129-1 {
