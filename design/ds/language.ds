@@ -562,6 +562,7 @@ module ds {
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AnOperationThatGivesSomethingElseBreaksTheContract
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AnOutcomeNoScenarioHandlesIsReported
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AScenarioNoOutcomeNamesIsReported
+              tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AScenarioOfABranchThatNoOutcomeNamesIsReportedOnce
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AUseCaseNothingRealisesAndAnUnknownOneAreReported
           }
         }
@@ -785,6 +786,26 @@ module ds {
               tests/integration/drift/ds/check/test_types_as_text.cpp::TestTypesAsText.OnlyTheNamesTheDesignDeclaresRelateTheRestIsText
           }
         }
+        requirement REQ-00780-1 {
+          tags: language, lld, class
+          status: draft
+          @refines REQ-00026-2
+          title: One of the language's annotations written after a type on the same line shall be reported as E-ANNOTATION-IN-TYPE
+          text:
+            + total() -> int @requirement REQ-00001-1 reads the annotation as part of the type and links nothing. It is
+            said where the member is written. Any other word after an @ is the code's: some @unchecked Sendable is a type.
+          rationale:
+            Independent analysis before 0.3, LANG-01 (DS-800): the line checked clean, and a link its author believed
+            in was not there.
+          verification VER-00780-1 {
+            status: draft
+            title: Integration tests confirm an annotation after the type of a member, a parameter, a function or a base is reported on its line, and the code's own annotations are not
+            method: test
+            tests:
+              tests/integration/drift/ds/bind/test_annotation_in_type.cpp::TestAnnotationInType.OneAfterATypeIsReportedOnItsLine
+              tests/integration/drift/ds/bind/test_annotation_in_type.cpp::TestAnnotationInType.TheCodesOwnAreNot
+          }
+        }
         requirement REQ-00170-1 {
           tags: language, lld, class
           status: approved
@@ -908,6 +929,25 @@ module ds {
             tests:
               tests/integration/drift/ds/check/test_static.cpp::TestStatic.NotesLiveInMemberBodies
               tests/integration/drift/ds/check/test_rules.cpp::TestRules.ABracketContractDoesNotParse
+          }
+        }
+        requirement REQ-00781-1 {
+          tags: language
+          status: draft
+          @refines REQ-00032-2
+          title: A field written on one line shall hold its text to the end of the line or to a // that follows a space or starts the value
+          text:
+            rationale: see https://example.com/spec keeps the address whole. title: First // note is First, with a comment.
+          rationale:
+            Independent analysis before 0.3, LANG-02 (DS-806): the address was cut at its //, in the model and in every
+            export and drawing, and nothing said so.
+          verification VER-00781-1 {
+            status: draft
+            title: Integration tests confirm a field on one line keeps an address and any // inside a word, and ends where a comment starts
+            method: test
+            tests:
+              tests/integration/drift/ds/bind/test_line_fields.cpp::TestLineFields.AnAddressIsKeptWhole
+              tests/integration/drift/ds/bind/test_line_fields.cpp::TestLineFields.ACommentEndsTheField
           }
         }
         requirement REQ-00101-1 {
@@ -1330,6 +1370,34 @@ module ds {
               tests/integration/drift/ds/check/test_interfaces.cpp::TestInterfaces.TheNavigationReportsViewsWithNoWayInOrOut
           }
         }
+        requirement REQ-00810-1 {
+          tags: language, lld, sequence
+          status: draft
+          title: An alt shall take any number of else if branches before its plain else, and mean exactly the alt nested in the else of the one before
+          text:
+            alt <prose> { } else if <prose> [/ <scenario>] { } else [/ <scenario>] { }: one frame, a side per
+            branch in the order written, the plain else last and optional. What a path takes, the findings,
+            the coverage, the failures that escape, the state machine's moves and the coherence between
+            levels are those of the nested form. Only the drawing differs: one frame with a divider per
+            branch, where the nested form draws a frame inside another.
+          rationale:
+            Owner, 2026-12-03 (DS-582): a C parser's chain of four kinds of line was three frames, one
+            inside another (examples/c-inih). Before, else was followed only by a slash or a brace, so
+            else if was a syntax error and no design changes meaning. The nested form stays valid and is
+            drawn as it was. The identity of a side is its place, so an else if written before the plain
+            else moves the else's from ::b1 to ::b2.
+          verification VER-00810-1 {
+            title: Integration tests write generated sequences with else if and with nested alts and find the same paths, findings, coverage, failures and coherence, and the chain drawn in one frame
+            status: draft
+            method: test
+            tests:
+              tests/integration/drift/ds/api/test_else_if_is_nested.cpp::TestElseIfIsNested.GeneratedSequencesAnswerTheSameInBothForms
+              tests/integration/drift/ds/api/test_else_if_is_nested.cpp::TestElseIfIsNested.AnElseIfWithNoConditionIsNotAPlainElse
+              tests/integration/drift/ds/render/test_else_if_drawn.cpp::TestElseIfDrawn.AChainIsOneFrameWithADividerPerBranch
+              tests/integration/drift/ds/render/test_else_if_drawn.cpp::TestElseIfDrawn.AnEmptyLastElseIfHasARowInsideItsFrame
+              tests/integration/drift/ds/parse/test_grammar_corpus.cpp::TestGrammarCorpus.EveryCaseParsesToTheTreeItRecords
+          }
+        }
         requirement REQ-00065-1 {
           tags: language, lld, sequence
           status: approved
@@ -1344,7 +1412,7 @@ module ds {
             returns included; so is one a sequence diagram expands from an unnamed call. Elsewhere (a
             tour, an exit code, the failures that escape) an unnamed call follows the default path.
           rationale: Owner, 2026-11-05. Repeating the opening of every scenario was the largest cost of the design of ds, and a maintenance risk. checkMessage went from twelve sequences to one. Revision 2 (Owner, decision 12, DS-585): a diagram with depth drew an unnamed callee along its default path, which takes no named branch, so a C parser whose branches are all named lost its core in the drawing.
-          verification VER-00070-2 {
+          verification VER-00070-3 {
             title: Integration tests confirm a branch of a sequence names a scenario, a path through that one behaviour, so what scenarios share is written once
             status: approved
             method: test
@@ -1359,6 +1427,10 @@ module ds {
               tests/integration/drift/ds/check/test_branches.cpp::TestBranches.ABehaviourAskedForByItsSubjectIsDrawnWholeWithItsEarlyReturns
               tests/integration/drift/ds/check/test_branches.cpp::TestBranches.AScenarioIsDrawnAsItsPathWithoutTheBranchesItSkips
               tests/integration/drift/ds/check/test_branches.cpp::TestBranches.AnUnnamedCallIsDrawnIntoWholeAndANamedOneAlongItsPath
+              tests/integration/drift/ds/render/test_last_answer.cpp::TestLastAnswer.AnAnswerGivenInEveryBranchIsDrawnOnce
+              tests/integration/drift/ds/render/test_last_answer.cpp::TestLastAnswer.AnAnswerABranchMayNotGiveIsDrawnBelow
+              tests/integration/drift/ds/render/test_expanded_answer.cpp::TestExpandedAnswer.TheReplyOfAScenarioSaysWhatThePathReturns
+              tests/integration/drift/ds/render/test_expanded_answer.cpp::TestExpandedAnswer.AnAnswerAfterABranchsOwnIsDrawnInTheBody
           }
         }
         requirement REQ-00110-1 {
@@ -1384,6 +1456,11 @@ module ds {
               tests/integration/drift/ds/check/test_failures.cpp::TestFailures.AnAttemptRunsOnEveryPathAndAHandlerOnlyOnThePathThatNamesIt
               tests/integration/drift/ds/check/test_failures.cpp::TestFailures.AHandlerKeepsTheFailureItHandles
               tests/integration/drift/ds/check/test_failures.cpp::TestFailures.TheSequenceDiagramDrawsTheFailureAndTheHandlers
+              tests/integration/drift/ds/render/test_handler_drawn.cpp::TestHandlerDrawn.OneStepThatCanFailEndsTheAttemptThere
+              tests/integration/drift/ds/render/test_handler_drawn.cpp::TestHandlerDrawn.SeveralStepsThatCanFailAreAllDrawn
+              tests/integration/drift/ds/render/test_handler_drawn.cpp::TestHandlerDrawn.NoStepKnownToFailIsAllDrawn
+              tests/integration/drift/ds/render/test_handler_drawn.cpp::TestHandlerDrawn.AStepThatFailsInALoopDropsNoneOfItsSteps
+              tests/integration/drift/ds/render/test_handler_drawn.cpp::TestHandlerDrawn.TheWholeBehaviourIsDrawnAsWritten
           }
         }
         requirement REQ-00111-1 {
@@ -1801,6 +1878,33 @@ module ds {
             tests:
               tests/integration/drift/ds/check/test_states.cpp::TestStates.ACallOfAnEventTheMachineLetsHappenFromNoStateItsReceiverMayBeInIsAFindingWhereItIsMade
               tests/integration/drift/ds/check/test_states.cpp::TestStates.CallsInTheOrderOfTheMachineACallAfterAFrameThatMayNotHappenAndAFirstCallAreNoFinding
+          }
+        }
+
+        requirement REQ-00782-1 {
+          tags: language, lld, state, logic, check
+          status: draft
+          @refines REQ-00145-1
+          title: The checker shall report a call of an event that the machine of its receiver lets happen from no state the receiver may be in on the path of a scenario that a branch names
+          text:
+            The path of a scenario goes through the branches that carry its name and the frames around them, and ends
+            at a return on it. Every other frame may not happen. Of an attempt whose handler is on the path, each
+            call may have moved its receiver or not. The call is W-STATE-ORDER, said of the behaviour and
+            the scenario: Desk::urgent / urgent calls order.cancel(). A call that fits on no path is said once, of the
+            behaviour.
+          rationale:
+            Independent analysis before 0.3, COR-06 (DS-811): a path its author named contradicted the machine and
+            nothing was said. A loop is still read once, as REQ-00145-1 says.
+          verification VER-00782-1 {
+            status: draft
+            title: Integration tests confirm a call that fits on no state of a named path is reported with it, a path that may be right is not, and a call wrong on every path is reported once
+            method: test
+            tests:
+              tests/integration/drift/ds/check/test_order_on_named_paths.cpp::TestOrderOnNamedPaths.ACallThatFitsNoStateOnANamedPathIsReportedWithItsPath
+              tests/integration/drift/ds/check/test_order_on_named_paths.cpp::TestOrderOnNamedPaths.APathThatMayBeRightIsNoFinding
+              tests/integration/drift/ds/check/test_order_on_named_paths.cpp::TestOrderOnNamedPaths.AfterAFailureEachCallOfTheAttemptMayHaveHappenedOrNot
+              tests/integration/drift/ds/check/test_order_on_named_paths.cpp::TestOrderOnNamedPaths.TheSideOfAnAltThatIsNotOnThePathIsNotWalked
+              tests/integration/drift/ds/check/test_order_on_named_paths.cpp::TestOrderOnNamedPaths.ACallWrongOnEveryPathIsReportedOnce
           }
         }
       }
@@ -3118,6 +3222,10 @@ module ds {
             tests/integration/drift/ds/render/test_calltree_view.cpp::TestCallTreeView.ABoxPerCallSoAFunctionCalledTwiceIsDrawnTwice
             tests/integration/drift/ds/render/test_calltree_view.cpp::TestCallTreeView.EachBoxSaysWhereItsCallSitsAndTheCallerSaysTheLoopOnce
             tests/integration/drift/ds/render/test_calltree_view.cpp::TestCallTreeView.ExitsAreSaidWhereTheyStartAndWhereTheyPassUp
+            tests/integration/drift/ds/query/test_call_tree_exits.cpp::TestCallTreeExits.AFunctionSaysItsExitsAtAnyDepth
+            tests/integration/drift/ds/query/test_call_tree_exits.cpp::TestCallTreeExits.ARecursionSaysTheSameExitsHoweverDeepItIsDrawn
+            tests/integration/drift/ds/query/test_call_tree_exits.cpp::TestCallTreeExits.ACircleOfFunctionsCostsRoundsOverItsCallsAndNoWalkOfItsPaths
+            tests/integration/drift/ds/query/test_call_tree_exits.cpp::TestCallTreeExits.AFunctionInACircleSaysTheExitsOfTheOthers
             tests/integration/drift/ds/render/test_calltree_view.cpp::TestCallTreeView.WhatTheDesignDoesNotDeclareAndWhatIsHandedInSaySo
         }
       }

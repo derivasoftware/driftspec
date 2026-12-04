@@ -71,19 +71,15 @@ package inih {
         -> ini_lskip(line) -> start
         -> ini_rstrip(start, end) -> start
         alt a comment line (starts with ; or #) {
-        } else {
-          alt indented, and a name came before / continuation {
-            self -> handler.call(user, section, prev_name, start) -> ok
-          } else {
-            alt a [section] line / section {
-              -> ini_find_chars_or_comment(start, "]") -> end
-              -> ini_strncpy0(section, start, size) -> section
-            } else / pair {
-              -> ini_find_chars_or_comment(start, "=:") -> end
-              -> ini_strncpy0(prev_name, name, size) -> name
-              self -> handler.call(user, section, name, value) -> ok
-            }
-          }
+        } else if indented, and a name came before / continuation {
+          self -> handler.call(user, section, prev_name, start) -> ok
+        } else if a [section] line / section {
+          -> ini_find_chars_or_comment(start, "]") -> end
+          -> ini_strncpy0(section, start, size) -> section
+        } else / pair {
+          -> ini_find_chars_or_comment(start, "=:") -> end
+          -> ini_strncpy0(prev_name, name, size) -> name
+          self -> handler.call(user, section, name, value) -> ok
         }
       }
       return error

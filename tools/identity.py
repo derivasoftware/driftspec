@@ -16,7 +16,8 @@ file, an unknown diagram and a render with none. Then every page of the manual, 
 --version and each command's --help.
 
 Units run IDENTITY_JOBS (or --jobs, default 2) at a time: each workspace's own outputs one unit, each of its diagrams
-another, every unit in its own temporary folder. tools/same.sh runs it.
+another, every unit in its own temporary folder. The slowest run first (the generated workspace's, then design's), the
+report keeps its order (DS-882). tools/same.sh runs it.
 
 A change meant to change an output is declared, never waived (--declared FILE, repeatable): one line per output that
 is meant to differ, its label as this gate prints it, then `  # ` and one line of why; blank lines and lines that start
@@ -174,6 +175,14 @@ def diagrams_of(gate: Gate, ws: str) -> list[str]:
     return [d["id"].split("diagram:", 1)[-1] for d in json.loads(listed or b"[]")] if code == 0 else []
 
 
+def slowest_first(workspaces: list[str], large: list[str]) -> list[int]:
+    """The order units run in (DS-882), given each unit's workspace in the order the report is written: the large
+    workspaces' first, then design's, then the rest as written. The slowest first, so every job has work from the start
+    and no long unit is left running alone at the end; a large workspace still runs each of its units under its scope."""
+    rank = {w: i for i, w in enumerate(large + ["design"])}
+    return sorted(range(len(workspaces)), key=lambda i: rank.get(workspaces[i], len(rank)))
+
+
 def unit(arg: tuple) -> tuple[str, str | None, int, list]:
     before, after, big, scope, ws, d = arg
     gate = Gate(before, after, big, scope)
@@ -218,16 +227,17 @@ def main(argv: list[str] | None = None) -> int:
             c["outputs"] += n
             c["diagrams"] += 1 if d is not None else 0
 
-        for ws in [w for w in workspaces if w in big]:  # one at a time, under their scope, first
-            take(unit((before, after, big, scope, ws, None)))
-            for d in diagrams_of(gate, ws):
-                take(unit((before, after, big, scope, ws, d)))
+        large = [w for w in workspaces if w in big]
         small = [w for w in workspaces if w not in big]
-        units = [(before, after, big, scope, w, None) for w in small]
+        # the order the report is written in: the large workspaces first, then the others' own outputs, then their diagrams
+        units = [(before, after, big, scope, w, d) for w in large for d in [None] + diagrams_of(gate, w)]
+        units += [(before, after, big, scope, w, None) for w in small]
         units += [(before, after, big, scope, w, d) for w in small for d in diagrams_of(gate, w)]
+        run = slowest_first([u[4] for u in units], large)
         with ProcessPoolExecutor(max(1, args.jobs)) as pool:
-            for result in pool.map(unit, units):
-                take(result)
+            results = dict(zip(run, pool.map(unit, [units[i] for i in run])))
+        for i in range(len(units)):
+            take(results[i])
         topics = gate.tool() if not args.workspaces else 0
         compared += gate.compared
         differ += [{**x, "label": shown(x["label"])} for x in gate.differ]

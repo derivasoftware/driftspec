@@ -1609,13 +1609,6 @@ module ds {
       }
     }
 
-    class Spelling {                         // how the checks tell a misspelt name from another word (DS-584, COR-04)
-      + static oneEditApart(a: std::string, b: std::string) -> bool {   // one letter added, dropped, changed, or two neighbours swapped
-        @requirement REQ-00084-1
-        @requirement REQ-00752-1
-      }
-    }
-
     class StructureCheck : ACheck {        // ownership, artefacts, extensions and fields
       @requirement REQ-00028-2
       @requirement REQ-00045-1
@@ -1707,6 +1700,7 @@ module ds {
     // the calls of the behaviours written, held to the machine of what they are made on (DS-250)
     class CallOrder : ACheck {
       @requirement REQ-00145-1
+      @requirement REQ-00782-1
       + CallOrder(context: Context)                 // given what it reads once, when it is made (DS-425)
       - refs context_: Context                // what it reads, given at construction (DS-425)
       + name() -> std::string

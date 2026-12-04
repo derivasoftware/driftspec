@@ -1,10 +1,11 @@
-#include "drift/ds/check/Spelling.hpp"
+#include "drift/ds/model/Spelling.hpp"
 
+#include <cstddef>
 #include <vector>
 
 namespace drift {
 namespace ds {
-namespace check {
+namespace model {
 
 bool Spelling::oneEditApart(const std::string& a, const std::string& b) {
   if (a == b) return false;
@@ -23,6 +24,6 @@ bool Spelling::oneEditApart(const std::string& a, const std::string& b) {
   return shorter.compare(i, std::string::npos, longer, i + 1, std::string::npos) == 0;
 }
 
-}  // namespace check
+}  // namespace model
 }  // namespace ds
 }  // namespace drift

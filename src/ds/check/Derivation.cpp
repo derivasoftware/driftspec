@@ -8,10 +8,10 @@
 
 #include "Shared.hpp"
 #include "drift/ds/check/Evaluator.hpp"
-#include "drift/ds/check/Spelling.hpp"
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
+#include "drift/ds/model/Spelling.hpp"
 
 namespace drift {
 namespace ds {
@@ -50,7 +50,7 @@ std::string Derivation::unknownLanguage(const std::string& name) {
   if (std::find(known.begin(), known.end(), stem) != known.end()) return "";
   if (stem.size() < 3) return "";  // c, d, go, r: one letter off is another language, not a misspelling
   for (const auto& k : known) {
-    if (k.size() >= 3 && Spelling::oneEditApart(stem, k)) return "which looks like a misspelling of " + k;
+    if (k.size() >= 3 && model::Spelling::oneEditApart(stem, k)) return "which looks like a misspelling of " + k;
   }
   return "";
 }

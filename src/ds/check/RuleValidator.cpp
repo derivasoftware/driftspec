@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "drift/ds/check/Solver.hpp"
-#include "drift/ds/check/Spelling.hpp"
+#include "drift/ds/model/Spelling.hpp"
 
 namespace drift {
 namespace ds {
@@ -197,7 +197,7 @@ std::string RuleValidator::misspelt(const std::string& field) const {
     for (const auto& f : kind.fields)
       if (f.name.find('*') == std::string::npos) known.insert(f.name);  // a family (local.*) is no one name
   for (const auto& k : known)
-    if (k.size() >= 3 && Spelling::oneEditApart(field, k)) return k;
+    if (k.size() >= 3 && model::Spelling::oneEditApart(field, k)) return k;
   return "";
 }
 

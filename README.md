@@ -190,6 +190,8 @@ the same at any `N`.
   claude mcp add driftspec-live -- driftspec-live mcp
   ```
 
+  The agent names the design itself, with the tool `live_open`.
+
 ## driftspec's own design
 
 The design of driftspec is written in driftspec, in [`design/`](design): about 5,500 entities

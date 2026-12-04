@@ -4,6 +4,7 @@
 #include <map>
 #include <string>
 
+#include "drift/core/render/Ir.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 #include "drift/ds/render/Look.hpp"
@@ -20,8 +21,14 @@ class Drawings {
   /// One diagram, by name, drawn in svg and wrapped to `width` pixels (0: none); "" when there is no such diagram.
   static std::string svg(const model::Model& model, const model::Metamodel& metamodel, const Look& look, const std::string& diagram,
                          int width);
+  /// The same, of a diagram's document already exported.
+  static std::string svg(const drift::core::render::IrDocument& document, const Look& look, int width);
   /// Every diagram of the workspace but a walkthrough, by name, each drawn as svg draws it alone.
-  static std::map<std::string, std::string> of(const model::Model& model, const model::Metamodel& metamodel, const Look& look);
+  /// Every one is named from `workspace` as fromWorkspace names it, as render names a diagram's files.
+  static std::map<std::string, std::string> of(const model::Model& model, const model::Metamodel& metamodel, const Look& look,
+                                               const std::string& workspace = "");
+  /// Each file a drawing names, named from `workspace` as the door gave it, when it lies there (REQ-00763-1).
+  static void fromWorkspace(const std::string& workspace, drift::core::render::IrDocument& out_document);
 };
 
 }  // namespace render

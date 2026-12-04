@@ -160,6 +160,7 @@ artefact is named by its id alone, with no package).
 | `findings [file \| id]` | a file, an identity, or nothing | the findings in a file, or of an entity and everything it holds |
 | `coverage [file \| id]` | a file, an identity, or nothing | what is still open in a file, or of an entity and everything it holds |
 | `coupling` | nothing | which boxes depend on which, and through what |
+| `names` | nothing | the names that link nothing and look like one the design declares: a misspelt type or receiver |
 | `walkthroughs [walkthrough]` | a walkthrough, or nothing | every walkthrough with its title, or the steps of one |
 
 In `relations`, `->` means the subject points at the other entity and `<-` that the other
