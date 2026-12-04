@@ -472,6 +472,7 @@ module ds {
     class FieldBinder {                      // the key: value fields every construct may write (DS-356)
       + bind(node: TSNode, ctx: BindContext, out_entity: model::Entity) -> void {
         @requirement REQ-00032-2
+        @requirement REQ-00781-1
       }
     }
     class FormulaBinder {                    // what a rule, a definition or a table says, as the model's formula (DS-356)
@@ -545,6 +546,9 @@ module ds {
         @requirement REQ-00024-3
       }
       + static params(reader: driftcore@drift@core::parse::TreeReader, node: TSNode) -> std::vector<std::string>
+      + static noAnnotationIn(text: std::string, ctx: BindContext, from: std::string, location: driftcore@drift@core::finding::Location) -> void {
+        @requirement REQ-00780-1
+      }
       - static isOwnership(relation: std::string) -> bool
       - static contains(items: std::vector<std::string>, item: std::string) -> bool
     }
@@ -630,8 +634,9 @@ module ds {
         @requirement REQ-00037-1
         @requirement REQ-00110-1
       }
-      - branch(ctx: BindContext, at: TSNode, sequence: std::string, alt: std::string, side: int, scenario: std::string) -> std::string {
+      - branch(ctx: BindContext, at: TSNode, sequence: std::string, alt: std::string, side: int, name: std::string, condition: std::string, scenario: std::string) -> std::string {
         @requirement REQ-00037-1
+        @requirement REQ-00810-1
       }
     }
   }

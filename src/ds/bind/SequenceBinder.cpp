@@ -38,17 +38,25 @@ void SequenceBinder::bindSteps(const BindContext& ctx, TSNode node, const model:
   const std::string sequenceId = sequence.id;
   const uint32_t n = ts_node_child_count(node);
   std::string current = holder;  // an alt's steps go to its first branch, then to its else branch
+  int side = 0;                  // which branch of the alt: the first, each else if, then the else (DS-582)
+  const auto altOf = [&holder]() { return holder.substr(0, holder.size() - model::Identity("").branch(0).text().size()); };
   for (uint32_t i = 0; i < n; ++i) {
     TSNode c = ts_node_child(node, i);
     if (!ts_node_is_named(c)) {
       if (std::strcmp(ts_node_type(c), "else") == 0 && TreeReader::is(node, "alt")) {
-        // the else opens the alt's second side; `holder` is its first, alt::b0
-        const std::string alt = holder.substr(0, holder.size() - model::Identity("").branch(false).text().size());
-        current = branch(ctx, c, sequenceId, alt, 1, ctx.reader.fieldText(node, Field::else_scenario));
+        // the else opens the alt's last side; `holder` is its first, alt::b0
+        current = branch(ctx, c, sequenceId, altOf(), ++side, "else", "", ctx.reader.fieldText(node, Field::else_scenario));
       }
       continue;
     }
     const drift::core::finding::Location loc = ctx.locationOf(c);
+    if (TreeReader::is(c, "else_if")) {
+      const std::string condition(drift::core::text::trimWhitespace(ctx.reader.fieldText(c, Field::condition)));
+      const std::string inside =
+          branch(ctx, c, sequenceId, altOf(), ++side, "else if", condition, ctx.reader.fieldText(c, Field::scenario));
+      bindSteps(ctx, c, sequence, inside, out_order, out_frames);
+      continue;
+    }
     if (TreeReader::is(c, "message") || TreeReader::is(c, "return") || TreeReader::is(c, "fail")) {
       model::Entity m;
       m.kind = model::Kind::Message;
@@ -109,21 +117,22 @@ void SequenceBinder::bindSteps(const BindContext& ctx, TSNode node, const model:
       ctx.declare(f);
       ctx.relate({"contains", current.empty() ? sequenceId : current, f.id, loc, ""});
       // an alt holds its first side as a branch; the else, when written, opens the second
-      const std::string inside = TreeReader::is(c, "alt") ? branch(ctx, c, sequenceId, f.id, 0, scenario) : f.id;
+      const std::string inside = TreeReader::is(c, "alt") ? branch(ctx, c, sequenceId, f.id, 0, "branch", "", scenario) : f.id;
       bindSteps(ctx, c, *ctx.find(sequenceId), inside, out_order, out_frames);
     }
   }
 }
 
 std::string SequenceBinder::branch(const BindContext& ctx, TSNode at, const std::string& sequence, const std::string& alt, int side,
-                                   const std::string& scenario) const {
+                                   const std::string& name, const std::string& condition, const std::string& scenario) const {
   model::Entity b;
   b.kind = model::Kind::Frame;
-  b.id = model::Identity(alt).branch(side == 1).text();
+  b.id = model::Identity(alt).branch(side).text();
   b.scope = sequence;
   b.location = ctx.locationOf(at);  // the first side where the alt is written, the else where else is
-  b.name = side == 0 ? "branch" : "else";
+  b.name = name;
   b.fields["kind"] = "branch";
+  if (!condition.empty()) b.fields["condition"] = condition;  // an else if's own; the first side's is the alt's
   if (!scenario.empty()) b.fields["scenario"] = scenario;
   ctx.declare(b);
   ctx.relate({"contains", alt, b.id, b.location, ""});
@@ -165,7 +174,7 @@ void SequenceBinder::bind(TSNode c, const BindContext& ctx) const {
     for (uint32_t j = 0; j < n; ++j) {
       TSNode s = ts_node_named_child(node, j);
       if (TreeReader::is(s, "loop") || TreeReader::is(s, "alt") || TreeReader::is(s, "opt") || TreeReader::is(s, "attempt") ||
-          TreeReader::is(s, "handler"))
+          TreeReader::is(s, "handler") || TreeReader::is(s, "else_if"))
         pending.push_back(s);
       if (!TreeReader::is(s, "local") && !TreeReader::is(s, "participant")) continue;
       const std::string name = ctx.reader.fieldText(s, Field::name);

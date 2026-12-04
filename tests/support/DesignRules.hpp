@@ -1,0 +1,83 @@
+#ifndef DRIFTSPEC_TESTS_SUPPORT_DESIGNRULES_HPP
+#define DRIFTSPEC_TESTS_SUPPORT_DESIGNRULES_HPP
+
+#include <gtest/gtest.h>
+
+#include <string>
+#include <vector>
+
+#include "drift/core/parse/Parser.hpp"
+#include "drift/ds/bind/Binder.hpp"
+#include "drift/ds/check/Checker.hpp"
+#include "drift/ds/check/Selection.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/model/Model.hpp"
+#include "drift/ds/parse/DriftSpecLanguage.hpp"
+
+namespace drift {
+namespace ds {
+namespace test {
+
+/// The rules of ds's own design, checked with deliberate violations written into it (DS-365; DS-872): what every
+/// "Principles" test asks. The design is read from disk once per test program; each check binds the whole design
+/// again, with its edits, and runs the rule check and the steps it needs, not every step.
+class DesignRules {
+ public:
+  /// A line to write into one file of ds's design, after the line that starts with `after`.
+  struct Edit {
+    std::string file;   ///< the file's path under design/, as ds/bind.ds
+    std::string after;  ///< the start of the line it goes after; it must occur once
+    std::string line;   ///< what is written, ending in a newline
+  };
+
+  /// The rules of ds's design that the design with these edits breaks: the rule's identity, once per finding.
+  /// `steps` is what the check runs; the rule check alone finds what every step finds (DS-872).
+  static std::vector<std::string> broken(const std::vector<Edit>& edits, const drift::ds::check::Selection& steps = rulesOnly()) {
+    const drift::ds::model::Metamodel metamodel;
+    drift::ds::model::Model model{metamodel};
+    drift::ds::bind::Binder binder(model, metamodel);
+    for (auto file : design()) {
+      for (const Edit& edit : edits) {
+        const std::string suffix = "/design/" + edit.file;
+        if (file.path.size() < suffix.size() || file.path.compare(file.path.size() - suffix.size(), suffix.size(), suffix) != 0) continue;
+        const std::size_t at = file.text.find("\n" + edit.after);
+        EXPECT_NE(at, std::string::npos) << edit.after;
+        EXPECT_EQ(file.text.find("\n" + edit.after, at + 1), std::string::npos) << edit.after << " occurs twice";
+        const std::size_t end = file.text.find('\n', at + 1) + 1;
+        file = parser().parseText(file.path, file.text.substr(0, end) + edit.line + file.text.substr(end));
+      }
+      binder.bind(file);
+    }
+    drift::ds::check::CheckerFactory::make(model, metamodel, steps)->run(binder.notes());
+    std::vector<std::string> out;
+    for (const auto& f : model.findings())
+      if (f.code == "E-RULE-BROKEN") out.push_back(f.message.substr(0, f.message.find(' ')));
+    return out;
+  }
+
+  static bool has(const std::vector<std::string>& rules, const std::string& rule) {
+    for (const auto& r : rules)
+      if (r == rule) return true;
+    return false;
+  }
+
+  /// The rule check, and the steps it needs.
+  static drift::ds::check::Selection rulesOnly() { return drift::ds::check::Selection::of({drift::ds::check::Step::Rules}); }
+
+ private:
+  static drift::core::parse::Parser& parser() {
+    static drift::core::parse::Parser p{drift::ds::parse::DriftSpecLanguage::language()};
+    return p;
+  }
+  /// ds's design as it is on disk, read once: about 30 ms of each check before (DS-872).
+  static const std::vector<drift::core::parse::ParsedFile>& design() {
+    static const auto files = parser().parseDirectory(std::string(DRIFTSPEC_SOURCE_DIR) + "/design");
+    return files;
+  }
+};
+
+}  // namespace test
+}  // namespace ds
+}  // namespace drift
+
+#endif  // DRIFTSPEC_TESTS_SUPPORT_DESIGNRULES_HPP
