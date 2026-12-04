@@ -518,6 +518,25 @@ module ds {
       }
     }
 
+    requirement REQ-00757-1 {
+      tags: rules, check, performance, memory
+      status: draft
+      @refines REQ-00096-1
+      title: The evaluator shall hold only the bindings that break a rule, trying the claim as each binding is found
+      text:
+        The breaches are told in the same order as before, the order of the bindings.
+      rationale:
+        Every binding of the ranges was held before the claim was tried: 4,000 classes and a rule over two ranges took 1.5 GB
+        (PERF-01, DS-842).
+      verification VER-00757-1 {
+        status: draft
+        title: An integration test counts the blocks held at once while a rule over 90,000 pairs that keep it is decided
+        method: test
+        tests:
+          tests/integration/drift/ds/check/budget/test_allocation_budget.cpp::TestAllocationBudget.ARuleOverTwoRangesHoldsOnlyThePairsThatBreakIt
+      }
+    }
+
     class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)
       @requirement REQ-00096-1
       @requirement REQ-00348-1
@@ -545,7 +564,9 @@ module ds {
         @requirement REQ-00721-1
         @constraint CST-00722-1
       }
-      - evaluateRule(id: std::string, formula: model::Formula) -> void
+      - evaluateRule(id: std::string, formula: model::Formula) -> void {
+        @requirement REQ-00757-1
+      }
       // a never is broken only where its claim answers: found from the claim's side when that is cheaper (DS-707)
       - claimDrives(id: std::string, formula: model::Formula) -> bool {
         @constraint CST-00001-2

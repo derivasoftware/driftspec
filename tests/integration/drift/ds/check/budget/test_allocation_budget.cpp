@@ -21,22 +21,37 @@
 // counting allocator touches no other test (CST-00021-2).
 namespace {
 std::atomic<std::size_t> allocations{0};
+std::atomic<std::ptrdiff_t> live{0};  // blocks held now, and the most held at once (REQ-00757-1)
+std::atomic<std::ptrdiff_t> most{0};
+
+void* counted(void* p) {
+  if (p) {
+    const std::ptrdiff_t now = live.fetch_add(1, std::memory_order_relaxed) + 1;
+    if (now > most.load(std::memory_order_relaxed)) most.store(now, std::memory_order_relaxed);
+  }
+  return p;
+}
+
+void released(void* p) {
+  if (p) live.fetch_sub(1, std::memory_order_relaxed);
+  std::free(p);
+}
 }  // namespace
 
 void* operator new(std::size_t size) {
   allocations.fetch_add(1, std::memory_order_relaxed);
-  if (void* p = std::malloc(size ? size : 1)) return p;
+  if (void* p = counted(std::malloc(size ? size : 1))) return p;
   throw std::bad_alloc();
 }
 // the nothrow form too: the standard library allocates with it (a stable sort's buffer) and frees through the plain
 // delete, so replacing one form and not the other pairs a sanitizer's allocation with this free (DS-736)
 void* operator new(std::size_t size, const std::nothrow_t&) noexcept {
   allocations.fetch_add(1, std::memory_order_relaxed);
-  return std::malloc(size ? size : 1);
+  return counted(std::malloc(size ? size : 1));
 }
-void operator delete(void* p) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t) noexcept { std::free(p); }
-void operator delete(void* p, const std::nothrow_t&) noexcept { std::free(p); }
+void operator delete(void* p) noexcept { released(p); }
+void operator delete(void* p, std::size_t) noexcept { released(p); }
+void operator delete(void* p, const std::nothrow_t&) noexcept { released(p); }
 
 namespace {
 
@@ -106,6 +121,29 @@ TEST_F(TestAllocationBudget, ALargeDesignWithoutRulesAllocatesWithinItsBudgetPer
   std::filesystem::remove_all(dir);
   EXPECT_GT(entities, 16'000u);  // the classes and their members were read
   EXPECT_LE(made, kWithoutRules * entities + kStart) << made << " allocations for " << entities << " entities";
+}
+
+// A rule over two ranges holds the pairs that break it, and no others (REQ-00757-1): 300 classes make 90,000 pairs.
+TEST_F(TestAllocationBudget, ARuleOverTwoRangesHoldsOnlyThePairsThatBreakIt) {
+  const auto heldAtOnce = [this](const std::string& rule) {
+    const auto dir = std::filesystem::temp_directory_path() / ("ds-pairs-" + std::to_string(::getpid()));
+    std::filesystem::create_directories(dir);
+    {
+      std::ofstream out(dir / "pairs.ds");
+      out << "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n";
+      for (int c = 0; c < 300; ++c) out << "    class C" << c << " { }\n";
+      out << "    rule unique {\n      title: no two share a name\n      @requirement REQ-00001-1\n" << rule << "    }\n  }\n}\n";
+    }
+    checked(dir.string());  // once for what is made once
+    const std::ptrdiff_t before = live.load();
+    most.store(before);
+    checked(dir.string());
+    std::filesystem::remove_all(dir);
+    return most.load() - before;
+  };
+  const std::ptrdiff_t pairs = heldAtOnce("      for class c in p, class d in p\n      where c != d\n      never name(c) = name(d)\n");
+  const std::ptrdiff_t alone = heldAtOnce("      for class c in p\n      never name(c) = \"none\"\n");
+  EXPECT_LT(pairs, alone + 5'000) << pairs << " blocks held at once, " << alone << " with a rule over one range";
 }
 
 }  // namespace
