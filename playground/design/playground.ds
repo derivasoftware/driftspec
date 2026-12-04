@@ -351,6 +351,7 @@ package driftspec@playground {
       + load(lesson: lessons::Lesson) -> void {
         @requirement REQ-00158-1
         @requirement REQ-00162-1
+        @requirement REQ-00831-1
       }
       // the home page's example, drawn by the engine when the page loads
       + paintHome() -> void {
