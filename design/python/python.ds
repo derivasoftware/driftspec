@@ -377,27 +377,6 @@ package driftspec@driftspec {
     }
   }
 
-  // the list of findings opens by itself at the first error (DS-874, NEW-25; the Owner's yes of 2026-12-04)
-  requirement REQ-00879-1 {
-    status: draft
-    @refines SREQ-00017-1
-    title: The live page shall open its list of findings when errors appear where there were none, at the first error
-    text:
-      When the number of findings that fail goes from none to some, the page opens its folded list of findings and
-      brings the first failing one into view. While errors stay, the list stays as the reader left it, so a reader who
-      folds it is not overruled at every save. An error the session reports opens the list too.
-    rationale: Owner, 2026-12-04 (NEW-25 of the 0.3 analysis): the pill turned red and the list stayed folded, so the error's text was one click away.
-    tags: live, viewer
-    verification VER-00880-1 {
-      status: draft
-      title: Integration tests run the page's own code and confirm the list opens at the first error only when errors appear where there were none
-      method: test
-      tests:
-        tests/integration/viewer/live_findings_open.test.ts::opens when errors appear where there were none, at the first error
-        tests/integration/viewer/live_findings_open.test.ts::stays as the reader left it while the errors stay, or when there are none
-    }
-  }
-
   // a finding attached to its subject (DS-488): the live viewer's part, at the package: the session gives the subject, the page frames it
   requirement REQ-00331-1 {
     tags: finding, subject, live
@@ -1628,7 +1607,6 @@ package driftspec@driftspec {
 
   module live_page {                           // the page around the viewer, which follows the session
     @requirement REQ-00230-1
-    @requirement REQ-00879-1
     @requirement REQ-00089-2
     @requirement REQ-00102-1
     @requirement REQ-00103-1
