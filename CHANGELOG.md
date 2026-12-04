@@ -1495,4 +1495,4 @@ The first public release.
 ### Known limits
 
 What 0.1.0 does not do yet is listed in the
-[using guide](doc/manual/05-using.md#what-010-does-not-do-yet).
+[using guide](doc/manual/05-using.md).

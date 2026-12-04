@@ -9,7 +9,7 @@ else points at them.
 
 Everything in a design points at the requirement it serves, and a link is always written inside
 the thing that points: an `@` word and the id of what it points at. This small shop has every kind
-of link, each marked with a comment; the drawing beside it shows them as arrows.
+of link, each marked with a comment; its drawing shows them as arrows.
 
 ```ds
 package shop {

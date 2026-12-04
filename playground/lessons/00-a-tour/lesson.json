@@ -456,8 +456,8 @@
         "panel": "tree"
       },
       "text": {
-        "en": "That's the whole thing from above. There's plenty left to see (state machines, failures, levels of detail), and that's what the lessons are for: each one starts from an empty file and explains one thing.",
-        "es": "Pues eso es todo, a vista de pájaro. Queda bastante por ver (máquinas de estados, fallos, niveles de detalle), y para eso están las lecciones: cada una empieza con un fichero vacío y explica una sola cosa."
+        "en": "That's the whole thing from above. There's plenty left to see (state machines, failures, levels of detail), and that's what the lessons are for: each one starts where the one before it ended and explains one thing.",
+        "es": "Pues eso es todo, a vista de pájaro. Queda bastante por ver (máquinas de estados, fallos, niveles de detalle), y para eso están las lecciones: cada una empieza donde acabó la anterior y explica una sola cosa."
       },
       "done": {
         "ack": {
