@@ -90,10 +90,21 @@ cpp-test:
 # Every C++ test under AddressSanitizer and UndefinedBehaviorSanitizer (DS-812): the parser, the binder, the checks and
 # the drawings read every user's file, and no other job sees an access outside their memory.
 # A sanitized build measures no speed: DS_EVIDENCE_BUILD skips the time budgets, which cpp-test runs.
+# It takes 6 to 10 minutes, longer than everything else in a merge request's pipeline, so it runs every night on main
+# instead (DS-870): a pipeline schedule on main sets ARGOS_ON_DEMAND=sanitized, and every other job steps aside for an
+# on-demand pipeline (base.yml), publish-python and release-assets included. A failure is seen the next morning, on main.
+# In a merge request it is an optional manual step (the Owner): one click runs it, and it never blocks.
 cpp-sanitized:
-  extends: [.on-mr, .ccache]
+  extends: [.ccache]
   stage: test
   needs: []
+  rules:
+    - if: $ARGOS_ON_DEMAND == "sanitized" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $ARGOS_ON_DEMAND
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+      allow_failure: true
   variables:
     CCACHE_NAME: $CI_PROJECT_NAME-sanitized
     CCACHE_SIZE: 4G
