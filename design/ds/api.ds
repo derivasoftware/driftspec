@@ -468,6 +468,10 @@ module ds {
       // a text drawing instead (DS-453)
       + render(files: Files, diagram: std::string, format: std::string, width: int) -> std::string fails NotImplemented
       + page(files: Files, title: std::string, focus: std::vector<std::string>) -> std::string
+      - kDeepest: int                           // the most blocks a file may nest, one inside the other: 400
+      - static tooDeepAt(file: driftcore@drift@core::parse::ParsedFile) -> int {   // the line where it nests deeper, 0 when it does not
+        @requirement REQ-00785-1
+      }
       - static unclosedBlock(text: std::string) -> Unclosed   // the block a file leaves open, read from its indentation (DS-304, DS-477)
       - static nonAsciiAt(text: std::string, line: int, column: int) -> std::string   // the letter a file stops at, when not ASCII (DS-620)
       - static independentErrors(errors: std::vector<drift::core::parse::FileError>) -> std::vector<drift::core::parse::FileError>   // a file's own mistakes, no echo (DS-654)
@@ -669,6 +673,24 @@ module ds {
         tests/integration/drift/ds/check/test_design_rules.cpp::TestDesignRules.TheRuleCheckAloneFindsWhatEveryStepFindsInABrokenSequence
         tests/integration/drift/ds/check/test_design_rules.cpp::TestDesignRules.TheRuleCheckAloneFindsWhatEveryStepFindsInABrokenDoor
         tests/integration/drift/ds/check/test_design_rules.cpp::TestDesignRules.TheRuleCheckAloneFindsWhatEveryStepFindsInABrokenEmitter
+    }
+  }
+
+  requirement REQ-00830-1 {
+    status: draft
+    @refines SREQ-00015-1
+    @refines SREQ-00019-1
+    title: The engine for a page shall say its version with the index of the manual
+    text: A page shows which driftspec it runs, so a reader can compare what it accepts with what their ds accepts.
+    rationale: The analysis before 0.3 (NEW-20, DS-825): the published playground did not say which driftspec it ran.
+    tags: api, playground
+    verification VER-00835-1 {
+      status: draft
+      title: Integration tests ask the engine for a page for the index of the manual and find its version, and find the page shows it beside its engine's name
+      method: test
+      tests:
+        tests/integration/drift/ds/api/test_browser_hola.cpp::TestBrowserOverHola.TheManualIsAnsweredByItsOwnRequest
+        tests/integration/viewer/playground_docs.test.ts::its version beside its name, and none when the engine says none
     }
   }
 
