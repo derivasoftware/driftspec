@@ -167,7 +167,7 @@ module ds {
       + of(sequence: model::Entity, found: std::vector<Call>) -> void
       + onNamedPaths(sequence: model::Entity, found: std::vector<Call>) -> void   // what does not fit on the path of each scenario a branch names (DS-811)
       - walk(sequence: model::Entity, holder: std::string, may: May, found: std::vector<Call>) -> void
-      - walkFrame(sequence: model::Entity, id: std::string, may: May, found: std::vector<Call>) -> void
+      - walkFrame(sequence: model::Entity, id: std::string, may: May, found: std::vector<Call>) -> void   // an attempt: its steps all, or a handler from where any step may have failed (DS-826)
       - walkPath(sequence: model::Entity, holder: std::string, scenario: std::string, may: May, found: std::vector<Call>) -> bool
       - attempted(sequence: model::Entity, id: std::string, may: May) -> void   // each of its calls may have moved its receiver or not
       - leadsTo(frame: model::Entity, scenario: std::string) -> bool
