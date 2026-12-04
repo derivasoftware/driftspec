@@ -19,10 +19,10 @@
   .pr-diagram .pr-frame-cond { fill: var(--pr-text); font-size: 11px; }
   .pr-diagram .pr-frame-divider { stroke: var(--pr-frame); stroke-dasharray: 5 4; stroke-width: 1.2px; }
   .pr-diagram .pr-expandable { cursor: pointer; }
-  .pr-diagram .pr-toggle { fill: var(--pr-muted); font-size: 10px; }
-  .pr-diagram .pr-toggle-closed { display: none; }
-  .pr-diagram .pr-collapsed .pr-toggle-open { display: none; }
-  .pr-diagram .pr-collapsed .pr-toggle-closed { display: inline; }
+  .pr-diagram .pr-toggle { fill: var(--pr-muted); font-size: 10px; display: none; }
+  .pr-diagram[data-wired] .pr-toggle-open { display: inline; }
+  .pr-diagram[data-wired] .pr-collapsed .pr-toggle-open { display: none; }
+  .pr-diagram[data-wired] .pr-collapsed .pr-toggle-closed { display: inline; }
   .pr-diagram .pr-collapsed .pr-msg-label { font-weight: 700; }
   .pr-diagram.pr-focusing .pr-row, .pr-diagram.pr-focusing .pr-lifeline, .pr-diagram.pr-focusing .pr-frame { opacity: var(--pr-dimmed, .25); transition: opacity .12s; }
   .pr-diagram.pr-focusing .pr-focus { opacity: 1; }
