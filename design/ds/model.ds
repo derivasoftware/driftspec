@@ -1037,6 +1037,7 @@ module ds {
           tests/integration/viewer/playground_docs.test.ts::left before the engine has started, does not take the address back
           tests/integration/viewer/playground_docs.test.ts::waits for an engine that is slow to load, however long it takes (DS-873)
           tests/integration/viewer/playground_docs.test.ts::says why when the engine cannot start
+          tests/integration/viewer/playground_docs.test.ts::in the Docs tab, why it cannot start
       }
     }
 

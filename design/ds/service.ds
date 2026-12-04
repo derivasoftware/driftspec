@@ -422,6 +422,7 @@ module ds {
     class PlayDesign : IUseCase {
       @interface play-design
       @requirement REQ-00261-1
+      @requirement REQ-00830-1
       - refs metamodel_: model::Metamodel
       - owns look_: render::Look
       + PlayDesign(metamodel: model::Metamodel)
@@ -441,6 +442,9 @@ module ds {
       -> book.guides() -> guides
       -> book.page(topic) -> text
       -> book.topics() -> topics
+      opt no topic is asked {
+        -> metamodel_.version() -> version            // the driftspec this engine is (DS-825)
+      }
     }
 
     sequence PlayDesign::diagrams {

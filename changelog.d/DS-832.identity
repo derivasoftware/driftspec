@@ -1,0 +1,2 @@
+manual intent  # its drawing, not the one beside it (DS-832)
+manual intent --json  # the same
