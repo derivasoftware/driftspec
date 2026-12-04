@@ -237,7 +237,10 @@ module.exports = grammar({
     // a branch may name a scenario: `opt <prose> / refused {`, a path through this one behaviour (2026-11-05)
     loop: $ => seq('loop', field('condition', $.condition), optional($._branch_name), '{', repeat($._sequence_item), '}'),
     alt: $ => seq('alt', field('condition', $.condition), optional($._branch_name), '{', repeat($._sequence_item), '}',
+      repeat($.else_if),
       optional(seq('else', optional(seq('/', field('else_scenario', $.name))), '{', repeat(field('otherwise', $._sequence_item)), '}'))),
+    // one more branch of the alt, with its own condition (DS-582): any number, before the plain else, in the same frame
+    else_if: $ => seq('else', 'if', field('condition', $.condition), optional($._branch_name), '{', repeat($._sequence_item), '}'),
     opt: $ => seq('opt', field('condition', $.condition), optional($._branch_name), '{', repeat($._sequence_item), '}'),
     _branch_name: $ => seq('/', field('scenario', $.name)),
     // what the steps of an attempt may fail with, each handled on its own: resolved, translated

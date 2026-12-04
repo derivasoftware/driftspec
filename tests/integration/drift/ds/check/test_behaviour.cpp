@@ -99,7 +99,7 @@ TEST_F(TestBehaviour, AnAltHoldsItsSidesAsBranchesAndEachSideItsSteps) {
   EXPECT_TRUE(model.index().children(seq + "::f0::b1").empty());  // an else with nothing in it
   const drift::ds::model::SequenceTree tree(model, seq);
   EXPECT_EQ(tree.first(seq + "::f0"), seq + "::m1");
-  EXPECT_EQ(tree.elseOf(seq + "::f0"), "");
+  EXPECT_EQ(tree.firstOf(seq + "::f0", 1), "");
   EXPECT_FALSE(tree.twoSides(seq + "::f0"));
 }
 

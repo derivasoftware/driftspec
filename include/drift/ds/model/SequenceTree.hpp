@@ -36,16 +36,20 @@ class SequenceTree {
   int at(const std::string& frame) const;
   /// The first message a frame holds, at any depth; "" when it holds none.
   std::string first(const std::string& frame) const;
-  /// The first message of an alt's else side, at any depth; "" when it has none.
-  std::string elseOf(const std::string& frame) const;
-  /// Whether an alt's else side says anything: a message, or a scenario name.
+  /// The sides of an alt, by identity, in the order written: the first, each else if, the else (DS-582); none of another frame.
+  std::vector<std::string> sides(const std::string& frame) const;
+  /// Whether a side of an alt after the first says anything: a message, or a scenario name.
   bool twoSides(const std::string& frame) const;
-  /// Whether a step sits on the else side of an alt around it.
-  bool onElse(const std::string& frame, const std::string& id) const;
-  /// The scenario one side of a frame names: a loop's or an opt's own, an alt's first side or its else.
-  std::string scenario(const std::string& frame, bool elseSide) const;
+  /// Whether the last side of an alt is its plain else.
+  bool hasElse(const std::string& frame) const;
+  /// The first message of a side, at any depth; "" when it has none.
+  std::string firstOf(const std::string& frame, int side) const;
+  /// The side of a frame a step sits on: its place in the order written; 0 for a frame with no sides.
+  int sideOf(const std::string& frame, const std::string& id) const;
+  /// The scenario one side of a frame names: a loop's or an opt's own, or a side of an alt's.
+  std::string scenario(const std::string& frame, int side) const;
   /// The frames directly inside one side of a frame, by identity, in the order written.
-  std::vector<std::string> inside(const std::string& frame, bool elseSide) const;
+  std::vector<std::string> inside(const std::string& frame, int side) const;
 
  private:
   /// A branch: a side of the alt around it, never a frame of its own.
@@ -58,9 +62,10 @@ class SequenceTree {
   std::map<std::string, std::string> frameOf_;  ///< step -> innermost loop, alt or opt
   std::map<std::string, int> at_;
   std::map<std::string, std::string> first_;
-  std::set<std::pair<std::string, std::string>> onElse_;  ///< (frame, step) for each step on the else side of a frame
-  std::map<std::string, std::string> elseFirst_;          ///< frame -> the first message on its else side
-  std::vector<std::string> sides_;                        ///< while walking: the frames whose else side is being walked
+  std::map<std::pair<std::string, std::string>, int> sideOf_;   ///< (frame, step) -> the side, when it is not the first
+  std::map<std::pair<std::string, int>, std::string> firstOf_;  ///< (frame, side) -> the first message on it
+  std::map<std::string, std::vector<std::string>> written_;     ///< alt -> its sides, in the order written
+  std::vector<std::pair<std::string, int>> around_;             ///< while walking: the alts around, each with its side
 };
 
 }  // namespace model

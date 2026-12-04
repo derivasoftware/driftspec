@@ -170,7 +170,8 @@ std::map<Kind, std::pair<std::string, std::string>> Metamodel::writtenForms() {
         "<value>\nfail <Failure>\nlocal <name>: <type>",
         kShopSequence}},
       {Kind::Frame,
-       {"loop <prose> { ... }\nopt <prose> [/ <scenario>] { ... }\nalt <prose> [/ <scenario>] { ... } else [/ <scenario>] { ... }\n"
+       {"loop <prose> { ... }\nopt <prose> [/ <scenario>] { ... }\nalt <prose> [/ <scenario>] { ... } [else if <prose> [/ <scenario>] { "
+        "... }] ... [else [/ <scenario>] { ... }]\n"
         "attempt { ... } on <Failure> [/ <scenario>] { ... } [on ...]",
         kShopSequence}},
       {Kind::State,

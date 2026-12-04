@@ -123,6 +123,7 @@ std::string Calls::fragmentOf(const model::Entity& frame) const {
   if (kind == "loop") return "loop " + condition;
   if (kind == "branch") {
     if (!scenario.empty()) return "[" + scenario + "]";
+    if (frame.name == "else if") return condition.empty() ? "" : "[" + condition + "]";  // its own condition (DS-582)
     // a branch without a scenario reads as its fragment's condition when it is the first, as else after it
     const bool first = frame.id.size() > 4 && frame.id.compare(frame.id.size() - 4, 4, "::b0") == 0;
     const model::Entity* alt = first ? model_.find(frame.id.substr(0, frame.id.size() - 4)) : nullptr;  // `...::f1::b0` is f1's

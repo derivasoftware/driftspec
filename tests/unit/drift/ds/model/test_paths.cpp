@@ -174,6 +174,7 @@ Model altBehaviour(const drift::ds::model::Metamodel& metamodel) {
     f.kind = Kind::Frame;
     f.id = id;
     f.scope = seq;
+    if (id == seq + "::f0::b1") f.name = "else";  // as the binder names it
     f.fields["kind"] = kind;
     if (!scenario.empty()) f.fields["scenario"] = scenario;
     model.declare(f);

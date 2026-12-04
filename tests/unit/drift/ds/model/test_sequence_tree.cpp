@@ -85,10 +85,10 @@ TEST_F(TestSequenceTree, AFrameKnowsWhereItOpensAndWhatItHoldsFirst) {
 }
 
 TEST_F(TestSequenceTree, AnAltKnowsItsElseSideAndWhatEachSideNames) {
-  EXPECT_EQ(tree.elseOf(kSeq + "::f0"), kSeq + "::m3");
+  EXPECT_EQ(tree.firstOf(kSeq + "::f0", 1), kSeq + "::m3");
   EXPECT_TRUE(tree.twoSides(kSeq + "::f0"));
-  EXPECT_TRUE(tree.onElse(kSeq + "::f0", kSeq + "::m3"));
-  EXPECT_FALSE(tree.onElse(kSeq + "::f0", kSeq + "::m2"));
+  EXPECT_EQ(tree.sideOf(kSeq + "::f0", kSeq + "::m3"), 1);
+  EXPECT_EQ(tree.sideOf(kSeq + "::f0", kSeq + "::m2"), 0);
   EXPECT_EQ(tree.scenario(kSeq + "::f0", true), "refused");
   EXPECT_EQ(tree.scenario(kSeq + "::f0", false), "");
   EXPECT_EQ(tree.inside(kSeq + "::f0", false), (std::vector<std::string>{kSeq + "::f1"}));
@@ -124,14 +124,14 @@ TEST(TestSequenceTreeSides, WhatLiesDeeperOnAnElseSideIsOnItAndAnInnerElseIsNotT
   const std::string f2 = step(Kind::Frame, "f2", otherwise, "loop");
   step(Kind::Message, "m4", f2);
   const SequenceTree tree(model, kSeq);
-  EXPECT_TRUE(tree.onElse(f0, kSeq + "::m4"));  // inside a loop on the else side
-  EXPECT_TRUE(tree.onElse(f0, f2));
-  EXPECT_FALSE(tree.onElse(f0, otherwise));  // the side itself is the alt's, not on it
-  EXPECT_TRUE(tree.onElse(f1, kSeq + "::m3"));
-  EXPECT_FALSE(tree.onElse(f0, kSeq + "::m3"));  // the inner alt's else lies on the outer's first side
-  EXPECT_EQ(tree.elseOf(f0), kSeq + "::m4");
-  EXPECT_EQ(tree.elseOf(f1), kSeq + "::m3");
-  EXPECT_EQ(tree.elseOf(kSeq + "::nothing"), "");
+  EXPECT_EQ(tree.sideOf(f0, kSeq + "::m4"), 1);  // inside a loop on the else side
+  EXPECT_EQ(tree.sideOf(f0, f2), 1);
+  EXPECT_EQ(tree.sideOf(f0, otherwise), 0);  // the side itself is the alt's, not on it
+  EXPECT_EQ(tree.sideOf(f1, kSeq + "::m3"), 1);
+  EXPECT_EQ(tree.sideOf(f0, kSeq + "::m3"), 0);  // the inner alt's else lies on the outer's first side
+  EXPECT_EQ(tree.firstOf(f0, 1), kSeq + "::m4");
+  EXPECT_EQ(tree.firstOf(f1, 1), kSeq + "::m3");
+  EXPECT_EQ(tree.firstOf(kSeq + "::nothing", 1), "");
 }
 
 TEST_F(TestSequenceTree, AnAltWithAnEmptyElseHasOneSide) {
