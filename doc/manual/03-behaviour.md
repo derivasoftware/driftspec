@@ -66,7 +66,7 @@ diagram SEQ_Add {
 
 ## Branches and loops
 
-`opt` is a step that may happen, `alt` chooses between two, `loop` repeats. What decides is
+`opt` is a step that may happen, `alt` chooses between branches, `loop` repeats. What decides is
 written as plain words after the keyword.
 
 ```ds
@@ -97,9 +97,38 @@ diagram SEQ_Total {
 }
 ```
 
-`alt` takes an `else`, the branch taken when what decides does not hold, and an `else` may hold
-another `alt`, to choose among more than two. Each `alt` is drawn as its own frame: the `else`
-divider of the outer one sits above the inner frame, which is drawn inside it.
+`alt` takes an `else`, the branch taken when what decides does not hold. To choose among more than
+two, write `else if`, as many times as you need, with the plain `else` last. It is drawn as one
+frame with a line between the branches. Each branch may name a scenario: `else if <prose> / <name>`.
+
+```ds
+package config {
+  module reader {
+    function parse(line: std::string) -> int
+    - function section(line: std::string) -> int
+    - function pair(line: std::string) -> int
+
+    sequence parse {
+      alt the line is a comment {
+        return 0
+      } else if the line opens a section {
+        -> section(line) -> code
+      } else {
+        -> pair(line) -> code
+      }
+      return code
+    }
+  }
+}
+
+diagram SEQ_Parse {
+  kind: sequence
+  include: config@reader::parse
+}
+```
+
+`else if` means exactly an `alt` written inside the `else`. That form is valid too. It is drawn as
+one frame inside another: the `else` line of the outer one sits above the inner frame.
 
 ```ds
 package config {

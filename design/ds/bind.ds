@@ -630,8 +630,9 @@ module ds {
         @requirement REQ-00037-1
         @requirement REQ-00110-1
       }
-      - branch(ctx: BindContext, at: TSNode, sequence: std::string, alt: std::string, side: int, scenario: std::string) -> std::string {
+      - branch(ctx: BindContext, at: TSNode, sequence: std::string, alt: std::string, side: int, name: std::string, condition: std::string, scenario: std::string) -> std::string {
         @requirement REQ-00037-1
+        @requirement REQ-00810-1
       }
     }
   }

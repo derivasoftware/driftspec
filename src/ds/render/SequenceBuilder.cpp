@@ -80,7 +80,8 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
   const std::string key = model::Identity(seq.id).withScenario(path).text();
   if (stack.count(key)) return;  // recursion: drawn once
   stack.insert(key);
-  std::map<std::string, int> firstOrder, lastOrder, elseOrder;  // by frame id
+  std::map<std::string, int> firstOrder, lastOrder;  // by frame id
+  std::map<std::string, std::map<int, int>> opens;   // by frame id, the row each side of an alt opens at (DS-582)
   // a path draws only the messages it takes, and only the frames it cannot tell; every branch otherwise
   std::set<std::string> kept;
   const bool whole = path == query::kEveryBranch;
@@ -89,23 +90,39 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
   const model::SequenceTree tree(model_, seq.id);  // the frame around each step, where an alt's else begins (DS-172)
   auto drawn = [&](const std::string& frame) { return whole || kept.count(frame); };
   // a frame that holds no message (only prose, or a branch that ends with nothing) still has a row of its own
-  std::vector<const model::Entity*> empty;
+  // and so does an else if that is the last branch and holds no message: its divider needs a row to stand on (DS-582)
+  struct Empty {
+    std::string frame;
+    int at;    // how many messages come before it
+    int side;  // the empty branch, or -1 for a whole frame
+  };
+  std::vector<Empty> empty;
   if (whole) {
-    for (const auto& f : tree.frames())
-      if (tree.first(f).empty()) empty.push_back(model_.find(f));
-    std::stable_sort(empty.begin(), empty.end(),
-                     [&tree](const model::Entity* a, const model::Entity* b) { return tree.at(a->id) < tree.at(b->id); });
+    for (const auto& f : tree.frames()) {
+      const int last = static_cast<int>(tree.sides(f).size()) - 1;
+      if (tree.first(f).empty()) {
+        empty.push_back({f, tree.at(f), -1});
+      } else if (last > 0 && !tree.hasElse(f) && tree.firstOf(f, last).empty()) {
+        int at = 0;
+        for (const auto& m : tree.messages())
+          for (std::string up = tree.frameOf(m); !up.empty(); up = tree.frameOf(up))
+            if (up == f) at = tree.orderOf(m) + 1;
+        empty.push_back({f, at, last});
+      }
+    }
+    std::stable_sort(empty.begin(), empty.end(), [](const Empty& a, const Empty& b) { return a.at < b.at; });
   }
   size_t nextEmpty = 0;
   auto flushEmpty = [&](int before) {
-    for (; nextEmpty < empty.size() && tree.at(empty[nextEmpty]->id) <= before; ++nextEmpty) {
-      const model::Entity& f = *empty[nextEmpty];
+    for (; nextEmpty < empty.size() && empty[nextEmpty].at <= before; ++nextEmpty) {
+      const Empty& f = empty[nextEmpty];
+      if (f.side >= 0) opens[f.frame].emplace(f.side, order);
       drift::core::render::IrEdge gap = drift::core::render::IrEdge::between(selfLine, selfLine, "message");
       gap.order = order;
       gap.label = "...";
       gap.dashed = true;
       edges.push_back(gap);
-      for (std::string id = f.id; !id.empty(); id = tree.frameOf(id)) {
+      for (std::string id = f.frame; !id.empty(); id = tree.frameOf(id)) {
         if (!firstOrder.count(id)) firstOrder[id] = order;
         lastOrder[id] = order;
       }
@@ -125,7 +142,7 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
       for (std::string f = frame; !f.empty(); f = tree.frameOf(f)) {
         if (!drawn(f)) continue;
         if (!firstOrder.count(f)) firstOrder[f] = order;
-        if (tree.elseOf(f) == m->id) elseOrder[f] = order;
+        opens[f].emplace(tree.sideOf(f, m->id), order);
       }
       const std::string value = m->field("result");
       drift::core::render::IrEdge back = drift::core::render::IrEdge::between(selfLine, backLine, "message");
@@ -169,7 +186,7 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
         for (std::string f = frame; !f.empty(); f = tree.frameOf(f)) {
           if (!drawn(f)) continue;
           if (!firstOrder.count(f)) firstOrder[f] = before;
-          if (tree.elseOf(f) == m->id) elseOrder[f] = before;
+          opens[f].emplace(tree.sideOf(f, m->id), before);
           lastOrder[f] = order - 1;
         }
       }
@@ -178,7 +195,7 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
     for (std::string f = frame; !f.empty(); f = tree.frameOf(f)) {
       if (!drawn(f)) continue;  // a branch the path takes is drawn inline, without its frame
       if (!firstOrder.count(f)) firstOrder[f] = order;
-      if (tree.elseOf(f) == m->id) elseOrder[f] = order;
+      opens[f].emplace(tree.sideOf(f, m->id), order);
     }
     const int row = order++;
     drift::core::render::IrEdge edge = drift::core::render::IrEdge::between(from, target, "message");
@@ -242,7 +259,30 @@ void SequenceBuilder::emit(const model::Entity& seq, const std::string& selfLine
     frame.label = fe->field("kind") == "handler" ? "on " + fe->field("failure") : fe->field("kind") + " " + fe->field("condition");
     frame.classifier = fe->field("kind");
     frame.span = {f.second, lastOrder[f.first]};
-    if (elseOrder.count(f.first)) frame.dividers = {{elseOrder[f.first], "else"}};
+    // each branch after the first drawn has its divider, with its condition; a whole behaviour draws an empty else if too,
+    // at the row of the next branch that holds something (DS-582)
+    const std::vector<std::string> sides = tree.sides(f.first);
+    const std::map<int, int>& at = opens[f.first];
+    // the first branch is off this path when it holds steps and none is drawn, or when it names a scenario of a chain and
+    // holds none; an empty first branch of a plain alt is drawn as ever
+    const bool startsLater = !at.empty() && !whole && at.begin()->first > 0 &&
+                             (!tree.firstOf(f.first, 0).empty() || (sides.size() > 2 && !tree.scenario(f.first, 0).empty()));
+    if (startsLater) {
+      const model::Entity* starts = model_.find(sides[static_cast<size_t>(at.begin()->first)]);
+      frame.label = starts->name == "else" ? "alt else" : "alt " + starts->field("condition");
+    }
+    int next = lastOrder[f.first];  // an alt that holds no message has one row, after its dividers
+    std::vector<std::pair<int, std::string>> dividers;
+    for (int side = static_cast<int>(sides.size()) - 1; side > (startsLater ? at.begin()->first : 0); --side) {
+      const model::Entity* branch = model_.find(sides[static_cast<size_t>(side)]);
+      const std::string condition = branch->field("condition");
+      const bool plainElse = branch->name == "else";  // told by what it is: an else if may say no condition
+      const auto opened = at.find(side);
+      if (opened == at.end() && (!whole || plainElse)) continue;  // an empty else says nothing, as before
+      if (opened != at.end()) next = opened->second;
+      dividers.insert(dividers.begin(), {next, plainElse ? "else" : condition.empty() ? "else if" : "else if " + condition});
+    }
+    frame.dividers = dividers;
     nodes.push_back(frame);
   }
   stack.erase(seq.id);

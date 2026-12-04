@@ -46,6 +46,8 @@ void Calls::walk(const model::Entity& sequence, const std::string& holder, May& 
           walk(sequence, sides[i], side, found);
           after = i == 0 ? side : either(after, side);  // one of its sides happens
         }
+        // a chain of else if with no plain else: none of its sides may happen (DS-582)
+        if (model_.find(sides.back())->name != "else") after = either(after, may);
       } else {
         May inside = may;
         walk(sequence, id, inside, found);

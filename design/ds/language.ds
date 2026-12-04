@@ -1330,6 +1330,33 @@ module ds {
               tests/integration/drift/ds/check/test_interfaces.cpp::TestInterfaces.TheNavigationReportsViewsWithNoWayInOrOut
           }
         }
+        requirement REQ-00810-1 {
+          tags: language, lld, sequence
+          status: draft
+          title: An alt shall take any number of else if branches before its plain else, and mean exactly the alt nested in the else of the one before
+          text:
+            alt <prose> { } else if <prose> [/ <scenario>] { } else [/ <scenario>] { }: one frame, a side per
+            branch in the order written, the plain else last and optional. What a path takes, the findings,
+            the coverage, the failures that escape, the state machine's moves and the coherence between
+            levels are those of the nested form. Only the drawing differs: one frame with a divider per
+            branch, where the nested form draws a frame inside another.
+          rationale:
+            Owner, 2026-12-03 (DS-582): a C parser's chain of four kinds of line was three frames, one
+            inside another (examples/c-inih). Before, else was followed only by a slash or a brace, so
+            else if was a syntax error and no design changes meaning. The nested form stays valid and is
+            drawn as it was. The identity of a side is its place, so an else if written before the plain
+            else moves the else's from ::b1 to ::b2.
+          verification VER-00810-1 {
+            title: Integration tests write generated sequences with else if and with nested alts and find the same paths, findings, coverage, failures and coherence, and the chain drawn in one frame
+            status: draft
+            method: test
+            tests:
+              tests/integration/drift/ds/api/test_else_if_is_nested.cpp::TestElseIfIsNested.GeneratedSequencesAnswerTheSameInBothForms
+              tests/integration/drift/ds/render/test_else_if_drawn.cpp::TestElseIfDrawn.AChainIsOneFrameWithADividerPerBranch
+              tests/integration/drift/ds/render/test_else_if_drawn.cpp::TestElseIfDrawn.AnEmptyLastElseIfHasARowInsideItsFrame
+              tests/integration/drift/ds/parse/test_grammar_corpus.cpp::TestGrammarCorpus.EveryCaseParsesToTheTreeItRecords
+          }
+        }
         requirement REQ-00065-1 {
           tags: language, lld, sequence
           status: approved
