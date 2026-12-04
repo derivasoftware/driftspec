@@ -116,6 +116,9 @@ class TestANewBuffer:
             os.makedirs(os.path.join(tmp_path, name))
             with open(os.path.join(tmp_path, name, "a.ds"), "w") as f:
                 f.write("package p {\n  requirement REQ-00001-1 {\n    title: A thing\n  }\n}\n")
+        # the server is started in another folder: it finds driftspec where this test does, also from a relative path
+        here = os.path.dirname(os.path.dirname(os.path.abspath(driftspec.__file__)))
+        monkeypatch.setenv("PYTHONPATH", here, prepend=os.pathsep)
         monkeypatch.chdir(tmp_path)
         s = lsp(str(tmp_path))
         path = os.path.join(tmp_path, "one", "a.ds")
