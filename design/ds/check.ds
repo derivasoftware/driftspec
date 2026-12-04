@@ -569,19 +569,23 @@ module ds {
       tags: rules, check
       status: draft
       @refines REQ-00096-1
-      title: The validator shall tell a rule that reads a field no kind declares and nothing writes, or compares a closed field or a kind with a value it never takes
+      title: The validator shall tell a rule that reads a field no kind declares and nothing writes when it looks like a misspelling of one that exists, or compares a closed field or a kind with a value it never takes
       text:
         A field is closed when every kind that declares it lists its values. An empty text is always allowed. So is a
-        value the design writes, though the field does not list it.
+        value the design writes, though the field does not list it. A field no kind declares and nothing writes is
+        told only when it is one letter from a field that exists, declared or written, and has three letters or
+        more; the message names that field. Any other such field is no error: it may be written later.
       rationale:
-        Such a rule can never fire, or always holds, in silence. A rule on a field nobody writes yet could also be broken
-        (holds c.mentor != ""): it is told too, which is for the Owner to decide. A misspelt relation or kind was told already (COR-04, DS-801).
+        Such a rule can never fire, or always holds, in silence. A misspelt relation or kind was told already (COR-04,
+        DS-801). The Owner, 2026-12-04: a field nobody writes yet (holds c.mentor != "") is an error only when it looks
+        like a misspelling of a field that exists; otherwise it is no error.
       verification VER-00752-1 {
         status: draft
         title: An integration test confirms a misspelt field, value and kind are told, and that fields and values that can be are not
         method: test
         tests:
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AFieldOrAValueThatCannotBeIsTold
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AFieldNobodyWritesIsToldOnlyWhenItLooksLikeAMisspelling
       }
     }
 
@@ -612,12 +616,12 @@ module ds {
       @refines REQ-00096-1
       title: A table column that reads x.id where shall keep the rows for which it finds nothing, with an empty cell
       text:
-        It writes a row for each x it finds, and the where stands right after the column. Any other where filters the rows
-        of the table. Another column that asks of an x the row did not find is empty. A filter that uses x has the column's
+        It writes a row for each x it finds, and the where stands on the column's own line. Any other where, one on the
+        line under the column too, filters the rows of the table. Another column that asks of an x the row did not find is empty. A filter that uses x has the column's
         where with it, and drops the rows that find nothing. So do columns that wait for each other's variable.
       rationale:
         The where filtered the whole table, so a requirement that nothing satisfies, the one looked for, was dropped
-        (DIA-01, DS-803).
+        (DIA-01, DS-803). The Owner, 2026-12-04: a where on the line under a column filters the whole table, as before.
       verification VER-00754-1 {
         status: draft
         title: An integration test confirms the rows a column finds nothing for are kept, one row for each it finds, and that a where of the table still filters
@@ -753,6 +757,7 @@ module ds {
       + declared(id: std::string) -> bool
       + written(field: std::string) -> bool                // whether some entity writes it
       + written(field: std::string, value: std::string) -> bool
+      + writtenFields() -> std::set<std::string>          // every field some entity writes
       + propertyOf(id: std::string, property: std::string) -> std::string {     // name(x), id(x), kind(x) (DS-403)
         @requirement REQ-00196-1
       }
@@ -838,6 +843,7 @@ module ds {
         @requirement REQ-00750-1
       }
       - validateBody(id: std::string, body: std::vector<model::Literal>, again: std::set<std::string>, out_bound: std::set<std::string>, out_told: std::set<std::string>, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
+      - misspelt(field: std::string) -> std::string     // the field that exists one letter away, or ""
       - validateRead(id: std::string, l: model::Literal) -> bool {
         @requirement REQ-00752-1
       }

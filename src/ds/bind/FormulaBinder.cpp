@@ -108,7 +108,9 @@ void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out
       // it finds nothing for (REQ-00754-1); any other where filters the rows
       std::vector<model::Literal> where = literals(c);
       const TSNode before = ts_node_prev_named_sibling(c);
-      const bool afterColumn = !ts_node_is_null(before) && TreeReader::is(before, "column") && !formula.columns.empty();
+      // only a where on the column's own line is the column's; one on the line under it filters the table (the Owner)
+      const bool afterColumn = !ts_node_is_null(before) && TreeReader::is(before, "column") && !formula.columns.empty() &&
+                               ts_node_start_point(c).row == ts_node_end_point(before).row;
       const std::string& read = afterColumn ? formula.columns.back().variable : out_entity.id;
       const bool ranged =
           std::any_of(formula.ranges.begin(), formula.ranges.end(), [&](const model::Range& r) { return r.variable == read; });

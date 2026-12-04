@@ -756,6 +756,28 @@ TEST_F(TestRuleEvaluation, AFieldOrAValueThatCannotBeIsTold) {
   EXPECT_EQ(told("never x satisfies q, x.colour = \"red\""), 0u);  // no kind declares it, but something writes it
 }
 
+// A field nobody writes yet is no error unless it looks like a misspelling of a field that exists (the Owner, for
+// REQ-00752-1): it may come later. One letter off a declared field or a written one is told, naming that field.
+TEST_F(TestRuleEvaluation, AFieldNobodyWritesIsToldOnlyWhenItLooksLikeAMisspelling) {
+  const auto told = [this](const std::string& claim) {
+    model = drift::ds::model::Model{metamodel};
+    load(
+        "package p {\n  requirement REQ-00001-1 {\n    status: draft\n    title: A thing shall be\n  }\n  module m {\n"
+        "    class A {\n      colour: red\n    }\n  }\n"
+        "  rule r {\n    @requirement REQ-00001-1\n    for requirement q in p\n    " +
+        claim + "\n  }\n}\n");
+    return messages("E-RULE-UNKNOWN");
+  };
+  EXPECT_TRUE(told("holds q.mentor != \"\"").empty());  // nobody writes a mentor yet, and it is no other field
+  EXPECT_TRUE(told("never q.ab = \"x\"").empty());      // too short to be a misspelling of anything
+  const auto statu = told("never q.statu = \"draft\"");
+  ASSERT_EQ(statu.size(), 1u);
+  EXPECT_NE(statu[0].find("'status'"), std::string::npos) << statu[0];
+  const auto colur = told("never x satisfies q, x.colur = \"red\"");  // one letter off a field only the design writes
+  ASSERT_EQ(colur.size(), 1u);
+  EXPECT_NE(colur[0].find("'colour'"), std::string::npos) << colur[0];
+}
+
 // A table's verdict of a rule (REQ-00753-1): one that was not evaluated says so, where it read holds.
 TEST_F(TestRuleEvaluation, ATableSaysWhichRulesWereNotEvaluated) {
   const auto rule = [](const std::string& name, const std::string& body) {
@@ -805,6 +827,8 @@ TEST_F(TestRuleEvaluation, AColumnThatFindsNothingKeepsItsRow) {
   EXPECT_EQ(rows("  column id: q.id\n  column by: x.id where x satisfies q\n"), all);
   EXPECT_EQ(rows("  column id: q.id\n  column by: id(x) where x satisfies q\n"), all);
   EXPECT_EQ(rows("  where x satisfies q\n  column id: q.id\n  column by: x.id\n"), (Rows{all[0], all[1]}));  // the table's where
+  // the same where on the line under the column filters the whole table, as before (the Owner)
+  EXPECT_EQ(rows("  column id: q.id\n  column by: x.id\n  where x satisfies q\n"), (Rows{all[0], all[1]}));
   EXPECT_EQ(rows("  column by: q.title\n  column id: q.id where q.title = \"two\"\n"), (Rows{{"two", "REQ-00002-1"}}));
 }
 

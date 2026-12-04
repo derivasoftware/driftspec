@@ -182,6 +182,13 @@ bool Facts::written(const std::string& field) const {
                      [&field](const auto& e) { return e.second.fields.count(field) > 0; });
 }
 
+std::set<std::string> Facts::writtenFields() const {
+  std::set<std::string> out;
+  for (const auto& e : model_.entities())
+    for (const auto& f : e.second.fields) out.insert(f.first);
+  return out;
+}
+
 bool Facts::written(const std::string& field, const std::string& value) const {
   return std::any_of(model_.entities().begin(), model_.entities().end(), [&](const auto& e) {
     const auto found = e.second.fields.find(field);

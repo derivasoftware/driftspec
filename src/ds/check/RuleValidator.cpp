@@ -2,12 +2,37 @@
 
 #include <algorithm>
 #include <map>
+#include <set>
+#include <string>
+#include <vector>
 
 #include "drift/ds/check/Solver.hpp"
 
 namespace drift {
 namespace ds {
 namespace check {
+
+namespace {
+
+// one letter added, dropped, changed, or two neighbours swapped (as Derivation's)
+bool oneEditApart(const std::string& a, const std::string& b) {
+  if (a == b) return false;
+  if (a.size() == b.size()) {
+    std::vector<std::size_t> differ;
+    for (std::size_t i = 0; i < a.size(); ++i)
+      if (a[i] != b[i]) differ.push_back(i);
+    if (differ.size() == 1) return true;
+    return differ.size() == 2 && differ[1] == differ[0] + 1 && a[differ[0]] == b[differ[1]] && a[differ[1]] == b[differ[0]];
+  }
+  const std::string& longer = a.size() > b.size() ? a : b;
+  const std::string& shorter = a.size() > b.size() ? b : a;
+  if (longer.size() != shorter.size() + 1) return false;
+  std::size_t i = 0;
+  while (i < shorter.size() && shorter[i] == longer[i]) ++i;
+  return shorter.compare(i, std::string::npos, longer, i + 1, std::string::npos) == 0;
+}
+
+}  // namespace
 
 using Form = model::LiteralForm;
 
@@ -183,7 +208,22 @@ void RuleValidator::checkVacuity(const std::string& id, const model::Formula& fo
   }
 }
 
-// A field no kind declares and no entity writes, and a value no kind's closed field takes, can never be read (REQ-00752-1)
+// The field that exists, declared by a kind or written, one letter from `field`; "" when there is none. A field of
+// fewer than three letters is too short to tell a misspelling from another word.
+std::string RuleValidator::misspelt(const std::string& field) const {
+  if (field.size() < 3) return "";
+  std::set<std::string> known = facts_.writtenFields();
+  known.insert({"name", "id"});
+  for (const auto& kind : metamodel_.kinds())
+    for (const auto& f : kind.fields)
+      if (f.name.find('*') == std::string::npos) known.insert(f.name);  // a family (local.*) is no one name
+  for (const auto& k : known)
+    if (k.size() >= 3 && oneEditApart(field, k)) return k;
+  return "";
+}
+
+// A field no kind declares and no entity writes, when it looks like a misspelling, and a value no kind's closed field
+// takes, can never be read (REQ-00752-1)
 bool RuleValidator::validateRead(const std::string& id, const model::Literal& l) {
   bool ok = true;
   const auto tell = [&](const std::string& message) {
@@ -206,7 +246,13 @@ bool RuleValidator::validateRead(const std::string& id, const model::Literal& l)
       }
     }
     if (!declared) {
-      if (!facts_.written(t.field)) tell("reads the field '" + t.field + "', which no kind declares and nothing writes");
+      // a field nobody writes may come later: it is told only when it looks like a misspelling of one that exists (Owner)
+      if (!facts_.written(t.field)) {
+        const std::string near = misspelt(t.field);
+        if (!near.empty())
+          tell("reads the field '" + t.field + "', which no kind declares and nothing writes: it looks like a misspelling of '" + near +
+               "'");
+      }
       continue;
     }
     if (!closed || (l.form != Form::Equal && l.form != Form::NotEqual)) continue;

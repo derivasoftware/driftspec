@@ -41,6 +41,7 @@ class RuleValidator {
  private:
   /// Whether what a literal reads, a field or a kind, is one that can be, and compared with a value it can take (REQ-00752-1).
   bool validateRead(const std::string& id, const model::Literal& l);
+  std::string misspelt(const std::string& field) const;
   /// The variables more than one literal of these bodies uses, or one literal and a name of the formula (REQ-00750-1).
   static std::set<std::string> usedAgain(const std::vector<std::vector<model::Literal>>& bodies, const std::vector<std::string>& named);
   bool validateBody(const std::string& id, const std::vector<model::Literal>& body, const std::set<std::string>& again,

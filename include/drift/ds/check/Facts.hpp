@@ -6,6 +6,7 @@
 #include <functional>
 #include <map>
 #include <regex>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -155,6 +156,8 @@ class Facts {
   bool written(const std::string& field) const;
   /// Whether some entity of the model writes this value in a field.
   bool written(const std::string& field, const std::string& value) const;
+  /// Every field some entity of the model writes.
+  std::set<std::string> writtenFields() const;
   /// What an entity is, as a rule reads it with name(x), id(x) or kind(x): its name, its identity or the name of its
   /// kind; "" when the model holds none of that identity (DS-403).
   std::string propertyOf(const std::string& id, const std::string& property) const;
