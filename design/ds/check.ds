@@ -539,6 +539,25 @@ module ds {
       }
     }
 
+    requirement REQ-00756-1 {
+      tags: rules, check, performance
+      status: draft
+      @refines REQ-00755-1
+      title: A pass of a recursive definition shall find the tuples of a call from any argument it knows
+      text:
+        Only there: elsewhere the order of the answers is the witness's, and the first argument finds them.
+      rationale:
+        In reaches(a, b), reaches(b, c) the new tuples are read first, so the first call knows its second argument, and read
+        every tuple for each: a chain of 240 classes took eight times what main did (w2:pC, review of !556).
+      verification VER-00756-1 {
+        status: draft
+        title: An integration test confirms the steps of a definition with two calls to itself, and of one whose step is a definition, stay within a bound
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.TheStepsOfTwoCallsStayWithinABound
+      }
+    }
+
     class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)
       @requirement REQ-00096-1
       @requirement REQ-00348-1
@@ -623,6 +642,7 @@ module ds {
       + Facts(model: model::Model, metamodel: model::Metamodel)
       + index() -> void
       + idOf(name: std::string) -> std::uint32_t
+      + placeOf(name: std::string) -> std::string
       + same(a: std::string, b: std::string) -> bool
       + kindIndex(kind: std::string) -> int
       + members(kind: int) -> std::vector<const std::string*>
@@ -686,12 +706,16 @@ module ds {
       - table_: std::vector<std::uint32_t>                    // row + 1 by hash of the places; never the order rows are read in
       - order_: std::vector<std::uint32_t>
       - sorted_: std::size_t
+      - owns many byName_: std::vector<ByName>                          // by position: each name's tuples
       + Extension(names: std::vector<std::string>)
       + insert(tuple: std::vector<const std::string*>) -> bool
       + size() -> std::size_t
       + arity() -> std::size_t
       + row(k: std::size_t) -> const std::string* const*
       + inserted(k: std::size_t) -> const std::string* const*
+      + with(position: std::size_t, name: std::string) -> std::vector<std::uint32_t> {
+        @requirement REQ-00756-1
+      }
       + lowerBound(first: std::string) -> std::size_t
       - at(row: std::uint32_t) -> const std::string* const*
       - before(a: std::string, b: std::string) -> bool
@@ -872,6 +896,12 @@ module ds {
       + relations: std::vector<int>                                // per literal: its relation's index; -1 for none (DS-765)
       + kinds: std::vector<int>                                    // per literal: its kind's index; -1 for none (DS-765)
       + patterns: std::vector<const std::regex*>                   // per literal: the pattern a match compiled to, looked up once (DS-706)
+    }
+
+    dataclass ByName {                       // each name's tuples at one position, and how many tuples are in it (DS-834)
+      @requirement REQ-00756-1
+      + rows: std::unordered_map<const std::string*, std::vector<std::uint32_t>>
+      + done: std::size_t
     }
 
     dataclass FreshRows {                    // what one call of a body reads in a pass of a recursive definition (DS-834)

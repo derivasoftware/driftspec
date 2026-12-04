@@ -697,4 +697,29 @@ TEST_F(TestRuleEvaluation, TheStepsOfARecursiveDefinitionGrowWithWhatItFinds) {
   EXPECT_LT(large, 5 * small) << small << " steps for 60 classes, " << large << " for 120";
 }
 
+// A pass finds a call's tuples from any argument it knows (REQ-00756-1): two calls to itself, and a step that is a definition.
+TEST_F(TestRuleEvaluation, TheStepsOfTwoCallsStayWithinABound) {
+  const auto steps = [this](const std::string& body, int n) {
+    model = drift::ds::model::Model{metamodel};
+    std::string classes;
+    for (int i = 0; i < n; ++i) classes += "    class C" + std::to_string(i) + (i ? " : C" + std::to_string(i - 1) : "") + " { }\n";
+    load("package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n" + classes +
+         "    definition step(a, b) {\n      if a inherits b\n    }\n"
+         "    definition up(a, b) {\n      if step(a, b)\n      if " +
+         body +
+         "\n    }\n"
+         "    rule r {\n      @requirement REQ-00001-1\n      for class c in p\n      never up(c, c)\n    }\n  }\n}\n");
+    const drift::ds::check::Resolver resolver(model);
+    drift::ds::check::Evaluator evaluator(model, metamodel, resolver);
+    evaluator.run();
+    return evaluator.steps();
+  };
+  for (const std::string body : {"step(a, c), up(c, b)", "up(a, c), step(c, b)"}) {
+    const std::size_t small = steps(body, 60), large = steps(body, 120);
+    EXPECT_LT(large, 5 * small) << body << " " << small << " " << large;
+  }
+  const std::size_t small = steps("up(a, c), up(c, b)", 60), large = steps("up(a, c), up(c, b)", 120);
+  EXPECT_LT(large, 10 * small) << small << " " << large;  // every split of every pair: the cube of the chain
+}
+
 }  // namespace

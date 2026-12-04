@@ -376,11 +376,21 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
       if (ext->size() > 0 && ext->arity() != l.terms.size()) break;
       std::vector<int> set;  // the slots a tuple filled, one buffer for the walk
       const bool only = fresh && fresh->literal == at && !l.negated;
-      const std::size_t last = only ? fresh->to : ext->size();
-      for (std::size_t k = only ? fresh->from : byFirst ? ext->lowerBound(*fixed.front().second) : 0; k < last; ++k) {
+      // a pass reads its answers as a set, so any fixed argument finds its tuples, in whatever order they came in; elsewhere
+      // the order is the witness's, and only the first argument finds them
+      const std::vector<std::uint32_t>* listed = nullptr;
+      if (fresh && !only && !byFirst && !l.negated && !fixed.empty() && ext->size() > 0) {
+        for (const auto& f : fixed) {
+          const std::string* place = facts_.placeOf(f.second);
+          const std::vector<std::uint32_t>& rows = ext->with(f.first, place);
+          if (!listed || rows.size() < listed->size()) listed = &rows;
+        }
+      }
+      const std::size_t last = listed ? listed->size() : only ? fresh->to : ext->size();
+      for (std::size_t k = listed ? 0 : only ? fresh->from : byFirst ? ext->lowerBound(*fixed.front().second) : 0; k < last; ++k) {
         ++steps_;
-        const std::string* const* tuple = only ? ext->inserted(k) : ext->row(k);
-        if (byFirst && !only && !facts_.same(tuple[0], fixed.front().second)) break;
+        const std::string* const* tuple = listed ? ext->inserted((*listed)[k]) : only ? ext->inserted(k) : ext->row(k);
+        if (byFirst && !only && !listed && !facts_.same(tuple[0], fixed.front().second)) break;
         bool fits = true;
         for (std::size_t f = 0; f < fixed.size() && fits; ++f) fits = facts_.same(tuple[fixed[f].first], fixed[f].second);
         if (!fits) continue;
