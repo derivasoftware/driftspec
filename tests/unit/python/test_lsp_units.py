@@ -10,9 +10,9 @@ from lsprotocol import types as lsp
 
 import driftspec
 import driftspec.lsp as server
-from driftspec.lsp import DesignServer, Editor, Kinds, holds_ds, is_index, location_of, main, on_disk, optional, path_of, range_of, uri_of
+from driftspec.lsp import DesignServer, Editor, Kinds, holds_ds, is_index, location_of, main, on_disk, on_windows_drive, optional, path_of, range_of, uri_of
 
-__covers__ = (DesignServer, Editor, Kinds, path_of, uri_of, holds_ds, location_of, range_of, is_index, on_disk, optional, main)
+__covers__ = (DesignServer, Editor, Kinds, path_of, uri_of, holds_ds, location_of, range_of, is_index, on_disk, on_windows_drive, optional, main)
 
 DESIGN = (
     "package p {\n"
@@ -87,6 +87,11 @@ class TestPaths:
     def test_a_buffer_that_is_no_file_is_named_by_its_uri(self):
         assert not on_disk("untitled:Untitled-1") and on_disk("file:///a.ds") and on_disk("/a.ds")
         assert path_of("untitled:Untitled-1") == uri_of("untitled:Untitled-1") == "untitled:Untitled-1"
+
+    def test_a_windows_drive_starts_a_path_and_no_scheme_does(self):  # DS-844
+        assert on_windows_drive("C:/work/a.ds") and on_windows_drive("d:\\a.ds")
+        assert not on_windows_drive("file:///C:/a.ds") and not on_windows_drive("untitled:Untitled-1")
+        assert not on_windows_drive("/home/a.ds") and not on_windows_drive("C:")
 
     def test_a_folder_holds_ds_when_a_file_in_it_ends_so(self, project):
         _, design, _ = project
