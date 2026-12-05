@@ -160,18 +160,20 @@ module ds {
           The W-REF-UNDECLARED of a link nobody declares ends with "did you mean X?" when the workspace declares a name of
           the kind the link expects (a behaviour's subject: a class, a method or a function) spelled the same in other
           capitals, or one letter added, dropped, changed or two neighbours swapped; of several, the one nearest to where
-          the link stands. When none is, the finding is as before.
+          the link stands. An artefact's id is only taken with two neighbours swapped: another digit names another
+          artefact, so REQ-00099-1 is never told REQ-00098-1. When none is, the finding is as before.
         rationale:
           DS-906, found by the blind skill tests: a misspelt name said only that it was declared nowhere, while ds manual
           already names the topic meant (DS-855).
         verification VER-00850-1 {
-          title: Integration tests check a misspelt annotation, a misspelt behaviour's subject and a name with nothing near
+          title: Integration tests check a misspelt annotation, a misspelt behaviour's subject, an id one digit off from another and a name with nothing near
           status: draft
           method: test
           tests:
             tests/integration/drift/ds/check/test_did_you_mean.cpp::TestDidYouMean.AMisspeltAnnotationNamesTheArtefactMeant
             tests/integration/drift/ds/check/test_did_you_mean.cpp::TestDidYouMean.AMisspeltSubjectNamesTheMethodMeant
             tests/integration/drift/ds/check/test_did_you_mean.cpp::TestDidYouMean.ANameWithNothingNearIsSaidAsBefore
+            tests/integration/drift/ds/check/test_did_you_mean.cpp::TestDidYouMean.AnIdOneDigitOffIsNotToldTheOtherArtefact
         }
       }
       constraint CST-00002-1 {

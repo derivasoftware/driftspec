@@ -50,6 +50,14 @@ TEST_F(TestDidYouMean, AMisspeltSubjectNamesTheMethodMeant) {
   EXPECT_TRUE(endsWith(said[0], ": did you mean Cart::checkout?")) << said[0];
 }
 
+TEST_F(TestDidYouMean, AnIdOneDigitOffIsNotToldTheOtherArtefact) {
+  const auto said = undeclared(
+      "package shop {\n  requirement REQ-00098-1 {\n    status: draft\n    title: The cart shall hold items\n  }\n"
+      "  class Cart {\n    @requirement REQ-00099-1\n  }\n}\n");
+  ASSERT_EQ(said.size(), 1u);
+  EXPECT_EQ(said[0].find("did you mean"), std::string::npos) << said[0];
+}
+
 TEST_F(TestDidYouMean, ANameWithNothingNearIsSaidAsBefore) {
   const auto said = undeclared("package shop {\n  class Cart {\n    @requirement REQ-00099-1\n  }\n}\n");
   ASSERT_EQ(said.size(), 1u);

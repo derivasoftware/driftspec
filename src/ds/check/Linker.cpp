@@ -83,8 +83,9 @@ void Linker::defineLoneExtensions() {
 }
 
 // the declared name a reference nobody declares was most likely meant to be (DS-906): one of the kind it expects (a
-// behaviour's subject may be a class, a method or a function), spelled the same in other capitals or one letter off,
-// the nearest to where the reference stands; "" when none is
+// behaviour's subject may be a class, a method or a function), spelled the same in other capitals or one letter off
+// (an artefact's id: two neighbours swapped, as another digit is another artefact), the nearest to where the
+// reference stands; "" when none is
 std::string Linker::nearestDeclared(const bind::Reference& reference, const model::Entity& expected) const {
   const auto lower = [](std::string s) {
     for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
@@ -103,7 +104,10 @@ std::string Linker::nearestDeclared(const bind::Reference& reference, const mode
     if (!kind) continue;
     const std::string own = metamodel_->isArtefact(e.kind) ? model::ArtefactName(e.id).withoutRevision().text() : e.id;
     const std::string name = lower(own.substr(own.rfind(':') == std::string::npos ? 0 : own.rfind(':') + 1));
-    if (name != wanted && !model::Spelling::oneEditApart(name, wanted)) continue;
+    // an artefact's id is digits, and another digit is another artefact: only two neighbours swapped is a slip
+    const bool near =
+        metamodel_->isArtefact(e.kind) ? model::Spelling::swapApart(name, wanted) : model::Spelling::oneEditApart(name, wanted);
+    if (name != wanted && !near) continue;
     std::size_t common = 0;  // the characters its identity shares with where the reference stands, from the start
     while (common < e.id.size() && common < expected.id.size() && e.id[common] == expected.id[common]) ++common;
     if (best == nullptr || common > shared) {
