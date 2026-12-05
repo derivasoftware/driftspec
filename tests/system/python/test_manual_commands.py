@@ -50,4 +50,4 @@ class TestManualCommands:
                 done = run(command, cwd)
                 assert (done.stdout + done.stderr).splitlines() == printed.splitlines(), command
                 shown.append(command.split()[1])
-        assert shown == ["check", "query", "query", "query"]
+        assert shown == ["check", "check", "query", "query", "query"]  # the first design checks clean (DS-898)

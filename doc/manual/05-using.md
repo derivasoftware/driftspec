@@ -67,6 +67,13 @@ diagram CL_Library {
 }
 ```
 
+It checks clean: no finding, nothing open.
+
+```
+$ ds check library
+17 entities · 0 expected · 21 relations · 0 findings
+```
+
 - **Classes live in a module**, and a module in a package: `lib@books::Library` is the class
   `Library` of the module `books` of the package `lib`.
 - **A sequence is written beside its method's class**, `sequence Library::borrow`: `self ->`
