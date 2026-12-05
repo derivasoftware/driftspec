@@ -27,25 +27,25 @@ Manual::Manual(const Metamodel& metamodel) : metamodel_(metamodel), commands_(bu
 std::vector<CommandSpec> Manual::buildCommands() {
   return {
       {"check",
-       "ds check <workspace> [--json]",
+       "ds check <workspace> [--json] [-j N]",
        "the findings of a workspace, then the counts of its model",
        {{0, "no error among the findings (warnings may be)"},
         {1, "an error is among the findings"},
         {2, "bad usage, or no workspace at the path"}}},
       {"export",
-       "ds export <workspace>",
+       "ds export <workspace> [-j N]",
        "the model as JSON: entities, relations, findings and its metamodel",
        {{0, "the model, even with findings"}, {2, "bad usage, or no workspace at the path"}}},
       {"render",
        "ds render <workspace|ir.json> [diagram] [-f html|json|svg|text|cells|ir|layout] [-w N] [-o file] [--embed [--height N]] [--css "
-       "file]",
+       "file] [-j N]",
        "the whole model in the viewer (html, the default), its scene (json), or one diagram drawn (svg, text, cells) or as its data "
        "(ir, layout)",
        {{0, "drawn"},
         {1, "no such diagram, or a file of the workspace does not read whole: a drawing is not made of what did not parse"},
         {2, "bad usage (a format that needs a diagram without one), or nothing to read at the path"}}},
       {"query",
-       "ds query <workspace> <question> [subject] [--json]",
+       "ds query <workspace> <question> [subject] [--json] [-j N]",
        // the usage of the one table of questions, which the query reads too (DS-436, DS-474)
        "ask the model: " + usage(),
        {{0, "answered"},
@@ -54,7 +54,9 @@ std::vector<CommandSpec> Manual::buildCommands() {
       {"manual",
        "ds manual [topic] [--json]",
        "this manual: the index, a kind (class, sequence...), a finding code (W-REF-UNDECLARED...), annotations, commands or codes",
-       {{0, "the page"}, {1, "no such topic"}, {2, "bad usage"}}},
+       {{0, "the page"},
+        {1, "no such topic: it names the one meant if written in other capitals or one letter off, else lists them"},
+        {2, "bad usage"}}},
       {"skill",
        "ds skill print | ds skill install [--dir PATH]",
        "a skill on how to use ds, made from this manual, for an agent: printed, or written as SKILL.md in "

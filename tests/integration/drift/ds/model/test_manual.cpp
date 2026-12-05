@@ -116,8 +116,9 @@ TEST_F(TestManual, EveryFormAHintTeachesParses) {
        "package p {\n  module m {\n    class A {\n    }\n    rule r1 {\n      for class c in p@m\n      holds c = p@m::A\n    }\n"
        "    rule r2 {\n      for class c in p@m\n      never c = p@m::A\n    }\n  }\n}\n"},
       {"W-DEFINITION-NO-CASE",
-       {"if <literals>"},
-       "package p {\n  module m {\n    class A {\n    }\n    definition d(x) {\n      if x = p@m::A\n    }\n  }\n}\n"},
+       {"if m in c, m uses x"},
+       "package p {\n  module m {\n    class A {\n      + a: B\n    }\n    class B {\n    }\n    definition depends(c, x) {\n"
+       "      if m in c, m uses x\n    }\n  }\n}\n"},
       {"W-USECASE-OUTCOME-UNHANDLED",
        {"sequence <interface>::<operation> / <outcome>"},
        "package p {\n  interface api {\n    operation go() -> void\n  }\n  sequence api::go / refused { }\n}\n"},
@@ -200,6 +201,17 @@ TEST_F(TestManual, EveryTopicHasAPageAndAnUnknownOneHasNone) {
   EXPECT_NE(grammar.find("class         requirement, constraint, method, attribute, operator, rule, definition"), std::string::npos);
   EXPECT_NE(grammar.find("method        requirement, constraint, rule"), std::string::npos);  // as the grammar lets it (DS-121)
   EXPECT_TRUE(manual.page("weather").empty());
+  for (const auto& c : manual.commands())
+    if (c.name != "manual" && c.name != "skill")
+      EXPECT_NE  // each that reads a workspace takes -j N (DS-855); the manual and the skill read none (DS-898)
+          (c.synopsis.find("[-j N]"), std::string::npos)
+          << c.name;
+  for (const char* code : {"W-SCENARIO-TWICE", "W-STATE-IMPOSSIBLE", "W-DEFINITION-NO-CASE"}) {  // each says what to write
+    const std::string page = manual.page(code);
+    const std::size_t todo = page.find("What to do:");
+    ASSERT_NE(todo, std::string::npos) << code;
+    EXPECT_GT(page.size() - todo, 60U) << code;
+  }
 }
 
 /// The questions ds query answers are the manual's one table (DS-436, DS-474): each with the subject it takes and what
