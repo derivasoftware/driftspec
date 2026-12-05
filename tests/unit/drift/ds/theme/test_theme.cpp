@@ -49,7 +49,7 @@ TEST(TestTheme, EveryTerminalCodeHasTheColourOfItsFirstRole) {
   EXPECT_EQ(c.at("35"), rgb("badge-abstract"));
   EXPECT_EQ(c.at("2"), 0x6a6a6au);  // the playground's muted
   EXPECT_EQ(c.size(), 6u);
-  EXPECT_EQ(theme.sgr(drift::core::theme::Role::changed), "33");
+  EXPECT_EQ(theme.sgr(drift::core::theme::Role::protectedMember), "33");
 }
 
 }  // namespace
