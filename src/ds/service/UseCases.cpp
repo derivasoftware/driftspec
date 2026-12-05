@@ -1,17 +1,20 @@
 #include "drift/ds/service/UseCases.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <set>
 
 #include "drift/core/emit/NotImplemented.hpp"
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/parse/Parser.hpp"
 #include "drift/core/render/Text.hpp"
+#include "drift/core/text/Text.hpp"
 #include "drift/ds/export/JsonExport.hpp"
 #include "drift/ds/format/DescriptionFactory.hpp"
 #include "drift/ds/format/FormatFactory.hpp"
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Manual.hpp"
+#include "drift/ds/model/Spelling.hpp"
 #include "drift/ds/model/Walkthroughs.hpp"
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
 #include "drift/ds/render/Drawings.hpp"
@@ -115,7 +118,7 @@ Outcome SeeDesign::page(const model::Model& model, const Request& request, drift
   // a page whose scene has a walkthrough carries every diagram drawn as render draws it in svg, the cards its steps
   // show (DS-470); any other page is written as it was
   const scene::SceneDocument document = viewer(model);
-  if (!document.walkthroughs.empty()) options.drawings = render::Drawings::of(model, metamodel_, look_);
+  if (!document.walkthroughs.empty()) options.drawings = render::Drawings::of(model, metamodel_, look_, request.getOr("workspace", ""));
   // the page is the scene in JSON inside its template: the scene and the focus travel compact inside it, written into
   // a sink of their own; the page, written whole, is handed to the sink lent
   const auto inside = drift::core::emit::SinkFactory::json(false);
@@ -130,37 +133,64 @@ Outcome SeeDesign::drawn(const model::Model& model, const std::string& format, c
     const std::string why = unread(model, name, request.getOr("workspace", ""));
     if (!why.empty()) return {"no-diagram", why};
   }
-  if (format == "svg" || format == "text") {
-    // a drawing, drawn here and handed to the sink as it is: a bridge until a figure is described as marks (DS-463)
-    const std::optional<std::string> drawing = picture(model, format, name, request);
-    if (!drawing) return {"no-diagram", "no diagram named " + name};
-    sink.verbatim(*drawing);
+  // a walkthrough is no single picture (DS-857): as text it is its steps, numbered; any other drawing is asked of its page
+  for (const model::Walkthrough& walk : model::Walkthroughs::of(model)) {
+    if (walk.name != name) continue;
+    if (format != "text") {
+      const std::string workspace = request.getOr("workspace", "<workspace>");
+      throw BadRequest("a walkthrough is no single drawing: ds render " + workspace + " -f html shows it in its page, ds render " +
+                       workspace + " " + name + " -f text lists its steps");
+    }
+    sink.verbatim(steps(walk));
     return {"default"};
   }
-  const std::optional<drift::core::render::IrDocument> document = diagram(model, name);
+  std::optional<drift::core::render::IrDocument> document = diagram(model, name);
   if (!document) return {"no-diagram", "no diagram named " + name};
+  render::Drawings::fromWorkspace(request.getOr("workspace", ""), *document);
+  const std::string said = warning(*document);
+  if (format == "svg" || format == "text") {
+    // a drawing, drawn here and handed to the sink as it is: a bridge until a figure is described as marks (DS-463)
+    sink.verbatim(picture(*document, format, request));
+    return {"default", said};
+  }
   // each is handed the document (DS-458): the sink lent receives the drawing alone, never read back
   if (format == "ir") {
     format::DescriptionFactory::ir(*document)->describe(sink);
-    return {"default"};
+    return {"default", said};
   }
   const int width = request.number("width", "0");
   const auto description = format == "layout" ? format::DescriptionFactory::layout(*document, look_, width)
                                               : format::DescriptionFactory::cells(*document, look_, width);
   description->describe(sink);
-  return {"default"};
+  return {"default", said};
 }
 
-std::optional<std::string> SeeDesign::picture(const model::Model& model, const std::string& format, const std::string& name,
-                                              const Request& request) const {
-  if (format == "svg") {  // the one path from a diagram to its svg, as a walkthrough's cards take it (DS-470)
-    const std::string drawing = render::Drawings::svg(model, metamodel_, look_, name, request.number("width", "0"));
-    if (drawing.empty()) return std::nullopt;
-    return drawing;
+std::string SeeDesign::steps(const model::Walkthrough& walk) {
+  std::string out = (walk.title.empty() ? walk.name : walk.title) + "\n";
+  for (const model::WalkStep& step : walk.steps) {
+    out += "\n" + std::to_string(step.n) + ". " + step.title + "\n";
+    out += "   shows " + step.show + (step.scenario.empty() ? "" : " / " + step.scenario) + "\n";
+    for (const std::string& line : drift::core::text::wrap(step.text, 76)) out += "   " + line + "\n";
   }
-  const std::optional<drift::core::render::IrDocument> document = diagram(model, name);
-  if (!document) return std::nullopt;
-  return drift::core::render::Text(look_.theme(), look_.notation()).render(*document, request.flag("color"), request.number("width", "0"));
+  return out;
+}
+
+std::string SeeDesign::warning(const drift::core::render::IrDocument& document) const {
+  std::string said;
+  const std::string& name = document.title;
+  const model::FieldSpec* spec = metamodel_.fieldOf(model::Kind::Diagram, "kind");
+  if (spec && std::find(spec->values.begin(), spec->values.end(), document.kind) == spec->values.end())
+    said = name + ": " + document.kind + " is not a kind of diagram; drawn as a class diagram";
+  const bool table = document.table && !document.table->columns.empty() && !document.table->rows.empty();
+  if (!table && document.nodes.empty() && document.edges.empty() && !document.notice.empty())
+    said += (said.empty() ? "" : "\n") + name + " is empty: " + document.notice;
+  return said;
+}
+
+std::string SeeDesign::picture(const drift::core::render::IrDocument& document, const std::string& format, const Request& request) const {
+  const int width = request.number("width", "0");
+  if (format == "svg") return render::Drawings::svg(document, look_, width);  // as a walkthrough's cards are drawn (DS-470)
+  return drift::core::render::Text(look_.theme(), look_.notation()).render(document, request.flag("color"), width);
 }
 
 // ---- UC-00004-1 ------------------------------------------------------------------------------------------------
@@ -203,9 +233,23 @@ Outcome LearnLanguage::run(const model::Model&, const Request& request, drift::c
   const model::Manual book(metamodel_);
   const std::string text = book.page(topic);
   if (text.empty()) {
-    std::string topics;
-    for (const auto& t : book.topics()) topics += " " + t;
-    return {"no-topic", "no page '" + topic + "' in the manual; there are:" + topics};
+    // a topic written in other capitals or one letter off is named, and the topics come a line at a time (DS-855)
+    const auto lower = [](std::string s) {
+      for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+      return s;
+    };
+    std::string topics, line, near;
+    for (const auto& t : book.topics()) {
+      if (lower(t) == lower(topic)) return {"no-topic", "no page '" + topic + "' in the manual: did you mean " + t + "?"};
+      if (near.empty() && t.size() >= 3 && model::Spelling::oneEditApart(lower(topic), lower(t))) near = t;
+      if (!line.empty() && line.size() + t.size() > 100) {
+        topics += "\n" + line;
+        line.clear();
+      }
+      line += (line.empty() ? "  " : " ") + t;
+    }
+    if (!near.empty()) return {"no-topic", "no page '" + topic + "' in the manual: did you mean " + near + "?"};
+    return {"no-topic", "no page '" + topic + "' in the manual; there are:" + topics + "\n" + line};
   }
   sink.beginRecord();
   if (const drift::core::finding::CodeRow<drift::ds::model::Code>* c = metamodel_.codeOf(topic)) {
@@ -286,7 +330,7 @@ void PlayDesign::manual(const std::string& topic, drift::core::emit::ISink& sink
   if (topic.empty()) {
     sink.field("topics").beginList();
     for (const auto& t : book.topics()) sink.value(t);
-    sink.endList();
+    sink.endList().field("version").value(metamodel_.version());  // the driftspec this engine is (DS-825)
   }
   sink.endRecord().endRecord();
 }

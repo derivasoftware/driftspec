@@ -2,7 +2,10 @@
 
 import os
 import shutil
+import subprocess
+import sys
 
+import driftspec
 import pytest
 
 from conftest import ROOT, uri
@@ -50,14 +53,14 @@ class TestLanguageServer:
         assert drawn["title"] == "hola@core::Greeter" and "Greeter" in drawn["text"]
 
     @pytest.mark.parametrize("command", ["driftspec.draw", "driftspec.view"])
-    @pytest.mark.parametrize("rest", [[], [0], ["x", 0], [0, -1], [0, True]])
+    @pytest.mark.parametrize("rest", [[], [0], ["x", 0], [0, -1], [0, True], [0, 0, "abc"]])
     def test_a_command_without_its_place_is_told_what_it_takes(self, server, command, rest):
         root, s = server
         path = os.path.join(root, "server", "Server.ds")
         open_file(s, path)
         rid = s.send("workspace/executeCommand", {"command": command, "arguments": [uri(path), *rest]}, request=True)
         error = s.until(lambda m: m.get("id") == rid)["error"]
-        assert error["code"] == -32602 and "[uri, line, character]" in error["message"]
+        assert error["code"] == -32602 and ("the width" if len(rest) == 3 else "[uri, line, character]") in error["message"]
         assert "Traceback" not in str(error)
 
     def test_the_outline_lists_every_declaration_of_the_file(self, server):
@@ -88,6 +91,94 @@ class TestLanguageServer:
         path = os.path.join(root, "requirements.ds")
         open_file(s, path)
         assert not any(d["code"] == "E-DUPLICATE-IDENTITY" for d in diagnostics_of(s, path))
+
+
+class TestANewBuffer:
+    NEW = "untitled:Untitled-1"
+
+    def published(self, s, method, params):
+        """What the server publishes for one notification: everything up to its answer to a request sent after it."""
+        s.send(method, params)
+        rid = s.send("textDocument/documentSymbol", {"textDocument": {"uri": self.other}}, request=True)
+        said = {}
+
+        def seen(m):
+            if m.get("method") == "textDocument/publishDiagnostics":
+                said[m["params"]["uri"]] = [d["code"] for d in m["params"]["diagnostics"]]
+            return m.get("id") == rid
+
+        s.until(seen)
+        return said
+
+    def test_is_a_design_of_its_own_until_it_is_closed(self, tmp_path, lsp, monkeypatch):
+        # two designs that declare the same thing, in the folder the server is started in, as an editor starts it
+        for name in ("one", "two"):
+            os.makedirs(os.path.join(tmp_path, name))
+            with open(os.path.join(tmp_path, name, "a.ds"), "w") as f:
+                f.write("package p {\n  requirement REQ-00001-1 {\n    title: A thing\n  }\n}\n")
+        # the server is started in another folder: it finds driftspec where this test does, also from a relative path
+        here = os.path.dirname(os.path.dirname(os.path.abspath(driftspec.__file__)))
+        monkeypatch.setenv("PYTHONPATH", here, prepend=os.pathsep)
+        monkeypatch.chdir(tmp_path)
+        s = lsp(str(tmp_path))
+        path = os.path.join(tmp_path, "one", "a.ds")
+        self.other = uri(path)
+        open_file(s, path)
+        diagnostics_of(s, path)
+        said = self.published(s, "textDocument/didOpen", {"textDocument": {
+            "uri": self.NEW, "languageId": "driftspec", "version": 1, "text": "package q {\n  clas A {\n  }\n}\n"}})
+        assert set(said) == {self.NEW} and said[self.NEW][0] == "E-SYNTAX"
+        names = s.call("textDocument/documentSymbol", {"textDocument": {"uri": self.NEW}})
+        assert all(n["location"]["uri"] == self.NEW for n in names)
+        assert self.published(s, "textDocument/didClose", {"textDocument": {"uri": self.NEW}}) == {self.NEW: []}
+
+
+class TestTheCommandLine:
+    @pytest.mark.parametrize("flag, says", [("--version", driftspec.__version__), ("--help", "prints this text and ends")])
+    def test_says_its_version_and_its_help_and_ends(self, flag, says):
+        done = subprocess.run([sys.executable, "-m", "driftspec.lsp", flag], input="", capture_output=True, text=True, timeout=120)
+        assert done.returncode == 0 and says in done.stdout
+
+
+class TestCompletionFitsThePlace:
+    @pytest.fixture
+    def shop(self, tmp_path, lsp):
+        root = os.path.join(tmp_path, "shop")
+        shutil.copytree(os.path.join(ROOT, "examples", "shop"), root)
+        path = os.path.join(root, "shop.ds")
+        return path, open(path).read(), lsp(root)
+
+    def labels(self, shop, after, typed):
+        """What is offered where `typed` is written on a line of its own after the line that holds `after`."""
+        path, text, s = shop
+        lines = text.split("\n")
+        at = next(i for i, l in enumerate(lines) if after in l) + 1
+        lines.insert(at, typed)
+        s.send("textDocument/didOpen", {"textDocument": {"uri": uri(path), "languageId": "driftspec", "version": 1,
+                                                         "text": "\n".join(lines)}})
+        found = s.call("textDocument/completion", {"textDocument": {"uri": uri(path)},
+                                                   "position": {"line": at, "character": len(typed)}})
+        return {i["label"]: i.get("detail") for i in found["items"]}
+
+    def test_after_an_annotation_only_what_it_may_name(self, shop):
+        labels = self.labels(shop, "class Desk", "        @requirement ")
+        assert {"REQ-00001-1", "SREQ-00001-1"} <= set(labels) and set(labels.values()) == {"requirement"}
+
+    def test_after_an_arrow_who_a_message_can_go_to(self, shop):
+        labels = self.labels(shop, "local desk: shop@sales@desk::Desk", "    self -> ")
+        assert labels["desk"] == "local" and labels["item"] == "parameter"
+        assert not [l for l in labels if l.startswith(("REQ-", "SREQ-", "VER-", "UC-"))]
+
+    def test_an_attribute_is_a_receiver_too(self, shop):
+        assert self.labels(shop, "sequence Desk::sell", "        self -> ")["counter"] == "attribute"
+
+    def test_in_a_frame_of_a_sequence_still_its_names(self, shop):
+        labels = self.labels(shop, "opt the warehouse does not hold it", "          self -> ")
+        assert labels["counter"] == "attribute"
+
+    def test_elsewhere_as_before(self, shop):
+        labels = self.labels(shop, "module desk", "    ")
+        assert "class" in labels and labels.get("Desk") == "class"
 
 
 class TestSeverityThroughTheTable:

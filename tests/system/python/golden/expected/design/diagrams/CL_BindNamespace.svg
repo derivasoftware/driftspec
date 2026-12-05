@@ -10,7 +10,7 @@
     --pr-port-in: #2563eb; --pr-port-out: #c2730a; --pr-focus: #c2730a; --pr-dimmed: .25;
     --pr-stroke-width: 1; --pr-container-stroke-width: 1; --pr-edge-width: 1; --pr-edge-hit: 12;
     --pr-line-requirement: #168a4d; --pr-line-constraint: #7a3fd6; --pr-line-usecase: #0b8794; --pr-line-verification: #1f6fd6; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-diagram { --pr-text: #e9e9e9; --pr-muted: #929292; --pr-stroke: #5a5a5a; --pr-edge: #5a5a5a; --pr-box-fill: #202020; --pr-container-fill: #1b1b1b; --pr-container-stroke: #333333;
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-diagram, .pr-diagram:root:not([data-theme="light"]) { --pr-text: #e9e9e9; --pr-muted: #929292; --pr-stroke: #5a5a5a; --pr-edge: #5a5a5a; --pr-box-fill: #202020; --pr-container-fill: #1b1b1b; --pr-container-stroke: #333333;
     --pr-note-fill: #2a2a2a; --pr-note-stroke: #333333; --pr-head-class: #202020; --pr-head-interface: #202020; --pr-head-enum: #202020; --pr-head-function: #202020; --pr-head-abstract: #202020;
     --pr-badge-class: #a5b4fc; --pr-badge-interface: #f9a8d4; --pr-badge-enum: #6ee7b7; --pr-badge-function: #929292; --pr-badge-abstract: #a5b4fc; --pr-badge-dataclass: #fcd34d; --pr-badge-requirement: #cbd5e1; --pr-badge-verification: #6ee7b7; --pr-badge-constraint: #fcd34d;
     --pr-name: #e9e9e9; --pr-type: #4ec9b0; --pr-param: #9cdcfe; --pr-punct: #929292; --pr-vis-public: #56c271; --pr-vis-private: #f0616d; --pr-vis-protected: #e6c84a; --pr-vis-package: #929292; --pr-port-in: #60a5fa; --pr-port-out: #fbbf24; --pr-focus: #fbbf24; --pr-dimmed: .3; --pr-line-requirement: #4fd08a; --pr-line-constraint: #b58cff; --pr-line-usecase: #36c9d6; --pr-line-verification: #5aa9ff; } }
@@ -75,6 +75,22 @@
   .pr-diagram marker path { fill: var(--pr-box-fill); stroke: var(--pr-edge); }
   .pr-diagram marker .pr-filled { fill: var(--pr-edge); }
   .pr-diagram marker .pr-open { fill: none; }
+  .pr-diagram { --pr-added: #15803d; --pr-removed: #b91c1c; --pr-changed: #b45309; --pr-renamed: #1d4ed8; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-diagram, .pr-diagram:root:not([data-theme="light"]) { --pr-added: #4ade80; --pr-removed: #f87171; --pr-changed: #fbbf24; --pr-renamed: #93c5fd; } }
+  [data-theme="dark"] .pr-diagram { --pr-added: #4ade80; --pr-removed: #f87171; --pr-changed: #fbbf24; --pr-renamed: #93c5fd; }
+  .pr-diagram .pr-change-added > rect { stroke: var(--pr-added); stroke-width: 2; }
+  .pr-diagram .pr-change-added .pr-header { fill: var(--pr-added); }
+  .pr-diagram .pr-change-removed > rect { stroke: var(--pr-removed); stroke-dasharray: 5 3; }
+  .pr-diagram .pr-change-removed text { fill: var(--pr-removed); opacity: .8; }
+  .pr-diagram .pr-change-removed .pr-head { fill: none; }
+  .pr-diagram .pr-change-changed > rect { stroke: var(--pr-changed); stroke-width: 2; }
+  .pr-diagram .pr-change-changed .pr-header { fill: var(--pr-changed); }
+  .pr-diagram .pr-change-renamed > rect { stroke: var(--pr-renamed); stroke-width: 2; }
+  .pr-diagram .pr-change-renamed .pr-header { fill: var(--pr-renamed); }
+  .pr-diagram .pr-edge-change-added { stroke: var(--pr-added); stroke-width: 2; }
+  .pr-diagram .pr-edge-change-removed { stroke: var(--pr-removed); stroke-dasharray: 3 3; }
+  .pr-diagram .pr-edge-change-added + text, .pr-diagram .pr-edge-change-removed + text { font-weight: 700; }
+  .pr-diagram .pr-edge-change-changed { stroke: var(--pr-changed); stroke-width: 2; } .pr-diagram .pr-edge-change-renamed { stroke: var(--pr-renamed); stroke-width: 2; }
 </style>
 <defs>
   <marker id="prwu8bdj-tri" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" orient="auto"><path d="M1,1 L13,6 L1,11 Z"/></marker>
@@ -82,8 +98,8 @@
   <marker id="prwu8bdj-diamond" viewBox="0 0 16 10" refX="15" refY="5" markerWidth="16" markerHeight="10" orient="auto"><path d="M1,5 L8,1 L15,5 L8,9 Z"/></marker>
   <marker id="prwu8bdj-arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path class="pr-open" d="M1,1 L11,6 L1,11"/></marker>
 </defs>
-<g id="prwu8bdj-driftspec@ds" data-id="driftspec@ds" class="pr-container pr-classifier-package"><rect x="0" y="0" width="5684" height="3816" rx="6"/><text class="pr-header" x="10" y="15">ds</text></g>
-<g id="prwu8bdj-driftspec@ds@bind" data-id="driftspec@ds@bind" class="pr-container pr-classifier-namespace"><rect x="18" y="31" width="5648" height="3767" rx="6"/><text class="pr-header" x="28" y="46">bind</text></g>
+<g id="prwu8bdj-driftspec@ds" data-id="driftspec@ds" class="pr-container pr-classifier-package"><rect x="0" y="0" width="5684" height="3816" rx="6"/></g>
+<g id="prwu8bdj-driftspec@ds@bind" data-id="driftspec@ds@bind" class="pr-container pr-classifier-namespace"><rect x="18" y="31" width="5648" height="3767" rx="6"/></g>
 <g class="pr-edge-group" data-from="driftspec@ds@bind::Binder" data-to="driftspec@ds@bind::Notes" data-ref-bond="structural"><path class="pr-edge-hit" d="M5400,1312 L5400,488 L3619,488 L3619,338"/><path class="pr-edge pr-edge-composition" d="M5400,1312 L5400,488 L3619,488 L3619,338" marker-end="url(#prwu8bdj-diamond-filled)"/></g>
 <g class="pr-edge-group" data-from="driftspec@ds@bind::Binder" data-to="driftspec@ds@bind::Notes" data-ref-bond="uses"><path class="pr-edge-hit" d="M3652,338 L3652,501 L5400,501 L5400,1304 L5480,1304 L5480,1312"/><path class="pr-edge pr-edge-dependency" d="M3652,338 L3652,501 L5400,501 L5400,1304 L5480,1304 L5480,1312" marker-end="url(#prwu8bdj-arrow)"/></g>
 <g class="pr-edge-group" data-from="driftspec@ds@bind::Binder" data-to="driftspec@ds@bind::FieldBinder" data-ref-bond="structural"><path class="pr-edge-hit" d="M158,3608 L158,3523 L956,3523 L956,3132 L1148,3132 L1148,2659 L3108,2659 L3108,1539 L3164,1539 L3164,1197 L3420,1197 L3420,426 L3457,426 L3457,338"/><path class="pr-edge pr-edge-composition" d="M158,3608 L158,3523 L956,3523 L956,3132 L1148,3132 L1148,2659 L3108,2659 L3108,1539 L3164,1539 L3164,1197 L3420,1197 L3420,426 L3457,426 L3457,338" marker-end="url(#prwu8bdj-diamond-filled)"/></g>
@@ -217,6 +233,8 @@
 <g class="pr-edge-group" data-from="driftspec@ds@bind::SequenceBinder" data-to="driftspec@ds@bind::AnnotationBinder" data-ref-bond="uses"><path class="pr-edge-hit" d="M2524,2276 L2524,1119 L2876,1119 L2876,2144 L2524,2144 L2524,685 L2132,685 L2132,552"/><path class="pr-edge pr-edge-dependency" d="M2524,2276 L2524,1119 L2876,1119 L2876,2144 L2524,2144 L2524,685 L2132,685 L2132,552" marker-end="url(#prwu8bdj-arrow)"/></g>
 <g class="pr-edge-group" data-from="driftspec@ds@bind::SequenceBinder" data-to="driftspec@ds@bind::TypeBinder" data-ref-bond="uses"><path class="pr-edge-hit" d="M2582,2372 L2582,2696 L2571,2696 L2571,3539 L2532,3539 L2532,3608"/><path class="pr-edge pr-edge-dependency" d="M2582,2372 L2582,2696 L2571,2696 L2571,3539 L2532,3539 L2532,3608" marker-end="url(#prwu8bdj-arrow)"/></g>
 <g class="pr-edge-group" data-from="driftspec@ds@bind::SequenceBinder" data-to="driftspec@ds@bind::BindContext" data-ref-bond="uses"><path class="pr-edge-hit" d="M2582,2276 L2582,1500 L2924,1500 L2924,2166 L2572,2166 L2572,1133 L3181,1133 L3181,920"/><path class="pr-edge pr-edge-dependency" d="M2582,2276 L2582,1500 L2924,1500 L2924,2166 L2572,2166 L2572,1133 L3181,1133 L3181,920" marker-end="url(#prwu8bdj-arrow)"/></g>
+<g class="pr-container pr-container-name" data-for="driftspec@ds"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill); stroke: none" x="6" y="3" width="23" height="16" rx="2"/><text class="pr-header" x="10" y="15">ds</text></g>
+<g class="pr-container pr-container-name" data-for="driftspec@ds@bind"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill); stroke: none" x="24" y="34" width="39" height="16" rx="2"/><text class="pr-header" x="28" y="46">bind</text></g>
 <g id="prwu8bdj-driftspec@ds@bind::AnnotationBinder" data-id="driftspec@ds@bind::AnnotationBinder" class="pr-box pr-classifier-class"><rect x="2016" y="514" width="168" height="38" rx="4"/><path class="pr-head" d="M2020,514.5 H2180 A3.5,3.5 0 0 1 2183.5,518 V548 A3.5,3.5 0 0 1 2180,551.5 H2020 A3.5,3.5 0 0 1 2016.5,548 V518 A3.5,3.5 0 0 1 2020,514.5 Z"/><circle class="pr-badge" cx="2033" cy="532" r="7"/><text class="pr-badge-text" x="2033" y="535.5" text-anchor="middle">C</text><text class="pr-header" x="2046" y="536">AnnotationBinder</text></g>
 <g id="prwu8bdj-driftspec@ds@bind::ArtefactBinder" data-id="driftspec@ds@bind::ArtefactBinder" class="pr-box pr-classifier-class"><rect x="192" y="2276" width="288" height="96" rx="4"/><path class="pr-head" d="M196,2276.5 H476 A3.5,3.5 0 0 1 479.5,2280 V2308 H192.5 V2280 A3.5,3.5 0 0 1 196,2276.5 Z"/><circle class="pr-badge" cx="209" cy="2294" r="7"/><text class="pr-badge-text" x="209" y="2297.5" text-anchor="middle">C</text><text class="pr-header" x="222" y="2298">ArtefactBinder</text><line class="pr-sep" x1="192" y1="2308" x2="480" y2="2308"/><circle class="pr-vis pr-vis-private" cx="206" cy="2316" r="3.5"/><text x="214" y="2320"><tspan class="pr-name">fields_</tspan><tspan class="pr-punct"> : </tspan><tspan class="pr-type">FieldBinder</tspan></text><circle class="pr-vis pr-vis-private" cx="206" cy="2334" r="3.5"/><text x="214" y="2338"><tspan class="pr-name">annotations_</tspan><tspan class="pr-punct"> : </tspan><tspan class="pr-type">AnnotationBinder</tspan></text><circle class="pr-vis pr-vis-private" cx="206" cy="2352" r="3.5"/><text x="214" y="2356"><tspan class="pr-name">extensions_</tspan><tspan class="pr-punct"> : </tspan><tspan class="pr-type">ExtensionBinder</tspan></text></g>
 <g id="prwu8bdj-driftspec@ds@bind::BindContext" data-id="driftspec@ds@bind::BindContext" class="pr-box pr-classifier-class"><rect x="3064" y="752" width="264" height="168" rx="4"/><path class="pr-head" d="M3068,752.5 H3324 A3.5,3.5 0 0 1 3327.5,756 V784 H3064.5 V756 A3.5,3.5 0 0 1 3068,752.5 Z"/><circle class="pr-badge" cx="3081" cy="770" r="7"/><text class="pr-badge-text" x="3081" y="773.5" text-anchor="middle">C</text><text class="pr-header" x="3094" y="774">BindContext</text><line class="pr-sep" x1="3064" y1="784" x2="3328" y2="784"/><circle class="pr-vis pr-vis-public" cx="3078" cy="792" r="3.5"/><text x="3086" y="796"><tspan class="pr-name">model</tspan><tspan class="pr-punct"> : </tspan><tspan class="pr-type">model::Model</tspan></text><circle class="pr-vis pr-vis-public" cx="3078" cy="810" r="3.5"/><text x="3086" y="814"><tspan class="pr-name">notes</tspan><tspan class="pr-punct"> : </tspan><tspan class="pr-type">Notes</tspan></text><circle class="pr-vis pr-vis-public" cx="3078" cy="828" r="3.5"/><text x="3086" y="832"><tspan class="pr-name">reader</tspan><tspan class="pr-punct"> : </tspan><tspan class="pr-type">parse::TreeReader</tspan></text><circle class="pr-vis pr-vis-public" cx="3078" cy="846" r="3.5"/><text x="3086" y="850"><tspan class="pr-name">scope</tspan><tspan class="pr-punct"> : </tspan><tspan class="pr-type">std::string</tspan></text><circle class="pr-vis pr-vis-public" cx="3078" cy="864" r="3.5"/><text x="3086" y="868"><tspan class="pr-name">owner</tspan><tspan class="pr-punct"> : </tspan><tspan class="pr-type">std::string</tspan></text><circle class="pr-vis pr-vis-public" cx="3078" cy="882" r="3.5"/><text x="3086" y="886"><tspan class="pr-name">metamodel</tspan><tspan class="pr-punct"> : </tspan><tspan class="pr-type">model::Metamodel</tspan></text><circle class="pr-vis pr-vis-public" cx="3078" cy="900" r="3.5"/><text x="3086" y="904"><tspan class="pr-name">dispatch</tspan><tspan class="pr-punct"> : </tspan><tspan class="pr-type">Dispatch</tspan></text></g>
@@ -246,59 +264,59 @@
 <g id="prwu8bdj-driftspec@ds@bind::TypeBinder" data-id="driftspec@ds@bind::TypeBinder" class="pr-box pr-classifier-class"><rect x="2511" y="3608" width="120" height="38" rx="4"/><path class="pr-head" d="M2515,3608.5 H2627 A3.5,3.5 0 0 1 2630.5,3612 V3642 A3.5,3.5 0 0 1 2627,3645.5 H2515 A3.5,3.5 0 0 1 2511.5,3642 V3612 A3.5,3.5 0 0 1 2515,3608.5 Z"/><circle class="pr-badge" cx="2528" cy="3626" r="7"/><text class="pr-badge-text" x="2528" y="3629.5" text-anchor="middle">C</text><text class="pr-header" x="2541" y="3630">TypeBinder</text></g>
 <g id="prwu8bdj-driftspec@ds@bind::TypeToken" data-id="driftspec@ds@bind::TypeToken" class="pr-box pr-classifier-dataclass"><rect x="36" y="3702" width="288" height="78" rx="4"/><path class="pr-head" d="M40,3702.5 H320 A3.5,3.5 0 0 1 323.5,3706 V3734 H36.5 V3706 A3.5,3.5 0 0 1 40,3702.5 Z"/><circle class="pr-badge" cx="53" cy="3720" r="7"/><text class="pr-badge-text" x="53" y="3723.5" text-anchor="middle">D</text><text class="pr-header" x="66" y="3724">TypeToken</text><line class="pr-sep" x1="36" y1="3734" x2="324" y2="3734"/><circle class="pr-vis pr-vis-public" cx="50" cy="3742" r="3.5"/><text x="58" y="3746"><tspan class="pr-name">name</tspan><tspan class="pr-punct"> : </tspan><tspan class="pr-type">std::string</tspan></text><circle class="pr-vis pr-vis-public" cx="50" cy="3760" r="3.5"/><text x="58" y="3764"><tspan class="pr-name">args</tspan><tspan class="pr-punct"> : </tspan><tspan class="pr-type">std::vector&lt;std::string&gt;</tspan></text></g>
 <g id="prwu8bdj-driftspec@ds@bind::UseCaseBinder" data-id="driftspec@ds@bind::UseCaseBinder" class="pr-box pr-classifier-class"><rect x="3152" y="2276" width="288" height="114" rx="4"/><path class="pr-head" d="M3156,2276.5 H3436 A3.5,3.5 0 0 1 3439.5,2280 V2308 H3152.5 V2280 A3.5,3.5 0 0 1 3156,2276.5 Z"/><circle class="pr-badge" cx="3169" cy="2294" r="7"/><text class="pr-badge-text" x="3169" y="2297.5" text-anchor="middle">C</text><text class="pr-header" x="3182" y="2298">UseCaseBinder</text><line class="pr-sep" x1="3152" y1="2308" x2="3440" y2="2308"/><circle class="pr-vis pr-vis-private" cx="3166" cy="2316" r="3.5"/><text x="3174" y="2320"><tspan class="pr-name">fields_</tspan><tspan class="pr-punct"> : </tspan><tspan class="pr-type">FieldBinder</tspan></text><circle class="pr-vis pr-vis-private" cx="3166" cy="2334" r="3.5"/><text x="3174" y="2338"><tspan class="pr-name">annotations_</tspan><tspan class="pr-punct"> : </tspan><tspan class="pr-type">AnnotationBinder</tspan></text><circle class="pr-vis pr-vis-private" cx="3166" cy="2352" r="3.5"/><text x="3174" y="2356"><tspan class="pr-name">types_</tspan><tspan class="pr-punct"> : </tspan><tspan class="pr-type">TypeBinder</tspan></text><circle class="pr-vis pr-vis-private" cx="3166" cy="2370" r="3.5"/><text x="3174" y="2374"><tspan class="pr-name">signatures_</tspan><tspan class="pr-punct"> : </tspan><tspan class="pr-type">SignatureBinder</tspan></text></g>
-<text class="pr-edge-label" x="4515" y="484">notes_</text>
-<text class="pr-edge-label" x="2134" y="2655">fields_</text>
-<text class="pr-edge-label" x="2703" y="359">annotations_</text>
-<text class="pr-edge-label" x="2062" y="346">extensions_</text>
-<text class="pr-edge-label" x="4650" y="1626">types_</text>
-<text class="pr-edge-label" x="4554" y="1616">signatures_</text>
-<text class="pr-edge-label" x="4746" y="1656">formulas_</text>
-<text class="pr-edge-label" x="2062" y="2627">bodies_</text>
-<text class="pr-edge-label" x="3850" y="1567">members_</text>
-<text class="pr-edge-label" x="2834" y="936">binders_</text>
-<text class="pr-edge-label" x="2941" y="371">dispatch_</text>
-<text class="pr-edge-label" x="4320" y="1258">notes</text>
-<text class="pr-edge-label" x="2858" y="1122">dispatch</text>
-<text class="pr-edge-label" x="5486" y="1509">references</text>
-<text class="pr-edge-label" x="5406" y="1506">messages</text>
-<text class="pr-edge-label" x="5140" y="1595">events</text>
-<text class="pr-edge-label" x="106" y="2873">fields_</text>
-<text class="pr-edge-label" x="1185" y="555">annotations_</text>
-<text class="pr-edge-label" x="278" y="2641">extensions_</text>
-<text class="pr-edge-label" x="2383" y="1548">bySymbol_</text>
-<text class="pr-edge-label" x="2688" y="2636">fields_</text>
-<text class="pr-edge-label" x="3872" y="2822">formulas_</text>
-<text class="pr-edge-label" x="1711" y="1665">annotations_</text>
-<text class="pr-edge-label" x="374" y="1897">annotations_</text>
-<text class="pr-edge-label" x="1780" y="2553">fields_</text>
-<text class="pr-edge-label" x="2878" y="1447">annotations_</text>
-<text class="pr-edge-label" x="2985" y="2942">signatures_</text>
-<text class="pr-edge-label" x="202" y="2889">fields_</text>
-<text class="pr-edge-label" x="1355" y="570">annotations_</text>
-<text class="pr-edge-label" x="836" y="2478">fields_</text>
-<text class="pr-edge-label" x="1055" y="1643">annotations_</text>
-<text class="pr-edge-label" x="2408" y="2590">fields_</text>
-<text class="pr-edge-label" x="3107" y="725">annotations_</text>
-<text class="pr-edge-label" x="3701" y="2803">formulas_</text>
-<text class="pr-edge-label" x="2733" y="3442">types_</text>
-<text class="pr-edge-label" x="1024" y="2497">fields_</text>
-<text class="pr-edge-label" x="1383" y="1654">annotations_</text>
-<text class="pr-edge-label" x="2008" y="2571">fields_</text>
-<text class="pr-edge-label" x="2733" y="710">annotations_</text>
-<text class="pr-edge-label" x="2937" y="2932">types_</text>
-<text class="pr-edge-label" x="3033" y="2968">signatures_</text>
-<text class="pr-edge-label" x="1389" y="2515">fields_</text>
-<text class="pr-edge-label" x="2039" y="1675">annotations_</text>
-<text class="pr-edge-label" x="1246" y="2460">extensions_</text>
-<text class="pr-edge-label" x="2431" y="2664">members_</text>
-<text class="pr-edge-label" x="3365" y="2766">signatures_</text>
-<text class="pr-edge-label" x="2275" y="2608">bodies_</text>
-<text class="pr-edge-label" x="2905" y="3396">types_</text>
-<text class="pr-edge-label" x="2737" y="3052">signatures_</text>
-<text class="pr-edge-label" x="1716" y="3083">bodies_</text>
-<text class="pr-edge-label" x="411" y="3489">fields_</text>
-<text class="pr-edge-label" x="914" y="1856">annotations_</text>
-<text class="pr-edge-label" x="1568" y="2534">fields_</text>
-<text class="pr-edge-label" x="2530" y="1395">annotations_</text>
-<text class="pr-edge-label" x="2577" y="3104">types_</text>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="4512" y="473" width="50" height="14" rx="2"/><text class="pr-edge-label" x="4515" y="484">notes_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2131" y="2644" width="57" height="14" rx="2"/><text class="pr-edge-label" x="2134" y="2655">fields_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2700" y="348" width="94" height="14" rx="2"/><text class="pr-edge-label" x="2703" y="359">annotations_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2059" y="335" width="86" height="14" rx="2"/><text class="pr-edge-label" x="2062" y="346">extensions_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="4647" y="1615" width="50" height="14" rx="2"/><text class="pr-edge-label" x="4650" y="1626">types_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="4551" y="1605" width="86" height="14" rx="2"/><text class="pr-edge-label" x="4554" y="1616">signatures_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="4659" y="1645" width="72" height="14" rx="2"/><text class="pr-edge-label" x="4662" y="1656">formulas_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2059" y="2616" width="57" height="14" rx="2"/><text class="pr-edge-label" x="2062" y="2627">bodies_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="3847" y="1556" width="64" height="14" rx="2"/><text class="pr-edge-label" x="3850" y="1567">members_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2831" y="925" width="64" height="14" rx="2"/><text class="pr-edge-label" x="2834" y="936">binders_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2938" y="360" width="72" height="14" rx="2"/><text class="pr-edge-label" x="2941" y="371">dispatch_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="4317" y="1247" width="42" height="14" rx="2"/><text class="pr-edge-label" x="4320" y="1258">notes</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2855" y="1111" width="64" height="14" rx="2"/><text class="pr-edge-label" x="2858" y="1122">dispatch</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="5483" y="1498" width="79" height="14" rx="2"/><text class="pr-edge-label" x="5486" y="1509">references</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="5403" y="1495" width="64" height="14" rx="2"/><text class="pr-edge-label" x="5406" y="1506">messages</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="5137" y="1584" width="50" height="14" rx="2"/><text class="pr-edge-label" x="5140" y="1595">events</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="103" y="2862" width="57" height="14" rx="2"/><text class="pr-edge-label" x="106" y="2873">fields_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="1182" y="544" width="94" height="14" rx="2"/><text class="pr-edge-label" x="1185" y="555">annotations_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="275" y="2630" width="86" height="14" rx="2"/><text class="pr-edge-label" x="278" y="2641">extensions_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2380" y="1537" width="72" height="14" rx="2"/><text class="pr-edge-label" x="2383" y="1548">bySymbol_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2685" y="2625" width="57" height="14" rx="2"/><text class="pr-edge-label" x="2688" y="2636">fields_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="3869" y="2811" width="72" height="14" rx="2"/><text class="pr-edge-label" x="3872" y="2822">formulas_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="1708" y="1654" width="94" height="14" rx="2"/><text class="pr-edge-label" x="1711" y="1665">annotations_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="371" y="1886" width="94" height="14" rx="2"/><text class="pr-edge-label" x="374" y="1897">annotations_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="1777" y="2542" width="57" height="14" rx="2"/><text class="pr-edge-label" x="1780" y="2553">fields_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2875" y="1436" width="94" height="14" rx="2"/><text class="pr-edge-label" x="2878" y="1447">annotations_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2982" y="2931" width="86" height="14" rx="2"/><text class="pr-edge-label" x="2985" y="2942">signatures_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="131" y="2879" width="57" height="14" rx="2"/><text class="pr-edge-label" x="134" y="2890">fields_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="1352" y="559" width="94" height="14" rx="2"/><text class="pr-edge-label" x="1355" y="570">annotations_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="833" y="2467" width="57" height="14" rx="2"/><text class="pr-edge-label" x="836" y="2478">fields_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="1052" y="1632" width="94" height="14" rx="2"/><text class="pr-edge-label" x="1055" y="1643">annotations_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2405" y="2579" width="57" height="14" rx="2"/><text class="pr-edge-label" x="2408" y="2590">fields_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="3104" y="714" width="94" height="14" rx="2"/><text class="pr-edge-label" x="3107" y="725">annotations_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="3698" y="2792" width="72" height="14" rx="2"/><text class="pr-edge-label" x="3701" y="2803">formulas_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2730" y="3431" width="50" height="14" rx="2"/><text class="pr-edge-label" x="2733" y="3442">types_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="1021" y="2486" width="57" height="14" rx="2"/><text class="pr-edge-label" x="1024" y="2497">fields_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="1380" y="1643" width="94" height="14" rx="2"/><text class="pr-edge-label" x="1383" y="1654">annotations_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2005" y="2560" width="57" height="14" rx="2"/><text class="pr-edge-label" x="2008" y="2571">fields_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2730" y="699" width="94" height="14" rx="2"/><text class="pr-edge-label" x="2733" y="710">annotations_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2934" y="3027" width="50" height="14" rx="2"/><text class="pr-edge-label" x="2937" y="3038">types_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="3030" y="2957" width="86" height="14" rx="2"/><text class="pr-edge-label" x="3033" y="2968">signatures_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="1386" y="2504" width="57" height="14" rx="2"/><text class="pr-edge-label" x="1389" y="2515">fields_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2036" y="1664" width="94" height="14" rx="2"/><text class="pr-edge-label" x="2039" y="1675">annotations_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="1243" y="2449" width="86" height="14" rx="2"/><text class="pr-edge-label" x="1246" y="2460">extensions_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2428" y="2653" width="64" height="14" rx="2"/><text class="pr-edge-label" x="2431" y="2664">members_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="3362" y="2755" width="86" height="14" rx="2"/><text class="pr-edge-label" x="3365" y="2766">signatures_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2272" y="2597" width="57" height="14" rx="2"/><text class="pr-edge-label" x="2275" y="2608">bodies_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2902" y="3385" width="50" height="14" rx="2"/><text class="pr-edge-label" x="2905" y="3396">types_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2734" y="3041" width="86" height="14" rx="2"/><text class="pr-edge-label" x="2737" y="3052">signatures_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="1713" y="3072" width="57" height="14" rx="2"/><text class="pr-edge-label" x="1716" y="3083">bodies_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="408" y="3478" width="57" height="14" rx="2"/><text class="pr-edge-label" x="411" y="3489">fields_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="911" y="1845" width="94" height="14" rx="2"/><text class="pr-edge-label" x="914" y="1856">annotations_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="1565" y="2523" width="57" height="14" rx="2"/><text class="pr-edge-label" x="1568" y="2534">fields_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2527" y="1384" width="94" height="14" rx="2"/><text class="pr-edge-label" x="2530" y="1395">annotations_</text></g>
+<g class="pr-edge-label-group"><rect class="pr-label-back pr-on-container" style="fill: var(--pr-container-fill)" x="2574" y="3093" width="50" height="14" rx="2"/><text class="pr-edge-label" x="2577" y="3104">types_</text></g>
 </svg>

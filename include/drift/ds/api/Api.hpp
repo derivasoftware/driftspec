@@ -80,11 +80,16 @@ class Api {
  private:
   /// The block a file leaves open, read from its indentation (CST-00007-1, DS-304, DS-477).
   static Unclosed unclosedBlock(const std::string& text);
+  /// The most blocks a file may nest, one inside the other (the Owner, 2026-12-04); our own files nest 8 at most.
+  static constexpr int kDeepest = 400;
+  /// The line where a file nests deeper than that, 0 when it does not (REQ-00785-1).
+  static int tooDeepAt(const drift::core::parse::ParsedFile& file);
   /// The character written where a file stops parsing when it is no ASCII one (é, ñ), whole; "" otherwise (DS-620).
   static std::string nonAsciiAt(const std::string& text, int line, int column);
   /// The errors of a file that are its own, in order: a closing brace left over or missing after another error is the
   /// block that error broke, and a second error on a line already said is the same mistake again (DS-654).
-  static std::vector<drift::core::parse::FileError> independentErrors(const std::vector<drift::core::parse::FileError>& errors);
+  static std::vector<drift::core::parse::FileError> independentErrors(const std::vector<drift::core::parse::FileError>& errors,
+                                                                      const std::string& text);
 
   const model::Metamodel& metamodel_;
 };

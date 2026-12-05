@@ -77,6 +77,31 @@ module ds {
       that said what was wrong but not what was allowed.
     tags: parse, syntax, manual
   }
+  requirement REQ-00787-1 {
+    status: draft
+    @refines REQ-00080-1
+    title: A syntax error at a form brought from code or from PlantUML shall say what to write instead
+    text:
+      The forms are an import, a class or a misspelt word at the top of a file, a call written as code
+      (stock.has(item), ok = stock.has(item), self.stock.has(item)), if and else in a sequence, --> and [*]
+      in a state machine, and for all, ==, and, or a dotted name in a rule. When the error stops at the
+      brace of a block and the next line holds such a form, the hint names that line.
+    rationale: Independent analysis before 0.3, LANG-04 (DS-853): these are the forms a newcomer brings in the first ten minutes, and the error said only where it stopped.
+    tags: language, cli
+    verification VER-00787-1 {
+      status: draft
+      title: Integration tests check a call written as code, one at the brace of a sequence, a rule with ==, a PlantUML transition and an import, each with its hint, and no hint for a file that parses
+      method: test
+      tests:
+        tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.ACallWrittenAsCodeIsToldHowACallIsWritten
+        tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.AnErrorAtTheBraceOfASequenceNamesTheLineAfterIt
+        tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.AnErrorInARuleSaysItIsInARuleAndHowToCompare
+        tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.APlantUmlTransitionIsToldHowAStateMachineIsWritten
+        tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.AnImportIsToldThereIsNone
+        tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.AStrayBraceAtTheEndOfAFileIsNotShownAWholeFile
+        tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.AFileThatParsesHasNoHint
+    }
+  }
 
   // ---- what parse is, as requirements and the rules that hold them (DS-374) ---------------------------------------
   requirement REQ-00176-1 {

@@ -366,8 +366,13 @@ find_package(Threads REQUIRED) # the work runs on a thread with a large stack
 # unit tests link it (DS-311)
 add_library(
   ds_app STATIC
-  src/ds/app/App.cpp src/ds/app/CommandFactory.cpp src/ds/app/CommandLine.cpp
-  src/ds/app/Commands.cpp src/ds/app/Disk.cpp src/ds/app/Output.cpp)
+  src/ds/app/App.cpp
+  src/ds/app/CommandFactory.cpp
+  src/ds/app/CommandLine.cpp
+  src/ds/app/Commands.cpp
+  src/ds/app/Disk.cpp
+  src/ds/app/Jobs.cpp
+  src/ds/app/Output.cpp)
 target_link_libraries(
   ds_app
   PUBLIC driftspec CLI11::CLI11 # a verb declares itself on a CLI11 subcommand
@@ -413,6 +418,11 @@ function(driftspec_test target)
     PRIVATE DRIFTSPEC_EXAMPLES_DIR="${CMAKE_SOURCE_DIR}/examples"
             DRIFTSPEC_CORPUS_DIR="${CMAKE_SOURCE_DIR}/tests/corpus"
             DRIFTSPEC_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+  # argos-test-gtest's evidence build (-O0, instrumented): a test that times the
+  # product skips there, in a unit or integration program too (DS-480, DS-890)
+  if(ARGOS_EVIDENCE)
+    target_compile_definitions(${target} PRIVATE DS_EVIDENCE_BUILD)
+  endif()
   add_test(NAME ${target} COMMAND ${target})
 endfunction()
 function(driftspec_test_groups level)
@@ -527,4 +537,19 @@ else()
   # no python: the test fails rather than vanish, so a runner without it is
   # noticed
   add_test(NAME golden COMMAND ${CMAKE_COMMAND} -E false)
+endif()
+
+# ---- every test program skips its speed tests in the evidence build (DS-890):
+# the tree configured as cpp-evidence configures it, each test compiled with
+# DS_EVIDENCE_BUILD. A plain script, as golden is. ----
+if(DS_PYTHON3)
+  add_test(
+    NAME evidence_flags
+    COMMAND
+      ${DS_PYTHON3}
+      ${CMAKE_SOURCE_DIR}/tests/system/python/test_evidence_build.py --check
+      --cmake ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR}
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+else()
+  add_test(NAME evidence_flags COMMAND ${CMAKE_COMMAND} -E false)
 endif()
