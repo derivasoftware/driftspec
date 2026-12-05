@@ -16,6 +16,7 @@
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
+#include "drift/ds/query/Query.hpp"
 #include "drift/ds/service/UseCases.hpp"
 
 namespace {
@@ -328,6 +329,12 @@ TEST_F(TestUseCases, AQueryThatFindsNothingSaysWhyInALine) {
   const drift::ds::service::Outcome some = outcome("ask-model", small, {{{"question", "diagrams"}}});
   EXPECT_EQ(some.name, "default");
   EXPECT_EQ(some.message, "");
+}
+
+/// Each question the query asks has its own sentence for an empty answer, not the one a question nobody named gets.
+TEST_F(TestUseCases, EveryQuestionSaysItsOwnEmptyAnswer) {
+  for (const auto& q : drift::ds::query::Query::questions())
+    EXPECT_NE(drift::ds::query::Query::whyEmpty(q.name, "x").rfind("nothing answers ", 0), 0u) << q.name;
 }
 
 }  // namespace

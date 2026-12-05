@@ -67,7 +67,8 @@ std::string Query::whyEmpty(const std::string& question, const std::string& subj
   if (question == "coverage") return "nothing" + in + " is left without coverage";
   if (question == "walkthroughs") return subject.empty() ? "the workspace declares no walkthrough" : subject + " has no step";
   if (question == "names") return "every name links something";
-  return "no behaviour touches anything outside its module";  // coupling
+  if (question == "coupling") return "no behaviour touches anything outside its module";
+  return "nothing answers " + question + in;  // a question this list does not name yet: the test over questions() says so
 }
 
 // What each question takes, read from the metamodel so a kind the language gains is taken where it fits (DS-436):

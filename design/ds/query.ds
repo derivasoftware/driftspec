@@ -146,10 +146,11 @@ module ds {
       tags: query, cli
       verification VER-00851-1 {
         status: draft
-        title: An integration test asks a clean model for its findings and is told there is none, with an empty answer and the default outcome, and asks for diagrams and is told nothing more
+        title: Integration tests ask a clean model for its findings and is told there is none, with an empty answer and the default outcome, and asks for diagrams and is told nothing more, and every question has its own sentence
         method: test
         tests:
           tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.AQueryThatFindsNothingSaysWhyInALine
+          tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.EveryQuestionSaysItsOwnEmptyAnswer
       }
     }
 
