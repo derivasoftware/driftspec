@@ -1,12 +1,13 @@
 #include "drift/ds/api/SyntaxHint.hpp"
 
+#include <algorithm>
 #include <regex>
 
 namespace drift {
 namespace ds {
 namespace api {
 
-std::string SyntaxHint::lineOf(const std::string& text, int line) {
+std::string SyntaxHint::rawLineOf(const std::string& text, int line) {
   std::size_t start = 0;
   for (int n = 1; n < line; ++n) {
     start = text.find('\n', start);
@@ -14,6 +15,12 @@ std::string SyntaxHint::lineOf(const std::string& text, int line) {
     ++start;
   }
   std::string out = text.substr(start, text.find('\n', start) - start);
+  if (!out.empty() && out.back() == '\r') out.pop_back();
+  return out;
+}
+
+std::string SyntaxHint::lineOf(const std::string& text, int line) {
+  std::string out = rawLineOf(text, line);
   out.erase(0, out.find_first_not_of(" \t"));
   while (!out.empty() && (out.back() == '\r' || out.back() == ' ')) out.pop_back();
   return out;
@@ -42,6 +49,27 @@ std::string SyntaxHint::forLine(const std::string& written, const std::string& w
     return "; the conditions of a rule are joined with commas: never m in c, m uses x";
   if (ruled && std::regex_search(written, dotted)) return "; a package and what it holds are joined with @ and ::, as shop@store::Cart";
   return "";
+}
+
+std::optional<Inside> SyntaxHint::insideTheBlock(const std::string& text, int line, int column, const model::Metamodel& metamodel) {
+  const std::string raw = rawLineOf(text, line);
+  const std::size_t brace = raw.find_last_not_of(" \t");
+  if (brace == std::string::npos || raw[brace] != '{' || static_cast<int>(brace) + 1 != column) return std::nullopt;
+  // the block's word: after a visibility mark, as - module stock {
+  std::string written = lineOf(text, line);
+  while (!written.empty() && (written[0] == '+' || written[0] == '-' || written[0] == '#' || written[0] == ' ')) written.erase(0, 1);
+  const std::string word = written.substr(0, written.find_first_of(" \t{"));
+  if (word.empty() || !metamodel.specNamed(word)) return std::nullopt;
+  const int last = static_cast<int>(std::count(text.begin(), text.end(), '\n')) + 1;
+  for (int next = line + 1; next <= last; ++next) {  // the first line inside that holds something
+    const std::string inner = rawLineOf(text, next);
+    const std::size_t at = inner.find_first_not_of(" \t");
+    if (at == std::string::npos) continue;
+    if (inner[at] == '}') return std::nullopt;  // an empty block: the mistake is not inside it
+    const bool vowel = std::string("aeio").find(word[0]) != std::string::npos;
+    return Inside{next, static_cast<int>(at) + 1, inner.substr(at), std::string(vowel ? "in an " : "in a ") + word};
+  }
+  return std::nullopt;
 }
 
 std::string SyntaxHint::of(const std::string& text, int line, const std::string& where) {

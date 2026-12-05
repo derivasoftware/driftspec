@@ -28,9 +28,36 @@ TEST_F(TestSyntaxHints, ACallWrittenAsCodeIsToldHowACallIsWritten) {
   EXPECT_NE(report.find("a call is written self -> stock.has(item) -> ok"), std::string::npos) << report;
 }
 
-TEST_F(TestSyntaxHints, AnErrorAtTheBraceOfASequenceNamesTheLineAfterIt) {
+TEST_F(TestSyntaxHints, AnErrorAtTheBraceOfASequenceIsToldOnTheLineInsideIt) {
   const std::string report = check(shop("    sequence Cart::add {\n      stock.has(item)\n      return true\n    }\n"));
-  EXPECT_NE(report.find("on line 11 a call is written"), std::string::npos) << report;
+  EXPECT_NE(report.find(R"("column":7,"file":"a.ds","line":11)"), std::string::npos) << report;
+  EXPECT_NE(report.find("unexpected `stock.has(item)` in a sequence; a call is written"), std::string::npos) << report;
+}
+
+// M39 (DS-877): a sequence the parser gives up on whole is told on its first line, in a sequence, not in the module
+TEST_F(TestSyntaxHints, ASequenceTheParserGivesUpOnWholeIsToldInsideIt) {
+  const std::string report =
+      check(shop("    sequence Cart::add {\n      if stock.has(item) {\n        stock.take(item)\n      }\n    }\n"));
+  EXPECT_NE(report.find(R"("column":7,"file":"a.ds","line":11)"), std::string::npos) << report;
+  EXPECT_NE(report.find("unexpected `if stock.has(item) {` in a sequence; a choice in a sequence is written alt"), std::string::npos)
+      << report;
+  EXPECT_EQ(report.find("in a module"), std::string::npos) << report;
+}
+
+// review of !596: a block whose first line is right and a later one wrong is told on the wrong line, never the first
+TEST_F(TestSyntaxHints, ABlockWhoseFirstLineIsRightIsToldOnTheLineThatIsWrong) {
+  const std::string report =
+      check(shop("    sequence Cart::add {\n      self -> stock.has(item) -> ok\n      if ok {\n      }\n      return ok\n    }\n"));
+  EXPECT_NE(report.find(R"("column":7,"file":"a.ds","line":12)"), std::string::npos) << report;
+  EXPECT_NE(report.find("unexpected `if ok {` in a sequence"), std::string::npos) << report;
+  EXPECT_EQ(report.find("self -> stock.has(item) -> ok`"), std::string::npos) << report;  // the right line is never named
+  EXPECT_EQ(report.find(R"("file":"a.ds","line":11)"), std::string::npos) << report;
+}
+
+// an empty block, or a brace that ends no block of a kind, is told where the parser stopped, as before
+TEST_F(TestSyntaxHints, ABraceOfNoKindIsToldWhereTheParserStopped) {
+  const std::string report = check(shop("    weather Cart {\n      sunny\n    }\n"));
+  EXPECT_EQ(report.find(R"("file":"a.ds","line":11)"), std::string::npos) << report;
 }
 
 TEST_F(TestSyntaxHints, AnErrorInARuleSaysItIsInARuleAndHowToCompare) {

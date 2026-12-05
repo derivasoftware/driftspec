@@ -177,7 +177,17 @@ Bound Api::bound(const std::vector<drift::core::parse::ParsedFile>& files) const
           std::string detail = e.detail.empty() ? "" : ": " + e.detail;
           const std::string letter = nonAsciiAt(parsed.text, e.line, e.column);  // DS-620
           if (!letter.empty()) detail += "; a name is written in ASCII letters, digits, _ and -, and " + letter + " is not one";
-          if (letter.empty()) detail += SyntaxHint::of(parsed.text, e.line, e.detail);  // DS-853
+          if (letter.empty()) {
+            // stopped at the brace that opens a block: the mistake is the first line inside it, in that block (M39, DS-877)
+            if (const auto in = SyntaxHint::insideTheBlock(parsed.text, e.line, e.column, metamodel_)) {
+              model.report(metamodel_.finding(model::Code::E_SYNTAX,
+                                              "the file does not parse: unexpected `" + in->written + "` " + in->place +
+                                                  SyntaxHint::of(parsed.text, in->line, in->place),
+                                              {parsed.path, in->line, in->column}));
+              continue;
+            }
+            detail += SyntaxHint::of(parsed.text, e.line, e.detail);  // DS-853
+          }
           model.report(metamodel_.finding(model::Code::E_SYNTAX, "the file does not parse" + detail, {parsed.path, e.line, e.column}));
         }
       }
