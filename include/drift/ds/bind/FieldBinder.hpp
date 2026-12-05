@@ -10,11 +10,16 @@ namespace drift {
 namespace ds {
 namespace bind {
 
-/// The `key: value` fields every construct may write (DS-356): read into the entity, a repeated key accumulating.
+/// The `key: value` fields every construct may write (DS-356): read into the entity. A repeated key accumulates when its
+/// field takes a list (names, patterns, records) or its kind does not declare it; one that takes one value keeps the
+/// first and reports the second as W-FIELD-REPEATED (DS-616).
 class FieldBinder {
  public:
   /// The fields written in `node`, into `out_entity`.
   void bind(TSNode node, const BindContext& ctx, model::Entity& out_entity) const;
+
+ private:
+  static bool takesOne(model::FieldType type);
 };
 
 }  // namespace bind

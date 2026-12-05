@@ -210,6 +210,46 @@ TEST_F(TestMetamodelConformance, AClosedFieldWithAValueItDoesNotTakeIsReportedAn
   EXPECT_TRUE(said("method: telepathy"));
 }
 
+// SIN-13, MET-02 (DS-616): a field that takes one value, written twice, keeps the first and says so; a list accumulates
+TEST_F(TestMetamodelConformance, AFieldThatTakesOneValueWrittenTwiceKeepsTheFirstAndIsReported) {
+  drift::ds::model::Model model{metamodel};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  binder.bind(parser.parseText("a.ds",
+                               "package p {\n"
+                               "  requirement REQ-00001-1 {\n"
+                               "    title: The tool shall do one thing\n"
+                               "    title: The tool shall do another\n"
+                               "    status: draft\n"
+                               "    status: approved\n"
+                               "  }\n"
+                               "}\n"
+                               "diagram CL_X {\n"
+                               "  kind: class\n"
+                               "  kind: sequence\n"
+                               "  include: p@*\n"
+                               "  include: q@*\n"
+                               "}\n"));
+  drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  std::vector<std::string> twice;
+  for (const auto& f : model.findings()) {
+    EXPECT_NE(f.code, "W-FIELD-VALUE") << f.message;  // the first value stands, and it is one the field takes
+    if (f.code == "W-FIELD-REPEATED") twice.push_back(f.message);
+  }
+  ASSERT_EQ(twice.size(), 3u);
+  EXPECT_NE(twice[0].find("writes title: twice; it takes one value, and keeps the first, The tool shall do one thing"), std::string::npos)
+      << twice[0];
+  const drift::ds::model::Entity* req = model.find("REQ-00001-1");
+  ASSERT_NE(req, nullptr);
+  EXPECT_EQ(req->fields.at("title"), "The tool shall do one thing");
+  EXPECT_EQ(req->fields.at("status"), "draft");
+  for (const auto& pair : model.entities())
+    if (pair.second.kind == drift::ds::model::Kind::Diagram) {
+      EXPECT_EQ(pair.second.fields.at("kind"), "class");
+      EXPECT_EQ(pair.second.fields.at("include"), "p@*, q@*");
+    }
+}
+
 TEST_F(TestMetamodelConformance, ARelationTheLanguageDoesNotAllowIsReportedAndNotBound) {
   const auto check = [this](const std::string& base) {
     drift::ds::model::Model model{metamodel};
