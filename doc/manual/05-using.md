@@ -22,17 +22,72 @@ design/
 Every `.ds` file under the folder belongs to it, in subfolders too. Keep a copy of a design
 outside the folder you check: inside it, every entity would be declared twice.
 
+## A first design
+
+A design that checks clean and draws, written as `library/library.ds`:
+
+```ds
+package lib {
+  requirement REQ-00001-1 {
+    title: A member shall borrow a book that is on the shelf
+    status: draft
+    verification VER-00001-1 {
+      title: A test borrows a book on the shelf and one that is lent
+      method: test
+      tests: tests/test_library.py::test_borrow
+    }
+  }
+
+  module books {
+    class Book {
+      + title: string
+      - lent: bool
+    }
+
+    class Library {
+      @requirement REQ-00001-1
+      - owns many shelf: Book
+      - find(title: string) -> Book
+      + borrow(title: string) -> Book
+    }
+
+    sequence Library::borrow {
+      self -> self.find(title) -> book
+      opt the book is lent / lent {
+        fail NotOnShelf
+      }
+      return book
+    }
+  }
+}
+
+diagram CL_Library {
+  kind: class
+  include: lib@books
+}
+```
+
+- **Classes live in a module**, and a module in a package: `lib@books::Library` is the class
+  `Library` of the module `books` of the package `lib`.
+- **A sequence is written beside its method's class**, `sequence Library::borrow`: `self ->`
+  calls, `opt ... / name { }` is a branch with a name, `fail` and `return` end it.
+- **A requirement holds its verification**, and the class that satisfies it carries
+  `@requirement` in its body.
+- **Nothing is drawn until a diagram is declared**: `diagram` names what it includes, and
+  `ds render` draws it by its name. A sequence diagram includes the method:
+  `kind: sequence` and `include: lib@books::Library::borrow`.
+
 ## The commands
 
-These commands run from a checkout of driftspec, on its example `examples/shop`. For a design of yours, write its folder
-instead, and one of its diagrams instead of `CL_Shop` (`ds query <folder> diagrams` lists them).
+These commands run from the folder that holds `library/`; for a design of yours, write its
+folder instead, and one of its diagrams (`ds query <folder> diagrams` lists them).
 
 ```bash
-ds check examples/shop                   # the findings, then the counts of the model
-ds render examples/shop -o shop.html     # the whole design in the viewer, one HTML file
-ds render examples/shop CL_Shop -f svg   # one diagram drawn: svg, or text for a terminal
-ds query examples/shop coverage          # ask the model: what is still open, and more (below)
-ds export examples/shop                  # the model as JSON, for another tool
+ds check library                         # the findings, then the counts of the model
+ds render library -o library.html        # the whole design in the viewer, one HTML file
+ds render library CL_Library -f svg      # one diagram drawn: svg, or text for a terminal
+ds query library coverage                # ask the model: what is still open, and more (below)
+ds export library                        # the model as JSON, for another tool
 ds manual                                # this manual; ds manual <chapter>, <kind> or <CODE> for one page
 ds skill print                           # this guide and the commands as a skill for an agent (below)
 ```
@@ -166,19 +221,25 @@ artefact is named by its id alone, with no package).
 
 In `relations`, `->` means the subject points at the other entity and `<-` that the other
 points at the subject. With `--json`, an answer of `relations` also says the relation's two ends, `from`
-and `to`, as the model holds them. What a requirement is made of is asked with `relations`, and what a
-class answers for with `artefacts`:
+and `to`, as the model holds them.
+
+- **What depends on a class** is asked with `relations`: a member written `owns` or `refs`
+  links its class to the type, and a method that takes or gives a type uses it. A type written
+  in a plain field is text and links nothing. Between modules, `coupling` sums it up.
+- **What a class answers for** is asked with `artefacts`, of the class: a `@requirement`
+  written in a method's body answers for the method only.
+- **An identity** is the package, `@` the module, then `::` down: the method
+  `lib@books::Library::borrow`, its sequence `lib@books::Library::borrow::sequence`.
 
 ```
-$ ds query examples/shop relations SREQ-00001-1
-about  shop  ->
-verifies  SVER-00001-1  <-
-satisfies  UC-00001-1  <-
-satisfies  shop@sales  <-
-refines  REQ-00001-1  <-
-focuses  diagram:WALK_Buy::1  <-
-points-at  diagram:WALK_Buy::1  <-
-$ ds query examples/shop artefacts shop@sales@desk::Desk
+$ ds query library relations lib@books::Book
+contains  lib@books  <-
+contains  lib@books::Book::title  ->
+contains  lib@books::Book::lent  ->
+owns  lib@books::Library::shelf  <-
+uses  lib@books::Library::find  <-
+uses  lib@books::Library::borrow  <-
+$ ds query library artefacts lib@books::Library
 satisfies  REQ-00001-1
 verified-by  VER-00001-1  REQ-00001-1
 ```
@@ -249,13 +310,13 @@ playground colours its editor with the same grammar, compiled to WebAssembly.
 ```python
 import driftspec
 
-model = driftspec.load("examples/shop")
-model.find("shop@sales@desk::Desk").kind        # 'class'
-driftspec.check("examples/shop").errors         # how many of the findings are errors
-driftspec.render("examples/shop", "CL_Shop", "text", 120)
+model = driftspec.load("library")
+model.find("lib@books::Library").kind           # 'class'
+driftspec.check("library").errors               # how many of the findings are errors
+driftspec.render("library", "CL_Library", "text", 120)
 
-ws = driftspec.Workspace("examples/shop")       # loaded once, asked as often as needed
-ws.reload("examples/shop")                      # after a change: loaded again in place
+ws = driftspec.Workspace("library")             # loaded once, asked as often as needed
+ws.reload("library")                            # after a change: loaded again in place
 driftspec.severities()                          # each severity: whether it fails, how an editor shows it
 ```
 

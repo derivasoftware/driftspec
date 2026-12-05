@@ -19,8 +19,12 @@ def run(command: str, cwd: pathlib.Path) -> subprocess.CompletedProcess[str]:
 
 
 def checkout(tmp_path: pathlib.Path) -> pathlib.Path:
-    """A folder with driftspec's examples, and the design of the coverage section as design/shop.ds."""
+    """A folder with driftspec's examples, the first design as library/library.ds (DS-898), and the design of the
+    coverage section as design/shop.ds."""
     shutil.copytree(ROOT / "examples", tmp_path / "examples")
+    first = CHAPTER[CHAPTER.index("## A first design") :]
+    (tmp_path / "library").mkdir()
+    (tmp_path / "library/library.ds").write_text(re.search(r"```ds\n(.*?)```", first, re.S).group(1), encoding="utf-8")
     section = CHAPTER[CHAPTER.index("## What is still open: coverage") :]
     (tmp_path / "design").mkdir()
     (tmp_path / "design/shop.ds").write_text(re.search(r"```ds\n(.*?)```", section, re.S).group(1), encoding="utf-8")
