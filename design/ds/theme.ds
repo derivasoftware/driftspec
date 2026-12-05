@@ -154,7 +154,7 @@ package driftcore {
         }
 
         enum Role {                              // what the terminal drawing colours
-          muted, name, type, publicMember, privateMember, protectedMember, badge, note, container, edge, added, removed, renamed, changed, against
+          muted, name, type, publicMember, privateMember, protectedMember, badge, note, container, edge, against
         }
 
         // A role's terminal colour, and the token whose light value a host that paints cells gives it.
