@@ -120,6 +120,22 @@ class ManualCommand : public ICommand {
   bool json_ = false;
 };
 
+/// ds skill print | ds skill install [--dir PATH] (DS-898): the manual's skill on how to use ds, as learn-language gives
+/// it, printed for the agent to put where it decides, or written as SKILL.md in ~/.claude/skills/driftspec or --dir.
+class SkillCommand : public ICommand {
+ public:
+  explicit SkillCommand(const model::Metamodel& metamodel) : metamodel_(metamodel) {}
+  std::string name() const override { return "skill"; }
+  std::string summary() const override;
+  void declare(CLI::App& sub) override;
+  service::Outcome run() const override;
+
+ private:
+  const model::Metamodel& metamodel_;
+  CLI::App* install_ = nullptr;  ///< ds skill install: parsed when it was asked
+  std::string dir_;              ///< --dir: where SKILL.md goes; "" is ~/.claude/skills/driftspec
+};
+
 }  // namespace app
 }  // namespace ds
 }  // namespace drift

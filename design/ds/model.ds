@@ -1115,6 +1115,7 @@ module ds {
       - owns many guides_: std::vector<std::pair<std::string, std::string>>
       + Manual(metamodel: Metamodel)
       + page(topic: std::string) -> std::string                       // the index for no topic; nothing for one it does not know
+      + skill() -> std::string                                        // a SKILL.md made of the manual's own pages (DS-898)
       + topics() -> std::vector<std::string>
       + guides() -> std::vector<std::pair<std::string, std::string>> {
         @requirement REQ-00160-2

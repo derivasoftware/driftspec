@@ -25,6 +25,10 @@ class Disk {
   static bool readable(const std::string& path);
   /// A file read whole; "" when it cannot be read.
   static std::string read(const std::string& path);
+  /// A folder made, with every folder above it that is missing; whether it is there after (DS-898).
+  static bool makeFolder(const std::string& dir);
+  /// The user's home folder, from HOME (USERPROFILE on Windows); "" when neither is set (DS-898).
+  static std::string home();
   /// What a workspace's page is titled after: the last name of its path, the slashes after it left out.
   static std::string titleOf(std::string dir);
 };

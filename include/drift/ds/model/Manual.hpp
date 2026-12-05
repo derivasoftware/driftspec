@@ -38,10 +38,14 @@ class Manual {
  public:
   explicit Manual(const Metamodel& metamodel);
 
-  /// The page of a topic: the index for "", a guide, grammar, a kind, a finding code, commands, annotations or
-  /// codes; "" for no such topic.
+  /// The page of a topic: the index for "", a guide, grammar, a kind, a finding code, commands, annotations, codes
+  /// or skill; "" for no such topic.
   std::string page(const std::string& topic) const;
-  /// Every topic with a page: the guides in the order they are read, the four tables, the kinds and the codes.
+  /// A skill on how to use ds, in the Agent Skills format (a SKILL.md: name and description in its front matter,
+  /// then Markdown), made of this manual's own pages: the guide to using ds, the commands with their exit codes and
+  /// the index of every topic (DS-898). ds skill prints or installs it; nothing of it is written anywhere else.
+  std::string skill() const;
+  /// Every topic with a page: the guides in the order they are read, the tables, the skill, the kinds and the codes.
   std::vector<std::string> topics() const;
   /// The guides, written as Markdown in doc/manual and embedded when ds is built (DS-272): each by its topic, in
   /// the order they are read. The same text is what ds manual <topic> prints and what the site draws.

@@ -57,6 +57,11 @@ std::vector<CommandSpec> Manual::buildCommands() {
        {{0, "the page"},
         {1, "no such topic: it names the one meant if written in other capitals or one letter off, else lists them"},
         {2, "bad usage"}}},
+      {"skill",
+       "ds skill print | ds skill install [--dir PATH]",
+       "a skill on how to use ds, made from this manual, for an agent: printed, or written as SKILL.md in "
+       "~/.claude/skills/driftspec or the folder --dir names",
+       {{0, "printed, or written"}, {1, "the file cannot be written"}, {2, "bad usage, or no home folder to install it in"}}},
   };
 }
 
@@ -241,9 +246,28 @@ std::string Manual::grammarPage() const {
 std::vector<std::string> Manual::topics() const {
   std::vector<std::string> out;
   for (const auto& guide : guides_) out.push_back(guide.first);
-  for (const char* topic : {"grammar", "commands", "annotations", "codes"}) out.push_back(topic);
+  for (const char* topic : {"grammar", "commands", "annotations", "codes", "skill"}) out.push_back(topic);
   for (const auto& k : metamodel_.kinds()) out.push_back(metamodel_.nameOf(k.kind));
   for (const auto& c : metamodel_.codes()) out.push_back(c.code);
+  return out;
+}
+
+std::string Manual::skill() const {
+  // the front matter an agent reads to decide when the skill applies; the rest is the manual's own pages, so the skill
+  // says what ds manual says and is never written by hand (DS-898)
+  std::string out =
+      "---\n"
+      "name: driftspec\n"
+      "description: Write, check, draw and ask software designs written in the driftspec language (.ds files) with the "
+      "ds command line. Use when a folder holds .ds files, or when a design is to be written, checked, drawn or asked "
+      "with ds.\n"
+      "---\n\n"
+      "<!-- made by ds " +
+      metamodel_.version() + " from ds manual: ds skill install writes it again after ds is updated -->\n\n";
+  for (const auto& guide : guides_)
+    if (guide.first == "using") out += guide.second + "\n";
+  out += "## Every command and its exit codes\n\n```\n" + page("commands") + "```\n\n";
+  out += "## The rest of the manual\n\n`ds manual <topic>` prints one page of it. Its index:\n\n```\n" + indexPage() + "```\n";
   return out;
 }
 
@@ -264,6 +288,7 @@ std::string Manual::page(const std::string& topic) const {
     }
     return out;
   }
+  if (topic == "skill") return skill();
   if (topic == "annotations") {
     std::string out = "An annotation links the entity it is written in to an artefact: @<word> <ID>.\n\n";
     for (const auto& a : metamodel_.annotations()) out += "  " + pad(a.name, 20) + pad(a.relation, 16) + a.meaning + "\n";

@@ -63,6 +63,16 @@ package driftspec {
     outcome no-topic: there is no such page; the topics are listed
   }
 
+  usecase UC-00898-1 {
+    title: Give an agent the manual as a skill: printed for it to keep where it decides, or installed where it looks
+    status: draft
+    @requirement SREQ-00014-1
+
+    outcome default: the skill printed, or written as SKILL.md and the file said
+    outcome unwritten: SKILL.md cannot be written where it was asked   // the door's (DS-898)
+    outcome bad-usage: no home folder to install it in, and no --dir   // the door's (DS-898)
+  }
+
   usecase UC-00008-1 {
     title: Play a design in the browser: write it and see every diagram, finding and artefact as it is written
     status: draft

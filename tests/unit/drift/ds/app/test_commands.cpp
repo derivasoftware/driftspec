@@ -3,6 +3,7 @@
 #include <CLI/CLI.hpp>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <memory>
 #include <nlohmann/json.hpp>
 #include <string>
@@ -49,7 +50,7 @@ class Commands : public ::testing::Test {
 class TestCommandFactory : public Commands {};
 
 TEST_F(TestCommandFactory, TheFactoryNamesEveryVerbInTheOrderOfTheHelpAndAnyOtherIsNotImplemented) {
-  EXPECT_EQ(drift::ds::app::CommandFactory::names(), (std::vector<std::string>{"check", "export", "render", "query", "manual"}));
+  EXPECT_EQ(drift::ds::app::CommandFactory::names(), (std::vector<std::string>{"check", "export", "render", "query", "manual", "skill"}));
   for (const auto& name : drift::ds::app::CommandFactory::names()) {
     EXPECT_EQ(factory.of(name)->name(), name);
     EXPECT_FALSE(factory.of(name)->summary().empty()) << name;
@@ -140,6 +141,27 @@ TEST_F(TestManualCommand, APageIsPrintedAsTextOrJsonAndAnUnknownTopicListsTheTop
   EXPECT_EQ(none.outcome.name, "no-topic");
   EXPECT_NE(none.outcome.message.find(" grammar"), std::string::npos);
   EXPECT_EQ(none.out, "");
+}
+
+class TestSkillCommand : public Commands {};
+
+// DS-898: print writes the manual's skill page; install writes it as SKILL.md in --dir and says the file; a folder that
+// cannot be made is the door's unwritten, and nothing is printed.
+TEST_F(TestSkillCommand, PrintWritesTheSkillPageAndInstallWritesItWhereDirSays) {
+  const Ended printed = run({"skill", "print"});
+  EXPECT_EQ(printed.outcome.name, "default");
+  EXPECT_EQ(printed.out.rfind("---\nname: driftspec\n", 0), 0u);
+  const auto dir = std::filesystem::path(::testing::TempDir()) / "ds-898-skill";
+  std::filesystem::remove_all(dir);
+  const Ended installed = run({"skill", "install", "--dir", dir.string()});
+  EXPECT_EQ(installed.outcome.name, "default");
+  EXPECT_EQ(installed.out, (dir / "SKILL.md").string() + "\n");
+  std::ifstream in(dir / "SKILL.md");
+  EXPECT_EQ(std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()), printed.out);
+  std::ofstream(dir / "a-file") << "not a folder\n";
+  const Ended unwritten = run({"skill", "install", "--dir", (dir / "a-file" / "under").string()});
+  EXPECT_EQ(unwritten.outcome.name, "unwritten");
+  EXPECT_EQ(unwritten.out, "");
 }
 
 }  // namespace

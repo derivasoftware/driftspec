@@ -22,18 +22,94 @@ design/
 Every `.ds` file under the folder belongs to it, in subfolders too. Keep a copy of a design
 outside the folder you check: inside it, every entity would be declared twice.
 
+## A first design
+
+A design that checks clean and draws, written as `library/library.ds`:
+
+```ds
+package lib {
+  requirement REQ-00001-1 {
+    title: A member shall borrow a book that is on the shelf
+    status: draft
+    verification VER-00001-1 {
+      title: A test borrows a book on the shelf and one that is lent
+      method: test
+      tests: tests/test_library.py::test_borrow
+    }
+  }
+
+  module books {
+    class Book {
+      + title: string
+      + lend() -> none
+      + giveBack() -> none
+    }
+
+    state Book {
+      initial OnShelf
+      OnShelf -> Lent on lend
+      Lent -> OnShelf on giveBack
+    }
+
+    class Library {
+      @requirement REQ-00001-1
+      - owns many shelf: Book
+      - find(title: string) -> Book
+      + borrow(title: string) -> Book
+    }
+
+    sequence Library::borrow {
+      self -> self.find(title) -> book
+      opt the book is lent / lent {
+        fail NotOnShelf
+      }
+      return book
+    }
+  }
+}
+
+diagram CL_Library {
+  kind: class
+  include: lib@books
+}
+```
+
+It checks clean: no finding, nothing open.
+
+```
+$ ds check library
+19 entities · 0 expected · 25 relations · 0 findings
+```
+
+- **Classes live in a module**, and a module in a package: `lib@books::Library` is the class
+  `Library` of the module `books` of the package `lib`.
+- **A field** is `+|- [owns | refs | shares] [many | optional] name: Type [= default]`; `owns`
+  is the default, and a type the design declares links the class to it.
+- **A sequence is written beside its method's class**, `sequence Library::borrow`: `self ->`
+  calls, `fail` and `return` end it. In `opt <prose> / lent { }` the prose is the condition, and the
+  optional `/ lent` names that path as a scenario. Each side of an `alt` is written the same;
+  an `attempt { } on <Failure> / name { }` has no condition, and names its handler.
+- **A state machine** is `state <Class>`: `initial`, then `From -> To on <event>`, where each
+  event is a method of the class.
+- **A requirement holds its verification**, and the class that satisfies it carries
+  `@requirement` in its body.
+- **Nothing is drawn until a diagram is declared**: `diagram` names a `kind` and what it
+  includes, and `ds render` draws it by its name. A `sequence` diagram includes a method
+  (`lib@books::Library::borrow`), a `state` diagram the class (`lib@books::Book`).
+
 ## The commands
 
-These commands run from a checkout of driftspec, on its example `examples/shop`. For a design of yours, write its folder
-instead, and one of its diagrams instead of `CL_Shop` (`ds query <folder> diagrams` lists them).
+These commands run from the folder that holds `library/`; for a design of yours, write its
+folder instead, and one of its diagrams (`ds query <folder> diagrams` lists them).
 
 ```bash
-ds check examples/shop                   # the findings, then the counts of the model
-ds render examples/shop -o shop.html     # the whole design in the viewer, one HTML file
-ds render examples/shop CL_Shop -f svg   # one diagram drawn: svg, or text for a terminal
-ds query examples/shop coverage          # ask the model: what is still open, and more (below)
-ds export examples/shop                  # the model as JSON, for another tool
+ds check library                         # the findings, then the counts of the model
+ds render library -o library.html        # the whole design in the viewer, one HTML file
+ds render library CL_Library -f svg      # one diagram drawn: svg, or text for a terminal
+ds query library coverage                # ask the model: what is still open, and more (below)
+ds export library                        # the model as JSON, for another tool
 ds manual                                # this manual; ds manual <chapter>, <kind> or <CODE> for one page
+ds skill print                           # this guide and the commands as a skill for an agent (below)
 ```
 
 `ds check` exits with 0 when no finding is an error, with 1 when one is, and with 2 when it is
@@ -81,7 +157,8 @@ A finding says something is wrong. Coverage says something is not done yet: an a
 requirement that nothing verifies, a verification by test that names no tests, an interface
 operation with no sequence that says how it is handled, an outcome of a use case with no
 scenario. A design written halfway is not a wrong design, so coverage never makes `ds check`
-fail; it is kept apart, and `ds check` only counts it and says where to read it. With this as `design/shop.ds`:
+fail; it is kept apart, and `ds check` only counts it and says where to read it. For example, a
+design with an approved requirement and an operation, in `design/shop.ds`:
 
 ```ds
 package shop {
@@ -165,19 +242,28 @@ artefact is named by its id alone, with no package).
 
 In `relations`, `->` means the subject points at the other entity and `<-` that the other
 points at the subject. With `--json`, an answer of `relations` also says the relation's two ends, `from`
-and `to`, as the model holds them. What a requirement is made of is asked with `relations`, and what a
-class answers for with `artefacts`:
+and `to`, as the model holds them.
+
+- **What depends on a class** is asked with `relations`: a field links its class to the type
+  (`owns`, `refs` or `shares`), and a method that takes or gives a type uses it. Between
+  modules, `coupling` sums it up.
+- **What a class answers for** is asked with `artefacts`, of the class: its methods and
+  sequences answer for the class's requirements. A `@requirement` in a method's body answers
+  for that method only.
+- **An identity** is the package, `@` the module, then `::` down: the method
+  `lib@books::Library::borrow`, its sequence `lib@books::Library::borrow::sequence`.
 
 ```
-$ ds query examples/shop relations SREQ-00001-1
-about  shop  ->
-verifies  SVER-00001-1  <-
-satisfies  UC-00001-1  <-
-satisfies  shop@sales  <-
-refines  REQ-00001-1  <-
-focuses  diagram:WALK_Buy::1  <-
-points-at  diagram:WALK_Buy::1  <-
-$ ds query examples/shop artefacts shop@sales@desk::Desk
+$ ds query library relations lib@books::Book
+contains  lib@books  <-
+contains  lib@books::Book::title  ->
+contains  lib@books::Book::lend  ->
+contains  lib@books::Book::giveBack  ->
+behaviour-of  lib@books::Book::state  <-
+owns  lib@books::Library::shelf  <-
+uses  lib@books::Library::find  <-
+uses  lib@books::Library::borrow  <-
+$ ds query library artefacts lib@books::Library
 satisfies  REQ-00001-1
 verified-by  VER-00001-1  REQ-00001-1
 ```
@@ -198,6 +284,22 @@ Windows, from the Developer Command Prompt of Visual Studio 2022 (its Build Tool
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
+
+## For an agent: a skill
+
+`ds skill` gives an agent this manual as a skill, a `SKILL.md` in the Agent Skills format: its
+name and when to use it, then this guide, every command with its exit codes, and the index of
+the manual.
+
+```bash
+ds skill install                  # writes ~/.claude/skills/driftspec/SKILL.md, making the folder
+ds skill install --dir skills/ds  # writes skills/ds/SKILL.md instead
+ds skill print                    # the same text on stdout, for the agent to put where it decides
+```
+
+The skill is made from the manual of the `ds` that writes it, so it says what `ds manual` says.
+After `ds` is updated, `ds skill install` writes it again: it replaces a `SKILL.md` already in the
+folder without asking, so keep your own notes in another file beside it. `ds manual skill` shows the same page.
 
 ## In your editor: the language server
 
@@ -232,13 +334,13 @@ playground colours its editor with the same grammar, compiled to WebAssembly.
 ```python
 import driftspec
 
-model = driftspec.load("examples/shop")
-model.find("shop@sales@desk::Desk").kind        # 'class'
-driftspec.check("examples/shop").errors         # how many of the findings are errors
-driftspec.render("examples/shop", "CL_Shop", "text", 120)
+model = driftspec.load("library")
+model.find("lib@books::Library").kind           # 'class'
+driftspec.check("library").errors               # how many of the findings are errors
+driftspec.render("library", "CL_Library", "text", 120)
 
-ws = driftspec.Workspace("examples/shop")       # loaded once, asked as often as needed
-ws.reload("examples/shop")                      # after a change: loaded again in place
+ws = driftspec.Workspace("library")             # loaded once, asked as often as needed
+ws.reload("library")                            # after a change: loaded again in place
 driftspec.severities()                          # each severity: whether it fails, how an editor shows it
 ```
 

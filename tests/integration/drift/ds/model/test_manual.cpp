@@ -202,8 +202,8 @@ TEST_F(TestManual, EveryTopicHasAPageAndAnUnknownOneHasNone) {
   EXPECT_NE(grammar.find("method        requirement, constraint, rule"), std::string::npos);  // as the grammar lets it (DS-121)
   EXPECT_TRUE(manual.page("weather").empty());
   for (const auto& c : manual.commands())
-    if (c.name != "manual")
-      EXPECT_NE  // each but the manual takes -j N (DS-855)
+    if (c.name != "manual" && c.name != "skill")
+      EXPECT_NE  // each that reads a workspace takes -j N (DS-855); the manual and the skill read none (DS-898)
           (c.synopsis.find("[-j N]"), std::string::npos)
           << c.name;
   for (const char* code : {"W-SCENARIO-TWICE", "W-STATE-IMPOSSIBLE", "W-DEFINITION-NO-CASE"}) {  // each says what to write
