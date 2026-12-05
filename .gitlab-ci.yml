@@ -233,9 +233,23 @@ playground-site:
       when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  # the built page opened in a headless Chromium (DS-903): Playwright and its browser are kept per runner in $HOME,
+  # fetched once, as the evidence job keeps its toolchain
+  variables:
+    PLAYWRIGHT_VERSION: "1.65.3"
   script:
     - python3 playground/build.py --wasm build-wasm --out playground/site
     - ls playground/site
+    - |
+      set -euo pipefail
+      VENV="$HOME/.${CI_PROJECT_NAME}-ci-browser-$PLAYWRIGHT_VERSION"
+      (
+        flock -x 200
+        [ -x "$VENV/bin/python" ] || python3 -m venv "$VENV"
+        "$VENV/bin/pip" install -q pytest "playwright==$PLAYWRIGHT_VERSION"
+        "$VENV/bin/python" -m playwright install chromium-headless-shell
+      ) 200>"/tmp/${CI_PROJECT_NAME}-ci-browser.lock"
+      PLAYGROUND_SITE="$PWD/playground/site" "$VENV/bin/python" -m pytest -q -p no:cacheprovider tests/system/browser
   artifacts:
     paths: [playground/site/]
     expire_in: 1 month
