@@ -47,9 +47,9 @@ TEST_F(TestThemeDrawings, TheTerminalDrawingColoursEachRoleAsItsThemeSays) {
           .render(
               document(
                   R"J({"ir": 1, "title": "t", "nodes": [{"id": "A", "kind": "box", "label": "A"}, {"id": "B", "kind": "box", "label": "B"}],
-                   "edges": [{"from": "A", "to": "B", "kind": "dependency", "label": "uses", "refs": {"change": "changed"}}]})J"),
+                   "edges": [{"from": "A", "to": "B", "kind": "dependency", "label": "uses"}]})J"),
               true);
-  EXPECT_NE(drawn.find("\x1b[" + theme.sgr(drift::core::theme::Role::changed) + "m"), std::string::npos);
+  EXPECT_NE(drawn.find("\x1b[" + theme.sgr(drift::core::theme::Role::name) + "m"), std::string::npos);
 }
 
 TEST_F(TestThemeDrawings, ABoxGrowsByTheThemesAdvanceForEachCharacter) {

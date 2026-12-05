@@ -132,8 +132,7 @@ module ds {
         tests/integration/drift/ds/render/test_layout.cpp::TestSequenceSvg.IsDeterministic
         tests/integration/drift/ds/render/test_text.cpp::TestText.DrawsEveryBoxWithItsNameAndMembers
         tests/integration/drift/ds/render/test_text.cpp::TestText.IsDeterministicAndPlainWithoutColor
-        tests/integration/drift/ds/render/test_text.cpp::TestText.MarksAChangeOnARelationOrAMessageAsOnABox
-        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.EveryChangeOfARelationHasItsStyleInTheSvg
+        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.TheSvgCarriesNoStyleForTheOldDiffMark
         tests/integration/drift/ds/render/test_text.cpp::TestText.BoxesDoNotCollideOnTheGrid
         tests/integration/drift/ds/render/test_text.cpp::TestText.FramesOpeningAtTheSameMessageStackTheirHeaders
     }
@@ -1034,12 +1033,6 @@ package driftcore {
           + cells(doc: IrDocument, maxWidth: int, out_sink: emit::ISink) -> void fails std::invalid_argument   // as one value where the sink lent stands (DS-397)
         }
 
-        // What a change a diff marks is drawn as in a terminal (DS-419): its mark and its colour.
-        dataclass ChangeMark {
-          + mark: std::string
-          + colour: std::string
-        }
-
         // What the terminal drawing draws with (DS-393): the metrics in cells and each role's colour, read from the theme once.
         dataclass TextPen {
           + owns M: Metrics
@@ -1054,16 +1047,11 @@ package driftcore {
           + container: std::string
           + edge: std::string
           + against: std::string
-          + owns added: ChangeMark
-          + owns removed: ChangeMark
-          + owns renamed: ChangeMark
-          + owns changed: ChangeMark
           + cellColours: std::map<std::string, std::uint32_t>   // what a host that paints cells gives each colour
           + badges: std::map<std::string, std::string>          // a badge's colour by its classifier: the language's palette (DS-509)
           + abstractBadge: std::string
           + abstractKinds: std::set<std::string>                // the classifiers whose abstract box takes abstractBadge
           + TextPen(t: theme::Theme)
-          + changeMarkOf(change: std::string) -> ChangeMark      // one it does not name is drawn as changed
           + badgeColour(classifier: std::string, abstract: bool) -> std::string   // its kind's, an abstract class's, or the badge's
         }
       }
