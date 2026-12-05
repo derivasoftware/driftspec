@@ -133,7 +133,7 @@ module ds {
         tests/integration/drift/ds/render/test_text.cpp::TestText.DrawsEveryBoxWithItsNameAndMembers
         tests/integration/drift/ds/render/test_text.cpp::TestText.IsDeterministicAndPlainWithoutColor
         tests/integration/drift/ds/render/test_text.cpp::TestText.MarksAChangeOnARelationOrAMessageAsOnABox
-        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.EveryChangeOfARelationHasItsStyleInTheSvg
+        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.TheSvgCarriesNoStyleForTheOldDiffMark
         tests/integration/drift/ds/render/test_text.cpp::TestText.BoxesDoNotCollideOnTheGrid
         tests/integration/drift/ds/render/test_text.cpp::TestText.FramesOpeningAtTheSameMessageStackTheirHeaders
     }
