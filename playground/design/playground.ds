@@ -231,14 +231,14 @@ package driftspec@playground {
 
     verification VER-00839-1 {
       status: draft
-      title: Tests place a lesson's card for a line and for a drawing, and find it off the line and off the code
+      title: System tests step through lessons in a browser and find the card in each of its five places, off the line and off the code
       method: test
       tests:
-        tests/integration/viewer/playground_card.test.ts::stands beside the text when there is room
-        tests/integration/viewer/playground_card.test.ts::stands below a short file with a long line, on none of its lines
-        tests/integration/viewer/playground_card.test.ts::for a drawing, stands below the drawings and off the code
-        tests/integration/viewer/playground_card.test.ts::for a drawing with no room below, stands beside it
-        tests/integration/viewer/playground_card.test.ts::in a long file, stands off the line it points at
+        tests/system/browser/test_playground_card.py::TestPlaygroundCard::test_stands_beside_the_text_when_there_is_room
+        tests/system/browser/test_playground_card.py::TestPlaygroundCard::test_stands_below_a_short_file_with_no_room_beside_it_on_none_of_its_lines
+        tests/system/browser/test_playground_card.py::TestPlaygroundCard::test_for_a_drawing_stands_below_the_drawings_and_off_the_code
+        tests/system/browser/test_playground_card.py::TestPlaygroundCard::test_for_a_drawing_with_no_room_below_stands_beside_it
+        tests/system/browser/test_playground_card.py::TestPlaygroundCard::test_in_a_long_file_stands_off_the_line_it_points_at
     }
   }
 
