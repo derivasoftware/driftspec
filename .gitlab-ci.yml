@@ -323,8 +323,8 @@ golden:
 # The identity gate (DS-577, B6): every output of this merge request's ds against the ds of main at the merge request's
 # base, byte for byte, over every workspace of the repository, its probes and a large generated one, with the manual
 # and the commands' help (tools/identity.py, as tools/same.sh runs it locally). A change that changes what a user gets
-# fails it unless it is declared, each output meant to differ with why, in changelog.d/<KEY>.identity: the job passes
-# only when the outputs that differ are exactly the declared ones (changelog.d/README.md); a refactor declares none.
+# fails it unless it is declared, each output meant to differ with why, in identity.d/<KEY>.identity: the job passes
+# only when the outputs that differ are exactly the declared ones (identity.d/README.md); a refactor declares none.
 # The base is built in a worktree of its own whose objects are those of main's builds, so ccache serves it; it takes
 # driftcore's main, where this merge request's ds takes the same change's branch when there is one (FLEET_CHANGE).
 # Only on a merge request that changes what ds is built from, the gate itself, or a declaration.
@@ -340,7 +340,7 @@ identity:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         paths: [src/**/*, include/**/*, app/**/*, cmake/**/*, CMakeLists.txt, grammar/**/*, doc/manual/**/*, viewer/**/*,
-                tools/identity.py, tools/same.sh, tests/identity/**/*, changelog.d/*.identity]
+                tools/identity.py, tools/same.sh, tests/identity/**/*, identity.d/*.identity]
         compare_to: refs/heads/main
   variables:
     DS_JSON_CHECK: "1"  # every document either ds writes, checked as it is written (DS-461)
@@ -363,7 +363,7 @@ identity:
       )
       # the outputs this merge request declares meant to differ: the declarations it adds or changes
       declared=()
-      for f in $(git diff --name-only --diff-filter=AMR "$base" HEAD -- 'changelog.d/*.identity'); do declared+=(--declared "$f"); done
+      for f in $(git diff --name-only --diff-filter=AMR "$base" HEAD -- 'identity.d/*.identity'); do declared+=(--declared "$f"); done
       cmake -S . -B build-ci -DCMAKE_BUILD_TYPE=Release
       cmake --build build-ci --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}" --target ds
       # two at a time, as the host's other jobs (the top of this file): four took no less on the shared runners (DS-871)
@@ -379,8 +379,8 @@ identity:
 # A release in GitLab's own package registry (DS-638, the Owner's rule: releases only; not PyPI, not GitHub). The
 # files a release of the version in grammar/tree-sitter.json is made of: the sdist (built here), the wheel
 # (python-wheel), the engine and grammar for the web (wasm), the playground site (playground-site, as one
-# archive), the changelog with every released entry of changelog.d/ collected into it by tools/changelog.py
-# (in this job's copy, not committed), that version's section of it as the release notes, and their SHA256SUMS.
+# archive) and their SHA256SUMS. No changelog and no release notes: what changed is in the commits, argos and
+# mando (the Owner, 2026-12-05).
 # release-assets-build makes them on every merge request, so each one proves the release still builds;
 # release-assets uploads them on main's pipeline after each merge, beside publish-python's wheel, to this project's
 # generic packages as driftspec/<v>; a final X.Y.Z only, and never twice (a published version is immutable).
@@ -403,16 +403,6 @@ identity:
       # one version everywhere: the manifest, pyproject and the sdist and wheel just built (DS-746, CST-00061-1)
       python3 tools/release_versions.py release
       tar czf "release/driftspec-playground-$V.tar.gz" -C playground site
-      python3 tools/changelog.py
-      cp CHANGELOG.md release/CHANGELOG.md
-      python3 - "$V" <<'PY'
-      import re, sys
-      v = sys.argv[1]
-      text = open("CHANGELOG.md", encoding="utf-8").read()
-      m = re.search(rf"^## {re.escape(v)}\b[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
-      body = m.group(1).strip() if m and m.group(1).strip() else "No entry was written for this version."
-      open(f"release/RELEASE-NOTES-{v}.md", "w", encoding="utf-8").write(f"# DriftSpec {v}\n\n{body}\n")
-      PY
       (cd release && sha256sum -- * > SHA256SUMS)
       echo "$V" > release/VERSION
       ls -l release
@@ -421,8 +411,6 @@ release-assets-build:
   extends: [.on-mr]
   stage: deploy
   needs: [python-wheel, wasm, playground-site]
-  variables:
-    GIT_DEPTH: "0"  # tools/changelog.py reads the history of each entry
   script:
     - !reference [.release-assets-files, script]
   artifacts:
