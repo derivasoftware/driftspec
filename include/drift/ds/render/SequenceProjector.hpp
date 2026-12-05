@@ -1,6 +1,8 @@
 #ifndef DRIFTSPEC_RENDER_SEQUENCEPROJECTOR_HPP
 #define DRIFTSPEC_RENDER_SEQUENCEPROJECTOR_HPP
 
+#include <string>
+
 #include "drift/core/render/Ir.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
@@ -17,6 +19,8 @@ class SequenceProjector : public IProjector {
   drift::core::render::IrDocument project(const model::Entity& diagram) const override;
 
  private:
+  /// Whether every way through what `holder` holds ends in a return or a fail of its last step.
+  bool endsInEveryBranch(const std::string& holder) const;
   const model::Model& model_;
   const model::Metamodel& metamodel_;
 };

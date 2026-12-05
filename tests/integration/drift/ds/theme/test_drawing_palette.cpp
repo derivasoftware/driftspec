@@ -55,4 +55,18 @@ TEST(TestDrawingPalette, ItsDrawingsCarryThePinnedStyleSheetsAndBadges) {
   EXPECT_EQ(theme.abstractBadge(), "35");
 }
 
+/// A drawing opened on its own, or used as an image, is the document itself: no element is above it. Each dark rule of its
+/// stylesheet names it as the root too, so it follows a dark reader as a drawing inside a page does (DS-861, DIA-11).
+TEST(TestDrawingPalette, ADrawingThatIsTheWholeDocumentTakesTheDarkPalette) {
+  const drift::ds::theme::DrawingPalette palette;
+  const std::string sheet = drift::core::theme::SvgStyleSheet().write(drift::core::theme::Theme{palette.palette()});
+  const std::string dark = "@media (prefers-color-scheme: dark) {";
+  int rules = 0;
+  for (std::size_t at = sheet.find(dark); at != std::string::npos; at = sheet.find(dark, at + 1), ++rules) {
+    const std::string selector = sheet.substr(at + dark.size(), sheet.find('{', at + dark.size()) - at - dark.size());
+    EXPECT_NE(selector.find(".pr-diagram:root:not([data-theme=\"light\"])"), std::string::npos) << selector;
+  }
+  EXPECT_EQ(rules, 1);  // the palette's; the old diff mark's rule is gone (DS-878)
+}
+
 }  // namespace

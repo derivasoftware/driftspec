@@ -27,25 +27,25 @@ Manual::Manual(const Metamodel& metamodel) : metamodel_(metamodel), commands_(bu
 std::vector<CommandSpec> Manual::buildCommands() {
   return {
       {"check",
-       "ds check <workspace> [--json]",
+       "ds check <workspace> [--json] [-j N]",
        "the findings of a workspace, then the counts of its model",
        {{0, "no error among the findings (warnings may be)"},
         {1, "an error is among the findings"},
         {2, "bad usage, or no workspace at the path"}}},
       {"export",
-       "ds export <workspace>",
+       "ds export <workspace> [-j N]",
        "the model as JSON: entities, relations, findings and its metamodel",
        {{0, "the model, even with findings"}, {2, "bad usage, or no workspace at the path"}}},
       {"render",
        "ds render <workspace|ir.json> [diagram] [-f html|json|svg|text|cells|ir|layout] [-w N] [-o file] [--embed [--height N]] [--css "
-       "file]",
+       "file] [-j N]",
        "the whole model in the viewer (html, the default), its scene (json), or one diagram drawn (svg, text, cells) or as its data "
        "(ir, layout)",
        {{0, "drawn"},
         {1, "no such diagram, or a file of the workspace does not read whole: a drawing is not made of what did not parse"},
         {2, "bad usage (a format that needs a diagram without one), or nothing to read at the path"}}},
       {"query",
-       "ds query <workspace> <question> [subject] [--json]",
+       "ds query <workspace> <question> [subject] [--json] [-j N]",
        // the usage of the one table of questions, which the query reads too (DS-436, DS-474)
        "ask the model: " + usage(),
        {{0, "answered"},
@@ -54,7 +54,9 @@ std::vector<CommandSpec> Manual::buildCommands() {
       {"manual",
        "ds manual [topic] [--json]",
        "this manual: the index, a kind (class, sequence...), a finding code (W-REF-UNDECLARED...), annotations, commands or codes",
-       {{0, "the page"}, {1, "no such topic"}, {2, "bad usage"}}},
+       {{0, "the page"},
+        {1, "no such topic: it names the one meant if written in other capitals or one letter off, else lists them"},
+        {2, "bad usage"}}},
   };
 }
 
@@ -69,6 +71,7 @@ std::vector<Question> Manual::questions() {
           {"findings", "[file | identity]", "a file, or an identity: the entity and everything it holds"},
           {"coverage", "[file | identity]", "a file, or an identity: the entity and everything it holds"},
           {"coupling", "", "no subject"},
+          {"names", "", "no subject"},
           {"walkthroughs", "[walkthrough]", "a walkthrough: its steps in order"}};
 }
 
@@ -184,8 +187,8 @@ std::string Manual::grammarPage() const {
       "How a workspace is written\n\n"
       "Files\n"
       "  A workspace is every .ds file under a directory, read as one model; files may split a package or a module any way.\n"
-      "  One thing per line. // starts a comment. A field is key: value to the end of its line; a longer value goes on\n"
-      "  the lines after key:, indented.\n\n"
+      "  One thing per line. // starts a comment. A field is key: value to the end of its line, where // starts a\n"
+      "  comment only after a space (a URL is kept whole); a longer value goes on the lines after key:, indented.\n\n"
       "Identities\n"
       "  Packages join with @, everything inside a package with ::  —  shop@store::Cart::add\n"
       "  A package reopens (package shop { } twice, or package shop@store { }); a name is resolved from the innermost\n"

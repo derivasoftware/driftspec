@@ -1,0 +1,63 @@
+#include <gtest/gtest.h>
+
+#include <string>
+
+#include "drift/ds/api/Api.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+
+namespace {
+
+/// A syntax error at a form brought from code or from PlantUML, as ds check reports it (DS-853, VER-00787-1).
+class TestSyntaxHints : public ::testing::Test {
+ protected:
+  const drift::ds::model::Metamodel metamodel;
+
+  std::string check(const std::string& text) const { return drift::ds::api::Api(metamodel).check({{"a.ds", text}}); }
+
+  /// A module store of a package shop, with a class Stock, a class Cart and these lines after them.
+  static std::string shop(const std::string& lines) {
+    return "package shop {\n  module store {\n    class Stock {\n      + has(item: string) -> bool\n    }\n    class Cart {\n"
+           "      - stock: Stock\n      + add(item: string) -> bool\n    }\n" +
+           lines + "  }\n}\n";
+  }
+};
+
+TEST_F(TestSyntaxHints, ACallWrittenAsCodeIsToldHowACallIsWritten) {
+  const std::string report = check(shop("    sequence Cart::add {\n      ok = stock.has(item)\n      return ok\n    }\n"));
+  EXPECT_NE(report.find("E-SYNTAX"), std::string::npos) << report;
+  EXPECT_NE(report.find("a call is written self -> stock.has(item) -> ok"), std::string::npos) << report;
+}
+
+TEST_F(TestSyntaxHints, AnErrorAtTheBraceOfASequenceNamesTheLineAfterIt) {
+  const std::string report = check(shop("    sequence Cart::add {\n      stock.has(item)\n      return true\n    }\n"));
+  EXPECT_NE(report.find("on line 11 a call is written"), std::string::npos) << report;
+}
+
+TEST_F(TestSyntaxHints, AnErrorInARuleSaysItIsInARuleAndHowToCompare) {
+  const std::string report = check(shop("    rule r {\n      for class c in shop@store\n      holds name(c) == \"Cart\"\n    }\n"));
+  EXPECT_NE(report.find("in a rule; compare with one ="), std::string::npos) << report;
+  EXPECT_EQ(report.find("in a module"), std::string::npos) << report;
+}
+
+TEST_F(TestSyntaxHints, APlantUmlTransitionIsToldHowAStateMachineIsWritten) {
+  const std::string report = check(shop("    state Cart {\n      Open --> Paid : pay\n    }\n"));
+  EXPECT_NE(report.find("a state machine writes initial Open, Open -> Paid on pay, and final Paid"), std::string::npos) << report;
+}
+
+TEST_F(TestSyntaxHints, AnImportIsToldThereIsNone) {
+  const std::string report = check("import shop.store\n" + shop(""));
+  EXPECT_NE(report.find("there is no import"), std::string::npos) << report;
+}
+
+TEST_F(TestSyntaxHints, AStrayBraceAtTheEndOfAFileIsNotShownAWholeFile) {  // review of !563
+  const std::string report = check(shop("") + "}\n");
+  EXPECT_NE(report.find("E-SYNTAX"), std::string::npos) << report;
+  EXPECT_EQ(report.find("a file holds packages and diagrams"), std::string::npos) << report;
+}
+
+TEST_F(TestSyntaxHints, AFileThatParsesHasNoHint) {
+  const std::string report = check(shop("    sequence Cart::add {\n      self -> stock.has(item) -> ok\n      return ok\n    }\n"));
+  EXPECT_EQ(report.find("E-SYNTAX"), std::string::npos) << report;
+}
+
+}  // namespace

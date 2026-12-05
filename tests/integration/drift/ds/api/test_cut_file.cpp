@@ -84,6 +84,15 @@ TEST_F(TestCutFile, EachMistakeOfAFileIsSaidAndWhatOnlyEchoesOneIsNot) {
   EXPECT_EQ(lines("package p {\n  module m {\n    clas A {\n      + run() -> int\n    }\n    clas B {\n      + stop() -> int\n"
                   "    }\n  }\n}\n"),
             (std::vector<int>{3, 6}));
+  // a misspelt opener is one mistake (DS-875, NEW-25): what is in its block and what the parser then reads in the
+  // wrong place echo it; a real mistake after it, where the parser is back on track, is still said
+  const std::string misspelt =
+      "package p {\n  module m {\n    clas Shelf {\n      - owns many boxes: std::vector<Box>\n"
+      "      + pick(item: std::string) -> bool\n    }\n    dataclass Box {\n      + item: std::string\n"
+      "      + units: int\n    }\n";
+  EXPECT_EQ(lines(misspelt + "  }\n}\n"), (std::vector<int>{3}));  // the shop's misspelt Shelf gave four
+  EXPECT_EQ(lines(misspelt + "  }\n}\npackage q {\n  module n {\n    class C {\n      margin() -> int\n    }\n  }\n}\n"),
+            (std::vector<int>{3, 16}));
   // one wrong line is one mistake, however many places the parser stopped on it
   EXPECT_EQ(lines("package p {\n  module m {\n    class Ni\xc3\xb1o { }\n  }\n}\n").size(), 1u);
 }

@@ -36,7 +36,8 @@ std::shared_ptr<const drift::core::parse::Language> DriftSpecLanguage::language(
                     {"sequence", "in a sequence"},       {"state", "in a state machine"},
                     {"requirement", "in a requirement"}, {"verification", "in a verification"},
                     {"constraint", "in a constraint"},   {"usecase", "in a use case"},
-                    {"diagram", "in a diagram"},         {"source_file", "at the top of the file"}};
+                    {"diagram", "in a diagram"},         {"rule", "in a rule"},
+                    {"definition", "in a definition"},   {"source_file", "at the top of the file"}};
     made->elsewhere = "at the top of the file";
     // what a place that takes an annotation or a field is completed with, after the keywords (DS-652); a member's
     // visibility marks first, so a member written with none is told which to write (DS-614, audit SIN-08)

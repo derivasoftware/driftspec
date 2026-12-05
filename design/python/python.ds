@@ -190,6 +190,31 @@ package driftspec@driftspec {
       tests:
         tests/integration/python/test_lsp.py::TestLanguageServer::test_a_command_without_its_place_is_told_what_it_takes
     }
+    verification VER-00836-1 {
+      status: draft
+      title: Integration tests open a new buffer that is no file and find it a design of its own, cleared when it is closed
+      method: test
+      tests:
+        tests/integration/python/test_lsp.py::TestANewBuffer::test_is_a_design_of_its_own_until_it_is_closed
+    }
+    verification VER-00837-1 {
+      status: draft
+      title: Integration tests ask the language server for its version and its help and find it answers and ends
+      method: test
+      tests:
+        tests/integration/python/test_lsp.py::TestTheCommandLine::test_says_its_version_and_its_help_and_ends
+    }
+    verification VER-00870-1 {
+      status: draft
+      title: Integration tests complete after an annotation and after a message's arrow, and find only what fits there
+      method: test
+      tests:
+        tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_after_an_annotation_only_what_it_may_name
+        tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_after_an_arrow_who_a_message_can_go_to
+        tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_an_attribute_is_a_receiver_too
+        tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_in_a_frame_of_a_sequence_still_its_names
+        tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_elsewhere_as_before
+    }
     verification VER-00254-1 {
       status: approved
       title: Integration tests confirm the language server publishes each finding with the editor mapping the severity table gives its severity, and never the coverage
@@ -396,6 +421,34 @@ package driftspec@driftspec {
       tests:
         tests/integration/python/test_live_subjects.py::TestAFindingOnItsSubject::test_the_state_gives_each_finding_and_coverage_item_its_subject
         tests/integration/python/test_live_subjects.py::TestAFindingOnItsSubject::test_a_finding_about_an_entity_is_drawn_to_frame_it_and_kept_on_its_selection
+    }
+  }
+
+  // light or dark (DS-893): the live page's switch, which the viewer inside it follows
+  requirement REQ-00871-1 {
+    tags: live, viewer, theme
+    status: draft
+    @refines SREQ-00017-1
+    title: The live viewer shall have a light or dark switch that opens as the system is and remembers the reader's choice
+    text:
+      The live page has a switch at the end of its header. With no choice made, the page is light or dark as the
+      system is, and follows the system when it changes. A click turns it the other way and keeps that choice in the
+      browser, under the key the viewer keeps its own choice in, so the page opens in it again. The viewer inside the
+      page, its map and its drawings, opens in the page's theme and follows each change. The page's switch is the one
+      switch: the viewer shows none of its own inside the page.
+    rationale:
+      Owner, 2026-12-04 (DS-893): on a light system the page was light around a dark viewer, and nothing on the page
+      changed it. Owner, 2026-12-04, on the draft: one switch, the page's; the drawing toolbar's goes.
+    verification VER-00872-1 {
+      status: draft
+      title: Integration tests confirm the live page opens as the system is unless the reader chose, keeps the choice where the viewer keeps its own, opens the viewer in its theme, and is the one switch
+      method: test
+      tests:
+        tests/integration/python/test_live_theme.py::TestLightOrDark::test_the_page_opens_as_the_system_is_unless_the_reader_chose
+        tests/integration/python/test_live_theme.py::TestLightOrDark::test_the_switch_keeps_the_choice_where_the_viewer_keeps_its_own
+        tests/integration/python/test_live_theme.py::TestLightOrDark::test_the_viewer_opens_in_the_pages_theme
+        tests/integration/python/test_live_theme.py::TestLightOrDark::test_a_chosen_theme_colours_the_page_whatever_the_system
+        tests/integration/python/test_live_theme.py::TestLightOrDark::test_the_pages_switch_is_the_one_switch
     }
   }
 
@@ -1267,6 +1320,8 @@ package driftspec@driftspec {
       + typed() -> driftspec.Model
       + entities_for(word: str) -> list[driftspec.Entity]
       + enclosing(path: str, line: int) -> driftspec.Entity | None
+      + annotated_by(word: str) -> list[driftspec.Entity]   // what an annotation may name, by the metamodel
+      + receivers(lines: list[str], line: int) -> list[tuple[str, str]]   // who a message can go to
       + subject_of(word: str) -> tuple[str, str]
       + with_focus(files: dict[str, str | bytes], identity: str) -> tuple[dict[str, str | bytes], str]
     }
@@ -1284,6 +1339,7 @@ package driftspec@driftspec {
       + subject_at(ls: LanguageServer, editor: Editor, uri: str, line: int, character: int, typed: str) -> tuple[str, str]
       + edited(ls: LanguageServer, params) -> None   // a didChange: checked once the typing pauses
       + changed(ls: LanguageServer, params) -> None
+      + closed(ls: LanguageServer, params) -> None    // a buffer that is no file is forgotten (DS-828)
       + definition(ls: LanguageServer, params: lsp.DefinitionParams) -> list[lsp.Location]
       + references(ls: LanguageServer, params: lsp.ReferenceParams) -> list[lsp.Location]
       + hover(ls: LanguageServer, params: lsp.HoverParams) -> lsp.Hover | None {   // an entity's own problems, wherever written
@@ -1295,6 +1351,7 @@ package driftspec@driftspec {
       + view(ls: LanguageServer, uri: str, line: int, character: int, *rest) -> dict
     }
 
+    function on_disk(uri: str) -> bool                     // a new buffer an editor has not saved is not
     function path_of(uri: str) -> str
     function uri_of(path: str) -> str
     function holds_ds(directory: str) -> bool
@@ -1614,6 +1671,7 @@ package driftspec@driftspec {
 
     function shell(title: str, workspace: str) -> str {   // a finding clicked frames its subject; the selection filter keeps what is about it
       @requirement REQ-00331-1
+      @requirement REQ-00871-1                 // a light or dark switch, the viewer following it
     }
   }
 

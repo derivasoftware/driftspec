@@ -10,7 +10,7 @@
     --pr-port-in: #2563eb; --pr-port-out: #c2730a; --pr-focus: #c2730a; --pr-dimmed: .25;
     --pr-stroke-width: 1; --pr-container-stroke-width: 1; --pr-edge-width: 1; --pr-edge-hit: 12;
     --pr-line-requirement: #168a4d; --pr-line-constraint: #7a3fd6; --pr-line-usecase: #0b8794; --pr-line-verification: #1f6fd6; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-diagram { --pr-text: #e9e9e9; --pr-muted: #929292; --pr-stroke: #5a5a5a; --pr-edge: #5a5a5a; --pr-box-fill: #202020; --pr-container-fill: #1b1b1b; --pr-container-stroke: #333333;
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-diagram, .pr-diagram:root:not([data-theme="light"]) { --pr-text: #e9e9e9; --pr-muted: #929292; --pr-stroke: #5a5a5a; --pr-edge: #5a5a5a; --pr-box-fill: #202020; --pr-container-fill: #1b1b1b; --pr-container-stroke: #333333;
     --pr-note-fill: #2a2a2a; --pr-note-stroke: #333333; --pr-head-class: #202020; --pr-head-interface: #202020; --pr-head-enum: #202020; --pr-head-function: #202020; --pr-head-abstract: #202020;
     --pr-badge-class: #a5b4fc; --pr-badge-interface: #f9a8d4; --pr-badge-enum: #6ee7b7; --pr-badge-function: #929292; --pr-badge-abstract: #a5b4fc; --pr-badge-dataclass: #fcd34d; --pr-badge-requirement: #cbd5e1; --pr-badge-verification: #6ee7b7; --pr-badge-constraint: #fcd34d;
     --pr-name: #e9e9e9; --pr-type: #4ec9b0; --pr-param: #9cdcfe; --pr-punct: #929292; --pr-vis-public: #56c271; --pr-vis-private: #f0616d; --pr-vis-protected: #e6c84a; --pr-vis-package: #929292; --pr-port-in: #60a5fa; --pr-port-out: #fbbf24; --pr-focus: #fbbf24; --pr-dimmed: .3; --pr-line-requirement: #4fd08a; --pr-line-constraint: #b58cff; --pr-line-usecase: #36c9d6; --pr-line-verification: #5aa9ff; } }
@@ -84,7 +84,7 @@
   .pr-diagram .pr-msg-label { fill: var(--pr-text); font-size: 11.5px; text-anchor: middle; paint-order: stroke; stroke: var(--pr-box-fill); stroke-width: 3px; stroke-linejoin: round; }
   .pr-diagram .pr-msg-self .pr-msg-label { text-anchor: start; }
   .pr-diagram { --pr-frame-alt: #4338ca; --pr-frame-loop: #047857; --pr-frame-opt: #b45309; --pr-frame-other: #334155; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-diagram { --pr-frame-alt: #a5b4fc; --pr-frame-loop: #6ee7b7; --pr-frame-opt: #fcd34d; --pr-frame-other: #cbd5e1; } }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-diagram, .pr-diagram:root:not([data-theme="light"]) { --pr-frame-alt: #a5b4fc; --pr-frame-loop: #6ee7b7; --pr-frame-opt: #fcd34d; --pr-frame-other: #cbd5e1; } }
   [data-theme="dark"] .pr-diagram { --pr-frame-alt: #a5b4fc; --pr-frame-loop: #6ee7b7; --pr-frame-opt: #fcd34d; --pr-frame-other: #cbd5e1; }
   .pr-diagram .pr-frame { --pr-frame: var(--pr-frame-other); }
   .pr-diagram .pr-frame-alt { --pr-frame: var(--pr-frame-alt); }
@@ -96,10 +96,10 @@
   .pr-diagram .pr-frame-cond { fill: var(--pr-text); font-size: 11px; }
   .pr-diagram .pr-frame-divider { stroke: var(--pr-frame); stroke-dasharray: 5 4; stroke-width: 1.2px; }
   .pr-diagram .pr-expandable { cursor: pointer; }
-  .pr-diagram .pr-toggle { fill: var(--pr-muted); font-size: 10px; }
-  .pr-diagram .pr-toggle-closed { display: none; }
-  .pr-diagram .pr-collapsed .pr-toggle-open { display: none; }
-  .pr-diagram .pr-collapsed .pr-toggle-closed { display: inline; }
+  .pr-diagram .pr-toggle { fill: var(--pr-muted); font-size: 10px; display: none; }
+  .pr-diagram[data-wired] .pr-toggle-open { display: inline; }
+  .pr-diagram[data-wired] .pr-collapsed .pr-toggle-open { display: none; }
+  .pr-diagram[data-wired] .pr-collapsed .pr-toggle-closed { display: inline; }
   .pr-diagram .pr-collapsed .pr-msg-label { font-weight: 700; }
   .pr-diagram.pr-focusing .pr-row, .pr-diagram.pr-focusing .pr-lifeline, .pr-diagram.pr-focusing .pr-frame { opacity: var(--pr-dimmed, .25); transition: opacity .12s; }
   .pr-diagram.pr-focusing .pr-focus { opacity: 1; }
@@ -121,10 +121,10 @@
   <marker id="pr1ct8fgm-msg" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto"><path class="pr-filled" d="M1,1 L11,6 L1,11 Z"/></marker>
 </defs>
 <g class="pr-lifeline pr-actor" data-id="caller"><line class="pr-lifeline-line" x1="64" y1="58" x2="64" y2="200" data-y2="200"/><g class="pr-lifeline-head"><circle cx="64" cy="26" r="5"/><path d="M64,31 V42 M56,35 H72 M64,42 L57,52 M64,42 L71,52"/><text class="pr-header" x="64" y="68" text-anchor="middle" font-size="11">caller</text></g></g>
-<g class="pr-lifeline" data-id="p@m::A" data-ref-location="small/small.ds:9"><title>p@m::A</title><line class="pr-lifeline-line" x1="154" y1="58" x2="154" y2="200" data-y2="200"/><a href="#p@m::A" class="pr-link"><g class="pr-lifeline-head"><rect x="116" y="20" width="76" height="38" rx="4"/><text class="pr-header" x="154" y="44" text-anchor="middle">self: A</text></g></a></g>
-<g class="pr-lifeline" data-id="p@m::Leaf|leaf" data-ref-location="small/small.ds:5"><title>p@m::Leaf</title><line class="pr-lifeline-line" x1="266" y1="58" x2="266" y2="200" data-y2="200"/><a href="#p@m::Leaf" class="pr-link"><g class="pr-lifeline-head"><rect x="216" y="20" width="100" height="38" rx="4"/><text class="pr-header" x="266" y="44" text-anchor="middle">leaf: Leaf</text></g></a></g>
-<g class="pr-row pr-msg-group" data-row="0" data-y="74" data-h="30" data-from="caller" data-to="p@m::A" data-ref-location="small/small.ds:11"><title>p@m::A::run</title><path class="pr-edge-hit" d="M64,94 L152,94"/><path class="pr-msg" d="M64,94 L152,94" marker-end="url(#pr1ct8fgm-msg)"/><text class="pr-msg-label" x="109" y="89">run()</text></g>
-<g class="pr-row pr-msg-group" data-row="1" data-y="104" data-h="30" data-from="p@m::A" data-to="p@m::Leaf|leaf" data-ref-expands="p@m::Leaf::work::sequence" data-ref-location="small/small.ds:19"><a href="#p@m::Leaf::work::sequence" class="pr-link"><title>p@m::Leaf::work
+<g class="pr-lifeline" data-id="p@m::A" data-ref-location="small.ds:9"><title>p@m::A</title><line class="pr-lifeline-line" x1="154" y1="58" x2="154" y2="200" data-y2="200"/><a href="#p@m::A" class="pr-link"><g class="pr-lifeline-head"><rect x="116" y="20" width="76" height="38" rx="4"/><text class="pr-header" x="154" y="44" text-anchor="middle">self: A</text></g></a></g>
+<g class="pr-lifeline" data-id="p@m::Leaf|leaf" data-ref-location="small.ds:5"><title>p@m::Leaf</title><line class="pr-lifeline-line" x1="266" y1="58" x2="266" y2="200" data-y2="200"/><a href="#p@m::Leaf" class="pr-link"><g class="pr-lifeline-head"><rect x="216" y="20" width="100" height="38" rx="4"/><text class="pr-header" x="266" y="44" text-anchor="middle">leaf: Leaf</text></g></a></g>
+<g class="pr-row pr-msg-group" data-row="0" data-y="74" data-h="30" data-from="caller" data-to="p@m::A" data-ref-location="small.ds:11"><title>p@m::A::run</title><path class="pr-edge-hit" d="M64,94 L152,94"/><path class="pr-msg" d="M64,94 L152,94" marker-end="url(#pr1ct8fgm-msg)"/><text class="pr-msg-label" x="109" y="89">run()</text></g>
+<g class="pr-row pr-msg-group" data-row="1" data-y="104" data-h="30" data-from="p@m::A" data-to="p@m::Leaf|leaf" data-ref-expands="p@m::Leaf::work::sequence" data-ref-location="small.ds:19"><a href="#p@m::Leaf::work::sequence" class="pr-link"><title>p@m::Leaf::work
 expands to: Leaf::work</title><path class="pr-edge-hit" d="M154,124 L264,124"/><path class="pr-msg" d="M154,124 L264,124" marker-end="url(#pr1ct8fgm-msg)"/><text class="pr-msg-label" x="210" y="119">work(1)</text></a></g>
 <g class="pr-row pr-msg-group pr-msg-return" data-row="2" data-y="134" data-h="30" data-from="p@m::Leaf|leaf" data-to="p@m::A"><path class="pr-edge-hit" d="M266,154 L156,154"/><path class="pr-msg pr-msg-dashed" d="M266,154 L156,154" marker-end="url(#pr1ct8fgm-arrow)"/><text class="pr-msg-label" x="210" y="149">done</text></g>
 <g class="pr-row pr-msg-group pr-msg-return" data-row="3" data-y="164" data-h="30" data-from="p@m::A" data-to="caller"><path class="pr-edge-hit" d="M154,184 L66,184"/><path class="pr-msg pr-msg-dashed" d="M154,184 L66,184" marker-end="url(#pr1ct8fgm-arrow)"/><text class="pr-msg-label" x="109" y="179">none</text></g>

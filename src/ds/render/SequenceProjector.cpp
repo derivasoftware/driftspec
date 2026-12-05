@@ -12,6 +12,19 @@ namespace render {
 
 using drift::core::text::splitTrimmed;
 
+bool SequenceProjector::endsInEveryBranch(const std::string& holder) const {
+  const std::vector<std::string> steps = model_.index().children(holder);
+  const model::Entity* last = steps.empty() ? nullptr : model_.find(steps.back());
+  if (!last) return false;
+  if (last->kind == model::Kind::Message) return last->field("return") == "true";
+  if (last->field("kind") != "alt") return false;  // a loop or an opt may not happen
+  const std::vector<std::string> sides = model_.index().children(last->id);
+  if (sides.size() < 2 || model_.find(sides.back())->name != "else") return false;  // no branch may happen
+  for (const std::string& side : sides)
+    if (!endsInEveryBranch(side)) return false;
+  return true;
+}
+
 drift::core::render::IrDocument SequenceProjector::project(const model::Entity& diagram) const {
   const int depth = query::SequenceFilter::levelsOf(diagram);
   // the behaviours selected, by subject id, by sequence id, or a namespace: the query's filter (DS-127)
@@ -59,8 +72,13 @@ drift::core::render::IrDocument SequenceProjector::project(const model::Entity& 
     const std::string path = pathOf.count(seq) ? pathOf[seq] : query::kEveryBranch;
     b.emit(*seq, self, caller, path, depth, stack);
     const std::string returns = method ? subject->field("returns") : "";
-    if (method && !returns.empty()) {  // a return written is drawn as written: ds knows no language's nothing (DS-18)
-      std::string given = returns;     // what its `return` says, or the declared type
+    // a behaviour drawn whole that ends in every branch of its last alt has drawn each answer in its branch: one more below
+    // the frame would read as the answer whatever the branch (DIA-22)
+    const std::vector<std::string> steps = model_.index().children(seq->id);
+    const bool answered = path == query::kEveryBranch && self != caller && !steps.empty() &&
+                          model_.find(steps.back())->kind == model::Kind::Frame && endsInEveryBranch(seq->id);
+    if (method && !returns.empty() && !answered) {  // a return written is drawn as written: ds knows no language's nothing (DS-18)
+      std::string given = returns;                  // what its `return` says, or the declared type
       for (const query::Taken& taken : query::Walker(model_).steps(seq->id, path)) {
         const model::Entity* m = model_.find(taken.message);
         if (m->field("return") == "true" && !m->field("result").empty()) given = m->field("result");

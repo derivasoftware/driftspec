@@ -4,6 +4,7 @@
 #include <cstring>
 
 #include "drift/core/text/Text.hpp"
+#include "drift/ds/bind/TypeBinder.hpp"
 #include "drift/ds/bind/TypeTokens.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/parse/Field.hpp"
@@ -115,6 +116,7 @@ void ClassBinder::bind(TSNode node, const BindContext& ctx) const {
           declared.id));
       continue;
     }
+    TypeBinder::noAnnotationIn(written, ctx, declared.id, loc);
     const std::vector<TypeToken> tokens = TypeToken::scan(written);
     if (tokens.empty()) continue;
     const TypeToken& token = tokens.front();

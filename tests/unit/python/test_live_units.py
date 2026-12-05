@@ -8,7 +8,7 @@ import os
 import driftspec.live_http as live_http
 import driftspec
 from driftspec.live import Command, asking, main
-from live_fixtures import no_browser, session, ws  # noqa: F401 (fixtures)
+from live_fixtures import free_port, no_browser, session, ws  # noqa: F401 (fixtures)
 
 __covers__ = (Command, asking, main)
 
@@ -80,3 +80,10 @@ class TestMain:
 def test_main_says_its_version(capsys):
     main(["--version"])
     assert capsys.readouterr().out == f"driftspec-live {driftspec.__version__}\n"
+
+
+def test_a_command_with_no_session_says_so_and_ends(free_port):
+    import pytest
+
+    with pytest.raises(SystemExit, match=f"driftspec-live: no live session on port {free_port}"):
+        main(["state", "--port", str(free_port)])
