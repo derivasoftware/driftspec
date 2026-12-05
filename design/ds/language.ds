@@ -88,7 +88,7 @@ module ds {
           tests:
             tests/integration/drift/ds/check/test_conformance.cpp::TestMetamodelConformance.AFieldItsKindDoesNotDeclareIsReportedAndADeclaredOneIsNot
         }
-        verification VER-00872-1 {
+        verification VER-00873-1 {
           status: draft
           title: An integration test draws a class and a requirement that write change: and finds neither marked (DS-856)
           method: test
