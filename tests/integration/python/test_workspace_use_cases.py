@@ -50,7 +50,8 @@ def test_each_use_case_reaches_python_as_the_objects_its_json_parsed_back_to() -
         outcome, built, message = native.run(name, request)
         assert same(built, json.loads(text)), name
         assert outcome in {"default", "unknown-question"}
-        assert message == "" or outcome != "default", name  # a default outcome says nothing more (DS-479)
+        # a default outcome says nothing more (DS-479), but why an answer is empty (REQ-00851-1, DS-907)
+        assert message == "" or outcome != "default" or built == [], name
     # the Python face reads them so: the same model, report and answers as before
     ws = driftspec.Workspace({"shop.ds": SHOP})
     assert ws.model() == driftspec._model(json.loads(native.export()))

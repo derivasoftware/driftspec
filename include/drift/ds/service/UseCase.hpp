@@ -34,8 +34,8 @@ struct Request {
 
 /// How a use case ended: one of the outcomes its use case declares in design/usecases.ds (default, errors...), and what
 /// happened, in a line, for any but default and for a drawing that is empty or of no known kind (REQ-00760-1,
-/// REQ-00762-1). Each door words it in its own convention (DS-409): the command line writes it on stderr, as ds has
-/// always said it.
+/// REQ-00762-1) or a query that found nothing (REQ-00851-1). Each door words it in its own convention (DS-409): the command line writes it
+/// on stderr, as ds has always said it.
 struct Outcome {
   std::string name;
   std::string message = "";
