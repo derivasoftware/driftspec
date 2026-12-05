@@ -313,3 +313,21 @@ TEST_F(TestUseCases, SeeDesignAskedWholeSaysADiagramThatDidNotReadWhole) {
 }
 
 }  // namespace
+
+namespace {
+
+/// REQ-00851-1 (DS-907): a query that finds nothing says why in a line, beside an empty answer and exit 0; one that
+/// finds something says nothing more.
+TEST_F(TestUseCases, AQueryThatFindsNothingSaysWhyInALine) {
+  const drift::ds::model::Model clean = load("kinds", drift::ds::api::Output::Findings);  // it checks clean
+  const drift::ds::service::Outcome none = outcome("ask-model", clean, {{{"question", "findings"}}});
+  EXPECT_EQ(none.name, "default");
+  EXPECT_EQ(none.message, "ds query: no finding");
+  EXPECT_EQ(described("ask-model", clean, {{{"question", "findings"}}}, false), "[]\n");
+  const drift::ds::model::Model small = load("small", drift::ds::api::Output::Model);
+  const drift::ds::service::Outcome some = outcome("ask-model", small, {{{"question", "diagrams"}}});
+  EXPECT_EQ(some.name, "default");
+  EXPECT_EQ(some.message, "");
+}
+
+}  // namespace

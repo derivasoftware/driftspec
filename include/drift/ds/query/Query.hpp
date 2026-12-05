@@ -52,6 +52,8 @@ class Query : public IQuery {
   /// identity, one the model does not declare, or a subject of a kind the question does not take (DS-436) yields one
   /// answer of kind "error" that says so.
   std::vector<Answer> ask(const std::string& question, const std::string& subject) const override;
+  /// Why `question` about `subject` found nothing, in one line, for an answer that is empty (DS-907).
+  static std::string whyEmpty(const std::string& question, const std::string& subject);
 
   std::vector<Answer> diagrams() const;  ///< every diagram, with its kind
   std::vector<Answer> entities(

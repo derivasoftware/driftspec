@@ -44,6 +44,7 @@ module ds {
       @requirement SREQ-00004-1
       command: ds query <workspace> <question> [subject] [--json]
       stdout: one answer per line, or JSON; coupling answers what every behaviour touches outside its module
+      stderr: why it found nothing, in a line, when the answer is empty (DS-907)
       exit 0: default
       exit 1: unknown-question
       exit 2: no-workspace

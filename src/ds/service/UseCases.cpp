@@ -204,7 +204,9 @@ check::Selection AskModel::needs(const model::Model&, const Request&) const { re
 Outcome AskModel::run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const {
   const std::vector<query::Answer> answers = ask(model, request.get("question"), request.getOr("subject", ""));
   format::DescriptionFactory::answers(answers)->describe(sink);  // an error is an answer too: said as the others are
-  if (answers.empty() || answers.front().kind != "error") return {"default"};
+  // nothing found is said in a line, beside an answer that stays empty, so the exit stays 0 (DS-907)
+  if (answers.empty()) return {"default", "ds query: " + query::Query::whyEmpty(request.get("question"), request.getOr("subject", ""))};
+  if (answers.front().kind != "error") return {"default"};
   // what was wrong with the question, and when it is no question at all the ones there are
   const query::Answer& error = answers.front();
   const bool unknown = error.detail.find("not a question") != std::string::npos;

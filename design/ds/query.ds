@@ -132,6 +132,27 @@ module ds {
       }
     }
 
+    requirement REQ-00851-1 {
+      status: draft
+      @refines SREQ-00011-1
+      title: The query shall say in a line why it found nothing
+      text:
+        A question that finds nothing still answers nothing, a list that is empty in JSON, and exits 0, and says on
+        stderr in one line what it looked for and that there is none: "ds query: no finding", "ds query: shop@Cart has
+        no behaviour", "ds query: the workspace declares no diagram". A question that finds something says nothing more.
+      rationale:
+        DS-907, found by the blind skill tests: an empty answer printed nothing at all, which reads as a query that did
+        not run.
+      tags: query, cli
+      verification VER-00851-1 {
+        status: draft
+        title: An integration test asks a clean model for its findings and is told there is none, with an empty answer and the default outcome, and asks for diagrams and is told nothing more
+        method: test
+        tests:
+          tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.AQueryThatFindsNothingSaysWhyInALine
+      }
+    }
+
     requirement REQ-00260-1 {
       status: approved
       @refines SREQ-00011-1
@@ -564,6 +585,9 @@ module ds {
       }
       + ask(question: std::string, subject: std::string) -> std::vector<Answer> {
         @requirement REQ-00260-1
+      }
+      + static whyEmpty(question: std::string, subject: std::string) -> std::string {   // an empty answer said in a line (DS-907)
+        @requirement REQ-00851-1
       }
       + diagrams() -> std::vector<Answer>
       + entities(scope: std::string) -> std::vector<Answer> {   // with * after the scope, what the pattern takes (DS-444)

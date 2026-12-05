@@ -40,7 +40,7 @@ package driftspec {
     @requirement SREQ-00011-1
     @requirement SREQ-00004-1
 
-    outcome default: one answer per line, or JSON
+    outcome default: one answer per line, or JSON; an empty answer says why it found nothing, in a line (DS-907)
     outcome unknown-question: the question, or the identity it is about, is not one the model answers
     outcome no-workspace: there is no workspace at the path   // the door's: no model exists yet (DS-407)
   }
