@@ -16,6 +16,7 @@
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
+#include "drift/ds/query/Query.hpp"
 #include "drift/ds/service/UseCases.hpp"
 
 namespace {
@@ -310,6 +311,30 @@ TEST_F(TestUseCases, SeeDesignAskedWholeSaysADiagramThatDidNotReadWhole) {
   const drift::ds::service::Outcome missing = ended({{{"format", "svg"}, {"diagram", "CL_Gone"}}});
   EXPECT_EQ(missing.name, "no-diagram");
   EXPECT_EQ(missing.message, "no diagram named CL_Gone");
+}
+
+}  // namespace
+
+namespace {
+
+/// REQ-00851-1 (DS-907): a query that finds nothing says why in a line, beside an empty answer and exit 0; one that
+/// finds something says nothing more.
+TEST_F(TestUseCases, AQueryThatFindsNothingSaysWhyInALine) {
+  const drift::ds::model::Model clean = load("kinds", drift::ds::api::Output::Findings);  // it checks clean
+  const drift::ds::service::Outcome none = outcome("ask-model", clean, {{{"question", "findings"}}});
+  EXPECT_EQ(none.name, "default");
+  EXPECT_EQ(none.message, "ds query: no finding");
+  EXPECT_EQ(described("ask-model", clean, {{{"question", "findings"}}}, false), "[]\n");
+  const drift::ds::model::Model small = load("small", drift::ds::api::Output::Model);
+  const drift::ds::service::Outcome some = outcome("ask-model", small, {{{"question", "diagrams"}}});
+  EXPECT_EQ(some.name, "default");
+  EXPECT_EQ(some.message, "");
+}
+
+/// Each question the query asks has its own sentence for an empty answer, not the one a question nobody named gets.
+TEST_F(TestUseCases, EveryQuestionSaysItsOwnEmptyAnswer) {
+  for (const auto& q : drift::ds::query::Query::questions())
+    EXPECT_NE(drift::ds::query::Query::whyEmpty(q.name, "x").rfind("nothing answers ", 0), 0u) << q.name;
 }
 
 }  // namespace

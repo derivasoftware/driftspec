@@ -325,7 +325,8 @@ module ds {
     }
 
     // how a use case ended: one of the outcomes its UC declares, and for any but default what happened, in a line, which
-    // each door words in its own convention: the command line writes it on stderr (DS-409)
+    // each door words in its own convention: the command line writes it on stderr (DS-409); a default says it too for
+    // an empty drawing and for a query that found nothing (REQ-00851-1)
     dataclass Outcome {
       @requirement REQ-00261-1
       + name: std::string

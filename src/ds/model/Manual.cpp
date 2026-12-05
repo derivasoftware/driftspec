@@ -48,7 +48,7 @@ std::vector<CommandSpec> Manual::buildCommands() {
        "ds query <workspace> <question> [subject] [--json] [-j N]",
        // the usage of the one table of questions, which the query reads too (DS-436, DS-474)
        "ask the model: " + usage(),
-       {{0, "answered"},
+       {{0, "answered; an answer that is empty says why on stderr, in a line"},
         {1, "not a question, an identity the model does not declare, or a subject of a kind the question does not take"},
         {2, "bad usage, or no workspace at the path"}}},
       {"manual",

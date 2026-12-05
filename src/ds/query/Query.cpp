@@ -52,6 +52,25 @@ std::vector<Answer> Query::ask(const std::string& question, const std::string& s
   return coupling();
 }
 
+// An empty answer said in a line, so a query that found nothing is not silent (DS-907): what was asked, about what,
+// and that there is none of it.
+std::string Query::whyEmpty(const std::string& question, const std::string& subject) {
+  const std::string in = subject.empty() ? "" : " in " + subject;
+  if (question == "diagrams") return "the workspace declares no diagram";
+  if (question == "entities") return subject.empty() ? "the workspace declares nothing" : subject + " holds nothing that matches";
+  if (question == "relations") return subject + " relates to nothing, and nothing relates to it";
+  if (question == "artefacts") return "no requirement or constraint is linked to " + subject;
+  if (question == "behaviours") return subject + " has no behaviour";
+  if (question == "failures") return "no failure escapes " + subject;
+  if (question == "shows") return subject + " shows nothing";
+  if (question == "findings") return "no finding" + in;
+  if (question == "coverage") return "nothing" + in + " is left without coverage";
+  if (question == "walkthroughs") return subject.empty() ? "the workspace declares no walkthrough" : subject + " has no step";
+  if (question == "names") return "every name links something";
+  if (question == "coupling") return "no behaviour touches anything outside its module";
+  return "nothing answers " + question + in;  // a question this list does not name yet: the test over questions() says so
+}
+
 // What each question takes, read from the metamodel so a kind the language gains is taken where it fits (DS-436):
 // a scope is a kind others are declared in, a design element what may realise, satisfy or obey, what has a
 // behaviour what a behaviour may be of (and a class, whose methods' are its own, DS-53), and what a failure may
