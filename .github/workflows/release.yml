@@ -120,11 +120,8 @@ jobs:
         with:
           path: assets
           merge-multiple: true
-      - name: notes from the changelog
-        run: |
-          v="${GITHUB_REF_NAME#v}"
-          awk -v v="$v" '$0 ~ "^## "v"( |$)" {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
-          [ -s notes.md ] || echo "DriftSpec $v." > notes.md
+      - name: notes
+        run: echo "DriftSpec ${GITHUB_REF_NAME#v}." > notes.md
       - name: upload
         env:
           GH_TOKEN: ${{ github.token }}

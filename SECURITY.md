@@ -10,8 +10,7 @@ Report it privately through GitHub's private vulnerability reporting, under the 
 Security tab ("Report a vulnerability"), not as a public issue. Say what you did, what happened
 and which version (`ds --version`) you used.
 
-We will answer, fix what is confirmed, and say in the [changelog](CHANGELOG.md) what was fixed
-once a release carries the fix.
+We will answer, fix what is confirmed, and say in the fix's commit what was fixed.
 
 ## Supported versions
 

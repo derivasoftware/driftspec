@@ -237,3 +237,20 @@ class TestAFindingOnItsSubject:
         line = next(i for i, l in enumerate(lines) if "rule none" in l)
         shown = s.call("textDocument/hover", {"textDocument": {"uri": uri(path)}, "position": {"line": line, "character": lines[line].index("none") + 1}})
         assert "E-RULE-BROKEN" in shown["contents"]["value"]
+
+
+class TestAWindowsPath:
+    """A Windows path or file URI is a file: its drive is not taken for an address's scheme (DS-844)."""
+
+    def test_is_a_file_and_comes_back_as_the_same_path(self):
+        from driftspec.lsp import on_disk, path_of, uri_of
+
+        for path in ("C:/work/a.ds", "C:\\work\\a.ds", "d:\\a b\\shop.ds"):
+            assert on_disk(path), path
+        assert uri_of("C:\\work\\a b.ds") == "file:///C:/work/a%20b.ds"
+        assert on_disk("file:///C:/work/a%20b.ds")
+        assert path_of("file:///C:/work/a%20b.ds") in ("C:\\work\\a b.ds", os.path.realpath("C:\\work\\a b.ds"))
+        # what is no file stays no file, and a POSIX path is read as before
+        assert not on_disk("untitled:Untitled-1")
+        assert path_of("untitled:Untitled-1") == "untitled:Untitled-1"
+        assert path_of("file:///tmp/a.ds") == os.path.realpath("/tmp/a.ds")

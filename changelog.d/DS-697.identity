@@ -1,3 +1,0 @@
-# DS-697: the manual says nothing of what is coming (the Owner: our backlog is ours). Run tools/same.sh with this file as --declared.
-manual using  # chapter 5 ends at the playground: its "What 0.2 does not do yet" is gone
-manual using --json  # chapter 5 ends at the playground: its "What 0.2 does not do yet" is gone

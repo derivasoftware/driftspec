@@ -99,6 +99,7 @@ module ds {
         tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.ACallWrittenAsCodeIsToldHowACallIsWritten
         tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.AnErrorAtTheBraceOfASequenceIsToldOnTheLineInsideIt
         tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.ASequenceTheParserGivesUpOnWholeIsToldInsideIt
+        tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.ABlockWhoseFirstLineIsRightIsToldOnTheLineThatIsWrong
         tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.ABraceOfNoKindIsToldWhereTheParserStopped
         tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.AnErrorInARuleSaysItIsInARuleAndHowToCompare
         tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.APlantUmlTransitionIsToldHowAStateMachineIsWritten

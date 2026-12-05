@@ -1,5 +1,0 @@
-# DS-750: the -j help names its bound. Run tools/same.sh with this file as --declared.
-check --help  # -j: at most the machine's hardware threads
-export --help  # the same
-query --help  # the same
-render --help  # the same

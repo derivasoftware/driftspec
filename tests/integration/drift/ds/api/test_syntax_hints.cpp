@@ -44,6 +44,16 @@ TEST_F(TestSyntaxHints, ASequenceTheParserGivesUpOnWholeIsToldInsideIt) {
   EXPECT_EQ(report.find("in a module"), std::string::npos) << report;
 }
 
+// review of !596: a block whose first line is right and a later one wrong is told on the wrong line, never the first
+TEST_F(TestSyntaxHints, ABlockWhoseFirstLineIsRightIsToldOnTheLineThatIsWrong) {
+  const std::string report =
+      check(shop("    sequence Cart::add {\n      self -> stock.has(item) -> ok\n      if ok {\n      }\n      return ok\n    }\n"));
+  EXPECT_NE(report.find(R"("column":7,"file":"a.ds","line":12)"), std::string::npos) << report;
+  EXPECT_NE(report.find("unexpected `if ok {` in a sequence"), std::string::npos) << report;
+  EXPECT_EQ(report.find("self -> stock.has(item) -> ok`"), std::string::npos) << report;  // the right line is never named
+  EXPECT_EQ(report.find(R"("file":"a.ds","line":11)"), std::string::npos) << report;
+}
+
 // an empty block, or a brace that ends no block of a kind, is told where the parser stopped, as before
 TEST_F(TestSyntaxHints, ABraceOfNoKindIsToldWhereTheParserStopped) {
   const std::string report = check(shop("    weather Cart {\n      sunny\n    }\n"));

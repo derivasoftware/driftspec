@@ -23,8 +23,7 @@ A change meant to change an output is declared, never waived (--declared FILE, r
 is meant to differ, its label as this gate prints it, then `  # ` and one line of why; blank lines and lines that start
 with `#` are comments. The comparison passes only when the outputs that differ are exactly the declared ones: an
 output that differs undeclared fails it, and so does one declared that does not differ. A merge request declares in
-changelog.d/<KEY>.identity, beside its entry (CI's identity job reads the ones the merge request adds or changes, and
-tools/changelog.py deletes it with the entry at the release). The generated workspace's outputs are labelled
+identity.d/<KEY>.identity (CI's identity job reads the ones the merge request adds or changes). The generated workspace's outputs are labelled
 generated/sparse-3200.
 """
 from __future__ import annotations
@@ -251,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
     for label in unchanged:
         print(f"DECLARED, DOES NOT DIFFER: {label}  # {declared[label]}")
     if undeclared:
-        print("to declare them, each line in changelog.d/<KEY>.identity with why:")
+        print("to declare them, each line in identity.d/<KEY>.identity with why:")
         for label in undeclared:
             print(f"  {label}  # <why>")
     if args.report:

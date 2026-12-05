@@ -1,8 +1,0 @@
-manual intent  # the words ds uses beside the five verbs (DS-818)
-manual intent --json  # the same
-manual structure  # an undeclared name and a missing operation told apart (DS-818)
-manual structure --json  # the same
-manual behaviour  # what depth: does when it is 0, 1 or not written (DS-818)
-manual behaviour --json  # the same
-manual using  # commands that run as printed (DS-818)
-manual using --json  # the same

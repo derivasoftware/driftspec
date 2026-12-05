@@ -1,5 +1,5 @@
 """The identity gate passes a change only when it is declared (DS-577): the outputs that differ must be exactly the
-ones changelog.d/<KEY>.identity names, each with why; an undeclared difference fails it, and so does a declared output
+ones identity.d/<KEY>.identity names, each with why; an undeclared difference fails it, and so does a declared output
 that does not differ. Two stand-in builds of ds answer every command alike but one, so the gate runs in a moment."""
 
 import importlib.util
