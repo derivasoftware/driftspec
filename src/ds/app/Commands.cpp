@@ -208,6 +208,38 @@ service::Outcome ManualCommand::run() const {
   return outcome;
 }
 
+std::string SkillCommand::summary() const { return "a skill on how to use ds, made from this manual: printed, or installed for an agent"; }
+
+void SkillCommand::declare(CLI::App& sub) {
+  sub.require_subcommand(1);
+  sub.add_subcommand("print", "the skill on stdout, for the agent to put where it decides");
+  install_ = sub.add_subcommand(
+      "install", "the skill written as SKILL.md, in ~/.claude/skills/driftspec unless --dir says; one already there is replaced");
+  install_->add_option("--dir", dir_, "the folder SKILL.md is written in, made when it is missing");
+}
+
+service::Outcome SkillCommand::run() const {
+  // the skill is the manual's page: learn-language gives it over no design, as ds manual skill prints it
+  api::Workspace workspace = api::Workspace::madeFor(metamodel_, {});
+  const auto sink = drift::core::emit::SinkFactory::of("text", true);
+  const service::Outcome outcome = workspace.run("learn-language", {{{"topic", "skill"}}}, *sink);
+  if (outcome.name != "default") return outcome;
+  if (!install_->parsed()) {
+    Output().write(sink->result());
+    return outcome;
+  }
+  std::string dir = dir_;
+  if (dir.empty()) {
+    const std::string home = Disk::home();
+    if (home.empty()) return {"bad-usage", "no home folder to install the skill in (HOME is not set): say where with --dir"};
+    dir = home + "/.claude/skills/driftspec";
+  }
+  const std::string file = dir + "/SKILL.md";
+  if (!Disk::makeFolder(dir) || !Output(file).write(sink->result())) return {"unwritten", "cannot write " + file};
+  Output().write(file + "\n");  // where it went, for the agent or the person who asked
+  return outcome;
+}
+
 }  // namespace app
 }  // namespace ds
 }  // namespace drift

@@ -1,6 +1,7 @@
 #include "drift/ds/app/Disk.hpp"
 
 #include <algorithm>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -53,6 +54,18 @@ api::Files Disk::files(const std::string& dir) {
 }
 
 bool Disk::readable(const std::string& path) { return static_cast<bool>(std::ifstream(path)); }
+
+bool Disk::makeFolder(const std::string& dir) {
+  std::error_code failed;
+  std::filesystem::create_directories(dir, failed);
+  return std::filesystem::is_directory(dir, failed);
+}
+
+std::string Disk::home() {
+  for (const char* name : {"HOME", "USERPROFILE"})
+    if (const char* value = std::getenv(name); value && *value) return value;
+  return "";
+}
 
 std::string Disk::read(const std::string& path) {
   std::ifstream in(path);

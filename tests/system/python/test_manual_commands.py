@@ -19,8 +19,12 @@ def run(command: str, cwd: pathlib.Path) -> subprocess.CompletedProcess[str]:
 
 
 def checkout(tmp_path: pathlib.Path) -> pathlib.Path:
-    """A folder with driftspec's examples, and the design of the coverage section as design/shop.ds."""
+    """A folder with driftspec's examples, the first design as library/library.ds (DS-898), and the design of the
+    coverage section as design/shop.ds."""
     shutil.copytree(ROOT / "examples", tmp_path / "examples")
+    first = CHAPTER[CHAPTER.index("## A first design") :]
+    (tmp_path / "library").mkdir()
+    (tmp_path / "library/library.ds").write_text(re.search(r"```ds\n(.*?)```", first, re.S).group(1), encoding="utf-8")
     section = CHAPTER[CHAPTER.index("## What is still open: coverage") :]
     (tmp_path / "design").mkdir()
     (tmp_path / "design/shop.ds").write_text(re.search(r"```ds\n(.*?)```", section, re.S).group(1), encoding="utf-8")
@@ -32,7 +36,7 @@ class TestManualCommands:
         cwd = checkout(tmp_path)
         listed = re.search(r"## The commands.*?```bash\n(.*?)```", CHAPTER, re.S).group(1)
         commands = [line.split("#")[0].strip() for line in listed.splitlines()]
-        assert len(commands) == 6
+        assert len(commands) == 7  # ds skill print, not install: a test writes nothing in the home folder (DS-898)
         for command in commands:
             done = run(command, cwd)
             assert done.returncode == 0, command + "\n" + done.stderr
@@ -46,4 +50,4 @@ class TestManualCommands:
                 done = run(command, cwd)
                 assert (done.stdout + done.stderr).splitlines() == printed.splitlines(), command
                 shown.append(command.split()[1])
-        assert shown == ["check", "query", "query", "query"]
+        assert shown == ["check", "check", "query", "query", "query"]  # the first design checks clean (DS-898)

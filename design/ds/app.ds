@@ -39,7 +39,7 @@ module ds {
       text:
         One CLI11 application owns the parse, the help of every verb, --version and the footers, so every help text
         and every message about a wrong command line stays as it was. Each verb (check, export, render, query,
-        manual) is a command made by CommandFactory, the one place naming them: it declares its options on its
+        manual, skill) is a command made by CommandFactory, the one place naming them: it declares its options on its
         subcommand and keeps what the parse gives them, then opens a workspace for what it gives of it (DS-376) and
         runs its use case, lending it the sink of the technology asked for. It returns how it ended, the use case's
         outcome or the door's own: bad-usage and no-workspace, which happen before any model exists, and unwritten,
@@ -65,6 +65,36 @@ module ds {
           tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.AFileThatCannotBeReadIsSaidWithTheCodeOfBadInput
           tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.AFileThatCannotBeWrittenIsSaidAndExitsOne
           tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.ADocumentIsWrittenToTheFileOutputNames
+      }
+    }
+
+    requirement REQ-00898-1 {
+      tags: cli, app, manual
+      status: draft
+      @refines SREQ-00014-1
+      title: ds skill shall print a skill on how to use ds, made from its manual, or install it as SKILL.md where an agent finds it
+      text:
+        The skill is in the Agent Skills format: a SKILL.md whose front matter gives its name, driftspec, and a
+        description of when it applies, then Markdown. Its body is the manual's own pages, made when it is asked: the
+        guide to using ds, every command with its exit codes, and the index of every topic, so it never says other
+        than ds manual. ds skill print writes it on stdout, for the agent to put where it decides. ds skill install
+        writes it in ~/.claude/skills/driftspec/SKILL.md, or in the folder --dir names, making the folder when it is
+        missing, and replacing a SKILL.md already there, and says the file it wrote; a file it cannot write ends in 1, and no home folder without --dir in 2.
+        ds manual skill is the same page.
+      rationale:
+        The Owner, 2026-12-04 (DS-898): an agent that uses ds learns it from ds itself, and the skill cannot fall
+        behind the tool, since it is made from the manual of the ds that writes it.
+      verification VER-00898-1 {
+        status: draft
+        title: Integration tests confirm ds skill prints the manual's pages under a name and a description, installs them where asked or under the home folder, and says what it cannot write
+        method: test
+        tests:
+          tests/integration/drift/ds/app/test_skill.cpp::TestSkill.ThePrintedSkillIsTheManualsOwnPagesUnderANameAndADescription
+          tests/integration/drift/ds/app/test_skill.cpp::TestSkill.InstallWritesSkillMdInTheFolderDirNamesAndMakesItWhenMissing
+          tests/integration/drift/ds/app/test_skill.cpp::TestSkill.InstallWithoutDirWritesItUnderTheHomeFolderForClaude
+          tests/integration/drift/ds/app/test_skill.cpp::TestSkill.AFolderThatCannotBeMadeEndsInOneAndSaysWhichFile
+          tests/integration/drift/ds/app/test_skill.cpp::TestSkill.NoHomeFolderAndNoDirIsBadUsage
+          tests/integration/drift/ds/app/test_skill.cpp::TestSkill.SkillAloneOrWithAnotherWordIsBadUsage
       }
     }
 
@@ -380,6 +410,19 @@ module ds {
       + run() -> service::Outcome fails BadRequest, NotImplemented, driftcore@drift@core::emit::NotImplemented
     }
 
+    class SkillCommand : ICommand {                  // ds skill: the manual's skill page through learn-language, printed or installed
+      @requirement REQ-00205-1
+      @requirement REQ-00898-1
+      - refs metamodel_: model::Metamodel
+      - refs install_: CLI::App                       // ds skill install: parsed when it was asked
+      - dir_: std::string                            // --dir; "" is ~/.claude/skills/driftspec
+      + SkillCommand(metamodel: model::Metamodel)
+      + name() -> std::string
+      + summary() -> std::string
+      + declare(sub: CLI::App) -> void
+      + run() -> service::Outcome fails BadRequest, NotImplemented, driftcore@drift@core::emit::NotImplemented
+    }
+
     // what the command line reads from the disk: whether a path is a workspace, its files as the Api takes them, a
     // file read whole (a stylesheet, a render-IR document), the title of a workspace's page
     // how many files a command parses at once, as -j and --jobs take it: a whole number, 1 or more (DS-859)
@@ -397,6 +440,12 @@ module ds {
       + static files(dir: std::string) -> api::Files fails std::runtime_error
       + static readable(path: std::string) -> bool
       + static read(path: std::string) -> std::string
+      + static makeFolder(dir: std::string) -> bool {             // with every folder above it; whether it is there after
+        @requirement REQ-00898-1
+      }
+      + static home() -> std::string {                            // HOME, or USERPROFILE; "" when neither is set
+        @requirement REQ-00898-1
+      }
       + static titleOf(dir: std::string) -> std::string
     }
 
@@ -478,6 +527,7 @@ module ds {
       local render: RenderCommand
       local query: QueryCommand
       local manual: ManualCommand
+      local skill: SkillCommand
       opt check / check {
         return check
       }
@@ -492,6 +542,9 @@ module ds {
       }
       opt manual / manual {
         return manual
+      }
+      opt skill / skill {
+        return skill
       }
       -> names() -> there
       fail driftcore@drift@core::emit::NotImplemented
@@ -728,6 +781,50 @@ module ds {
       -> sink.result() -> page
       -> output.write(page, end) -> written
       return outcome
+    }
+
+    // the skill is the manual's page: learn-language gives it over no design; printed, or written as SKILL.md where
+    // --dir says or under the home folder, the file it wrote said on stdout (DS-898)
+    sequence SkillCommand::run {
+      local loaded: driftspec@drift@ds::workspace   // the workspace's in-process interface (DS-459), not the class behind it
+      local workspace: api::Workspace
+      local output: Output
+      local file: Output
+      -> api::Workspace::madeFor(metamodel_, nothing, whole, diagram, 1, none) -> workspace
+      -> driftcore@drift@core::emit::SinkFactory::of(text, true) -> sink
+      -> loaded.run(learnLanguage, request, sink) -> outcome
+      -> sink.result() -> skill
+      alt ds skill print / print {
+        -> output.write(skill, nothing) -> printed
+      } else / install {
+        opt no --dir / home {
+          -> Disk::home() -> home
+        }
+        -> Disk::makeFolder(dir) -> made
+        -> file.write(skill, nothing) -> written
+        -> output.write(where, nothing) -> said
+      }
+      return outcome
+    }
+
+    sequence SkillCommand::run / unwritten {         // the folder cannot be made or SKILL.md written: the door's
+      local loaded: driftspec@drift@ds::workspace
+      local workspace: api::Workspace
+      local file: Output
+      -> api::Workspace::madeFor(metamodel_, nothing, whole, diagram, 1, none) -> workspace
+      -> loaded.run(learnLanguage, request, sink) -> outcome
+      -> Disk::makeFolder(dir) -> made
+      -> file.write(skill, nothing) -> written
+      return unwritten
+    }
+
+    sequence SkillCommand::run / bad-usage {         // install without --dir and no home folder: say where with --dir
+      local loaded: driftspec@drift@ds::workspace
+      local workspace: api::Workspace
+      -> api::Workspace::madeFor(metamodel_, nothing, whole, diagram, 1, none) -> workspace
+      -> loaded.run(learnLanguage, request, sink) -> outcome
+      -> Disk::home() -> home
+      return badUsage
     }
 
     sequence ManualCommand::run / no-topic {         // no such page: learn-language lists the topics, the command line says them

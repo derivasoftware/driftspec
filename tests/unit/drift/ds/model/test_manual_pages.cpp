@@ -76,8 +76,10 @@ TEST_F(TestPage, TheCommandsSayHowEachIsTypedAndEachExitCode) {
 TEST_F(TestTopics, TheTopicsAreTheGuidesTheTablesTheKindsAndTheCodes) {
   const auto topics = manual.topics();
   const auto& guides = manual.guides();  // the guides written in doc/manual come first (DS-272)
-  EXPECT_EQ(topics.size(), guides.size() + 4 + metamodel.kinds().size() + metamodel.codes().size());
+  // grammar, commands, annotations and codes, then the skill made of the manual's pages (DS-898)
+  EXPECT_EQ(topics.size(), guides.size() + 5 + metamodel.kinds().size() + metamodel.codes().size());
   EXPECT_EQ(topics[guides.size()], "grammar");
+  EXPECT_EQ(topics[guides.size() + 4], "skill");
   for (std::size_t i = 0; i < guides.size(); ++i) EXPECT_EQ(topics[i], guides[i].first);
   for (const auto& topic : topics) EXPECT_FALSE(manual.page(topic).empty()) << topic;
 }
@@ -128,10 +130,10 @@ class TestKindPage : public WithAManual {};
 class TestIndexPage : public WithAManual {};
 class TestGrammarPage : public WithAManual {};
 
-TEST_F(TestBuildCommands, AreTheFiveCommandsOfDsInTheOrderTheHelpListsThem) {
+TEST_F(TestBuildCommands, AreTheSixCommandsOfDsInTheOrderTheHelpListsThem) {
   std::vector<std::string> names;
   for (const auto& c : manual.commands()) names.push_back(c.name);
-  EXPECT_EQ(names, (std::vector<std::string>{"check", "export", "render", "query", "manual"}));
+  EXPECT_EQ(names, (std::vector<std::string>{"check", "export", "render", "query", "manual", "skill"}));
 }
 
 TEST_F(TestBuildGuides, AreTheFilesOfDocManualInTheOrderOfTheirNumberEachAsWritten) {

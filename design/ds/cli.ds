@@ -52,9 +52,19 @@ module ds {
     operation manual(topic: string) -> none : UC-00006-1 {
       @requirement SREQ-00014-1
       command: ds manual [topic] [--json]
-      stdout: the index, or the page of a kind, a finding code, the commands, the annotations or the codes
+      stdout: the index, or the page of a kind, a finding code, the commands, the annotations, the codes or the skill
       exit 0: default
       exit 1: no-topic
+    }
+
+    operation skill(dir: path) -> none : UC-00898-1 {
+      @requirement SREQ-00014-1
+      command: ds skill print | ds skill install [--dir PATH]
+      stdout: print, the skill (a SKILL.md made from the manual); install, the file it wrote
+      stderr: why it wrote nothing: a file it cannot write (exit 1), no home folder without --dir (exit 2)
+      exit 0: default
+      exit 1: unwritten
+      exit 2: bad-usage
     }
   }
 
@@ -244,6 +254,45 @@ module ds {
     local manual: app::ManualCommand
     attempt {
       -> manual.run() / no-topic -> outcome
+    } on BadRequest {
+      return 2
+    } on NotImplemented {
+      return 2
+    } on driftcore@drift@core::emit::NotImplemented {
+      return 2
+    }
+  }
+
+  sequence cli::skill {
+    local skill: app::SkillCommand
+    attempt {
+      -> skill.run() -> outcome
+    } on BadRequest {
+      return 2
+    } on NotImplemented {
+      return 2
+    } on driftcore@drift@core::emit::NotImplemented {
+      return 2
+    }
+  }
+
+  sequence cli::skill / unwritten {
+    local skill: app::SkillCommand
+    attempt {
+      -> skill.run() / unwritten -> outcome
+    } on BadRequest {
+      return 2
+    } on NotImplemented {
+      return 2
+    } on driftcore@drift@core::emit::NotImplemented {
+      return 2
+    }
+  }
+
+  sequence cli::skill / bad-usage {
+    local skill: app::SkillCommand
+    attempt {
+      -> skill.run() / bad-usage -> outcome
     } on BadRequest {
       return 2
     } on NotImplemented {
