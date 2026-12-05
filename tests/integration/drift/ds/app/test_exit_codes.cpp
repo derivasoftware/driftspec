@@ -248,10 +248,15 @@ TEST_F(ExitCodes, AnEmptyDrawingSaysSoAndEndsWell) {
       EXPECT_NE(walk.err.find("-f html"), std::string::npos) << walk.err;
     for (const std::string none : {"CL_None", "CALLS_None", "TREE_None", "ST_None", "TB_NoRow", "CL_All"})
       EXPECT_NE(err(none).find(none + " is empty: No"), std::string::npos) << none << " " << format;
-    EXPECT_NE(err("TB_One").find("A table with one column is not drawn"), std::string::npos) << format;
+    EXPECT_EQ(err("TB_One"), "") << "a table of one column is drawn, and says nothing (DS-778) " << format;
   }
   const Ran drawn = run({"ds", "render", dir.string(), "CL_None", "-f", "svg"});
   EXPECT_NE(drawn.out.find("Nothing is left to draw."), std::string::npos) << drawn.out;
+  for (const std::string format : {"svg", "text"}) {  // a table of one column is drawn: its heading and its row (DS-778)
+    const Ran one = run({"ds", "render", dir.string(), "TB_One", "-f", format});
+    EXPECT_NE(one.out.find("p@m::A"), std::string::npos) << format << "\n" << one.out;
+    EXPECT_NE(one.out.find("id"), std::string::npos) << format;
+  }
 }
 
 // DIA-17 (REQ-00762-1): a misspelled kind was drawn as classes and no word.
