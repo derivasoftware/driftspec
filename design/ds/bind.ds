@@ -473,7 +473,9 @@ module ds {
       + bind(node: TSNode, ctx: BindContext, out_entity: model::Entity) -> void {
         @requirement REQ-00032-2
         @requirement REQ-00781-1
+        @requirement REQ-00886-1
       }
+      - static takesOne(type: model::FieldType) -> bool   // a field of one value, not a list (DS-616)
     }
     class FormulaBinder {                    // what a rule, a definition or a table says, as the model's formula (DS-356)
       + bind(node: TSNode, ctx: BindContext, out_entity: model::Entity) -> void {

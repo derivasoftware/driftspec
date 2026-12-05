@@ -123,6 +123,29 @@ module ds {
             tests/integration/drift/ds/check/test_conformance.cpp::TestMetamodelConformance.EachNameOfAClosedListIsTakenOrSaid
         }
       }
+
+      requirement REQ-00886-1 {
+        tags: language, metamodel, fields
+        status: draft
+        title: A field that takes one value, written twice in one body, shall keep the first and be reported as W-FIELD-REPEATED
+        text:
+          A field takes one value unless the metamodel makes it a list: names, patterns or records,
+          as tests:, include: or show:, which accumulate what each line writes. A title, a status, a
+          diagram's kind or any other field of one value written a second time keeps the first value,
+          and the second is a warning at that line, naming the field and the value kept. A field the
+          kind does not declare is left to W-FIELD-UNKNOWN and accumulates as before.
+        rationale:
+          The audit before 0.3, A3 (SIN-13, MET-02; DS-616): a second title: was joined to the first
+          with a comma, in silence, and a second status: or kind: made a value no field takes, which
+          W-FIELD-VALUE then reported as "draft, approved is none of draft, approved, obsolete".
+        verification VER-00886-1 {
+          status: draft
+          title: Integration tests confirm a title, a status and a diagram's kind written twice keep the first and are reported, and a list written twice accumulates
+          method: test
+          tests:
+            tests/integration/drift/ds/check/test_conformance.cpp::TestMetamodelConformance.AFieldThatTakesOneValueWrittenTwiceKeepsTheFirstAndIsReported
+        }
+      }
     }
 
     // ======================= workspace ====================================

@@ -1,0 +1,5 @@
+manual --json  # the manual's codes include W-FIELD-REPEATED (DS-616)
+manual codes  # W-FIELD-REPEATED is a new code (DS-616)
+manual codes --json  # W-FIELD-REPEATED is a new code (DS-616)
+manual no such topic  # the topics it suggests include the new code (DS-616)
+manual no such topic --json  # the topics it suggests include the new code (DS-616)
