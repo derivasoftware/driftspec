@@ -32,7 +32,7 @@ class TestManualCommands:
         cwd = checkout(tmp_path)
         listed = re.search(r"## The commands.*?```bash\n(.*?)```", CHAPTER, re.S).group(1)
         commands = [line.split("#")[0].strip() for line in listed.splitlines()]
-        assert len(commands) == 6
+        assert len(commands) == 7  # ds skill print, not install: a test writes nothing in the home folder (DS-898)
         for command in commands:
             done = run(command, cwd)
             assert done.returncode == 0, command + "\n" + done.stderr

@@ -34,7 +34,7 @@ ds render examples/shop CL_Shop -f svg   # one diagram drawn: svg, or text for a
 ds query examples/shop coverage          # ask the model: what is still open, and more (below)
 ds export examples/shop                  # the model as JSON, for another tool
 ds manual                                # this manual; ds manual <chapter>, <kind> or <CODE> for one page
-ds skill install                         # this guide and the commands as a skill for an agent (below)
+ds skill print                           # this guide and the commands as a skill for an agent (below)
 ```
 
 `ds check` exits with 0 when no finding is an error, with 1 when one is, and with 2 when it is
