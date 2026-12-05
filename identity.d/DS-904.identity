@@ -1,0 +1,340 @@
+design how-a-design-is-checked -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+design how-a-design-is-checked -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+design how-a-design-is-checked -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+design how-a-design-is-checked from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+design how-a-file-becomes-a-model -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+design how-a-file-becomes-a-model -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+design how-a-file-becomes-a-model -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+design how-a-file-becomes-a-model from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+design how-a-syntax-error-is-reported -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+design how-a-syntax-error-is-reported -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+design how-a-syntax-error-is-reported -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+design how-a-syntax-error-is-reported from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+design how-an-undeclared-operation-is-reported -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+design how-an-undeclared-operation-is-reported -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+design how-an-undeclared-operation-is-reported -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+design how-an-undeclared-operation-is-reported from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+design how-ds-query-answers -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+design how-ds-query-answers -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+design how-ds-query-answers -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+design how-ds-query-answers from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+examples/hola SEQ_Greet -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+examples/hola SEQ_Greet -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+examples/hola SEQ_Greet -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+examples/hola SEQ_Greet from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+examples/hola SEQ_GreetEmpty -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+examples/hola SEQ_GreetEmpty -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+examples/hola SEQ_GreetEmpty -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+examples/hola SEQ_GreetEmpty from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+examples/hola SEQ_WebGreet -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+examples/hola SEQ_WebGreet -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+examples/hola SEQ_WebGreet -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+examples/hola SEQ_WebGreet from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+examples/shop SEQ_Buy -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+examples/shop SEQ_Buy -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+examples/shop SEQ_Buy -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+examples/shop SEQ_Buy from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+examples/shop SEQ_BuyModules -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+examples/shop SEQ_BuyModules -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+examples/shop SEQ_BuyModules -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+examples/shop SEQ_BuyModules from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+examples/shop SEQ_BuySoldOut -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+examples/shop SEQ_BuySoldOut -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+examples/shop SEQ_BuySoldOut -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+examples/shop SEQ_BuySoldOut from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+examples/shop TOUR_Buy -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+examples/shop TOUR_Buy -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+examples/shop TOUR_Buy -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+examples/shop TOUR_Buy from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+examples/shop TOUR_BuyBoxes -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+examples/shop TOUR_BuyBoxes -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+examples/shop TOUR_BuyBoxes -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+examples/shop TOUR_BuyBoxes from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/design SEQ_Edit -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/design SEQ_Edit -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/design SEQ_Edit -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/design SEQ_Edit from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/08-states SEQ_Add -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/08-states SEQ_Add -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/08-states SEQ_Add -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/08-states SEQ_Add from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/08-states SEQ_Checkout -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/08-states SEQ_Checkout -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/08-states SEQ_Checkout -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/08-states SEQ_Checkout from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/09-functions SEQ_Add -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/09-functions SEQ_Add -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/09-functions SEQ_Add -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/09-functions SEQ_Add from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/09-functions SEQ_Checkout -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/09-functions SEQ_Checkout -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/09-functions SEQ_Checkout -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/09-functions SEQ_Checkout from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/10-interfaces SEQ_Add -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/10-interfaces SEQ_Add -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/10-interfaces SEQ_Add -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/10-interfaces SEQ_Add from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/10-interfaces SEQ_Checkout -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/10-interfaces SEQ_Checkout -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/10-interfaces SEQ_Checkout -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/10-interfaces SEQ_Checkout from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/11-requirements SEQ_Add -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/11-requirements SEQ_Add -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/11-requirements SEQ_Add -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/11-requirements SEQ_Add from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/11-requirements SEQ_Checkout -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/11-requirements SEQ_Checkout -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/11-requirements SEQ_Checkout -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/11-requirements SEQ_Checkout from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/12-verifications SEQ_Add -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/12-verifications SEQ_Add -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/12-verifications SEQ_Add -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/12-verifications SEQ_Add from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/12-verifications SEQ_Checkout -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/12-verifications SEQ_Checkout -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/12-verifications SEQ_Checkout -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/12-verifications SEQ_Checkout from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/13-failures SEQ_Add -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/13-failures SEQ_Add -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/13-failures SEQ_Add -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/13-failures SEQ_Add from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/13-failures SEQ_Checkout -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/13-failures SEQ_Checkout -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/13-failures SEQ_Checkout -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/13-failures SEQ_Checkout from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/14-rules SEQ_Add -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/14-rules SEQ_Add -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/14-rules SEQ_Add -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/14-rules SEQ_Add from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/14-rules SEQ_Checkout -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/14-rules SEQ_Checkout -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/14-rules SEQ_Checkout -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/14-rules SEQ_Checkout from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/15-depth SEQ_Add -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/15-depth SEQ_Add -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/15-depth SEQ_Add -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/15-depth SEQ_Add from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/15-depth SEQ_Checkout -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/15-depth SEQ_Checkout -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/15-depth SEQ_Checkout -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/15-depth SEQ_Checkout from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/16-levels SEQ_Add -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/16-levels SEQ_Add -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/16-levels SEQ_Add -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/16-levels SEQ_Add from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/16-levels SEQ_Buy -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/16-levels SEQ_Buy -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/16-levels SEQ_Buy -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/16-levels SEQ_Buy from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/16-levels SEQ_Checkout -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/16-levels SEQ_Checkout -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/16-levels SEQ_Checkout -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/16-levels SEQ_Checkout from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/17-the-cut SEQ_Add -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/17-the-cut SEQ_Add -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/17-the-cut SEQ_Add -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/17-the-cut SEQ_Add from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/17-the-cut SEQ_Buy -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/17-the-cut SEQ_Buy -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/17-the-cut SEQ_Buy -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/17-the-cut SEQ_Buy from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/17-the-cut SEQ_Checkout -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/17-the-cut SEQ_Checkout -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/17-the-cut SEQ_Checkout -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/17-the-cut SEQ_Checkout from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/18-two-levels SEQ_Add -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/18-two-levels SEQ_Add -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/18-two-levels SEQ_Add -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/18-two-levels SEQ_Add from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/18-two-levels SEQ_Buy -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/18-two-levels SEQ_Buy -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/18-two-levels SEQ_Buy -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/18-two-levels SEQ_Buy from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/18-two-levels SEQ_Checkout -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/18-two-levels SEQ_Checkout -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/18-two-levels SEQ_Checkout -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/18-two-levels SEQ_Checkout from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/19-a-machine-checked SEQ_Add -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/19-a-machine-checked SEQ_Add -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/19-a-machine-checked SEQ_Add -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/19-a-machine-checked SEQ_Add from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/19-a-machine-checked SEQ_Buy -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/19-a-machine-checked SEQ_Buy -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/19-a-machine-checked SEQ_Buy -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/19-a-machine-checked SEQ_Buy from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/19-a-machine-checked SEQ_Checkout -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/19-a-machine-checked SEQ_Checkout -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/19-a-machine-checked SEQ_Checkout -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/19-a-machine-checked SEQ_Checkout from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/20-a-machine-that-ends SEQ_Add -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/20-a-machine-that-ends SEQ_Add -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/20-a-machine-that-ends SEQ_Add -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/20-a-machine-that-ends SEQ_Add from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/20-a-machine-that-ends SEQ_Buy -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/20-a-machine-that-ends SEQ_Buy -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/20-a-machine-that-ends SEQ_Buy -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/20-a-machine-that-ends SEQ_Buy from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/20-a-machine-that-ends SEQ_Checkout -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/20-a-machine-that-ends SEQ_Checkout -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/20-a-machine-that-ends SEQ_Checkout -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/20-a-machine-that-ends SEQ_Checkout from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/21-an-outcome-that-fails SEQ_Add -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/21-an-outcome-that-fails SEQ_Add -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/21-an-outcome-that-fails SEQ_Add -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/21-an-outcome-that-fails SEQ_Add from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/21-an-outcome-that-fails SEQ_Buy -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/21-an-outcome-that-fails SEQ_Buy -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/21-an-outcome-that-fails SEQ_Buy -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/21-an-outcome-that-fails SEQ_Buy from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/21-an-outcome-that-fails SEQ_Checkout -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/21-an-outcome-that-fails SEQ_Checkout -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/21-an-outcome-that-fails SEQ_Checkout -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/21-an-outcome-that-fails SEQ_Checkout from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_Add -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_Add -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_Add -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_Add from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_Buy -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_Buy -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_Buy -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_Buy from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_BuyBoxes -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_BuyBoxes -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_BuyBoxes -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_BuyBoxes from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_Checkout -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_Checkout -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_Checkout -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_Checkout from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_Invoice -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_Invoice -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_Invoice -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/22-one-name-several-operations SEQ_Invoice from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_Add -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_Add -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_Add -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_Add from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_Buy -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_Buy -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_Buy -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_Buy from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_BuyBoxes -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_BuyBoxes -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_BuyBoxes -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_BuyBoxes from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_Checkout -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_Checkout -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_Checkout -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_Checkout from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_Invoice -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_Invoice -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_Invoice -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/23-rules-that-compare SEQ_Invoice from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_Add -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_Add -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_Add -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_Add from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_Buy -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_Buy -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_Buy -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_Buy from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_BuyBoxes -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_BuyBoxes -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_BuyBoxes -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_BuyBoxes from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_Checkout -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_Checkout -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_Checkout -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_Checkout from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_Invoice -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_Invoice -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_Invoice -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+playground/lessons/24-a-walkthrough SEQ_Invoice from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/behaviour SEQ_Run -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/behaviour SEQ_Run -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/behaviour SEQ_Run -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/behaviour SEQ_Run from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/behaviour SEQ_Run_Overview -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/behaviour SEQ_Run_Overview -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/behaviour SEQ_Run_Overview -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/behaviour SEQ_Run_Overview from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/branches SEQ_Default -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/branches SEQ_Default -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/branches SEQ_Default -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/branches SEQ_Default from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/branches SEQ_Frozen -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/branches SEQ_Frozen -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/branches SEQ_Frozen -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/branches SEQ_Frozen from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/branches SEQ_Whole -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/branches SEQ_Whole -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/branches SEQ_Whole -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/branches SEQ_Whole from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Borrowed -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Borrowed -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Borrowed -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Borrowed from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Classes -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Classes -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Classes -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Classes from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_FoldSupply -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_FoldSupply -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_FoldSupply -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_FoldSupply from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Modules -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Modules -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Modules -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Modules from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_OneLevel -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_OneLevel -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_OneLevel -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_OneLevel from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Open -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Open -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Open -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Open from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Through -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Through -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Through -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_Through from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_UnfoldSales -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_UnfoldSales -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_UnfoldSales -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut SEQ_UnfoldSales from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut TOUR_Modules -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut TOUR_Modules -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut TOUR_Modules -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut TOUR_Modules from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut TOUR_Packages -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut TOUR_Packages -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut TOUR_Packages -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/cut TOUR_Packages from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/failures SEQ_Load -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/failures SEQ_Load -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/failures SEQ_Load -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/failures SEQ_Load from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/inih SEQ_parse -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/inih SEQ_parse -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/inih SEQ_parse -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/inih SEQ_parse from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/levels SEQ_Lifted -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/levels SEQ_Lifted -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/levels SEQ_Lifted -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/levels SEQ_Lifted from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/levels SEQ_Written -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/levels SEQ_Written -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/levels SEQ_Written -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/levels SEQ_Written from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/levels TOUR_Purchase -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/levels TOUR_Purchase -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/levels TOUR_Purchase -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/levels TOUR_Purchase from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/scenarios SEQ_Default -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/scenarios SEQ_Default -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/scenarios SEQ_Default -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/scenarios SEQ_Default from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/values SEQ_Sell -f cells -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/values SEQ_Sell -f svg -w 480  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/values SEQ_Sell -f text -w 60  # a bounded sequence writes a frame's long condition on more lines
+tests/corpus/values SEQ_Sell from its IR -f cells -w 40  # a bounded sequence writes a frame's long condition on more lines
