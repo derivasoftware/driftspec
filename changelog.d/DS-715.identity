@@ -1,4 +1,0 @@
-manual structure  # the module map's paragraph names examples/c-inih beside examples/inih
-manual structure --json  # the same chapter, as JSON
-manual walkthroughs  # names c-inih's WALK_inih, and a new section says where a walkthrough plays
-manual walkthroughs --json  # the same chapter, as JSON

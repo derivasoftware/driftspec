@@ -1,4 +1,0 @@
-manual intent  # the chapter says which rows a column keeps (DS-803)
-manual intent --json  # the same
-manual logic  # the chapter says where a column's where stands (DS-803)
-manual logic --json  # the same

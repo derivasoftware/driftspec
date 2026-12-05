@@ -1,2 +1,0 @@
-manual grammar  # it says where // starts a comment in a field (DS-806)
-manual grammar --json  # it says where // starts a comment in a field (DS-806)

@@ -1,4 +1,0 @@
-manual E-RULE-UNSAFE  # the advice says where to name the variable (DS-776)
-manual E-RULE-UNSAFE --json  # the same
-manual logic  # the chapter says where must say what its variables are, and how to write it (DS-776)
-manual logic --json  # the same

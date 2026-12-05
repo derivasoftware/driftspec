@@ -197,6 +197,13 @@ package driftspec@driftspec {
       tests:
         tests/integration/python/test_lsp.py::TestANewBuffer::test_is_a_design_of_its_own_until_it_is_closed
     }
+    verification VER-00788-1 {
+      status: draft
+      title: Integration tests find a Windows path and a Windows file URI taken for a file and turned into each other, and a buffer that is no file still none (DS-844)
+      method: test
+      tests:
+        tests/integration/python/test_lsp.py::TestAWindowsPath::test_is_a_file_and_comes_back_as_the_same_path
+    }
     verification VER-00837-1 {
       status: draft
       title: Integration tests ask the language server for its version and its help and find it answers and ends
@@ -1351,6 +1358,7 @@ package driftspec@driftspec {
       + view(ls: LanguageServer, uri: str, line: int, character: int, *rest) -> dict
     }
 
+    function on_windows_drive(path: str) -> bool           // C:/ or C:\\, which a URI parser takes for a scheme (DS-844)
     function on_disk(uri: str) -> bool                     // a new buffer an editor has not saved is not
     function path_of(uri: str) -> str
     function uri_of(path: str) -> str

@@ -1,5 +1,0 @@
-# DS-748: -j, --jobs N on the commands that load a workspace. Run tools/same.sh with this file as --declared.
-check --help  # lists -j, --jobs N: files parsed at once, default 1, the output the same
-export --help  # lists -j, --jobs N
-query --help  # lists -j, --jobs N
-render --help  # lists -j, --jobs N
