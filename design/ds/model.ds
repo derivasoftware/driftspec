@@ -442,6 +442,9 @@ module ds {
     class Spelling {               // how two names are spelled, one against the other (DS-831)
       @requirement REQ-00084-1
       + static oneEditApart(a: std::string, b: std::string) -> bool
+      + static swapApart(a: std::string, b: std::string) -> bool {   // two neighbours swapped, nothing else (DS-906)
+        @requirement REQ-00850-1
+      }
     }
 
     // a walkthrough as written, its steps resolved: built once and written by each document in its own

@@ -7,6 +7,14 @@ namespace drift {
 namespace ds {
 namespace model {
 
+bool Spelling::swapApart(const std::string& a, const std::string& b) {
+  if (a.size() != b.size()) return false;
+  std::vector<std::size_t> differ;
+  for (std::size_t i = 0; i < a.size(); ++i)
+    if (a[i] != b[i]) differ.push_back(i);
+  return differ.size() == 2 && differ[1] == differ[0] + 1 && a[differ[0]] == b[differ[1]] && a[differ[1]] == b[differ[0]];
+}
+
 bool Spelling::oneEditApart(const std::string& a, const std::string& b) {
   if (a == b) return false;
   if (a.size() == b.size()) {

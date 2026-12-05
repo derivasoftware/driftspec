@@ -3,6 +3,7 @@
 #include <string>
 
 #include "drift/ds/api/SyntaxHint.hpp"
+#include "drift/ds/model/Metamodel.hpp"
 
 namespace {
 
@@ -60,6 +61,29 @@ TEST_F(TestSyntaxHint, ALineTheTableDoesNotKnowHasNoHint) {
   EXPECT_EQ(hint("class Cart { + x( }"), "");
   EXPECT_EQ(hint("title: The cart shall hold items"), "");
   EXPECT_EQ(SyntaxHint::of("package p {\n", 9, "in a module"), "");  // past the end of the file
+}
+
+// M39 (DS-877): an error at the brace that opens a block is placed on the first line inside it, named by the block
+TEST_F(TestSyntaxHint, AnErrorAtTheBraceOfABlockIsPlacedOnTheFirstLineInsideIt) {
+  const drift::ds::model::Metamodel metamodel;
+  const std::string text = "package shop {\n  - module desk {\n    sequence Cart::add {\n\n      if ok {\n      }\n    }\n  }\n}\n";
+  const auto in = SyntaxHint::insideTheBlock(text, 3, 24, metamodel);
+  ASSERT_TRUE(in.has_value());
+  EXPECT_EQ(in->line, 5);  // a blank line is skipped
+  EXPECT_EQ(in->column, 7);
+  EXPECT_EQ(in->written, "if ok {");
+  EXPECT_EQ(in->place, "in a sequence");
+  const auto module = SyntaxHint::insideTheBlock(text, 2, 17, metamodel);  // after its visibility mark
+  ASSERT_TRUE(module.has_value());
+  EXPECT_EQ(module->place, "in a module");
+}
+
+TEST_F(TestSyntaxHint, AnErrorElsewhereOrInABlockOfNoKindOrAnEmptyOneIsLeftWhereItIs) {
+  const drift::ds::model::Metamodel metamodel;
+  EXPECT_FALSE(SyntaxHint::insideTheBlock("  sequence Cart::add {\n    x\n  }\n", 1, 3, metamodel));  // not at the brace
+  EXPECT_FALSE(SyntaxHint::insideTheBlock("  weather Cart {\n    x\n  }\n", 1, 16, metamodel));       // no kind named weather
+  EXPECT_FALSE(SyntaxHint::insideTheBlock("  sequence Cart::add {\n\n  }\n", 1, 22, metamodel));      // nothing inside
+  EXPECT_FALSE(SyntaxHint::insideTheBlock("  sequence Cart::add {", 1, 22, metamodel));               // the file ends
 }
 
 }  // namespace

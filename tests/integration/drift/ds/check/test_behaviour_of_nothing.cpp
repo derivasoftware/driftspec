@@ -38,7 +38,7 @@ TEST_F(TestBehaviourOfNothing, ASequenceOfAMisspeltMethodIsNotToldAClassIsMissin
   ASSERT_EQ(said.size(), 1u);
   EXPECT_EQ(said[0],
             "Cart::chekout, which shop@store::Cart::chekout::sequence is the behaviour of, is declared nowhere in the workspace: "
-            "no class, method or function has that name");
+            "no class, method or function has that name: did you mean Cart::checkout?");  // the method meant (DS-906)
 }
 
 TEST_F(TestBehaviourOfNothing, AnyOtherNameNobodyDeclaresIsSaidAsBefore) {

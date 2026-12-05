@@ -85,7 +85,10 @@ module ds {
       The forms are an import, a class or a misspelt word at the top of a file, a call written as code
       (stock.has(item), ok = stock.has(item), self.stock.has(item)), if and else in a sequence, --> and [*]
       in a state machine, and for all, ==, and, or a dotted name in a rule. When the error stops at the
-      brace of a block and the next line holds such a form, the hint names that line.
+      brace that opens a block of a kind (sequence, class, rule...), the error is told on the first line
+      inside it, as written there, and in that block, never in what holds it: a sequence the parser gives
+      up on whole is told where its first line is, "in a sequence". Otherwise, when the error stops at
+      the brace of a block and the next line holds such a form, the hint names that line.
     rationale: Independent analysis before 0.3, LANG-04 (DS-853): these are the forms a newcomer brings in the first ten minutes, and the error said only where it stopped.
     tags: language, cli
     verification VER-00787-1 {
@@ -94,7 +97,10 @@ module ds {
       method: test
       tests:
         tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.ACallWrittenAsCodeIsToldHowACallIsWritten
-        tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.AnErrorAtTheBraceOfASequenceNamesTheLineAfterIt
+        tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.AnErrorAtTheBraceOfASequenceIsToldOnTheLineInsideIt
+        tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.ASequenceTheParserGivesUpOnWholeIsToldInsideIt
+        tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.ABlockWhoseFirstLineIsRightIsToldOnTheLineThatIsWrong
+        tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.ABraceOfNoKindIsToldWhereTheParserStopped
         tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.AnErrorInARuleSaysItIsInARuleAndHowToCompare
         tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.APlantUmlTransitionIsToldHowAStateMachineIsWritten
         tests/integration/drift/ds/api/test_syntax_hints.cpp::TestSyntaxHints.AnImportIsToldThereIsNone
