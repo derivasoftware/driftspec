@@ -88,6 +88,13 @@ module ds {
           tests:
             tests/integration/drift/ds/check/test_conformance.cpp::TestMetamodelConformance.AFieldItsKindDoesNotDeclareIsReportedAndADeclaredOneIsNot
         }
+        verification VER-00873-1 {
+          status: draft
+          title: An integration test draws a class and a requirement that write change: and finds neither marked (DS-856)
+          method: test
+          tests:
+            tests/integration/drift/ds/render/test_irexport.cpp::TestIrExportWithoutDiff.AChangeFieldMarksNothing
+        }
       }
 
       requirement REQ-00115-2 {
@@ -1906,6 +1913,7 @@ module ds {
             tests:
               tests/integration/drift/ds/check/test_states.cpp::TestStates.ACallOfAnEventTheMachineLetsHappenFromNoStateItsReceiverMayBeInIsAFindingWhereItIsMade
               tests/integration/drift/ds/check/test_states.cpp::TestStates.CallsInTheOrderOfTheMachineACallAfterAFrameThatMayNotHappenAndAFirstCallAreNoFinding
+              tests/integration/drift/ds/check/test_states.cpp::TestStates.ACallInAFailureHandlerFindsTheReceiverAsItWasBeforeAnyStepOfTheAttempt
           }
         }
 
@@ -2669,6 +2677,10 @@ module ds {
             tests/integration/drift/ds/check/test_behaviour.cpp::TestBehaviour.ASequenceDiagramExpandsByDepthAndLinksAtDepthZero
             tests/integration/drift/ds/render/test_expanded_call.cpp::TestExpandedCall.AnExpandedCallsBodyIsAFrameThatNamesTheCallee
             tests/integration/drift/ds/render/test_expanded_call.cpp::TestExpandedCall.TheCallFrameIsListedBeforeTheCalleesFramesSoItHoldsOneOverTheSameRows
+            tests/integration/drift/ds/render/test_expanded_call.cpp::TestExpandedCallAgain.ALaterCallOfAnExpandedCalleeIsMarkedAsAbove
+            tests/integration/drift/ds/render/test_expanded_call.cpp::TestExpandedCallAgain.DoubleCallsAtEveryLevelGrowWithTheLevelsNotTheirCopies
+            tests/integration/drift/ds/render/test_expanded_call.cpp::TestExpandedCallAgain.ACalleeIsExpandedUnderEachSubjectThatCallsIt
+            tests/integration/drift/ds/render/test_expanded_call.cpp::TestExpandedCall.TheSubjectsAnswerComesBackToTheCallerOnce
         }
       }
       requirement REQ-00129-1 {

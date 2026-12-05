@@ -1,10 +1,12 @@
 #include "drift/ds/api/Api.hpp"
 
+#include <optional>
 #include <set>
 #include <vector>
 
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/parse/Parser.hpp"
+#include "drift/ds/api/EchoOfAMisspelling.hpp"
 #include "drift/ds/api/SyntaxHint.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
@@ -35,10 +37,14 @@ std::string Api::nonAsciiAt(const std::string& text, int line, int column) {
   return text.substr(at, end - at);
 }
 
-std::vector<drift::core::parse::FileError> Api::independentErrors(const std::vector<drift::core::parse::FileError>& errors) {
+std::vector<drift::core::parse::FileError> Api::independentErrors(const std::vector<drift::core::parse::FileError>& errors,
+                                                                  const std::string& text) {
   const auto starts = [](const std::string& text, const char* prefix) { return text.rfind(prefix, 0) == 0; };
   std::vector<drift::core::parse::FileError> out;
+  std::optional<EchoOfAMisspelling> echo;  // after a misspelt opener, what only echoes it (DS-875, NEW-25)
   for (const auto& e : errors) {
+    if (!out.empty() && echo && echo->echoes(e)) continue;
+    if (auto opener = EchoOfAMisspelling::of(e, text)) echo = opener;
     // a brace after an earlier error, left over or used up, is that error's: the block it broke, closing
     if (!out.empty() && (starts(e.detail, "unexpected `}`") || starts(e.detail, "missing `}`"))) continue;
     if (!out.empty() && out.back().line == e.line) {
@@ -165,7 +171,7 @@ Bound Api::bound(const std::vector<drift::core::parse::ParsedFile>& files) const
             {parsed.path, u.line, 1}));
       } else {
         // each mistake of the file, where it is; what only echoes one of them is left out (DS-654)
-        std::vector<drift::core::parse::FileError> errors = independentErrors(parsed.errors);
+        std::vector<drift::core::parse::FileError> errors = independentErrors(parsed.errors, parsed.text);
         if (errors.empty()) errors.push_back({parsed.errorLine, parsed.errorColumn, parsed.errorDetail});
         for (const auto& e : errors) {
           std::string detail = e.detail.empty() ? "" : ": " + e.detail;

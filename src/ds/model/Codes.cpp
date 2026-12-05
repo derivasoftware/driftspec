@@ -127,7 +127,8 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
        "A message or an exit names a scenario its target's behaviour does not have.",
        "Write that scenario (sequence X / name, or a branch / name), or correct the name."},
       {Code::W_SCENARIO_TWICE, "W-SCENARIO-TWICE", Severity::warning,
-       "One behaviour names the same scenario on two branches: a scenario is one path.", "Give each path its own name."},
+       "One behaviour names the same scenario on two branches: a scenario is one path.",
+       "Give each branch a scenario name of its own (opt ... / sold-out, opt ... / closed), or name only one of them."},
       {Code::W_LEVEL_NO_CROSSING, "W-LEVEL-NO-CROSSING", Severity::warning,
        "A scenario of a use case has one participant send to another, and the behaviour below it, all written for that sender, never "
        "crosses between the two.",
@@ -148,7 +149,8 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
       {Code::W_STATE_UNDECLARED, "W-STATE-UNDECLARED", Severity::warning,
        "The rule of a state compares something its subject does not hold.", "Name an attribute of the subject of the machine."},
       {Code::W_STATE_IMPOSSIBLE, "W-STATE-IMPOSSIBLE", Severity::warning,
-       "The rule of a state asks two things that exclude each other: the subject can never be in it.", "Correct the rule."},
+       "The rule of a state asks two things that exclude each other: the subject can never be in it.",
+       "Keep one of the two conditions, or split the state in two, one for each: a state whose rule never holds is never entered."},
       {Code::W_STATE_ORDER, "W-STATE-ORDER", Severity::warning,
        "A behaviour calls an event of a machine when what it calls it on can be in no state from which the machine lets that event "
        "happen.",
@@ -202,7 +204,8 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
       {Code::W_RULE_NO_CLAIM, "W-RULE-NO-CLAIM", Severity::warning,
        "A rule says neither what holds nor what must never happen, or says both.", "Write one of holds <condition> or never <condition>."},
       {Code::W_DEFINITION_NO_CASE, "W-DEFINITION-NO-CASE", Severity::warning,
-       "A definition says no case in which it holds: nothing ever belongs to it.", "Write if <literals>."},
+       "A definition says no case in which it holds: nothing ever belongs to it.",
+       "Write one if line per case in which it holds, as in if m in c, m uses x (ds manual logic shows one)."},
       {Code::E_RULE_BROKEN, "E-RULE-BROKEN", Severity::error,
        "The design breaks a rule: a binding of its ranges with no answer to holds, or with one to never. A rule judges "
        "the design as it is written, never the code.",
