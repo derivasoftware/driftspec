@@ -40,7 +40,7 @@ python = ["python"]
 # code, the tours it replays over scenes ds writes, runs on vitest (DS-329).
 [tests]
 gtest = ["tests"]
-pytest = ["tests/unit/python", "tests/integration/python", "tests/system/python"]
+pytest = ["tests/unit/python", "tests/integration/python", "tests/system/python", "tests/system/browser"]
 vitest = ["tests/integration/viewer"]
 
 # Phase 3 (DDEV-1466, DDEV-1507): code without design and stale evidence fail the gate. W-DESIGN-NO-CODE

@@ -352,6 +352,17 @@ package driftspec {
       tests/system/python/test_playground.py::TestPlayground::test_the_home_page_plays_the_live_clip_and_the_clip_can_be_made_again
   }
 
+  // The card of a lesson, seen in a browser (DS-903): the page's own code, which argos does not read, places it, so
+  // REQ-00831-1 and its VER stay in playground/design; this system test drives the built page itself.
+  verification SVER-00037-1 {
+    status: approved
+    @requirement SREQ-00019-1
+    title: System tests open the first lesson of the built playground in a browser at two desktop sizes and find its card off the line it points at, off the code and inside the editor
+    method: test
+    tests:
+      tests/system/browser/test_playground_card.py::TestPlaygroundCard::test_the_card_of_a_lesson_stands_off_the_line_it_points_at_and_off_the_code
+  }
+
   verification SVER-00022-2 {
     status: approved
     @requirement SREQ-00018-2
