@@ -66,7 +66,7 @@ TEST(TestDrawingPalette, ADrawingThatIsTheWholeDocumentTakesTheDarkPalette) {
     const std::string selector = sheet.substr(at + dark.size(), sheet.find('{', at + dark.size()) - at - dark.size());
     EXPECT_NE(selector.find(".pr-diagram:root:not([data-theme=\"light\"])"), std::string::npos) << selector;
   }
-  EXPECT_EQ(rules, 2);
+  EXPECT_EQ(rules, 1);  // the palette's; the old diff mark's rule is gone (DS-878)
 }
 
 }  // namespace
