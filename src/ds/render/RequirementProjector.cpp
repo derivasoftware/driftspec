@@ -48,8 +48,6 @@ drift::core::render::IrDocument RequirementProjector::project(const model::Entit
     } else {
       node.stereotype = e.field("stereotypes");  // no containers in this view
     }
-    const std::string change = e.field("change");
-    if (!change.empty()) node.refs["change"] = change;
     out.nodes.push_back(node);
   }
   std::set<std::string> said;  // one edge per pair: a class and its method that answer the same requirement draw once

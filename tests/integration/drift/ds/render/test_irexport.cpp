@@ -110,3 +110,29 @@ TEST_F(TestIrExport, AnEnumIsAValueSoItIsAssociatedNotOwned) {
 }
 
 }  // namespace
+
+namespace {
+
+/// The diff that marked what a change added, removed or renamed was removed before the first release (DS-277, DS-856):
+/// a class or a requirement that writes change: is warned of (W-FIELD-UNKNOWN) and drawn as any other.
+TEST(TestIrExportWithoutDiff, AChangeFieldMarksNothing) {
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  binder.bind(parser.parseText("a.ds",
+                               "package p {\n  module m {\n    requirement REQ-00001-1 {\n      title: A shall be\n"
+                               "      change: added\n    }\n    class A {\n      change: removed\n      @requirement REQ-00001-1\n"
+                               "    }\n  }\n}\ndiagram CL_P {\n  kind: class\n  include: p@m::*\n}\n"
+                               "diagram REQ_P {\n  kind: requirement\n  include: p@*\n}\n"));
+  drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  for (const char* diagram : {"diagram:CL_P", "diagram:REQ_P"}) {
+    const auto doc = nlohmann::json::parse(drift::ds::test::irJson(drift::ds::render::IrExport(model, metamodel), diagram));
+    ASSERT_FALSE(doc["nodes"].empty()) << diagram;
+    for (const auto& node : doc["nodes"]) {
+      EXPECT_FALSE(node.contains("refs") && node["refs"].contains("change")) << diagram << " " << node["id"];
+    }
+  }
+}
+
+}  // namespace

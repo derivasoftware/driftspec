@@ -52,7 +52,7 @@ TEST_F(TestCommandLine, TheVerbNamedRunsAndItsOutcomeIsItsExitCodeWithWhatItSays
   const Ran topic = run({"ds", "manual", "no-such-topic"});
   EXPECT_EQ(topic.code, 1);
   EXPECT_EQ(topic.out, "");
-  EXPECT_EQ(topic.err.rfind("no page 'no-such-topic' in the manual; there are: ", 0), 0u) << topic.err;
+  EXPECT_EQ(topic.err.rfind("no page 'no-such-topic' in the manual; there are:\n  ", 0), 0u) << topic.err;
   EXPECT_EQ(topic.err.back(), '\n');
 }
 
