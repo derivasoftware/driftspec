@@ -224,8 +224,7 @@ the version it copies from `tree-sitter.json`.
 
 ## Contributing
 
-How to build, test and send a change: [`CONTRIBUTING.md`](CONTRIBUTING.md). What each release
-brings: [`CHANGELOG.md`](CHANGELOG.md). A security problem is reported privately:
+How to build, test and send a change: [`CONTRIBUTING.md`](CONTRIBUTING.md). A security problem is reported privately:
 [`SECURITY.md`](SECURITY.md).
 
 ## Licence

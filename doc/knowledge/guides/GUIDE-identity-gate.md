@@ -34,8 +34,8 @@ the merge request's, on every merge request that changes what ds is built from.
 
 ## Declaring a change
 
-A merge request that changes an output on purpose declares it in `changelog.d/<KEY>.identity`,
-beside its changelog entry: one line per output, its label as the gate prints it, then `  # ` and
+A merge request that changes an output on purpose declares it in `identity.d/<KEY>.identity`:
+one line per output, its label as the gate prints it, then `  # ` and
 why.
 
     manual limits  # the limits page is 0.3's, not 0.2's
@@ -43,8 +43,7 @@ why.
 
 The gate passes only when the outputs that differ are exactly the declared ones. An output that
 differs undeclared fails it, and the gate prints the line to start from; an output declared that
-does not differ fails it too. The job reads the declarations the merge request adds or changes,
-and `tools/changelog.py` deletes one with its entry at the release.
+does not differ fails it too. The job reads the declarations the merge request adds or changes.
 
 ## Why equality, not a waiver
 

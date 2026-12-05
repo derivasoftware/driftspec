@@ -1,5 +1,0 @@
-tests/corpus/diag check  # a sequence of a name nothing declares is no longer told a class is missing (M38)
-tests/corpus/diag check --json  # a sequence of a name nothing declares is no longer told a class is missing (M38)
-tests/corpus/diag export  # a sequence of a name nothing declares is no longer told a class is missing (M38)
-tests/corpus/diag query findings  # a sequence of a name nothing declares is no longer told a class is missing (M38)
-tests/corpus/diag query findings --json  # a sequence of a name nothing declares is no longer told a class is missing (M38)
