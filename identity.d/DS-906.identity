@@ -1,0 +1,4 @@
+manual W-REF-UNDECLARED  # the code's meaning says a misspelt name is followed by "did you mean" and the name meant (DS-906)
+manual W-REF-UNDECLARED --json  # the same page, as JSON
+manual codes  # the codes page carries W-REF-UNDECLARED's new meaning
+manual codes --json  # the same page, as JSON
