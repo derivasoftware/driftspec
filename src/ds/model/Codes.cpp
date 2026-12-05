@@ -71,7 +71,8 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
        "A dataclass declares an abstract method: a value type has no abstract behaviour.", "Make it a class, or give the method a body."},
       {Code::W_REF_UNDECLARED, "W-REF-UNDECLARED", Severity::warning,
        "An annotation, a sequence's subject or a link names something the workspace declares nowhere; it stays in the model as "
-       "expected. A name in a type, a base, a bound or a call is never this: it is text.",
+       "expected. A name in a type, a base, a bound or a call is never this: it is text. When a declared name of the kind "
+       "expected is spelled the same in other capitals or one letter off, the finding ends with \"did you mean\" and that name.",
        "Declare it, or qualify the name."},
       {Code::W_NAME_AMBIGUOUS, "W-NAME-AMBIGUOUS", Severity::warning,
        "A bare name that no scope declares is the one class of that name in its package, and two or more classes of the package "

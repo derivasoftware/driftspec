@@ -11,6 +11,7 @@
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
+#include "drift/ds/model/Spelling.hpp"
 
 namespace drift {
 namespace ds {
@@ -81,6 +82,42 @@ void Linker::defineLoneExtensions() {
   }
 }
 
+// the declared name a reference nobody declares was most likely meant to be (DS-906): one of the kind it expects (a
+// behaviour's subject may be a class, a method or a function), spelled the same in other capitals or one letter off,
+// the nearest to where the reference stands; "" when none is
+std::string Linker::nearestDeclared(const bind::Reference& reference, const model::Entity& expected) const {
+  const auto lower = [](std::string s) {
+    for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return s;
+  };
+  const std::string wanted = lower(expected.id.substr(expected.id.rfind(':') == std::string::npos ? 0 : expected.id.rfind(':') + 1));
+  if (wanted.size() < 3) return "";
+  const bool subject = reference.relation == "behaviour-of";
+  const model::Entity* best = nullptr;
+  std::size_t shared = 0;
+  for (const auto& pair : model_->entities()) {
+    const model::Entity& e = pair.second;
+    if (e.expected || e.id == expected.id) continue;
+    const bool kind = subject ? e.kind == model::Kind::Class || e.kind == model::Kind::Method || e.kind == model::Kind::Function
+                              : e.kind == expected.kind;
+    if (!kind) continue;
+    const std::string own = metamodel_->isArtefact(e.kind) ? model::ArtefactName(e.id).withoutRevision().text() : e.id;
+    const std::string name = lower(own.substr(own.rfind(':') == std::string::npos ? 0 : own.rfind(':') + 1));
+    if (name != wanted && !model::Spelling::oneEditApart(name, wanted)) continue;
+    std::size_t common = 0;  // the characters its identity shares with where the reference stands, from the start
+    while (common < e.id.size() && common < expected.id.size() && e.id[common] == expected.id[common]) ++common;
+    if (best == nullptr || common > shared) {
+      best = &e;
+      shared = common;
+    }
+  }
+  if (best == nullptr) return "";
+  if (metamodel_->isArtefact(best->kind)) return best->id;
+  // written as the reference was: what it put before the name, then the name declared
+  const std::size_t cut = reference.target.rfind(':');
+  return (cut == std::string::npos ? "" : reference.target.substr(0, cut + 1)) + best->id.substr(best->id.rfind(':') + 1);
+}
+
 void Linker::resolveReference(const bind::Reference& reference, const std::string& resolved) {
   const bool artefactRef = metamodel_->isArtefact(reference.expectedKind);
   if (artefactRef && model::ArtefactName::matches(reference.target)) {
@@ -137,7 +174,10 @@ void Linker::resolveReference(const bind::Reference& reference, const std::strin
                     " is the behaviour of, is declared nowhere in the workspace: no class, method or function has that name"
               : metamodel_->nameOf(expected.kind) + " " + name + " is referenced by " + reference.from +
                     " but declared nowhere in the workspace";
-      context_->report(context_->metamodel().finding(model::Code::W_REF_UNDECLARED, message, reference.location, reference.from));
+      const std::string near = nearestDeclared(reference, expected);
+      context_->report(context_->metamodel().finding(model::Code::W_REF_UNDECLARED,
+                                                     near.empty() ? message : message + ": did you mean " + near + "?", reference.location,
+                                                     reference.from));
     }
   }
   if (reference.relation == "part-of") {  // a package reopened by its path: the outer package contains it, as nesting would say

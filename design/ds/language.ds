@@ -151,6 +151,29 @@ module ds {
           tests/integration/drift/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.TheFilesOfADirectoryAreReadAsOneInAnyOrder
           tests/integration/drift/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.AFileThatParsesReportsNoSyntaxErrorBesideOneThatDoesNot
       }
+      requirement REQ-00850-1 {
+        tags: language, workspace
+        status: draft
+        @refines REQ-00053-3
+        title: A link nobody declares shall name the declared name it most likely meant
+        text:
+          The W-REF-UNDECLARED of a link nobody declares ends with "did you mean X?" when the workspace declares a name of
+          the kind the link expects (a behaviour's subject: a class, a method or a function) spelled the same in other
+          capitals, or one letter added, dropped, changed or two neighbours swapped; of several, the one nearest to where
+          the link stands. When none is, the finding is as before.
+        rationale:
+          DS-906, found by the blind skill tests: a misspelt name said only that it was declared nowhere, while ds manual
+          already names the topic meant (DS-855).
+        verification VER-00850-1 {
+          title: Integration tests check a misspelt annotation, a misspelt behaviour's subject and a name with nothing near
+          status: draft
+          method: test
+          tests:
+            tests/integration/drift/ds/check/test_did_you_mean.cpp::TestDidYouMean.AMisspeltAnnotationNamesTheArtefactMeant
+            tests/integration/drift/ds/check/test_did_you_mean.cpp::TestDidYouMean.AMisspeltSubjectNamesTheMethodMeant
+            tests/integration/drift/ds/check/test_did_you_mean.cpp::TestDidYouMean.ANameWithNothingNearIsSaidAsBefore
+        }
+      }
       constraint CST-00002-1 {
         tags: language, workspace
         status: approved

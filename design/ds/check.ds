@@ -1343,6 +1343,9 @@ module ds {
       + name() -> std::string
       + needs() -> std::vector<std::string>
       + run() -> std::vector<driftcore@drift@core::finding::Finding>
+      - nearestDeclared(reference: bind::Reference, expected: model::Entity) -> std::string {
+        @requirement REQ-00850-1
+      }
       - resolveReference(reference: bind::Reference, resolved: std::string) -> void {
         @requirement REQ-00043-1
         @requirement REQ-00053-3
