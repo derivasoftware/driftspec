@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import nturl2path
 import os
 import re
 import sys
@@ -72,17 +73,32 @@ class Kinds:
         return set(cls.SYMBOL)
 
 
+def on_windows_drive(path: str) -> bool:
+    """Whether a path starts with a Windows drive, C:/ or C:\\, which a URI parser takes for a scheme (DS-844)."""
+    return re.match(r"[A-Za-z]:[\\/]", path) is not None
+
+
 def on_disk(uri: str) -> bool:
     """Whether a document is a file: a new buffer an editor has not saved (untitled:Untitled-1) is not."""
-    return urlparse(uri).scheme in ("", "file")
+    return urlparse(uri).scheme in ("", "file") or on_windows_drive(uri)
 
 
 def path_of(uri: str) -> str:
     """The file a document is; one that is no file is named by its URI, which no path starts as."""
-    return os.path.realpath(unquote(urlparse(uri).path)) if on_disk(uri) else uri
+    if not on_disk(uri):
+        return uri
+    if on_windows_drive(uri):
+        return os.path.realpath(uri) if os.name == "nt" else uri
+    path = urlparse(uri).path
+    if on_windows_drive(path[1:]):  # file:///C:/work/a.ds: the drive follows the path's first /, by Windows' rule
+        windows = nturl2path.url2pathname(path)
+        return os.path.realpath(windows) if os.name == "nt" else windows
+    return os.path.realpath(unquote(path))
 
 
 def uri_of(path: str) -> str:
+    if on_windows_drive(path):
+        return "file:" + nturl2path.pathname2url(path)  # file:///C:/work/a.ds, by Windows' rule
     return "file://" + os.path.abspath(path) if on_disk(path) else path
 
 
