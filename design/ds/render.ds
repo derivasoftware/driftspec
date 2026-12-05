@@ -64,8 +64,9 @@ module ds {
       @refines REQ-00006-1
       title: The export shall give the document of a drawing that is empty a notice of why, which ds render says on stderr
       text:
-        For every kind of diagram but a walkthrough, which the viewer shows; a table with one column, which is not drawn,
-        and one with no row are empty. The SVG of boxes shows the notice; a drawing in text does not.
+        For every kind of diagram but a walkthrough, which the viewer shows; a table with no row is empty, and one with
+        one column is not: it is drawn as its rows' labels (DS-778). The SVG of boxes shows the notice; a drawing in
+        text does not.
       rationale:
         An include that matched nothing gave an empty picture, exit code 0 and no word (DIA-17, DS-778, DS-848).
       verification VER-00760-1 {
