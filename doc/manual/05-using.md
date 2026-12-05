@@ -41,7 +41,14 @@ package lib {
   module books {
     class Book {
       + title: string
-      - lent: bool
+      + lend() -> none
+      + giveBack() -> none
+    }
+
+    state Book {
+      initial OnShelf
+      OnShelf -> Lent on lend
+      Lent -> OnShelf on giveBack
     }
 
     class Library {
@@ -71,18 +78,23 @@ It checks clean: no finding, nothing open.
 
 ```
 $ ds check library
-17 entities · 0 expected · 21 relations · 0 findings
+19 entities · 0 expected · 25 relations · 0 findings
 ```
 
 - **Classes live in a module**, and a module in a package: `lib@books::Library` is the class
   `Library` of the module `books` of the package `lib`.
+- **A field** is `+|- [owns | refs | shares] [many | optional] name: Type [= default]`; `owns`
+  is the default, and a type the design declares links the class to it.
 - **A sequence is written beside its method's class**, `sequence Library::borrow`: `self ->`
-  calls, `opt ... / name { }` is a branch with a name, `fail` and `return` end it.
+  calls, `fail` and `return` end it. In `opt <prose> / lent { }` the prose is the condition, and the
+  optional `/ lent` names that path as a scenario; `alt`, `loop` and `attempt` are written alike.
+- **A state machine** is `state <Class>`: `initial`, then `From -> To on <event>`, where each
+  event is a method of the class.
 - **A requirement holds its verification**, and the class that satisfies it carries
   `@requirement` in its body.
-- **Nothing is drawn until a diagram is declared**: `diagram` names what it includes, and
-  `ds render` draws it by its name. A sequence diagram includes the method:
-  `kind: sequence` and `include: lib@books::Library::borrow`.
+- **Nothing is drawn until a diagram is declared**: `diagram` names a `kind` and what it
+  includes, and `ds render` draws it by its name. A `sequence` diagram includes a method
+  (`lib@books::Library::borrow`), a `state` diagram the class (`lib@books::Book`).
 
 ## The commands
 
@@ -144,7 +156,8 @@ A finding says something is wrong. Coverage says something is not done yet: an a
 requirement that nothing verifies, a verification by test that names no tests, an interface
 operation with no sequence that says how it is handled, an outcome of a use case with no
 scenario. A design written halfway is not a wrong design, so coverage never makes `ds check`
-fail; it is kept apart, and `ds check` only counts it and says where to read it. With this as `design/shop.ds`:
+fail; it is kept apart, and `ds check` only counts it and says where to read it. For example, a
+design with an approved requirement and an operation, in `design/shop.ds`:
 
 ```ds
 package shop {
@@ -230,11 +243,12 @@ In `relations`, `->` means the subject points at the other entity and `<-` that 
 points at the subject. With `--json`, an answer of `relations` also says the relation's two ends, `from`
 and `to`, as the model holds them.
 
-- **What depends on a class** is asked with `relations`: a member written `owns` or `refs`
-  links its class to the type, and a method that takes or gives a type uses it. A type written
-  in a plain field is text and links nothing. Between modules, `coupling` sums it up.
-- **What a class answers for** is asked with `artefacts`, of the class: a `@requirement`
-  written in a method's body answers for the method only.
+- **What depends on a class** is asked with `relations`: a field links its class to the type
+  (`owns`, `refs` or `shares`), and a method that takes or gives a type uses it. Between
+  modules, `coupling` sums it up.
+- **What a class answers for** is asked with `artefacts`, of the class: its methods and
+  sequences answer for the class's requirements. A `@requirement` in a method's body answers
+  for that method only.
 - **An identity** is the package, `@` the module, then `::` down: the method
   `lib@books::Library::borrow`, its sequence `lib@books::Library::borrow::sequence`.
 
@@ -242,7 +256,9 @@ and `to`, as the model holds them.
 $ ds query library relations lib@books::Book
 contains  lib@books  <-
 contains  lib@books::Book::title  ->
-contains  lib@books::Book::lent  ->
+contains  lib@books::Book::lend  ->
+contains  lib@books::Book::giveBack  ->
+behaviour-of  lib@books::Book::state  <-
 owns  lib@books::Library::shelf  <-
 uses  lib@books::Library::find  <-
 uses  lib@books::Library::borrow  <-
