@@ -87,7 +87,8 @@ $ ds check library
   is the default, and a type the design declares links the class to it.
 - **A sequence is written beside its method's class**, `sequence Library::borrow`: `self ->`
   calls, `fail` and `return` end it. In `opt <prose> / lent { }` the prose is the condition, and the
-  optional `/ lent` names that path as a scenario; `alt`, `loop` and `attempt` are written alike.
+  optional `/ lent` names that path as a scenario. Each side of an `alt` is written the same;
+  an `attempt { } on <Failure> / name { }` has no condition, and names its handler.
 - **A state machine** is `state <Class>`: `initial`, then `From -> To on <event>`, where each
   event is a method of the class.
 - **A requirement holds its verification**, and the class that satisfies it carries
