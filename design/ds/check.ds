@@ -897,7 +897,7 @@ module ds {
       - refs facts_: Facts
       - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       - owns many patterns_: std::vector<std::pair<std::string, std::regex>>      // compiled since the last takePatterns (DS-403)
-      - empty_: std::set<const std::vector<model::Literal>*>       // the bodies with a literal that matches nothing (DS-802)
+      - empty_: std::set<const void*>   // the bodies with a literal that matches nothing, by their address alone, never read through (DS-802)
       + RuleValidator(metamodel: model::Metamodel, resolver: Resolver, facts: Facts)
       + validate(id: std::string, formula: model::Formula, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
       + checkVacuity(id: std::string, formula: model::Formula) -> void {
