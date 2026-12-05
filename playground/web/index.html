@@ -1677,7 +1677,7 @@ function placeCoach(st) {
     if (p) {
       p.el.classList.add("coached"); coach.mark = { el: p.el };
       if (first) { p.el.scrollIntoView({ block: "nearest" }); shown(); }
-      if (free) { const b = p.el.getBoundingClientRect(); fix(coach.el, { x: b.left - coach.el.offsetWidth - 14, y: b.top + 40, alt: { x: b.left + 16, y: b.top + 48 } }); }
+      if (free) fix(coach.el, paneSpot(p.el.getBoundingClientRect(), $("panes").lastElementChild.getBoundingClientRect().bottom, $("right").getBoundingClientRect(), coach.el.offsetWidth, coach.el.offsetHeight));
     }
   } else if (at.panel === "tree") {
     const el = $("tree"); el.classList.add("coached"); coach.mark = { el };
@@ -1707,11 +1707,29 @@ function besideLine(line) {
   const c = editor.charCoords({ line: Math.min(line, doc.lastLine()), ch: 0 }, "window");
   let widest = 0;
   for (let i = 0; i < doc.lineCount(); i++) widest = Math.max(widest, editor.charCoords({ line: i, ch: doc.getLine(i).length }, "window").right);
-  // no room beside the text inside the editor (a file of long lines): the card stands just above the line, over
-  // what comes before it, and never out among the diagrams
   const box = $("left").getBoundingClientRect(), w = coach.el ? coach.el.offsetWidth : 320, h = coach.el ? coach.el.offsetHeight : 160;
-  if (widest + 40 + w > box.right) return { x: Math.min(c.left + 80, box.right - w - 16), y: c.top - h - 14 };
-  return { x: widest + 40, y: c.top - 8 };
+  const end = editor.charCoords({ line: doc.lastLine(), ch: 0 }, "window").bottom;
+  return cardSpot(c, widest, end, box, w, h);
+}
+
+// where a card of w by h stands for a line of the editor (DS-843), never on the line it points at and never out among
+// the diagrams: beside the text; with no room there, low in the editor, below the text; with no room there either
+// (a long file), above the line, or below it when the line is near the top. PET_ROOM is what looks over the card's edge
+const PET_ROOM = 34;
+function cardSpot(line, widest, end, box, w, h) {
+  if (widest + 40 + w <= box.right) return { x: widest + 40, y: line.top - 8 };
+  const x = Math.max(box.left + 16, Math.min(line.left + 80, box.right - w - 16));
+  const low = box.bottom - h - 16;
+  if (end + PET_ROOM <= low) return { x, y: low };
+  const above = line.top - h - 14;
+  return { x, y: above - PET_ROOM >= box.top ? above : line.bottom + PET_ROOM };
+}
+
+// where the card stands for a drawing: below the drawings, off the code; with no room there, beside the drawing
+function paneSpot(pane, end, box, w, h) {
+  const y = end + PET_ROOM;
+  if (y + h + 16 <= box.bottom) return { x: pane.left + (pane.right - pane.left - w) / 2, y };
+  return { x: pane.left - w - 14, y: pane.top + 40, alt: { x: pane.left + 16, y: pane.top + 48 } };
 }
 
 // where a write will land, so its card can stand there before the first character
