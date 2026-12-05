@@ -442,6 +442,9 @@ module ds {
     class Spelling {               // how two names are spelled, one against the other (DS-831)
       @requirement REQ-00084-1
       + static oneEditApart(a: std::string, b: std::string) -> bool
+      + static swapApart(a: std::string, b: std::string) -> bool {   // two neighbours swapped, nothing else (DS-906)
+        @requirement REQ-00850-1
+      }
     }
 
     // a walkthrough as written, its steps resolved: built once and written by each document in its own
@@ -736,7 +739,7 @@ module ds {
       E_OWNERSHIP_CYCLE, E_RELATION_KIND, E_REF_UNPINNED, E_REFINES_CYCLE, E_INHERITANCE_CYCLE, E_TEMPLATE_BOUND,
       E_DATACLASS_ABSTRACT, W_REF_UNDECLARED, W_NAME_AMBIGUOUS, W_REVISION_DRIFT, W_PARENT_IGNORED, W_FIELD_UNKNOWN,
       W_ANNOTATION_UNKNOWN, W_DIAGRAM_UNDECLARED, W_RULE_NEVER_MATCHES, W_REFINES_UPWARD, W_SATISFIES_OUTSIDE_HOME,
-      W_INTERFACE_SIGNATURE, W_HANDLER_UNREACHED, W_FIELD_VALUE, W_MSG_UNDECLARED, W_MSG_NOT_STATIC, W_ARG_TYPE,
+      W_INTERFACE_SIGNATURE, W_HANDLER_UNREACHED, W_FIELD_VALUE, W_FIELD_REPEATED, W_MSG_UNDECLARED, W_MSG_NOT_STATIC, W_ARG_TYPE,
       W_RETURN_TYPE, W_SCENARIO_UNDECLARED, W_SCENARIO_TWICE, W_LEVEL_NO_CROSSING, W_LEVEL_ORDER, W_LEVEL_NOT_BELOW,
       W_STATE_OVERLAP, W_STATE_VALUE, W_STATE_UNDECLARED, W_STATE_IMPOSSIBLE, W_STATE_ORDER, W_MESSAGE_NO_OPERATION,
       W_OPERATION_NO_BEHAVIOUR, W_OUTCOME_MISMATCH, W_EVENT_UNDECLARED, W_ACTION_UNDECLARED, W_VIEW_UNDECLARED,

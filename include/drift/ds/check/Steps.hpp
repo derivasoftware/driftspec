@@ -44,6 +44,9 @@ class Linker : public IStep {
 
  private:
   void resolveReference(const bind::Reference& reference, const std::string& resolved);
+  /// The declared name a reference nobody declares most likely meant: of the kind it expects, in other capitals or one
+  /// letter off, the nearest to where it stands; "" when none is (DS-906).
+  std::string nearestDeclared(const bind::Reference& reference, const model::Entity& expected) const;
   /// A bare name two classes of its package share: said once for its place, related to nothing (DS-325).
   bool reportAmbiguous(const bind::Reference& reference, const std::string& resolved, const model::NameForm& form);
   bool kindAllowed(const bind::Reference& reference, const std::string& target);

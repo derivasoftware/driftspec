@@ -71,7 +71,9 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
        "A dataclass declares an abstract method: a value type has no abstract behaviour.", "Make it a class, or give the method a body."},
       {Code::W_REF_UNDECLARED, "W-REF-UNDECLARED", Severity::warning,
        "An annotation, a sequence's subject or a link names something the workspace declares nowhere; it stays in the model as "
-       "expected. A name in a type, a base, a bound or a call is never this: it is text.",
+       "expected. A name in a type, a base, a bound or a call is never this: it is text. When a declared name of the kind "
+       "expected is spelled the same in other capitals or one letter off (an artefact's id: two neighbours swapped), the finding "
+       "ends with \"did you mean\" and that name.",
        "Declare it, or qualify the name."},
       {Code::W_NAME_AMBIGUOUS, "W-NAME-AMBIGUOUS", Severity::warning,
        "A bare name that no scope declares is the one class of that name in its package, and two or more classes of the package "
@@ -111,6 +113,9 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
       {Code::W_FIELD_VALUE, "W-FIELD-VALUE", Severity::warning,
        "A closed field (status, method, a verification's level, a diagram's kind or level) carries a value it does not take.",
        "ds manual <kind> lists the values of each closed field."},
+      {Code::W_FIELD_REPEATED, "W-FIELD-REPEATED", Severity::warning,
+       "A field that takes one value (a title, a status, a diagram's kind...) is written twice: the first is kept, the second is not.",
+       "Keep one; ds manual <kind> says which fields take a list."},
       {Code::W_MSG_UNDECLARED, "W-MSG-UNDECLARED", Severity::warning, "A message calls an operation its target does not declare.",
        "Declare the operation, or correct the name or the target."},
       {Code::W_MSG_NOT_STATIC, "W-MSG-NOT-STATIC", Severity::warning,
