@@ -181,7 +181,7 @@ std::string SeeDesign::warning(const drift::core::render::IrDocument& document) 
   const model::FieldSpec* spec = metamodel_.fieldOf(model::Kind::Diagram, "kind");
   if (spec && std::find(spec->values.begin(), spec->values.end(), document.kind) == spec->values.end())
     said = name + ": " + document.kind + " is not a kind of diagram; drawn as a class diagram";
-  const bool table = document.table && !document.table->columns.empty() && !document.table->rows.empty();
+  const bool table = document.drawnAsTable() && !document.table->rows.empty();  // one column is drawn too (DS-778)
   if (!table && document.nodes.empty() && document.edges.empty() && !document.notice.empty())
     said += (said.empty() ? "" : "\n") + name + " is empty: " + document.notice;
   return said;
