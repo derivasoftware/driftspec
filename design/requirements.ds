@@ -185,7 +185,7 @@ package driftspec {
   }
 
   requirement SREQ-00022-1 {
-    status: draft
+    status: approved
     title: The site and every page ds writes shall ask nothing of other servers
     text:
       A visitor's browser sends its address to every host a page fetches from. The site serves its fonts (Figtree and
@@ -201,7 +201,7 @@ package driftspec {
   }
 
   requirement SREQ-00023-1 {
-    status: draft
+    status: approved
     title: Every tab of the site shall carry a footer line whose legal notice and privacy note each open a section of their own, in English and in Spanish
     text:
       The footer reads "© 2026 ARGOSQA SLU · Legal notice · Privacy". The legal notice names the operator, ARGOSQA SLU,
@@ -411,7 +411,7 @@ package driftspec {
 
 
   constraint CST-00061-1 {
-    status: draft
+    status: approved
     category: release
     bok: BOK-00008-1
     title: Every release DriftSpec packages shall name one version in its grammar manifest, its pyproject and the file names of its sdist and wheel, and release-assets shall refuse one that does not

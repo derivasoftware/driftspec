@@ -53,7 +53,7 @@ package driftspec@driftspec {
 
   // DS-773: one workspace, several threads
   requirement REQ-00740-1 {
-    status: draft
+    status: approved
     @refines REQ-00086-1
     title: A Python Workspace used from several threads at once shall answer each call as if the calls had been made one after another
     text:
@@ -62,7 +62,7 @@ package driftspec@driftspec {
     rationale: The Owner, 2026-12-02 (DS-773). A call releases the GIL and nothing kept two threads out of one model (CST-00732-1), and a test with eight threads that only read ended Python with a segmentation fault every time.
     tags: python, threads
     verification VER-00740-1 {
-      status: draft
+      status: approved
       title: Integration tests read one workspace from eight threads, and read and reload one from six, and confirm every answer is what one thread gets of one of its states
       method: test
       tests:
@@ -72,7 +72,7 @@ package driftspec@driftspec {
   }
 
   requirement REQ-00741-1 {
-    status: draft
+    status: approved
     @refines REQ-00740-1
     title: A Python Workspace asked a question that only reads from inside its own description shall answer it
     text:
@@ -80,7 +80,7 @@ package driftspec@driftspec {
     rationale: Python before 3.12 collects garbage while objects are made, so a finalizer that uses the workspace is reached inside the call that describes it (DS-773).
     tags: python, threads
     verification VER-00741-1 {
-      status: draft
+      status: approved
       title: An integration test, run in CI on Python 3.10, collects garbage inside a description and confirms a finalizer reads the workspace
       method: test
       tests:
@@ -89,7 +89,7 @@ package driftspec@driftspec {
   }
 
   requirement REQ-00742-1 {
-    status: draft
+    status: approved
     @refines REQ-00740-1
     title: A Python Workspace asked to load again or to run a use case from inside its own description shall refuse with RuntimeError
     text:
@@ -97,7 +97,7 @@ package driftspec@driftspec {
     rationale: Python before 3.12 collects garbage while objects are made, so a finalizer that uses the workspace is reached inside the call that describes it (DS-773).
     tags: python, threads
     verification VER-00743-1 {
-      status: draft
+      status: approved
       title: An integration test, run in CI on Python 3.10, collects garbage inside a description and confirms a finalizer is refused a reload and a use case
       method: test
       tests:
@@ -107,7 +107,7 @@ package driftspec@driftspec {
 
   constraint CST-00740-1 {
     tags: python, threads
-    status: draft
+    status: approved
     category: design
     bok: BOK-00003-1
     title: A thread shall wait for its turn in a Python Workspace only with the GIL released
@@ -118,7 +118,7 @@ package driftspec@driftspec {
 
   verification VER-00742-1 {
     @constraint CST-00740-1
-    status: draft
+    status: approved
     title: An integration test mixes calls that build Python objects with calls that do not, on eight threads, and confirms every one comes back
     method: test
     tests:
@@ -184,14 +184,14 @@ package driftspec@driftspec {
         tests/integration/python/test_lsp.py::TestLanguageServer::test_completion_offers_every_kind_a_reference_names
     }
     verification VER-00833-1 {
-      status: draft
+      status: approved
       title: Integration tests send the language server a command without its place, or with a wrong one, and find it told what the command takes
       method: test
       tests:
         tests/integration/python/test_lsp.py::TestLanguageServer::test_a_command_without_its_place_is_told_what_it_takes
     }
     verification VER-00836-1 {
-      status: draft
+      status: approved
       title: Integration tests open a new buffer that is no file and find it a design of its own, cleared when it is closed
       method: test
       tests:
@@ -205,14 +205,14 @@ package driftspec@driftspec {
         tests/integration/python/test_lsp.py::TestAWindowsPath::test_is_a_file_and_comes_back_as_the_same_path
     }
     verification VER-00837-1 {
-      status: draft
+      status: approved
       title: Integration tests ask the language server for its version and its help and find it answers and ends
       method: test
       tests:
         tests/integration/python/test_lsp.py::TestTheCommandLine::test_says_its_version_and_its_help_and_ends
     }
     verification VER-00870-1 {
-      status: draft
+      status: approved
       title: Integration tests complete after an annotation and after a message's arrow, and find only what fits there
       method: test
       tests:
@@ -434,7 +434,7 @@ package driftspec@driftspec {
   // light or dark (DS-893): the live page's switch, which the viewer inside it follows
   requirement REQ-00871-1 {
     tags: live, viewer, theme
-    status: draft
+    status: approved
     @refines SREQ-00017-1
     title: The live viewer shall have a light or dark switch that opens as the system is and remembers the reader's choice
     text:
@@ -447,7 +447,7 @@ package driftspec@driftspec {
       Owner, 2026-12-04 (DS-893): on a light system the page was light around a dark viewer, and nothing on the page
       changed it. Owner, 2026-12-04, on the draft: one switch, the page's; the drawing toolbar's goes.
     verification VER-00872-1 {
-      status: draft
+      status: approved
       title: Integration tests confirm the live page opens as the system is unless the reader chose, keeps the choice where the viewer keeps its own, opens the viewer in its theme, and is the one switch
       method: test
       tests:

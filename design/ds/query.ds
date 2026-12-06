@@ -104,7 +104,7 @@ module ds {
     }
 
     requirement REQ-00786-1 {
-      status: draft
+      status: approved
       @refines SREQ-00011-1
       title: The query shall list, when asked for the names, each name in a type or a receiver that links nothing and looks like one the design declares, with the identity it looks like
       text:
@@ -117,7 +117,7 @@ module ds {
       rationale: Independent analysis before 0.3, LANG-03 (DS-831): a misspelt name stayed text, and nothing told it from a name of the code.
       tags: query
       verification VER-00786-1 {
-        status: draft
+        status: approved
         title: Integration tests check that a misspelt type, a path with another separator and a misspelt receiver are listed with what they look like, that a name of the code is not, and that nothing is a finding
         method: test
         tests:

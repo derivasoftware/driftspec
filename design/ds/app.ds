@@ -70,7 +70,7 @@ module ds {
 
     requirement REQ-00898-1 {
       tags: cli, app, manual
-      status: draft
+      status: approved
       @refines SREQ-00014-1
       title: ds skill shall print a skill on how to use ds, made from its manual, or install it as SKILL.md where an agent finds it
       text:
@@ -85,7 +85,7 @@ module ds {
         The Owner, 2026-12-04 (DS-898): an agent that uses ds learns it from ds itself, and the skill cannot fall
         behind the tool, since it is made from the manual of the ds that writes it.
       verification VER-00898-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm ds skill prints the manual's pages under a name and a description, installs them where asked or under the home folder, and says what it cannot write
         method: test
         tests:

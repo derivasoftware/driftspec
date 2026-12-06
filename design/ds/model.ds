@@ -101,7 +101,7 @@ module ds {
     // DS-703: the model finds an entity by its identity through a lookup of its own map, never a second store
     requirement REQ-00360-1 {
       tags: model, index
-      status: draft
+      status: approved
       @refines SREQ-00001-1
       title: The model shall find an entity by its identity, one that has just entered it included
       text:
@@ -111,7 +111,7 @@ module ds {
         Owner, 2026-11-30 (DS-703, PERF-0.3): the lookup by identity was a walk of an ordered map, ten per cent of a
         check on a large workspace; a lookup of the map's own keys answers it, and the answer must be the same.
       verification VER-00420-1 {
-        status: draft
+        status: approved
         title: An integration test confirms the model finds the entity it keeps by identity, one just declared included, and none for an identity it does not keep
         method: test
         tests:
@@ -121,7 +121,7 @@ module ds {
 
     requirement REQ-00361-1 {
       tags: model, index
-      status: draft
+      status: approved
       @refines SREQ-00001-1
       title: A renamed entity shall be found under its new identity, and its old identity shall find none
       text:
@@ -131,7 +131,7 @@ module ds {
         DS-703: a rename moves identities, so whatever finds entities by identity is built again from the map as it is
         after the move.
       verification VER-00421-1 {
-        status: draft
+        status: approved
         title: An integration test confirms a renamed entity is found under its new identity only
         method: test
         tests:
@@ -141,7 +141,7 @@ module ds {
 
     requirement REQ-00362-1 {
       tags: model, index
-      status: draft
+      status: approved
       @refines SREQ-00001-1
       title: A copy of the model shall answer by identity with its own entities
       text:
@@ -150,7 +150,7 @@ module ds {
       rationale:
         DS-703: a lookup that points into a map must not be carried into another map by a copy or a move of the model.
       verification VER-00422-1 {
-        status: draft
+        status: approved
         title: An integration test confirms a copy of the model answers by identity with its own entities
         method: test
         tests:
@@ -160,7 +160,7 @@ module ds {
 
     constraint CST-00020-1 {
       tags: model, index
-      status: draft
+      status: approved
       category: design
       bok: BOK-00006-1
       title: Every reader of the model shall meet its entities in the order of their identities, whatever lookup the model keeps
@@ -175,7 +175,7 @@ module ds {
 
     verification VER-00423-1 {
       @constraint CST-00020-1
-      status: draft
+      status: approved
       title: An integration test confirms entities declared in any order are read in the order of their identities
       method: test
       tests:
@@ -185,7 +185,7 @@ module ds {
     // DS-726 (STORE phase 3, consolidated): what the model is handed, it keeps
     requirement REQ-00380-1 {
       tags: model, memory
-      status: draft
+      status: approved
       @refines SREQ-00001-1
       title: The model shall keep an entity or a relation it is handed as it is, without copying it
       text:
@@ -197,7 +197,7 @@ module ds {
         was copied into the model and then dropped. Handed over, a check on a large workspace makes fewer allocations
         with the same outputs (the identity gate).
       verification VER-00440-1 {
-        status: draft
+        status: approved
         title: Integration tests count the allocations of relating and declaring a thousand values handed over and given as copies, and confirm a value handed over is kept without the copy's
         method: test
         tests:
@@ -209,7 +209,7 @@ module ds {
     // DS-764: the model's answers by name, on names kept once
     requirement REQ-00730-1 {
       tags: model, index
-      status: draft
+      status: approved
       @refines SREQ-00001-1
       title: The model shall answer what a scope declares, the entities only expected there included
       text:
@@ -218,7 +218,7 @@ module ds {
         The resolver and the checks ask this by name, with no pass over the model (DS-171, DS-336); phase 3 keeps the
         answers on names stored once (DS-764, CST-00730-1), and they stay those of a pass over the entities.
       verification VER-00730-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm it against a pass over the entities, on DriftSpec's design, every example and every corpus, bound and checked, and after a change
         method: test
         tests:
@@ -229,7 +229,7 @@ module ds {
 
     requirement REQ-00731-1 {
       tags: model, index
-      status: draft
+      status: approved
       @refines SREQ-00001-1
       title: The model shall answer the declared revision of an artefact named with any revision or with none
       text:
@@ -238,7 +238,7 @@ module ds {
         The resolver and the checks ask this by name, with no pass over the model (DS-171, DS-336); phase 3 keeps the
         answers on names stored once (DS-764, CST-00730-1), and they stay those of a pass over the entities.
       verification VER-00731-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm the last declared revision answers, one only expected left out, and compare every artefact's answer with a pass over the entities on DriftSpec's design, every example and every corpus, bound and checked
         method: test
         tests:
@@ -249,7 +249,7 @@ module ds {
 
     requirement REQ-00732-1 {
       tags: model, index
-      status: draft
+      status: approved
       @refines SREQ-00001-1
       title: The model shall answer the declared classes and enums of a package by their simple name
       text:
@@ -258,7 +258,7 @@ module ds {
         The resolver and the checks ask this by name, with no pass over the model (DS-171, DS-336); phase 3 keeps the
         answers on names stored once (DS-764, CST-00730-1), and they stay those of a pass over the entities.
       verification VER-00732-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm it against a pass over the entities, on DriftSpec's design, every example and every corpus, bound and checked, and after a change
         method: test
         tests:
@@ -269,7 +269,7 @@ module ds {
 
     requirement REQ-00733-1 {
       tags: model, index
-      status: draft
+      status: approved
       @refines SREQ-00001-1
       title: The model shall answer for an entity that was expected and is then declared as its declaration says
       text:
@@ -278,7 +278,7 @@ module ds {
         The resolver and the checks ask this by name, with no pass over the model (DS-171, DS-336); phase 3 keeps the
         answers on names stored once (DS-764, CST-00730-1), and they stay those of a pass over the entities.
       verification VER-00733-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm it against a pass over the entities, on DriftSpec's design, every example and every corpus, bound and checked, and after a change
         method: test
         tests:
@@ -1032,7 +1032,7 @@ module ds {
         (Owner, 2026-11-23, DS-342).
       tags: manual, guides
       verification VER-00831-1 {
-        status: draft
+        status: approved
         title: Tests open the playground's Docs tab from its own address before the engine has started, and find the guide once it has, or why it could not start
         method: test
         tests:
@@ -1354,7 +1354,7 @@ module ds {
 
     constraint CST-00730-1 {
       tags: model, index, memory
-      status: draft
+      status: approved
       category: design
       bok: BOK-00003-1
       title: The model's index by name shall keep each name once, however many entities, scopes, artefacts and packages share it
@@ -1364,7 +1364,7 @@ module ds {
 
     verification VER-00734-1 {
       @constraint CST-00730-1
-      status: draft
+      status: approved
       title: An integration test enters every workspace's entities, twice, and confirms the names kept are the distinct ones
       method: test
       tests:
@@ -1373,7 +1373,7 @@ module ds {
 
     constraint CST-00731-1 {
       tags: model, index, memory
-      status: draft
+      status: approved
       category: design
       bok: BOK-00003-1
       title: Every answer of the model's index by name shall come in the order of the names, whatever order the entities entered in
@@ -1383,7 +1383,7 @@ module ds {
 
     verification VER-00735-1 {
       @constraint CST-00731-1
-      status: draft
+      status: approved
       title: An integration test enters entities in two orders and confirms the same answers, in the order of the names
       method: test
       tests:
@@ -1392,7 +1392,7 @@ module ds {
 
     constraint CST-00732-1 {
       tags: model, index, threads
-      status: draft
+      status: approved
       category: design
       bok: BOK-00003-1
       title: A model shall be asked by one thread at a time, questions that only read included
@@ -1406,7 +1406,7 @@ module ds {
 
     verification VER-00736-1 {
       @constraint CST-00732-1
-      status: draft
+      status: approved
       title: Analysis of every thread driftspec starts confirms none shares a model with another
       method: analysis
       evidence:
@@ -1467,7 +1467,7 @@ module ds {
 
     constraint CST-00008-3 {
       tags: model, index
-      status: draft
+      status: approved
       category: design
       bok: BOK-00003-1
       title: The model's relations shall be read only through its index, which answers in the order the model states, with copies or with read-only views, holds no fact of its own and never lags a change of the model
@@ -1486,7 +1486,7 @@ module ds {
     // DS-735: how long a read-only view the engine hands out stays good
     constraint CST-00030-1 {
       tags: model, index, api
-      status: draft
+      status: approved
       category: design
       bok: BOK-00003-1
       title: A read-only view the engine hands a reader shall stay valid and unchanged until the model next changes, and a reader that keeps or changes what it read shall copy it
@@ -1503,7 +1503,7 @@ module ds {
 
     verification VER-00450-1 {
       @constraint CST-00030-1
-      status: draft
+      status: approved
       title: Integration tests confirm a view into a loaded workspace's model says the same after every read-only question asked of it, and the whole-list walks change nothing in the model
       method: test
       tests:

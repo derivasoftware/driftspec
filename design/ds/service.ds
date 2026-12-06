@@ -206,13 +206,13 @@ module ds {
     // ---- the service's architecture (DS-406, DS-476), as requirements and the rules that hold them ------------------
     requirement REQ-00762-1 {
       tags: render, diagrams
-      status: draft
+      status: approved
       @refines REQ-00261-1
       title: ds render shall say on stderr that a diagram's kind is none the language has, and draw it as classes
       rationale:
         A misspelled kind was drawn as a class diagram with no word (DIA-17, DS-848).
       verification VER-00762-1 {
-        status: draft
+        status: approved
         title: An integration test confirms ds render says a kind is none, ends well, and says nothing of a kind there is
         method: test
         tests:

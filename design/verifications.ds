@@ -396,7 +396,7 @@ package driftspec {
   }
 
   verification VER-00641-1 {
-    status: draft
+    status: approved
     @constraint CST-00061-1
     title: System tests confirm release-assets' version check passes a release whose places agree, refuses a pyproject left behind the manifest naming both, refuses a missing sdist or wheel and wheels of two versions, and that the repository's manifest and pyproject agree
     method: test
@@ -472,7 +472,7 @@ package driftspec {
   }
 
   verification SVER-00036-1 {
-    status: draft
+    status: approved
     @requirement SREQ-00018-2
     @constraint CST-00728-1
     title: A system test runs check, export, render and query as a user does, at -j1, -j8, -j4000 and with no -j, over DriftSpec's design and the examples, and finds every output byte for byte the same
@@ -511,7 +511,7 @@ package driftspec {
   }
 
   verification VER-00832-1 {
-    status: draft
+    status: approved
     @requirement SREQ-00012-1
     title: System tests run every command the using chapter lists, and find each output it shows exactly as ds prints it
     method: test
@@ -521,7 +521,7 @@ package driftspec {
   }
 
   verification VER-00834-1 {
-    status: draft
+    status: approved
     @requirement SREQ-00012-1
     title: System tests confirm the README and CONTRIBUTING install what the viewer's tests use before they run every test
     method: test
@@ -530,7 +530,7 @@ package driftspec {
   }
 
   verification VER-00838-1 {
-    status: draft
+    status: approved
     @requirement SREQ-00012-1
     title: System tests confirm every link between the documents leads to a file and a heading that are there
     method: test
