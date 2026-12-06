@@ -36,7 +36,7 @@ module ds {
 
     requirement REQ-00763-1 {
       tags: render, diagrams, safety
-      status: draft
+      status: approved
       @refines REQ-00006-1
       title: Every door shall name each file a drawing shows from the workspace folder it read the files from
       text:
@@ -48,7 +48,7 @@ module ds {
         equalled a local one (DIA-13, DS-850). Named in one place, a card stays what render draws and the command line's
         page stays the engine's (code-f3, option B).
       verification VER-00763-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm a drawing is the same by a relative and an absolute path and names its files from the workspace, and the command line's page is the engine's made over the same folder
         method: test
         tests:
@@ -60,7 +60,7 @@ module ds {
 
     requirement REQ-00760-1 {
       tags: render, diagrams
-      status: draft
+      status: approved
       @refines REQ-00006-1
       title: The export shall give the document of a drawing that is empty a notice of why, which ds render says on stderr
       text:
@@ -70,7 +70,7 @@ module ds {
       rationale:
         An include that matched nothing gave an empty picture, exit code 0 and no word (DIA-17, DS-778, DS-848).
       verification VER-00760-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm ds render says on stderr that a drawing is empty, ends well, and says nothing of one that draws
         method: test
         tests:
@@ -232,7 +232,7 @@ module ds {
 
     requirement REQ-00764-1 {
       tags: render, class, interface
-      status: draft
+      status: approved
       @refines REQ-00006-1
       title: An operation's line in a class or interface drawing shall say what it may fail with, as its signature does
       text:
@@ -242,7 +242,7 @@ module ds {
         DIA-07 (driftspec 0.3 analysis): no drawing showed what an operation fails with, though the language makes a
         reader write it. How an interface's exit codes are drawn is the Owner's to choose (OWNER-SEES).
       verification VER-00764-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm an interface's operation and a class's method are drawn with what they fail with
         method: test
         tests:

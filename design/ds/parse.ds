@@ -78,7 +78,7 @@ module ds {
     tags: parse, syntax, manual
   }
   requirement REQ-00787-1 {
-    status: draft
+    status: approved
     @refines REQ-00080-1
     title: A syntax error at a form brought from code or from PlantUML shall say what to write instead
     text:
@@ -92,7 +92,7 @@ module ds {
     rationale: Independent analysis before 0.3, LANG-04 (DS-853): these are the forms a newcomer brings in the first ten minutes, and the error said only where it stopped.
     tags: language, cli
     verification VER-00787-1 {
-      status: draft
+      status: approved
       title: Integration tests check a call written as code, one at the brace of a sequence, a rule with ==, a PlantUML transition and an import, each with its hint, and no hint for a file that parses
       method: test
       tests:

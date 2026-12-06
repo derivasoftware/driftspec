@@ -89,7 +89,7 @@ module ds {
             tests/integration/drift/ds/check/test_conformance.cpp::TestMetamodelConformance.AFieldItsKindDoesNotDeclareIsReportedAndADeclaredOneIsNot
         }
         verification VER-00873-1 {
-          status: draft
+          status: approved
           title: An integration test draws a class and a requirement that write change: and finds neither marked (DS-856)
           method: test
           tests:
@@ -734,7 +734,7 @@ module ds {
           // DS-734 (STORE phase 3, consolidated): a reference's name read once
           requirement REQ-00382-1 {
             tags: language, lld, module
-            status: draft
+            status: approved
             title: The linker shall read the form of each reference's name once (qualified, absolute, an artefact's name, its stem) and answer every question about the reference from it
             text:
               Whether a name is qualified (an @ or a :: outside an overload's parameters), absolute (an @), an
@@ -745,7 +745,7 @@ module ds {
               STORE phase 3 (PHASE3-BIND-LINK.md): the same name was scanned again for each question, several times per
               reference. One reading, the same answers, fewer instructions.
             verification VER-00442-1 {
-              status: draft
+              status: approved
               title: An integration test reads the form of every reference DriftSpec's design, the examples and the corpora note, and confirms each agrees with the scans it replaces
               method: test
               tests:
@@ -756,7 +756,7 @@ module ds {
           // DS-733 (STORE phase 3, consolidated): how the walk outward is made, not what it finds
           requirement REQ-00381-1 {
             tags: language, lld, module
-            status: draft
+            status: approved
             title: The resolver shall walk a scope's levels computed once for that scope, qualifying the name at each level as the language writes it
             text:
               The levels of a scope, from itself outward to its package and the top, depend on the scope's text alone,
@@ -768,7 +768,7 @@ module ds {
               STORE phase 3 (PHASE3-BIND-LINK.md): each reference computed its scope's levels again, as new strings,
               and a new string per candidate; most references share a few scopes. The same answers, fewer instructions.
             verification VER-00441-1 {
-              status: draft
+              status: approved
               title: Integration tests confirm a name resolves from a deep scope outward as the language says, and that a class declared after a first resolution from the same scope is found by the next
               method: test
               tests:
@@ -780,7 +780,7 @@ module ds {
           // DS-686, written as a requirement by DS-711 (the Owner, 2026-11-30)
           requirement REQ-00370-1 {
             tags: language, lld, module
-            status: draft
+            status: approved
             title: The linker shall link a reference, and judge whether it is ambiguous or soft, by one resolution of its name
             text:
               Each reference the binder notes is resolved once, as written in its scope, before anything it causes is
@@ -792,7 +792,7 @@ module ds {
               a check on a large workspace. One resolution gives the same answers, and the three judgements can no
               longer disagree.
             verification VER-00430-1 {
-              status: draft
+              status: approved
               title: Integration tests confirm a bare name resolves to the one class of its package, warns once when two share it, a type written as text relates only what it names, and a call two overloads match is ambiguous
               method: test
               tests:
@@ -845,7 +845,7 @@ module ds {
         }
         requirement REQ-00780-1 {
           tags: language, lld, class
-          status: draft
+          status: approved
           @refines REQ-00026-2
           title: One of the language's annotations written after a type on the same line shall be reported as E-ANNOTATION-IN-TYPE
           text:
@@ -855,7 +855,7 @@ module ds {
             Independent analysis before 0.3, LANG-01 (DS-800): the line checked clean, and a link its author believed
             in was not there.
           verification VER-00780-1 {
-            status: draft
+            status: approved
             title: Integration tests confirm an annotation after the type of a member, a parameter, a function or a base is reported on its line, and the code's own annotations are not
             method: test
             tests:
@@ -990,7 +990,7 @@ module ds {
         }
         requirement REQ-00785-1 {
           tags: language
-          status: draft
+          status: approved
           @refines REQ-00032-2
           title: A file that nests more than four hundred blocks, one inside the other, shall be reported as E-SYNTAX where it does, and not be read
           text:
@@ -1003,7 +1003,7 @@ module ds {
             400 everywhere, and the approved test of 3,000 nested requirements (SVER-00022-2) changes to 400, since
             3,000 crashed on a 1 MB stack and under the sanitizers.
           verification VER-00785-1 {
-            status: draft
+            status: approved
             title: Integration tests check, on a thread with a small stack, files nested 6,000 and 401 blocks deep, which are refused, and 100 and 400 deep, which are read
             method: test
             tests:
@@ -1014,7 +1014,7 @@ module ds {
         }
         requirement REQ-00781-1 {
           tags: language
-          status: draft
+          status: approved
           @refines REQ-00032-2
           title: A field written on one line shall hold its text to the end of the line or to a // that follows a space or starts the value
           text:
@@ -1023,7 +1023,7 @@ module ds {
             Independent analysis before 0.3, LANG-02 (DS-806): the address was cut at its //, in the model and in every
             export and drawing, and nothing said so.
           verification VER-00781-1 {
-            status: draft
+            status: approved
             title: Integration tests confirm a field on one line keeps an address and any // inside a word, and ends where a comment starts
             method: test
             tests:
@@ -1455,7 +1455,7 @@ module ds {
         }
         requirement REQ-00810-1 {
           tags: language, lld, sequence
-          status: draft
+          status: approved
           title: An alt shall take any number of else if branches before its plain else, and mean exactly the alt nested in the else of the one before
           text:
             alt <prose> { } else if <prose> [/ <scenario>] { } else [/ <scenario>] { }: one frame, a side per
@@ -1471,7 +1471,7 @@ module ds {
             else moves the else's from ::b1 to ::b2.
           verification VER-00810-1 {
             title: Integration tests write generated sequences with else if and with nested alts and find the same paths, findings, coverage, failures and coherence, and the chain drawn in one frame
-            status: draft
+            status: approved
             method: test
             tests:
               tests/integration/drift/ds/api/test_else_if_is_nested.cpp::TestElseIfIsNested.GeneratedSequencesAnswerTheSameInBothForms
@@ -1586,7 +1586,7 @@ module ds {
             fails as its signature says, so a call into a library can be said to fail.
           rationale: Owner, 2026-11-13 (DS-180, DS-189). noexcept is the promise that nothing escapes, decided per operation by the design, not by a rule over every method.
           verification VER-00759-1 {
-            status: draft
+            status: approved
             title: An integration test confirms an operation that fails nothing has no failure of that name
             text:
               It guards "name == "nothing"" (FailureFlow::pass), which the mutant X02 of ARCH-01 changed and no test noticed. Not
@@ -1967,7 +1967,7 @@ module ds {
 
         requirement REQ-00782-1 {
           tags: language, lld, state, logic, check
-          status: draft
+          status: approved
           @refines REQ-00145-1
           title: The checker shall report a call of an event that the machine of its receiver lets happen from no state the receiver may be in on the path of a scenario that a branch names
           text:
@@ -1980,7 +1980,7 @@ module ds {
             Independent analysis before 0.3, COR-06 (DS-811): a path its author named contradicted the machine and
             nothing was said. A loop is still read once, as REQ-00145-1 says.
           verification VER-00782-1 {
-            status: draft
+            status: approved
             title: Integration tests confirm a call that fits on no state of a named path is reported with it, a path that may be right is not, and a call wrong on every path is reported once
             method: test
             tests:
@@ -2077,7 +2077,7 @@ module ds {
         or semi-formal syntax; nothing is inferred from prose or keywords. Rules about behaviour wait
         for contracts and recorded runs.
       verification VER-00758-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm ordering comparisons, numbers, the reports of a rule broken many times, a variable ranged twice and a related column
         text:
           Each test guards one line that the mutants of ARCH-01 changed and no test noticed. Not proved: nobody ran those
@@ -2170,7 +2170,7 @@ module ds {
 
     requirement REQ-00347-1 {
       tags: language, walkthrough, playground
-      status: draft
+      status: approved
       @refines REQ-00241-1
       title: The playground shall play a workspace's walkthroughs with the viewer's player, over the diagrams it draws, a walkthrough's pane offering to play it
       text:
@@ -2184,7 +2184,7 @@ module ds {
         Owner, 2026-11-30 (CLEANUP-0.3 item 4, DS-696): the shop's walkthrough, advertised since 0.2.0, drew as an
         empty box in the playground; a walkthrough plays wherever a design is read, with the one player there is.
       verification VER-00408-1 {
-        status: draft
+        status: approved
         title: Tests confirm the playground's engine answers each walkthrough step as the player plays it and none for a workspace with none, that every step of an offered example shows a diagram the page draws, and that the page plays them with the viewer's player
         method: test
         tests:

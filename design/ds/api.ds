@@ -7,7 +7,7 @@ module ds {
 
   // ---- -jN, like make: the command line asks, the workspace parses through driftcore's executor (DS-748) ----------
   requirement REQ-00522-1 {
-    status: draft
+    status: approved
     @refines REQ-00107-2
     title: The command line shall take -j, --jobs N on check, export, render and query, and parse the workspace's files through an executor of N jobs, one when not asked
     text:
@@ -19,7 +19,7 @@ module ds {
       238 ms at -j1 and 215 ms at -j8 (STORE phase 2, spike/parse-fast).
     tags: cli, parse, exec
     verification VER-00522-1 {
-      status: draft
+      status: approved
       title: An integration test runs check, export, render and query with -j and --jobs, and each refuses zero jobs
       method: test
       tests:
@@ -28,7 +28,7 @@ module ds {
   }
 
   constraint CST-00728-1 {
-    status: draft
+    status: approved
     category: design
     bok: BOK-00006-1
     title: What a command writes shall be byte for byte the same at any number of jobs
@@ -41,7 +41,7 @@ module ds {
   }
 
   verification VER-00728-1 {
-    status: draft
+    status: approved
     @constraint CST-00728-1
     title: An integration test makes a workspace of DriftSpec's design and of the shop at one, two, eight and four thousand jobs and finds its report, export and viewer page byte for byte the same, a reload included
     method: test
@@ -50,7 +50,7 @@ module ds {
   }
 
   requirement REQ-00729-1 {
-    status: draft
+    status: approved
     @refines REQ-00107-2
     title: The help of each command that takes -j shall say one job is the default and the machine's hardware threads the most
     rationale:
@@ -58,7 +58,7 @@ module ds {
       (w2:p23's review of !515, DS-750).
     tags: cli, exec
     verification VER-00729-1 {
-      status: draft
+      status: approved
       title: An integration test reads the help of check, export, render and query and finds the default and the bound
       method: test
       tests:
@@ -704,7 +704,7 @@ module ds {
   }
 
   requirement REQ-00830-1 {
-    status: draft
+    status: approved
     @refines SREQ-00015-1
     @refines SREQ-00019-1
     title: The engine for a page shall say its version with the index of the manual
@@ -712,7 +712,7 @@ module ds {
     rationale: The analysis before 0.3 (NEW-20, DS-825): the published playground did not say which driftspec it ran.
     tags: api, playground
     verification VER-00835-1 {
-      status: draft
+      status: approved
       title: Integration tests ask the engine for a page for the index of the manual and find its version, and find the page shows it beside its engine's name
       method: test
       tests:

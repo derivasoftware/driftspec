@@ -186,21 +186,21 @@ module ds {
           tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ACallFromOutsideTheModelToWhatBuildsTheMetamodelIsTold
       }
       verification VER-00724-1 {
-        status: draft
+        status: approved
         title: An integration test confirms a rule that compares a field answers alike whichever order its conditions are written in, as never and as holds
         method: test
         tests:
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ARuleThatComparesAFieldAnswersAlikeWhateverOrderItIsWrittenIn
       }
       verification VER-00725-1 {
-        status: draft
+        status: approved
         title: An integration test confirms a table that compares a field answers alike in either order, in its where, its columns and its holds columns, and that one that says nothing of its variable is unsafe and has no rows
         method: test
         tests:
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ATableThatComparesAFieldAnswersAlikeAndAnUnclearColumnIsUnsafe
       }
       verification VER-00723-1 {
-        status: draft
+        status: approved
         title: An integration test confirms a variable that only comparisons of its fields and negations name is told as unsafe, and one a positive literal binds is not
         method: test
         tests:
@@ -237,7 +237,7 @@ module ds {
     // ---- the facts a rule is evaluated over, as ids (DS-765, STORE phase 2) ----
     constraint CST-00710-1 {
       tags: rules, check
-      status: draft
+      status: approved
       category: design
       bok: BOK-00007-1
       title: The facts shall give each name they keep one dense id, and ids shall sort as the names do
@@ -252,7 +252,7 @@ module ds {
     }
 
     verification VER-00710-1 {
-      status: draft
+      status: approved
       @constraint CST-00710-1
       title: An integration test confirms ids, kinds and pairs come in the order of the names over a model that met them in another
       method: test
@@ -263,7 +263,7 @@ module ds {
 
     constraint CST-00716-1 {
       tags: rules, check, memory
-      status: draft
+      status: approved
       category: design
       bok: BOK-00003-1
       title: The facts shall be read from the model once, and their names shall not move while the facts live
@@ -275,7 +275,7 @@ module ds {
     }
 
     verification VER-00716-1 {
-      status: draft
+      status: approved
       @constraint CST-00716-1
       title: An integration test confirms a second read is refused, of an empty model too, and a name stays where it was
       method: test
@@ -285,7 +285,7 @@ module ds {
 
     requirement REQ-00711-1 {
       tags: rules, check, memory
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: The facts shall answer a relation from either of its ends, in the order the model states its pairs
       text:
@@ -293,7 +293,7 @@ module ds {
       rationale:
         A lookup by a bound end is a slice of an array over ids (driftcore's Csr) instead of a search through texts.
       verification VER-00711-1 {
-        status: draft
+        status: approved
         title: An integration test confirms the targets of a source and the sources of a target come as stated
         method: test
         tests:
@@ -303,7 +303,7 @@ module ds {
 
     requirement REQ-00714-1 {
       tags: rules, check, memory
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: The facts shall answer what a box holds, and what holds it, as the model's index does
       text:
@@ -313,7 +313,7 @@ module ds {
         The model's index is the one reading of what holds what (DS-171). Taking a holder from the lists of what boxes
         hold may name another when two state the same entity (STORE phase 2's spike did).
       verification VER-00714-1 {
-        status: draft
+        status: approved
         title: An integration test confirms the facts answer holders and what is held as the index does, an entity two boxes hold included
         method: test
         tests:
@@ -323,7 +323,7 @@ module ds {
 
     requirement REQ-00715-1 {
       tags: rules, check, memory
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: The facts shall give the pairs of a relation walked from neither end by source in the order of the names, a source's targets as stated
       text:
@@ -331,7 +331,7 @@ module ds {
       rationale:
         The first answer of a walk is the witness a breach names (CST-00015-1), so the order is part of the answer.
       verification VER-00715-1 {
-        status: draft
+        status: approved
         title: An integration test confirms the pairs of a relation come by source in name order, and a visit that returns false is the last
         method: test
         tests:
@@ -341,7 +341,7 @@ module ds {
 
     requirement REQ-00712-1 {
       tags: rules, check, memory
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: The facts shall answer whether a name is a declared entity of a kind from a set of ids
       text:
@@ -350,7 +350,7 @@ module ds {
       rationale:
         x is class with x bound is a bit (driftcore's Bitset), where it was a search of the model by the name.
       verification VER-00712-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm an entity is of its kind alone and an undeclared end of none
         method: test
         tests:
@@ -360,7 +360,7 @@ module ds {
 
     requirement REQ-00713-1 {
       tags: rules, check, memory
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: The facts shall take their names from the model's entities in the order of their identities, and place among them each relation end or holder that no entity declares
       text:
@@ -370,7 +370,7 @@ module ds {
         The model lists its entities by identity already: sorting every name again cost about 50M instructions on
         driftspec's design (STORE phase 2), and a design with undeclared ends must still give ids that sort.
       verification VER-00713-1 {
-        status: draft
+        status: approved
         title: An integration test confirms an undeclared end takes its place among the names
         method: test
         tests:
@@ -380,7 +380,7 @@ module ds {
 
     requirement REQ-00717-1 {
       tags: rules, check, performance
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: The facts shall count the steps of walking what each box holds at any depth
       text:
@@ -389,7 +389,7 @@ module ds {
       rationale:
         It is what the solver needs to know before it walks a box (REQ-00718-1).
       verification VER-00717-1 {
-        status: draft
+        status: approved
         title: An integration test confirms a box counts what it holds at any depth, and a name that holds nothing counts none
         method: test
         tests:
@@ -400,7 +400,7 @@ module ds {
 
     requirement REQ-00718-1 {
       tags: rules, check, performance
-      status: draft
+      status: approved
       @refines REQ-00348-1
       title: The solver shall estimate what a containment literal answers from a known box by the steps of walking what it holds
       text:
@@ -411,7 +411,7 @@ module ds {
         driftspec's design runs 19.5% fewer instructions (DS-766). The verdict does not depend on it (CST-00015-1), and
         its why is in BOK-00007-1.
       verification VER-00718-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm a known box smaller than a relation is walked first, and a rule over 600 small boxes and a wide relation is decided within its budget
         method: test
         tests:
@@ -422,14 +422,14 @@ module ds {
 
     requirement REQ-00721-1 {
       tags: rules, check, performance
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: The evaluator shall solve each case of a definition from its cheapest literal
       rationale:
         Solved as written, ds check on driftspec's design runs 3.2% more instructions than solved so (DS-769). Why this is sound is
         CST-00722-1.
       verification VER-00721-1 {
-        status: draft
+        status: approved
         title: An integration test decides a definition over 1,200 facts and a wide box within its budget
         method: test
         tests:
@@ -439,7 +439,7 @@ module ds {
 
     constraint CST-00722-1 {
       tags: rules, check
-      status: draft
+      status: approved
       category: design
       bok: BOK-00007-1
       title: What a definition holds shall not depend on the order its literals are solved in
@@ -451,7 +451,7 @@ module ds {
     }
 
     verification VER-00722-1 {
-      status: draft
+      status: approved
       @constraint CST-00722-1
       title: An integration test confirms a rule over a definition is broken alike whatever order the definition's case is written in, a comparison of a field included
       method: test
@@ -462,7 +462,7 @@ module ds {
 
     requirement REQ-00720-1 {
       tags: rules, check, performance
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: The evaluator shall walk no other way to a tuple of a definition's case once it has found it bound to the same places
       text:
@@ -472,7 +472,7 @@ module ds {
         A definition holds a set, so a second way to a tuple adds nothing (DS-768, STORE phase 2's semi-join). Why this
         is sound is CST-00722-1.
       verification VER-00720-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm no tuple is lost, and a definition of 1,200 tuples reached in 2,400 ways each is decided within its budget
         method: test
         tests:
@@ -483,7 +483,7 @@ module ds {
 
     requirement REQ-00726-1 {
       tags: rules, check, memory
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: The facts shall keep each tuple a definition holds once, as names they keep
       text:
@@ -494,7 +494,7 @@ module ds {
         It keeps where a name is, not its id: a binding of the solver is a place, so a tuple's names are bound as they are,
         and a name that is none of the model's has a place but no id.
       verification VER-00726-1 {
-        status: draft
+        status: approved
         title: An integration test confirms a definition's tuple is kept once, whatever place its texts come from, as the facts' own names
         method: test
         tests:
@@ -504,13 +504,13 @@ module ds {
 
     requirement REQ-00727-1 {
       tags: rules, check
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: The facts shall list the tuples a definition holds in the order of the names
       rationale:
         The order is part of the answer: the first answer of a walk is the witness a breach names (CST-00015-1, DS-770).
       verification VER-00727-1 {
-        status: draft
+        status: approved
         title: An integration test confirms a definition's tuples come in the order of the names, one that is none of the model's among them
         method: test
         tests:
@@ -520,7 +520,7 @@ module ds {
 
     requirement REQ-00750-1 {
       tags: rules, check
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: The validator shall tell as unsafe a word that a rule compares by = with a field or a property and uses nowhere else
       text:
@@ -530,7 +530,7 @@ module ds {
         A word is a variable, and = gave it the text: holds r.status = approved held for everything, in silence (COR-01,
         DS-798). REQ-00349-1 speaks of the variable whose field is read. This is the other side of the =.
       verification VER-00750-1 {
-        status: draft
+        status: approved
         title: An integration test confirms a value without quotes is told as unsafe, and a text in quotes, two fields, an identity and a word used twice are not
         method: test
         tests:
@@ -541,7 +541,7 @@ module ds {
 
     requirement REQ-00751-1 {
       tags: rules, check, language
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: A word in a rule that names an artefact, or a top-level package in one literal, shall be that entity
       text:
@@ -553,7 +553,7 @@ module ds {
         An identity of one word read as a variable: holds m satisfies REQ-00001-1 held for a method that satisfies another
         requirement, and x in ui was x in any box (COR-02, DS-799).
       verification VER-00751-1 {
-        status: draft
+        status: approved
         title: An integration test confirms a requirement and a package named in a rule are those, and that the variables of the rule stay variables
         method: test
         tests:
@@ -567,7 +567,7 @@ module ds {
 
     requirement REQ-00752-1 {
       tags: rules, check
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: The validator shall tell a rule that reads a field no kind declares and nothing writes when it looks like a misspelling of one that exists, or compares a closed field or a kind with a value it never takes
       text:
@@ -580,7 +580,7 @@ module ds {
         DS-801). The Owner, 2026-12-04: a field nobody writes yet (holds c.mentor != "") is an error only when it looks
         like a misspelling of a field that exists; otherwise it is no error.
       verification VER-00752-1 {
-        status: draft
+        status: approved
         title: An integration test confirms a misspelt field, value and kind are told, and that fields and values that can be are not
         method: test
         tests:
@@ -591,7 +591,7 @@ module ds {
 
     requirement REQ-00753-1 {
       tags: rules, check, tables
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: A table that shows whether a rule holds shall say not evaluated for a rule that was not evaluated, or that can never match
       text:
@@ -601,7 +601,7 @@ module ds {
         holds was "no breach recorded", so a rule nobody evaluated read holds in the view that says whether the model keeps
         its rules (COR-03, DS-802).
       verification VER-00753-1 {
-        status: draft
+        status: approved
         title: An integration test confirms a table's verdict of a rule kept, one broken, and each of the rules that are not evaluated
         method: test
         tests:
@@ -612,7 +612,7 @@ module ds {
 
     requirement REQ-00754-1 {
       tags: check, tables
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: A table column that reads x.id where shall keep the rows for which it finds nothing, with an empty cell
       text:
@@ -623,7 +623,7 @@ module ds {
         The where filtered the whole table, so a requirement that nothing satisfies, the one looked for, was dropped
         (DIA-01, DS-803). The Owner, 2026-12-04: a where on the line under a column filters the whole table, as before.
       verification VER-00754-1 {
-        status: draft
+        status: approved
         title: An integration test confirms the rows a column finds nothing for are kept, one row for each it finds, and that a where of the table still filters
         method: test
         tests:
@@ -637,7 +637,7 @@ module ds {
 
     requirement REQ-00757-1 {
       tags: rules, check, performance, memory
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: The evaluator shall hold only the bindings that break a rule, trying the claim as each binding is found
       text:
@@ -646,7 +646,7 @@ module ds {
         Every binding of the ranges was held before the claim was tried: 4,000 classes and a rule over two ranges took 1.5 GB
         (PERF-01, DS-842).
       verification VER-00757-1 {
-        status: draft
+        status: approved
         title: An integration test counts the blocks held at once while a rule over 90,000 pairs that keep it is decided
         method: test
         tests:
@@ -656,7 +656,7 @@ module ds {
 
     requirement REQ-00755-1 {
       tags: rules, check, performance
-      status: draft
+      status: approved
       @refines REQ-00096-1
       title: The evaluator shall answer a recursive definition pass by pass, each from what the pass before found
       text:
@@ -666,7 +666,7 @@ module ds {
         Every pass solved every case over all there was, so a chain of 240 classes took 2 s and one of 500 took 20 s
         (PERF-02, DS-834).
       verification VER-00755-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm a recursive definition holds what it did, for one call, two calls and two definitions that call each other, and that its steps grow with what it finds
         method: test
         tests:
@@ -677,7 +677,7 @@ module ds {
 
     requirement REQ-00756-1 {
       tags: rules, check, performance
-      status: draft
+      status: approved
       @refines REQ-00755-1
       title: A pass of a recursive definition shall find the tuples of a call from any argument it knows
       text:
@@ -686,7 +686,7 @@ module ds {
         In reaches(a, b), reaches(b, c) the new tuples are read first, so the first call knows its second argument, and read
         every tuple for each: a chain of 240 classes took eight times what main did (w2:pC, review of !556).
       verification VER-00756-1 {
-        status: draft
+        status: approved
         title: An integration test confirms the steps of a definition with two calls to itself, and of one whose step is a definition, stay within a bound
         method: test
         tests:
@@ -982,7 +982,7 @@ module ds {
     // DS-783: what deciding the rules searches, counted, so that a slower plan cannot come back unseen
     constraint CST-00719-1 {
       tags: performance, check, rules
-      status: draft
+      status: approved
       category: performance
       bok: BOK-00007-1
       title: Deciding the rules of DriftSpec's own design shall take at most two hundred and fifty solver steps per entity of its model
@@ -1000,7 +1000,7 @@ module ds {
 
     verification VER-00719-1 {
       @constraint CST-00719-1
-      status: draft
+      status: approved
       title: An integration test counts the steps of deciding the rules of DriftSpec's own design, twice the same, and confirms they are within the budget
       method: test
       tests:
@@ -1009,7 +1009,7 @@ module ds {
 
     constraint CST-00021-2 {
       tags: performance, check, memory
-      status: draft
+      status: approved
       category: performance
       bok: BOK-00002-1
       title: Checking a workspace shall make at most two hundred and thirty allocations per entity of its model, beyond two thousand for the engine's start
@@ -1025,7 +1025,7 @@ module ds {
 
     verification VER-00424-1 {
       @constraint CST-00021-2
-      status: draft
+      status: approved
       title: An integration test counts every allocation of a check and confirms DriftSpec's design, every example and every corpus stay within the budget per entity
       method: test
       tests:
@@ -1035,7 +1035,7 @@ module ds {
     // DS-772: where the rules do not hide what parse, bind and link allocate
     constraint CST-00733-1 {
       tags: performance, check, memory
-      status: draft
+      status: approved
       category: performance
       bok: BOK-00002-1
       title: Checking a design of three thousand classes with no rules of its own shall make at most forty-five allocations per entity of its model, beyond two thousand for the engine's start
@@ -1046,7 +1046,7 @@ module ds {
 
     verification VER-00737-1 {
       @constraint CST-00733-1
-      status: draft
+      status: approved
       title: An integration test writes a design of 3,200 classes with no rules, counts every allocation of its check and confirms it stays within the budget per entity
       method: test
       tests:
