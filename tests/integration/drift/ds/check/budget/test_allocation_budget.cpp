@@ -356,7 +356,6 @@ TEST_F(TestAllocationBudget, ALargeDesignWithoutRulesAllocatesWithinItsBudgetPer
   EXPECT_LE(made, kWithoutRules * entities + kStart) << made << " allocations for " << entities << " entities";
 }
 
-// A rule over two ranges holds the pairs that break it, and no others (REQ-00757-1): 300 classes make 90,000 pairs.
 /// Designs made to grow one feature of the language, each linear in its size by construction, held to the same budget
 /// per entity (DS-925): a check that grows faster than the design, as one did with the product of machines and
 /// behaviours, leaves it as the design grows. The sizes are where the growth that was there shows: state machines
@@ -393,6 +392,7 @@ TEST_F(TestAllocationBudgetAtScale, EightHundredModulesWithEveryKindOfDiagramAll
   EXPECT_LE(made, kPerEntity * entities + kStart) << made << " allocations for " << entities << " entities";
 }
 
+// A rule over two ranges holds the pairs that break it, and no others (REQ-00757-1): 300 classes make 90,000 pairs.
 TEST_F(TestAllocationBudget, ARuleOverTwoRangesHoldsOnlyThePairsThatBreakIt) {
   const auto heldAtOnce = [this](const std::string& rule) {
     const auto dir = std::filesystem::temp_directory_path() / ("ds-pairs-" + std::to_string(getpid()));
