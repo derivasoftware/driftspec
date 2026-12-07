@@ -1,12 +1,16 @@
 # cmake-format: off
 # fleet.cmake: how a drift repository takes its C++ dependencies (DDEV-1571, the cpp-packages study).
 #
-# fleet_package(<name>): a library of the fleet, asked for by name alone and never pinned (flota's rule).
+# fleet_package(<name> [PUBLIC <git url> PIN <tag or commit>]): a library of the fleet.
 #   1. FETCHCONTENT_SOURCE_DIR_<NAME>, when set, wins: flota provision points it at the copy of the same
 #      change on this machine, else at the trunk's checkout. Nothing is fetched.
-#   2. Otherwise its repository under FLEET_GIT, on the branch of the same change when the repository has
-#      one, else on main. The change is FLEET_CHANGE, or the merge request's source branch in GitLab CI:
-#      a change across repositories uses the same branch name in each.
+#   2. With FLEET_GIT set (the fleet's CI sets it, ci-templates' cpp.yml), its repository under FLEET_GIT,
+#      never pinned (flota's rule): on the branch of the same change when the repository has one, else on
+#      main. The change is FLEET_CHANGE, or the merge request's source branch in GitLab CI: a change across
+#      repositories uses the same branch name in each.
+#   3. Otherwise, given PUBLIC and PIN, its public repository at that pin: what anyone who clones the
+#      repository builds, with no access to the fleet's GitLab and no token (DS-914). The pin moves at a
+#      release. Without them, the fleet's GitLab, as in 2.
 #
 # third_party(<name> VERSION <v> ARCHIVE <file> SHA256 <hash> ORIGIN <url>): a library from outside the fleet,
 #   pinned by version and hash. With FLEET_REGISTRY set it comes from the group's generic package registry,
@@ -22,23 +26,42 @@ include(FetchContent)
 
 set(FLEET_GIT
     "$ENV{FLEET_GIT}"
-    CACHE STRING "where the fleet's repositories are cloned from")
-if(FLEET_GIT STREQUAL "")
-  set(FLEET_GIT
-      "https://gitlab.semantiqa.dev/deriva/drift"
-      CACHE STRING "" FORCE)
-endif()
+    CACHE
+      STRING
+      "where the fleet's repositories are cloned from; empty takes a public pin when there is one"
+)
+set(FLEET_GIT_DEFAULT "https://gitlab.semantiqa.dev/deriva/drift")
 set(FLEET_REGISTRY
     "$ENV{FLEET_REGISTRY}"
     CACHE STRING "the generic package registry of third-party archives")
 
 function(fleet_package name)
+  cmake_parse_arguments(PARSE_ARGV 1 fp "" "PUBLIC;PIN" "")
+  if((fp_PUBLIC AND NOT fp_PIN) OR (fp_PIN AND NOT fp_PUBLIC))
+    message(FATAL_ERROR "fleet_package(${name}): PUBLIC and PIN go together")
+  endif()
   string(TOUPPER "${name}" up)
   if(FETCHCONTENT_SOURCE_DIR_${up})
     set(origin "local copy ${FETCHCONTENT_SOURCE_DIR_${up}}")
     FetchContent_Declare(${name} SOURCE_DIR "${FETCHCONTENT_SOURCE_DIR_${up}}")
+  elseif(FLEET_GIT STREQUAL "" AND fp_PUBLIC)
+    # a commit is fetched whole (a shallow clone reaches a branch or a tag only)
+    set(shallow TRUE)
+    if(fp_PIN MATCHES "^[0-9a-f]+$")
+      set(shallow FALSE)
+    endif()
+    set(origin "${fp_PUBLIC} @ ${fp_PIN} (pinned)")
+    FetchContent_Declare(
+      ${name}
+      GIT_REPOSITORY "${fp_PUBLIC}"
+      GIT_TAG "${fp_PIN}"
+      GIT_SHALLOW ${shallow})
   else()
-    set(repo "${FLEET_GIT}/${name}.git")
+    set(git "${FLEET_GIT}")
+    if(git STREQUAL "")
+      set(git "${FLEET_GIT_DEFAULT}")
+    endif()
+    set(repo "${git}/${name}.git")
     set(change "$ENV{FLEET_CHANGE}")
     if(change STREQUAL "")
       set(change "$ENV{CI_MERGE_REQUEST_SOURCE_BRANCH_NAME}")

@@ -130,12 +130,14 @@ endif()
 
 # ---- driftcore: the fleet's language-free core (DS-569) ----------------------
 
-# Asked for by name, never pinned (cmake/fleet.cmake): a local copy when
-# FETCHCONTENT_SOURCE_DIR_DRIFTCORE names one, else the same change's branch,
-# else main. It builds the process's one tree-sitter runtime,
+# cmake/fleet.cmake: a local copy when FETCHCONTENT_SOURCE_DIR_DRIFTCORE names
+# one; in the fleet's CI (FLEET_GIT), the same change's branch, else main; for
+# anyone else, its public repository at the pin below, moved at a release
+# (DS-914). It builds the process's one tree-sitter runtime,
 # driftcore::tree_sitter, from the pin declared above, and its own build options
 # stay its own. driftspec parses, lays out, draws and writes through it.
-fleet_package(driftcore)
+fleet_package(driftcore PUBLIC https://github.com/derivasoftware/driftcore.git
+              PIN 2e02c10c8a09af866648b35de75ffe1962504405)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
