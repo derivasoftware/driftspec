@@ -1,5 +1,6 @@
 #include "drift/ds/machine/Senders.hpp"
 
+#include <memory>
 #include <set>
 
 #include "drift/ds/model/Paths.hpp"
@@ -30,6 +31,16 @@ Senders::Senders(const model::Model& model) {
   }
   for (const auto& pair : sending)
     for (std::size_t i : pair.second) bySubject_[pair.first].push_back(sequences[i]);
+}
+
+const Senders& Senders::over(const model::Model& model) {
+  static const std::string kKey = "machine::Senders";
+  auto kept = std::static_pointer_cast<const Senders>(model.derived(kKey));
+  if (!kept) {
+    kept = std::make_shared<const Senders>(model);
+    model.keep(kKey, kept);
+  }
+  return *kept;  // the model keeps it until it changes, and a change is no question a reader asks while it reads
 }
 
 const std::vector<const model::Entity*>& Senders::of(const std::string& subject) const {
