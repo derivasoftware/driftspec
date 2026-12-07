@@ -155,4 +155,17 @@ TEST_F(TestCallsWalk, OneWalkOverTheSendersSaysWhatBothWalksOverEveryBehaviourSa
   EXPECT_TRUE(same(walked.misfitsOnNamedPaths, machine.misfitsOnNamedPaths()));
 }
 
+/// Every state diagram drawn reads the model's one list of senders (DS-938): made at the first question, kept by
+/// the model, and made again after the model changes.
+TEST_F(TestCallsWalk, OneModelHasOneSendersKeptUntilItChanges) {
+  load(std::string(kOrder) + kSenders);
+  const drift::ds::machine::Senders& first = drift::ds::machine::Senders::over(model);
+  EXPECT_EQ(&drift::ds::machine::Senders::over(model), &first);
+  EXPECT_EQ(first.of("p@m::Order").size(), 2u);
+  EXPECT_NE(model.derived("machine::Senders"), nullptr);
+  model.annotate("p@m::Order", "note", "changed");
+  EXPECT_EQ(model.derived("machine::Senders"), nullptr);
+  EXPECT_EQ(drift::ds::machine::Senders::over(model).of("p@m::Order").size(), 2u);
+}
+
 }  // namespace

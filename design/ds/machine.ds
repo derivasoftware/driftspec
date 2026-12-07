@@ -86,6 +86,7 @@ module ds {
       @requirement REQ-00782-1
       - bySubject_: std::map<std::string, std::vector<const model::Entity*>>
       + Senders(model: model::Model)
+      + static over(model: model::Model) -> Senders   // the model's one, kept by it until it changes (DS-938)
       + of(subject: std::string) -> std::vector<const model::Entity*>
     }
 
@@ -130,7 +131,7 @@ module ds {
       + events() -> std::vector<std::string>
       + sources(event: std::string) -> std::vector<std::string>
       // every call of one of its events in the behaviours written, each behaviour in the order written
-      + calls() -> std::vector<Call>
+      + calls() -> std::vector<Call>   // walks only the behaviours that send to its subject (DS-938)
       // the calls that do not fit on the path of a scenario a branch names (DS-811)
       + misfitsOnNamedPaths() -> std::vector<Call> {
         @requirement REQ-00782-1

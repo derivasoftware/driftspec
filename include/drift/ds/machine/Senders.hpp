@@ -17,6 +17,9 @@ namespace machine {
 class Senders {
  public:
   explicit Senders(const model::Model& model);
+  /// The model's one, made at the first question and kept by the model until it changes (DS-938): every state
+  /// diagram drawn reads the same, and none reads every behaviour of the model.
+  static const Senders& over(const model::Model& model);
   /// The behaviours that send a message to `subject`, in the order the model holds them; none when none does.
   /// Its receiver is the type the message is sent to, or the holder of the behaviour for a message to self, as a
   /// call of an event is told (Calls).

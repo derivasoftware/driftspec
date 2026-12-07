@@ -159,8 +159,9 @@ std::vector<Call> Machine::calls() const {
   if (jumps.empty()) return out;
   const std::vector<std::string> everyState = states();
   const Calls walk(model_, subject_, jumps, everyState);
-  for (const auto& pair : model_.entities())
-    if (pair.second.kind == model::Kind::Sequence) walk.of(pair.second, out);
+  // only the behaviours that send to its subject can call its events: the model's one list of them, not every
+  // behaviour of the model for each machine drawn (DS-938)
+  for (const model::Entity* sequence : Senders::over(model_).of(subject_)) walk.of(*sequence, out);
   return out;
 }
 
