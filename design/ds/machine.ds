@@ -72,8 +72,6 @@ module ds {
     }
 
 
-    // one call of an event of a machine, found in a behaviour written: who makes it, on what, the
-    // states its receiver may be in when it is made, and whether a jump lets it happen from one of them
     // what one walk of the behaviours finds for a machine (DS-925)
     dataclass Walked {
       @requirement REQ-00145-1
@@ -91,6 +89,8 @@ module ds {
       + of(subject: std::string) -> std::vector<const model::Entity*>
     }
 
+    // one call of an event of a machine, found in a behaviour written: who makes it, on what, the
+    // states its receiver may be in when it is made, and whether a jump lets it happen from one of them
     dataclass Call {
       @requirement REQ-00145-1
       + behaviour: std::string
