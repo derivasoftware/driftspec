@@ -25,7 +25,8 @@ void FunctionBinder::bind(TSNode node, const BindContext& ctx) const {
   e.kind = model::Kind::Function;
   e.name = ctx.reader.fieldText(node, Field::name);
   // ds@ds::load: a function is named like a class of its module; an overload carries its types (DS-455)
-  e.id = SignatureBinder::identityOf(ctx.reader, node, model::Scope(scope).qualify(e.name).text());
+  e.id = SignatureBinder::identityOf(ctx.reader, node, model::Scope(scope).qualify(e.name).text(),
+                                     Overloads(ctx.reader, ts_node_parent(node)));
   e.scope = scope;
   e.location = ctx.locationOf(node);
   const std::string visibility = ctx.reader.fieldText(node, Field::visibility);

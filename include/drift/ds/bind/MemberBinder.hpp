@@ -7,6 +7,7 @@
 
 #include "drift/ds/bind/BindContext.hpp"
 #include "drift/ds/bind/MemberBodyBinder.hpp"
+#include "drift/ds/bind/Overloads.hpp"
 #include "drift/ds/bind/SignatureBinder.hpp"
 #include "drift/ds/bind/TypeBinder.hpp"
 
@@ -22,7 +23,7 @@ class MemberBinder {
       : types_(types), signatures_(signatures), bodies_(bodies) {}
   /// The member `m` of `cls`, whose template parameters are `params` and header operators `operators`.
   void bind(TSNode m, const BindContext& ctx, const model::Entity& cls, const std::vector<std::string>& params,
-            const std::set<std::string>& operators) const;
+            const std::set<std::string>& operators, const Overloads& overloads) const;
 
  private:
   const TypeBinder& types_;

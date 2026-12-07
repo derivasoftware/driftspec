@@ -32,6 +32,7 @@ void InterfaceBinder::bind(TSNode node, const BindContext& ctx) const {
   ctx.declare(e);
   if (!owner.empty()) ctx.relate({"exposes", owner, e.id, loc, ""});
   annotations_.bind(node, ctx, e.id, scope);
+  const Overloads overloads(ctx.reader, node);  // read once for every operation (DS-928)
   const uint32_t n = ts_node_named_child_count(node);
   for (uint32_t j = 0; j < n; ++j) {
     TSNode op = ts_node_named_child(node, j);
@@ -39,7 +40,7 @@ void InterfaceBinder::bind(TSNode node, const BindContext& ctx) const {
     model::Entity o;
     o.kind = model::Kind::Operation;
     o.name = ctx.reader.fieldText(op, Field::name);
-    o.id = SignatureBinder::identityOf(ctx.reader, op, e.id + "::" + o.name);  // an overload carries its types (DS-455)
+    o.id = SignatureBinder::identityOf(ctx.reader, op, e.id + "::" + o.name, overloads);  // an overload carries its types (DS-455)
     o.scope = e.id;
     o.location = ctx.locationOf(op);
     signatures_.bind(op, ctx, o, scope, {});
