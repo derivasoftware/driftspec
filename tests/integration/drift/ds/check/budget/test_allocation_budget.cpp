@@ -1,5 +1,10 @@
 #include <gtest/gtest.h>
+#ifdef _WIN32
+#include <process.h>
+#define getpid _getpid  // a folder of this process's own (DS-915)
+#else
 #include <unistd.h>
+#endif
 
 #include <atomic>
 #include <cstddef>
@@ -99,7 +104,7 @@ TEST_F(TestAllocationBudget, ACheckAllocatesWithinItsBudgetPerEntity) {
 TEST_F(TestAllocationBudget, ALargeDesignWithoutRulesAllocatesWithinItsBudgetPerEntity) {
   // 3,200 classes of members in packages and modules, each related to others: no rule, so what is left is parse, bind
   // and link
-  const auto dir = std::filesystem::temp_directory_path() / ("ds-budget-" + std::to_string(::getpid()));
+  const auto dir = std::filesystem::temp_directory_path() / ("ds-budget-" + std::to_string(getpid()));
   std::filesystem::create_directories(dir);
   {
     std::ofstream out(dir / "large.ds");
@@ -126,7 +131,7 @@ TEST_F(TestAllocationBudget, ALargeDesignWithoutRulesAllocatesWithinItsBudgetPer
 // A rule over two ranges holds the pairs that break it, and no others (REQ-00757-1): 300 classes make 90,000 pairs.
 TEST_F(TestAllocationBudget, ARuleOverTwoRangesHoldsOnlyThePairsThatBreakIt) {
   const auto heldAtOnce = [this](const std::string& rule) {
-    const auto dir = std::filesystem::temp_directory_path() / ("ds-pairs-" + std::to_string(::getpid()));
+    const auto dir = std::filesystem::temp_directory_path() / ("ds-pairs-" + std::to_string(getpid()));
     std::filesystem::create_directories(dir);
     {
       std::ofstream out(dir / "pairs.ds");

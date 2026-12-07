@@ -205,12 +205,13 @@ TEST_F(ExitCodes, ADrawingNamesItsFilesFromTheWorkspace) {
   std::filesystem::current_path(root);
   for (const std::string diagram : {"REQ_P", "SEQ_Go"})
     for (const std::string format : {"svg", "ir", "layout"}) {
-      const Ran near = run({"ds", "render", "shop", diagram, "-f", format});
-      const Ran far = run({"ds", "render", absolute, diagram, "-f", format});
-      EXPECT_EQ(near.code, 0) << diagram << " " << format;
-      EXPECT_EQ(near.out, far.out) << diagram << " " << format;
-      EXPECT_EQ(far.out.find(absolute), std::string::npos) << diagram << " " << format;
-      if (format == "svg") EXPECT_NE(near.out.find("\"inner/a.ds:"), std::string::npos) << diagram << near.out.substr(0, 400);
+      // not near and far: Windows' headers define both as nothing (DS-915)
+      const Ran relative = run({"ds", "render", "shop", diagram, "-f", format});
+      const Ran whole = run({"ds", "render", absolute, diagram, "-f", format});
+      EXPECT_EQ(relative.code, 0) << diagram << " " << format;
+      EXPECT_EQ(relative.out, whole.out) << diagram << " " << format;
+      EXPECT_EQ(whole.out.find(absolute), std::string::npos) << diagram << " " << format;
+      if (format == "svg") EXPECT_NE(relative.out.find("\"inner/a.ds:"), std::string::npos) << diagram << relative.out.substr(0, 400);
     }
   EXPECT_NE(run({"ds", "check", absolute}).out.find(absolute), std::string::npos) << "a finding still names it as given";
   std::filesystem::current_path(cwd);

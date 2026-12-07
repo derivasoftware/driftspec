@@ -8,16 +8,26 @@
 
 namespace {
 
-/// What ds writes on stdout, and how it ended.
+/// What ds writes on stdout, and how it ended: through the system's own shell, sh or cmd (DS-915).
 std::string ds(const std::string& args) {
-  const std::string command = std::string(DRIFTSPEC_DS_BIN) + " " + args + " 2>/dev/null; echo \"exit $?\"";
   std::string out;
+#ifdef _WIN32
+  const std::string command = std::string(DRIFTSPEC_DS_BIN) + " " + args + " 2>NUL";
+  if (FILE* p = ::_popen(command.c_str(), "rb")) {
+    char buffer[4096];
+    size_t n;
+    while ((n = fread(buffer, 1, sizeof buffer, p)) > 0) out.append(buffer, n);
+    out += "exit " + std::to_string(::_pclose(p)) + "\n";
+  }
+#else
+  const std::string command = std::string(DRIFTSPEC_DS_BIN) + " " + args + " 2>/dev/null; echo \"exit $?\"";
   if (FILE* p = ::popen(command.c_str(), "r")) {
     char buffer[4096];
     size_t n;
     while ((n = fread(buffer, 1, sizeof buffer, p)) > 0) out.append(buffer, n);
     ::pclose(p);
   }
+#endif
   return out;
 }
 
