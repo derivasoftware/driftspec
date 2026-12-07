@@ -95,27 +95,44 @@ this tool.
 
 ## Getting it
 
-The [releases](https://github.com/derivasoftware/driftspec/releases) carry, for Linux (x86-64),
-Windows (x86-64) and macOS (Apple silicon), a Python wheel that gives the `ds` command, the Python
-package, the language server and the live session, and the `ds` command alone. driftspec is not on
-PyPI: install a downloaded wheel with pip.
+Each [release](https://github.com/derivasoftware/driftspec/releases) carries one Python wheel per
+platform, for any Python 3.10 or later. The wheel gives the `ds` command, the Python package, the
+language server (`driftspec-lsp`) and the live session (`driftspec-live`):
+
+| Platform | Wheel |
+|---|---|
+| Linux x86-64, glibc 2.28 or later | `driftspec-<version>-cp310-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl` |
+| Linux x86-64, musl (Alpine), not tried before release | `driftspec-<version>-cp310-abi3-musllinux_1_2_x86_64.whl` |
+| Windows x86-64 | `driftspec-<version>-cp310-abi3-win_amd64.whl` |
+| macOS 13.3 or later, Apple silicon | `driftspec-<version>-cp310-abi3-macosx_13_0_arm64.whl` |
+
+driftspec is not on PyPI: install the downloaded wheel with pip. The `[lsp]` extra adds what the
+language server needs.
 
 ```bash
-pip install "driftspec-<version>-cp310-abi3-<your platform>.whl[lsp]"
+pip install "driftspec-<version>-cp310-abi3-<platform>.whl[lsp]"
 ds --version
 ```
 
-From a checkout, the same with a C++17 compiler and CMake 3.20 or later (everything else is
-fetched by the build):
+The `ds` command alone, without Python, is in `ds-linux-x86_64.tar.gz`, `ds-windows-x86_64.zip`
+and `ds-macos-arm64.tar.gz`. There are no builds for ARM Linux, ARM Windows or Intel Macs; build
+from source there.
+
+To build from a checkout you need a C++17 compiler, CMake 3.21 or later and git. The build fetches
+what it needs, with no account or token: driftcore, the drift family's language-free core, from
+[its public repository](https://github.com/derivasoftware/driftcore) at the commit pinned in
+`CMakeLists.txt` (`fleet_package(driftcore …)`), and the other libraries at pinned versions.
 
 ```bash
 pip install ".[lsp]"                                  # ds and the Python package
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j --target ds   # ds alone
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j 4 --target ds   # ds alone
 cmake --install build --prefix ~/.local                # ds into ~/.local/bin
 ```
 
-Every push is built and tested on Linux, Windows and macOS. The
-[using guide](doc/manual/05-using.md#building-it) has the details.
+Each release is built and tested on GitHub on Linux, Windows and macOS. Before they are attached,
+the wheels for Linux (glibc), Windows and macOS are installed and tried on a clean machine of their
+platform with Python 3.10 and 3.13, and each `ds` archive is tried there too, the Linux one also on
+Debian 12, Ubuntu 22.04 and Rocky Linux 9. The [using guide](doc/manual/05-using.md#building-it) has the details.
 
 ## First steps
 
@@ -159,6 +176,7 @@ an editor in the browser, the engine compiled to WebAssembly, and twenty-five gu
 | `ds query <workspace> <question> [subject] [--json] [-j N]` | Answers about the model: diagrams, entities, relations, behaviours, findings, coupling and more. |
 | `ds export <workspace> [-j N]` | The model as JSON, with its metamodel. |
 | `ds manual [topic] [--json]` | The manual: its chapters, each kind, each finding code, the commands and their exit codes. |
+| `ds skill print\|install [--dir path]` | A skill on how to use `ds`, made from the manual, for an agent: printed, or written as `SKILL.md` (in `~/.claude/skills/driftspec` unless `--dir` says). |
 
 `-j N` parses `N` files at once, one unless you ask, capped at the machine's threads. The output is
 the same at any `N`.
@@ -194,7 +212,7 @@ the same at any `N`.
 
 ## driftspec's own design
 
-The design of driftspec is written in driftspec, in [`design/`](design): almost six thousand entities
+The design of driftspec is written in driftspec, in [`design/`](design): over six thousand entities
 that `ds check design` reads in a fraction of a second. It is the largest example there is.
 
 ## Repository
@@ -214,7 +232,7 @@ To build and run every test (the viewer's tests need Node.js; `npm ci` installs 
 
 ```bash
 npm ci
-cmake -S . -B build && cmake --build build -j
+cmake -S . -B build && cmake --build build -j 4
 ctest --test-dir build
 ```
 
