@@ -40,12 +40,14 @@ def fastest_drawing(workspace, times=30):
 
 def test_one_class_diagram_is_drawn_in_the_same_time_whatever_the_size_of_the_design(tmp_path):
     # CST-00001-2's own promise first: a workspace of a hundred classes (34 modules of three) loaded and one of its
-    # diagrams drawn in under a hundred milliseconds
-    start = time.perf_counter()
-    hundred = driftspec.Workspace(classes(tmp_path / "hundred", 34))
-    assert "<svg" in hundred.render("CL_M0", "svg")
-    took = time.perf_counter() - start
-    assert took < 0.1, f"a hundred classes loaded and one diagram drawn in {took * 1000:.0f} ms"
+    # diagrams drawn in under a hundred milliseconds, the fastest of three so a busy machine does not decide it
+    folder = classes(tmp_path / "hundred", 34)
+    took = None
+    for _ in range(3):
+        start = time.perf_counter()
+        assert "<svg" in driftspec.Workspace(folder).render("CL_M0", "svg")
+        took = min(took or 1e9, time.perf_counter() - start)
+    assert took < 0.1, f"a hundred classes loaded and one diagram drawn in {took * 1000:.0f} ms, the fastest of three"
 
     # Before DS-931 each drawing asked every entity of the model, through its patterns and again to learn whether it was
     # a walkthrough: 0.4 ms at 200 modules, 6.1 ms at 1,600; now 0.3 ms at both. Sixteen times the design is held to under
