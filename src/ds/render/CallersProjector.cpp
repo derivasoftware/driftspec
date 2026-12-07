@@ -19,7 +19,7 @@ constexpr std::size_t kStacks = 24;  // more ways than a reader follows one by o
 drift::core::render::IrDocument CallersProjector::project(const model::Entity& diagram) const {
   const query::CallersFilter filter(drift::core::text::splitTrimmed(diagram.field("include"), ','));
   const std::vector<std::string> targets = filter.targets(model_);
-  const query::Callers callers(model_);
+  const query::Callers& callers = query::Callers::over(model_);
   const std::vector<std::string> show = drift::core::text::splitTrimmed(diagram.field("show"), ',');
   return std::find(show.begin(), show.end(), "stacks") != show.end() ? stacks(targets, callers) : tree(targets, callers);
 }

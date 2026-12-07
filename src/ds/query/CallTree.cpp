@@ -13,7 +13,8 @@ CallNode CallTree::of(const std::string& subject, int levels) const {
   const model::Entity* e = model_.find(subject);
   root.written = e ? e->name : subject;
   std::vector<std::string> path;
-  ExitFlow flow(calls_);  // how a function can end does not depend on how deep it is drawn (DIA-06)
+  ExitFlow flow(Calls::over(model_));  // how a function can end does not depend on how deep it is drawn (DIA-06); the
+                                       // model's calls, shared by every tree drawn from it (DS-926)
   flow.follow(subject);
   return grow(root, path, levels, flow);
 }
@@ -41,7 +42,7 @@ CallNode CallTree::grow(CallNode node, std::vector<std::string>& path, int level
   node.exits = flow.of(node.callee);
   if (levels <= 0) return node;
   path.push_back(node.callee);
-  for (const Call& call : calls_.of(node.callee)) {
+  for (const Call& call : Calls::over(model_).of(node.callee)) {
     CallNode child;
     child.path = node.path.empty() ? call.message : node.path + "/" + call.message;
     child.id = call.callee + "|" + child.path;

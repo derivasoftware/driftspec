@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -138,6 +139,39 @@ TEST_F(TestModel, ATableIsKeptByItsDiagramInPlaceOfTheOneBefore) {
   ASSERT_EQ(model.tables().size(), 1u);
   EXPECT_EQ(model.tables().at("diagram:T").columns, (std::vector<std::string>{"name"}));
   EXPECT_EQ(model.tables().at("diagram:T").rows.front().front(), "A");
+}
+
+TEST_F(TestModel, WhatAReaderDerivedIsKeptUntilTheModelChanges) {
+  // a reader keeps what it worked out under its own key; any change of the model drops it, the model reading none of it
+  // (DS-926)
+  model.declare(entity(Kind::Class, "p@m::A", "p@m"));
+  EXPECT_EQ(model.derived("reader"), nullptr);
+  const auto kept = std::make_shared<const int>(7);
+  model.keep("reader", kept);
+  EXPECT_EQ(model.derived("reader"), kept);
+  EXPECT_EQ(model.derived("another"), nullptr);
+  model.annotate("p@m::A", "stereotypes", "value");
+  EXPECT_EQ(model.derived("reader"), nullptr);
+  model.keep("reader", kept);
+  model.declare(entity(Kind::Class, "p@m::B", "p@m"));
+  EXPECT_EQ(model.derived("reader"), nullptr);
+  model.keep("reader", kept);
+  model.rename("p@m::B", "p@m::C");
+  EXPECT_EQ(model.derived("reader"), nullptr);
+}
+
+TEST_F(TestModel, ACopyOrAMoveOfTheModelStartsWithNothingDerived) {
+  // what a reader derived refers to the model it read, at its address: a copy or a move carries none of it (DS-926)
+  const auto kept = std::make_shared<const int>(7);
+  model.keep("reader", kept);
+  const drift::ds::model::Model copy = model;
+  EXPECT_EQ(copy.derived("reader"), nullptr);
+  EXPECT_EQ(model.derived("reader"), kept);  // the model copied still has its own
+  drift::ds::model::Model moved = std::move(model);
+  EXPECT_EQ(moved.derived("reader"), nullptr);
+  moved.keep("reader", kept);
+  moved = copy;  // assigned: what was derived from the model it was is not of the one it becomes
+  EXPECT_EQ(moved.derived("reader"), nullptr);
 }
 
 TEST_F(TestModel, AnAnnotationWritesAFieldAndNothingAnEntityIsIndexedBy) {

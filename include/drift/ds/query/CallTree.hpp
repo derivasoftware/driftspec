@@ -35,7 +35,7 @@ struct CallNode {
 /// does not handle it; it stops at the first caller that does neither.
 class CallTree {
  public:
-  explicit CallTree(const model::Model& model) : model_(model), calls_(model) {}
+  explicit CallTree(const model::Model& model) : model_(model) {}
   /// The tree of `subject`, `levels` levels of calls below it.
   CallNode of(const std::string& subject, int levels) const;
   /// Where a call sits, as the tree says it: ⟳ when it is in a loop (the caller's box says which), and the innermost
@@ -47,7 +47,6 @@ class CallTree {
   CallNode grow(CallNode node, std::vector<std::string>& path, int levels, const ExitFlow& flow) const;
 
   const model::Model& model_;
-  const Calls calls_;
 };
 
 }  // namespace query

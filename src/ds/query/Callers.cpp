@@ -1,6 +1,7 @@
 #include "drift/ds/query/Callers.hpp"
 
 #include <algorithm>
+#include <memory>
 
 #include "drift/ds/query/CallTree.hpp"
 
@@ -9,7 +10,7 @@ namespace ds {
 namespace query {
 
 Callers::Callers(const model::Model& model) : model_(model) {
-  const Calls calls(model);
+  const Calls& calls = Calls::over(model);
   for (const auto& pair : model.entities()) {
     const model::Kind k = pair.second.kind;
     if (k != model::Kind::Function && k != model::Kind::Method && k != model::Kind::Operation) continue;
@@ -24,6 +25,16 @@ Callers::Callers(const model::Model& model) : model_(model) {
           if (through.through == handed.parameter) into_[handed.function].push_back({call.callee, through, pair.first});
     }
   }
+}
+
+const Callers& Callers::over(const model::Model& model) {
+  static const std::string kKey = "query::Callers";
+  auto kept = std::static_pointer_cast<const Callers>(model.derived(kKey));
+  if (!kept) {
+    kept = std::make_shared<const Callers>(model);
+    model.keep(kKey, kept);
+  }
+  return *kept;
 }
 
 const std::vector<CallSite>& Callers::of(const std::string& callee) const {

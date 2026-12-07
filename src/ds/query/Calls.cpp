@@ -1,5 +1,7 @@
 #include "drift/ds/query/Calls.hpp"
 
+#include <memory>
+
 #include "drift/ds/model/Index.hpp"
 
 namespace drift {
@@ -15,10 +17,22 @@ std::vector<std::string> Calls::behaviours(const std::string& subject) const {
   return out;
 }
 
-std::vector<Call> Calls::of(const std::string& subject) const {
+const Calls& Calls::over(const model::Model& model) {
+  static const std::string kKey = "query::Calls";
+  auto kept = std::static_pointer_cast<const Calls>(model.derived(kKey));
+  if (!kept) {
+    kept = std::make_shared<const Calls>(model);
+    model.keep(kKey, kept);
+  }
+  return *kept;  // the model keeps it until it changes, and a change is no question a reader asks while it reads
+}
+
+const std::vector<Call>& Calls::of(const std::string& subject) const {
+  const auto known = of_.find(subject);
+  if (known != of_.end()) return known->second;
   std::vector<Call> out;
   const model::Entity* holder = model_.find(subject);
-  if (!holder) return out;
+  if (!holder) return of_[subject] = out;
   std::set<std::string> parameters;  // a call to one of these is made through what the caller is handed
   for (const auto& p : holder->params) parameters.insert(p.name);
   std::vector<Return> ends;
@@ -26,10 +40,12 @@ std::vector<Call> Calls::of(const std::string& subject) const {
     std::vector<std::string> fragments;
     walk(sequence, fragments, parameters, {}, out, ends);
   }
-  return out;
+  return of_[subject] = out;
 }
 
-std::vector<Return> Calls::returns(const std::string& subject) const {
+const std::vector<Return>& Calls::returns(const std::string& subject) const {
+  const auto known = returns_.find(subject);
+  if (known != returns_.end()) return known->second;
   std::vector<Call> calls;
   std::vector<Return> out;
   const std::set<std::string> none;
@@ -37,7 +53,7 @@ std::vector<Return> Calls::returns(const std::string& subject) const {
     std::vector<std::string> fragments;
     walk(sequence, fragments, none, {}, calls, out);
   }
-  return out;
+  return returns_[subject] = out;
 }
 
 std::string Calls::boxOf(const Call& call) const {
@@ -106,14 +122,22 @@ void Calls::walk(const std::string& node, std::vector<std::string>& fragments, c
 }
 
 std::string Calls::functionNamed(const std::string& name, const std::string& scope) const {
-  std::string found;
-  for (const auto& pair : model_.entities()) {
-    const model::Entity& e = pair.second;
-    if (e.kind != model::Kind::Function || e.expected || e.name != name) continue;
-    if (e.scope == scope) return e.id;  // the caller's own module first
-    found = found.empty() ? e.id : found;
+  const auto named = functions().find(name);
+  if (named == functions().end()) return "";
+  for (const auto& f : named->second)
+    if (f.first == scope) return f.second;  // the caller's own module first
+  return named->second.front().second;      // else the first the model states
+}
+
+const std::map<std::string, std::vector<std::pair<std::string, std::string>>>& Calls::functions() const {
+  if (!indexed_) {
+    for (const auto& pair : model_.entities()) {
+      const model::Entity& e = pair.second;
+      if (e.kind == model::Kind::Function && !e.expected) functions_[e.name].push_back({e.scope, e.id});
+    }
+    indexed_ = true;
   }
-  return found;
+  return functions_;
 }
 
 std::string Calls::fragmentOf(const model::Entity& frame) const {

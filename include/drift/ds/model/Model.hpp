@@ -2,6 +2,7 @@
 #define DRIFTSPEC_MODEL_MODEL_HPP
 
 #include <map>
+#include <memory>
 #include <set>
 #include <string>
 #include <string_view>
@@ -10,6 +11,7 @@
 #include "drift/core/finding/Finding.hpp"
 #include "drift/core/finding/Location.hpp"
 #include "drift/ds/model/Code.hpp"
+#include "drift/ds/model/Derived.hpp"
 #include "drift/ds/model/EntityLookup.hpp"
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Index.hpp"
@@ -237,6 +239,12 @@ class Model {
   void tabulate(const std::string& diagram, const Tabulated& table) { tables_[diagram] = table; }
   /// The questions the model answers by identity, with no pass over it (DS-171).
   Index index() const { return Index(*this); }
+  /// What a reader works out from the whole model and asks for again, under the reader's own key (DS-926): kept until
+  /// an entity or a relation changes (declare, annotate, refine, relate, rename), the model reading none of it; null
+  /// when none is kept.
+  std::shared_ptr<const void> derived(const std::string& key) const;
+  /// Keep what a reader worked out from the model, under its key, until an entity or a relation changes.
+  void keep(const std::string& key, std::shared_ptr<const void> value) const;
 
  private:
   friend class Index;
@@ -264,6 +272,7 @@ class Model {
   std::map<std::string, std::vector<Breach>> breaches_;
   std::map<std::string, Tabulated> tables_;
   mutable Indexed indexed_;  ///< kept in step by declare, relate and rename; its tree is built when asked
+  mutable Derived derived_;  ///< readers' answers, dropped on an entity or relation change, never copied or moved (DS-926)
 };
 
 }  // namespace model
