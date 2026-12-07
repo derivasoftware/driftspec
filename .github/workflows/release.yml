@@ -13,10 +13,7 @@ on:
 permissions:
   contents: read
 
-# the fleet's libraries (driftcore) are cloned from their public mirrors on GitHub: the fleet's own GitLab is not
-# reachable from GitHub's runners (DS-915)
-env:
-  FLEET_GIT: https://github.com/derivasoftware
+# driftcore comes from its public repository at the pin CMakeLists.txt declares (DS-914), as for anyone else
 
 jobs:
   wheels:
@@ -38,7 +35,6 @@ jobs:
       - uses: pypa/cibuildwheel@v4.2.1
         env:
           CIBW_ARCHS: ${{ matrix.archs }}
-          CIBW_ENVIRONMENT_PASS_LINUX: FLEET_GIT  # into the manylinux container, where the build clones driftcore
       - uses: actions/upload-artifact@v7.0.1
         with:
           name: wheel-${{ matrix.os }}

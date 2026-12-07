@@ -12,10 +12,8 @@ on:
 permissions:
   contents: read
 
-# the fleet's libraries (driftcore) are cloned from their public mirrors on GitHub: the fleet's own GitLab is not
-# reachable from GitHub's runners (DS-915)
+# driftcore comes from its public repository at the pin CMakeLists.txt declares (DS-914), as for anyone else
 env:
-  FLEET_GIT: https://github.com/derivasoftware
   # Python reads and writes files as UTF-8 on Windows too, as on Linux and macOS (DS-915): its default there is cp1252
   PYTHONUTF8: '1'
 
