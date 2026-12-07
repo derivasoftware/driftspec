@@ -355,7 +355,7 @@ package driftspec {
   // The card of a lesson, seen in a browser (DS-903, DS-910): the page's own code, which argos does not read, places it,
   // so REQ-00831-1 and its VER stay in playground/design; these system tests drive the built page itself, one per place.
   verification SVER-00037-1 {
-    status: draft
+    status: approved
     @requirement SREQ-00019-1
     title: System tests step through lessons of the built playground in a browser and find the card beside the text when there is room, below a short file with no room beside it, below a drawing, beside a drawing with no room below, and off the line in a long file
     method: test
