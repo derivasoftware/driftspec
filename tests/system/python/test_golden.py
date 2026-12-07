@@ -94,7 +94,7 @@ def ds_binary() -> str:
 
 def run(ds: str, *args: str) -> tuple[int, str]:
     p = subprocess.run([ds, *args], cwd=WORKSPACES, capture_output=True, check=False)
-    return p.returncode, p.stdout.decode()
+    return p.returncode, p.stdout.decode("utf-8")
 
 
 def version_of(ds: str) -> str:
@@ -150,7 +150,8 @@ def written(ds: str, ws: str) -> dict[str, str]:
 
 def expected(ws: str) -> dict[str, str]:
     root = EXPECTED / ws
-    return {str(p.relative_to(root)): p.read_text() for p in sorted(root.rglob("*")) if p.is_file()}
+    # named with '/' as ds names them, and read as UTF-8, on Windows too (DS-915)
+    return {p.relative_to(root).as_posix(): p.read_text(encoding="utf-8") for p in sorted(root.rglob("*")) if p.is_file()}
 
 
 def mismatch(ds: str, ws: str) -> str:

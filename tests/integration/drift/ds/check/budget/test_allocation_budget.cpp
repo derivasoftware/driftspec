@@ -1,5 +1,10 @@
 #include <gtest/gtest.h>
+#ifdef _WIN32
+#include <process.h>
+#define getpid _getpid  // a folder of this process's own (DS-915)
+#else
 #include <unistd.h>
+#endif
 
 #include <atomic>
 #include <cstddef>
@@ -55,9 +60,15 @@ void operator delete(void* p, const std::nothrow_t&) noexcept { released(p); }
 
 namespace {
 
-constexpr std::size_t kPerEntity = 230;    // allocations a check may make per entity of its model (CST-00021-2)
-constexpr std::size_t kWithoutRules = 45;  // and per entity of a large design with no rules of its own (CST-00733-1)
-constexpr std::size_t kStart = 2'000;      // and once, for the engine's start, whatever the workspace
+constexpr std::size_t kPerEntity = 230;  // allocations a check may make per entity of its model (CST-00021-2)
+// and per entity of a large design with no rules of its own (CST-00733-2): 45 with libstdc++ and libc++; Microsoft's
+// library allocates more for the same model (its containers allocate when they are made), 48.7 measured (DS-915)
+#if defined(_MSVC_STL_VERSION)
+constexpr std::size_t kWithoutRules = 50;
+#else
+constexpr std::size_t kWithoutRules = 45;
+#endif
+constexpr std::size_t kStart = 2'000;  // and once, for the engine's start, whatever the workspace
 
 /// Checking a workspace allocates within a budget per entity of its model (CST-00021-2): over DriftSpec's own design,
 /// whose rules make it the heaviest per entity, the examples and every corpus.
@@ -99,7 +110,7 @@ TEST_F(TestAllocationBudget, ACheckAllocatesWithinItsBudgetPerEntity) {
 TEST_F(TestAllocationBudget, ALargeDesignWithoutRulesAllocatesWithinItsBudgetPerEntity) {
   // 3,200 classes of members in packages and modules, each related to others: no rule, so what is left is parse, bind
   // and link
-  const auto dir = std::filesystem::temp_directory_path() / ("ds-budget-" + std::to_string(::getpid()));
+  const auto dir = std::filesystem::temp_directory_path() / ("ds-budget-" + std::to_string(getpid()));
   std::filesystem::create_directories(dir);
   {
     std::ofstream out(dir / "large.ds");
@@ -126,7 +137,7 @@ TEST_F(TestAllocationBudget, ALargeDesignWithoutRulesAllocatesWithinItsBudgetPer
 // A rule over two ranges holds the pairs that break it, and no others (REQ-00757-1): 300 classes make 90,000 pairs.
 TEST_F(TestAllocationBudget, ARuleOverTwoRangesHoldsOnlyThePairsThatBreakIt) {
   const auto heldAtOnce = [this](const std::string& rule) {
-    const auto dir = std::filesystem::temp_directory_path() / ("ds-pairs-" + std::to_string(::getpid()));
+    const auto dir = std::filesystem::temp_directory_path() / ("ds-pairs-" + std::to_string(getpid()));
     std::filesystem::create_directories(dir);
     {
       std::ofstream out(dir / "pairs.ds");

@@ -13,6 +13,8 @@ on:
 permissions:
   contents: read
 
+# driftcore comes from its public repository at the pin CMakeLists.txt declares (DS-914), as for anyone else
+
 jobs:
   wheels:
     name: wheel · ${{ matrix.os }}
@@ -56,12 +58,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # on Linux, in the image the wheels are built in: glibc 2.28, so ds starts on Debian 12, Ubuntu 22.04 and
+          # RHEL 9 as the wheel does; built on ubuntu-latest it asked for GLIBC_2.38 (DS-915)
           - os: ubuntu-latest
             name: linux-x86_64
+            container: quay.io/pypa/manylinux_2_28_x86_64
           - os: windows-latest
             name: windows-x86_64
           - os: macos-latest
             name: macos-arm64
+    container: ${{ matrix.container }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: ilammy/msvc-dev-cmd@v1.13.0
@@ -107,9 +113,81 @@ jobs:
           name: site
           path: driftspec-site.zip
 
+  # each wheel and each ds archive just built is installed on a clean runner and driven as an outsider would, with
+  # the examples taken from the sdist, not the checkout (DS-915, w2:pS's smoke)
+  smoke:
+    name: smoke · ${{ matrix.os }} · py${{ matrix.python }}
+    needs: [wheels, sdist, ds]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ['3.10', '3.13']        # the oldest the wheel promises and a recent one
+    steps:
+      - uses: actions/setup-python@v6.0.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v7.0.0
+        with:
+          path: assets
+          merge-multiple: true
+      - name: the examples, from the sdist
+        shell: bash
+        run: mkdir sdist && tar xzf assets/driftspec-*.tar.gz -C sdist --strip-components 1
+      - name: install the wheel in a fresh venv
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux)   whl=$(ls assets/*manylinux*.whl) ;;
+            Windows) whl=$(ls assets/*win_amd64.whl) ;;
+            macOS)   whl=$(ls assets/*macosx*.whl) ;;
+          esac
+          python -m venv v
+          if [ "$RUNNER_OS" = Windows ]; then bin=v/Scripts; else bin=v/bin; fi
+          "$bin/python" -m pip install "$whl[lsp]"
+          # GITHUB_PATH takes a path of the system's own: on Windows not Git Bash's /d/a/..., but D:\a\...
+          if [ "$RUNNER_OS" = Windows ]; then cygpath -w "$PWD/$bin"; else echo "$PWD/$bin"; fi >> "$GITHUB_PATH"
+      - name: smoke the wheel
+        shell: bash
+        run: |
+          v=$(python -c "import tomllib;print(tomllib.load(open('sdist/pyproject.toml','rb'))['project']['version'])" 2>/dev/null || true)
+          cd "$RUNNER_TEMP" && python "$GITHUB_WORKSPACE/sdist/tools/wheel_smoke.py" "$GITHUB_WORKSPACE/sdist/examples" $v
+      - name: smoke the ds archive
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux)   tar xzf assets/ds-linux-x86_64.tar.gz;  d=ds-linux-x86_64/ds ;;
+            macOS)   tar xzf assets/ds-macos-arm64.tar.gz;   d=ds-macos-arm64/ds ;;
+            Windows) 7z x -bd assets/ds-windows-x86_64.zip >/dev/null; d=ds-windows-x86_64/ds.exe ;;
+          esac
+          "$d" --version && "$d" check sdist/examples/shop && "$d" skill print > /dev/null
+
+  # the ds archive for Linux on the oldest systems the wheel serves
+  smoke-old-linux:
+    name: smoke · ds on ${{ matrix.image }}
+    needs: [ds, sdist]
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['debian:12', 'ubuntu:22.04', 'rockylinux:9']
+    steps:
+      - uses: actions/download-artifact@v7.0.0
+        with:
+          path: assets
+          merge-multiple: true
+      - name: smoke
+        shell: sh
+        run: |
+          command -v tar >/dev/null || dnf install -y -q tar gzip  # a minimal image may come without it
+          tar xzf assets/ds-linux-x86_64.tar.gz && mkdir sdist && tar xzf assets/driftspec-*.tar.gz -C sdist --strip-components 1
+          ds-linux-x86_64/ds --version && ds-linux-x86_64/ds check sdist/examples/shop
+
   release:
     name: attach to the release
-    needs: [wheels, sdist, ds, site]
+    needs: [wheels, sdist, ds, site, smoke, smoke-old-linux]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:

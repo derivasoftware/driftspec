@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -39,7 +40,9 @@ class DesignRules {
     for (auto file : design()) {
       for (const Edit& edit : edits) {
         const std::string suffix = "/design/" + edit.file;
-        if (file.path.size() < suffix.size() || file.path.compare(file.path.size() - suffix.size(), suffix.size(), suffix) != 0) continue;
+        std::string path = file.path;  // driftcore names a file as the system writes paths: '\\' on Windows (DS-915)
+        std::replace(path.begin(), path.end(), '\\', '/');
+        if (path.size() < suffix.size() || path.compare(path.size() - suffix.size(), suffix.size(), suffix) != 0) continue;
         const std::size_t at = file.text.find("\n" + edit.after);
         EXPECT_NE(at, std::string::npos) << edit.after;
         EXPECT_EQ(file.text.find("\n" + edit.after, at + 1), std::string::npos) << edit.after << " occurs twice";

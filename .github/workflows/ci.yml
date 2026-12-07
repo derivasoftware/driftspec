@@ -12,6 +12,11 @@ on:
 permissions:
   contents: read
 
+# driftcore comes from its public repository at the pin CMakeLists.txt declares (DS-914), as for anyone else
+env:
+  # Python reads and writes files as UTF-8 on Windows too, as on Linux and macOS (DS-915): its default there is cp1252
+  PYTHONUTF8: '1'
+
 jobs:
   engine:
     name: engine · ${{ matrix.os }}

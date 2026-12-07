@@ -52,19 +52,22 @@ class Env {
  public:
   Env(const char* name, const char* value) : name_(name) {
     if (const char* was = std::getenv(name)) was_ = was;
+    put(name, value);
+  }
+  ~Env() { put(name_, was_ ? was_->c_str() : nullptr); }
+
+ private:
+  /// `name` set to `value`, or unset when it is none: POSIX's setenv, or Windows' _putenv_s, where "" unsets (DS-915).
+  static void put(const char* name, const char* value) {
+#ifdef _WIN32
+    _putenv_s(name, value ? value : "");
+#else
     if (value)
       setenv(name, value, 1);
     else
       unsetenv(name);
+#endif
   }
-  ~Env() {
-    if (was_)
-      setenv(name_, was_->c_str(), 1);
-    else
-      unsetenv(name_);
-  }
-
- private:
   const char* name_;
   std::optional<std::string> was_;
 };

@@ -635,7 +635,8 @@ TEST_F(TestQualification, EveryCorpusMeansExactlyTheFindingsItMarks) {
           const auto from = lines[i].find(sign);
           if (from == std::string::npos) continue;
           for (std::sregex_iterator it(lines[i].begin() + static_cast<long>(from), lines[i].end(), mark), end; it != end; ++it)
-            (*into)[{f.path().string(), static_cast<int>(at) + 1, (*it)[1].str()}] += (*it)[2].matched ? std::stoi((*it)[2].str()) : 1;
+            (*into)[{f.path().generic_string(), static_cast<int>(at) + 1, (*it)[1].str()}] +=
+                (*it)[2].matched ? std::stoi((*it)[2].str()) : 1;
         }
       }
     }

@@ -27,7 +27,7 @@ def local_copies(build: pathlib.Path) -> list[str]:
     """The -D options that take each dependency from the copy a configured build already has, and forbid a download:
     the copies it was given (FETCHCONTENT_SOURCE_DIR_*) and the ones it fetched (_deps/<name>-src)."""
     given = {}
-    for line in (build / "CMakeCache.txt").read_text().splitlines():
+    for line in (build / "CMakeCache.txt").read_text(encoding="utf-8").splitlines():
         key, _, value = line.partition("=")
         name = key.split(":", 1)[0]
         if name.startswith("FETCHCONTENT_SOURCE_DIR_") and value:
@@ -35,7 +35,16 @@ def local_copies(build: pathlib.Path) -> list[str]:
     deps = build / "_deps"
     for src in sorted(deps.glob("*-src")) if deps.is_dir() else []:
         given.setdefault("FETCHCONTENT_SOURCE_DIR_" + src.name[: -len("-src")].upper(), str(src))
-    return [f"-D{k}={v}" for k, v in sorted(given.items())] + ["-DFETCHCONTENT_FULLY_DISCONNECTED=ON"]
+    return generator(build) + [f"-D{k}={v}" for k, v in sorted(given.items())] + ["-DFETCHCONTENT_FULLY_DISCONNECTED=ON"]
+
+
+def generator(build: pathlib.Path) -> list[str]:
+    """The build's own generator: compile_commands.json is written by Ninja and Makefiles, not by Visual Studio,
+    CMake's default on Windows (DS-915)."""
+    for line in (build / "CMakeCache.txt").read_text(encoding="utf-8").splitlines():
+        if line.startswith("CMAKE_GENERATOR:INTERNAL="):
+            return ["-G", line.split("=", 1)[1]]
+    return []
 
 
 def without_the_definition(cmake: str, build: pathlib.Path | None = None) -> list[str]:
@@ -46,7 +55,9 @@ def without_the_definition(cmake: str, build: pathlib.Path | None = None) -> lis
                                "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON", *offline], capture_output=True, text=True)
         if done.returncode:
             sys.exit(f"the evidence tree did not configure:\n{done.stdout[-2000:]}{done.stderr[-2000:]}")
-        commands = json.loads((pathlib.Path(tree) / "compile_commands.json").read_text())
+        commands = json.loads((pathlib.Path(tree) / "compile_commands.json").read_text(encoding="utf-8"))
+    for c in commands:  # Windows names them with '\\' (DS-915)
+        c["file"] = c["file"].replace("\\", "/")
     tests = [c for c in commands if "/tests/" in c["file"] and "/_deps/" not in c["file"]]
     assert tests, "no test file was configured"
     return sorted(c["file"].split("/tests/", 1)[1] for c in tests
@@ -57,7 +68,7 @@ def a_build_here() -> pathlib.Path | None:
     """A build of this tree already configured beside it, whose dependencies are reused: build locally, build-py in
     CI's python job. None when there is none, and then the dependencies are fetched."""
     for cache in sorted(ROOT.glob("*/CMakeCache.txt"), key=lambda c: c.parent.name != "build"):
-        if f"CMAKE_HOME_DIRECTORY:INTERNAL={ROOT}" in cache.read_text():
+        if f"CMAKE_HOME_DIRECTORY:INTERNAL={ROOT.as_posix()}" in cache.read_text(encoding="utf-8"):  # CMake writes it with /
             return cache.parent
     return None
 

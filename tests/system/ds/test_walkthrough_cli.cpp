@@ -17,15 +17,25 @@
 
 namespace {
 
-/// What ds writes on stdout.
+/// What ds writes on stdout, through the system's own shell, sh or cmd (DS-915).
 std::string ds(const std::string& args) {
+#ifdef _WIN32
+  const std::string command = std::string(DRIFTSPEC_DS_BIN) + " " + args + " 2>NUL";
+  FILE* p = ::_popen(command.c_str(), "rb");
+#else
   const std::string command = std::string(DRIFTSPEC_DS_BIN) + " " + args + " 2>/dev/null";
+  FILE* p = ::popen(command.c_str(), "r");
+#endif
   std::string out;
-  if (FILE* p = ::popen(command.c_str(), "r")) {
+  if (p) {
     char buffer[4096];
     size_t n;
     while ((n = fread(buffer, 1, sizeof buffer, p)) > 0) out.append(buffer, n);
+#ifdef _WIN32
+    ::_pclose(p);
+#else
     ::pclose(p);
+#endif
   }
   return out;
 }
@@ -47,7 +57,7 @@ drift::ds::api::Files filesOf(const std::string& dir) {
     std::ifstream in(e.path(), std::ios::binary);
     std::stringstream text;
     text << in.rdbuf();
-    out[e.path().string()] = text.str();
+    out[e.path().generic_string()] = text.str();  // named as ds names them, with '/' on Windows too (DS-917)
   }
   return out;
 }

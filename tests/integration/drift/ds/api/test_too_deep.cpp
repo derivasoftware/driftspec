@@ -1,5 +1,10 @@
 #include <gtest/gtest.h>
+
+#if defined(_WIN32)
+#include <windows.h>
+#else
 #include <pthread.h>
+#endif
 
 #include <cstddef>
 #include <string>
@@ -21,11 +26,10 @@ class TestTooDeep : public ::testing::Test {
   }
   std::string text_;
   std::string report_;
-  static void* check(void* self) {
+  static void run(void* self) {
     auto& t = *static_cast<TestTooDeep*>(self);
     const drift::ds::model::Metamodel metamodel;
     t.report_ = drift::ds::api::Api(metamodel).check({{"a.ds", t.text_}, {"b.ds", "package q {\n  module other {\n  }\n}\n"}});
-    return nullptr;
   }
   /// One megabyte; four under the address sanitizer, whose frames are larger: 400 blocks need 1 to 2 MB there,
   /// 512 KB to 1 MB in a normal build (measured for DS-827). A thread on Linux gets 8 MB.
@@ -39,16 +43,39 @@ class TestTooDeep : public ::testing::Test {
 #endif
     return std::size_t{1024} * 1024;
   }
-  /// The report of a check made on a thread with a small stack.
+  /// The report of a check made on a thread with a small stack: a thread of the system's own, since std::thread
+  /// cannot be given a stack size (POSIX threads, or Windows threads, DS-915).
   std::string onASmallStack(int levels) {
     text_ = nested(levels);
+#if defined(_WIN32)
+    HANDLE worker = CreateThread(
+        nullptr, smallStack(),
+        [](LPVOID self) -> DWORD {
+          run(self);
+          return 0;
+        },
+        this, STACK_SIZE_PARAM_IS_A_RESERVATION, nullptr);
+    EXPECT_NE(worker, nullptr);
+    if (worker != nullptr) {
+      WaitForSingleObject(worker, INFINITE);
+      CloseHandle(worker);
+    }
+#else
     pthread_attr_t attributes;
     pthread_attr_init(&attributes);
     pthread_attr_setstacksize(&attributes, smallStack());
     pthread_t worker;
-    EXPECT_EQ(pthread_create(&worker, &attributes, check, this), 0);
+    EXPECT_EQ(pthread_create(
+                  &worker, &attributes,
+                  [](void* self) -> void* {
+                    run(self);
+                    return nullptr;
+                  },
+                  this),
+              0);
     pthread_join(worker, nullptr);
     pthread_attr_destroy(&attributes);
+#endif
     return report_;
   }
 };
