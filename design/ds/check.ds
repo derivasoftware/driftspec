@@ -1035,7 +1035,7 @@ module ds {
     // DS-772: where the rules do not hide what parse, bind and link allocate
     constraint CST-00733-2 {
       tags: performance, check, memory
-      status: draft
+      status: approved
       category: performance
       bok: BOK-00002-1
       title: Checking a design of three thousand classes with no rules of its own shall make at most forty-five allocations per entity of its model (fifty with Microsoft's C++ library), beyond two thousand for the engine's start
