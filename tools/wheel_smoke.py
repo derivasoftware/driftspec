@@ -1,12 +1,14 @@
 """An outsider's smoke test of an installed DriftSpec (RELEASE-0.3.md §4, §5).
 
 Run with the Python of a fresh venv where only the wheel (with [lsp]) is installed, from any folder:
-    python wheel_smoke.py <examples folder> [expected version]
+    python wheel_smoke.py <examples folder> [expected version | --version-of <pyproject.toml>]
+The wheels' test-command runs it with --version-of (DS-920): the version expected is the one pyproject.toml names.
 Exits 1 on the first step that does not do what an outsider is told it does. Same on Linux, Windows and macOS.
 """
 
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -27,6 +29,11 @@ def run(*args: str) -> str:
 def main() -> None:
     examples = pathlib.Path(sys.argv[1]).resolve()
     expected = sys.argv[2] if len(sys.argv) > 2 else None
+    if expected == "--version-of":  # [project].version of the pyproject given, read without tomllib (Python 3.10)
+        text = pathlib.Path(sys.argv[3]).read_text(encoding="utf-8")
+        project = re.search(r"^\[project\]\s*$(.*?)(?=^\[|\Z)", text, re.M | re.S)
+        found = re.search(r'^version\s*=\s*"([^"]+)"', project.group(1), re.M) if project else None
+        expected = found.group(1) if found else sys.exit(f"FAILED: {sys.argv[3]} names no [project] version")
     ds = shutil.which("ds") or sys.exit("FAILED: no ds on PATH")
     version = run(ds, "--version").split()[-1]
     if expected and version != expected:

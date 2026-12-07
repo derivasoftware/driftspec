@@ -16,8 +16,21 @@ permissions:
 # driftcore comes from its public repository at the pin CMakeLists.txt declares (DS-914), as for anyone else
 
 jobs:
+  # a tag whose version (its v left off) is not the one pyproject.toml and grammar/tree-sitter.json name builds
+  # nothing (DS-920, CST-00061-2); run by hand on a branch, the two files must still agree
+  version:
+    name: the tag names the version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: one version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then python3 tools/release_versions.py --tag "$GITHUB_REF_NAME"
+          else python3 tools/release_versions.py; fi
+
   wheels:
     name: wheel · ${{ matrix.os }}
+    needs: [version]
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -42,6 +55,7 @@ jobs:
 
   sdist:
     name: sdist
+    needs: [version]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -53,6 +67,7 @@ jobs:
 
   ds:
     name: ds · ${{ matrix.os }}
+    needs: [version]
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -94,6 +109,7 @@ jobs:
 
   site:
     name: site
+    needs: [version]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -246,6 +262,8 @@ jobs:
         with:
           path: assets
           merge-multiple: true
+      - name: the tag, the files and every asset name one version
+        run: python3 tools/release_versions.py --tag "$GITHUB_REF_NAME" assets
       - name: notes
         run: echo "DriftSpec ${GITHUB_REF_NAME#v}." > notes.md
       - name: upload

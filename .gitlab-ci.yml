@@ -414,7 +414,7 @@ identity:
       deactivate
       cp dist/driftspec-*.whl release/
       cp build-wasm/ds.js build-wasm/ds.wasm build-wasm/tree-sitter-driftspec.wasm release/
-      # one version everywhere: the manifest, pyproject and the sdist and wheel just built (DS-746, CST-00061-1)
+      # one version everywhere: the manifest, pyproject and the sdist and wheel just built (DS-746, CST-00061-2)
       python3 tools/release_versions.py release
       tar czf "release/driftspec-playground-$V.tar.gz" -C playground site
       (cd release && sha256sum -- * > SHA256SUMS)
