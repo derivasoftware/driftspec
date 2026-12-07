@@ -1,0 +1,4 @@
+manual skill  # the skill carries the using guide, which says what a build from source needs: CMake 3.21, git, driftcore from GitHub at a pin (DS-916)
+manual skill --json  # the skill carries the using guide, which says what a build from source needs: CMake 3.21, git, driftcore from GitHub at a pin (DS-916)
+manual using  # the using guide says what a build from source needs: CMake 3.21, git, driftcore from GitHub at a pin (DS-916)
+manual using --json  # the using guide says what a build from source needs: CMake 3.21, git, driftcore from GitHub at a pin (DS-916)

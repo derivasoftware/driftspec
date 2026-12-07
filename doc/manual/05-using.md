@@ -271,11 +271,14 @@ verified-by  VER-00001-1  REQ-00001-1
 ## Building it
 
 ```bash
-cmake -S . -B build && cmake --build build -j
+cmake -S . -B build && cmake --build build -j 4
 ctest --test-dir build
 ```
 
-The binary is `build/ds`. It needs a C++17 compiler and CMake, and nothing at run time.
+The binary is `build/ds`. It needs a C++17 compiler, CMake 3.21 or later and git to build, and
+nothing at run time. The build fetches driftcore from its public repository
+(github.com/derivasoftware/driftcore) at the commit `CMakeLists.txt` pins, and every other library
+at a pinned version, with no account or token.
 `pip install .` from a checkout builds the same `ds` and puts it in the environment's scripts,
 beside the Python package. On
 Windows, from the Developer Command Prompt of Visual Studio 2022 (its Build Tools are enough):
