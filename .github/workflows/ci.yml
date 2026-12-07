@@ -12,6 +12,11 @@ on:
 permissions:
   contents: read
 
+# the fleet's libraries (driftcore) are cloned from their public mirrors on GitHub: the fleet's own GitLab is not
+# reachable from GitHub's runners (DS-915)
+env:
+  FLEET_GIT: https://github.com/derivasoftware
+
 jobs:
   engine:
     name: engine · ${{ matrix.os }}
