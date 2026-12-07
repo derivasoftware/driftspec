@@ -1042,6 +1042,8 @@ module ds {
       rationale:
         A design's rules allocate several times what reading it does, so the budget of every workspace cannot show a
         loss in parse, bind or link. Phase 3 took a workspace like this one from 64 to 41 per entity; the one the test writes makes 43, and 48 without DS-764.
+        The forty-five hold for the C++ libraries of Linux and macOS (libstdc++, libc++). Microsoft's, whose containers
+        allocate when they are made, makes 48.7 for the same design; its test holds it to fifty (code-f3, DS-915).
     }
 
     verification VER-00737-1 {

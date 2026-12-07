@@ -60,9 +60,15 @@ void operator delete(void* p, const std::nothrow_t&) noexcept { released(p); }
 
 namespace {
 
-constexpr std::size_t kPerEntity = 230;    // allocations a check may make per entity of its model (CST-00021-2)
-constexpr std::size_t kWithoutRules = 45;  // and per entity of a large design with no rules of its own (CST-00733-1)
-constexpr std::size_t kStart = 2'000;      // and once, for the engine's start, whatever the workspace
+constexpr std::size_t kPerEntity = 230;  // allocations a check may make per entity of its model (CST-00021-2)
+// and per entity of a large design with no rules of its own (CST-00733-1): 45 with libstdc++ and libc++; Microsoft's
+// library allocates more for the same model (its containers allocate when they are made), 48.7 measured (DS-915)
+#if defined(_MSVC_STL_VERSION)
+constexpr std::size_t kWithoutRules = 50;
+#else
+constexpr std::size_t kWithoutRules = 45;
+#endif
+constexpr std::size_t kStart = 2'000;  // and once, for the engine's start, whatever the workspace
 
 /// Checking a workspace allocates within a budget per entity of its model (CST-00021-2): over DriftSpec's own design,
 /// whose rules make it the heaviest per entity, the examples and every corpus.
