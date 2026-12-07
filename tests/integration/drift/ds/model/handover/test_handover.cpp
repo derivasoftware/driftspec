@@ -38,6 +38,9 @@ using drift::ds::model::Relation;
 
 constexpr int kMany = 1000;
 const std::string kFile = "a/long/path/to/the/design/file.ds";  // longer than a short string: copying it allocates
+// longer than a short string in every library, so copying it allocates: libc++ (macOS) keeps up to 22 characters in
+// place, and a name of 22 copied without allocating there (DS-915)
+const std::string kName = "AClassWithAVeryLongNameIndeed";
 
 std::string idOf(int i) { return "shop@cart::AClassWithALongName" + std::to_string(i); }
 
@@ -69,7 +72,7 @@ class TestHandover : public ::testing::Test {
       Entity e;
       e.kind = Kind::Class;
       e.id = idOf(i);
-      e.name = "AClassWithALongName" + std::to_string(i);
+      e.name = kName + std::to_string(i);
       e.scope = "shop@cart";
       e.location = {kFile, i + 1, 1};
       made.push_back(std::move(e));
