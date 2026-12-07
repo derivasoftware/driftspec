@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <deque>
 
 #include "drift/core/text/Text.hpp"
 #include "drift/ds/axis/Cut.hpp"
@@ -189,15 +190,22 @@ std::set<std::string> RequirementsFilter::select(const model::Model& model) cons
   // on a cut, what answers to a requirement is the box that stands for it (DS-231)
   const model::Entity* diagram = cutOf_.empty() ? nullptr : model.find(cutOf_);
   const std::unique_ptr<axis::Cut> cut(diagram ? new axis::Cut(model, metamodel_, *diagram) : nullptr);
-  // the umbrella: what refines a root (down, transitively), what verifies it, what realises it
+  // the umbrella: what refines a root (down, transitively), what verifies it, what realises it. One walk from the roots
+  // over what reaches each selected entity, never a pass over every relation of the model (DS-930)
+  std::vector<std::string> kinds{"refines"};
+  if (verifications_) kinds.push_back("verifies");
+  if (design_) {
+    kinds.push_back("satisfies");
+    kinds.push_back("constrained-by");
+  }
   std::set<std::string> selected = roots;
-  bool grew = true;
-  while (grew) {
-    grew = false;
-    for (const auto& r : model.index().ofKinds({"refines", "verifies", "satisfies", "constrained-by"})) {
-      if ((r.kind == "refines" && selected.count(r.to) && !selected.count(r.from)) ||
-          (verifications_ && r.kind == "verifies" && selected.count(r.to) && !selected.count(r.from)) ||
-          (design_ && (r.kind == "satisfies" || r.kind == "constrained-by") && selected.count(r.to) && !selected.count(r.from))) {
+  std::deque<std::string> next(roots.begin(), roots.end());
+  while (!next.empty()) {
+    const std::string to = next.front();
+    next.pop_front();
+    for (const auto& kind : kinds) {
+      for (const auto& r : model.index().toOfKind(to, kind)) {
+        if (selected.count(r.from)) continue;
         const model::Entity* from = model.find(r.from);
         if (!from || from->expected) continue;
         // whatever answers to a requirement is drawn under it: a box, an interface, a function, a rule; a member or
@@ -208,7 +216,7 @@ std::set<std::string> RequirementsFilter::select(const model::Model& model) cons
         if (from && cut && !metamodel_.isArtefact(from->kind)) from = model.find(cut->standsFor(from->id));
         if (!from || from->expected || selected.count(from->id)) continue;
         selected.insert(from->id);
-        grew = true;
+        next.push_back(from->id);
       }
     }
   }
