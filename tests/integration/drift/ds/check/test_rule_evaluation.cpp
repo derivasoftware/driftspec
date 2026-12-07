@@ -1,11 +1,12 @@
 #include <gtest/gtest.h>
 
-#include <chrono>
+#include <cstdint>
 #include <set>
 #include <sstream>
 #include <string>
 #include <vector>
 
+#include "budget.hpp"
 #include "drift/core/parse/Parser.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
@@ -378,23 +379,32 @@ TEST_F(TestRuleEvaluation, AFieldComparedInAWhereWaitsForItsVariableAndBindsNoth
   EXPECT_NE(broken[1].find("b = p@core::C::make"), std::string::npos);
 }
 
+// The budgets in instructions of a Release build (DDEV-1655, CST-00001-3): half again what each executed on a
+// development machine (2026-12-07, i5-10600K), a margin for another processor's library routines; the walks each one
+// replaced took about ten times as long.
+constexpr std::uint64_t kNeverOverEveryPairBudget = 50'000'000;                 // measured 33.8 million
+constexpr std::uint64_t kSmallBoxBeforeAWideRelationBudget = 170'000'000;       // measured 113.3 million
+constexpr std::uint64_t kDefinitionFromItsCheapestLiteralBudget = 115'000'000;  // measured 74.6 million
+constexpr std::uint64_t kEachTupleOnceBudget = 120'000'000;                     // measured 81.0 million
+
 // REQ-00348-1: a never rule ranging over every pair of 600 classes (360,000 bindings) whose claim answers from five
 // inherits facts is answered from its claim's side: decided within the hundred milliseconds a command has (CST-00001-2),
 // where walking its ranges took about 330 ms on the same machine (DS-707).
 TEST_F(TestRuleEvaluation, ANeverOverEveryPairOfAWideRangeIsAnsweredFromItsFewClaimFacts) {
 #ifdef DS_EVIDENCE_BUILD
-  GTEST_SKIP() << "the evidence build measures no speed; cpp-test runs the budget";
+  GTEST_SKIP() << "the evidence build counts no budget; cpp-test counts it";
 #endif
   std::ostringstream ws;
   ws << "package p {\n  requirement REQ-00001-1: No class shall inherit another\n  module m {\n";
   for (int i = 0; i < 600; ++i) ws << "    class C" << i << (i < 5 ? " : C" + std::to_string(i + 1) : "") << " { }\n";
   ws << "    rule no-class-inherits-another {\n      title: no class inherits another\n      @requirement REQ-00001-1\n"
      << "      for class c in p, class x in p\n      never c inherits x\n    }\n  }\n}\n";
-  const auto start = std::chrono::steady_clock::now();
-  load(ws.str());
-  const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+  const budget::Count run = budget::instructions([&] { load(ws.str()); });
   EXPECT_EQ(messages("E-RULE-BROKEN").size(), 5u);
-  EXPECT_LT(ms, 100) << "a never rule over 360,000 bindings with 5 claim facts took " << ms << " ms";
+  if (const std::string why = budget::why_not(run); !why.empty()) GTEST_SKIP() << why;
+  RecordProperty("instructions", std::to_string(run.instructions));
+  EXPECT_LT(run.instructions, kNeverOverEveryPairBudget)
+      << "a never rule over 360,000 bindings with 5 claim facts executed " << run.instructions << " instructions";
 }
 
 // 600 modules of three classes each, and 1,800 inherits facts in a package the rule does not range over (REQ-00718-1):
@@ -402,7 +412,7 @@ TEST_F(TestRuleEvaluation, ANeverOverEveryPairOfAWideRangeIsAnsweredFromItsFewCl
 // 15 ms against 170 to 207 on the same machine (DS-766).
 TEST_F(TestRuleEvaluation, ASmallBoxIsWalkedBeforeAWideRelation) {
 #ifdef DS_EVIDENCE_BUILD
-  GTEST_SKIP() << "the evidence build measures no speed; cpp-test runs the budget";
+  GTEST_SKIP() << "the evidence build counts no budget; cpp-test counts it";
 #endif
   std::ostringstream ws;
   ws << "package p {\n  requirement REQ-00001-1: No class shall inherit another\n";
@@ -420,19 +430,19 @@ TEST_F(TestRuleEvaluation, ASmallBoxIsWalkedBeforeAWideRelation) {
   drift::ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds", ws.str()));
   const auto checker = drift::ds::check::CheckerFactory::make(model, metamodel);
-  const auto start = std::chrono::steady_clock::now();
-  checker->run(binder.notes());
-  const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+  const budget::Count run = budget::instructions([&] { checker->run(binder.notes()); });
   EXPECT_EQ(messages("E-RULE-BROKEN").size(), 5u);
-  RecordProperty("ms", static_cast<int>(ms));
-  EXPECT_LT(ms, 100) << "a rule over 600 small boxes and a wide relation took " << ms << " ms";
+  if (const std::string why = budget::why_not(run); !why.empty()) GTEST_SKIP() << why;
+  RecordProperty("instructions", std::to_string(run.instructions));
+  EXPECT_LT(run.instructions, kSmallBoxBeforeAWideRelationBudget)
+      << "a rule over 600 small boxes and a wide relation executed " << run.instructions << " instructions";
 }
 
 // A definition over 1,200 inherits facts, whose case writes the walk of a box of 2,400 classes before a lookup (REQ-00721-1):
 // solved as written, each fact walks the box; solved from its cheapest literal, each fact is one lookup.
 TEST_F(TestRuleEvaluation, ADefinitionIsSolvedFromItsCheapestLiteral) {
 #ifdef DS_EVIDENCE_BUILD
-  GTEST_SKIP() << "the evidence build measures no speed; cpp-test runs the budget";
+  GTEST_SKIP() << "the evidence build counts no budget; cpp-test counts it";
 #endif
   std::ostringstream ws;
   ws << "package p {\n  requirement REQ-00001-1: No class shall inherit a tiny one\n  module tiny {\n    class T { }\n  }\n  module wide "
@@ -447,12 +457,12 @@ TEST_F(TestRuleEvaluation, ADefinitionIsSolvedFromItsCheapestLiteral) {
   drift::ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds", ws.str()));
   const auto checker = drift::ds::check::CheckerFactory::make(model, metamodel);
-  const auto start = std::chrono::steady_clock::now();
-  checker->run(binder.notes());
-  const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+  const budget::Count run = budget::instructions([&] { checker->run(binder.notes()); });
   EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
-  RecordProperty("ms", static_cast<int>(ms));
-  EXPECT_LT(ms, 100) << "a definition over 1,200 facts and a wide box took " << ms << " ms";
+  if (const std::string why = budget::why_not(run); !why.empty()) GTEST_SKIP() << why;
+  RecordProperty("instructions", std::to_string(run.instructions));
+  EXPECT_LT(run.instructions, kDefinitionFromItsCheapestLiteralBudget)
+      << "a definition over 1,200 facts and a wide box executed " << run.instructions << " instructions";
 }
 
 // What a definition holds is the same however its case is written (CST-00722-1).
@@ -595,7 +605,7 @@ TEST_F(TestRuleEvaluation, ATableThatComparesAFieldAnswersAlikeAndAnUnclearColum
 // A definition of 1,200 tuples, each reached through every one of 2,400 classes (REQ-00720-1): one way to each is enough.
 TEST_F(TestRuleEvaluation, EachTupleOfADefinitionIsFoundOnce) {
 #ifdef DS_EVIDENCE_BUILD
-  GTEST_SKIP() << "the evidence build measures no speed; cpp-test runs the budget";
+  GTEST_SKIP() << "the evidence build counts no budget; cpp-test counts it";
 #endif
   std::ostringstream ws;
   ws << "package p {\n  requirement REQ-00001-1: No tiny class shall have company\n  module wide {\n";
@@ -608,12 +618,11 @@ TEST_F(TestRuleEvaluation, EachTupleOfADefinitionIsFoundOnce) {
   drift::ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds", ws.str()));
   const auto checker = drift::ds::check::CheckerFactory::make(model, metamodel);
-  const auto start = std::chrono::steady_clock::now();
-  checker->run(binder.notes());
-  const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
-  RecordProperty("ms", static_cast<int>(ms));
+  const budget::Count run = budget::instructions([&] { checker->run(binder.notes()); });
   EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
-  EXPECT_LT(ms, 100) << "a definition of 1,200 tuples took " << ms << " ms";
+  if (const std::string why = budget::why_not(run); !why.empty()) GTEST_SKIP() << why;
+  RecordProperty("instructions", std::to_string(run.instructions));
+  EXPECT_LT(run.instructions, kEachTupleOnceBudget) << "a definition of 1,200 tuples executed " << run.instructions << " instructions";
 }
 
 // Finding each tuple once loses none (REQ-00720-1): tuples that share one name, one reached in several ways, and one

@@ -318,6 +318,36 @@ if(EMSCRIPTEN)
   return()
 endif()
 
+# prueba's instruction counter (DDEV-1655): the performance budgets count
+# executed instructions, not milliseconds. prueba is the fleet's private test
+# harness, so an outsider's build has no copy: the tests take its header when
+# this build is pointed at one, and the budgets skip naming the reason when it
+# is not (tests/support/budget.hpp).
+set(PRUEBA_INCLUDE_DIR
+    ""
+    CACHE
+      PATH
+      "prueba's C++ include directory (<prueba>/src/prueba/include), for the instruction budgets"
+)
+if(NOT PRUEBA_INCLUDE_DIR AND FETCHCONTENT_SOURCE_DIR_PRUEBA)
+  set(PRUEBA_INCLUDE_DIR "${FETCHCONTENT_SOURCE_DIR_PRUEBA}/src/prueba/include")
+endif()
+if(PRUEBA_INCLUDE_DIR AND NOT EXISTS
+                          "${PRUEBA_INCLUDE_DIR}/prueba/Instructions.hpp")
+  message(
+    FATAL_ERROR
+      "PRUEBA_INCLUDE_DIR=${PRUEBA_INCLUDE_DIR} holds no prueba/Instructions.hpp"
+  )
+endif()
+if(PRUEBA_INCLUDE_DIR)
+  message(
+    STATUS
+      "budgets: instructions counted with ${PRUEBA_INCLUDE_DIR}/prueba/Instructions.hpp"
+  )
+else()
+  message(
+    STATUS "budgets: no prueba, the instruction budgets skip naming the reason")
+endif()
 # ---- the CLI -----------------------------------------------------------------
 # ---- the Python face (import driftspec, DS-84, DS-288): the engine as a
 # CPython extension, abi3
@@ -349,8 +379,14 @@ if(DS_PYTHON)
       ${Python_EXECUTABLE} -m pytest -q -p no:cacheprovider
       ${CMAKE_SOURCE_DIR}/tests/integration/python
       ${CMAKE_SOURCE_DIR}/tests/system/python)
+  set(driftspec_PYTHONPATH ${CMAKE_BINARY_DIR}/python)
+  if(PRUEBA_INCLUDE_DIR) # prueba.instructions, for the budget of
+                         # test_drawing_cost.py
+    get_filename_component(prueba_src "${PRUEBA_INCLUDE_DIR}/../.." ABSOLUTE)
+    string(APPEND driftspec_PYTHONPATH ":${prueba_src}")
+  endif()
   set_tests_properties(python PROPERTIES ENVIRONMENT
-                                         PYTHONPATH=${CMAKE_BINARY_DIR}/python)
+                                         "PYTHONPATH=${driftspec_PYTHONPATH}")
 endif()
 
 # the engine's one call for a page as a shared library, for the playground's
@@ -410,8 +446,18 @@ enable_testing()
 # where test_parser.cpp and test_queries.cpp each define their own fixture class
 # TestParser, which gtest refuses in one executable (DS-473, the Owner's choice)
 set(driftspec_TESTS_ONE_PER_FILE ${CMAKE_SOURCE_DIR}/tests/unit/drift/ds/parse)
+function(driftspec_budgets target)
+  target_include_directories(${target}
+                             PRIVATE ${CMAKE_SOURCE_DIR}/tests/support)
+  if(PRUEBA_INCLUDE_DIR)
+    target_include_directories(${target} SYSTEM PRIVATE ${PRUEBA_INCLUDE_DIR})
+  endif()
+  target_compile_definitions(${target}
+                             PRIVATE DRIFTSPEC_BUILD_TYPE="${CMAKE_BUILD_TYPE}")
+endfunction()
 function(driftspec_test target)
   target_link_libraries(${target} PRIVATE driftspec GTest::gtest_main)
+  driftspec_budgets(${target})
   target_include_directories(
     ${target} PRIVATE ${CMAKE_SOURCE_DIR}/tests/support) # helpers the tests
                                                          # share (DS-418)
@@ -474,8 +520,8 @@ foreach(test_src IN LISTS driftspec_SYSTEM_TESTS)
     PRIVATE DRIFTSPEC_EXAMPLES_DIR="${CMAKE_SOURCE_DIR}/examples"
             DRIFTSPEC_CORPUS_DIR="${CMAKE_SOURCE_DIR}/tests/corpus"
             DRIFTSPEC_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
-            DRIFTSPEC_DS_BIN="$<TARGET_FILE:ds>"
-            DRIFTSPEC_BUILD_TYPE="${CMAKE_BUILD_TYPE}")
+            DRIFTSPEC_DS_BIN="$<TARGET_FILE:ds>")
+  driftspec_budgets(${test_name})
   # argos-test-gtest's evidence build (-O0, instrumented): a test that times the
   # product skips there (DS-480)
   if(ARGOS_EVIDENCE)
