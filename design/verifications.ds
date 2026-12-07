@@ -411,7 +411,7 @@ package driftspec {
   }
 
   verification SVER-00026-3 {
-    status: draft
+    status: approved
     @constraint CST-00010-1
     title: System tests confirm every dependency the build fetches has its notice, a pinned third party with the version pinned and a package of the fleet with its row and its licence, fetched from its public repository at a pinned commit or tag, and the wheel and the site ship the notices
     text: Revision 3 (DS-914): driftcore is fetched from its public repository (github.com/derivasoftware/driftcore) at the commit CMakeLists.txt pins, so a clean clone builds with no access to deriva's GitLab and no token; .github/workflows/outsider-build.yml builds one so on GitHub, in a bare container with GitLab blocked, and the release's smoke builds the sdist from source with pip on Linux, Windows and macOS, with no token and GitLab blocked (DS-919). Deriva's own CI and machines still take it by name, unpinned (fleet.cmake). Revision 2 (DS-577): driftcore's notice is held as each pinned third party's is.

@@ -411,7 +411,7 @@ package driftspec {
 
 
   constraint CST-00061-2 {
-    status: draft
+    status: approved
     category: release
     bok: BOK-00008-1
     title: Every release DriftSpec packages shall name one version in its grammar manifest, its pyproject, the file names of its sdist and wheel and, on GitHub, its tag, and release-assets and GitHub's release workflow shall refuse one that does not
