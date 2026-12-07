@@ -15,6 +15,8 @@ struct BudgetCount {
   std::uint64_t instructions = 0;
   std::string counter;
   std::string reason;
+  /// How long the block took: for the hang guard only, never a budget.
+  double seconds = 0;
 };
 
 }  // namespace test

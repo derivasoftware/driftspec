@@ -747,6 +747,7 @@ TEST_F(TestQualification, AHundredClassesCheckAndDrawWithinTheirInstructionBudge
     Outcome run;
     const drift::ds::test::BudgetCount counted = drift::ds::test::Budget::count([&] { run = ds(args); });
     EXPECT_FALSE(run.out.empty()) << command;
+    EXPECT_LT(counted.seconds, drift::ds::test::Budget::kHangSeconds) << command << " hung: " << counted.seconds << " s";
     if (const std::string why = drift::ds::test::Budget::whyNot(counted); !why.empty()) {
       skipped = why;
       continue;

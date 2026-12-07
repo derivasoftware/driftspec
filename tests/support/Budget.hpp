@@ -6,9 +6,11 @@
 //
 // The counter is prueba's (prueba::Instructions), the fleet's test harness. prueba is private, so a build with no
 // copy of it (an outsider's, DS-914) has no counter, and the budget skips saying so, as it does where the machine
-// cannot count (Windows, macOS, perf_event_paranoid above 2). A budget never falls back to the clock.
+// cannot count (Windows, macOS, perf_event_paranoid above 2). A budget never falls back to the clock; the clock only
+// guards against a hang (kHangSeconds), which every test checks first, so CI still catches a runaway.
 #pragma once
 
+#include <chrono>
 #include <string>
 #include <utility>
 
@@ -30,16 +32,23 @@ class Budget {
   /// through popen counts whole).
   template <typename Block>
   static BudgetCount count(Block&& block) {
+    const auto start = std::chrono::steady_clock::now();
 #ifdef DRIFTSPEC_BUDGET_COUNTER
     const prueba::Count c = prueba::Instructions::count(std::forward<Block>(block));
-    return BudgetCount{c.counted, c.instructions, c.counter, c.reason};
+    BudgetCount counted{c.counted, c.instructions, c.counter, c.reason};
 #else
     std::forward<Block>(block)();
-    return BudgetCount{false, 0, "",
-                       "prueba's instruction counter is not reachable from this build (configure with "
-                       "-DPRUEBA_INCLUDE_DIR=<prueba>/src/prueba/include or -DFETCHCONTENT_SOURCE_DIR_PRUEBA=<prueba>)"};
+    BudgetCount counted{false, 0, "",
+                        "prueba's instruction counter is not reachable from this build (configure with "
+                        "-DPRUEBA_INCLUDE_DIR=<prueba>/src/prueba/include or -DFETCHCONTENT_SOURCE_DIR_PRUEBA=<prueba>)"};
 #endif
+    counted.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    return counted;
   }
+
+  /// The hang guard: a block that took longer hung. Not a budget: thirty times the slowest of these blocks in any
+  /// build (about a third of a second), so it fails on a runaway only, and it runs on every machine, the counter or not.
+  static constexpr double kHangSeconds = 10;
 
   /// Why this build gives no budget its answer: no counter, or not a Release build (a budget is counted on Release,
   /// and a Debug build executes several times the instructions); empty when it does.

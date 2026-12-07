@@ -401,6 +401,7 @@ TEST_F(TestRuleEvaluation, ANeverOverEveryPairOfAWideRangeIsAnsweredFromItsFewCl
      << "      for class c in p, class x in p\n      never c inherits x\n    }\n  }\n}\n";
   const drift::ds::test::BudgetCount run = drift::ds::test::Budget::count([&] { load(ws.str()); });
   EXPECT_EQ(messages("E-RULE-BROKEN").size(), 5u);
+  EXPECT_LT(run.seconds, drift::ds::test::Budget::kHangSeconds) << "hung: " << run.seconds << " s";
   if (const std::string why = drift::ds::test::Budget::whyNot(run); !why.empty()) GTEST_SKIP() << why;
   RecordProperty("instructions", std::to_string(run.instructions));
   EXPECT_LT(run.instructions, kNeverOverEveryPairBudget)
@@ -432,6 +433,7 @@ TEST_F(TestRuleEvaluation, ASmallBoxIsWalkedBeforeAWideRelation) {
   const auto checker = drift::ds::check::CheckerFactory::make(model, metamodel);
   const drift::ds::test::BudgetCount run = drift::ds::test::Budget::count([&] { checker->run(binder.notes()); });
   EXPECT_EQ(messages("E-RULE-BROKEN").size(), 5u);
+  EXPECT_LT(run.seconds, drift::ds::test::Budget::kHangSeconds) << "hung: " << run.seconds << " s";
   if (const std::string why = drift::ds::test::Budget::whyNot(run); !why.empty()) GTEST_SKIP() << why;
   RecordProperty("instructions", std::to_string(run.instructions));
   EXPECT_LT(run.instructions, kSmallBoxBeforeAWideRelationBudget)
@@ -459,6 +461,7 @@ TEST_F(TestRuleEvaluation, ADefinitionIsSolvedFromItsCheapestLiteral) {
   const auto checker = drift::ds::check::CheckerFactory::make(model, metamodel);
   const drift::ds::test::BudgetCount run = drift::ds::test::Budget::count([&] { checker->run(binder.notes()); });
   EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+  EXPECT_LT(run.seconds, drift::ds::test::Budget::kHangSeconds) << "hung: " << run.seconds << " s";
   if (const std::string why = drift::ds::test::Budget::whyNot(run); !why.empty()) GTEST_SKIP() << why;
   RecordProperty("instructions", std::to_string(run.instructions));
   EXPECT_LT(run.instructions, kDefinitionFromItsCheapestLiteralBudget)
@@ -620,6 +623,7 @@ TEST_F(TestRuleEvaluation, EachTupleOfADefinitionIsFoundOnce) {
   const auto checker = drift::ds::check::CheckerFactory::make(model, metamodel);
   const drift::ds::test::BudgetCount run = drift::ds::test::Budget::count([&] { checker->run(binder.notes()); });
   EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
+  EXPECT_LT(run.seconds, drift::ds::test::Budget::kHangSeconds) << "hung: " << run.seconds << " s";
   if (const std::string why = drift::ds::test::Budget::whyNot(run); !why.empty()) GTEST_SKIP() << why;
   RecordProperty("instructions", std::to_string(run.instructions));
   EXPECT_LT(run.instructions, kEachTupleOnceBudget) << "a definition of 1,200 tuples executed " << run.instructions << " instructions";
