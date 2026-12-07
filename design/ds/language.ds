@@ -126,7 +126,7 @@ module ds {
 
       requirement REQ-00886-1 {
         tags: language, metamodel, fields
-        status: draft
+        status: approved
         title: A field that takes one value, written twice in one body, shall keep the first and be reported as W-FIELD-REPEATED
         text:
           A field takes one value unless the metamodel makes it a list: names, patterns or records,
@@ -139,7 +139,7 @@ module ds {
           with a comma, in silence, and a second status: or kind: made a value no field takes, which
           W-FIELD-VALUE then reported as "draft, approved is none of draft, approved, obsolete".
         verification VER-00886-1 {
-          status: draft
+          status: approved
           title: Integration tests confirm a title, a status and a diagram's kind written twice keep the first and are reported, and a list written twice accumulates
           method: test
           tests:
@@ -176,7 +176,7 @@ module ds {
       }
       requirement REQ-00850-1 {
         tags: language, workspace
-        status: draft
+        status: approved
         @refines REQ-00053-3
         title: A link nobody declares shall name the declared name it most likely meant
         text:
@@ -190,7 +190,7 @@ module ds {
           already names the topic meant (DS-855).
         verification VER-00850-1 {
           title: Integration tests check a misspelt annotation, a misspelt behaviour's subject, an id one digit off from another and a name with nothing near
-          status: draft
+          status: approved
           method: test
           tests:
             tests/integration/drift/ds/check/test_did_you_mean.cpp::TestDidYouMean.AMisspeltAnnotationNamesTheArtefactMeant

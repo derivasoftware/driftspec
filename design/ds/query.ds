@@ -133,7 +133,7 @@ module ds {
     }
 
     requirement REQ-00851-1 {
-      status: draft
+      status: approved
       @refines SREQ-00011-1
       title: The query shall say in a line why it found nothing
       text:
@@ -145,7 +145,7 @@ module ds {
         not run.
       tags: query, cli
       verification VER-00851-1 {
-        status: draft
+        status: approved
         title: Integration tests ask a clean model for its findings and is told there is none, with an empty answer and the default outcome, and asks for diagrams and is told nothing more, and every question has its own sentence
         method: test
         tests:
