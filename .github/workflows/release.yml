@@ -163,6 +163,54 @@ jobs:
           esac
           "$d" --version && "$d" check sdist/examples/shop && "$d" skill print > /dev/null
 
+  # the sdist built from source, as pip builds it where no wheel fits (DS-919): a clean runner per platform, no
+  # checkout, no token, no fleet variables and deriva's GitLab unreachable, so driftcore comes from its public pin
+  smoke-sdist:
+    name: smoke · sdist from source · ${{ matrix.os }}
+    needs: [sdist]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/setup-python@v6.0.0
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v7.0.0
+        with:
+          name: sdist
+          path: assets
+      - name: no GitLab, no fleet variables, no token
+        shell: bash
+        env:
+          GIT_TERMINAL_PROMPT: '0'   # a refused clone ends, never waits for a password
+          GCM_INTERACTIVE: never
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then hosts=/c/Windows/System32/drivers/etc/hosts; else hosts=/etc/hosts; fi
+          echo "0.0.0.0 gitlab.semantiqa.dev" | if [ "$RUNNER_OS" = Windows ]; then cat >> "$hosts"; else sudo tee -a "$hosts" > /dev/null; fi
+          if git ls-remote https://gitlab.semantiqa.dev/deriva/drift/driftcore.git > /dev/null 2>&1; then echo "GitLab reachable"; exit 1; fi
+          if env | grep -E "^(FLEET|FETCHCONTENT)"; then exit 1; fi
+          if git config --get-regexp 'http\..*extraheader|url\..*insteadof'; then exit 1; fi  # where a token would ride
+          echo "none: GitLab unreachable, no fleet variables, no token"
+      - name: pip builds the sdist and installs it in a fresh venv
+        shell: bash
+        run: |
+          python -m venv v
+          if [ "$RUNNER_OS" = Windows ]; then bin=v/Scripts; else bin=v/bin; fi
+          sdist=$(ls assets/driftspec-*.tar.gz)
+          "$bin/python" -m pip install -v --no-binary driftspec "$sdist[lsp]" > install.log 2>&1 || { tail -80 install.log; exit 1; }
+          grep -E "fleet:|third party:" install.log
+          grep -q "fleet: driftcore from https://github.com/derivasoftware/driftcore.git @ .* (pinned)" install.log
+          # GITHUB_PATH takes a path of the system's own: on Windows not Git Bash's /d/a/..., but D:\a\...
+          if [ "$RUNNER_OS" = Windows ]; then cygpath -w "$PWD/$bin"; else echo "$PWD/$bin"; fi >> "$GITHUB_PATH"
+      - name: smoke what it built
+        shell: bash
+        run: |
+          mkdir sdist && tar xzf assets/driftspec-*.tar.gz -C sdist --strip-components 1
+          v=$(python -c "import tomllib;print(tomllib.load(open('sdist/pyproject.toml','rb'))['project']['version'])")
+          cd "$RUNNER_TEMP" && python "$GITHUB_WORKSPACE/sdist/tools/wheel_smoke.py" "$GITHUB_WORKSPACE/sdist/examples" $v
+
   # the ds archive for Linux on the oldest systems the wheel serves
   smoke-old-linux:
     name: smoke · ds on ${{ matrix.image }}
@@ -187,7 +235,7 @@ jobs:
 
   release:
     name: attach to the release
-    needs: [wheels, sdist, ds, site, smoke, smoke-old-linux]
+    needs: [wheels, sdist, ds, site, smoke, smoke-old-linux, smoke-sdist]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
