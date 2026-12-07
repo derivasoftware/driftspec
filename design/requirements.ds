@@ -410,18 +410,21 @@ package driftspec {
   }
 
 
-  constraint CST-00061-1 {
-    status: approved
+  constraint CST-00061-2 {
+    status: draft
     category: release
     bok: BOK-00008-1
-    title: Every release DriftSpec packages shall name one version in its grammar manifest, its pyproject and the file names of its sdist and wheel, and release-assets shall refuse one that does not
+    title: Every release DriftSpec packages shall name one version in its grammar manifest, its pyproject, the file names of its sdist and wheel and, on GitHub, its tag, and release-assets and GitHub's release workflow shall refuse one that does not
     text:
       tools/release_versions.py reads the version from grammar/tree-sitter.json, from pyproject.toml's [project]
       and from the names of the sdist and the wheel just built, and fails release-assets, naming each place and what
-      it said, when one names none, several, or another version than the rest.
+      it said, when one names none, several, or another version than the rest. Given a tag (vX.Y.Z, its v left off),
+      it is one place more: GitHub's release workflow refuses a tag that disagrees with the manifest and the pyproject
+      before it builds anything, and with every asset before it attaches them.
     rationale:
       code-f3, 2026-11-30 (DS-638 R1, follow-up R1b, DS-746): the dry run of the 0.3 release bumped only the manifest
-      and packaged a 0.2.42 sdist as 0.3.0.
+      and packaged a 0.2.42 sdist as 0.3.0. Revision 2 (DS-920, RELEASE-0.3 step 8): GitHub, where 0.3 is published,
+      checked nothing, and a tag pushed by hand names the version the release page shows.
     tags: release, version
   }
 

@@ -102,7 +102,7 @@ language server (`driftspec-lsp`) and the live session (`driftspec-live`):
 | Platform | Wheel |
 |---|---|
 | Linux x86-64, glibc 2.28 or later | `driftspec-<version>-cp310-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl` |
-| Linux x86-64, musl (Alpine), not tried before release | `driftspec-<version>-cp310-abi3-musllinux_1_2_x86_64.whl` |
+| Linux x86-64, musl (Alpine) | `driftspec-<version>-cp310-abi3-musllinux_1_2_x86_64.whl` |
 | Windows x86-64 | `driftspec-<version>-cp310-abi3-win_amd64.whl` |
 | macOS 13.3 or later, Apple silicon | `driftspec-<version>-cp310-abi3-macosx_13_0_arm64.whl` |
 

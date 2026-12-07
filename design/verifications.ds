@@ -397,14 +397,16 @@ package driftspec {
 
   verification VER-00641-1 {
     status: approved
-    @constraint CST-00061-1
-    title: System tests confirm release-assets' version check passes a release whose places agree, refuses a pyproject left behind the manifest naming both, refuses a missing sdist or wheel and wheels of two versions, and that the repository's manifest and pyproject agree
+    @constraint CST-00061-2
+    title: System tests confirm release-assets' version check passes a release whose places agree, refuses a pyproject left behind the manifest naming both, refuses a missing sdist or wheel and wheels of two versions, refuses a tag that disagrees and passes one that agrees, and that the repository's manifest and pyproject agree
     method: test
     tests:
       tests/system/python/test_release.py::TestReleaseVersions::test_a_release_whose_places_all_name_one_version_passes
       tests/system/python/test_release.py::TestReleaseVersions::test_a_pyproject_left_behind_the_manifest_is_refused_naming_both
       tests/system/python/test_release.py::TestReleaseVersions::test_a_missing_sdist_or_wheel_is_refused
       tests/system/python/test_release.py::TestReleaseVersions::test_wheels_of_two_versions_are_refused
+      tests/system/python/test_release.py::TestReleaseVersions::test_a_tag_that_disagrees_with_the_version_is_refused_naming_it
+      tests/system/python/test_release.py::TestReleaseVersions::test_a_tag_that_names_the_version_passes_before_and_after_the_build
       tests/system/python/test_release.py::TestReleaseVersions::test_the_repository_names_one_version_in_its_manifest_and_pyproject
   }
 

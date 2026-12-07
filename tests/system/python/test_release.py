@@ -77,7 +77,7 @@ def _release_versions():
 
 
 class TestReleaseVersions:
-    """CST-00061-1: release-assets packages a release only when every place names one version (DS-746)."""
+    """CST-00061-2: release-assets and GitHub's release workflow package a release only when every place names one version (DS-746)."""
 
     def _release(self, tmp_path, manifest="0.3.0", project="0.3.0", files=("driftspec-0.3.0.tar.gz",
                  "driftspec-0.3.0-cp310-abi3-manylinux_2_28_x86_64.whl", "driftspec-playground-0.3.0.tar.gz")):
@@ -109,6 +109,19 @@ class TestReleaseVersions:
                               "driftspec-0.3.0-cp310-abi3-manylinux_2_28_x86_64.whl",
                               "driftspec-0.2.99-cp310-abi3-manylinux_2_28_x86_64.whl"))
         assert wrong == ["wheel names several: 0.2.99, 0.3.0"]
+
+    def test_a_tag_that_disagrees_with_the_version_is_refused_naming_it(self, tmp_path):
+        self._release(tmp_path)  # writes the manifest and the pyproject, 0.3.0
+        rv = _release_versions()
+        wrong = rv.disagreements(rv.versions(tmp_path, None, "v0.3.1"))
+        assert wrong == ["the places disagree: grammar/tree-sitter.json 0.3.0; pyproject.toml 0.3.0; tag 0.3.1"]
+
+    def test_a_tag_that_names_the_version_passes_before_and_after_the_build(self, tmp_path):
+        self._release(tmp_path)
+        rv = _release_versions()
+        assert rv.disagreements(rv.versions(tmp_path, None, "v0.3.0")) == []
+        assert rv.disagreements(rv.versions(tmp_path, tmp_path / "release", "v0.3.0")) == []
+        assert rv.versions(tmp_path, None, "v0.3.0").keys() == {"grammar/tree-sitter.json", "pyproject.toml", "tag"}
 
     def test_the_repository_names_one_version_in_its_manifest_and_pyproject(self):
         rv = _release_versions()
