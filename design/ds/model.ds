@@ -1539,6 +1539,9 @@ module ds {
       + visitOfKind(kind: std::string, visit: std::function<void(const Relation&)>) -> void {
         @constraint CST-00030-1
       }
+      + visitReaching(ids: std::set<std::string>, visit: std::function<void(const Relation&)>) -> void {  // what reaches a few boxes, read in place (DS-929)
+        @constraint CST-00030-1
+      }
       + count() -> std::size_t
       + members(scope: std::string) -> std::vector<std::string>
       + parent(id: std::string) -> std::string

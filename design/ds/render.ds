@@ -495,8 +495,9 @@ module ds {
           self -> index.from(id) -> leaving
         }
       }
+      // an edge reaches a box drawn: only the relations that reach one are read, in place (DS-929)
       self -> model_.index() -> all
-      self -> all.all() -> relations
+      self -> all.visitReaching(placed, visit)
       opt a cut is written / open-boxes {
         self -> all.ofKinds(coupling) -> behaviourCoupling
         -> closeBoxes(out, cut) -> closed

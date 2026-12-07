@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <fstream>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -64,6 +65,15 @@ TEST_F(TestReadOnlyViews, AWalkInPlaceChangesNothingInTheModel) {
   ws.model().index().visitAll([&](const Relation&) { ++walked; });
   ws.model().index().visitOfKind("contains", [&](const Relation& r) { EXPECT_EQ(r.kind, "contains"); });
   EXPECT_EQ(walked, ws.model().index().count());
+  // what reaches a few identities is what the whole walk finds reaching them, each once, in the same order (DS-929)
+  const std::set<std::string> ids = {"hola@core::Greeter", "hola@core", "hola@shell"};
+  std::vector<std::string> reaching, filtered;
+  ws.model().index().visitReaching(ids, [&](const Relation& r) { reaching.push_back(written(r)); });
+  ws.model().index().visitAll([&](const Relation& r) {
+    if (ids.count(r.to)) filtered.push_back(written(r));
+  });
+  EXPECT_FALSE(reaching.empty());
+  EXPECT_EQ(reaching, filtered);
   EXPECT_EQ(ws.exportModel(), before);
 }
 

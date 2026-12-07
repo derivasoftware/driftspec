@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <functional>
 #include <map>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -61,6 +62,10 @@ class Index {
   std::vector<Relation> ofKinds(const std::vector<std::string>& kinds) const;
   /// Every relation, in the order stated: for a reader of the whole model (an export).
   std::vector<Relation> all() const;
+  /// The relations that reach any of `ids`, in the order stated, handed to `visit` as read-only views into the model,
+  /// never copied (CST-00030-1): for a reader that wants what arrives at a few boxes, not a pass over every relation
+  /// (DS-929). Valid while the walk lasts.
+  void visitReaching(const std::set<std::string>& ids, const std::function<void(const Relation&)>& visit) const;
   /// Every relation, or every one of a kind, in the order stated, handed to `visit` as a read-only view into the model,
   /// never copied (DS-735, CST-00030-1): for a reader that walks the whole list and keeps only what it copies itself.
   /// The view is valid while the walk lasts, which changes nothing in the model.
