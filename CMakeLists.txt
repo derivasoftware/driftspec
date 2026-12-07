@@ -137,7 +137,7 @@ endif()
 # driftcore::tree_sitter, from the pin declared above, and its own build options
 # stay its own. driftspec parses, lays out, draws and writes through it.
 fleet_package(driftcore PUBLIC https://github.com/derivasoftware/driftcore.git
-              PIN b931d65bb02218fb12a25bf1355431e675f1d4cf)
+              PIN 9afeeb300828f251ce0d241806d6a72788fcdd3b)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)

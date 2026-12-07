@@ -29,6 +29,19 @@ class TestRelease:
             assert f"## {name}" in NOTICES, name
             assert f"| {name}," in NOTICES, name
 
+    def test_every_package_of_the_fleet_is_fetched_from_its_public_repository_at_a_pin(self):
+        # a clean clone builds with no access to deriva's GitLab (DS-914): each fleet_package() names a public https
+        # repository and pins a tag or a whole commit, never a branch; .github/workflows/outsider-build.yml builds it so
+        calls = re.findall(r"^fleet_package\(([^)]*)\)", (ROOT / "CMakeLists.txt").read_text(), re.M)
+        assert calls, "the build takes driftcore"
+        for call in calls:
+            words = call.split()
+            assert "PUBLIC" in words and "PIN" in words, call
+            public, pin = words[words.index("PUBLIC") + 1], words[words.index("PIN") + 1]
+            assert public.startswith("https://github.com/") and "gitlab" not in public, public
+            assert re.fullmatch(r"[0-9a-f]{40}|v?\d+\.\d+\.\d+", pin), pin
+        assert (ROOT / ".github/workflows/outsider-build.yml").is_file()
+
     def test_the_wheel_and_the_site_ship_the_notices(self):
         wheel = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["scikit-build"]["wheel"]
         assert "THIRD_PARTY_NOTICES.md" in wheel["license-files"]
