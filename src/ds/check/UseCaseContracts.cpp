@@ -109,6 +109,20 @@ void UseCaseContracts::checkUseCases() {
     }
   }
   std::set<std::string> realised;
+  // every frame by the subject of the sequence it lies in, and every scenario written apart by its behaviour: one walk
+  // of the model, not two per realising operation (DS-927); the model's order is identity order, kept in each list
+  std::map<std::string, std::vector<const model::Entity*>> framesOf;
+  std::map<std::string, std::vector<const model::Entity*>> scenariosOf;
+  if (!realisedBy.empty()) {
+    for (const auto& other : model_->entities()) {
+      const model::Entity& e = other.second;
+      if (e.kind == model::Kind::Frame) {
+        framesOf[model::Identity(e.id).subject().text()].push_back(&e);
+      } else if (e.kind == model::Kind::Sequence && !model::Identity(e.id).scenario().empty()) {
+        scenariosOf[model::Identity(model::Identity(e.id).subject().text()).sequence().text()].push_back(&e);
+      }
+    }
+  }
   for (const auto& pair : realisedBy) {
     for (const auto& uc : chain(pair.first)) realised.insert(uc);
     const model::Entity* promised = contract(pair.first);
@@ -129,26 +143,28 @@ void UseCaseContracts::checkUseCases() {
             model::Code::W_USECASE_OUTCOME_UNHANDLED,
             op->id + " realises " + pair.first + " and has no scenario for its outcome '" + end + "'", r.location, op->id));
       }
-      std::set<std::string> said;                     // each scenario once, however many branches carry its name
-      for (const auto& other : model_->entities()) {  // a scenario named on a branch that no outcome names (DS-810)
-        const model::Entity& f = other.second;
-        if (f.kind != model::Kind::Frame || model::Identity(f.id).subject().text() != op->id) continue;
+      // the frames and the scenarios written apart of this operation's behaviour, looked up in the two maps made in one
+      // walk before the operations, in identity order (DS-927)
+      static const std::vector<const model::Entity*> none;
+      const auto framesAt = framesOf.find(op->id);
+      const auto scenariosAt = scenariosOf.find(behaviour);
+      const std::vector<const model::Entity*>& frames = framesAt == framesOf.end() ? none : framesAt->second;
+      const std::vector<const model::Entity*>& scenarios = scenariosAt == scenariosOf.end() ? none : scenariosAt->second;
+      std::set<std::string> said;                  // each scenario once, however many branches carry its name
+      for (const model::Entity* frame : frames) {  // a scenario named on a branch that no outcome names (DS-810)
+        const model::Entity& f = *frame;
         const std::string& scenario = f.field("scenario");
         if (scenario.empty() || ends.count(scenario) || !said.insert(scenario).second) continue;
         found_.push_back(context_->metamodel().finding(model::Code::W_SCENARIO_NO_OUTCOME,
                                                        op->id + " handles '" + scenario + "', and " + pair.first + " names no such outcome",
                                                        f.location, op->id));
       }
-      for (const auto& other : model_->entities()) {  // a scenario written apart that no outcome names
-        const model::Entity& s = other.second;
-        if (s.kind != model::Kind::Sequence || model::Identity(model::Identity(s.id).subject().text()).sequence().text() != behaviour ||
-            model::Identity(s.id).scenario().empty())
-          continue;
-        const std::string scenario = s.id.substr(behaviour.size() + 1);
+      for (const model::Entity* s : scenarios) {  // a scenario written apart that no outcome names
+        const std::string scenario = s->id.substr(behaviour.size() + 1);
         if (!ends.count(scenario)) {
           found_.push_back(context_->metamodel().finding(
               model::Code::W_SCENARIO_NO_OUTCOME, op->id + " handles '" + scenario + "', and " + pair.first + " names no such outcome",
-              s.location, op->id));
+              s->location, op->id));
         }
       }
     }
