@@ -223,6 +223,22 @@ TEST_F(TestUseCases, ARequestThatIsNotTheUseCasesIsABadRequestAndADrawingTakesOn
       same(drift::ds::service::UseCaseFactory(metamodel).of("learn-language")->needs(small, {}), drift::ds::check::Selection::of({})));
 }
 
+// A workspace made for the answers of one question checks what that question reads, as ask-model chooses (DS-932):
+// ds query entities checks the steps a drawing asks for, ds query findings every step; made for answers with no
+// question named, every step, as before.
+TEST_F(TestUseCases, AWorkspaceMadeForOneQuestionChecksOnlyWhatThatQuestionReads) {
+  using drift::ds::api::Api;
+  using drift::ds::api::Output;
+  const drift::ds::model::Model small = load("small", Output::Drawing, "CL_Small");
+  const auto ask = drift::ds::service::UseCaseFactory(metamodel).of("ask-model");
+  for (const std::string question : {"entities", "diagrams", "relations", "findings", "coverage"}) {
+    EXPECT_TRUE(same(Api::stepsFor(Output::Answers, small, "", question), ask->needs(small, {{{"question", question}}}))) << question;
+  }
+  EXPECT_FALSE(Api::stepsFor(Output::Answers, small, "", "entities").has(drift::ds::check::Step::Rules));
+  EXPECT_TRUE(Api::stepsFor(Output::Answers, small, "", "findings").has(drift::ds::check::Step::Rules));
+  EXPECT_TRUE(same(Api::stepsFor(Output::Answers, small, ""), drift::ds::check::Selection::every()));
+}
+
 /// see-design draws every diagram (DS-474): each golden workspace's drawings in svg and text, as the text sink the
 /// command line lends writes them, and its IR, as the JSON sink indented for a reader writes it, are what ds render wrote.
 TEST_F(TestUseCases, SeeDesignDrawsEveryDiagramAsDsRenderWroteIt) {

@@ -57,8 +57,9 @@ class Api {
   /// The steps of the check a load runs for what it is to give, over the model as bound: the one place that
   /// chooses them (DS-376). Every step, but for a drawing: the relations the linker makes, the calls behaviour
   /// typing makes and the stereotypes derivation makes, and the rules when the diagram is a table written as
-  /// rows and columns, whose cells are the rules' answers.
-  static check::Selection stepsFor(Output output, const model::Model& bound, const std::string& diagram);
+  /// rows and columns, whose cells are the rules' answers. Loaded for the answers of one question, what that question
+  /// reads of `diagram`, its subject (DS-932); for any question, every step.
+  static check::Selection stepsFor(Output output, const model::Model& bound, const std::string& diagram, const std::string& question = "");
   /// The findings, then the counts: entities declared, expected, relations, errors. The one shape of
   /// a check, printed by `ds check --json` and returned by check (DS-120).
   std::string report(const model::Model& model, bool pretty = false) const;

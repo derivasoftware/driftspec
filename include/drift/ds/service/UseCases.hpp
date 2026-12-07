@@ -81,6 +81,9 @@ class AskModel : public IUseCase {
   std::vector<query::Answer> ask(const model::Model& model, const std::string& question, const std::string& subject) const;
   std::string name() const override { return "ask-model"; }
   check::Selection needs(const model::Model& bound, const Request& request) const override;
+  /// The steps `question` about `subject` reads of a model as bound (DS-932): what needs asks, and what a workspace made
+  /// for one question's answers checks (Api::stepsFor).
+  static check::Selection stepsOf(const model::Model& bound, const std::string& question, const std::string& subject);
   Outcome run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const override;
 
  private:

@@ -178,7 +178,9 @@ void QueryCommand::declare(CLI::App& sub) {
 service::Outcome QueryCommand::run() const {
   const std::string why = Disk::whyNoWorkspace(workspace_);
   if (!why.empty()) return {"no-workspace", why};
-  api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::files(workspace_), api::Output::Answers, "", jobs_);
+  // made for this question about this subject: it checks only what the question reads (DS-932)
+  api::Workspace workspace =
+      api::Workspace::madeFor(metamodel_, Disk::files(workspace_), api::Output::Answers, subject_, jobs_, "", question_);
   // the answers (DS-126), described into the sink of their technology (DS-399): with --json the JSON sink (DS-398),
   // else the text sink
   const auto sink = drift::core::emit::SinkFactory::of(json_ ? "json" : "text", false);

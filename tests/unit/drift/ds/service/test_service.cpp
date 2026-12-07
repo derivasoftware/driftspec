@@ -170,6 +170,18 @@ TEST_F(TestAskModel, AQuestionIsAnsweredAndOneTheModelDoesNotAnswerIsAnUnknownQu
   EXPECT_THROW(run(ask, {}), drift::ds::service::BadRequest);
 }
 
+/// A question that reads no findings asks only the steps a drawing asks for; one that reads them, every step (DS-932).
+TEST_F(TestAskModel, AQuestionThatReadsNoFindingsAsksOnlyTheStepsADrawingAsksFor) {
+  const drift::ds::service::AskModel ask(metamodel);
+  for (const char* q : {"coupling", "diagrams", "entities", "names", "relations", "shows", "walkthroughs"}) {
+    const auto steps = ask.needs(model, {{{"question", q}}});
+    EXPECT_TRUE(steps.has(drift::ds::check::Step::Linker)) << q;
+    EXPECT_FALSE(steps.has(drift::ds::check::Step::Rules)) << q;
+  }
+  for (const char* q : {"findings", "coverage", "failures", "artefacts", "behaviours", "weather"})
+    EXPECT_TRUE(ask.needs(model, {{{"question", q}}}).has(drift::ds::check::Step::Rules)) << q;
+}
+
 TEST_F(TestHandModel, TheModelIsDescribedWhole) {
   const drift::ds::service::HandModel hand(metamodel);
   const auto [json, end] = run(hand, {});
