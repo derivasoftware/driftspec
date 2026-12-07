@@ -1449,6 +1449,20 @@ module ds {
       - read(list: DeclaredList) -> std::vector<std::string>
     }
 
+    // What readers work out from the whole model and ask for again, each under its own key (DS-926): the model keeps it
+    // and reads none of it. It refers to the model at its address, so a copy or a move starts with none, and every
+    // entity or relation change of the model drops it.
+    class Derived <<=>> {
+      @requirement REQ-00001-1
+      - many kept_: std::map<std::string, std::shared_ptr<const void>>
+      + Derived()
+      + Derived(other: Derived)                     // a copy, or a move, starts with none
+      operator =(other: Derived) -> Derived       // assigned, by copy or by move: what it kept goes
+      + find(key: std::string) -> std::shared_ptr<const void>
+      + keep(key: std::string, value: std::shared_ptr<const void>) -> void
+      + forget() -> void
+    }
+
     // The model's entities by identity in constant time (DS-703): views of the map's own keys, never a copy of them;
     // the map stays the one store and its order every reader's. Built when first asked, kept in step as entities
     // enter, dropped when identities move, built again when asked about another map (a copied or moved model).
@@ -1603,8 +1617,11 @@ module ds {
       - owns many tables_: std::map<std::string, Tabulated>
       - owns indexed_: Indexed
       - owns lookup_: EntityLookup              // entities_ by identity in constant time (DS-703)
+      - owns derived_: Derived                  // what readers worked out, dropped on an entity or relation change, never copied or moved (DS-926)
       + Model(metamodel: Metamodel)
       + index() -> Index
+      + derived(key: std::string) -> std::shared_ptr<const void>   // a reader's answer kept under its key; null when none (DS-926)
+      + keep(key: std::string, value: std::shared_ptr<const void>) -> void   // until an entity or relation changes: declare, annotate, refine, relate, rename (DS-926)
       - indexEntity(entity: Entity, enters: bool) -> void
       - indexAgain() -> void
       + declare(entity: Entity) -> Entity {   // what the model keeps comes back to be read: only annotate and refine change it

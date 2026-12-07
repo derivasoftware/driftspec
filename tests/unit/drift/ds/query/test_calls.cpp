@@ -10,6 +10,7 @@
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
+#include "drift/ds/query/Callers.hpp"
 #include "drift/ds/query/Calls.hpp"
 
 namespace {
@@ -101,6 +102,21 @@ TEST_F(TestCalls, ACallHandsInTheDeclaredFunctionsItsArgumentsName) {
     for (const auto& h : call.handed) handed = handed || (h.function == "inih@ini::ini_reader_string" && h.parameter == "reader");
   EXPECT_TRUE(handed);
   for (const auto& call : of("ini_parse_file")) EXPECT_TRUE(call.handed.empty());  // fgets is declared nowhere
+}
+
+TEST_F(TestCalls, OneModelHasOneCallsAndOneCallersKeptUntilItChanges) {
+  // every diagram drawn from one model reads the same calls, walked once per subject (DS-926)
+  const drift::ds::query::Calls& calls = drift::ds::query::Calls::over(model);
+  EXPECT_EQ(&calls, &drift::ds::query::Calls::over(model));
+  EXPECT_EQ(&calls.of("inih@ini::ini_parse"), &calls.of("inih@ini::ini_parse"));  // walked once, read in place
+  EXPECT_EQ(calls.of("inih@ini::ini_parse").size(), drift::ds::query::Calls(model).of("inih@ini::ini_parse").size());
+  const drift::ds::query::Callers& callers = drift::ds::query::Callers::over(model);
+  EXPECT_EQ(&callers, &drift::ds::query::Callers::over(model));
+  EXPECT_NE(model.derived("query::Calls"), nullptr);
+  EXPECT_NE(model.derived("query::Callers"), nullptr);
+  model.annotate("inih@ini::ini_parse", "note", "changed");  // the model changes: what was read of it goes
+  EXPECT_EQ(model.derived("query::Calls"), nullptr);
+  EXPECT_EQ(model.derived("query::Callers"), nullptr);
 }
 
 }  // namespace

@@ -19,7 +19,7 @@ drift::core::render::IrDocument CallsProjector::project(const model::Entity& dia
   const std::set<std::string> callers = filter.callers(model_);
   const std::set<std::string> containers = query::ClassBoxes::containers(model_, boxes);
   const model::Index index = model_.index();
-  const query::Calls calls(model_);
+  const query::Calls& calls = query::Calls::over(model_);
   // what holds a box in the drawing: the nearest container the drawing has, up the model's tree
   const auto parentOf = [&](const std::string& id) {
     for (const auto& holder : index.holders(id))

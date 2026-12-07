@@ -239,7 +239,7 @@ std::set<std::string> CallsFilter::callers(const model::Model& model) const {
 
 std::set<std::string> CallsFilter::boxes(const model::Model& model) const {
   std::set<std::string> out = callers(model);
-  const Calls calls(model);
+  const Calls& calls = Calls::over(model);
   for (const auto& caller : callers(model)) {
     for (const Call& call : calls.of(caller)) {
       const std::string box = calls.boxOf(call);
@@ -308,7 +308,7 @@ std::vector<std::string> CallersFilter::targets(const model::Model& model) const
 }
 
 std::set<std::string> CallersFilter::select(const model::Model& model) const {
-  const Callers callers(model);
+  const Callers& callers = Callers::over(model);
   std::set<std::string> out;
   std::vector<std::string> open = targets(model);
   while (!open.empty()) {

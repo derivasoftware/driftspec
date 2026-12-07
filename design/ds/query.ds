@@ -404,13 +404,19 @@ module ds {
       @requirement REQ-00340-2
       @requirement REQ-00341-2
       - refs model_: model::Model
+      - many of_: std::map<std::string, std::vector<Call>>          // of(), by subject, once asked (DS-926)
+      - many returns_: std::map<std::string, std::vector<Return>>   // returns(), by subject, once asked (DS-926)
+      - many functions_: std::map<std::string, std::vector<std::pair<std::string, std::string>>>   // functions by name: (scope, identity)
+      - indexed_: bool
       + Calls(model: model::Model)
+      + static over(model: model::Model) -> Calls   // the model's one, kept by it until it changes (DS-926)
       + behaviours(subject: std::string) -> std::vector<std::string>
       + of(subject: std::string) -> std::vector<Call>
       + boxOf(call: Call) -> std::string    // a function its own box, a method or an operation its holder's
       + returns(subject: std::string) -> std::vector<Return>
       - walk(node: std::string, fragments: std::vector<std::string>, parameters: std::set<std::string>, caught: std::set<std::string>, out_calls: std::vector<Call>, out_returns: std::vector<Return>) -> void
-      - functionNamed(name: std::string, scope: std::string) -> std::string
+      - functionNamed(name: std::string, scope: std::string) -> std::string   // through functions(): the scope's first (DS-926)
+      - functions() -> std::map<std::string, std::vector<std::pair<std::string, std::string>>>
       - fragmentOf(frame: model::Entity) -> std::string
     }
 
@@ -471,7 +477,6 @@ module ds {
     class CallTree {
       @requirement REQ-00341-2
       - refs model_: model::Model
-      - calls_: Calls
       + CallTree(model: model::Model)
       + of(subject: std::string, levels: int) -> CallNode
       + static labelOf(fragments: std::vector<std::string>) -> std::string
@@ -513,6 +518,7 @@ module ds {
       - into_: std::map<std::string, std::vector<CallSite>>
       - none_: std::vector<CallSite>
       + Callers(model: model::Model)
+      + static over(model: model::Model) -> Callers   // the model's one, kept by it until it changes (DS-926)
       + of(callee: std::string) -> std::vector<CallSite>
       + entry(function: std::string) -> bool
       + stacks(target: std::string, limit: std::size_t, more: std::size_t) -> std::vector<Stack>

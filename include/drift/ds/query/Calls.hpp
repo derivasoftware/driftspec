@@ -1,6 +1,7 @@
 #ifndef DRIFTSPEC_QUERY_CALLS_HPP
 #define DRIFTSPEC_QUERY_CALLS_HPP
 
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -42,14 +43,17 @@ struct Return {
 class Calls {
  public:
   explicit Calls(const model::Model& model) : model_(model) {}
+  /// The one of `model`, made at the first question and kept by the model until it changes (DS-926): every diagram
+  /// drawn from one model reads the same calls, walked once per subject.
+  static const Calls& over(const model::Model& model);
   /// The behaviours of `subject`, the sequences that say what it does, in the order the model states them.
   std::vector<std::string> behaviours(const std::string& subject) const;
-  /// The calls the behaviours of `subject` make, in the order written.
-  std::vector<Call> of(const std::string& subject) const;
+  /// The calls the behaviours of `subject` make, in the order written: walked once, then read in place (DS-926).
+  const std::vector<Call>& of(const std::string& subject) const;
   /// What a call is drawn on: a function is its own box, a method or an operation its holder's.
   std::string boxOf(const Call& call) const;
   /// How the behaviours of `subject` end, in the order written: every return and every fail (DS-675).
-  std::vector<Return> returns(const std::string& subject) const;
+  const std::vector<Return>& returns(const std::string& subject) const;
 
  private:
   /// The calls under one node of a sequence, a frame or a message, with the fragments around it.
@@ -60,7 +64,15 @@ class Calls {
   /// How a fragment reads around the calls in it: `loop <condition>`, `[<scenario or condition>]`, `[else]`.
   std::string fragmentOf(const model::Entity& frame) const;
 
+  /// The declared functions by name, each (scope, identity) in the order the model states them: made at the first
+  /// name asked for (DS-926).
+  const std::map<std::string, std::vector<std::pair<std::string, std::string>>>& functions() const;
+
   const model::Model& model_;
+  mutable std::map<std::string, std::vector<Call>> of_;         ///< of(), by subject, once asked (DS-926)
+  mutable std::map<std::string, std::vector<Return>> returns_;  ///< returns(), by subject, once asked (DS-926)
+  mutable std::map<std::string, std::vector<std::pair<std::string, std::string>>> functions_;
+  mutable bool indexed_ = false;  ///< functions_ is made
 };
 
 }  // namespace query

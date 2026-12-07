@@ -39,6 +39,7 @@ bool Entity::number(const std::string& key, int& out_number) const {
 bool Model::behaviour(Kind kind) { return kind == Kind::Sequence || kind == Kind::State; }
 
 const Entity& Model::declare(Entity entity) {
+  derived_.forget();  // what readers derived read the model as it was (DS-926)
   Entity* kept = lookup_.find(entities_, entity.id);
   if (!kept) {
     indexEntity(entity, true);
@@ -108,9 +109,13 @@ Entity& Model::held(const std::string& id) {
   return *kept;
 }
 
-void Model::annotate(const std::string& id, const std::string& key, const std::string& value) { held(id).fields[key] = value; }
+void Model::annotate(const std::string& id, const std::string& key, const std::string& value) {
+  derived_.forget();
+  held(id).fields[key] = value;
+}
 
 void Model::refine(const Entity& later) {
+  derived_.forget();
   Entity& kept = held(later.id);
   for (const auto& f : later.fields) kept.fields[f.first] = f.second;
   kept.flags.insert(kept.flags.end(), later.flags.begin(), later.flags.end());
@@ -119,6 +124,7 @@ void Model::refine(const Entity& later) {
 }
 
 void Model::relate(Relation relation) {
+  derived_.forget();
   // a relation the metamodel does not declare is a defect of ds, not of the specification read
   if (!metamodel_->relationOf(relation.kind)) throw std::logic_error("the metamodel does not declare the relation '" + relation.kind + "'");
   relations_.push_back(std::move(relation));  // handed over, not copied (DS-726)
@@ -150,6 +156,7 @@ void Model::indexAgain() {
 }
 
 bool Model::rename(const std::string& from, const std::string& to) {
+  derived_.forget();
   if (from == to) return true;
   auto it = entities_.find(from);
   if (it == entities_.end()) return false;
@@ -210,6 +217,10 @@ bool Model::rename(const std::string& from, const std::string& to) {
   indexAgain();  // identities moved: what was indexed by the old ones is built again
   return true;
 }
+
+std::shared_ptr<const void> Model::derived(const std::string& key) const { return derived_.find(key); }
+
+void Model::keep(const std::string& key, std::shared_ptr<const void> value) const { derived_.keep(key, std::move(value)); }
 
 void Model::report(const drift::core::finding::Finding& finding) { findings_.push_back(finding); }
 

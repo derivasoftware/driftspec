@@ -34,6 +34,9 @@ struct Stack {
 class Callers {
  public:
   explicit Callers(const model::Model& model);
+  /// The one of `model`, made at the first question and kept by the model until it changes (DS-926): every callers
+  /// diagram drawn from one model reads the same calls, turned around once.
+  static const Callers& over(const model::Model& model);
   /// The call sites into `callee`, in the order the model states the callers.
   const std::vector<CallSite>& of(const std::string& callee) const;
   /// Whether a stack starts at `function`: it is public and nothing in the design calls it.
