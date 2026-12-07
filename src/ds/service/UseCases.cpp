@@ -133,8 +133,12 @@ Outcome SeeDesign::drawn(const model::Model& model, const std::string& format, c
     const std::string why = unread(model, name, request.getOr("workspace", ""));
     if (!why.empty()) return {"no-diagram", why};
   }
-  // a walkthrough is no single picture (DS-857): as text it is its steps, numbered; any other drawing is asked of its page
-  for (const model::Walkthrough& walk : model::Walkthroughs::of(model)) {
+  // a walkthrough is no single picture (DS-857): as text it is its steps, numbered; any other drawing is asked of its page.
+  // A diagram is bound at the identity of its name, so only one found there as a walkthrough reads the walkthroughs: any
+  // other drawing costs no pass over the model (DS-931)
+  const model::Entity* named = model.find(model::Identity::ofDiagram(name).text());
+  const bool walked = named && named->kind == model::Kind::Diagram && named->field("kind") == "walkthrough";
+  for (const model::Walkthrough& walk : walked ? model::Walkthroughs::of(model) : std::vector<model::Walkthrough>{}) {
     if (walk.name != name) continue;
     if (format != "text") {
       const std::string workspace = request.getOr("workspace", "<workspace>");

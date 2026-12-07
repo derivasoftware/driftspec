@@ -303,6 +303,7 @@ module ds {
       - whole_: std::string                   // a prefix ending in ::, the module before it
       + Pattern(model: model::Model, text: std::string)
       + takes(entity: model::Entity) -> bool
+      + candidates(model: model::Model) -> std::vector<const model::Entity*>   // what it may take, through the indexes (DS-931)
     }
 
     // include and exclude patterns, the neighbours, the boxes around; a closed box stands for what it holds

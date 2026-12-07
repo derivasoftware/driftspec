@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <set>
 #include <string>
 
 #include "drift/core/parse/Parser.hpp"
@@ -14,7 +15,8 @@
 namespace {
 
 /// One pattern of a diagram, read once and asked of each entity (DS-212, DS-385), over a store that holds a
-/// requirement, a template and a class with a member, and a till beside it.
+/// requirement, a template and a class with a member, and beside it a till and the stores, whose name starts with the
+/// store's.
 class TestPattern : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
@@ -33,6 +35,9 @@ class TestPattern : public ::testing::Test {
                                        "    }\n"
                                        "    class Shelf<T> { }\n"
                                        "    class Shelves { }\n"
+                                       "  }\n"
+                                       "  module stores {\n"
+                                       "    class Crate { }\n"
                                        "  }\n"
                                        "  module till {\n"
                                        "    class Till { }\n"
@@ -100,6 +105,33 @@ TEST_F(TestPattern, ReadOnceItTakesAsManyEntitiesAsItIsAskedOf) {
     held += pair.first == "shop@store" || pair.second.scope == "shop@store" || pair.second.scope.rfind("shop@store::", 0) == 0;
   EXPECT_EQ(taken, held);
   EXPECT_GT(taken, 5);
+}
+
+/// What a pattern finds through the indexes is what a pass over the whole model finds it takes, for every way a pattern
+/// is written: an identity, a template without its arity, a module, and a prefix over an identity or a scope, the
+/// requirement among them, whose identity does not start with its scope (DS-931).
+TEST_F(TestPattern, ThroughTheIndexesAPatternTakesWhatAPassOverTheModelFinds) {
+  for (const char* text : {"shop@store::Item", "shop@store::Shelf", "shop@store", "shop@store::*", "shop@store*", "shop@*", "shop@st*",
+                           "shop@store::Stock::*", "shop@nowhere", "shop@nowhere::*", "REQ-00001-1", "*"}) {
+    const drift::ds::query::Pattern pattern(model, text);
+    std::set<std::string> everyEntity;
+    for (const auto& pair : model.entities())
+      if (pattern.takes(pair.second)) everyEntity.insert(pair.first);
+    std::set<std::string> found;
+    for (const drift::ds::model::Entity* e : pattern.candidates(model))
+      if (pattern.takes(*e)) found.insert(e->id);
+    EXPECT_EQ(found, everyEntity) << text;
+  }
+  EXPECT_TRUE(drift::ds::query::Pattern(model, "shop@store::*").takes(*model.find("REQ-00001-1")));  // by its scope
+}
+
+/// A module's pattern, and a prefix ending in ::, look in that module only: a module whose name starts with its name
+/// (shop@stores beside shop@store, m10 beside m1) is not read for it, so a diagram per module costs what its module
+/// holds, not what every module named like it holds (DS-931).
+TEST_F(TestPattern, AModulesPatternLooksOnlyInsideItsModule) {
+  for (const char* text : {"shop@store", "shop@store::*"})
+    for (const drift::ds::model::Entity* e : drift::ds::query::Pattern(model, text).candidates(model))
+      EXPECT_EQ(e->id.find("shop@stores"), std::string::npos) << text << " reads " << e->id;
 }
 
 }  // namespace

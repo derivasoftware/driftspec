@@ -1,0 +1,48 @@
+"""CST-00001-2 from outside: one class diagram drawn costs what it shows, not what the design holds (DS-931)."""
+
+import time
+
+import driftspec
+
+
+def classes(folder, modules):
+    """`modules` modules of four related classes, each drawn by a diagram of its own, as gen_features.py classes writes them."""
+    app = ["package app {"]
+    diagrams = []
+    for m in range(modules):
+        app += [
+            f"  module m{m} {{",
+            "    class Item {\n      + id: int\n      + size() -> int\n    }",
+            "    class Store {\n      - owns many items: std::vector<Item>\n      - refs keeper: Keeper\n      + add(item: Item) -> void\n    }",
+            "    class Keeper {\n      - refs store: Store\n      + keep() -> void\n    }",
+            "    enum Kind { Small, Large }",
+            "  }",
+        ]
+        diagrams.append(f"diagram CL_M{m} {{\n  kind: class\n  include: app@m{m}::*\n}}\n")
+    folder.mkdir()
+    (folder / "app.ds").write_text("\n".join(app) + "\n}\n")
+    (folder / "diagrams.ds").write_text("\n".join(diagrams))
+    return str(folder)
+
+
+def fastest_drawing(workspace, times=30):
+    """The least time the first module's diagram took to draw, of `times` drawings: what the machine let it take."""
+    best = None
+    for _ in range(times):
+        start = time.perf_counter()
+        svg = workspace.render("CL_M0", "svg")
+        took = time.perf_counter() - start
+        assert "<svg" in svg
+        best = took if best is None else min(best, took)
+    return best
+
+
+def test_one_class_diagram_is_drawn_in_the_same_time_whatever_the_size_of_the_design(tmp_path):
+    # Before DS-931 each drawing asked every entity of the model, through its patterns and again to learn whether it was
+    # a walkthrough: 0.4 ms at 200 modules, 6.1 ms at 1,600; now 0.3 ms at both. Sixteen times the design is held to under
+    # four times the drawing, a margin wide enough for a busy machine and far below the scan.
+    small = driftspec.Workspace(classes(tmp_path / "small", 100))
+    large = driftspec.Workspace(classes(tmp_path / "large", 1600))
+    assert small.render("CL_M0", "svg") == large.render("CL_M0", "svg")  # the same drawing in both
+    few, many = fastest_drawing(small), fastest_drawing(large)
+    assert many < 4 * few, f"one diagram: {few * 1e6:.0f} us among 100 modules, {many * 1e6:.0f} us among 1,600"
