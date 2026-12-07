@@ -97,7 +97,8 @@ TEST_F(TestMemberBinder, AMemberOfAClassBindsAlone) {
   till.id = "p@m::Till";
   till.name = "Till";
   till.scope = "p@m";
-  members.bind(find(reader.root(), "method"), ctx, till, {}, {});
+  const TSNode method = find(reader.root(), "method");
+  members.bind(method, ctx, till, {}, {}, drift::ds::bind::Overloads(reader, ts_node_parent(method)));
   ASSERT_NE(model.find("p@m::Till::sell"), nullptr);
   EXPECT_TRUE(related("contains", "p@m::Till", "p@m::Till::sell"));
 }

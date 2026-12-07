@@ -226,6 +226,8 @@ module ds {
           method: test
           tests:
             tests/integration/drift/ds/check/test_overloads.cpp::TestOverloads.EachOverloadIsItsNameWithItsParameterTypesAndOneAloneKeepsItsBareName
+            tests/unit/drift/ds/bind/test_overloads.cpp::TestOverloadsReadOnce.TwoOperationsOfOneNameAreOverloadsAndOneOfItsOwnNameIsNot
+            tests/unit/drift/ds/bind/test_overloads.cpp::TestOverloadsReadOnce.AMethodAndAnAttributeOfOneNameAreNoOverloadsAndANullHolderWritesNone
         }
       }
       requirement REQ-00253-1 {

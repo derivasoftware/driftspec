@@ -143,11 +143,12 @@ void ClassBinder::bind(TSNode node, const BindContext& ctx) const {
   for (const auto& symbol : operators) declareOperator(ctx, declared, symbol, loc);
   if (ts_node_is_null(body)) return;
   annotations_.bind(body, ctx, declared.id, scope);
+  const Overloads overloads(ctx.reader, body);  // read once for every method (DS-928)
   const uint32_t n = ts_node_named_child_count(body);
   for (uint32_t j = 0; j < n; ++j) {
     TSNode m = ts_node_named_child(body, j);
     if (TreeReader::is(m, "method") || TreeReader::is(m, "attribute") || TreeReader::is(m, "operator"))
-      members_.bind(m, ctx, declared, params, operators);
+      members_.bind(m, ctx, declared, params, operators, overloads);
   }
   ctx.within(scope, declared.id).children(body);  // nested requirements and constraints are about the class (R12)
 }
