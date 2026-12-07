@@ -30,13 +30,12 @@ ClassFilter::ClassFilter(const model::Metamodel& metamodel, std::vector<std::str
       cutOf_(std::move(cutOf)) {}
 
 std::set<std::string> ClassFilter::boxes(const model::Model& model) const {
-  // each pattern read once, then asked of every entity (DS-385)
+  // each pattern read once (DS-385), then asked of what it may take, found through the indexes (DS-931)
   std::set<std::string> selected;
   for (const auto& text : include_) {
     const Pattern pattern(model, text);
-    for (const auto& pair : model.entities()) {
-      if (ClassBoxes::drawable(pair.second) && !pair.second.expected && pattern.takes(pair.second)) selected.insert(pair.first);
-    }
+    for (const model::Entity* e : pattern.candidates(model))
+      if (ClassBoxes::drawable(*e) && !e->expected && pattern.takes(*e)) selected.insert(e->id);
   }
   for (const auto& text : exclude_) {
     const Pattern pattern(model, text);

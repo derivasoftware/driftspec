@@ -210,6 +210,20 @@ package driftspec {
       tests/system/python/test_evidence_build.py::test_every_test_file_is_compiled_with_ds_evidence_build_in_the_evidence_build
   }
 
+  verification SVER-00038-1 {
+    status: draft
+    @constraint CST-00001-2
+    title: A system test confirms a hundred classes load and draw in under a hundred milliseconds, and one class diagram among sixteen times the modules is drawn in under four times the time
+    text:
+      Through the Python API, as a program draws every diagram of a design: a workspace of a hundred and two classes
+      is loaded and one of its class diagrams drawn in under a hundred milliseconds, the fastest of three; then the first module's class diagram is drawn
+      among a hundred modules and among sixteen hundred: the same drawing, and the fastest of thirty drawings in the
+      larger is under four times the smaller's. Each drawing used to ask every entity of the model (DS-931).
+    method: test
+    tests:
+      tests/system/python/test_drawing_cost.py::test_one_class_diagram_is_drawn_in_the_same_time_whatever_the_size_of_the_design
+  }
+
   verification SVER-00013-2 {
     status: approved
     @requirement SREQ-00012-1

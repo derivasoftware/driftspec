@@ -36,6 +36,7 @@ struct Indexed {
   // (CST-00732-1).
   std::unordered_map<std::string, std::pair<std::size_t, std::size_t>> span;  ///< each node's enter and exit, pre-order
   std::unordered_map<std::string, std::vector<std::string>> holders;          ///< each id's chain of holders, memoised
+  std::map<std::string, std::vector<std::string>> byScope;                    ///< every id by its scope, sorted (DS-931)
 };
 
 /// The one way into the model's relations (DS-171), whoever asks: the model knows none of its
@@ -75,6 +76,10 @@ class Index {
   std::size_t count() const;
   /// The identities declared in `scope` (their scope is that one), expected ones included, by identity.
   std::vector<std::string> members(const std::string& scope) const;
+  /// The identities whose scope starts with `prefix`, `prefix` itself among them, by scope and then in the model's
+  /// order: a pattern finds what it may take without a pass over the model (DS-931). Built when first asked after a
+  /// change, as the tree is.
+  std::vector<std::string> scopedUnder(const std::string& prefix) const;
   /// What holds `id`: the box a contains relation names, else its scope when the model declares it;
   /// "" at the top. A tree: a link that would close a cycle is left out, so every walk up ends.
   std::string parent(const std::string& id) const;

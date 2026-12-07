@@ -109,6 +109,17 @@ std::size_t Index::count() const { return model_.relations_.size(); }
 
 std::vector<std::string> Index::members(const std::string& scope) const { return model_.indexed_.declared.members(scope); }
 
+std::vector<std::string> Index::scopedUnder(const std::string& prefix) const {
+  tree();  // a change drops what was read before, and the scopes with it
+  Indexed& indexed = model_.indexed_;
+  if (indexed.byScope.empty())
+    for (const auto& pair : model_.entities()) indexed.byScope[pair.second.scope].push_back(pair.first);
+  std::vector<std::string> out;
+  for (auto it = indexed.byScope.lower_bound(prefix); it != indexed.byScope.end() && it->first.rfind(prefix, 0) == 0; ++it)
+    out.insert(out.end(), it->second.begin(), it->second.end());
+  return out;
+}
+
 std::string Index::revisionOf(const std::string& artefact) const { return model_.indexed_.declared.revisionOf(artefact); }
 
 std::vector<std::string> Index::named(const std::string& package, const std::string& name) const {
@@ -126,6 +137,7 @@ void Index::tree() const {
   // what was read from the tree before is dropped with it: the intervals and the chains are numbered again when asked
   indexed.span.clear();
   indexed.holders.clear();
+  indexed.byScope.clear();
   const auto above = [&indexed](const std::string& start, const std::string& id) {
     std::set<std::string> seen;
     for (auto it = indexed.parent.find(start); it != indexed.parent.end() && seen.insert(it->first).second;

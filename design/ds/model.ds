@@ -1350,6 +1350,7 @@ module ds {
       + treeStale: bool
       + span: std::unordered_map<std::string, std::pair<std::size_t, std::size_t>>  // each node's pre-order enter and exit, numbered when first asked (DS-506)
       + holders: std::unordered_map<std::string, std::vector<std::string>>         // each id's chain of holders, memoised; both dropped when the tree is built again
+      + byScope: std::map<std::string, std::vector<std::string>>   // every id by its scope, sorted (DS-931)
     }
 
     constraint CST-00730-1 {
@@ -1558,6 +1559,7 @@ module ds {
       }
       + count() -> std::size_t
       + members(scope: std::string) -> std::vector<std::string>
+      + scopedUnder(prefix: std::string) -> std::vector<std::string>   // the ids whose scope starts with it, built when first asked (DS-931)
       + parent(id: std::string) -> std::string
       + children(id: std::string) -> std::vector<std::string>
       + childrenOfKind(id: std::string, kind: std::string) -> std::vector<std::string>   // what a closed box offers, by kind (DS-506)

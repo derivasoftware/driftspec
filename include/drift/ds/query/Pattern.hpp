@@ -2,6 +2,7 @@
 #define DRIFTSPEC_QUERY_PATTERN_HPP
 
 #include <string>
+#include <vector>
 
 #include "drift/ds/model/Model.hpp"
 
@@ -19,6 +20,9 @@ class Pattern {
   Pattern(const model::Model& model, std::string text);
   /// Whether `entity` falls under the pattern.
   bool takes(const model::Entity& entity) const;
+  /// What it may take, found through the model's indexes, not a pass over it (DS-931): every entity it takes is
+  /// among them, some more than once, and some it does not take; ask takes() of each.
+  std::vector<const model::Entity*> candidates(const model::Model& model) const;
 
  private:
   std::string text_;     // as written: the identity it names, a module, or a template without its arity
