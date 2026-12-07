@@ -1026,10 +1026,13 @@ module ds {
     verification VER-00424-1 {
       @constraint CST-00021-2
       status: approved
-      title: An integration test counts every allocation of a check and confirms DriftSpec's design, every example and every corpus stay within the budget per entity
+      title: An integration test counts every allocation of a check and confirms DriftSpec's design, every example, every corpus and designs generated to grow state machines, use cases and every kind of diagram stay within the budget per entity
       method: test
       tests:
         tests/integration/drift/ds/check/budget/test_allocation_budget.cpp::TestAllocationBudget.ACheckAllocatesWithinItsBudgetPerEntity
+        tests/integration/drift/ds/check/budget/test_allocation_budget.cpp::TestAllocationBudgetAtScale.TwoHundredModulesOfStateMachinesAllocateWithinTheBudgetPerEntity
+        tests/integration/drift/ds/check/budget/test_allocation_budget.cpp::TestAllocationBudgetAtScale.EightHundredUseCasesAllocateWithinTheBudgetPerEntity
+        tests/integration/drift/ds/check/budget/test_allocation_budget.cpp::TestAllocationBudgetAtScale.EightHundredModulesWithEveryKindOfDiagramAllocateWithinTheBudgetPerEntity
     }
 
     // DS-772: where the rules do not hide what parse, bind and link allocate
