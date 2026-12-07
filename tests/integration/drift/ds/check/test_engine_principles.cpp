@@ -185,7 +185,7 @@ TEST_F(TestEnginePrinciples, ASelectionOfStepsNamedOutsideTheApiIsTold) {
 
 TEST_F(TestEnginePrinciples, StepsMadeOutsideTheApiAreTold) {
   const std::vector<std::string> rules =
-      broken({{"ds/app.ds", "      -> api::Workspace::madeFor(metamodel_, files, whole, diagram, jobs_, none) -> workspace",
+      broken({{"ds/app.ds", "      -> api::Workspace::madeFor(metamodel_, files, whole, diagram, jobs_, none, none) -> workspace",
                "      -> check::StepFactory::of(selection) -> steps\n"}});
   EXPECT_TRUE(has(rules, apiChooses));
   EXPECT_FALSE(has(rules, builtOnce));
