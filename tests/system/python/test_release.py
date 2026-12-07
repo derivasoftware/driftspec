@@ -21,9 +21,9 @@ class TestRelease:
             assert f"| {version} |" in NOTICES, name  # the version that is built, in the table
 
     def test_every_package_the_build_takes_by_name_has_its_notice(self):
-        # driftcore and any other package of the fleet, taken by name and never pinned (cmake/fleet.cmake, DS-577):
-        # its row in the table and its licence section, as each pinned third party has
-        packages = re.findall(r"^fleet_package\((\w+)\)", (ROOT / "CMakeLists.txt").read_text(), re.M)
+        # driftcore and any other package of the fleet, taken by name (cmake/fleet.cmake, DS-577), and by a public pin
+        # outside the fleet (DS-914): its row in the table and its licence section, as each pinned third party has
+        packages = re.findall(r"^fleet_package\(\s*(\w+)", (ROOT / "CMakeLists.txt").read_text(), re.M)
         assert packages, "the build takes driftcore by name"
         for name in packages:
             assert f"## {name}" in NOTICES, name
