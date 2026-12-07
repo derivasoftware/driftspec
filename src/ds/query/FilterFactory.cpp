@@ -91,12 +91,26 @@ int SequenceFilter::levelsOf(const model::Entity& diagram) {
   return diagram.number("depth", levels) ? levels : 0;
 }
 
+std::string SequenceFilter::startOf(const std::string& pattern) {
+  // a behaviour's identity starts with its subject's: `Class::op`, `Class::op / scenario` and `Class::op*` all name
+  // identities under the part before the scenario or the *, whichever is shorter
+  std::string start = pattern;
+  const auto slash = pattern.find(" / ");
+  if (slash != std::string::npos) start = pattern.substr(0, slash);
+  if (!pattern.empty() && pattern.back() == '*' && pattern.size() - 1 < start.size()) start = pattern.substr(0, pattern.size() - 1);
+  return start;
+}
+
 std::vector<Behaviour> SequenceFilter::behaviours(const model::Model& model) const {
   const model::Paths paths(model);
   std::vector<Behaviour> out;
+  const std::map<std::string, model::Entity>& entities = model.entities();
   for (const auto& pattern : include_) {
-    for (const auto& pair : model.entities()) {
-      const model::Entity& e = pair.second;
+    // every behaviour a pattern names is written under one identity, its subject's, so only the identities that start
+    // with it are read, in their order, and not the whole model for each pattern (DS-939)
+    const std::string from = startOf(pattern);
+    for (auto it = entities.lower_bound(from); it != entities.end() && it->first.compare(0, from.size(), from) == 0; ++it) {
+      const model::Entity& e = it->second;
       if (e.kind != model::Kind::Sequence || e.expected) continue;
       const std::string subjectId = model::Identity(e.id).subject().text();
       const bool prefix = !pattern.empty() && pattern.back() == '*' && e.id.rfind(pattern.substr(0, pattern.size() - 1), 0) == 0;

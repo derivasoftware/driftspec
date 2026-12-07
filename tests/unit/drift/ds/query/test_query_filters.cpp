@@ -94,6 +94,66 @@ TEST_F(TestSequenceFilter, ItTakesTheBehavioursItsPatternsNameAndWhoTakesPart) {
   EXPECT_EQ(filter.select(model), (Ids{"shop@till::Till", "shop@store::Stock"}));
 }
 
+/// A till whose behaviours share the start of their identities (DS-939): sell, its scenario refused, a branch of
+/// it named late, and sellAll, whose identity starts with sell's subject but is another behaviour.
+class TestSequencePatterns : public ::testing::Test {
+ protected:
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+
+  void SetUp() override {
+    drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+    drift::ds::bind::Binder binder(model, metamodel);
+    const auto file = parser.parseText("till.ds",
+                                       "package shop {\n"
+                                       "  module till {\n"
+                                       "    class Clock { + now() -> int }\n"
+                                       "    class Till {\n"
+                                       "      - clock: Clock\n"
+                                       "      + sell(n: int) -> int\n"
+                                       "      + sellAll() -> int\n"
+                                       "    }\n"
+                                       "    sequence Till::sell {\n"
+                                       "      opt it is past closing / late {\n"
+                                       "        return 0\n"
+                                       "      }\n"
+                                       "      self -> clock.now() -> t\n"
+                                       "      return n\n"
+                                       "    }\n"
+                                       "    sequence Till::sell / refused {\n"
+                                       "      return 0\n"
+                                       "    }\n"
+                                       "    sequence Till::sellAll {\n"
+                                       "      return 1\n"
+                                       "    }\n"
+                                       "  }\n"
+                                       "}\n");
+    ASSERT_FALSE(file.hasSyntaxErrors) << file.errorDetail;
+    binder.bind(file);
+    drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  }
+
+  /// The behaviours `pattern` takes, each as its identity and, for a named branch, the branch.
+  std::vector<std::string> taken(const std::string& pattern) const {
+    std::vector<std::string> out;
+    for (const auto& b : drift::ds::query::SequenceFilter(metamodel, {pattern}, 1).behaviours(model))
+      out.push_back(b.sequence->id + (b.path == "*" ? "" : " | " + b.path));
+    return out;
+  }
+};
+
+TEST_F(TestSequencePatterns, EachFormOfPatternTakesTheBehavioursItNamesAndNoneThatOnlyShareTheirStart) {
+  using V = std::vector<std::string>;
+  EXPECT_EQ(taken("shop@till::Till::sell"), V{"shop@till::Till::sell::sequence"});
+  EXPECT_EQ(taken("shop@till::Till::sell::sequence"), V{"shop@till::Till::sell::sequence"});
+  EXPECT_EQ(taken("shop@till::Till::sell / refused"), V{"shop@till::Till::sell::sequence/refused"});
+  EXPECT_EQ(taken("shop@till::Till::sell / late"), V{"shop@till::Till::sell::sequence | late"});
+  EXPECT_EQ(taken("shop@till::Till::sell*"),
+            (V{"shop@till::Till::sell::sequence", "shop@till::Till::sell::sequence/refused", "shop@till::Till::sellAll::sequence"}));
+  EXPECT_EQ(taken("shop@till::Till::sellAll"), V{"shop@till::Till::sellAll::sequence"});
+  EXPECT_TRUE(taken("shop@till::Clock::now").empty());
+}
+
 class TestStateFilter : public Shop {};
 
 TEST_F(TestStateFilter, ItTakesTheMachinesItNames) {

@@ -70,6 +70,10 @@ class SequenceFilter : public IFilter {
   std::vector<Behaviour> behaviours(const model::Model& model) const;
 
  private:
+  /// What every identity a pattern names starts with (DS-939): the subject before ` / scenario`, what comes before a
+  /// final *, else the pattern itself.
+  static std::string startOf(const std::string& pattern);
+
   const model::Metamodel& metamodel_;
   std::vector<std::string> include_;
   int depth_ = 0;
