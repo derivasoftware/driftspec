@@ -104,7 +104,7 @@ package driftspec@playground {
 
   requirement REQ-00336-1 {
     title: A first visit to the editor shall open the tour with its load shown, and the home page shall show the live viewer in a recorded clip
-    status: draft
+    status: approved
     text:
       With no example named and none chosen before, the editor opens on the tour of DriftSpec's own design, and only
       once the editor shows: never behind the home page. While a design that large is read, checked and drawn, the
@@ -118,7 +118,7 @@ package driftspec@playground {
       en el home", after the spike seen in the browser.
 
     verification VER-00386-1 {
-      status: draft
+      status: approved
       title: System tests confirm the small lessons come before the tour, and the home page plays the live clip whose recorder is kept beside the page
       method: test
       tests:
@@ -127,7 +127,7 @@ package driftspec@playground {
     }
 
     verification VER-00387-1 {
-      status: draft
+      status: approved
       title: Inspection confirms a first visit to the editor opens the tour with its loading animation and the coach's timing line, and the home page plays the clip and loads no large design (playground/first_visit_check.cjs)
       method: inspection
     }
@@ -210,7 +210,7 @@ package driftspec@playground {
     }
 
     verification VER-00830-1 {
-      status: draft
+      status: approved
       title: Tests open the Docs tab from its own address before the engine has started, and find the guide once it has, or why it could not start
       method: test
       tests:
@@ -222,7 +222,7 @@ package driftspec@playground {
 
   requirement REQ-00831-1 {
     title: On a desktop screen a lesson's card shall stand off the line and off the code it speaks of
-    status: draft
+    status: approved
     text:
       For a line, the card stands beside the text; with no room there, low in the editor, below the text; in a long
       file, above or below the line. For a drawing it stands below the drawings, and beside them when there is no room.
@@ -230,7 +230,7 @@ package driftspec@playground {
     tags: playground, lessons
 
     verification VER-00839-1 {
-      status: draft
+      status: approved
       title: System tests step through lessons in a browser and find the card in each of its five places, off the line and off the code
       method: test
       tests:
