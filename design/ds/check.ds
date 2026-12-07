@@ -1033,21 +1033,22 @@ module ds {
     }
 
     // DS-772: where the rules do not hide what parse, bind and link allocate
-    constraint CST-00733-1 {
+    constraint CST-00733-2 {
       tags: performance, check, memory
-      status: approved
+      status: draft
       category: performance
       bok: BOK-00002-1
-      title: Checking a design of three thousand classes with no rules of its own shall make at most forty-five allocations per entity of its model, beyond two thousand for the engine's start
+      title: Checking a design of three thousand classes with no rules of its own shall make at most forty-five allocations per entity of its model (fifty with Microsoft's C++ library), beyond two thousand for the engine's start
       rationale:
         A design's rules allocate several times what reading it does, so the budget of every workspace cannot show a
         loss in parse, bind or link. Phase 3 took a workspace like this one from 64 to 41 per entity; the one the test writes makes 43, and 48 without DS-764.
-        The forty-five hold for the C++ libraries of Linux and macOS (libstdc++, libc++). Microsoft's, whose containers
-        allocate when they are made, makes 48.7 for the same design; its test holds it to fifty (code-f3, DS-915).
+        Revision 2 (DS-915, code-f3's option A): the forty-five hold for the C++ libraries of Linux and macOS (libstdc++,
+        libc++); Microsoft's, whose containers allocate when they are made, makes 48.7 for the same design, so with it
+        the promise is fifty.
     }
 
     verification VER-00737-1 {
-      @constraint CST-00733-1
+      @constraint CST-00733-2
       status: approved
       title: An integration test writes a design of 3,200 classes with no rules, counts every allocation of its check and confirms it stays within the budget per entity
       method: test
@@ -1329,7 +1330,7 @@ module ds {
 
     class Linker : IStep {                // references become relations, behaviours take their subject's identity
       @requirement REQ-00370-1              // one resolution per reference (DS-686)
-      @constraint CST-00733-1               // what parse, bind and link allocate (DS-772)
+      @constraint CST-00733-2               // what parse, bind and link allocate (DS-772)
       @requirement REQ-00043-1
       @requirement REQ-00053-3
       + Linker(context: Context)                 // given what it reads once, when it is made (DS-425)
