@@ -169,7 +169,8 @@ module ds {
         subject given to a question that takes none, or of a kind it does not take, is one answer of kind
         error naming the subject's kind and what the question takes; ds query exits 1. The findings and the
         coverage of an identity are those that lie on the entity or on anything it holds, and the coverage
-        also those that name it. Every answer to a subject a question takes is as before.
+        also those that name it. A file is asked by the end of its path, with '/' or '\\' between its folders, as
+        Windows writes one. Every answer to a subject a question takes is as before.
       rationale: Owner's coordinator, 2026-11-24 (DS-436, D1 exit 1, D2 widen; D3 the include syntax for entities, DS-444): a wrong subject printed nothing with exit 0, which reads as "it has none"; a first-time user asked coverage shop@sales@cart and coverage of a file and got nothing.
       tags: query, cli
       verification VER-00280-1 {
@@ -179,6 +180,7 @@ module ds {
         tests:
           tests/integration/drift/ds/query/test_query.cpp::TestQuery.EachQuestionTakesTheSubjectItSaysAndAnswersAnotherKindWithAnError
           tests/integration/drift/ds/query/test_query.cpp::TestQuery.FindingsAndCoverageTakeAFileOrAnEntityAndEverythingItHolds
+          tests/integration/drift/ds/query/test_query.cpp::TestQuery.AFileAskedWithBackslashesIsTheFileNamedWithSlashes
           tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheManualListsTheQuestionsAsTheQueryDoes
           tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheEntitiesOfAPatternAreAllItTakesAtAnyDepth
       }
@@ -613,6 +615,7 @@ module ds {
       - known(id: std::string) -> bool                       // an entity, or a scope something is declared in
       - nearTo(name: std::string) -> std::vector<std::string> // the identities ending in a name: the hint of an unknown one
       - entityAnswer(entity: model::Entity, detail: std::string) -> Answer
+      - static namesFile(file: std::string, asked: std::string) -> bool   // the file asked, with / or \\ (DS-917)
       - static endsWith(text: std::string, suffix: std::string) -> bool   // a finding's file ends in the one asked
       - refused(question: model::Question, subject: std::string) -> std::string {   // why a subject is of no kind the question takes
         @requirement REQ-00260-1

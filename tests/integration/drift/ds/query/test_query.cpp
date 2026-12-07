@@ -96,6 +96,15 @@ TEST_F(TestQuery, TheFindingsOfAFile) {
   EXPECT_TRUE(drift::ds::query::Query(model, metamodel).ask("findings", "other.ds").empty());
 }
 
+/// A file asked as Windows writes a path, '\\' between its folders, is the file ds names with '/' (DS-917).
+TEST_F(TestQuery, AFileAskedWithBackslashesIsTheFileNamedWithSlashes) {
+  const drift::ds::query::Query query(model, metamodel);
+  const auto slashes = query.ask("findings", "artefacts/artefacts.ds");
+  EXPECT_FALSE(slashes.empty());
+  EXPECT_EQ(query.ask("findings", "artefacts\\artefacts.ds").size(), slashes.size());
+  EXPECT_EQ(query.ask("coverage", "artefacts\\artefacts.ds").size(), query.ask("coverage", "artefacts/artefacts.ds").size());
+}
+
 TEST_F(TestQuery, EachQuestionTakesTheSubjectItSaysAndAnswersAnotherKindWithAnError) {
   const drift::ds::query::Query query(model, metamodel);
   const auto refused = [&query](const std::string& question, const std::string& subject) {
