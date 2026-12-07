@@ -526,6 +526,15 @@ module ds {
         @requirement REQ-00095-2
       }
     }
+    // what a holder writes more than once, by kind of node and name, read in one walk of its children (DS-928)
+    class Overloads {
+      - owns many written_: std::map<std::pair<std::string, std::string>, int>
+      + Overloads(reader: driftcore@drift@core::parse::TreeReader, holder: TSNode)
+      + of(reader: driftcore@drift@core::parse::TreeReader, node: TSNode) -> bool {
+        @requirement REQ-00252-1
+      }
+    }
+
     class SignatureBinder {                  // the parameters and the return of an operation, a method or a function (DS-356)
       - refs types_: TypeBinder
       + SignatureBinder(types: TypeBinder)
@@ -535,7 +544,7 @@ module ds {
         @requirement REQ-00112-1
       }
       // the identity an operation takes: bare, or with its parameter types when its owner writes another of the name (DS-455)
-      + static identityOf(reader: driftcore@drift@core::parse::TreeReader, node: TSNode, bare: std::string) -> std::string {
+      + static identityOf(reader: driftcore@drift@core::parse::TreeReader, node: TSNode, bare: std::string, overloads: Overloads) -> std::string {
         @requirement REQ-00252-1
       }
       + static normalised(type: std::string_view) -> std::string {   // a type as an overload's identity writes it
@@ -606,7 +615,7 @@ module ds {
       - refs signatures_: SignatureBinder
       - refs bodies_: MemberBodyBinder
       + MemberBinder(types: TypeBinder, signatures: SignatureBinder, bodies: MemberBodyBinder)
-      + bind(m: TSNode, ctx: BindContext, cls: model::Entity, params: std::vector<std::string>, operators: std::set<std::string>) -> void {
+      + bind(m: TSNode, ctx: BindContext, cls: model::Entity, params: std::vector<std::string>, operators: std::set<std::string>, overloads: Overloads) -> void {
         @requirement REQ-00170-1
         @requirement REQ-00026-2
         @requirement REQ-00101-1                 // ~Name() flagged destructor

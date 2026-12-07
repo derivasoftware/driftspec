@@ -27,16 +27,9 @@ std::string SignatureBinder::normalised(std::string_view type) {
   return written;
 }
 
-std::string SignatureBinder::identityOf(const drift::core::parse::TreeReader& reader, TSNode node, const std::string& bare) {
-  const std::string name = reader.fieldText(node, Field::name);
-  const TSNode parent = ts_node_parent(node);
-  bool overloaded = false;
-  for (uint32_t i = 0; !ts_node_is_null(parent) && i < ts_node_named_child_count(parent) && !overloaded; ++i) {
-    const TSNode other = ts_node_named_child(parent, i);
-    overloaded =
-        !ts_node_eq(other, node) && std::string(ts_node_type(other)) == ts_node_type(node) && reader.fieldText(other, Field::name) == name;
-  }
-  if (!overloaded) return bare;
+std::string SignatureBinder::identityOf(const drift::core::parse::TreeReader& reader, TSNode node, const std::string& bare,
+                                        const Overloads& overloads) {
+  if (!overloads.of(reader, node)) return bare;
   std::vector<std::string> types;
   for (uint32_t i = 0; i < ts_node_named_child_count(node); ++i) {
     const TSNode parameters = ts_node_named_child(node, i);

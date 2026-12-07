@@ -17,7 +17,7 @@ using drift::core::text::join;
 using parse::Field;
 
 void MemberBinder::bind(TSNode m, const BindContext& ctx, const model::Entity& cls, const std::vector<std::string>& params,
-                        const std::set<std::string>& operators) const {
+                        const std::set<std::string>& operators, const Overloads& overloads) const {
   const drift::core::finding::Location loc = ctx.locationOf(m);
   const std::string scope = cls.scope;
   model::Entity member;
@@ -38,7 +38,7 @@ void MemberBinder::bind(TSNode m, const BindContext& ctx, const model::Entity& c
   } else {
     member.kind = TreeReader::is(m, "method") ? model::Kind::Method : model::Kind::Attribute;
     member.name = ctx.reader.fieldText(m, Field::name);
-    member.id = TreeReader::is(m, "method") ? SignatureBinder::identityOf(ctx.reader, m, cls.id + "::" + member.name)  // DS-455
+    member.id = TreeReader::is(m, "method") ? SignatureBinder::identityOf(ctx.reader, m, cls.id + "::" + member.name, overloads)  // DS-455
                                             : cls.id + "::" + member.name;
     member.fields["visibility"] = ctx.reader.fieldText(m, Field::visibility);
   }
