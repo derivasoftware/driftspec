@@ -3,7 +3,7 @@
 // here links the engine: the binary, its arguments, its output, its exit code.
 #include <gtest/gtest.h>
 
-#include "budget.hpp"
+#include "Budget.hpp"
 #ifndef _WIN32
 #include <sys/resource.h>
 #include <sys/wait.h>
@@ -745,9 +745,9 @@ TEST_F(TestQualification, AHundredClassesCheckAndDrawWithinTheirInstructionBudge
     if (const auto diagram = args.find(" -f svg"); diagram != std::string::npos)
       command += " " + args.substr(args.rfind(' ', diagram - 1) + 1, diagram - args.rfind(' ', diagram - 1) - 1);
     Outcome run;
-    const budget::Count counted = budget::instructions([&] { run = ds(args); });
+    const drift::ds::test::BudgetCount counted = drift::ds::test::Budget::count([&] { run = ds(args); });
     EXPECT_FALSE(run.out.empty()) << command;
-    if (const std::string why = budget::why_not(counted); !why.empty()) {
+    if (const std::string why = drift::ds::test::Budget::whyNot(counted); !why.empty()) {
       skipped = why;
       continue;
     }

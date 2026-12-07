@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-#include "budget.hpp"
+#include "Budget.hpp"
 #include "drift/core/parse/Parser.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
@@ -388,8 +388,8 @@ constexpr std::uint64_t kDefinitionFromItsCheapestLiteralBudget = 115'000'000;  
 constexpr std::uint64_t kEachTupleOnceBudget = 120'000'000;                     // measured 81.0 million
 
 // REQ-00348-1: a never rule ranging over every pair of 600 classes (360,000 bindings) whose claim answers from five
-// inherits facts is answered from its claim's side: decided within the hundred milliseconds a command has (CST-00001-2),
-// where walking its ranges took about 330 ms on the same machine (DS-707).
+// inherits facts is answered from its claim's side: decided within its budget of instructions (CST-00001-3), where
+// walking its ranges took about ten times as long (330 ms against 30, DS-707).
 TEST_F(TestRuleEvaluation, ANeverOverEveryPairOfAWideRangeIsAnsweredFromItsFewClaimFacts) {
 #ifdef DS_EVIDENCE_BUILD
   GTEST_SKIP() << "the evidence build counts no budget; cpp-test counts it";
@@ -399,9 +399,9 @@ TEST_F(TestRuleEvaluation, ANeverOverEveryPairOfAWideRangeIsAnsweredFromItsFewCl
   for (int i = 0; i < 600; ++i) ws << "    class C" << i << (i < 5 ? " : C" + std::to_string(i + 1) : "") << " { }\n";
   ws << "    rule no-class-inherits-another {\n      title: no class inherits another\n      @requirement REQ-00001-1\n"
      << "      for class c in p, class x in p\n      never c inherits x\n    }\n  }\n}\n";
-  const budget::Count run = budget::instructions([&] { load(ws.str()); });
+  const drift::ds::test::BudgetCount run = drift::ds::test::Budget::count([&] { load(ws.str()); });
   EXPECT_EQ(messages("E-RULE-BROKEN").size(), 5u);
-  if (const std::string why = budget::why_not(run); !why.empty()) GTEST_SKIP() << why;
+  if (const std::string why = drift::ds::test::Budget::whyNot(run); !why.empty()) GTEST_SKIP() << why;
   RecordProperty("instructions", std::to_string(run.instructions));
   EXPECT_LT(run.instructions, kNeverOverEveryPairBudget)
       << "a never rule over 360,000 bindings with 5 claim facts executed " << run.instructions << " instructions";
@@ -430,9 +430,9 @@ TEST_F(TestRuleEvaluation, ASmallBoxIsWalkedBeforeAWideRelation) {
   drift::ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds", ws.str()));
   const auto checker = drift::ds::check::CheckerFactory::make(model, metamodel);
-  const budget::Count run = budget::instructions([&] { checker->run(binder.notes()); });
+  const drift::ds::test::BudgetCount run = drift::ds::test::Budget::count([&] { checker->run(binder.notes()); });
   EXPECT_EQ(messages("E-RULE-BROKEN").size(), 5u);
-  if (const std::string why = budget::why_not(run); !why.empty()) GTEST_SKIP() << why;
+  if (const std::string why = drift::ds::test::Budget::whyNot(run); !why.empty()) GTEST_SKIP() << why;
   RecordProperty("instructions", std::to_string(run.instructions));
   EXPECT_LT(run.instructions, kSmallBoxBeforeAWideRelationBudget)
       << "a rule over 600 small boxes and a wide relation executed " << run.instructions << " instructions";
@@ -457,9 +457,9 @@ TEST_F(TestRuleEvaluation, ADefinitionIsSolvedFromItsCheapestLiteral) {
   drift::ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds", ws.str()));
   const auto checker = drift::ds::check::CheckerFactory::make(model, metamodel);
-  const budget::Count run = budget::instructions([&] { checker->run(binder.notes()); });
+  const drift::ds::test::BudgetCount run = drift::ds::test::Budget::count([&] { checker->run(binder.notes()); });
   EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
-  if (const std::string why = budget::why_not(run); !why.empty()) GTEST_SKIP() << why;
+  if (const std::string why = drift::ds::test::Budget::whyNot(run); !why.empty()) GTEST_SKIP() << why;
   RecordProperty("instructions", std::to_string(run.instructions));
   EXPECT_LT(run.instructions, kDefinitionFromItsCheapestLiteralBudget)
       << "a definition over 1,200 facts and a wide box executed " << run.instructions << " instructions";
@@ -618,9 +618,9 @@ TEST_F(TestRuleEvaluation, EachTupleOfADefinitionIsFoundOnce) {
   drift::ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds", ws.str()));
   const auto checker = drift::ds::check::CheckerFactory::make(model, metamodel);
-  const budget::Count run = budget::instructions([&] { checker->run(binder.notes()); });
+  const drift::ds::test::BudgetCount run = drift::ds::test::Budget::count([&] { checker->run(binder.notes()); });
   EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);
-  if (const std::string why = budget::why_not(run); !why.empty()) GTEST_SKIP() << why;
+  if (const std::string why = drift::ds::test::Budget::whyNot(run); !why.empty()) GTEST_SKIP() << why;
   RecordProperty("instructions", std::to_string(run.instructions));
   EXPECT_LT(run.instructions, kEachTupleOnceBudget) << "a definition of 1,200 tuples executed " << run.instructions << " instructions";
 }

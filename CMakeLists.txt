@@ -321,10 +321,11 @@ endif()
 # prueba's instruction counter (DDEV-1655): the performance budgets count
 # executed instructions, not milliseconds. prueba is the fleet's private test
 # harness, so an outsider's build has no copy: the tests take its header when
-# this build is pointed at one, and the budgets skip naming the reason when it
-# is not (tests/support/budget.hpp).
+# this build is pointed at one (GitLab CI points it at the pinned prueba wheel,
+# .prueba in .gitlab-ci.yml), and the budgets skip naming the reason when it is
+# not (tests/support/Budget.hpp).
 set(PRUEBA_INCLUDE_DIR
-    ""
+    "$ENV{PRUEBA_INCLUDE_DIR}"
     CACHE
       PATH
       "prueba's C++ include directory (<prueba>/src/prueba/include), for the instruction budgets"
