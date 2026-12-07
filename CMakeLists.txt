@@ -3,7 +3,7 @@
 # ASIL-bound (argos.toml: NA) and argos-implementation-cpp14 reads C++17 fine
 # (hyperstereo precedent).
 
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.21) # driftcore asks for 3.21 (DS-914)
 project(driftspec LANGUAGES C CXX)
 
 option(DS_PYTHON
@@ -137,7 +137,7 @@ endif()
 # driftcore::tree_sitter, from the pin declared above, and its own build options
 # stay its own. driftspec parses, lays out, draws and writes through it.
 fleet_package(driftcore PUBLIC https://github.com/derivasoftware/driftcore.git
-              PIN 2e02c10c8a09af866648b35de75ffe1962504405)
+              PIN b931d65bb02218fb12a25bf1355431e675f1d4cf)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
