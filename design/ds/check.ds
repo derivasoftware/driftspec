@@ -994,8 +994,8 @@ module ds {
         the machine, as a time does. A cheaper step (ids for texts, DS-765, or flat sets, DS-770) is not counted here.
         Proved: CI counted 1,342,001 steps for 5,886 entities on 2026-12-03, 228 each, under the ceiling of 250. Not
         proved: that losing one given gain passes 250. The counts with each gain switched off were not taken.
-        Four gains have a test of their own, none of them by steps: by instructions DS-707 (VER-00409-2), DS-768 (VER-00720-1) and
-        DS-769 (VER-00721-1), and by instructions and the order of the answers DS-766 (VER-00718-1).
+        Four gains have a test of their own, none of them by steps: by time DS-707 (VER-00409-1), DS-768 (VER-00720-1) and
+        DS-769 (VER-00721-1), and by time and the order of the answers DS-766 (VER-00718-1).
     }
 
     verification VER-00719-1 {
