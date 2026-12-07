@@ -232,9 +232,9 @@ service::Outcome SkillCommand::run() const {
   if (dir.empty()) {
     const std::string home = Disk::home();
     if (home.empty()) return {"bad-usage", "no home folder to install the skill in (HOME is not set): say where with --dir"};
-    dir = home + "/.claude/skills/driftspec";
+    dir = Disk::inside(Disk::inside(Disk::inside(home, ".claude"), "skills"), "driftspec");
   }
-  const std::string file = dir + "/SKILL.md";
+  const std::string file = Disk::inside(dir, "SKILL.md");  // the system's own separator: never ...\\skills/SKILL.md (DS-915)
   if (!Disk::makeFolder(dir) || !Output(file).write(sink->result())) return {"unwritten", "cannot write " + file};
   Output().write(file + "\n");  // where it went, for the agent or the person who asked
   return outcome;

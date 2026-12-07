@@ -1,5 +1,6 @@
 #include "drift/ds/render/Drawings.hpp"
 
+#include <filesystem>
 #include <map>
 #include <optional>
 
@@ -44,7 +45,9 @@ std::map<std::string, std::string> Drawings::of(const model::Model& model, const
 // the same drawing from any folder, and an absolute path never leaves the machine in it
 void Drawings::fromWorkspace(const std::string& workspace, drift::core::render::IrDocument& out_document) {
   if (workspace.empty()) return;
-  const std::string folder = workspace.back() == '/' ? workspace : workspace + "/";
+  // as the files are named, with '/' on every system (DS-915): on Windows the door may be given C:\\x\\shop
+  const std::string given = std::filesystem::path(workspace).generic_string();
+  const std::string folder = given.back() == '/' ? given : given + "/";
   const auto cut = [&folder](std::map<std::string, std::string>& refs) {
     const auto at = refs.find("location");
     if (at != refs.end() && at->second.rfind(folder, 0) == 0) at->second.erase(0, folder.size());

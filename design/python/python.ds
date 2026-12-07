@@ -198,7 +198,7 @@ package driftspec@driftspec {
         tests/integration/python/test_lsp.py::TestANewBuffer::test_is_a_design_of_its_own_until_it_is_closed
     }
     verification VER-00788-1 {
-      status: draft
+      status: approved
       title: Integration tests find a Windows path and a Windows file URI taken for a file and turned into each other, and a buffer that is no file still none (DS-844)
       method: test
       tests:
