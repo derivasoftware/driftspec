@@ -9,6 +9,7 @@
 #include "drift/ds/machine/Calls.hpp"
 #include "drift/ds/machine/Context.hpp"
 #include "drift/ds/machine/Jump.hpp"
+#include "drift/ds/machine/Senders.hpp"
 #include "drift/ds/machine/StateRule.hpp"
 #include "drift/ds/machine/Subject.hpp"
 #include "drift/ds/machine/WrittenFields.hpp"
@@ -171,6 +172,19 @@ std::vector<Call> Machine::misfitsOnNamedPaths() const {
   const Calls walk(model_, subject_, jumps, everyState);
   for (const auto& pair : model_.entities())
     if (pair.second.kind == model::Kind::Sequence) walk.onNamedPaths(pair.second, out);
+  return out;
+}
+
+Walked Machine::walked(const Senders& senders) const {
+  Walked out;
+  const std::vector<Jump> jumps = Jump::of(machine_);
+  if (jumps.empty()) return out;
+  const std::vector<std::string> everyState = states();
+  const Calls walk(model_, subject_, jumps, everyState);
+  for (const model::Entity* sequence : senders.of(subject_)) {
+    walk.of(*sequence, out.calls);
+    walk.onNamedPaths(*sequence, out.misfitsOnNamedPaths);
+  }
   return out;
 }
 

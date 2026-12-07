@@ -10,6 +10,7 @@
 #include "drift/ds/machine/Calls.hpp"
 #include "drift/ds/machine/Jump.hpp"
 #include "drift/ds/machine/Machine.hpp"
+#include "drift/ds/machine/Senders.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
@@ -92,6 +93,66 @@ TEST_F(TestCallsWalk, ACallThatDoesNotFitOnANamedPathIsFoundWithItsScenario) {
   const auto misfits = drift::ds::machine::Machine(model, machine).misfitsOnNamedPaths();
   ASSERT_EQ(misfits.size(), 1u);
   EXPECT_EQ(misfits[0].message, found[0].message);
+}
+
+const char* const kSenders =
+    "    class Clock {\n"
+    "      + tick() -> none\n"
+    "    }\n"
+    "    class Desk {\n"
+    "      - owns order: Order\n"
+    "      - owns clock: Clock\n"
+    "      + run() -> none\n"
+    "      + wait() -> none\n"
+    "      + idle() -> none\n"
+    "    }\n"
+    "    sequence Desk::run {\n"
+    "      self -> clock.tick()\n"
+    "      opt paid / paid {\n"
+    "        self -> order.pay()\n"
+    "      }\n"
+    "      self -> order.ship()\n"
+    "      opt again / twice {\n"
+    "        self -> order.ship()\n"
+    "      }\n"
+    "    }\n"
+    "    sequence Desk::wait {\n"
+    "      self -> clock.tick()\n"
+    "    }\n"
+    "    sequence Order::ship {\n"
+    "      self -> self.pay()\n"
+    "    }\n";
+
+/// Only the behaviours that send a message to a subject are walked for its machine (DS-925): one to a member
+/// named by its type, one to self by the behaviour's holder, wherever in the behaviour it is written.
+TEST_F(TestCallsWalk, TheBehavioursThatSendToASubjectAreThoseThatMessageIt) {
+  load(std::string(kOrder) + kSenders);
+  const drift::ds::machine::Senders senders(model);
+  std::vector<std::string> order;
+  for (const auto* sequence : senders.of("p@m::Order")) order.push_back(sequence->id);
+  EXPECT_EQ(order, (std::vector<std::string>{"p@m::Desk::run::sequence", "p@m::Order::ship::sequence"}));
+  std::vector<std::string> clock;
+  for (const auto* sequence : senders.of("p@m::Clock")) clock.push_back(sequence->id);
+  EXPECT_EQ(clock, (std::vector<std::string>{"p@m::Desk::run::sequence", "p@m::Desk::wait::sequence"}));
+  EXPECT_TRUE(senders.of("p@m::Desk").empty());  // Desk::idle is written nowhere, and nothing messages a Desk
+}
+
+/// One walk over the senders says what the two walks over every behaviour say, in the same order (DS-925).
+TEST_F(TestCallsWalk, OneWalkOverTheSendersSaysWhatBothWalksOverEveryBehaviourSay) {
+  load(std::string(kOrder) + kSenders);
+  const drift::ds::machine::Machine machine(model, *model.find("p@m::Order::state"));
+  const drift::ds::machine::Walked walked = machine.walked(drift::ds::machine::Senders(model));
+  const auto same = [](const std::vector<drift::ds::machine::Call>& a, const std::vector<drift::ds::machine::Call>& b) {
+    if (a.size() != b.size()) return false;
+    for (std::size_t i = 0; i < a.size(); ++i)
+      if (a[i].behaviour != b[i].behaviour || a[i].message != b[i].message || a[i].from != b[i].from || a[i].fits != b[i].fits)
+        return false;
+    return true;
+  };
+  EXPECT_EQ(machine.calls().size(), 4u);  // pay, ship, ship of Desk::run; pay of Order::ship; none of Clock
+  EXPECT_TRUE(same(walked.calls, machine.calls()));
+  EXPECT_FALSE(machine.misfitsOnNamedPaths().empty());
+  EXPECT_TRUE(same(walked.misfitsOnNamedPaths, machine.misfitsOnNamedPaths()));
 }
 
 }  // namespace

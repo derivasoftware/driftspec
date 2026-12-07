@@ -4,6 +4,7 @@
 
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/machine/Machine.hpp"
+#include "drift/ds/machine/Senders.hpp"
 
 namespace drift {
 namespace ds {
@@ -24,15 +25,17 @@ CallOrder::CallOrder(const Context& context) : context_(&context) {}
 std::vector<drift::core::finding::Finding> CallOrder::check() {
   std::vector<drift::core::finding::Finding> found;
   const model::Model& model = context_->model();
+  const machine::Senders senders(model);  // read once for every machine, not each machine every behaviour (DS-925)
   for (const auto& pair : model.entities()) {
     const model::Entity& e = pair.second;
     if (e.kind != model::Kind::State || e.transitions.empty()) continue;
     const machine::Machine written(model, e);
+    const machine::Walked walked = written.walked(senders);
     std::vector<machine::Call> misfits;
     std::set<std::string> said;  // a call that fits on no path is said once, of its behaviour
-    for (const machine::Call& call : written.calls())
+    for (const machine::Call& call : walked.calls)
       if (!call.fits && said.insert(call.message).second) misfits.push_back(call);
-    for (const machine::Call& call : written.misfitsOnNamedPaths())
+    for (const machine::Call& call : walked.misfitsOnNamedPaths)
       if (!said.count(call.message)) misfits.push_back(call);
     for (const machine::Call& call : misfits) {
       const model::Entity* message = model.find(call.message);
