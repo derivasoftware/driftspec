@@ -57,7 +57,7 @@ drift::ds::api::Files filesOf(const std::string& dir) {
     std::ifstream in(e.path(), std::ios::binary);
     std::stringstream text;
     text << in.rdbuf();
-    out[e.path().string()] = text.str();
+    out[e.path().generic_string()] = text.str();  // named as ds names them, with '/' on Windows too (DS-917)
   }
   return out;
 }

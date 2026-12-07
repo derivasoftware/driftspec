@@ -201,6 +201,7 @@ TEST_F(ExitCodes, ADrawingNamesItsFilesFromTheWorkspace) {
          "diagram REQ_P {\n  kind: requirement\n  include: p@*\n}\n"
          "diagram SEQ_Go {\n  kind: sequence\n  include: p@m::A::go\n}\n";
   const std::string absolute = std::filesystem::absolute(dir).string();
+  const std::string generic = std::filesystem::absolute(dir).generic_string();
   const auto cwd = std::filesystem::current_path();
   std::filesystem::current_path(root);
   for (const std::string diagram : {"REQ_P", "SEQ_Go"})
@@ -211,9 +212,11 @@ TEST_F(ExitCodes, ADrawingNamesItsFilesFromTheWorkspace) {
       EXPECT_EQ(relative.code, 0) << diagram << " " << format;
       EXPECT_EQ(relative.out, whole.out) << diagram << " " << format;
       EXPECT_EQ(whole.out.find(absolute), std::string::npos) << diagram << " " << format;
+      EXPECT_EQ(whole.out.find(generic), std::string::npos) << diagram << " " << format;  // nor with '/' (DS-917)
       if (format == "svg") EXPECT_NE(relative.out.find("\"inner/a.ds:"), std::string::npos) << diagram << relative.out.substr(0, 400);
     }
-  EXPECT_NE(run({"ds", "check", absolute}).out.find(absolute), std::string::npos) << "a finding still names it as given";
+  // as given, written with '/' as ds writes every file's name, on Windows too (DS-917)
+  EXPECT_NE(run({"ds", "check", absolute}).out.find(generic), std::string::npos) << "a finding still names it as given";
   std::filesystem::current_path(cwd);
 }
 
