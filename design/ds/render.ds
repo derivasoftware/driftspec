@@ -42,11 +42,13 @@ module ds {
       text:
         ds render, its viewer page and a walkthrough's cards, and the engine made over a folder, all alike: the same design
         gives the same drawing from any folder and by any path to it. A door handed files by name, with no folder, keeps
-        their names. Findings still name files as the workspace was given.
+        their names. Findings still name files as the workspace was given. On every system a file is named with '/'
+        between its folders, Windows too, and a workspace given with '\\' is cut off its files alike.
       rationale:
         An SVG carried /home/<user>/.../shop.ds:61, a local path that left the machine with it, and CI's drawing never
         equalled a local one (DIA-13, DS-850). Named in one place, a card stays what render draws and the command line's
-        page stays the engine's (code-f3, option B).
+        page stays the engine's (code-f3, option B). DS-917: on Windows a drawing named shop\\inner\\a.ds, and one made
+        from an absolute workspace kept C:\\Users\\... whole.
       verification VER-00763-1 {
         status: approved
         title: Integration tests confirm a drawing is the same by a relative and an absolute path and names its files from the workspace, and the command line's page is the engine's made over the same folder

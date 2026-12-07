@@ -75,7 +75,8 @@ class Query : public IQuery {
   static bool isFile(const std::string& subject);                                          // a subject that names a file: ends in .ds
   std::vector<std::string> nearTo(const std::string& name) const;                          // identities ending in the name, for a hint
   Answer entityAnswer(const model::Entity& entity, const std::string& detail) const;       // an entity, its kind by name
-  static bool endsWith(const std::string& text, const std::string& suffix);                // a finding's file, the one asked
+  static bool namesFile(std::string file, std::string asked);                // a finding's file is the one asked, '\\' or '/' (DS-917)
+  static bool endsWith(const std::string& text, const std::string& suffix);  // a finding's file, the one asked
   const model::Model& model_;
   const model::Metamodel& metamodel_;
 };

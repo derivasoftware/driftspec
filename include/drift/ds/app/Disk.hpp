@@ -31,6 +31,8 @@ class Disk {
   static std::string home();
   /// What a workspace's page is titled after: the last name of its path, the slashes after it left out.
   static std::string titleOf(std::string dir);
+  /// The path of `name` inside `dir`, written as the system writes paths: '\\' between them on Windows (DS-915).
+  static std::string inside(const std::string& dir, const std::string& name);
 };
 
 }  // namespace app

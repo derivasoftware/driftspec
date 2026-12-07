@@ -40,7 +40,8 @@ std::string Disk::whyNoWorkspace(const std::string& dir) {
 api::Files Disk::files(const std::string& dir) {
   std::vector<std::string> paths;
   for (const auto& entry : std::filesystem::recursive_directory_iterator(dir))
-    if (entry.is_regular_file() && entry.path().extension() == ".ds") paths.push_back(entry.path().string());
+    // named with '/' on every system: a file's name in a finding or a drawing is the same on Windows (DS-915)
+    if (entry.is_regular_file() && entry.path().extension() == ".ds") paths.push_back(entry.path().generic_string());
   std::sort(paths.begin(), paths.end());
   api::Files files;
   for (const auto& path : paths) {
@@ -52,6 +53,8 @@ api::Files Disk::files(const std::string& dir) {
   }
   return files;
 }
+
+std::string Disk::inside(const std::string& dir, const std::string& name) { return (std::filesystem::path(dir) / name).string(); }
 
 bool Disk::readable(const std::string& path) { return static_cast<bool>(std::ifstream(path)); }
 
@@ -75,6 +78,7 @@ std::string Disk::read(const std::string& path) {
 }
 
 std::string Disk::titleOf(std::string dir) {
+  dir = std::filesystem::path(dir).generic_string();  // Windows' '\\' too (DS-915)
   while (dir.size() > 1 && dir.back() == '/') dir.pop_back();
   const auto slash = dir.find_last_of('/');
   return slash == std::string::npos ? dir : dir.substr(slash + 1);

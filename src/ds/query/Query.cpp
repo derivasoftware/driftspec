@@ -130,6 +130,13 @@ Answer Query::entityAnswer(const model::Entity& entity, const std::string& detai
   return {metamodel_.nameOf(entity.kind), entity.id, detail};
 }
 
+// a file asked with '\\' between its folders, as Windows writes a path, is the file named with '/' (DS-917)
+bool Query::namesFile(std::string file, std::string asked) {
+  std::replace(file.begin(), file.end(), '\\', '/');
+  std::replace(asked.begin(), asked.end(), '\\', '/');
+  return endsWith(file, asked);
+}
+
 bool Query::endsWith(const std::string& text, const std::string& suffix) {
   return text.size() >= suffix.size() && text.compare(text.size() - suffix.size(), suffix.size(), suffix) == 0;
 }
@@ -269,7 +276,7 @@ std::vector<Answer> Query::findings(const std::string& subject) const {
   // a file as today (DS-436 keeps it), or an identity: what lies on the entity or on anything it holds
   std::vector<Answer> out;
   for (const auto& f : model_.findings()) {
-    if (!subject.empty() && (isFile(subject) ? !endsWith(f.location.file, subject) : !within(f.location, subject))) continue;
+    if (!subject.empty() && (isFile(subject) ? !namesFile(f.location.file, subject) : !within(f.location, subject))) continue;
     out.push_back({f.code, f.location.file + ":" + std::to_string(f.location.line) + ":" + std::to_string(f.location.column), f.message});
   }
   return out;
@@ -280,7 +287,7 @@ std::vector<Answer> Query::findings(const std::string& subject) const {
 std::vector<Answer> Query::coverage(const std::string& subject) const {
   std::vector<Answer> out;
   for (const auto& f : model_.coverage()) {
-    if (!subject.empty() && (isFile(subject) ? !endsWith(f.location.file, subject)
+    if (!subject.empty() && (isFile(subject) ? !namesFile(f.location.file, subject)
                                              : f.message.find(subject) == std::string::npos && !within(f.location, subject)))
       continue;
     out.push_back({f.code, f.location.file + ":" + std::to_string(f.location.line) + ":" + std::to_string(f.location.column), f.message});
