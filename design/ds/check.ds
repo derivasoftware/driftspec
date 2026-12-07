@@ -1023,9 +1023,9 @@ module ds {
         CST-00021-1, whose six hundred and twenty thousand let all of that be lost unseen.
     }
 
-    verification VER-00424-1 {
+    verification VER-00424-2 {
       @constraint CST-00021-2
-      status: approved
+      status: draft
       title: An integration test counts every allocation of a check and confirms DriftSpec's design, every example, every corpus and designs generated to grow state machines, use cases and every kind of diagram stay within the budget per entity
       method: test
       tests:
