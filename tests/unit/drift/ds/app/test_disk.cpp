@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <stdexcept>
 #include <string>
 
@@ -69,8 +70,27 @@ TEST_F(TestDisk, TheFilesOfAWorkspaceAreEveryDsFileUnderItReadWholeByItsPath) {
   std::ofstream(dir / "notes.md") << "not a design\n";
   const drift::ds::api::Files files = drift::ds::app::Disk::files(dir.string());
   ASSERT_EQ(files.size(), 2u);
-  EXPECT_EQ(files.at((dir / "b" / "a.ds").string()), "package a {}\n");
-  EXPECT_EQ(files.at((dir / "z.ds").string()), "package z {}\r\n");  // as it is on the disk: the parser reads the line ends
+  EXPECT_EQ(files.at((dir / "b" / "a.ds").generic_string()), "package a {}\n");
+  EXPECT_EQ(files.at((dir / "z.ds").generic_string()), "package z {}\r\n");  // as it is on the disk: the parser reads the line ends
+}
+
+/// A file is named with '/' on every system, Windows too (DS-917): a finding or a drawing names it alike everywhere,
+/// and the files come in the same order, a/x.ds before a0.ds as '/' sorts before '0' (Windows' '\\' sorts after it).
+TEST_F(TestDisk, AFileOfAWorkspaceIsNamedWithSlashesAndInTheirOrderOnEverySystem) {
+  const auto dir = root / "ws";
+  std::filesystem::create_directories(dir / "a");
+  std::ofstream(dir / "a" / "x.ds") << "package x {}\n";
+  std::ofstream(dir / "a0.ds") << "package y {}\n";
+  const drift::ds::api::Files files = drift::ds::app::Disk::files(dir.string());
+  ASSERT_EQ(files.size(), 2u);
+  for (const auto& [name, text] : files) EXPECT_EQ(name.find('\\'), std::string::npos) << name;
+  EXPECT_EQ(files.begin()->first, dir.generic_string() + "/a/x.ds");
+  EXPECT_EQ(std::next(files.begin())->first, dir.generic_string() + "/a0.ds");
+}
+
+/// A file inside a folder is written as the system writes a path (DS-917): never a '\\' and a '/' in one path.
+TEST_F(TestDisk, AFileInsideAFolderIsWrittenWithTheSystemsSeparator) {
+  EXPECT_EQ(drift::ds::app::Disk::inside("skills", "SKILL.md"), (std::filesystem::path("skills") / "SKILL.md").string());
 }
 
 TEST_F(TestDisk, AFileOfAWorkspaceThatCannotBeReadFails) {
@@ -97,6 +117,9 @@ TEST_F(TestDisk, ThePageIsTitledAfterTheLastNameOfThePath) {
   EXPECT_EQ(drift::ds::app::Disk::titleOf("examples/hola"), "hola");
   EXPECT_EQ(drift::ds::app::Disk::titleOf("examples/hola//"), "hola");
   EXPECT_EQ(drift::ds::app::Disk::titleOf("design"), "design");
+#ifdef _WIN32
+  EXPECT_EQ(drift::ds::app::Disk::titleOf("C:\\work\\hola\\"), "hola");  // Windows' separator too (DS-917)
+#endif
 }
 
 }  // namespace
