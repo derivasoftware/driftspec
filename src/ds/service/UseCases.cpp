@@ -203,7 +203,20 @@ std::vector<query::Answer> AskModel::ask(const model::Model& model, const std::s
   return query::Query(model, metamodel_).ask(question, subject);
 }
 
-check::Selection AskModel::needs(const model::Model&, const Request&) const { return check::Selection::every(); }
+check::Selection AskModel::stepsOf(const model::Model& bound, const std::string& question, const std::string& subject) {
+  // a question that reads no findings asks only the steps a drawing asks for (DS-932): what is declared, its
+  // relations and calls, and what the diagrams show; the findings, the coverage and what the check writes of a
+  // design (escapes, what is linked to an artefact, a behaviour's own) need every step
+  static const std::set<std::string> drawn{"coupling", "diagrams", "entities", "names", "relations", "shows", "walkthroughs"};
+  if (!drawn.count(question)) return check::Selection::every();
+  const check::Selection drawing = check::Selection::of({check::Step::Linker, check::Step::Behaviour, check::Step::Derivation});
+  const std::string id = model::Identity::ofDiagram(subject).text();
+  return question == "shows" && bound.formulas().count(id) ? drawing.with(check::Step::Rules) : drawing;  // a table: its rules' answers
+}
+
+check::Selection AskModel::needs(const model::Model& bound, const Request& request) const {
+  return stepsOf(bound, request.getOr("question", ""), request.getOr("subject", ""));
+}
 
 Outcome AskModel::run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const {
   const std::vector<query::Answer> answers = ask(model, request.get("question"), request.getOr("subject", ""));

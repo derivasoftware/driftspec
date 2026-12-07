@@ -406,6 +406,7 @@ module ds {
       + ask(model: model::Model, question: std::string, subject: std::string) -> std::vector<query::Answer>
       + name() -> std::string
       + needs(bound: model::Model, request: Request) -> check::Selection
+      + static stepsOf(bound: model::Model, question: std::string, subject: std::string) -> check::Selection   // what a question reads (DS-932)
       + run(model: model::Model, request: Request, sink: driftcore@drift@core::emit::ISink) -> Outcome fails BadRequest, driftcore@drift@core::emit::NotImplemented
     }
 

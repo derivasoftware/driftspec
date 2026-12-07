@@ -16,6 +16,7 @@
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Model.hpp"
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
+#include "drift/ds/service/UseCases.hpp"
 
 namespace drift {
 namespace ds {
@@ -91,7 +92,9 @@ Unclosed Api::unclosedBlock(const std::string& text) {
   return {};
 }
 
-check::Selection Api::stepsFor(Output output, const model::Model& bound, const std::string& diagram) {
+check::Selection Api::stepsFor(Output output, const model::Model& bound, const std::string& diagram, const std::string& question) {
+  // the answers of one question: what that question reads, the same choice its use case makes (DS-932)
+  if (output == Output::Answers && !question.empty()) return service::AskModel::stepsOf(bound, question, diagram);
   if (output != Output::Drawing) return check::Selection::every();  // findings, the model, answers and the viewer read all
   // a drawing shows relations, calls and couplings, and stereotypes; it reads no finding, coverage or breach
   check::Selection drawing = check::Selection::of({check::Step::Linker, check::Step::Behaviour, check::Step::Derivation});

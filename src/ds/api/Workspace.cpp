@@ -18,12 +18,13 @@ namespace ds {
 namespace api {
 
 Workspace Workspace::madeFor(const model::Metamodel& metamodel, const Files& files, Output output, const std::string& diagram,
-                             std::size_t jobs, const std::string& folder) {
+                             std::size_t jobs, const std::string& folder, const std::string& question) {
   Workspace made{service::UseCaseFactory(metamodel)};
   if (jobs > 1) made.executor_ = drift::core::exec::ExecutorFactory::of(jobs);  // -jN, asked for
   made.output_ = output;
   made.diagram_ = diagram;
   made.folder_ = folder;
+  made.question_ = question;
   made.given_ = true;
   made.reload(files);
   return made;
@@ -39,7 +40,7 @@ void Workspace::reload(const Files& files) {
   // made for an output: checked now, with the steps that output reads, as the Api loads it (DS-376, DS-420)
   Api api(metamodel_);
   Bound bound = api.bound(this->files());
-  selection_ = Api::stepsFor(output_, bound.model, diagram_);
+  selection_ = Api::stepsFor(output_, bound.model, diagram_, question_);
   model_ = api.checked(std::move(bound), selection_);
   stale_ = false;
   ++loads_;
