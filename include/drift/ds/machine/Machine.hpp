@@ -22,6 +22,15 @@ struct Call {
   bool fits = true;               ///< whether a jump of the machine lets the event happen from one of them
 };
 
+class Senders;
+
+/// What one walk of the behaviours finds for a machine (DS-925): every call of its events, and the calls that do not
+/// fit on the path of a scenario a branch names.
+struct Walked {
+  std::vector<Call> calls;
+  std::vector<Call> misfitsOnNamedPaths;
+};
+
 /// A state machine as its author wrote it (DS-249), read once for whoever needs it: the check that holds its
 /// rules to each other and to the structure, and the drawing. A state is computed by a rule over the context
 /// of the machine's subject: what its attributes are worth. The rules of a machine exclude each other, so
@@ -60,6 +69,9 @@ class Machine {
   std::vector<Call> calls() const;
   /// The calls that do not fit on the path of a scenario a branch names (REQ-00782-1).
   std::vector<Call> misfitsOnNamedPaths() const;
+  /// Both at once, over only the behaviours that send to its subject (DS-925): what calls() and
+  /// misfitsOnNamedPaths() say, in the same order, for a check that holds many machines.
+  Walked walked(const Senders& senders) const;
 
  private:
   /// Where a line of the machine is written: the machine's place, on that line when it is known.
