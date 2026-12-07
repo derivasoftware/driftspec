@@ -35,4 +35,4 @@ jobs:
       - name: ds runs
         run: |
           ./build/ds --version
-          ./build/ds check examples/lending | tail -1
+          ./build/ds check examples/lending
