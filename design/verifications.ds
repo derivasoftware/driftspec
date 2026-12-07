@@ -194,34 +194,37 @@ package driftspec {
       tests/system/ds/test_qualification.cpp::TestQualification.EveryKindOfDiagramIsAViewOfTheModel
   }
 
-  verification SVER-00011-3 {
-    status: approved
-    @constraint CST-00001-2
-    title: System tests confirm a hundred classes check, export and draw in under a hundred milliseconds
+  verification SVER-00011-4 {
+    status: draft
+    @constraint CST-00001-3
+    title: System tests confirm a hundred classes check, export and draw within each command's budget of instructions
     text:
       A generated workspace of a hundred classes with inheritance, ownership,
       dependencies and ten behaviours, a class diagram and a sequence diagram,
       runs ds check, ds export, ds render of each diagram as svg and of the
-      whole model each in under one hundred milliseconds. Revises
-      SVER-00011-2, whose workspace had no behaviour (DS-631).
+      whole model, each counted whole with prueba's instruction counter in a
+      Release build and held to its budget; without the counter, or on another
+      build type, the test runs the commands and skips naming the reason.
+      Revises SVER-00011-3, which timed them (DDEV-1655).
     method: test
     tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.AHundredClassesCheckAndDrawInUnderAHundredMilliseconds
+      tests/system/ds/test_qualification.cpp::TestQualification.AHundredClassesCheckAndDrawWithinTheirInstructionBudgets
       tests/system/python/test_evidence_build.py::test_every_test_file_is_compiled_with_ds_evidence_build_in_the_evidence_build
   }
 
-  verification SVER-00038-1 {
+  verification SVER-00038-2 {
     status: draft
-    @constraint CST-00001-2
-    title: A system test confirms a hundred classes load and draw in under a hundred milliseconds, and one class diagram among sixteen times the modules is drawn in under four times the time
+    @constraint CST-00001-3
+    title: A system test confirms a hundred classes load and draw within their budget of instructions, and one class diagram among sixteen times the modules costs under half again as much
     text:
       Through the Python API, as a program draws every diagram of a design: a workspace of a hundred and two classes
-      is loaded and one of its class diagrams drawn in under a hundred milliseconds, the fastest of three; then the first module's class diagram is drawn
-      among a hundred modules and among sixteen hundred: the same drawing, and the fastest of thirty drawings in the
-      larger is under four times the smaller's. Each drawing used to ask every entity of the model (DS-931).
+      is loaded and one of its class diagrams drawn within 55 million instructions, counted with prueba; then the first
+      module's class diagram is drawn among a hundred modules and among sixteen hundred: the same drawing, and the
+      larger's count under one and a half times the smaller's. Each drawing used to ask every entity of the model
+      (DS-931). Revises SVER-00038-1, which timed them (DDEV-1655).
     method: test
     tests:
-      tests/system/python/test_drawing_cost.py::test_one_class_diagram_is_drawn_in_the_same_time_whatever_the_size_of_the_design
+      tests/system/python/test_drawing_cost.py::test_one_class_diagram_is_drawn_at_the_same_cost_whatever_the_size_of_the_design
   }
 
   verification SVER-00013-2 {

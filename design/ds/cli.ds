@@ -8,7 +8,7 @@ module ds {
     kind: cli
     transport: process
     encoding: utf-8 text
-    @constraint CST-00001-2
+    @constraint CST-00001-3
 
     operation check(workspace: path) -> none : UC-00001-1 {
       @requirement SREQ-00002-1
