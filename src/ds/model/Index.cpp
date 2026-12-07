@@ -87,6 +87,18 @@ void Index::visitAll(const std::function<void(const Relation&)>& visit) const {
   for (const Relation& r : model_.relations_) visit(r);
 }
 
+void Index::visitReaching(const std::set<std::string>& ids, const std::function<void(const Relation&)>& visit) const {
+  // each identity's positions are in the order stated, and a relation reaches one identity: together, sorted, they
+  // are the model's order again, each relation once
+  std::vector<std::size_t> positions;
+  for (const auto& id : ids) {
+    const auto found = model_.indexed_.to.find(id);
+    if (found != model_.indexed_.to.end()) positions.insert(positions.end(), found->second.begin(), found->second.end());
+  }
+  std::sort(positions.begin(), positions.end());
+  for (const std::size_t position : positions) visit(model_.relations_[position]);
+}
+
 void Index::visitOfKind(const std::string& kind, const std::function<void(const Relation&)>& visit) const {
   const auto found = model_.indexed_.kind.find(kind);
   if (found == model_.indexed_.kind.end()) return;

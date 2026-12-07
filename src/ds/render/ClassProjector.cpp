@@ -151,33 +151,35 @@ drift::core::render::IrDocument ClassProjector::project(const model::Entity& ent
     }
   }
 
-  // relations: lifted from members to their class; one edge per (from, to, kind, label)
+  // relations: lifted from members to their class; one edge per (from, to, kind, label). An edge reaches a box
+  // drawn, so only the relations that reach one are read, in the model's order, in place (DS-929): a pass over
+  // every relation of the model, copied, cost each class diagram the size of the whole design
   std::set<std::string> drawn;
-  for (const auto& r : model_.index().all()) {
+  model_.index().visitReaching(placed, [&](const model::Relation& r) {
     std::string kind = edgeKind(r.kind);  // drawn as written: inheriting is inheritance (DS-301)
-    if (kind.empty()) continue;
+    if (kind.empty()) return;
     const model::Entity* from = model_.find(r.from);
     const model::Entity* to = model_.find(r.to);
-    if (!from || !to) continue;
+    if (!from || !to) return;
     if (to->kind == model::Kind::Enum && kind == "composition") kind = "association";  // a value has no lifetime to own
     const std::string fromClass = query::ClassBoxes::drawnFrom(model_, *from);         // a behaviour's relation is its subject's (DS-219)
-    if (!placed.count(fromClass) || !placed.count(r.to)) continue;
+    if (!placed.count(fromClass)) return;
     const bool held = r.kind == "owns" || r.kind == "refs" || r.kind == "shares";
-    if (fromClass == r.to && !held) continue;  // of itself a class shows what it holds, not what it uses (DS-845)
+    if (fromClass == r.to && !held) return;  // of itself a class shows what it holds, not what it uses (DS-845)
     std::string label;
     if (held) {
       if (shows("ownership")) label = from->name;
       if (shows("multiplicity") && !r.multiplicity.empty()) label += (label.empty() ? "" : " ") + r.multiplicity;
     } else if (r.kind == "bounded-by") {
-      label = "T: " + model_.find(r.to)->name;
+      label = "T: " + to->name;
     }
     const std::string key = fromClass + "|" + r.to + "|" + kind + "|" + label;
-    if (!drawn.insert(key).second) continue;
+    if (!drawn.insert(key).second) return;
     drift::core::render::IrEdge edge = drift::core::render::IrEdge::between(fromClass, r.to, kind);
     edge.label = label;
     edge.refs["bond"] = axis::Cut::bondOf(r.kind);  // what it reads as between boxes, once lifted (DS-230)
     out.edges.push_back(edge);
-  }
+  });
   // what a box does counts as much as what it declares, with or without open: (DS-219): its behaviours cross
   // boxes too. Types alone would leave an interface unconnected to what handles it
   for (const auto& r : model_.index().ofKinds({"couples-transient", "couples-structural"})) {
