@@ -21,6 +21,7 @@
 #include "drift/ds/query/Filter.hpp"
 #include "drift/ds/render/IrExport.hpp"
 #include "drift/ds/render/Look.hpp"
+#include "drift/ds/render/TourProjector.hpp"
 
 namespace {
 
@@ -195,6 +196,28 @@ TEST_F(TestTour, DepthCountsTheCallsInsideTheTourOwnBoxAndNoCallPastItsEdge) {
   }
   sale.fields["close"] = "module";
   EXPECT_FALSE(drift::ds::axis::Cut(detail, metamodel, sale).follows(charge, 2));  // the till's module is past the desk's edge
+}
+
+TEST_F(TestTour, DrawnDepthOpensTheCallInsideTheBoxOneLevelAtATime) {
+  // the same sale drawn end to end: the walker spends a level on each call it opens. At depth 0 the till's charge is
+  // drawn as a call and not opened; at depth 1 it is, and its call out to the bank's gateway is drawn. The counter's
+  // take, past the edge, is drawn as a call at both (that it is never opened is the test above: on a package drawing
+  // its insides are calls within one box, which draw nothing) (DS-944)
+  drift::ds::model::Entity sale = *detail.find("diagram:TOUR_Modules");
+  sale.fields["include"] = "shop@sales@desk::Desk::sell";
+  sale.fields["close"] = "package";
+  const auto calls = [&](const std::string& depth) {
+    sale.fields["depth"] = depth;
+    std::set<std::string> out;
+    for (const auto& e : drift::ds::render::TourProjector(detail, metamodel).project(sale).edges)
+      if (e.part == "sequence") out.insert(e.label);
+    return out;
+  };
+  const std::set<std::string> shut = calls("0"), open = calls("1");
+  EXPECT_FALSE(shut.count("gateway::pay(amount)"));
+  EXPECT_TRUE(open.count("gateway::pay(amount)"));
+  EXPECT_TRUE(shut.count("counter::take(item)"));
+  EXPECT_TRUE(open.count("counter::take(item)"));
 }
 
 TEST_F(TestTour, TheQueryShowsWhoTakesPart) {
