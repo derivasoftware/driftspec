@@ -11,6 +11,7 @@
 #include "drift/core/render/Svg.hpp"
 #include "drift/core/render/Text.hpp"
 #include "drift/core/theme/Theme.hpp"
+#include "drift/ds/axis/Cut.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
 #include "drift/ds/check/Steps.hpp"
@@ -150,6 +151,22 @@ TEST_F(TestTour, ABoxNamedInAScenarioTakesPartAsOneBoxWithNoCutWritten) {
   bool joined = false;
   for (const auto& e : tour["edges"]) joined = joined || (e["part"] == "boxes" && e["from"] == "shop@sales" && e["to"] == "shop@warehouse");
   EXPECT_TRUE(joined);
+}
+
+TEST_F(TestTour, AnUnfoldOpensACallPastTheEdgeAndDepthCountsOnlyInsideTheBox) {
+  // the call out of the shell into the sales: not followed on the cut alone, nor with any depth: written, and followed
+  // once an unfold: names it, an explicit request to open it (DS-944)
+  const std::string sell = "shop@sales@desk::Desk::sell";
+  drift::ds::model::Entity tour = *detail.find("diagram:TOUR_Modules");
+  EXPECT_FALSE(drift::ds::axis::Cut(detail, metamodel, tour).follows(sell, 3));
+  tour.fields["depth"] = "3";
+  EXPECT_FALSE(drift::ds::axis::Cut(detail, metamodel, tour).follows(sell, 3));
+  tour.fields["unfold"] = "shop@sales";
+  EXPECT_TRUE(drift::ds::axis::Cut(detail, metamodel, tour).follows(sell, 3));
+  // and a sequence of the same fields, which is no tour, follows it as it did
+  drift::ds::model::Entity sequence = *detail.find("diagram:TOUR_Modules");
+  sequence.fields["kind"] = "sequence";
+  EXPECT_TRUE(drift::ds::axis::Cut(detail, metamodel, sequence).follows(sell, 3));
 }
 
 TEST_F(TestTour, TheQueryShowsWhoTakesPart) {
