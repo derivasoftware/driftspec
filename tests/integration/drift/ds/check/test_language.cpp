@@ -76,4 +76,23 @@ TEST_F(TestLanguage, AnyLanguageMayBeSaidAndANameThatIsNoneOrAMisspellingOrTwoAt
   EXPECT_EQ(languageOf("shop@old"), "cobol");
 }
 
+/// A package or a module declared again adds its fields up, one rule for both boxes (DS-989): a value already said is
+/// kept once, another is joined after it, so two languages are said whichever box is reopened.
+TEST_F(TestLanguage, APackageOrAModuleDeclaredAgainAddsItsFieldsUp) {
+  load(
+      "package shop {\n  language: cpp\n}\npackage shop {\n  language: python\n}\n"
+      "package same {\n  language: cpp\n}\npackage same {\n  language: cpp\n}\n"
+      "package home {\n  module twice {\n    language: cpp\n  }\n  module twice {\n    language: python\n  }\n"
+      "  module once {\n    language: go\n  }\n  module once {\n    language: go\n  }\n}\n");
+  std::vector<std::string> unknown;
+  for (const auto& f : model.findings())
+    if (f.code == "W-LANGUAGE-UNKNOWN") unknown.push_back(f.message);
+  std::sort(unknown.begin(), unknown.end());
+  ASSERT_EQ(unknown.size(), 2u);
+  EXPECT_EQ(unknown[0].rfind("home@twice says two languages (cpp, python)", 0), 0u) << unknown[0];
+  EXPECT_EQ(unknown[1].rfind("shop says two languages (cpp, python)", 0), 0u) << unknown[1];
+  EXPECT_EQ(languageOf("same"), "cpp");
+  EXPECT_EQ(languageOf("home@once"), "go");
+}
+
 }  // namespace

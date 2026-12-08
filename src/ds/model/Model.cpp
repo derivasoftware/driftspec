@@ -120,6 +120,14 @@ void Model::annotate(const std::string& id, const std::string& key, const std::s
   held(id).fields[key] = value;
 }
 
+void Model::addUp(const std::string& id, const std::string& key, const std::string& value) {
+  const std::string kept = held(id).field(key);
+  if (kept.empty())
+    annotate(id, key, value);
+  else if (kept != value && (", " + kept + ",").find(", " + value + ",") == std::string::npos)
+    annotate(id, key, kept + ", " + value);
+}
+
 void Model::refine(const Entity& later) {
   derived_.forget();
   Entity& kept = held(later.id);

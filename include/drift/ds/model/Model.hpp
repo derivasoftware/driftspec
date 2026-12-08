@@ -232,6 +232,9 @@ class Model {
   /// Write a field of an entity the model keeps: the binder's from the syntax, the checker's derived. Only the
   /// field changes; what the entity is indexed by (its identity, scope, kind, name and expected) stays (DS-346).
   void annotate(const std::string& id, const std::string& key, const std::string& value);
+  /// A field of a package or a module declared again (DS-989): one absent is taken, a value it already says (one of
+  /// its comma parts) is kept once, another is joined after it, "cpp, python", for the checks to read.
+  void addUp(const std::string& id, const std::string& key, const std::string& value);
   /// What a later declaration says of an entity the model keeps: the body of a class refining an operator its
   /// header set declared. Its fields and flags join, its parameters replace any, and it is found where the later
   /// one is written; nothing it is indexed by changes (DS-346).

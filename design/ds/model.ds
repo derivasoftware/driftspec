@@ -1753,6 +1753,9 @@ module ds {
       }
       + find(id: std::string_view) -> Entity      // read only, as declare's; by a view, so a stem is looked up in place (DS-734)
       + annotate(id: std::string, key: std::string, value: std::string) -> void   // one field; nothing an entity is indexed by (DS-346)
+      + addUp(id: std::string, key: std::string, value: std::string) -> void {    // a reopened box's field, added up (DS-989)
+        @requirement REQ-00958-1
+      }
       + refine(later: Entity) -> void        // the body of a class on an operator its header set declared: fields, flags, parameters, where
       + relate(relation: Relation) -> void
       + report(finding: driftcore@drift@core::finding::Finding) -> void

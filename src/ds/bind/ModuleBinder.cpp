@@ -33,14 +33,8 @@ void ModuleBinder::bind(TSNode node, const BindContext& ctx) const {
   fields_.bind(node, ctx, e);
   const bool reopened = ctx.find(e.id) != nullptr;  // a module reopened adds no relation (DS-48)
   const model::Entity& declared = ctx.declare(e);
-  for (const auto& f : e.fields) {  // a module reopens: its fields add up, and two that differ are both kept
-    const std::string& kept = declared.field(f.first);
-    if (kept.empty())
-      ctx.annotate(declared.id, f.first, f.second);
-    else if (kept != f.second && (", " + kept + ",").find(", " + f.second + ",") == std::string::npos)
-      ctx.annotate(declared.id, f.first, kept + ", " + f.second);
-  }
-  if (isPrivate) ctx.annotate(declared.id, "visibility", "-");  // a module reopens: any declaration may say it
+  for (const auto& f : e.fields) ctx.addUp(declared.id, f.first, f.second);  // a module reopens: its fields add up
+  if (isPrivate) ctx.annotate(declared.id, "visibility", "-");               // a module reopens: any declaration may say it
   if (!owner.empty() && !reopened) ctx.relate({"contains", owner, declared.id, loc, ""});
   annotations_.bind(node, ctx, declared.id, declared.id);  // a module answers to its requirements, as a package does
   ctx.within(declared.id, declared.id).children(node);
