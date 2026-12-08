@@ -1,9 +1,25 @@
-"""CST-00001-2 from outside: a hundred classes load and draw in under a hundred milliseconds, and one class diagram
-drawn costs what it shows, not what the design holds (DS-931)."""
+"""CST-00001-3 from outside: a hundred classes load and draw within a budget of instructions, and one class diagram
+drawn costs what it shows, not what the design holds (DS-931).
+
+Counted, not timed (DDEV-1655): the instructions executed for the same work are the same on an idle machine and a
+loaded one. The counter is prueba's, the fleet's test harness; a run without it, or on a machine that cannot count,
+skips the budgets saying why. The clock only guards against a hang (HANG_SECONDS), checked first on every machine, so
+CI still catches a runaway.
+"""
 
 import time
 
+import pytest
+
 import driftspec
+
+HANG_SECONDS = 10
+"""The hang guard, not a budget: thirty times the slowest load and drawing here (about a third of a second), so it fails
+on a runaway only."""
+
+HUNDRED_CLASSES_BUDGET = 55_000_000
+"""Instructions to load a hundred classes and draw one diagram: half again the 34.5 to 35.0 million counted on a
+development machine (DDEV-1655, 2026-12-07, i5-10600K), a margin for another processor's library routines."""
 
 
 def classes(folder, modules):
@@ -26,34 +42,31 @@ def classes(folder, modules):
     return str(folder)
 
 
-def fastest_drawing(workspace, times=30):
-    """The least time the first module's diagram took to draw, of `times` drawings: what the machine let it take."""
-    best = None
-    for _ in range(times):
-        start = time.perf_counter()
-        svg = workspace.render("CL_M0", "svg")
-        took = time.perf_counter() - start
-        assert "<svg" in svg
-        best = took if best is None else min(best, took)
-    return best
-
-
-def test_one_class_diagram_is_drawn_in_the_same_time_whatever_the_size_of_the_design(tmp_path):
-    # CST-00001-2's own promise first: a workspace of a hundred classes (34 modules of three) loaded and one of its
-    # diagrams drawn in under a hundred milliseconds, the fastest of three so a busy machine does not decide it
+def test_one_class_diagram_is_drawn_at_the_same_cost_whatever_the_size_of_the_design(tmp_path):
     folder = classes(tmp_path / "hundred", 34)
-    took = None
-    for _ in range(3):
-        start = time.perf_counter()
-        assert "<svg" in driftspec.Workspace(folder).render("CL_M0", "svg")
-        took = min(took or 1e9, time.perf_counter() - start)
-    assert took < 0.1, f"a hundred classes loaded and one diagram drawn in {took * 1000:.0f} ms, the fastest of three"
-
-    # Before DS-931 each drawing asked every entity of the model, through its patterns and again to learn whether it was
-    # a walkthrough: 0.4 ms at 200 modules, 6.1 ms at 1,600; now 0.3 ms at both. Sixteen times the design is held to under
-    # four times the drawing, a margin wide enough for a busy machine and far below the scan.
     small = driftspec.Workspace(classes(tmp_path / "small", 100))
     large = driftspec.Workspace(classes(tmp_path / "large", 1600))
+    # the hang guard first, on every machine: the hundred classes loaded and drawn, and the two drawings compared
+    start = time.perf_counter()
+    assert "<svg" in driftspec.Workspace(folder).render("CL_M0", "svg")
     assert small.render("CL_M0", "svg") == large.render("CL_M0", "svg")  # the same drawing in both
-    few, many = fastest_drawing(small), fastest_drawing(large)
-    assert many < 4 * few, f"one diagram: {few * 1e6:.0f} us among 100 modules, {many * 1e6:.0f} us among 1,600"
+    took = time.perf_counter() - start
+    assert took < HANG_SECONDS, f"hung: {took:.1f} s"
+
+    try:
+        from prueba import instructions
+    except ImportError:
+        pytest.skip("no instruction counter: prueba is not importable here (put <prueba>/src on PYTHONPATH)")
+    instructions.skip_unless_counting()
+    # CST-00001-3's own promise: a workspace of a hundred classes (34 modules of three) loaded and one of its diagrams
+    # drawn within its budget
+    loaded_and_drawn = instructions.count(lambda: driftspec.Workspace(folder).render("CL_M0", "svg")).instructions
+    assert loaded_and_drawn < HUNDRED_CLASSES_BUDGET, f"a hundred classes loaded and one diagram drawn in {loaded_and_drawn:,} instructions"
+
+    # Before DS-931 each drawing asked every entity of the model, through its patterns and again to learn whether it was
+    # a walkthrough: 0.4 ms at 200 modules, 6.1 ms at 1,600; now 0.3 ms at both. Counted, both drawings execute 1.10
+    # million instructions (the first drawing of each, in the comparison above, builds what the next ones reuse), so
+    # sixteen times the design is held to under half again the drawing, far below the scan's fifteen times.
+    few = instructions.count(lambda: small.render("CL_M0", "svg")).instructions
+    many = instructions.count(lambda: large.render("CL_M0", "svg")).instructions
+    assert many < 1.5 * few, f"one diagram: {few:,} instructions among 100 modules, {many:,} among 1,600"
