@@ -2035,6 +2035,13 @@
             "values": []
           },
           {
+            "meaning": "what it takes, in order",
+            "name": "parameters",
+            "source": "syntax",
+            "type": "names",
+            "values": []
+          },
+          {
             "meaning": "the cases in which it holds: literals over the model, one line each",
             "name": "if",
             "source": "syntax",
