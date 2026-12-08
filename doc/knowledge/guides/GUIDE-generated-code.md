@@ -22,6 +22,8 @@ Three things, enough to make it again:
 - the domain: `from domains/driftspec`;
 - the domain's revision: `at 078c1df`, the driftdomain commit it was read from.
 
+When the version and the revision disagree, the revision wins: it is what makes the file again.
+
 And one instruction: `Do not edit: regenerate.`
 
 ## How it changes
@@ -43,3 +45,10 @@ PYTHONPATH=src python -m driftdomain.ir.dsgenerator driftspec.ir.json --only art
 
 What it writes must give the outputs ds gave before, byte for byte (BOK-00006-1, the identity gate),
 unless the change says which outputs it means to change.
+
+## How it is checked
+
+`tools/regenerate.py` makes the files again from the revision they name and fails when any byte
+differs. It runs as the ctest `generated_files_regenerate` when `DRIFTDOMAIN` names a driftdomain
+checkout at that revision with `build/dd` built (and `CLANG_FORMAT` a clang-format 20), and is skipped
+without it.
