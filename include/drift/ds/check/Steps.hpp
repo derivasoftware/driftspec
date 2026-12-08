@@ -90,6 +90,12 @@ class BehaviourTyping : public IStep {
   /// A message with no participant to a function with overloads: linked to the one its arguments fit (DS-580).
   /// False when no scope declares an overload of that name.
   bool callOverloaded(const model::Entity& seq, const model::Entity& msg, const bind::Message& message, const std::string& home);
+  /// A qualified message no scope resolves (DS-998): its qualifier names a box of the design from elsewhere
+  /// (W-MSG-UNRESOLVED, with the path that reaches it), or a box that offers no such operation (W-MSG-UNDECLARED).
+  /// A qualifier that names nothing designed is a library's call, text (DS-18): nothing said.
+  void unresolvedQualified(const model::Entity& seq, const bind::Message& message, const std::string& home);
+  /// The packages and modules of the design by their own name, built at the first unresolved qualified message.
+  const std::vector<std::string>& boxesNamed(const std::string& name);
   /// The box, interface or class a participant is named as (DS-232); empty when the name is none of them.
   std::string namedEntity(const std::string& name, const std::string& home) const;
   /// Types who sends a message, the participant written before its arrow; a name nobody designs is text.
@@ -112,6 +118,8 @@ class BehaviourTyping : public IStep {
   model::Model* model_ = nullptr;
   const Resolver* resolver_ = nullptr;
   std::map<std::string, std::map<std::string, std::pair<std::string, std::string>>> results_;  ///< per behaviour, the results so far
+  std::map<std::string, std::vector<std::string>> boxesByName_;  ///< packages and modules by their own name (DS-998)
+  bool boxesIndexed_ = false;
 };
 
 /// An interface's operations against their behaviours and outcomes, its machine as navigation, a class machine's

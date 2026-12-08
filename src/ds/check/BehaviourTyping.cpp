@@ -193,7 +193,10 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
     // a function nobody designs (subprocess::run, a library's helper) is text: no relation, no finding; so is a
     // qualified call from a class's behaviour. Only a bare call on self still asks the class (DS-18)
     if (function || message.op.find("::") != std::string::npos) {
-      if (model_->specs().mentionsUnread(message.op)) model_->callUnread(msg->id);  // into a spec not read (REQ-00961-1)
+      if (model_->specs().mentionsUnread(message.op))
+        model_->callUnread(msg->id);  // into a spec not read (REQ-00961-1)
+      else if (message.op.find("::") != std::string::npos)
+        unresolvedQualified(*seq, message, home);  // unless it names a box of the design (DS-998)
       return;
     }
   }
@@ -303,6 +306,70 @@ void BehaviourTyping::typeSender(const model::Entity& seq, const model::Entity* 
     type = namedEntity(sender, home);
   }
   if (!type.empty()) model_->annotate(msg.id, "from-type", type);
+}
+
+const std::vector<std::string>& BehaviourTyping::boxesNamed(const std::string& name) {
+  if (!boxesIndexed_) {
+    for (const auto& pair : model_->entities()) {
+      const model::Entity& e = pair.second;
+      if ((e.kind == model::Kind::Package || e.kind == model::Kind::Module) && !e.expected) boxesByName_[e.name].push_back(e.id);
+    }
+    boxesIndexed_ = true;
+  }
+  static const std::vector<std::string> none;
+  const auto it = boxesByName_.find(name);
+  return it == boxesByName_.end() ? none : it->second;
+}
+
+void BehaviourTyping::unresolvedQualified(const model::Entity& seq, const bind::Message& message, const std::string& home) {
+  const std::size_t cut = message.op.rfind("::");
+  const std::string qualifier = message.op.substr(0, cut);
+  const std::string op = message.op.substr(cut + 2);
+  // the qualifier reaches a box from here: the box offers no such operation, or a library's would have resolved
+  if (const model::Entity* box = model_->find(resolver_->resolve(qualifier, home))) {
+    if ((box->kind == model::Kind::Package || box->kind == model::Kind::Module) && !box->expected && !offered(*box, op))
+      context_->report(context_->metamodel().finding(model::Code::W_MSG_UNDECLARED,
+                                                     seq.name + " calls " + message.op + ", which " + box->id + " does not declare",
+                                                     message.location, seq.id));
+    return;
+  }
+  // it reaches none from here: a box of the design whose path ends with it is written from the wrong place
+  const std::size_t last = qualifier.rfind("::");
+  std::vector<std::string> meant;
+  for (const auto& id : boxesNamed(last == std::string::npos ? qualifier : qualifier.substr(last + 2))) {
+    const bool ends = id.size() > qualifier.size() && id.compare(id.size() - qualifier.size(), qualifier.size(), qualifier) == 0;
+    const char before = ends ? id[id.size() - qualifier.size() - 1] : '\0';
+    if (ends && (before == ':' || before == '@')) meant.push_back(id);
+  }
+  if (meant.empty()) return;  // nothing designed: a library's call is text (DS-18)
+  if (meant.size() > 1) {
+    std::string listed;
+    for (const auto& id : meant) listed += (listed.empty() ? "" : ", ") + id;
+    context_->report(context_->metamodel().finding(model::Code::W_MSG_UNRESOLVED,
+                                                   seq.name + " calls " + message.op + ", which does not resolve from " + home + ": " +
+                                                       qualifier + " names " + std::to_string(meant.size()) + " boxes of the design, " +
+                                                       listed,
+                                                   message.location, seq.id));
+    return;
+  }
+  // the shortest path that reaches it from here, read from its end: tasks::rows; its identity when none does
+  const std::string& id = meant.front();
+  std::string written = id;
+  const std::size_t at = id.rfind('@');
+  const std::string path = at == std::string::npos ? id : id.substr(at + 1);
+  for (std::size_t from = path.size(); from != std::string::npos && from > 0;) {
+    from = path.rfind("::", from - 1);
+    const std::string candidate = from == std::string::npos ? path : path.substr(from + 2);
+    if (resolver_->resolve(candidate, home) == id) {
+      written = candidate;
+      break;
+    }
+  }
+  context_->report(context_->metamodel().finding(model::Code::W_MSG_UNRESOLVED,
+                                                 seq.name + " calls " + message.op + ", which does not resolve from " + home +
+                                                     ": the design's " + qualifier + " is " + id + ", written " + written + "::" + op +
+                                                     " from here",
+                                                 message.location, seq.id));
 }
 
 const model::Entity* BehaviourTyping::offered(const model::Entity& box, const std::string& op) const {

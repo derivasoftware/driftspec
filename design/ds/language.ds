@@ -1969,6 +1969,30 @@ module ds {
               tests/integration/drift/ds/check/test_static_calls.cpp::TestStaticCalls.AnOperationThatIsNotStaticNeedsAnInstance
           }
         }
+        requirement REQ-00959-1 {
+          tags: language, lld, sequence
+          status: draft
+          title: The checker shall report a qualified message that names a box of the design by a path that does not reach it from the behaviour
+          text:
+            A message with no participant whose qualified name no scope resolves is read by its qualifier. When the
+            qualifier names a package or a module of the design from elsewhere (`-> rows::gather(x)` where rows is
+            tasks::rows), it is W-MSG-UNRESOLVED, naming the box and the path that reaches it from the behaviour
+            ("written tasks::rows::gather from here"), or the boxes when it names several. When the qualifier reaches
+            a box that offers no operation of that name, it is W-MSG-UNDECLARED. When it names nothing designed, the
+            message is a library's call and is text: no finding.
+          rationale:
+            DS-998, found building DS-995 on iris's design: a sequence could claim calls to a design box written by a
+            short path that resolves from nowhere, and ds said nothing, so a behaviour named calls that reach nothing.
+            Owner 2026-12-08: a library call stays silent (DS-18, absence is never a finding); a design box named from
+            the wrong place is a contradiction, so it is a finding.
+          verification VER-00959-1 {
+            title: An integration test confirms a message to a design box from the wrong place and one to an operation the box lacks are reported, and a library call is not
+            status: draft
+            method: test
+            tests:
+              tests/integration/drift/ds/check/test_unresolved_messages.cpp::TestUnresolvedMessages.AMessageToADesignBoxFromTheWrongPlaceIsAFindingAndALibraryCallIsNot
+          }
+        }
         requirement REQ-00038-2 {
           tags: language, lld, sequence
           status: approved
