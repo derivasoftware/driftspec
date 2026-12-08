@@ -715,7 +715,7 @@ module ds {
 
     // DS-932: a workspace made for one question's answers, as ds query makes it, checks what that question reads
     verification VER-00899-1 {
-      status: draft
+      status: approved
       title: An integration test confirms a workspace made for the answers of one question checks the steps that question reads, as its use case chooses, and every step when no question is named
       method: test
       tests:

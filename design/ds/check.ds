@@ -148,7 +148,7 @@ module ds {
         from 86 ms to 8; ds check on driftspec's design runs 29.5% fewer instructions (DS-707). Written as a
         requirement so a later refactor of the evaluator keeps it, and its why: BOK-00007-1.
       verification VER-00409-2 {
-        status: draft
+        status: approved
         title: An integration test confirms a never rule over every pair of 600 classes with five claim facts is decided within its budget of instructions
         method: test
         tests:
@@ -1034,7 +1034,7 @@ module ds {
 
     verification VER-00424-2 {
       @constraint CST-00021-2
-      status: draft
+      status: approved
       title: An integration test counts every allocation of a check and confirms DriftSpec's design, every example, every corpus and designs generated to grow state machines, use cases and every kind of diagram stay within the budget per entity
       method: test
       tests:
