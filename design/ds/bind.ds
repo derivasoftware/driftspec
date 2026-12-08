@@ -493,6 +493,7 @@ module ds {
     class FormulaBinder {                    // what a rule, a definition or a table says, as the model's formula (DS-356)
       + bind(node: TSNode, ctx: BindContext, out_entity: model::Entity) -> void {
         @requirement REQ-00095-2
+        @requirement REQ-00914-1                      // a definition's parameters, a names field of it (DS-960)
       }
       - static termOf(reader: driftcore@drift@core::parse::TreeReader, node: TSNode) -> model::Term
       - static clauseText(reader: driftcore@drift@core::parse::TreeReader, clause: TSNode) -> std::string
