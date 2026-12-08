@@ -147,9 +147,9 @@ module ds {
         their claims, about a thousand depends facts, rule out at once. Solved from the claim's side, the heaviest went
         from 86 ms to 8; ds check on driftspec's design runs 29.5% fewer instructions (DS-707). Written as a
         requirement so a later refactor of the evaluator keeps it, and its why: BOK-00007-1.
-      verification VER-00409-1 {
-        status: approved
-        title: An integration test confirms a never rule over every pair of 600 classes with five claim facts is decided within a command's hundred milliseconds
+      verification VER-00409-2 {
+        status: draft
+        title: An integration test confirms a never rule over every pair of 600 classes with five claim facts is decided within its budget of instructions
         method: test
         tests:
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ANeverOverEveryPairOfAWideRangeIsAnsweredFromItsFewClaimFacts
@@ -733,10 +733,10 @@ module ds {
       }
       // a never is broken only where its claim answers: found from the claim's side when that is cheaper (DS-707)
       - claimDrives(id: std::string, formula: model::Formula) -> bool {
-        @constraint CST-00001-2
+        @constraint CST-00001-3
       }
       - breakers(id: std::string, formula: model::Formula, variables: Variables) -> std::vector<std::vector<const std::string*>> {
-        @constraint CST-00001-2
+        @constraint CST-00001-3
       }
       - decided(rule: std::string) -> bool {
         @requirement REQ-00753-1
@@ -1299,7 +1299,7 @@ module ds {
     // step it makes, so the names the steps are keyed by stay theirs.
     enum Step {
       @requirement REQ-00085-2
-      @constraint CST-00001-2
+      @constraint CST-00001-3
       Linker, Behaviour, Derivation, Failures, Interfaces, UseCases, Diagrams, Scenarios, FailureChecks, Structure, Dependencies, Rules, Levels, States, Order, Walkthroughs
     }
 
@@ -1308,7 +1308,7 @@ module ds {
     // of it; a drawing that runs fewer steps reads the same model where it looks.
     class Selection {
       @requirement REQ-00085-2
-      @constraint CST-00001-2
+      @constraint CST-00001-3
       - owns steps_: std::set<Step>
       + static every() -> Selection                   // what the findings, the export, a query and the viewer read
       + static of(steps: std::vector<Step>) -> Selection   // the steps named, and no other
