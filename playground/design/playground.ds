@@ -42,7 +42,7 @@ package driftspec@playground {
     title: The page shall play a tour step by step: the message in its sequence, and the two boxes it joins
     status: approved
     text:
-      A tour is one diagram of two parts on one cut (the engine's REQ-00139-1): who takes part,
+      A tour is one diagram of two parts on one cut (the engine's REQ-00139-2): who takes part,
       as boxes, and the sequence between them. Its pane carries the controls: play and pause,
       one step back and forward, a bar to jump, the step it is at. At each step the message is
       lit in the sequence, the box that sends and the one that receives are lit in the other
