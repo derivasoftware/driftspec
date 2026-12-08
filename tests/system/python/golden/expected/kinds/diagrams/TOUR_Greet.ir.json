@@ -1,33 +1,6 @@
 {
   "edges": [
     {
-      "from": "hola@app",
-      "kind": "association",
-      "part": "boxes",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "hola@core"
-    },
-    {
-      "from": "hola@app",
-      "kind": "dependency",
-      "part": "boxes",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "hola@core"
-    },
-    {
-      "from": "hola@shell",
-      "kind": "dependency",
-      "part": "boxes",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "hola@core"
-    },
-    {
       "from": "hola@shell",
       "kind": "dependency",
       "part": "boxes",
@@ -50,59 +23,16 @@
     },
     {
       "from": "hola@shell",
+      "href": "#hola@app::main::sequence",
       "kind": "message",
       "label": "app::main(name)",
       "order": 1,
       "part": "sequence",
       "refs": {
         "expands": "hola@app::main::sequence",
-        "location": "interfaces/shell.ds:22",
-        "span": "2-5"
+        "location": "interfaces/shell.ds:22"
       },
-      "title": "hola@app::app::main\nexpanded below: main",
-      "to": "hola@app"
-    },
-    {
-      "from": "hola@app",
-      "kind": "message",
-      "label": "Greeter::valid(name)",
-      "order": 2,
-      "part": "sequence",
-      "refs": {
-        "location": "app/App.ds:21"
-      },
-      "title": "hola@core::Greeter::valid",
-      "to": "hola@core"
-    },
-    {
-      "dashed": true,
-      "from": "hola@core",
-      "kind": "message",
-      "label": "ok",
-      "order": 3,
-      "part": "sequence",
-      "to": "hola@app"
-    },
-    {
-      "from": "hola@app",
-      "kind": "message",
-      "label": "Greeter::greet(name)",
-      "order": 4,
-      "part": "sequence",
-      "refs": {
-        "expands": "hola@core::Greeter::greet::sequence",
-        "location": "app/App.ds:22"
-      },
-      "title": "hola@core::Greeter::greet\nexpanded below: Greeter::greet",
-      "to": "hola@core"
-    },
-    {
-      "dashed": true,
-      "from": "hola@core",
-      "kind": "message",
-      "label": "greeting",
-      "order": 5,
-      "part": "sequence",
+      "title": "hola@app::app::main\nexpands to: main",
       "to": "hola@app"
     },
     {
@@ -110,7 +40,7 @@
       "from": "hola@app",
       "kind": "message",
       "label": "code",
-      "order": 6,
+      "order": 2,
       "part": "sequence",
       "to": "hola@shell"
     },
@@ -119,7 +49,7 @@
       "from": "hola@shell",
       "kind": "message",
       "label": "core::Greeting",
-      "order": 7,
+      "order": 3,
       "part": "sequence",
       "to": "caller"
     }
@@ -143,31 +73,6 @@
         ],
         [
           "main"
-        ]
-      ]
-    },
-    {
-      "classifier": "namespace",
-      "id": "hola@core",
-      "kind": "box",
-      "label": "core",
-      "part": "boxes",
-      "sectionKinds": [
-        "class",
-        "dataclass"
-      ],
-      "sections": [
-        [
-          "Casual",
-          "Channel",
-          "Formal",
-          "Greeter",
-          "GreetingCache",
-          "Style"
-        ],
-        [
-          "Greeting",
-          "Locale"
         ]
       ]
     },
@@ -209,29 +114,6 @@
         "location": "app/App.ds:5"
       },
       "title": "hola@app"
-    },
-    {
-      "classifier": "call",
-      "id": "hola@shell::greet::sequence::m0|expanded",
-      "kind": "frame",
-      "label": "call main",
-      "part": "sequence",
-      "span": [
-        2,
-        5
-      ]
-    },
-    {
-      "classifier": "namespace",
-      "href": "#hola@core",
-      "id": "hola@core",
-      "kind": "lifeline",
-      "label": "core",
-      "part": "sequence",
-      "refs": {
-        "location": "core/Channel.ds:5"
-      },
-      "title": "hola@core"
     }
   ],
   "parts": [
