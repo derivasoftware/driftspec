@@ -280,8 +280,8 @@ playground-site:
 
 # The files generated from the driftspec domain (DS-965), made again and compared byte for byte (DS-970): driftdomain
 # is installed at the revision their header names, from source through FLEET_GIT (its wheel build: dd and the
-# generators), and tools/regenerate.py checks it is the version they name, generates and diffs. Only when the files
-# or the check change, so a pipeline that touches neither does not pay the dd build. CI_COMMIT_SHA is driftspec's: it
+# generators), and tools/regenerate.py checks it is the version they name, generates and diffs. Only when the files,
+# the check, the style or this job change, so a pipeline that touches neither does not pay the dd build. CI_COMMIT_SHA is driftspec's: it
 # is unset for the build, so driftdomain stamps its own revision. Once driftdomain is in the registry (the Owner's
 # licence), the install is one line: pip install "driftdomain==<version>" --index-url <the group's PyPI index>.
 regenerate:
@@ -295,6 +295,8 @@ regenerate:
         - include/drift/ds/check/ArtefactChecks.hpp
         - src/ds/check/ArtefactChecks.cpp
         - tools/regenerate.py
+        - .clang-format  # the style the files are formatted in
+        - .gitlab-ci.yml  # this job
   script:
     - set -euo pipefail
     - rm -rf .regenerate && python3 -m venv .regenerate && . .regenerate/bin/activate
