@@ -226,8 +226,8 @@ module ds {
           method: test
           tests:
             tests/integration/drift/ds/check/test_overloads.cpp::TestOverloads.EachOverloadIsItsNameWithItsParameterTypesAndOneAloneKeepsItsBareName
-            tests/unit/drift/ds/bind/test_overloads.cpp::TestOverloadsReadOnce.TwoOperationsOfOneNameAreOverloadsAndOneOfItsOwnNameIsNot
-            tests/unit/drift/ds/bind/test_overloads.cpp::TestOverloadsReadOnce.AMethodAndAnAttributeOfOneNameAreNoOverloadsAndANullHolderWritesNone
+            tests/unit/drift/ds/bind/test_overloads.cpp::TestOverloads.TwoOperationsOfOneNameAreOverloadsAndOneOfItsOwnNameIsNot
+            tests/unit/drift/ds/bind/test_overloads.cpp::TestOverloads.AMethodAndAnAttributeOfOneNameAreNoOverloadsAndANullHolderWritesNone
         }
       }
       requirement REQ-00253-1 {
@@ -3217,13 +3217,14 @@ module ds {
           each column a question, so whatever a rule may range over a table may list: rules,
           requirements, use cases, constraints, classes. Nothing new to learn but the word column.
           Named tables and the cross (rows of one range, columns of another) come after it.
-        verification VER-00170-2 {
-          title: Integration tests confirm a table written with its rows and columns answers a cell for each, heads each row by its first column, says a yes or no, keeps only the rows its filter reads, and measures and wraps a cell by its characters
-          status: approved
+        verification VER-00170-3 {
+          title: Integration tests confirm a table written with its rows and columns answers a cell for each, heads each row by its first column, says a yes or no, keeps only the rows its filter reads, over a box or the whole model, and measures and wraps a cell by its characters
+          status: draft
           method: test
           tests:
             tests/integration/drift/ds/render/test_table_view.cpp::TestTableView.ATableWrittenWithRowsAndColumnsAnswersEachCell
             tests/integration/drift/ds/render/test_table_view.cpp::TestTableSvg.ACellIsMeasuredByItsCharactersNotItsBytes
+            tests/integration/drift/ds/render/test_table_view.cpp::TestTableView.AWhereThatAsksAFieldToEqualATextKeepsTheRowsThatReadSoOverTheWholeModel
         }
         requirement REQ-00250-1 {
           tags: language, diagrams, table
