@@ -5,6 +5,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -58,6 +59,11 @@ class Evaluator {
   std::vector<std::vector<const std::string*>> breakers(const std::string& id, const model::Formula& formula, const Variables& variables);
   /// A table (DS-268): a row per binding of its ranges that passes its where, a cell per column.
   void tabulate(const std::string& id, const model::Formula& formula);
+  /// What a range of a table can bind, when its where asks `x.f = "text"` of the range's variable (DS-940): only the
+  /// entities of its kind, inside `scope` when it is one, whose field reads so, from an index built once per (kind,
+  /// scope, field) for the evaluation; null when the where asks no such thing, and the range walks them all.
+  const std::vector<const std::string*>* equalTo(const model::Range& range, const std::string& scope,
+                                                 const std::vector<model::Literal>& filter);
   /// Whether a rule was evaluated, so that keeping it says something of the model (REQ-00753-1).
   bool decided(const std::string& rule) const;
   /// Whether a body has a literal that matches nothing, or applies a definition each of whose cases does; `asked` holds the
@@ -84,6 +90,9 @@ class Evaluator {
   /// Each never rule's ranges, where and claim as one body, the where of a formula of its own (DS-707): kept while the
   /// evaluator lives, so the solver's compiled bodies, kept by address, stay valid.
   std::map<std::string, model::Formula> drives_;
+  /// (kind, scope, field) -> how the field reads in a comparison -> the entities that read so, in the order the range
+  /// walks them (DS-940)
+  std::map<std::tuple<std::string, std::string, std::string>, std::map<std::string, std::vector<const std::string*>>> equal_;
 };
 
 }  // namespace check
