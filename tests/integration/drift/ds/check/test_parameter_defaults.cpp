@@ -80,4 +80,31 @@ TEST_F(TestParameterDefaults, ACallThatPassesTooFewOrTooManyIsToldTheRange) {
   EXPECT_NE(message("E-MSG-ARITY").find("takes 1 to 2 parameters"), std::string::npos) << message("E-MSG-ARITY");
 }
 
+TEST_F(TestParameterDefaults, ADefaultBeforeARequiredParameterIsTakenAsWritten) {
+  // Python's def f(a=1, *, b): a default before one with none is the code's to allow, not ds's (REQ-00980-1)
+  read(
+      "function f(a: int = 1, b: int) -> int\n"
+      "function main() -> int\n"
+      "sequence main {\n"
+      "  -> f(x)\n"
+      "  -> f(x, y)\n"
+      "}");
+  EXPECT_EQ(count("E-MSG-ARITY"), 0);
+  EXPECT_EQ(model.find("ops@run::f")->params[0].defaultValue, "1");
+}
+
+TEST_F(TestParameterDefaults, ACallBothOverloadsTakeIsAmbiguous) {
+  // f(a) and f(a, b = 1) both take one argument: such a call calls neither (REQ-00253-1); two arguments call the second
+  read(
+      "function f(a: int) -> int\n"
+      "function f(a: int, b: int = 1) -> int\n"
+      "function main() -> int\n"
+      "sequence main {\n"
+      "  -> f(x)\n"
+      "  -> f(x, y)\n"
+      "}");
+  EXPECT_EQ(count("W-NAME-AMBIGUOUS"), 1) << message("W-NAME-AMBIGUOUS");
+  EXPECT_EQ(count("E-MSG-ARITY"), 0);
+}
+
 }  // namespace
