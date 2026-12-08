@@ -365,8 +365,8 @@ module ds {
       @refines SREQ-00024-1
       title: ds query specs shall list the specs read, each with its folder, and the specs written names point into that were not read
       text:
-        A reference into a spec that was not read says nothing (REQ-00908-1), and a misspelt spec reads the same. So
-        the question lists them: every spec read, its name and its folder, then every spec a name or an artefact of
+        A reference into a spec that was not read says nothing (REQ-00908-1), and a misspelt spec:ID prefix reads the
+        same (a p@m::X name one letter off a package read is still said, REQ-00908-1). So the question lists them: every spec read, its name and its folder, then every spec a name or an artefact of
         the files points into (x of x:ID, the top package of x@m::X) that no workspace given is or writes.
       rationale:
         Review of !641 (2026-12-08): "a typo looks the same, so no warning; instead make the referenced spec names
@@ -377,6 +377,65 @@ module ds {
         method: test
         tests:
           tests/integration/drift/ds/api/test_workspace_specs.cpp::TestWorkspaceSpecs.TheSpecsQuestionListsTheSpecsReadAndTheOnesNamedUnread
+      }
+    }
+
+    requirement REQ-00960-1 {
+      tags: language, annotations, specs
+      status: draft
+      @refines SREQ-00024-1
+      title: A requirement or a constraint shall name a design entity that satisfies or obeys it by the entity's own kind, @class, @module, @function and every other design kind
+      text:
+        Written in a requirement, @<kind> <entity> (@class driftcore@drift@core::finding::Finding, @module p@m,
+        @function p@m::f) makes the satisfies relation @requirement makes written in the entity; written in a constraint,
+        the constrained-by relation @constraint makes. Where it is written says which. The kind is any the language lets
+        start that relation, and the entity named is of that kind: with its spec read, one of another kind is said
+        (E-RELATION-KIND), and into a spec that was not read the link relates nothing and says nothing (REQ-00908-1).
+        A template is named without its arity, as a diagram names it (@class p@m::Box for Box<T>). A spec states what
+        another spec's entity answers for without copying that entity.
+      rationale:
+        DS-894, option (a) of the Owner (2026-12-08): the copies of driftcore in driftspec's design carry driftspec's
+        requirements on driftcore's types; the copies go and the links stay, written from driftspec's side. The Owner
+        chose the syntax (2026-12-08): the entity named by its own kind, the relation given by position, as nesting
+        does.
+      verification VER-00960-1 {
+        status: draft
+        title: Integration tests confirm @class and the other kinds in a requirement or a constraint make the relation @requirement and @constraint make, check the kind, and say nothing into a spec not read
+        method: test
+        tests:
+          tests/integration/drift/ds/api/test_workspace_specs.cpp::TestWorkspaceSpecs.ARequirementNamesWhatSatisfiesItByItsKind
+          tests/integration/drift/ds/api/test_workspace_specs.cpp::TestWorkspaceSpecs.AConstraintNamesWhatObeysItAndALinkIntoASpecNotReadIsSilent
+          tests/integration/drift/ds/api/test_workspace_specs.cpp::TestWorkspaceSpecs.AnEntityNamedAsAnotherKindIsSaid
+          tests/integration/drift/ds/api/test_workspace_specs.cpp::TestWorkspaceSpecs.ATemplateIsNamedWithoutItsArity
+      }
+    }
+
+    requirement REQ-00961-1 {
+      tags: language, specs, rules, behaviour
+      status: draft
+      @refines SREQ-00024-1
+      title: A rule, a call and its failures that reach into a spec that was not read shall be taken as unknown, with nothing concluded from them
+      text:
+        A rule naming a scope or an entity of a spec that was not read is not evaluated, and says nothing. A call whose
+        receiver, type or function is of such a spec calls what is not known: what it fails with is unknown, so the
+        operations whose behaviours reach it, through any chain of calls, do not have a declared failure "unreached",
+        and a handler around it does not "handle nothing". A requirement whose @<kind> link names an entity of such a
+        spec is satisfied there as far as anyone can tell, never "unrealised". The test is REQ-00908-1's: a top package
+        no file read writes.
+      rationale:
+        DS-948 plan (2026-12-08): with driftcore's copies gone, driftspec read alone gave 85 findings, every one about
+        driftcore not being read (48 rules, 36 failure and handler findings, 1 call). By the Owner's rule a spec not
+        read is never a finding.
+      verification VER-00961-1 {
+        status: draft
+        title: Integration tests confirm a rule, a call and the failures that reach into a spec not read say nothing, and are said when the spec is read
+        method: test
+        tests:
+          tests/integration/drift/ds/api/test_workspace_specs.cpp::TestWorkspaceSpecs.ARuleIntoASpecNotReadIsNotDecidedAndSaysNothing
+          tests/integration/drift/ds/api/test_workspace_specs.cpp::TestWorkspaceSpecs.ACallIntoASpecNotReadLeavesItsFailuresUnknown
+          tests/integration/drift/ds/api/test_workspace_specs.cpp::TestWorkspaceSpecs.WhatACallIntoASpecNotReadFailsWithIsUnknownUpTheWholeChainOfCalls
+          tests/integration/drift/ds/api/test_workspace_specs.cpp::TestWorkspaceSpecs.AHandlerAroundACallIntoASpecNotReadIsNotSaidToHandleNothing
+          tests/integration/drift/ds/api/test_workspace_specs.cpp::TestWorkspaceSpecs.ARequirementSatisfiedOnlyInASpecNotReadIsNotUnrealised
       }
     }
     requirement REQ-00909-1 {

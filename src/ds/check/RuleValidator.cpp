@@ -50,7 +50,9 @@ bool RuleValidator::validate(const std::string& id, const model::Formula& formul
     if (!range.scope.empty()) {
       const std::string scope = resolver_.resolve(range.scope, written);
       if (scope.empty()) {
-        report(model::Code::E_RULE_UNKNOWN, id, "ranges inside '" + range.scope + "', which nothing declares", range.location);
+        // inside a spec that was not read: the rule cannot be decided, and says nothing (REQ-00961-1)
+        if (!facts_.intoUnread(range.scope))
+          report(model::Code::E_RULE_UNKNOWN, id, "ranges inside '" + range.scope + "', which nothing declares", range.location);
         ok = false;
       }
       out_resolved.push_back({range.scope, scope});
@@ -298,7 +300,9 @@ bool RuleValidator::validateBody(const std::string& id, const std::vector<model:
       if (t.variable || t.value) continue;
       const std::string entity = resolver_.resolve(t.text, scope);
       if (entity.empty() || (Facts::idShaped(t.text) && !facts_.declared(entity))) {
-        report(model::Code::E_RULE_UNKNOWN, id, "names '" + t.text + "', which nothing declares", l.location);
+        // a name of a spec that was not read: the rule cannot be decided, and says nothing (REQ-00961-1)
+        if (!facts_.intoUnread(t.text))
+          report(model::Code::E_RULE_UNKNOWN, id, "names '" + t.text + "', which nothing declares", l.location);
         ok = false;
       }
       out_resolved.push_back({t.text, entity});

@@ -20,6 +20,15 @@ std::string AnnotationBinder::relationOf(model::Kind from, const model::Annotati
   return from == model::Kind::Verification && !spec.onVerification.empty() ? spec.onVerification : spec.relation;
 }
 
+std::string AnnotationBinder::realiserRelation(const model::Metamodel& metamodel, const std::string& word, model::Kind writer) {
+  const char* relation = writer == model::Kind::Requirement ? "satisfies" : writer == model::Kind::Constraint ? "constrained-by" : nullptr;
+  const model::KindSpec* named = relation ? metamodel.specNamed(word) : nullptr;
+  const model::RelationSpec* spec = named ? metamodel.relationOf(relation) : nullptr;
+  if (!spec || metamodel.isArtefact(named->kind)) return "";  // @requirement, @verification keep their own meaning
+  const bool starts = spec->from.empty() || std::find(spec->from.begin(), spec->from.end(), named->kind) != spec->from.end();
+  return starts ? relation : "";
+}
+
 void AnnotationBinder::bind(TSNode node, const BindContext& ctx, const std::string& from, const std::string& scope) const {
   if (ts_node_is_null(node)) return;
   const model::Entity* entity = ctx.find(from);
@@ -28,6 +37,14 @@ void AnnotationBinder::bind(TSNode node, const BindContext& ctx, const std::stri
     TSNode c = ts_node_named_child(node, i);
     if (!TreeReader::is(c, "annotation")) continue;
     const std::string kind = ctx.reader.fieldText(c, Field::kind);
+    const std::string relation = entity ? realiserRelation(ctx.metamodel, kind, entity->kind) : "";
+    if (!relation.empty()) {  // @class X in a requirement: X satisfies it, as @requirement in X says (REQ-00960-1)
+      bind::Reference reference{
+          from, ctx.reader.fieldText(c, Field::target), scope, relation, ctx.metamodel.specNamed(kind)->kind, ctx.locationOf(c), "", {}};
+      reference.reversed = true;
+      ctx.refer(std::move(reference));
+      continue;
+    }
     const model::AnnotationSpec& spec = ctx.metamodel.annotationOf(kind);
     if (spec.relation == "refers") {  // a word the language gives no meaning to: kept as a link, and said (DS-210)
       std::string known;
@@ -36,10 +53,10 @@ void AnnotationBinder::bind(TSNode node, const BindContext& ctx, const std::stri
           model::Code::W_ANNOTATION_UNKNOWN,
           "@" + kind + " is no annotation the language knows (" + known + "); it is kept as a link nothing reads", ctx.locationOf(c)));
     }
-    const std::string relation = relationOf(entity ? entity->kind : model::Kind::Class, spec);
+    const std::string made = relationOf(entity ? entity->kind : model::Kind::Class, spec);
     // spec:ID, an artefact of another spec (REQ-00907-1): the spec's name is written before the target, with its colon
     const std::string target = ctx.reader.fieldText(c, Field::spec) + ctx.reader.fieldText(c, Field::target);
-    ctx.refer({from, target, scope, relation, spec.target, ctx.locationOf(c), "", {}});
+    ctx.refer({from, target, scope, made, spec.target, ctx.locationOf(c), "", {}});
   }
 }
 
