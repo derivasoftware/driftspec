@@ -40,6 +40,9 @@ class Specs {
   /// Whether an identity written whole (with its package, p@m::X) names a spec that was not read (REQ-00908-1): its top
   /// package is written in no file read, and is not one letter off one that is, which is a misspelling to be said.
   bool namesUnread(const std::string& identity) const;
+  /// Whether a text as written (a type, a call: std::unique_ptr<p@m::X>, p@m::F::of) holds a name that namesUnread
+  /// (REQ-00961-1): what it stands for is unknown, so nothing is concluded from it.
+  bool mentionsUnread(const std::string& text) const;
   /// The top packages written in the files read.
   const std::set<std::string>& written() const { return written_; }
   /// The spec a written name points into: x of x:ID, or the top package of x@m::X; "" for a name of neither form.

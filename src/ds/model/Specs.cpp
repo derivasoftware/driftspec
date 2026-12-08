@@ -1,6 +1,7 @@
 #include "drift/ds/model/Specs.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <stdexcept>
 
 #include "drift/ds/model/Spelling.hpp"
@@ -97,6 +98,21 @@ bool Specs::namesUnread(const std::string& identity) const {
   for (const std::string& w : written_)
     if (Spelling::oneEditApart(w, top)) return false;
   return true;
+}
+
+bool Specs::mentionsUnread(const std::string& text) const {
+  std::string name;
+  for (std::size_t i = 0; i <= text.size(); ++i) {
+    const char c = i < text.size() ? text[i] : ' ';
+    const bool part = std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '@' || c == ':' || c == '-';
+    if (part) {
+      name += c;
+      continue;
+    }
+    if (!name.empty() && namesUnread(name)) return true;
+    name.clear();
+  }
+  return false;
 }
 
 std::string Specs::artefact(const std::string& written, const std::string& file) const {

@@ -25,7 +25,40 @@ std::vector<drift::core::finding::Finding> FailureFlow::run() {
   while (pass(escapes)) {
   }
   write(escapes);
+  markUnknown();
   return context_->take();
+}
+
+// Cost: nothing when no call reaches a spec not read (every design read alone or whole); otherwise one
+// SequenceTree per sequence, built once, and each operation and each caller edge visited once: linear in the
+// messages of the design.
+void FailureFlow::markUnknown() {
+  if (!model_->anyCallUnread()) return;
+  std::map<std::string, std::vector<std::string>> callers;  // an operation, and the operations whose behaviour calls it
+  std::vector<std::string> work;                            // the operations found unknown, their callers still to visit
+  std::set<std::string> unknown;
+  for (const auto& pair : model_->entities()) {
+    const model::Entity& seq = pair.second;
+    if (seq.kind != model::Kind::Sequence || seq.expected) continue;
+    std::string operation;
+    for (const auto& r : model_->index().fromOfKind(seq.id, "behaviour-of")) operation = r.to;
+    if (operation.empty()) continue;
+    const model::SequenceTree tree(*model_, seq.id);
+    for (const auto& id : tree.messages()) {
+      if (model_->callsUnread(id) && unknown.insert(operation).second) work.push_back(operation);
+      const std::string called = callee(id);
+      if (!called.empty()) callers[called].push_back(operation);
+    }
+  }
+  while (!work.empty()) {  // up every call chain: a caller of an unknown operation is unknown
+    const std::string operation = work.back();
+    work.pop_back();
+    const auto it = callers.find(operation);
+    if (it == callers.end()) continue;
+    for (const auto& caller : it->second)
+      if (unknown.insert(caller).second) work.push_back(caller);
+  }
+  for (const auto& operation : unknown) model_->failuresUnknown(operation);
 }
 
 std::set<std::string> FailureFlow::handledAround(const std::string& step) const {

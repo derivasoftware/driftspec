@@ -228,6 +228,7 @@ void StructureCheck::checkArtefacts() {
   std::map<std::string, std::vector<std::string>> refinedBy;
   for (const auto& r : model_->index().ofKind("verifies")) verified.insert(r.to);
   for (const auto& r : model_->index().ofKind("satisfies")) satisfied.insert(r.to);
+  satisfied.insert(model_->satisfiedUnread().begin(), model_->satisfiedUnread().end());  // by a spec not read (REQ-00961-1)
   for (const auto& r : model_->index().ofKind("refines")) refinedBy[r.to].push_back(r.from);
   // a rule that answers to a constraint and says one claim is its verification, checked by the machine: the check
   // evaluates it on every run and says each violation (DS-110). A rule with no claim checks nothing.

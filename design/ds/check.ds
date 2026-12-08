@@ -816,6 +816,9 @@ module ds {
       }
       + reading() -> void                    // a solve starts reading the facts
       + done() -> void
+      + intoUnread(written: std::string) -> bool {   // a name into a spec that was not read
+        @requirement REQ-00961-1
+      }
       + formulas() -> std::map<std::string, model::Formula>
       + kindIs(id: std::string, kind: model::Kind) -> bool
       + kindOf(id: std::string, out_kind: model::Kind) -> bool
@@ -1369,6 +1372,9 @@ module ds {
       - reportAmbiguous(reference: bind::Reference, resolved: std::string, form: model::NameForm) -> bool {  // a bare name two classes share, said once (DS-325)
         @requirement REQ-00169-2
       }
+      - templateNamed(name: std::string) -> std::string {   // a template written without its arity, as a diagram takes it
+        @requirement REQ-00960-1
+      }
       - kindAllowed(reference: bind::Reference, target: std::string) -> bool {
         @requirement REQ-00066-2
       }
@@ -1788,6 +1794,9 @@ module ds {
       - callee(message: std::string) -> std::string
       - pass(out_escapes: std::map<std::string, std::map<std::string, Escape>>) -> bool
       - write(escapes: std::map<std::string, std::map<std::string, Escape>>) -> void
+      - markUnknown() -> void {     // what reaches a call into a spec not read fails with what is not known; linear, nothing when no call is unread
+        @requirement REQ-00961-1
+      }
     }
 
     // Until nothing changes: a pass over every behaviour adds what starts in it and what its calls
@@ -1798,6 +1807,7 @@ module ds {
         -> pass(escapes) -> changed
       }
       -> write(escapes)
+      -> markUnknown()
       self -> context_.take() -> found
       return found
     }

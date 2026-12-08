@@ -50,6 +50,9 @@ class Linker : public IStep {
   /// A bare name two classes of its package share: said once for its place, related to nothing (DS-325).
   bool reportAmbiguous(const bind::Reference& reference, const std::string& resolved, const model::NameForm& form);
   bool kindAllowed(const bind::Reference& reference, const std::string& target);
+  /// The one template `name` names written without its arity (Catalogue for Catalogue<2>), as a diagram's pattern
+  /// takes it; "" when `name` is declared itself, or when no template or two carry it (REQ-00960-1).
+  std::string templateNamed(const std::string& name) const;
   void checkTemplateBound(const bind::Reference& reference);
   /// A behaviour's identity is its resolved subject plus its scenario, wherever it was written.
   void unifyBehaviours();
@@ -298,6 +301,9 @@ class FailureFlow : public IStep {
   /// One pass over every operation; whether anything new escaped.
   bool pass(std::map<std::string, std::map<std::string, Escape>>& out_escapes) const;
   void write(const std::map<std::string, std::map<std::string, Escape>>& escapes);
+  /// The operations whose behaviour reaches a call into a spec not read, through any call chain (REQ-00961-1): nothing
+  /// when no call is unread; else one tree per sequence and a worklist up the callers, linear in the messages.
+  void markUnknown();
   model::Model* model_ = nullptr;
   Context* context_ = nullptr;  ///< what it reads, given at construction (DS-425)
 };

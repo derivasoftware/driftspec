@@ -78,6 +78,7 @@ struct BindContext {
       reference.target = named;
     } else if (model.specs().namesUnread(reference.target)) {
       model.referUnread(model::Specs::specIn(reference.target));
+      if (reference.reversed) model.satisfiedUnread(reference.from);  // realised there: not unrealised here (REQ-00961-1)
     }
     notes.references.push_back(std::move(reference));
   }
