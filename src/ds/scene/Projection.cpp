@@ -1,7 +1,9 @@
 #include "drift/ds/scene/Projection.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <set>
+#include <tuple>
 #include <unordered_map>
 
 #include "drift/core/text/Text.hpp"
@@ -64,8 +66,10 @@ drift::core::layout::Frame Projection::module(const model::Entity& e, const std:
     if (aFn != bFn) return bFn;
     return a->name.size() > b->name.size();
   });
-  if (std::any_of(kids.begin(), kids.end(), [](const model::Entity* k) { return k->kind == model::Kind::Attribute; }))
-    units.push_back(variables(e, e.id));  // a module's variables are its attributes: one box in it (DS-26)
+  std::vector<const model::Entity*> variables;  // a module's variables are its attributes: one box in it (DS-26)
+  std::copy_if(kids.begin(), kids.end(), std::back_inserter(variables),
+               [](const model::Entity* k) { return k->kind == model::Kind::Attribute; });
+  if (!variables.empty()) units.push_back(this->variables(e, variables, e.id));
   for (const model::Entity* k : kids) {
     if (k->kind == model::Kind::Module) boxes.push_back(module(*k, e.id));
     if (k->kind == model::Kind::Interface) offered.push_back(interface(*k, e.id));
@@ -184,14 +188,14 @@ drift::core::layout::Frame Projection::unit(const model::Entity& e, const std::s
   return f;
 }
 
-drift::core::layout::Frame Projection::variables(const model::Entity& e, const std::string& parent) {
-  // the box of a module's variables: named after it, «variables», each one a row as a class's attribute is (DS-26)
+drift::core::layout::Frame Projection::variables(const model::Entity& e, std::vector<const model::Entity*> rows,
+                                                 const std::string& parent) {
+  // the box of a module's variables: named after it, «variables», each one a row as a class's attribute is, in the
+  // order they are written, by file and then line (DS-26)
   const std::string id = e.id + "#variables";
-  std::vector<const model::Entity*> rows;
-  for (const model::Entity* m : children(e.id))
-    if (m->kind == model::Kind::Attribute) rows.push_back(m);
-  std::stable_sort(rows.begin(), rows.end(),
-                   [](const model::Entity* a, const model::Entity* b) { return a->location.line < b->location.line; });
+  std::stable_sort(rows.begin(), rows.end(), [](const model::Entity* a, const model::Entity* b) {
+    return std::tie(a->location.file, a->location.line) < std::tie(b->location.file, b->location.line);
+  });
   std::vector<std::string> labels;
   double widest = static_cast<double>(drift::core::text::characters(e.name)) * 1.6 + 14;
   for (const model::Entity* m : rows) {

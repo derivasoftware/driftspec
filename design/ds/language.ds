@@ -1313,6 +1313,7 @@ module ds {
               tests/integration/drift/ds/check/test_module_variables.cpp::TestModuleVariables.AVariableNamedLikeAFunctionIsADuplicate
               tests/integration/drift/ds/check/test_module_variables.cpp::TestModuleVariables.AClassDiagramDrawsTheVariablesInOneBox
               tests/integration/drift/ds/check/test_module_variables.cpp::TestModuleVariables.AModuleWithNoVariablesDrawsNoSuchBox
+              tests/integration/python/test_driftspec.py::TestModelReadsTheMetamodel::test_a_modules_variable_stands_in_its_module_and_a_classs_attribute_in_its_class
           }
         }
 

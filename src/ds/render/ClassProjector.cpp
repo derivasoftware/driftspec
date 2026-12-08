@@ -1,6 +1,7 @@
 #include "drift/ds/render/ClassProjector.hpp"
 
 #include <algorithm>
+#include <tuple>
 #include <utility>
 
 #include "drift/core/text/Text.hpp"
@@ -63,8 +64,9 @@ drift::core::render::IrDocument ClassProjector::project(const model::Entity& ent
     for (const auto& member : model_.index().members(id))
       if (const model::Entity* v = model_.find(member); v && v->kind == model::Kind::Attribute) variables.push_back(v);
     if (variables.empty()) continue;
-    std::sort(variables.begin(), variables.end(),
-              [](const model::Entity* a, const model::Entity* b) { return a->location.line < b->location.line; });
+    std::sort(variables.begin(), variables.end(), [](const model::Entity* a, const model::Entity* b) {
+      return std::tie(a->location.file, a->location.line) < std::tie(b->location.file, b->location.line);  // as written
+    });
     drift::core::render::IrNode box;
     box.id = id + "#variables";
     box.kind = "box";
