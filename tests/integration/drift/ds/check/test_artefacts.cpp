@@ -104,4 +104,37 @@ TEST_F(TestArtefacts, TheSeparateFileIsTheNormalPlace) {
   EXPECT_EQ(model.find("REQ-00005-1")->scope, "iris@projection");
 }
 
+// a requirement another notation declares (argos's YAML) is linked by the id it is declared with: the expected node
+// keeps the revision the link names, so REQ-00068-2 is not read as REQ-00068 (DS-985)
+TEST(TestArtefactsAlone, ALinkToARequirementNobodyDeclaresKeepsItsRevision) {
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  binder.bind(parser.parseText("a.ds",
+                               "package iris {\n"
+                               "  module config {\n"
+                               "    @requirement REQ-00068-2\n"
+                               "    function gitlab_token() -> str\n"
+                               "  }\n"
+                               "  module plane {\n"
+                               "    class Client {\n"
+                               "      @requirement REQ-00068-2\n"
+                               "    }\n"
+                               "  }\n"
+                               "}\n"));
+  drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  const drift::ds::model::Entity* expected = model.find("REQ-00068-2");
+  ASSERT_NE(expected, nullptr);
+  EXPECT_TRUE(expected->expected);
+  EXPECT_EQ(model.find("REQ-00068"), nullptr);
+  int links = 0;
+  for (const auto& r : model.index().all())
+    if (r.kind == "satisfies" && r.to == "REQ-00068-2" && (r.from == "iris@config" || r.from == "iris@plane::Client")) ++links;
+  EXPECT_EQ(links, 2);
+  ASSERT_EQ(model.findings().size(), 1u);  // said once, by its revisioned id
+  EXPECT_EQ(model.findings()[0].code, "W-REF-UNDECLARED");
+  EXPECT_NE(model.findings()[0].message.find("REQ-00068-2"), std::string::npos);
+}
+
 }  // namespace

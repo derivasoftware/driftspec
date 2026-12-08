@@ -2624,12 +2624,13 @@ module ds {
         rationale:
           Decided 2026-10-25 (block 1): the revision is part of the id, so a link says which version of an artefact it
           was written against.
-        verification VER-00032-2 {
+        verification VER-00032-3 {
           title: Integration tests confirm an artefact is identified by its id with its revision
-          status: approved
+          status: draft
           method: test
           tests:
             tests/integration/drift/ds/check/test_artefacts.cpp::TestArtefacts.TheRevisionIsPartOfTheIdentityAndLinksNameIt
+            tests/integration/drift/ds/check/test_artefacts.cpp::TestArtefactsAlone.ALinkToARequirementNobodyDeclaresKeepsItsRevision
             tests/integration/drift/ds/check/test_usecase_links.cpp::TestUseCaseLinks.ARealisationBehindTheRevisionIsReportedAndFollowsIt
             tests/integration/drift/ds/check/test_usecase_links.cpp::TestUseCaseLinks.ASpecialisationThatNamesNoRevisionIsUnpinned
             tests/integration/drift/ds/check/test_usecase_links.cpp::TestUseCaseLinksAlone.AUseCaseNobodyDeclaresIsSaidOnce

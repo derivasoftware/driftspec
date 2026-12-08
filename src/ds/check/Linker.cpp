@@ -97,7 +97,10 @@ std::string Linker::nearestDeclared(const bind::Reference& reference, const mode
     for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
     return s;
   };
-  const std::string wanted = lower(expected.id.substr(expected.id.rfind(':') == std::string::npos ? 0 : expected.id.rfind(':') + 1));
+  // an artefact is compared by its id without revision, on both sides (the expected one keeps its revision, DS-985)
+  const std::string wantedId =
+      metamodel_->isArtefact(expected.kind) ? model::ArtefactName(expected.id).withoutRevision().text() : expected.id;
+  const std::string wanted = lower(wantedId.substr(wantedId.rfind(':') == std::string::npos ? 0 : wantedId.rfind(':') + 1));
   if (wanted.size() < 3) return "";
   const bool subject = reference.relation == "behaviour-of";
   const model::Entity* best = nullptr;
@@ -172,7 +175,9 @@ void Linker::resolveReference(const bind::Reference& reference, const std::strin
     const bool artefact = metamodel_->isArtefact(reference.expectedKind);
     const std::string pkg = model::Scope(reference.scope).package().text();  // the innermost package
     if (artefact) {
-      expected.id = model::ArtefactName(reference.target).withoutRevision().text();
+      // the artefact as the link names it, revision kept (an unpinned link stopped above): a requirement another
+      // notation declares (argos's YAML, REQ-00068-2) is found by the id it is declared with (DS-985)
+      expected.id = reference.target;
     } else if (model::Identity(reference.target).isAbsolute()) {
       expected.id = reference.target;  // absolute
     } else if (reference.target.find("::") != std::string::npos) {
