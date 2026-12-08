@@ -8,7 +8,7 @@
 #include <vector>
 
 #include "drift/core/parse/Parser.hpp"
-#include "drift/ds/bind/Binder.hpp"
+#include "drift/ds/api/Api.hpp"
 #include "drift/ds/check/Checker.hpp"
 #include "drift/ds/check/Selection.hpp"
 #include "drift/ds/model/Metamodel.hpp"
@@ -35,8 +35,7 @@ class DesignRules {
   /// `steps` is what the check runs; the rule check alone finds what every step finds (DS-872).
   static std::vector<std::string> broken(const std::vector<Edit>& edits, const drift::ds::check::Selection& steps = rulesOnly()) {
     const drift::ds::model::Metamodel metamodel;
-    drift::ds::model::Model model{metamodel};
-    drift::ds::bind::Binder binder(model, metamodel);
+    std::vector<drift::core::parse::ParsedFile> files;
     for (auto file : design()) {
       for (const Edit& edit : edits) {
         const std::string suffix = "/design/" + edit.file;
@@ -49,9 +48,13 @@ class DesignRules {
         const std::size_t end = file.text.find('\n', at + 1) + 1;
         file = parser().parseText(file.path, file.text.substr(0, end) + edit.line + file.text.substr(end));
       }
-      binder.bind(file);
+      files.push_back(std::move(file));
     }
-    drift::ds::check::CheckerFactory::make(model, metamodel, steps)->run(binder.notes());
+    // driftcore's design beside ds's, two specs (DS-975): the rules ds's design writes about driftcore are decided
+    files.insert(files.end(), beside().begin(), beside().end());
+    const drift::ds::api::Api api(metamodel);
+    const drift::ds::model::Model model =
+        api.checked(api.bound(files, {std::string(DRIFTSPEC_SOURCE_DIR) + "/design", std::string(DRIFTCORE_DESIGN_DIR)}), steps);
     std::vector<std::string> out;
     for (const auto& f : model.findings())
       if (f.code == "E-RULE-BROKEN") out.push_back(f.message.substr(0, f.message.find(' ')));
@@ -75,6 +78,11 @@ class DesignRules {
   /// ds's design as it is on disk, read once: about 30 ms of each check before (DS-872).
   static const std::vector<drift::core::parse::ParsedFile>& design() {
     static const auto files = parser().parseDirectory(std::string(DRIFTSPEC_SOURCE_DIR) + "/design");
+    return files;
+  }
+  /// driftcore's design, the one this build fetched, read once (DS-975).
+  static const std::vector<drift::core::parse::ParsedFile>& beside() {
+    static const auto files = parser().parseDirectory(std::string(DRIFTCORE_DESIGN_DIR));
     return files;
   }
 };
