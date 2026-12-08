@@ -272,6 +272,32 @@ bool Evaluator::matchesNothing(const std::string& owner, const std::vector<model
   return false;
 }
 
+const std::vector<const std::string*>* Evaluator::equalTo(const model::Range& range, const std::string& scope,
+                                                          const std::vector<model::Literal>& filter) {
+  static const std::vector<const std::string*> none;
+  for (const auto& l : filter) {
+    if (l.negated || l.form != model::LiteralForm::Equal || l.terms.size() != 2) continue;
+    for (std::size_t side = 0; side < 2; ++side) {
+      const model::Term& read = l.terms[side];
+      const model::Term& written = l.terms[1 - side];
+      if (!read.variable || read.text != range.variable || read.field.empty() || !read.property.empty() || !written.value) continue;
+      // a text, not a number: the two are equal exactly when the field reads as it is written (Solver::compare)
+      double ignored = 0;
+      if (Solver::number(written.text, ignored)) continue;
+      const auto key = std::make_tuple(range.kind, scope, read.field);
+      auto at = equal_.find(key);
+      if (at == equal_.end()) {
+        at = equal_.emplace(key, std::map<std::string, std::vector<const std::string*>>()).first;
+        for (const std::string* entity : scope.empty() ? facts_.ofKind(range.kind) : facts_.ofKindIn(range.kind, scope))
+          at->second[Solver::asCompared(facts_.fieldOf(*entity, read.field))].push_back(entity);
+      }
+      const auto found = at->second.find(written.text);
+      return found == at->second.end() ? &none : &found->second;
+    }
+  }
+  return nullptr;
+}
+
 void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
   const Variables& variables = variables_.at(id);
   const auto order = [&variables](const Bindings& a, const Bindings& b) { return variables.before(a, b); };
@@ -291,7 +317,9 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
       next[slot] = entity;
       range(i + 1, next);
     };
-    if (!scope.empty()) {
+    if (const std::vector<const std::string*>* equal = equalTo(r, scope, formula.filter)) {
+      for (const std::string* entity : *equal) bind(entity);  // only those its where can keep (DS-940)
+    } else if (!scope.empty()) {
       for (const std::string* entity : facts_.ofKindIn(r.kind, scope)) bind(entity);
     } else {
       for (const std::string* entity : facts_.ofKind(r.kind)) bind(entity);

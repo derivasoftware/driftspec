@@ -49,16 +49,18 @@ bool Solver::compare(Form form, const std::string& a, const std::string& z) {
   }
 }
 
+std::string Solver::asCompared(const std::string& field) {
+  double ignored = 0;
+  return number(field, ignored) ? field : "\"" + field + "\"";  // a text compares with a string as written
+}
+
 const std::string* Solver::value(const model::Term& term, int slot, const std::string* constant, const Bindings& bindings) const {
   if (term.value) return text(term.text);
   if (term.variable) {
     if (slot < 0 || !bindings[slot]) return nullptr;
     if (term.field.empty() && term.property.empty()) return bindings[slot];
-    std::string field = term.property.empty() ? facts_.fieldOf(*bindings[slot], term.field)  // a field of what it is bound to (DS-268)
-                                              : facts_.propertyOf(*bindings[slot], term.property);  // what it is (DS-403)
-    double ignored = 0;
-    if (!number(field, ignored)) field = "\"" + field + "\"";  // a text compares with a string as written
-    return text(field);
+    return text(asCompared(term.property.empty() ? facts_.fieldOf(*bindings[slot], term.field)  // a field of what it is bound to (DS-268)
+                                                 : facts_.propertyOf(*bindings[slot], term.property)));  // what it is (DS-403)
   }
   return constant;  // what the constant stands for, resolved once when its body was compiled (DS-507)
 }
