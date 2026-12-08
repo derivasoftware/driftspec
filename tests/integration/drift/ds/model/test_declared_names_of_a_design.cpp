@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <charconv>
 #include <filesystem>
 #include <map>
 #include <set>
@@ -34,6 +35,20 @@ class TestDeclaredNamesOfADesign : public ::testing::Test {
  protected:
   const Metamodel metamodel;
 
+  /// Of one artefact's declared revisions, the one with the highest number after its last dash (DS-972).
+  static std::string highest(const Sorted& ids) {
+    const auto number = [](const std::string& id) {  // the digits after the last dash, 0 when there are none
+      const std::size_t dash = id.rfind('-');
+      unsigned long long n = 0;
+      if (dash != std::string::npos) std::from_chars(id.data() + dash + 1, id.data() + id.size(), n);
+      return n;
+    };
+    std::string best = *ids.begin();
+    for (const auto& id : ids)
+      if (number(id) > number(best) || (number(id) == number(best) && id > best)) best = id;
+    return best;
+  }
+
   /// Every answer against a pass over the entities, in their order; how many answers were compared.
   static std::size_t agrees(const Model& model, const std::string& where) {
     std::map<std::string, Sorted> members, revisions;
@@ -46,14 +61,14 @@ class TestDeclaredNamesOfADesign : public ::testing::Test {
     }
     const auto index = model.index();
     for (const auto& [scope, ids] : members) EXPECT_EQ(index.members(scope), Names(ids.begin(), ids.end())) << where << ": " << scope;
-    for (const auto& [stem, ids] : revisions) EXPECT_EQ(index.revisionOf(stem), *ids.rbegin()) << where << ": " << stem;
+    for (const auto& [stem, ids] : revisions) EXPECT_EQ(index.revisionOf(stem), highest(ids)) << where << ": " << stem;
     for (const auto& [key, ids] : named)
       EXPECT_EQ(index.named(key.first, key.second), Names(ids.begin(), ids.end())) << where << ": " << key.first << key.second;
     // an entity only expected is a member of its scope and answers nothing else
     for (const auto& [id, e] : model.entities()) {
       if (!e.expected) continue;
       const std::string stem = ArtefactName(id).withoutRevision().text();
-      EXPECT_EQ(index.revisionOf(id), revisions.count(stem) ? *revisions[stem].rbegin() : "") << where << ": " << id;
+      EXPECT_EQ(index.revisionOf(id), revisions.count(stem) ? highest(revisions[stem]) : "") << where << ": " << id;
     }
     return members.size() + revisions.size() + named.size();
   }
@@ -133,6 +148,13 @@ TEST_F(TestDeclaredNamesOfADesign, AnArtefactIsAnsweredByItsLastDeclaredRevision
   model.declare(entity(Kind::Requirement, "", "REQ-00001-9", true));  // only expected: not a declared revision
   for (const char* asked : {"REQ-00001", "REQ-00001-1", "REQ-00001-9"}) EXPECT_EQ(model.index().revisionOf(asked), "REQ-00001-3") << asked;
   EXPECT_EQ(model.index().revisionOf("REQ-00002"), "");
+}
+
+TEST_F(TestDeclaredNamesOfADesign, TheHighestRevisionAnswersByItsNumberNotItsText) {
+  Model model{metamodel};
+  for (const char* id : {"REQ-00001-9", "REQ-00001-10", "REQ-00001-2"}) model.declare(entity(Kind::Requirement, "", id, false));
+  for (const char* asked : {"REQ-00001", "REQ-00001-9", "REQ-00001-10"})
+    EXPECT_EQ(model.index().revisionOf(asked), "REQ-00001-10") << asked;
 }
 
 TEST_F(TestDeclaredNamesOfADesign, EachNameIsKeptOnce) {

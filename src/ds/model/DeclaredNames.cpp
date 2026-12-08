@@ -1,6 +1,8 @@
 #include "drift/ds/model/DeclaredNames.hpp"
 
 #include <algorithm>
+#include <charconv>
+#include <string_view>
 
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Model.hpp"
@@ -8,6 +10,18 @@
 namespace drift {
 namespace ds {
 namespace model {
+
+namespace {
+
+/// The number after a declared name's last dash: REQ-00001-10 → 10 (0 when none is written there).
+unsigned long long revisionNumber(std::string_view name) {
+  const std::size_t dash = name.rfind('-');
+  unsigned long long n = 0;
+  if (dash != std::string_view::npos) std::from_chars(name.data() + dash + 1, name.data() + name.size(), n);
+  return n;
+}
+
+}  // namespace
 
 void DeclaredNames::add(DeclaredList& list, std::uint32_t id) {
   list.ids.push_back(id);
@@ -73,8 +87,15 @@ std::vector<std::string> DeclaredNames::members(std::string_view scope) const {
 std::string DeclaredNames::revisionOf(const std::string& artefact) const {
   const auto found = revisions_.find(names_.find(ArtefactName::stemOf(artefact)));
   if (found == revisions_.end() || found->second.ids.empty()) return "";
-  sort(found->second);
-  return std::string(names_.view(found->second.ids.back()));  // the last by identity
+  // the highest revision, by its number: REQ-00001-10 after REQ-00001-9, as driftdomain reads it (DS-972); the same
+  // number written twice (-9, -09) by text
+  const auto higher = [this](std::uint32_t a, std::uint32_t b) {
+    const std::string_view x = names_.view(a), y = names_.view(b);
+    const unsigned long long nx = revisionNumber(x), ny = revisionNumber(y);
+    return nx != ny ? nx < ny : x < y;
+  };
+  const auto& ids = found->second.ids;
+  return std::string(names_.view(*std::max_element(ids.begin(), ids.end(), higher)));
 }
 
 std::vector<std::string> DeclaredNames::named(std::string_view package, std::string_view name) const {
