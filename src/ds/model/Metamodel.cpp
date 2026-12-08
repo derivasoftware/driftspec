@@ -269,6 +269,7 @@ std::vector<KindSpec> Metamodel::build() {
   k.push_back({Kind::Definition,
                "a relation derived from others: its parameters, and each case in which it holds for them",
                {writtenField("title", FieldType::Text, "what it names, in one sentence"),
+                syntax("parameters", FieldType::Names, "what it takes, in order"),  // as written: d(a, b) (DS-960)
                 syntax("if", FieldType::Text, "the cases in which it holds: literals over the model, one line each"),
                 writtenField("rationale", FieldType::Text, "why it is so")},
                {},

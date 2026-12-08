@@ -86,3 +86,29 @@ TEST_F(TestExportOfADesign, TheCompactFormSaysTheSameOnOneLine) {
 }
 
 }  // namespace
+
+/// A definition's parameters, in the order written, are among its fields as a names field reads back (REQ-00914-1):
+/// a host that reads the export can apply the definition to as many arguments as it takes.
+TEST_F(TestExportOfADesign, ADefinitionsParametersAreAmongItsFields) {
+  const char* design =
+      "package p {\n"
+      "  module m {\n"
+      "    class A\n"
+      "    definition reaches(a, b) {\n"
+      "      if a uses b\n"
+      "    }\n"
+      "    definition one(x) {\n"
+      "      if x is class\n"
+      "    }\n"
+      "  }\n"
+      "}\n";
+  const auto doc = nlohmann::json::parse(drift::ds::api::Api(metamodel).exportModel({{"a.ds", design}}));
+  const nlohmann::json* reaches = byId(doc["entities"], "p@m::reaches");
+  ASSERT_NE(reaches, nullptr);
+  EXPECT_EQ((*reaches)["fields"]["parameters"], "a, b");
+  EXPECT_EQ((*reaches)["fields"]["if"], "a uses b");
+  const nlohmann::json* one = byId(doc["entities"], "p@m::one");
+  ASSERT_NE(one, nullptr);
+  EXPECT_EQ((*one)["fields"]["parameters"], "x");
+  for (const auto& f : doc["findings"]) EXPECT_NE(f["code"], "W-FIELD-UNKNOWN") << f.dump();
+}

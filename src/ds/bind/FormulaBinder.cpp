@@ -156,6 +156,8 @@ void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out
       formula.parameters.push_back(ctx.reader.textOf(c));  // a definition's parameters
     }
   }
+  // a definition's parameters, as a names field reads back: what ds export writes of it (DS-960)
+  if (!formula.parameters.empty()) out_entity.fields["parameters"] = join(formula.parameters, ", ");
   // a filter that uses a variable a column's where says needs that where with it: the rows are filtered by both
   const auto uses = [](const std::vector<model::Literal>& body, const std::string& variable) {
     return std::any_of(body.begin(), body.end(), [&](const model::Literal& l) {
