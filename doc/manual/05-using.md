@@ -133,8 +133,8 @@ ds check design --with ../driftcore/design    # driftspec's design and driftcore
 - **A spec you did not give is not an error.** A name in it, or `driftcore:REQ-…` with driftcore
   not given, relates nothing and says nothing; a design read alone is complete.
 - **`ds query <workspace> specs` lists them**: each spec read with its folder, then every spec a
-  name points into that was not given. A misspelt spec is not reported, so it shows up in this
-  list instead, next to the one you meant.
+  name points into that was not given. A misspelt `spec:ID` prefix is not reported, so it shows up
+  in this list instead, next to the one you meant.
 - **Two specs with one name are refused** (exit 2), with both folders named: give each a top
   package that only it writes.
 

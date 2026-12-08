@@ -365,8 +365,8 @@ module ds {
       @refines SREQ-00024-1
       title: ds query specs shall list the specs read, each with its folder, and the specs written names point into that were not read
       text:
-        A reference into a spec that was not read says nothing (REQ-00908-1), and a misspelt spec reads the same. So
-        the question lists them: every spec read, its name and its folder, then every spec a name or an artefact of
+        A reference into a spec that was not read says nothing (REQ-00908-1), and a misspelt spec:ID prefix reads the
+        same (a p@m::X name one letter off a package read is still said, REQ-00908-1). So the question lists them: every spec read, its name and its folder, then every spec a name or an artefact of
         the files points into (x of x:ID, the top package of x@m::X) that no workspace given is or writes.
       rationale:
         Review of !641 (2026-12-08): "a typo looks the same, so no warning; instead make the referenced spec names

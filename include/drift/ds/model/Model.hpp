@@ -282,10 +282,11 @@ class Model {
   std::map<std::string, std::vector<Breach>> breaches_;
   std::map<std::string, Tabulated> tables_;
   mutable Indexed indexed_;  ///< kept in step by declare, relate and rename; its tree is built when asked
+  /// the specs it was read from (REQ-00906-1): one, unnamed, unless a workspace was given others
   Specs specs_;
-  std::set<std::string> unread_;  ///< the specs names point into that were not read (REQ-00910-1)              ///< the specs it was read
-                                  ///< from (REQ-00906-1): one, unnamed, unless a workspace was given others
-  mutable Derived derived_;       ///< readers' answers, dropped on an entity or relation change, never copied or moved (DS-926)
+  /// the specs written names point into that were not read (REQ-00910-1)
+  std::set<std::string> unread_;
+  mutable Derived derived_;  ///< readers' answers, dropped on an entity or relation change, never copied or moved (DS-926)
 };
 
 }  // namespace model
