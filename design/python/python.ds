@@ -1170,11 +1170,9 @@ package driftspec@driftspec {
     class Workspace {
       @requirement REQ-00086-1
       @constraint CST-00009-1
+      @requirement REQ-00903-1                 // made from a folder, a mapping of texts, or a list of folders read as as many specs
       - owns _native: _native.Workspace
-      + __init__(source: Source) {             // a folder, a mapping of texts, or a list of folders read as as many specs (REQ-00903-1)
-        @requirement REQ-00903-1
-      }
-      + reload(source: Source) -> None         // loaded again in place: a file whose text has not changed is not parsed again (DS-420)
+      + reload(source: Source | Sequence[str | os.PathLike]) -> None   // loaded again in place: a file whose text has not changed is not parsed again (DS-420)
       + model() -> Model
       + report() -> Report
       + find(identity: str) -> Entity | None
