@@ -53,10 +53,12 @@ enum class Kind {
 class Metamodel;
 
 /// One declared (or expected, R6) entity of the workspace.
-/// One parameter as the binder read it: its name and its type as written (a template's: its name and bound).
+/// One parameter as the binder read it: its name and its type as written (a template's: its name and bound), and the
+/// default a call may leave it as, as written; "" when it has none (DS-333).
 struct Param {
   std::string name;
   std::string type;
+  std::string defaultValue;
 };
 
 /// One transition of a state machine as it is written (DS-384): from a state to another on an event, with the guard
@@ -103,6 +105,10 @@ struct Entity {
   bool expected = false;  ///< referenced somewhere but declared nowhere
 
   bool has(const std::string& flag) const;
+  /// The parameters a call must pass: those written with no default (DS-333).
+  int required() const;
+  /// Whether argc arguments are a call of it: at least its required parameters, at most all of them (DS-333).
+  bool takes(int argc) const;
   /// The value of a field; "" when it does not carry it.
   const std::string& field(const std::string& key) const;
   /// Whether a field is written as a whole number an int holds (`depth: 3`), read into out_number: the one

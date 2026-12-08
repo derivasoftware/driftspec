@@ -85,6 +85,8 @@ $ ds check library
   `Library` of the module `books` of the package `lib`.
 - **A field** is `+|- [owns | refs | shares] [many | optional] name: Type [= default]`; `owns`
   is the default, and a type the design declares links the class to it.
+- **A parameter** is `name: Type [= default]`, as the code writes it: `run(cmd: str, timeout: int = 30)`. A call
+  may leave out a parameter with a default, so `run(cmd)` and `run(cmd, 10)` are both calls of it.
 - **A sequence is written beside its method's class**, `sequence Library::borrow`: `self ->`
   calls, `fail` and `return` end it. In `opt <prose> / lent { }` the prose is the condition, and the
   optional `/ lent` names that path as a scenario. Each side of an `alt` is written the same;

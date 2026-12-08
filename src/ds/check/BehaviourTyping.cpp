@@ -78,15 +78,19 @@ void BehaviourTyping::call(const model::Entity& msg, const model::Entity& op, co
   model_->relate({"calls", msg.id, op.id, message.location, ""});
   // seen from who sends it: the sender written, or the behaviour itself (DS-232)
   context_->checkVisibility(msg.field("from-type").empty() ? msg.scope : msg.field("from-type"), op.id, message.location);
-  const int expected = static_cast<int>(op.params.size());
-  if (expected != message.argc) {
+  // a parameter written with a default may be left out: a call passes at least the others and at most all (DS-333)
+  const int most = static_cast<int>(op.params.size());
+  const int least = op.required();
+  const bool taken = op.takes(message.argc);
+  if (!taken) {
     // the subject is the operation: the sentence is about what it takes, not about the behaviour that calls it (DS-478)
-    context_->report(context_->metamodel().finding(model::Code::E_MSG_ARITY,
-                                                   op.id + " takes " + std::to_string(expected) + " parameter" +
-                                                       (expected == 1 ? "" : "s") + ", " + std::to_string(message.argc) + " given",
-                                                   message.location, op.id));
+    const std::string expected = least == most ? std::to_string(most) : std::to_string(least) + " to " + std::to_string(most);
+    context_->report(context_->metamodel().finding(
+        model::Code::E_MSG_ARITY,
+        op.id + " takes " + expected + " parameter" + (most == 1 ? "" : "s") + ", " + std::to_string(message.argc) + " given",
+        message.location, op.id));
   }
-  if (expected == message.argc) checkArguments(msg, op, message);
+  if (taken) checkArguments(msg, op, message);
   const auto returns = op.fields.find("returns");
   if (returns != op.fields.end()) {
     model_->annotate(msg.id, "result_type", returns->second);

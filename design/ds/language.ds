@@ -950,6 +950,9 @@ module ds {
             method: test
             tests:
               tests/integration/drift/ds/check/test_static.cpp::TestStatic.DefaultsAndModifiersAreKept
+              tests/integration/drift/ds/check/test_parameter_defaults.cpp::TestParameterDefaults.ADefaultIsWrittenAfterTheTypeAndKeptApartFromIt
+              tests/integration/drift/ds/check/test_parameter_defaults.cpp::TestParameterDefaults.ACallMayLeaveOutTheParametersWithADefaultAndNoOther
+              tests/integration/drift/ds/check/test_parameter_defaults.cpp::TestParameterDefaults.ACallThatPassesTooFewOrTooManyIsToldTheRange
               tests/integration/drift/ds/check/test_types_as_text.cpp::TestTypesAsText.MultiplicityIsWrittenInFrontOfTheName
               tests/integration/drift/ds/check/test_types_as_text.cpp::TestTypesAsText.OnlyTheNamesTheDesignDeclaresRelateTheRestIsText
           }
