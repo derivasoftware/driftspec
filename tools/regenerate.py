@@ -1,9 +1,11 @@
-"""The files generated from the driftspec domain, made again and compared byte for byte (CST-00943-1, DS-965).
+"""The files generated from the driftspec domain, made again and compared byte for byte (CST-00943-1, DS-965, DS-970).
 
-Each checked-in file names its generator, its domain and the domain's revision in its first line. This makes it again
-from a driftdomain checkout at that revision (DRIFTDOMAIN: its root, with the dd reader built at build/dd) and
-clang-format 20 (CLANG_FORMAT, or clang-format on the PATH), and fails when any byte differs. With DRIFTDOMAIN unset it
-says why and exits 77 (skipped): driftdomain is not installable from the registry yet (DS-970).
+Each checked-in file names its generator, driftdomain's version, its domain and driftdomain's revision in its first
+line. This makes them again with the driftdomain installed in this Python (driftdomain.installed: its dd command, its
+domains, its generators), which must be that version at that revision, and clang-format 20 (CLANG_FORMAT, or
+clang-format on the PATH); it fails when any byte differs. With no driftdomain installed it says why and exits 77
+(skipped). CI installs it at the revision the files name (the regenerate job); a checkout of driftdomain installed
+with pip install -e serves too.
 """
 from __future__ import annotations
 
@@ -17,7 +19,7 @@ from pathlib import Path
 
 
 class Regenerate:
-    """The generated files of ds's tree, made again from the revision they name, against the checked-in copies."""
+    """The generated files of ds's tree, made again by the installed driftdomain, against the checked-in copies."""
 
     SKIP = 77
     FILES = ("src/ds/model/MetamodelArtefacts.cpp", "include/drift/ds/check/ArtefactChecks.hpp", "src/ds/check/ArtefactChecks.cpp")
@@ -25,55 +27,54 @@ class Regenerate:
     # what each file is generated with: the module, the class and the codes (the MR that changes them says so here)
     ARGS = ["--only", "artefacts", "--class", "ArtefactChecks", "--codes", "W-REQ-NO-VERIFICATION,W-VER-NO-TEST"]
 
-    def __init__(self, root: Path, driftdomain: Path | None, clang_format: str | None):
+    def __init__(self, root: Path, clang_format: str | None):
         self.root: Path = root
-        self.driftdomain: Path | None = driftdomain
         self.clang_format: str | None = clang_format
 
-    def named(self) -> tuple[str, str]:
-        """The domain and the revision every file names; one of each, or the files disagree."""
+    def named(self) -> tuple[str, str, str]:
+        """The version, the domain and the revision every file names; one of each, or the files disagree."""
         seen = set()
         for f in self.FILES:
             m = self.HEADER.match((self.root / f).read_text(encoding="utf-8"))
             if not m:
                 raise SystemExit(f"{f}: no generated header")
-            seen.add((m.group(3), m.group(4)))
+            seen.add((m.group(1), m.group(3), m.group(4)))
         if len(seen) != 1:
-            raise SystemExit(f"the generated files name different domains or revisions: {sorted(seen)}")
+            raise SystemExit(f"the generated files name different versions, domains or revisions: {sorted(seen)}")
         return seen.pop()
 
     def run(self) -> int:
-        if not self.driftdomain:
-            print("skipped: DRIFTDOMAIN is not set (a driftdomain checkout at the revision the files name, dd built); "
-                  "driftdomain is not installable from the registry yet (DS-970)")
+        try:
+            from driftdomain.installed import Installed
+        except ImportError:
+            print("skipped: driftdomain is not installed in this Python (pip install it at the version the files name)")
             return self.SKIP
-        domain, revision = self.named()
-        head = subprocess.run(["git", "-C", str(self.driftdomain), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-        if not head.startswith(revision):
-            print(f"DRIFTDOMAIN is at {head[:12]}, the files name {revision}: check it out there to compare")
+        version, domain, revision = self.named()
+        installed = Installed()
+        have = (installed.version(), installed.revision() or "")
+        if have[0] != version or (installed.revision() is not None and not have[1].startswith(revision)):
+            print(f"driftdomain {have[0]} at {have[1][:12] or 'a checkout'} is installed; the files name {version} at "
+                  f"{revision}: install that one to compare")
             return 1
-        dd = self.driftdomain / "build" / "dd"
+        dd = installed.dd()
         clang = self.clang_format or shutil.which("clang-format")
         if not dd.exists() or not clang:
-            print(f"needs {dd} built and clang-format 20 (CLANG_FORMAT)")
+            print(f"needs {dd} and clang-format 20 (CLANG_FORMAT)")
             return 1
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             ir = out / "driftspec.ir.json"
-            ir.write_bytes(subprocess.run([str(dd), "read", str(self.driftdomain / domain)], capture_output=True, check=True).stdout)
-            env = dict(os.environ, PYTHONPATH=str(self.driftdomain / "src"))
+            ir.write_bytes(subprocess.run([str(dd), "read", str(installed.root / domain)], capture_output=True, check=True).stdout)
             subprocess.run([sys.executable, "-m", "driftdomain.ir.dsgenerator", str(ir), *self.ARGS, "--out", str(out / "tree"),
                             "--source", domain, "--revision", revision, "--clang-format", clang,
-                            "--style-file", str(self.root / ".clang-format")], env=env, check=True, capture_output=True)
+                            "--style-file", str(self.root / ".clang-format")], check=True, capture_output=True, cwd=tmp)
             differ = [f for f in self.FILES if (out / "tree" / f).read_bytes() != (self.root / f).read_bytes()]
         for f in differ:
-            print(f"{f} differs from what {domain} at {revision} generates: regenerate it, never edit it")
+            print(f"{f} differs from what driftdomain {version} generates from {domain}: regenerate it, never edit it")
         if not differ:
-            print(f"{len(self.FILES)} generated files are what {domain} at {revision} generates, byte for byte")
+            print(f"{len(self.FILES)} generated files are what driftdomain {version} generates from {domain}, byte for byte")
         return 1 if differ else 0
 
 
 if __name__ == "__main__":
-    root = Path(__file__).resolve().parent.parent
-    dd_root = os.environ.get("DRIFTDOMAIN")
-    sys.exit(Regenerate(root, Path(dd_root) if dd_root else None, os.environ.get("CLANG_FORMAT")).run())
+    sys.exit(Regenerate(Path(__file__).resolve().parent.parent, os.environ.get("CLANG_FORMAT")).run())
