@@ -25,7 +25,8 @@ namespace axis {
 /// followed; `unfold:` names those it follows, whatever `fold:` says; `unfold:` written alone
 /// folds every other call; `depth:` is the uniform case for what neither names; and with none of
 /// them a sequence that stands on a cut follows every call, since what a closed box does inside
-/// is seen only through what crosses out of it.
+/// is seen only through what crosses out of it. A tour on a cut stops at the edge of its own box (DS-944): it does
+/// not follow a call into a closed box other than the one that holds the behaviour it takes, as written.
 class Cut {
  public:
   /// The cut `diagram` writes over `model`; `metamodel` names the kinds a pattern may close (DS-351).
@@ -39,10 +40,16 @@ class Cut {
   std::string standsFor(const std::string& id) const;
   /// Whether a sequence follows a call into the behaviour of `operation`, `left` levels of its depth being left.
   bool follows(const std::string& operation, int left) const;
+  /// Whether a tour's call into `operation` leaves its own box: it lands in a closed box other than the ones that hold
+  /// the behaviours the tour takes (DS-944). Never for a diagram of another kind.
+  bool leaves(const std::string& operation) const;
   /// What stands for an id among a set of boxes: the outermost of them around it, or the id when it is one of
   /// them; empty when none of them holds it. The one way anything is lifted onto a cut: the cut of a diagram,
   /// and the participants of a scenario written between boxes (DS-233).
   static std::string standsAmong(const std::string& id, const std::set<std::string>& boxes);
+  /// What every identity a behaviour pattern names starts with (DS-939): the subject before ` / scenario`, what comes
+  /// before a final *, else the pattern itself. A sequence reads its patterns by it, and a tour finds its own box.
+  static std::string startOf(const std::string& pattern);
 
   /// How a relation reads between two boxes, once what they hold is not looked at (DS-230): "structural" (one
   /// owns, refers to, derives from or realises something of the other), "uses" (it names a type of the other,
@@ -70,9 +77,11 @@ class Cut {
   std::set<std::string> closed_;
   std::vector<std::string> unfold_;
   std::vector<std::string> fold_;
-  bool unfolds_ = false;  // unfold: is written
-  bool folds_ = false;    // fold: is written
-  bool deep_ = false;     // depth: is written
+  bool unfolds_ = false;        // unfold: is written
+  bool folds_ = false;          // fold: is written
+  bool deep_ = false;           // depth: is written
+  bool tour_ = false;           // the diagram is a tour: it stops at the edge of its own box (DS-944)
+  std::set<std::string> home_;  // the closed boxes that hold the behaviours a tour takes
 };
 
 }  // namespace axis
