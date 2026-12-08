@@ -2,6 +2,8 @@
 // per promise of the system requirements (design/requirements.ds). Nothing
 // here links the engine: the binary, its arguments, its output, its exit code.
 #include <gtest/gtest.h>
+
+#include "Budget.hpp"
 #ifndef _WIN32
 #include <sys/resource.h>
 #include <sys/wait.h>
@@ -9,12 +11,12 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <functional>
-#include <limits>
 #include <map>
 #include <nlohmann/json.hpp>
 #include <regex>
@@ -709,12 +711,13 @@ TEST_F(TestQualification, ALargeClassDiagramIsDrawnAsTextWithinBoundedMemory) {
 #endif
 }
 
-// CST-00001-2: every command under a hundred milliseconds on a hundred classes, with behaviours and diagrams
-TEST_F(TestQualification, AHundredClassesCheckAndDrawInUnderAHundredMilliseconds) {
+// CST-00001-3: every command within its budget of instructions on a hundred classes, with behaviours and diagrams, in a
+// Release build (DDEV-1655: counted, not timed, so the answer is the same on a loaded runner)
+TEST_F(TestQualification, AHundredClassesCheckAndDrawWithinTheirInstructionBudgets) {
 #ifdef DS_EVIDENCE_BUILD
-  // DS-480: the evidence build is -O0 and instrumented, and its tests run side by side; a time measured there says
-  // nothing of the product's, and a budget it missed would fail the evidence job. cpp-test measures it.
-  GTEST_SKIP() << "the evidence build measures no speed; cpp-test runs the budget";
+  // DS-480: the evidence build is -O0 and instrumented; what it executes says nothing of the product's Release build.
+  // cpp-test counts it.
+  GTEST_SKIP() << "the evidence build counts no budget; cpp-test counts it";
 #endif
   const std::string tmp = scratch("ds-perf");
   std::ofstream ws(tmp + "/big.ds");
@@ -727,26 +730,33 @@ TEST_F(TestQualification, AHundredClassesCheckAndDrawInUnderAHundredMilliseconds
   ws << "  }\n}\ndiagram CL_Big {\n  kind: class\n  include: big@*\n}\n";
   ws << "diagram SEQ_Run {\n  kind: sequence\n  include: big@m::C0::run\n  depth: *\n}\n";
   ws.close();
+  // each command's budget, in instructions of the whole ds process (and the shell that starts it): half again what it
+  // executed on a development machine (DDEV-1655, 2026-12-07, i5-10600K: 32.8, 42.5, 123.1, 30.8 and 80.7 million), a
+  // margin for another processor's library routines
+  const std::map<std::string, std::uint64_t> budgets = {{"check", 50'000'000},
+                                                        {"export", 65'000'000},
+                                                        {"render CL_Big", 185'000'000},
+                                                        {"render SEQ_Run", 50'000'000},
+                                                        {"render", 125'000'000}};
+  std::string skipped;
   for (const std::string& args :
        {"check " + tmp, "export " + tmp, "render " + tmp + " CL_Big -f svg", "render " + tmp + " SEQ_Run -f svg", "render " + tmp}) {
-    const std::string command = args.substr(0, args.find(' ')) + (args.find(" -f svg") != std::string::npos ? " (svg)" : " (html)");
-    // the fastest of five runs (DS-363): load on the machine, other pipelines on a runner, only ever adds to a run's time,
-    // so the minimum is the work's own time, and that is what the budget bounds
+    std::string command = args.substr(0, args.find(' '));
+    if (const auto diagram = args.find(" -f svg"); diagram != std::string::npos)
+      command += " " + args.substr(args.rfind(' ', diagram - 1) + 1, diagram - args.rfind(' ', diagram - 1) - 1);
     Outcome run;
-    long long ms = std::numeric_limits<long long>::max();
-    for (int attempt = 0; attempt < 5; ++attempt) {
-      const auto start = std::chrono::steady_clock::now();
-      run = ds(args);
-      const long long took = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
-      ms = std::min(ms, took);
-    }
-    // the budget is the product's (Release); a Debug ds runs the same commands under a looser bound, so the test still exercises them
-    const bool release = std::string(DRIFTSPEC_BUILD_TYPE) == "Release";
-    EXPECT_LT(ms, release ? 100 : 300) << command << ", the fastest of five runs"
-                                       << (release ? "" : " (Debug build: the 100 ms budget is measured on Release)");
+    const drift::ds::test::BudgetCount counted = drift::ds::test::Budget::count([&] { run = ds(args); });
     EXPECT_FALSE(run.out.empty()) << command;
+    EXPECT_LT(counted.seconds, drift::ds::test::Budget::kHangSeconds) << command << " hung: " << counted.seconds << " s";
+    if (const std::string why = drift::ds::test::Budget::whyNot(counted); !why.empty()) {
+      skipped = why;
+      continue;
+    }
+    RecordProperty(command, std::to_string(counted.instructions));
+    EXPECT_LT(counted.instructions, budgets.at(command)) << command << " executed " << counted.instructions << " instructions";
   }
   std::filesystem::remove_all(tmp);
+  if (!skipped.empty()) GTEST_SKIP() << skipped;
 }
 
 }  // namespace
