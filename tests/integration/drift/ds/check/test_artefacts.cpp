@@ -137,4 +137,28 @@ TEST(TestArtefactsAlone, ALinkToARequirementNobodyDeclaresKeepsItsRevision) {
   EXPECT_NE(model.findings()[0].message.find("REQ-00068-2"), std::string::npos);
 }
 
+// the revision is part of the id (REQ-00043-1) for an artefact nobody declares too: links to two of its revisions are
+// two expected nodes, each said once (DS-985, w2:p23's note)
+TEST(TestArtefactsAlone, TwoRevisionsOfOneArtefactNobodyDeclaresAreTwoNodes) {
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  binder.bind(parser.parseText("a.ds",
+                               "package iris {\n"
+                               "  module config {\n"
+                               "    @requirement REQ-00068-1\n"
+                               "  }\n"
+                               "  module plane {\n"
+                               "    @requirement REQ-00068-2\n"
+                               "  }\n"
+                               "}\n"));
+  drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  ASSERT_NE(model.find("REQ-00068-1"), nullptr);
+  ASSERT_NE(model.find("REQ-00068-2"), nullptr);
+  EXPECT_EQ(model.find("REQ-00068"), nullptr);
+  ASSERT_EQ(model.findings().size(), 2u);
+  for (const auto& f : model.findings()) EXPECT_EQ(f.code, "W-REF-UNDECLARED");
+}
+
 }  // namespace

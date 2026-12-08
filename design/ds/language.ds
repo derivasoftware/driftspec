@@ -2624,16 +2624,27 @@ module ds {
         rationale:
           Decided 2026-10-25 (block 1): the revision is part of the id, so a link says which version of an artefact it
           was written against.
-        verification VER-00032-3 {
+        verification VER-00032-2 {
           title: Integration tests confirm an artefact is identified by its id with its revision
-          status: draft
+          status: approved
           method: test
           tests:
             tests/integration/drift/ds/check/test_artefacts.cpp::TestArtefacts.TheRevisionIsPartOfTheIdentityAndLinksNameIt
-            tests/integration/drift/ds/check/test_artefacts.cpp::TestArtefactsAlone.ALinkToARequirementNobodyDeclaresKeepsItsRevision
             tests/integration/drift/ds/check/test_usecase_links.cpp::TestUseCaseLinks.ARealisationBehindTheRevisionIsReportedAndFollowsIt
             tests/integration/drift/ds/check/test_usecase_links.cpp::TestUseCaseLinks.ASpecialisationThatNamesNoRevisionIsUnpinned
             tests/integration/drift/ds/check/test_usecase_links.cpp::TestUseCaseLinksAlone.AUseCaseNobodyDeclaresIsSaidOnce
+        }
+        verification VER-00923-1 {
+          title: Integration tests confirm a link to an artefact nobody declares keeps its revision
+          status: draft
+          method: test
+          text:
+            DS-985: the expected node of a link to an artefact the workspace does not declare (one argos's YAML
+            declares) has the id the link writes, revision included, so REQ-00068-2 is not read as REQ-00068; two
+            revisions of one such artefact are two nodes, each said once.
+          tests:
+            tests/integration/drift/ds/check/test_artefacts.cpp::TestArtefactsAlone.ALinkToARequirementNobodyDeclaresKeepsItsRevision
+            tests/integration/drift/ds/check/test_artefacts.cpp::TestArtefactsAlone.TwoRevisionsOfOneArtefactNobodyDeclaresAreTwoNodes
         }
         constraint CST-00006-1 {
           tags: language, artefacts
