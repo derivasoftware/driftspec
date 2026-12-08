@@ -846,6 +846,9 @@ module ds {
       - module(e: model::Entity, parent: std::string) -> driftcore@drift@core::layout::Frame
       - interface(e: model::Entity, parent: std::string) -> driftcore@drift@core::layout::Frame
       - unit(e: model::Entity, parent: std::string) -> driftcore@drift@core::layout::Frame
+      - variables(e: model::Entity, rows: std::vector<const model::Entity*>, parent: std::string) -> driftcore@drift@core::layout::Frame {
+        @requirement REQ-00981-1
+      }
       - tree(base: driftcore@drift@core::layout::Frame, units: std::map<std::string, driftcore@drift@core::layout::Frame>, below: std::map<std::string, std::vector<std::string>>) -> driftcore@drift@core::layout::Frame
       - taxonomy(units: std::vector<driftcore@drift@core::layout::Frame>) -> std::map<std::string, std::string>
       - order(boxes: std::vector<driftcore@drift@core::layout::Frame>) -> void

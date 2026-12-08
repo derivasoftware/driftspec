@@ -1117,6 +1117,7 @@ package driftspec@driftspec {
       + laid_out(kind: str) -> bool
       + named_kinds() -> set[str]
       + owner(entity: Entity) -> Entity
+      - _stands_in_a_box(entity: Entity) -> bool   // its kind is drawn in a box, or it stands in a package or a module (DS-26)
     }
     dataclass Report {
       @requirement REQ-00086-1

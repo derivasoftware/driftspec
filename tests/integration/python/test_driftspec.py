@@ -79,6 +79,16 @@ class TestModelReadsTheMetamodel:
         assert model.owner(outcome).kind == "usecase"
         assert model.owner(model.find("hola@core::Style")).id == "hola@core::Style"  # a class stands in its module
 
+    def test_a_modules_variable_stands_in_its_module_and_a_classs_attribute_in_its_class(self, tmp_path):
+        # a module's variable is an attribute written right in the module (DS-26, REQ-00981-1)
+        (tmp_path / "a.ds").write_text(
+            "package p {\n  module m {\n    + LIMIT: int = 3\n    class A {\n      + n: int\n    }\n  }\n}\n", encoding="utf-8"
+        )
+        model = driftspec.load(str(tmp_path))
+        assert model.owner(model.find("p@m::LIMIT")).id == "p@m::LIMIT"
+        assert model.owner(model.find("p@m::A::n")).id == "p@m::A"
+        assert "attribute" not in model.named_kinds()
+
     def test_messages_are_laid_out_and_interfaces_are_named(self, hola):
         model = driftspec.load(hola)
         assert model.laid_out("message") and not model.laid_out("class")

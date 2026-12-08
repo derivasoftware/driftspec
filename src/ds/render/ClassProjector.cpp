@@ -1,6 +1,7 @@
 #include "drift/ds/render/ClassProjector.hpp"
 
 #include <algorithm>
+#include <tuple>
 #include <utility>
 
 #include "drift/core/text/Text.hpp"
@@ -57,6 +58,28 @@ drift::core::render::IrDocument ClassProjector::project(const model::Entity& ent
     node.parent = parentOf(m);
     out.nodes.push_back(node);
     placed.insert(id);
+    // a module's variables are its attributes: one box in it, named after it, listing them as a class does (DS-26)
+    if (m.kind != model::Kind::Module || hidden("fields")) continue;
+    std::vector<const model::Entity*> variables;
+    for (const auto& member : model_.index().members(id))
+      if (const model::Entity* v = model_.find(member); v && v->kind == model::Kind::Attribute) variables.push_back(v);
+    if (variables.empty()) continue;
+    std::sort(variables.begin(), variables.end(), [](const model::Entity* a, const model::Entity* b) {
+      return std::tie(a->location.file, a->location.line) < std::tie(b->location.file, b->location.line);  // as written
+    });
+    drift::core::render::IrNode box;
+    box.id = id + "#variables";
+    box.kind = "box";
+    box.label = m.name;
+    box.classifier = "class";
+    box.stereotype = "variables";
+    box.parent = id;
+    std::vector<std::string> lines;
+    for (const model::Entity* v : variables) lines.push_back(memberLine(*v));
+    box.sections = {lines};
+    box.sectionKinds = {"attributes"};
+    out.nodes.push_back(box);
+    placed.insert(box.id);
   }
 
   for (const auto& id : selected) {
