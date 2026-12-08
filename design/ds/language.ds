@@ -964,30 +964,6 @@ module ds {
               tests/integration/drift/ds/check/test_types_as_text.cpp::TestTypesAsText.OnlyTheNamesTheDesignDeclaresRelateTheRestIsText
           }
         }
-        requirement REQ-00980-1 {
-          tags: language, behaviour, check
-          status: draft
-          @refines REQ-00026-2
-          title: A message's arity shall be checked against the operation's parameters with and without defaults
-          text:
-            A message passes at least the parameters written with no default and at most all of them; any count in
-            between is a call of the operation. Outside it, E-MSG-ARITY names the range the operation takes ("takes 1 to
-            2 parameters, 3 given"), or the one count when it has no default. Overloads narrow by the same range, so a
-            call that two of them take, f(x) of f(a) and f(a, b = 1), is W-NAME-AMBIGUOUS. A
-            default written before a parameter with none is taken as written, with no finding: the design describes the
-            code, and the language's own rules on where a default may go are not ds's.
-          rationale: DS-333 (found in flota DDEV-1517); review of !644 (w2:pC, code-f3, 2026-12-08).
-          verification VER-00980-1 {
-            title: Integration tests confirm a call may leave out the parameters with a default and no other, a count outside the range is told it, a call two overloads take is ambiguous, and a default before a required parameter is taken as written
-            status: draft
-            method: test
-            tests:
-              tests/integration/drift/ds/check/test_parameter_defaults.cpp::TestParameterDefaults.ACallMayLeaveOutTheParametersWithADefaultAndNoOther
-              tests/integration/drift/ds/check/test_parameter_defaults.cpp::TestParameterDefaults.ACallThatPassesTooFewOrTooManyIsToldTheRange
-              tests/integration/drift/ds/check/test_parameter_defaults.cpp::TestParameterDefaults.ADefaultBeforeARequiredParameterIsTakenAsWritten
-              tests/integration/drift/ds/check/test_parameter_defaults.cpp::TestParameterDefaults.ACallBothOverloadsTakeIsAmbiguous
-          }
-        }
         requirement REQ-00780-1 {
           tags: language, lld, class
           status: approved
@@ -1470,6 +1446,29 @@ module ds {
               tests/integration/drift/ds/check/test_levels.cpp::TestLevels.AMessageNoOperationAnswersIsALabelListedAsCoverage
               tests/integration/drift/ds/check/test_levels.cpp::TestLevels.WhatClashesWithTheLevelBelowIsAFinding
               tests/integration/drift/ds/check/test_levels.cpp::TestLevels.TheWrittenLevelAndTheDetailLiftedOntoItsBoxesDrawTheSameCrossings
+          }
+          requirement REQ-00980-1 {
+            tags: language, behaviour, check
+            status: draft
+            title: A message's arity shall be checked against the operation's parameters with and without defaults
+            text:
+              A message passes at least the parameters written with no default and at most all of them; any count in
+              between is a call of the operation. Outside it, E-MSG-ARITY names the range the operation takes ("takes 1 to
+              2 parameters, 3 given"), or the one count when it has no default. Overloads narrow by the same range, so a
+              call that two of them take, f(x) of f(a) and f(a, b = 1), is W-NAME-AMBIGUOUS. A
+              default written before a parameter with none is taken as written, with no finding: the design describes the
+              code, and the language's own rules on where a default may go are not ds's.
+            rationale: DS-333 (found in flota DDEV-1517); review of !644 (w2:pC, code-f3, 2026-12-08).
+            verification VER-00980-1 {
+              title: Integration tests confirm a call may leave out the parameters with a default and no other, a count outside the range is told it, a call two overloads take is ambiguous, and a default before a required parameter is taken as written
+              status: draft
+              method: test
+              tests:
+                tests/integration/drift/ds/check/test_parameter_defaults.cpp::TestParameterDefaults.ACallMayLeaveOutTheParametersWithADefaultAndNoOther
+                tests/integration/drift/ds/check/test_parameter_defaults.cpp::TestParameterDefaults.ACallThatPassesTooFewOrTooManyIsToldTheRange
+                tests/integration/drift/ds/check/test_parameter_defaults.cpp::TestParameterDefaults.ADefaultBeforeARequiredParameterIsTakenAsWritten
+                tests/integration/drift/ds/check/test_parameter_defaults.cpp::TestParameterDefaults.ACallBothOverloadsTakeIsAmbiguous
+            }
           }
         }
         requirement REQ-00136-1 {
