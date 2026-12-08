@@ -116,6 +116,23 @@ ds skill print                           # this guide and the commands as a skil
 used wrongly or finds no workspace at the path, so it fits in a pipeline as it is. Every command takes `--help`, and `ds manual commands` lists what
 each exit code means.
 
+### Several specs at once: `--with`
+
+`check`, `export`, `render` and `query` read one more workspace with each `--with`: every
+workspace given is a **spec**, and all of them are one model. A name written in one spec means
+the entity the other declares.
+
+```bash
+ds check design --with ../driftcore/design    # driftspec's design and driftcore's, as one model
+```
+
+- **A spec is named after its top package**: the package it writes that no other workspace given
+  writes. When there is none, or several, it takes its folder's name.
+- **An artefact is named by its spec** when more than one is read: `driftcore:REQ-00349-1`. Write
+  that form to name another spec's artefact; a bare `REQ-00349-1` is always your own spec's.
+- **A spec you did not give is not an error.** A name in it, or `driftcore:REQ-…` with driftcore
+  not given, relates nothing and says nothing; a design read alone is complete.
+
 ### Several files at once: `-j`
 
 `check`, `export`, `render` and `query` take `-j N` (or `--jobs N`): they parse `N` files at the

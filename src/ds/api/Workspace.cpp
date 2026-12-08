@@ -18,13 +18,15 @@ namespace ds {
 namespace api {
 
 Workspace Workspace::madeFor(const model::Metamodel& metamodel, const Files& files, Output output, const std::string& diagram,
-                             std::size_t jobs, const std::string& folder, const std::string& question) {
+                             std::size_t jobs, const std::string& folder, const std::string& question,
+                             const std::vector<std::string>& specs) {
   Workspace made{service::UseCaseFactory(metamodel)};
   if (jobs > 1) made.executor_ = drift::core::exec::ExecutorFactory::of(jobs);  // -jN, asked for
   made.output_ = output;
   made.diagram_ = diagram;
   made.folder_ = folder;
   made.question_ = question;
+  made.specs_ = specs;
   made.given_ = true;
   made.reload(files);
   return made;
@@ -39,7 +41,7 @@ void Workspace::reload(const Files& files) {
   if (!given_) return;  // loaded when a use case asks, for what it needs (DS-408)
   // made for an output: checked now, with the steps that output reads, as the Api loads it (DS-376, DS-420)
   Api api(metamodel_);
-  Bound bound = api.bound(this->files());
+  Bound bound = api.bound(this->files(), specs_);
   selection_ = Api::stepsFor(output_, bound.model, diagram_, question_);
   model_ = api.checked(std::move(bound), selection_);
   stale_ = false;
@@ -76,7 +78,7 @@ void Workspace::prepare(const std::string& name, const service::Request& request
   const std::unique_ptr<service::IUseCase> use = useCases_.of(name);
   const Api api(metamodel_);
   if (stale_) {  // bound once: what the use case reads of the bound model says what is checked
-    Bound bound = api.bound(files());
+    Bound bound = api.bound(files(), specs_);
     selection_ = selection_.joined(use->needs(bound.model, request));
     model_ = api.checked(std::move(bound), selection_);
     stale_ = false;
@@ -87,7 +89,7 @@ void Workspace::prepare(const std::string& name, const service::Request& request
   if (selection_.covers(needs)) return;
   // a checked model takes no more steps: bound again, with every step asked so far
   selection_ = selection_.joined(needs);
-  model_ = api.checked(api.bound(files()), selection_);
+  model_ = api.checked(api.bound(files(), specs_), selection_);
   ++loads_;
 }
 

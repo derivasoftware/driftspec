@@ -16,6 +16,7 @@
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Index.hpp"
 #include "drift/ds/model/Severity.hpp"
+#include "drift/ds/model/Specs.hpp"
 
 namespace drift {
 namespace ds {
@@ -194,6 +195,9 @@ struct Formula {
 class Model {
  public:
   explicit Model(const Metamodel& metamodel) : metamodel_(&metamodel) {}
+  /// The specs it is read from (REQ-00900-1), set before anything is bound: what an artefact written in a file is.
+  void readFrom(Specs specs) { specs_ = std::move(specs); }
+  const Specs& specs() const { return specs_; }
   /// An entity enters the model, or meets the one it keeps under that identity (R6, DS-222): what the model
   /// keeps comes back to be read. Only annotate and refine change it afterwards (DS-346).
   /// The entity is kept as it is handed: a caller that gives it up (a temporary, a std::move) hands it over, uncopied
@@ -272,6 +276,7 @@ class Model {
   std::map<std::string, std::vector<Breach>> breaches_;
   std::map<std::string, Tabulated> tables_;
   mutable Indexed indexed_;  ///< kept in step by declare, relate and rename; its tree is built when asked
+  Specs specs_;              ///< the specs it was read from (REQ-00900-1): one, unnamed, unless a workspace was given others
   mutable Derived derived_;  ///< readers' answers, dropped on an entity or relation change, never copied or moved (DS-926)
 };
 

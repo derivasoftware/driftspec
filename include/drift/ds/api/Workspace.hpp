@@ -43,9 +43,11 @@ class Workspace {
   /// result whatever the number. `folder` is the workspace folder its files were read from, as its door was given it:
   /// every drawing names each file from there (REQ-00763-1); "" when the files were named by the caller. Made for the
   /// answers of one `question`, about `diagram` as its subject, it checks only what that question reads (DS-932).
+  /// `specs` are the folders of the workspaces its files were read from, its own first: with two or more, each is a
+  /// spec (REQ-00900-1).
   static Workspace madeFor(const model::Metamodel& metamodel, const Files& files, Output output = Output::Model,
                            const std::string& diagram = "", std::size_t jobs = 1, const std::string& folder = "",
-                           const std::string& question = "");
+                           const std::string& question = "", const std::vector<std::string>& specs = {});
   /// A workspace that lives as long as its caller (DS-408): made by aggregating the use cases it serves (the factory,
   /// one reference to the metamodel, kept as it is given) and through them the metamodel, which outlives it; it holds
   /// no design until reload gives it files, and loads what each use case it runs needs.
@@ -122,8 +124,9 @@ class Workspace {
   const model::Metamodel& metamodel_;
   Output output_;
   std::string diagram_;
-  std::string folder_;    ///< the workspace folder its files were read from, or "" (REQ-00763-1)
-  std::string question_;  ///< the one question it was made to answer, or "" (DS-932)
+  std::string folder_;              ///< the workspace folder its files were read from, or "" (REQ-00763-1)
+  std::string question_;            ///< the one question it was made to answer, or "" (DS-932)
+  std::vector<std::string> specs_;  ///< the folders of the workspaces given, its own first (REQ-00900-1)
   /// what its files are parsed through: driftcore's sequential executor unless more jobs were asked (REQ-00522-1)
   std::shared_ptr<const drift::core::exec::IExecutor> executor_ = drift::core::exec::ExecutorFactory::of();
   bool given_ = false;  ///< made for an output (the doors before DS-409): every reload checks what that output reads

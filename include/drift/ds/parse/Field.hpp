@@ -58,6 +58,7 @@ enum class Field : std::uint8_t {
   scenario,
   scope,
   show,
+  spec,
   subject,
   symbol,
   target,

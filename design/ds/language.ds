@@ -289,6 +289,92 @@ module ds {
       }
     }
 
+    // ======================= specs (DS-894) ===============================
+    requirement REQ-00900-1 {
+      tags: language, workspace, specs
+      status: draft
+      @refines SREQ-00024-1
+      title: Every workspace given shall be read as a spec named after a top package it declares: the one no other declares, else the one no other spec is named after
+      text:
+        ds is given one workspace and any others with --with; each is a spec. Its name is the top package written in its
+        files that none of the other workspaces given writes. A workspace whose every top package another also writes
+        takes the one it writes that no spec is already named after: driftspec's design still writes a package
+        driftcore beside its own, so it is driftspec, and driftcore's design is driftcore. When that leaves none or
+        several, the spec is named after its folder. A spec is what ds was given: nothing in a .ds file declares one.
+      rationale:
+        Owner, 2026-12-08 (DS-894): "el repo lo da literalmente el workspace: si ds lee 3 workspaces eso son 3 repos; no
+        le llamamos repo, le podemos llamar spec". Named by its top package, as every repository measured has one.
+      verification VER-00904-1 {
+        status: draft
+        title: Integration tests confirm two workspaces read at once are one model in which a name means the entity the other declares
+        method: test
+        tests:
+          tests/integration/drift/ds/api/test_workspace_specs.cpp::TestWorkspaceSpecs.TwoSpecsGiveOneModelInWhichANameMeansTheEntityTheOtherDeclares
+      }
+    }
+    requirement REQ-00901-1 {
+      tags: language, workspace, specs, identity
+      status: draft
+      @refines SREQ-00024-1
+      title: With several specs read, an artefact shall be identified by its spec's name and its id, written spec:ID
+      text:
+        An artefact declared in a spec is spec:ID (driftcore:REQ-00349-1) when ds reads more than one spec, and ID when it
+        reads one, so a workspace read alone says what it said before. A bare id written in a spec names that spec's own
+        artefact; spec:ID names the artefact of the spec of that name, the reader's own one included. Two specs may give one
+        number to two artefacts.
+      rationale:
+        Owner, 2026-12-08 (DS-894). Measured: driftcore and driftspec declare 48 numbers in common, 34 of them different
+        requirements; argos writes its federated ids the same way (REQ-01093-2, argos:BOK-00274-1).
+      verification VER-00905-1 {
+        status: draft
+        title: Integration tests confirm one number declared in two specs is two artefacts, each named by its spec, and one spec read alone keeps its ids bare
+        method: test
+        tests:
+          tests/integration/drift/ds/api/test_workspace_specs.cpp::TestWorkspaceSpecs.WithTwoSpecsOneNumberIsTwoArtefactsEachNamedByItsSpec
+          tests/integration/drift/ds/api/test_workspace_specs.cpp::TestWorkspaceSpecs.ASpecReadAloneSaysWhatItSaidAndItsReferencesIntoTheOtherAreSilent
+      }
+    }
+    requirement REQ-00902-1 {
+      tags: language, workspace, specs
+      status: draft
+      @refines SREQ-00024-1
+      title: A reference into a spec ds was not given shall be kept as text the check passes over in silence
+      text:
+        A name whose top package no spec read writes (driftcore@drift@core::finding::Finding read with driftspec alone), and
+        an artefact written spec:ID of a spec not read, relate nothing and give no finding and no expected node; a diagram
+        that includes such a name draws what it has. A name one letter off a top package that is read is the misspelling it
+        looks like, and is said as one (W-REF-UNDECLARED, did you mean).
+      rationale:
+        Owner, 2026-12-08 (DS-894): "A reference into a spec that is not loaded is never a finding (partial spec is
+        complete)". Only a spec that is read and lacks the thing named contradicts the reference.
+      verification VER-00906-1 {
+        status: draft
+        title: Integration tests confirm a reference into a spec not read is silent and a name one letter off a spec read is still said
+        method: test
+        tests:
+          tests/integration/drift/ds/api/test_workspace_specs.cpp::TestWorkspaceSpecs.ASpecReadAloneSaysWhatItSaidAndItsReferencesIntoTheOtherAreSilent
+          tests/integration/drift/ds/api/test_workspace_specs.cpp::TestWorkspaceSpecs.ANameOneLetterOffASpecReadIsStillSaid
+      }
+    }
+    requirement REQ-00903-1 {
+      tags: language, workspace, specs
+      status: draft
+      @refines SREQ-00024-1
+      title: The Python face shall load several workspaces as specs, as the command line does
+      text:
+        driftspec.Workspace takes one folder, or a list of folders read as as many specs, the first the reader's own; every
+        answer is the one ds gives for the same folders.
+      rationale: DS-894: the editors and the viewer reach the engine through Python; they read what the command reads.
+      verification VER-00907-1 {
+        status: draft
+        title: Integration tests confirm the Python face loads a list of folders as specs and one folder with its ids bare
+        method: test
+        tests:
+          tests/integration/python/test_driftspec.py::TestSpecs::test_a_list_of_folders_loads_as_specs_with_artefacts_named_by_their_spec
+          tests/integration/python/test_driftspec.py::TestSpecs::test_one_folder_alone_names_its_artefacts_bare
+      }
+    }
+
     // ======================= HLD ==========================================
     requirement REQ-00013-1 {
       tags: language, hld

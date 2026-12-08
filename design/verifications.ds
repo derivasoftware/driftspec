@@ -558,4 +558,20 @@ package driftspec {
       tests/system/python/test_document_links.py::TestDocumentLinks::test_every_link_leads_to_a_file_and_a_heading_that_are_there
   }
 
+
+  verification SVER-00039-1 {
+    status: draft
+    @requirement SREQ-00024-1
+    title: System tests confirm ds reads a workspace and another given with --with as two specs of one model
+    text:
+      ds check of the specs corpus's driftspec with --with its driftcore reports no finding and exits 0; checked alone it
+      reports none either; ds query relations of its Checker names driftspec:REQ-00001-1 and driftcore:REQ-00001-1; a
+      --with that is not a workspace exits 2.
+    method: test
+    tests:
+      tests/system/ds/test_specs_cli.cpp::TestSpecsCli.TwoSpecsCheckAsOneModelWithNoFinding
+      tests/system/ds/test_specs_cli.cpp::TestSpecsCli.ASpecCheckedAloneSaysNothingOfTheSpecItWasNotGiven
+      tests/system/ds/test_specs_cli.cpp::TestSpecsCli.WithTwoSpecsAnArtefactIsNamedByItsSpec
+      tests/system/ds/test_specs_cli.cpp::TestSpecsCli.AWithThatIsNotAWorkspaceIsBadUsage
+  }
 }

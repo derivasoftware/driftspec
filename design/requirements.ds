@@ -470,4 +470,18 @@ package driftspec {
       constraint and not a capability.
     tags: performance
   }
+
+  requirement SREQ-00024-1 {
+    status: draft
+    title: The system shall load several workspaces at once, each a spec named after its top package, into one model
+    text:
+      ds check, export, query and render take one workspace and any number more with --with; each is a spec. The design
+      entities of all of them are one model, so a name written in one spec means the entity another declares; artefacts
+      are told apart by their spec (spec:ID). A workspace read alone is loaded and answered as before.
+    rationale:
+      Owner, 2026-12-08 (DS-894, slice 1 DS-947): driftspec copies eleven blocks of driftcore's design so its own can name
+      driftcore's types, and driftcore checks the copy with a script (tools/check_core_surface.py). Reading both specs at
+      once is what lets the copies go.
+    tags: workspace, identity, specs
+  }
 }

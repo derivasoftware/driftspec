@@ -1,11 +1,13 @@
 #include "drift/ds/api/Api.hpp"
 
+#include <map>
 #include <optional>
 #include <set>
 #include <vector>
 
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/parse/Parser.hpp"
+#include "drift/core/parse/TreeReader.hpp"
 #include "drift/ds/api/EchoOfAMisspelling.hpp"
 #include "drift/ds/api/SyntaxHint.hpp"
 #include "drift/ds/bind/Binder.hpp"
@@ -16,6 +18,7 @@
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Model.hpp"
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
+#include "drift/ds/parse/Field.hpp"
 #include "drift/ds/service/UseCases.hpp"
 
 namespace drift {
@@ -154,8 +157,35 @@ int Api::tooDeepAt(const drift::core::parse::ParsedFile& file) {
   return line;
 }
 
-Bound Api::bound(const std::vector<drift::core::parse::ParsedFile>& files) const {
+// read before anything is bound, at the top of the file only
+std::vector<std::string> Api::topPackagesOf(const drift::core::parse::ParsedFile& parsed) {
+  std::vector<std::string> tops;
+  if (!parsed.tree) return tops;
+  const drift::core::parse::TreeReader reader(parsed);
+  const TSNode root = ts_tree_root_node(parsed.tree.get());
+  const uint32_t count = ts_node_named_child_count(root);
+  for (uint32_t i = 0; i < count; ++i) {
+    const TSNode node = ts_node_named_child(root, i);
+    if (!drift::core::parse::TreeReader::is(node, "package")) continue;
+    std::string top = reader.fieldText(node, parse::Field::name);
+    const uint32_t parts = ts_node_named_child_count(node);
+    for (uint32_t j = 0; j < parts; ++j) {
+      const TSNode part = ts_node_named_child(node, j);
+      if (!drift::core::parse::TreeReader::is(part, "package_prefix")) continue;
+      top = reader.textOf(part);
+      top = top.substr(0, top.find('@'));
+      break;
+    }
+    if (!top.empty()) tops.push_back(top);
+  }
+  return tops;
+}
+
+Bound Api::bound(const std::vector<drift::core::parse::ParsedFile>& files, const std::vector<std::string>& specs) const {
   model::Model model(metamodel_);
+  std::map<std::string, std::vector<std::string>> tops;
+  for (const auto& parsed : files) tops[parsed.path] = topPackagesOf(parsed);
+  model.readFrom(model::Specs::of(specs, tops));
   bind::Binder binder(model, metamodel_);
   std::set<std::string> broken;
   for (const auto& parsed : files) {

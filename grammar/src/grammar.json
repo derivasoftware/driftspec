@@ -4325,6 +4325,22 @@
           }
         },
         {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "spec",
+              "content": {
+                "type": "SYMBOL",
+                "name": "spec_prefix"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
           "type": "FIELD",
           "name": "target",
           "content": {
@@ -4453,6 +4469,22 @@
           {
             "type": "STRING",
             "value": "@"
+          }
+        ]
+      }
+    },
+    "spec_prefix": {
+      "type": "TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "[A-Za-z_][A-Za-z0-9_]*(-[A-Za-z0-9_]+)*"
+          },
+          {
+            "type": "STRING",
+            "value": ":"
           }
         ]
       }

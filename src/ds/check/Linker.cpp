@@ -33,6 +33,8 @@ std::vector<drift::core::finding::Finding> Linker::run() {
     // and a reference was resolved three times (DS-686)
     const model::NameForm form = model::NameForm::of(r.target);  // read once for every question below (DS-734)
     const std::string resolved = resolver_->resolve(r.target, r.scope, form);
+    // a name in a spec that was not read relates nothing and is said nowhere (REQ-00902-1)
+    if (resolved.empty() && model_->specs().namesUnread(r.target)) continue;
     if (reportAmbiguous(r, resolved, form)) continue;
     if (r.soft) {
       const model::Entity* e = resolved.empty() ? nullptr : model_->find(resolved);
