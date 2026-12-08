@@ -883,8 +883,9 @@ module ds {
         every run (VER-00943-1). That each file is what that driftdomain generates, byte for byte, is checked by
         TestGeneratedFiles.EachGeneratedFileIsWhatItsRevisionGeneratesByteForByte (tools/regenerate.py) with the
         driftdomain installed in the python3 on the PATH, which must be the version named, at the revision named;
-        with none installed it is skipped. CI's regenerate job installs driftdomain at that revision and runs it on
-        every merge request that changes the files or the check (DS-970).
+        with none installed it is skipped. In CI the regenerate job installs driftdomain at that version and
+        revision and runs it through tests/integration/python/test_regenerate.py, on every merge request that
+        changes the files, the check, the style or the job (DS-970).
       rationale:
         DS-965: ds compiles its artefact kinds and their checks against code generated from the driftspec domain.
         Naming the generator, the domain and its revision lets anyone make the file again; a hand edit would be
@@ -897,9 +898,14 @@ module ds {
       @constraint CST-00943-1
       title: Integration tests read each file generated from the driftspec domain and find its generator with its version, the domain, the domain's revision and the instruction to regenerate in its first lines, and, with driftdomain installed at that version and revision, make each file again and find it the same byte for byte
       method: test
+      text:
+        The regeneration, byte for byte, is checked by tools/regenerate.py through the pytest test below, which CI's
+        regenerate job runs with driftdomain installed at the version and revision the files name, on each merge
+        request that changes the files, the check, the style or the job (DS-970). The gtest wraps the same script
+        for a build tree with driftdomain installed; cpp-test installs none, so there it skips.
       tests:
         tests/integration/drift/ds/model/test_generated_files.cpp::TestGeneratedFiles.EachGeneratedFileNamesItsGeneratorItsDomainAndTheDomainsRevision
-        tests/integration/drift/ds/model/test_generated_files.cpp::TestGeneratedFiles.EachGeneratedFileIsWhatItsRevisionGeneratesByteForByte
+        tests/integration/python/test_regenerate.py::TestRegenerate::test_each_generated_file_is_what_the_installed_driftdomain_generates_byte_for_byte
     }
 
     // The language declared once (DS-341): a class whose tables are built when it is made, one made where
