@@ -1627,6 +1627,16 @@ module ds {
       }
     }
 
+    // W-REQ-NO-VERIFICATION and W-VER-NO-TEST, generated from the driftspec domain's artefacts module (DS-965):
+    // one walk of the entities, each handed to its kind's checks
+    class ArtefactChecks {
+      @requirement REQ-00045-1
+      @constraint CST-00943-1
+      + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static reqNoVerification(context: Context, verifies_to: std::unordered_set<std::string_view>, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static verNoTest(context: Context, v: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+    }
+
     class StructureCheck : ACheck {        // ownership, artefacts, extensions and fields
       @requirement REQ-00028-2
       @requirement REQ-00045-1

@@ -55,16 +55,6 @@ std::vector<std::string> Metamodel::buildIdentityFields() const {
   return out;
 }
 
-// The fields every artefact carries (REQ-00045-1).
-std::vector<FieldSpec> Metamodel::artefact() {
-  return {writtenField("title", FieldType::Text, "one sentence that names it"),
-          writtenField("text", FieldType::Text, "what it says, in full"),
-          writtenField("rationale", FieldType::Text, "why it is so"),
-          closed("status", FieldType::Status, "draft, approved or obsolete", {"draft", "approved", "obsolete"}),
-          writtenField("tags", FieldType::Names, "words to find it by"),
-          writtenField("owner", FieldType::Name, "who answers for it")};
-}
-
 std::vector<FieldSpec> Metamodel::plus(std::vector<FieldSpec> base, const std::vector<FieldSpec>& more) {
   base.insert(base.end(), more.begin(), more.end());
   return base;
@@ -135,10 +125,7 @@ std::vector<KindSpec> Metamodel::build() {
   const FieldSpec kLanguage = writtenField("language", FieldType::Name,
                                            "what its code is written in: any language, one lowercase word (cpp, c, python, go, erlang); "
                                            "held by what it holds unless that says otherwise");
-  const Kind P = Kind::Package, M = Kind::Module, Cl = Kind::Class, Rq = Kind::Requirement;
-  // an artefact is written in a box, in the requirement it details, or in the class or member it is about (the grammar's
-  // _package_item, _module_item, requirement, class_body and member_body; DS-121)
-  const std::vector<Kind> aboutAnything = {P, M, Rq, Cl, Kind::Method, Kind::Attribute, Kind::Function, Kind::Operator};
+  const Kind P = Kind::Package, M = Kind::Module, Cl = Kind::Class;
   std::vector<KindSpec> k;
   k.push_back({P,
                "a box of the system: organisation above the code; packages nest and reopen",
@@ -148,43 +135,7 @@ std::vector<KindSpec> Metamodel::build() {
                {P},
                true});
   k.push_back({M, "a namespace of the code inside a package; modules nest and reopen", {kVisibility, kLanguage}, {}, {P, M}});
-  k.push_back({Rq,
-               "what the system or a module promises",
-               plus(artefact(), {writtenField("parent", FieldType::Name, "ignored: nesting or @refines say it (W-PARENT-IGNORED)")}),
-               {"extension"},
-               aboutAnything});
-  k.push_back({Kind::Verification,
-               "how a requirement or a constraint is proved",
-               plus(artefact(), {closed("method", FieldType::Name, "test, review, analysis or inspection",
-                                        {"test", "review", "analysis", "inspection"}),
-                                 writtenField("tests", FieldType::Names, "the tests that prove it, file::test"),
-                                 writtenField("test", FieldType::Text, "one test that proves it"),
-                                 writtenField("evidence", FieldType::Text, "what was observed"),
-                                 closed("level", FieldType::Name, "unit, integration or system", {"unit", "integration", "system"}),
-                                 writtenField("precondition", FieldType::Text, "the state before"),
-                                 writtenField("postcondition", FieldType::Text, "the state after")}),
-               {"extension"},
-               {P, M, Rq}});
-  k.push_back({Kind::Constraint,
-               "a requirement every instance of what it binds obeys",
-               plus(artefact(), {writtenField("category", FieldType::Name, "the category it applies to"),
-                                 writtenField("bok", FieldType::Names, "the guides that ground it")}),
-               {"extension"},
-               aboutAnything});
-  k.push_back({Kind::UseCase,
-               "a contract an interface operation realises: what goes in, what comes out, the outcomes it ends in",
-               plus(artefact(), {syntax("operation", FieldType::Name, "the name of its contract, when it has a signature"), kParams,
-                                 kReturns, kEscapes, kEscapePath}),
-               {},
-               {P, M}});
-  k.push_back(
-      {Kind::Outcome,
-       "one way a use case ends: default when it goes well, a named scenario when it does not",
-       {writtenField("text", FieldType::Text, "what is obtained, in a line"),
-        syntax("returns", FieldType::Type, "what it gives back when not what the use case returns"),
-        syntax("fails", FieldType::Name, "the failure it is the end of: one escaping the use case's scenario ends in this outcome")},
-       {},
-       {Kind::UseCase}});
+  appendArtefacts(k);  // requirement, verification, constraint, use case, outcome: generated from the driftspec domain (DS-965)
   k.push_back(
       {Kind::Interface,
        "an external interface of a process or a library",
