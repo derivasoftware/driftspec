@@ -45,19 +45,9 @@ drift::core::render::IrDocument CallersProjector::tree(const std::vector<std::st
       open.push_back(site.caller);
     }
   }
-  // who reaches whom upwards, to tell an arrow that closes a cycle
-  const auto reaches = [&](const std::string& from, const std::string& to) {
-    std::set<std::string> visited;
-    std::vector<std::string> stack{from};
-    while (!stack.empty()) {
-      const std::string at = stack.back();
-      stack.pop_back();
-      if (at == to) return true;
-      if (!visited.insert(at).second) continue;
-      for (const query::CallSite& site : callers.of(at)) stack.push_back(site.caller);
-    }
-    return false;
-  };
+  // who reaches whom upwards, to tell an arrow that closes a cycle: read once for the drawing, not walked again for
+  // each arrow (DS-943)
+  const std::map<std::string, std::size_t> cycle = cyclesOf(order, callers);
   for (const auto& id : order) {
     drift::core::render::IrNode box;
     box.id = id;
@@ -72,12 +62,65 @@ drift::core::render::IrDocument CallersProjector::tree(const std::vector<std::st
     std::string label;
     for (const auto& l : labels) label += (label.empty() ? "" : " | ") + l;
     // the callee is also among the caller's own callers: the call closes a cycle
-    if (pair.first == pair.second || reaches(pair.first, pair.second)) label = "↺" + std::string(label.empty() ? "" : " ") + label;
+    if (pair.first == pair.second || cycle.at(pair.first) == cycle.at(pair.second))
+      label = "↺" + std::string(label.empty() ? "" : " ") + label;
     drift::core::render::IrEdge edge = drift::core::render::IrEdge::between(pair.first, pair.second, "call");
     edge.label = label;
     out.edges.push_back(edge);
   }
   return out;
+}
+
+std::map<std::string, std::size_t> CallersProjector::cyclesOf(const std::vector<std::string>& order, const query::Callers& callers) {
+  // Tarjan's walk, without recursion: each function is numbered as it is first reached, and keeps the lowest number it
+  // reaches back to while it is still on the stack; the one whose two numbers agree closes a component, everything
+  // above it on the stack. Every caller of a function in `order` is in it too: the reach is walked up whole
+  std::map<std::string, std::size_t> component, number, low;
+  std::set<std::string> onStack;
+  std::vector<std::string> stack;
+  std::size_t next = 0, components = 0;
+  struct Frame {
+    std::string at;
+    std::vector<std::string> up;  // its callers, as Callers gives them
+    std::size_t i = 0;
+  };
+  for (const std::string& root : order) {
+    if (number.count(root)) continue;
+    std::vector<Frame> walk;
+    const auto enter = [&](const std::string& id) {
+      number[id] = low[id] = next++;
+      stack.push_back(id);
+      onStack.insert(id);
+      Frame frame{id, {}, 0};
+      for (const query::CallSite& site : callers.of(id)) frame.up.push_back(site.caller);
+      walk.push_back(std::move(frame));
+    };
+    enter(root);
+    while (!walk.empty()) {
+      Frame& frame = walk.back();
+      if (frame.i < frame.up.size()) {
+        const std::string up = frame.up[frame.i++];
+        if (!number.count(up)) {
+          enter(up);
+        } else if (onStack.count(up)) {
+          low[frame.at] = std::min(low[frame.at], number[up]);
+        }
+        continue;
+      }
+      const std::string at = frame.at;
+      walk.pop_back();
+      if (!walk.empty()) low[walk.back().at] = std::min(low[walk.back().at], low[at]);
+      if (low[at] != number[at]) continue;
+      for (std::string id; id != at;) {
+        id = stack.back();
+        stack.pop_back();
+        onStack.erase(id);
+        component[id] = components;
+      }
+      ++components;
+    }
+  }
+  return component;
 }
 
 drift::core::render::IrDocument CallersProjector::stacks(const std::vector<std::string>& targets, const query::Callers& callers) const {
