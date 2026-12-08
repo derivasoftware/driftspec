@@ -824,6 +824,27 @@ module ds {
         title: A module shall be a namespace that reopens across files and resolves names outward
         rationale: R2, R9, R10.
 
+        requirement REQ-00958-1 {
+          tags: language, lld, module, package
+          status: draft
+          title: The binder shall add up the fields of a package or a module declared more than once
+          text:
+            A field the box does not say yet is taken; a value it already says, as a whole or as one of its comma
+            parts, is kept once; another value is joined after it with ", ". The checks read the joined value: a box
+            reopened 'language: cpp' then 'language: python' says two languages (W-LANGUAGE-UNKNOWN).
+          rationale:
+            DS-989, found planning driftdomain's DS-955: a module added its reopenings up while a package overwrote
+            them (Model::annotate), so a package reopened with another language kept the last and ds said nothing.
+            One rule for both boxes, kept by the model.
+          verification VER-00958-1 {
+            status: draft
+            title: An integration test confirms a package and a module reopened with another language say two languages, and reopened with the same one say nothing
+            method: test
+            tests:
+              tests/integration/drift/ds/check/test_language.cpp::TestLanguage.APackageOrAModuleDeclaredAgainAddsItsFieldsUp
+          }
+        }
+
         requirement REQ-00023-1 {
           tags: language, lld, module
           status: approved

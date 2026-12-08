@@ -405,6 +405,9 @@ module ds {
       + report(finding: driftcore@drift@core::finding::Finding) -> void
       + find(id: std::string) -> model::Entity
       + annotate(id: std::string, key: std::string, value: std::string) -> void
+      + addUp(id: std::string, key: std::string, value: std::string) -> void {
+        @requirement REQ-00958-1
+      }
       + refine(later: model::Entity) -> void
       + state(id: std::string, formula: model::Formula) -> void
       + artefact(written: std::string, at: driftcore@drift@core::finding::Location) -> std::string {   // its identity in the specs read

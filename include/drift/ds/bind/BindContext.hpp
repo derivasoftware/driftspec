@@ -58,6 +58,8 @@ struct BindContext {
   const model::Entity* find(const std::string& id) const { return model.find(id); }
   /// A field of an entity the model keeps (DS-346).
   void annotate(const std::string& id, const std::string& key, const std::string& value) const { model.annotate(id, key, value); }
+  /// A field of a box declared again, added up to what it says (DS-989).
+  void addUp(const std::string& id, const std::string& key, const std::string& value) const { model.addUp(id, key, value); }
   /// What a later declaration says of an entity the model keeps (DS-346).
   void refine(const model::Entity& later) const { model.refine(later); }
   /// What a rule, a definition or a table states (DS-94, DS-268).
