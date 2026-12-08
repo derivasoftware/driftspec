@@ -1318,8 +1318,12 @@ module ds {
       + owns location: driftcore@drift@core::finding::Location
       + expected: bool
       + has(flag: std::string) -> bool
-      + required() -> int                    // the parameters a call must pass: those with no default (DS-333)
-      + takes(argc: int) -> bool             // at least the required ones, at most all
+      + required() -> int {                  // the parameters a call must pass: those with no default (DS-333)
+        @requirement REQ-00980-1
+      }
+      + takes(argc: int) -> bool {           // at least the required ones, at most all
+        @requirement REQ-00980-1
+      }
       + field(key: std::string) -> std::string
       + number(key: std::string, out_number: int) -> bool   // a field written as a whole number an int holds; no number otherwise, never an abort (DS-337)
     }
