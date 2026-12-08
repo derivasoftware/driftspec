@@ -169,6 +169,34 @@ TEST_F(TestTour, AnUnfoldOpensACallPastTheEdgeAndDepthCountsOnlyInsideTheBox) {
   EXPECT_TRUE(drift::ds::axis::Cut(detail, metamodel, sequence).follows(sell, 3));
 }
 
+TEST_F(TestTour, DepthCountsTheCallsInsideTheTourOwnBoxAndNoCallPastItsEdge) {
+  // the sale, a tour of the desk with the package as its box: the desk calls the till inside the sales, the till its
+  // ledger, and the desk the warehouse's counter, past the edge. depth: 1 opens one call inside the box (the till's
+  // charge) and not the next (the ledger), depth: 2 opens both; the counter stays shut at any depth, and with the
+  // module as the box, the till is past the edge too (DS-944, the inner half of the depth rule)
+  const std::string charge = "shop@sales@till::Till::charge", record = "shop@sales@till::Ledger::record",
+                    take = "shop@warehouse@counter::take";
+  drift::ds::model::Entity sale = *detail.find("diagram:TOUR_Modules");
+  sale.fields["include"] = "shop@sales@desk::Desk::sell";
+  sale.fields["close"] = "package";
+  sale.fields["depth"] = "1";
+  {
+    const drift::ds::axis::Cut cut(detail, metamodel, sale);
+    EXPECT_TRUE(cut.follows(charge, 1));   // one call inside the box: opened
+    EXPECT_FALSE(cut.follows(record, 0));  // the next: depth is spent
+    EXPECT_FALSE(cut.follows(take, 1));    // past the edge: shut
+  }
+  sale.fields["depth"] = "2";
+  {
+    const drift::ds::axis::Cut cut(detail, metamodel, sale);
+    EXPECT_TRUE(cut.follows(charge, 2));
+    EXPECT_TRUE(cut.follows(record, 1));  // two calls inside the box: both opened
+    EXPECT_FALSE(cut.follows(take, 2));
+  }
+  sale.fields["close"] = "module";
+  EXPECT_FALSE(drift::ds::axis::Cut(detail, metamodel, sale).follows(charge, 2));  // the till's module is past the desk's edge
+}
+
 TEST_F(TestTour, TheQueryShowsWhoTakesPart) {
   const auto filter = drift::ds::query::FilterFactory::of(metamodel, *detail.find("diagram:TOUR_Packages"));
   EXPECT_EQ(filter->select(detail), (std::set<std::string>{"shop@sales", "shop@shell"}));

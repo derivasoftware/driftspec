@@ -2857,6 +2857,7 @@ module ds {
             tests/integration/drift/ds/render/test_tour.cpp::TestTour.TheSequencePartIsTheSequenceDiagramOfTheSameFields
             tests/integration/drift/ds/render/test_tour.cpp::TestTour.OnACutATourStopsAtTheEdgeOfItsOwnBox
             tests/integration/drift/ds/render/test_tour.cpp::TestTour.AnUnfoldOpensACallPastTheEdgeAndDepthCountsOnlyInsideTheBox
+            tests/integration/drift/ds/render/test_tour.cpp::TestTour.DepthCountsTheCallsInsideTheTourOwnBoxAndNoCallPastItsEdge
             tests/integration/drift/ds/render/test_tour.cpp::TestTour.ABoxNamedInAScenarioTakesPartAsOneBoxWithNoCutWritten
             tests/integration/drift/ds/render/test_tour.cpp::TestTour.TheQueryShowsWhoTakesPart
             tests/integration/drift/ds/render/test_tour.cpp::TestTour.ItsPartsAreDrawnSideBySideAndOneUnderTheOtherWhenTheWidthAsksForIt
