@@ -256,6 +256,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "attribute"
+        },
+        {
+          "type": "SYMBOL",
           "name": "sequence"
         },
         {

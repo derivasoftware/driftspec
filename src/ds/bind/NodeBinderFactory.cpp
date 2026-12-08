@@ -12,6 +12,7 @@
 #include "drift/ds/bind/SequenceBinder.hpp"
 #include "drift/ds/bind/StateBinder.hpp"
 #include "drift/ds/bind/UseCaseBinder.hpp"
+#include "drift/ds/bind/VariableBinder.hpp"
 
 namespace drift {
 namespace ds {
@@ -34,6 +35,7 @@ std::vector<std::unique_ptr<INodeBinder>> NodeBinderFactory::make(const FieldBin
   out.push_back(std::make_unique<StateBinder>(fields, annotations));
   out.push_back(std::make_unique<ClassBinder>(fields, annotations, extensions, members));
   out.push_back(std::make_unique<FunctionBinder>(signatures, bodies));
+  out.push_back(std::make_unique<VariableBinder>(members));
   out.push_back(std::make_unique<SequenceBinder>(fields, annotations, types));
   return out;
 }

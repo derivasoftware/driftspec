@@ -178,10 +178,10 @@ std::vector<KindSpec> Metamodel::build() {
                {"abstract", "static", "const", "constructor", "destructor"},
                {Cl}});
   k.push_back({Kind::Attribute,
-               "a field of a class",
+               "a field of a class, or a variable of a module (DS-26)",
                {syntax("type", FieldType::Type, "its type"), kVisibility, syntax("default", FieldType::Text, "its initial value")},
                {"owns", "refs", "shares", "many", "optional"},
-               {Cl}});
+               {Cl, M}});
   k.push_back({Kind::Operator, "an operator of a class", {syntax("symbol", FieldType::Name, "the operator"), kParams, kReturns}, {}, {Cl}});
   k.push_back({Kind::Sequence,
                "the behaviour of a class, a method, a function, an interface, an operation, a package, a module or a use case, as "
