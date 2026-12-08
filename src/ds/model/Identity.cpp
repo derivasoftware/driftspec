@@ -87,8 +87,12 @@ std::size_t Identity::sequenceAt() const {
     const std::size_t after = at + kSequence.size();
     if (after == text_.size() || text_[after] == '/') return at;
     if (after + 3 >= text_.size() || text_.compare(after, 2, "::") != 0) continue;
-    const char minted = text_[after + 2];  // a message, a frame or a branch, and its number
-    if ((minted == 'm' || minted == 'f' || minted == 'b') && std::isdigit(static_cast<unsigned char>(text_[after + 3]))) return at;
+    // a message, a frame or a branch: its letter and digits only, the whole segment (b64decode is a name, b1 a branch)
+    const char minted = text_[after + 2];
+    std::size_t end = after + 3;
+    while (end < text_.size() && std::isdigit(static_cast<unsigned char>(text_[end]))) ++end;
+    const bool segment = end == text_.size() || text_.compare(end, 2, "::") == 0;
+    if ((minted == 'm' || minted == 'f' || minted == 'b') && end > after + 3 && segment) return at;
   }
   return std::string::npos;
 }

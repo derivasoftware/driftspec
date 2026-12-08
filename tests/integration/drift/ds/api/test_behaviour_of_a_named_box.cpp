@@ -24,7 +24,10 @@ class TestBehaviourOfANamedBox : public ::testing::Test {
     drift::ds::bind::Binder binder(model, metamodel);
     const auto file =
         parser.parseText("s.ds",
-                         "package iris {\n  module commands {\n    module sequence {\n      module chain {\n"
+                         "package iris {\n  module commands {\n    module sequence {\n"
+                         "      function b64decode(x: int) -> int\n      function f1_helper(x: int) -> int\n"
+                         "      sequence b64decode {\n        -> f1_helper(x)\n      }\n"
+                         "      sequence f1_helper {\n        -> b64decode(x)\n      }\n      module chain {\n"
                          "        function show_chain(x: int) -> int\n        function sequence(x: int) -> int\n"
                          "        function sequence_of(x: int) -> int\n"
                          "        sequence show_chain / observed {\n          -> sequence(x)\n          alt [x] some / some {\n"
@@ -58,11 +61,14 @@ TEST_F(TestBehaviourOfANamedBox, AMessageLiesInItsSequenceWhateverTheBoxesAround
     EXPECT_EQ(Identity::subjectOf(e.id), Identity::subjectOf(sequence)) << e.id;
     ++asked;
   }
-  EXPECT_EQ(asked, 6);  // four messages and a frame in show_chain's scenario and the other two, one message each
+  EXPECT_EQ(asked, 8);  // a message and a frame's in show_chain's scenario, and one message in each of the other four
   const std::string observed = "iris@commands::sequence::chain::show_chain::sequence/observed";
   EXPECT_EQ(Identity::behaviourOf(observed + "::m0"), observed);
   EXPECT_EQ(Identity::subjectOf(observed + "::m0"), "iris@commands::sequence::chain::show_chain");
   EXPECT_EQ(Identity::scenarioOf(observed + "::m0"), "observed");
+  // a function whose name starts like a message, a frame or a branch (b64decode, f1_helper) is no part of one
+  EXPECT_TRUE(Identity::behaviourOf("iris@commands::sequence::b64decode").empty());
+  EXPECT_EQ(Identity::subjectOf("iris@commands::sequence::f1_helper::sequence::m0"), "iris@commands::sequence::f1_helper");
   // a function named sequence keeps its behaviour, and so does one whose name starts with it
   EXPECT_EQ(Identity::subjectOf("iris@commands::sequence::chain::sequence::sequence::m0"), "iris@commands::sequence::chain::sequence");
   EXPECT_EQ(Identity::behaviourOf("iris@commands::sequence::chain::sequence_of::sequence::m0"),

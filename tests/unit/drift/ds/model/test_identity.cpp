@@ -90,6 +90,10 @@ TEST(TestIdentity, ABoxNamedSequenceIsNoBehaviour) {
   EXPECT_EQ(Identity("p@m::c::sequence::sequence::m0").subject(), Identity("p@m::c::sequence"));
   EXPECT_EQ(Identity("p@m::c::sequence_of::sequence").behaviour(), Identity("p@m::c::sequence_of::sequence"));
   EXPECT_TRUE(Identity("p@m::sequence::c").behaviour().empty());
+  // the whole segment: a letter and digits only, so a name that starts like one is no message, frame or branch
+  EXPECT_TRUE(Identity("p@m::sequence::b64decode").behaviour().empty());
+  EXPECT_TRUE(Identity("p@m::sequence::f1_helper").subject().empty());
+  EXPECT_EQ(Identity("p@m::sequence::b64decode::sequence::m12").subject(), Identity("p@m::sequence::b64decode"));
 }
 
 TEST(TestIdentity, AMemberNamedStateIsNoStateMachine) {
