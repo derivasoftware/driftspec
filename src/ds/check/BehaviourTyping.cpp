@@ -339,9 +339,10 @@ void BehaviourTyping::unresolvedQualified(const model::Entity& seq, const bind::
   for (const auto& id : boxesNamed(last == std::string::npos ? qualifier : qualifier.substr(last + 2))) {
     const bool ends = id.size() > qualifier.size() && id.compare(id.size() - qualifier.size(), qualifier.size(), qualifier) == 0;
     const char before = ends ? id[id.size() - qualifier.size() - 1] : '\0';
-    if (ends && (before == ':' || before == '@')) meant.push_back(id);
+    // and offers the operation: a library's namespace that shares a design box's name (json::parse) is no slip
+    if (ends && (before == ':' || before == '@') && offered(*model_->find(id), op)) meant.push_back(id);
   }
-  if (meant.empty()) return;  // nothing designed: a library's call is text (DS-18)
+  if (meant.empty()) return;  // nothing designed offers it: a library's call is text (DS-18)
   if (meant.size() > 1) {
     std::string listed;
     for (const auto& id : meant) listed += (listed.empty() ? "" : ", ") + id;

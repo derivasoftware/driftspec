@@ -1975,10 +1975,11 @@ module ds {
           title: The checker shall report a qualified message that names a box of the design by a path that does not reach it from the behaviour
           text:
             A message with no participant whose qualified name no scope resolves is read by its qualifier. When the
-            qualifier names a package or a module of the design from elsewhere (`-> rows::gather(x)` where rows is
-            tasks::rows), it is W-MSG-UNRESOLVED, naming the box and the path that reaches it from the behaviour
+            qualifier names a package or a module of the design from elsewhere that offers the operation
+            (`-> rows::gather(x)` where rows is tasks::rows and offers gather), it is W-MSG-UNRESOLVED, naming the box and the path that reaches it from the behaviour
             ("written tasks::rows::gather from here"), or the boxes when it names several. When the qualifier reaches
-            a box that offers no operation of that name, it is W-MSG-UNDECLARED. When it names nothing designed, the
+            a box that offers no operation of that name, it is W-MSG-UNDECLARED. When it names nothing designed, or only
+            boxes that do not offer the operation (a library's namespace may share a box's name: json::parse), the
             message is a library's call and is text: no finding.
           rationale:
             DS-998, found building DS-995 on iris's design: a sequence could claim calls to a design box written by a
