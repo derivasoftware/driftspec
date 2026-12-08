@@ -72,6 +72,16 @@ Cut::Cut(const model::Model& model, const model::Metamodel& metamodel, const mod
     if (!closes(pair.second) || !namedBy(metamodel, open, pair.second)) continue;
     for (const auto& step : pathTo(pair.first)) closed_.erase(step);
   }
+  // a tour stays in its own box: the closed boxes around the behaviours its patterns name, read as a sequence reads
+  // them (the subject before ` / scenario`, what comes before a final *)
+  if (diagram.field("kind") != "tour") return;
+  tour_ = true;
+  for (std::string subject : drift::core::text::splitTrimmed(diagram.field("include"), ',')) {
+    subject = subject.substr(0, subject.find(" / "));
+    while (!subject.empty() && (subject.back() == '*' || subject.back() == ':')) subject.pop_back();
+    const std::string box = standsAmong(subject, closed_);
+    if (!box.empty()) home_.insert(box);
+  }
 }
 
 std::string Cut::bondOf(const std::string& relation) {
@@ -97,10 +107,17 @@ std::string Cut::standsFor(const std::string& id) const {
 bool Cut::follows(const std::string& operation, int left) const {
   if (reaches(unfold_, operation)) return true;  // unfold: goes through fold:
   if (reaches(fold_, operation)) return false;
-  if (deep_) return left > 0;  // the uniform case
-  if (folds_) return true;     // fold: draws the line: every other call is followed
-  if (unfolds_) return false;  // unfold: alone folds every other call
-  return written_;             // with a cut to stand on, every call is followed
+  if (leaves(operation)) return false;  // a tour stops at its box's edge, whatever depth: says
+  if (deep_) return left > 0;           // the uniform case
+  if (folds_) return true;              // fold: draws the line: every other call is followed
+  if (unfolds_) return false;           // unfold: alone folds every other call
+  return written_;                      // with a cut to stand on, every call is followed
+}
+
+bool Cut::leaves(const std::string& operation) const {
+  if (!tour_) return false;
+  const std::string box = standsAmong(operation, closed_);
+  return !box.empty() && !home_.count(box);
 }
 
 }  // namespace axis

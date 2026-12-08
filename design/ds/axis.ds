@@ -85,12 +85,18 @@ module ds {
       - unfolds_: bool
       - folds_: bool
       - deep_: bool
+      - tour_: bool                          // a tour stops at the edge of its own box (DS-944)
+      - home_: std::set<std::string>         // the closed boxes that hold the behaviours a tour takes
       + Cut(model: model::Model, metamodel: model::Metamodel, diagram: model::Entity)   // the kinds a pattern closes are the metamodel's (DS-351)
       + written() -> bool
       + closed(box: std::string) -> bool
       + standsFor(id: std::string) -> std::string
       // the second cut of a sequence, over its calls: fold: draws the line, unfold: goes through it, depth: is the uniform case
       + follows(operation: std::string, left: int) -> bool
+      // a tour's call that lands in a closed box other than its own: not followed (DS-944)
+      + leaves(operation: std::string) -> bool {
+        @requirement REQ-00139-2
+      }
       // what stands for an id among a set of boxes: the outermost of them around it. The one way anything is
       // lifted: onto the cut of a diagram, onto the participants of a scenario (DS-233)
       + static standsAmong(id: std::string, boxes: std::set<std::string>) -> std::string {
