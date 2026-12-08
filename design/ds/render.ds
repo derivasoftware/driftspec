@@ -659,6 +659,8 @@ module ds {
       - stacks(targets: std::vector<std::string>, callers: query::Callers) -> driftcore@drift@core::render::IrDocument
       - nameOf(id: std::string) -> std::string
       - roleOf(id: std::string, targets: std::vector<std::string>, callers: query::Callers) -> std::string
+      // the cycles among the functions of a drawing, in one walk (Tarjan): an arrow closes one when its ends share it (DS-943)
+      - static cyclesOf(order: std::vector<std::string>, callers: query::Callers) -> std::map<std::string, std::size_t>
     }
 
     // a requirement diagram: the requirements and what answers to each
