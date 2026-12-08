@@ -3520,9 +3520,10 @@
           "optional"
         ],
         "kind": "attribute",
-        "meaning": "a field of a class",
+        "meaning": "a field of a class, or a variable of a module (DS-26)",
         "parents": [
-          "class"
+          "class",
+          "module"
         ],
         "top": false
       },
@@ -4245,6 +4246,10 @@
           ],
           [
             "class",
+            "attribute"
+          ],
+          [
+            "module",
             "attribute"
           ],
           [

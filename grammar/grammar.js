@@ -43,7 +43,8 @@ module.exports = grammar({
 
     // a name nobody designs is text, so nothing outside the design is declared: there is no extern module (DS-18)
     module: $ => seq(optional(field('visibility', $.visibility)), 'module', field('name', $.name), '{', repeat($._module_item), '}'),
-    _module_item: $ => choice($.field, $.annotation, $.requirement, $.constraint, $.verification, $.usecase, $.rule, $.definition, $.interface, $.module, $.class, $.enum, $.function, $.sequence, $.state),
+    // a module's variable is its attribute, written as a class's is (DS-26)
+    _module_item: $ => choice($.field, $.annotation, $.requirement, $.constraint, $.verification, $.usecase, $.rule, $.definition, $.interface, $.module, $.class, $.enum, $.function, $.attribute, $.sequence, $.state),
 
     // ---- process artefacts ------------------------------------------------
     // a requirement nested in a requirement refines it; a verification nested in one verifies it (R3)

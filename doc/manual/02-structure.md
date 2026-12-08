@@ -398,6 +398,22 @@ diagram CL_Billing {
 }
 ```
 
+A module's variables, its constants and its state, are written as a class's attributes are,
+beside its functions: `+ TAX_RATE: float = 0.21`, with the same visibility, multiplicity, type
+and default. They are the module's attributes, and a class diagram draws them in one box inside
+the module, named after it and marked `variables`.
+
+```ds
+package shop {
+  module billing {
+    + TAX_RATE: float = 0.21
+    - many issued: Invoice
+
+    function invoice(amount: int) -> Invoice
+  }
+}
+```
+
 ## A module map
 
 A design made of functions, a C library or a Go package, is read from its modules: what each

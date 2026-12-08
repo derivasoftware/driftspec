@@ -1288,6 +1288,35 @@ module ds {
           the code does not have drifts from it. Migrating iris (2026-10-26) found 133 of its design entities were
           functions. Revision 2 (DS-18, 2026-11-20): no extern module declares them. Decided 2026-10-26.
 
+        requirement REQ-00981-1 {
+          status: draft
+          tags: language, lld, function
+          title: A module shall declare its variables as attributes, as its functions are its methods
+          text:
+            A module's variable is written as a class's attribute is, where its functions are written: + limit: int = 3,
+            with the same visibility, ownership, multiplicity, type and default. It is the module's attribute,
+            identified by the module and its name, its type resolved in the module; one of the name of a function or a
+            class of the module is E-DUPLICATE-IDENTITY. A class diagram and the viewer draw a module's variables in
+            one box inside it, named after it and stereotyped variables, as a class lists its attributes; a module with
+            none draws no such box.
+          rationale:
+            The Owner, 2026-11-17 (DS-26): module constants are design. A module box reads like a class: its functions
+            are its methods, its module-level variables its attributes. Found migrating iris: PROCESS_STATES of
+            commands/org/project.py had no place in the design, not even in PlantUML.
+          verification VER-00981-1 {
+            status: draft
+            title: Integration tests confirm a module's variable parses beside its functions, binds as its attribute with type, default and visibility, clashes with a function of its name, and is drawn in one variables box
+            method: test
+            tests:
+              tests/integration/drift/ds/check/test_module_variables.cpp::TestModuleVariables.AVariableIsTheModulesAttribute
+              tests/integration/drift/ds/check/test_module_variables.cpp::TestModuleVariables.ItsTypeResolvesInTheModule
+              tests/integration/drift/ds/check/test_module_variables.cpp::TestModuleVariables.AVariableNamedLikeAFunctionIsADuplicate
+              tests/integration/drift/ds/check/test_module_variables.cpp::TestModuleVariables.AClassDiagramDrawsTheVariablesInOneBox
+              tests/integration/drift/ds/check/test_module_variables.cpp::TestModuleVariables.AModuleWithNoVariablesDrawsNoSuchBox
+              tests/integration/python/test_driftspec.py::TestModelReadsTheMetamodel::test_a_modules_variable_stands_in_its_module_and_a_classs_attribute_in_its_class
+          }
+        }
+
         requirement REQ-00055-2 {
 
           status: approved

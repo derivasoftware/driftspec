@@ -1,7 +1,9 @@
 #include "drift/ds/scene/Projection.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <set>
+#include <tuple>
 #include <unordered_map>
 
 #include "drift/core/text/Text.hpp"
@@ -64,6 +66,10 @@ drift::core::layout::Frame Projection::module(const model::Entity& e, const std:
     if (aFn != bFn) return bFn;
     return a->name.size() > b->name.size();
   });
+  std::vector<const model::Entity*> variables;  // a module's variables are its attributes: one box in it (DS-26)
+  std::copy_if(kids.begin(), kids.end(), std::back_inserter(variables),
+               [](const model::Entity* k) { return k->kind == model::Kind::Attribute; });
+  if (!variables.empty()) units.push_back(this->variables(e, variables, e.id));
   for (const model::Entity* k : kids) {
     if (k->kind == model::Kind::Module) boxes.push_back(module(*k, e.id));
     if (k->kind == model::Kind::Interface) offered.push_back(interface(*k, e.id));
@@ -179,6 +185,31 @@ drift::core::layout::Frame Projection::unit(const model::Entity& e, const std::s
     f.at.push_back({0, kHead + static_cast<double>(i) * kRow});
   }
   node(e.id, "unit", parent, e.name, stereotypeOf(e), visibility(e), e.id);
+  return f;
+}
+
+drift::core::layout::Frame Projection::variables(const model::Entity& e, std::vector<const model::Entity*> rows,
+                                                 const std::string& parent) {
+  // the box of a module's variables: named after it, «variables», each one a row as a class's attribute is, in the
+  // order they are written, by file and then line (DS-26)
+  const std::string id = e.id + "#variables";
+  std::stable_sort(rows.begin(), rows.end(), [](const model::Entity* a, const model::Entity* b) {
+    return std::tie(a->location.file, a->location.line) < std::tie(b->location.file, b->location.line);
+  });
+  std::vector<std::string> labels;
+  double widest = static_cast<double>(drift::core::text::characters(e.name)) * 1.6 + 14;
+  for (const model::Entity* m : rows) {
+    labels.push_back(visibility(*m) + " " + m->name + ": " + model::WrittenType(m->field("type")).unqualified());
+    widest = std::max(widest, static_cast<double>(drift::core::text::characters(labels.back())));
+  }
+  const double w = std::max(kUnitMinW, std::min(kUnitMaxW, widest * kCharWidth + 18));
+  drift::core::layout::Frame f = leaf(id, w, kHead + static_cast<double>(rows.size()) * kRow + kUnitPadBottom);
+  for (size_t i = 0; i < rows.size(); ++i) {
+    node(rows[i]->id, "row", id, labels[i], "attribute", visibility(*rows[i]), rows[i]->id);
+    f.kids.push_back(leaf(rows[i]->id, w, kRow));
+    f.at.push_back({0, kHead + static_cast<double>(i) * kRow});
+  }
+  node(id, "unit", parent, e.name, "variables", visibility(e), e.id);
   return f;
 }
 

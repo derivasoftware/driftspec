@@ -623,6 +623,14 @@ module ds {
         @requirement REQ-00054-2
       }
     }
+    class VariableBinder : INodeBinder {     // a variable of a module: its attribute, bound as a class's is (DS-26)
+      - refs members_: MemberBinder
+      + VariableBinder(members: MemberBinder)
+      + kinds() -> std::vector<std::string>
+      + bind(node: TSNode, ctx: BindContext) -> void {
+        @requirement REQ-00981-1
+      }
+    }
     class MemberBinder {                     // a member of a class: a method, an attribute or an operator (DS-356)
       - refs types_: TypeBinder
       - refs signatures_: SignatureBinder

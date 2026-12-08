@@ -53,6 +53,8 @@ class Projection {
   drift::core::layout::Frame module(const model::Entity& e, const std::string& parent);
   drift::core::layout::Frame interface(const model::Entity& e, const std::string& parent);
   drift::core::layout::Frame unit(const model::Entity& e, const std::string& parent);
+  /// The box of a module's variables, its attributes (DS-26).
+  drift::core::layout::Frame variables(const model::Entity& e, std::vector<const model::Entity*> rows, const std::string& parent);
   /// A tree of a taxonomy as one frame: the base, then a frame for each of what inherits from it.
   drift::core::layout::Frame tree(drift::core::layout::Frame base, std::map<std::string, drift::core::layout::Frame>& units,
                                   const std::map<std::string, std::vector<std::string>>& below);

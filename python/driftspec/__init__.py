@@ -139,8 +139,13 @@ class Model:
 
     def in_a_box(self, kind: str) -> bool:
         """Whether a kind stands in a package or a module (a class, a function, an interface, a requirement),
-        rather than inside another entity (a member, an outcome, an operation)."""
-        return bool({"package", "module"} & set(self.parents_of(kind))) or kind in ("package", "module")
+        rather than inside another entity (a member, an outcome, an operation). A member kind, one a class holds and
+        no package does, is a member even where a module may hold it too: a module's variable (DS-26)."""
+        if kind in ("package", "module"):
+            return True
+        parents = set(self.parents_of(kind))
+        member = "class" in parents and "package" not in parents
+        return bool({"package", "module"} & parents) and not member
 
     def laid_out(self, kind: str) -> bool:
         """Whether a kind is laid out by a behaviour (a message, a frame) rather than declared: it stands
@@ -156,9 +161,14 @@ class Model:
     def owner(self, entity: Entity) -> Entity:
         """The entity itself, or what it is drawn inside of when it does not stand in a box: a member's class,
         an outcome's use case, a rule's class through its method."""
-        while not self.in_a_box(entity.kind) and entity.scope in self.entities:
+        while entity.scope in self.entities and not self._stands_in_a_box(entity):
             entity = self.entities[entity.scope]
         return entity
+
+    def _stands_in_a_box(self, entity: Entity) -> bool:
+        """Whether this entity stands in a package or a module: its kind does, or it is written right in one, as a
+        module's variable is (DS-26)."""
+        return self.in_a_box(entity.kind) or self.entities[entity.scope].kind in ("package", "module")
 
 
 @dataclass(frozen=True)
