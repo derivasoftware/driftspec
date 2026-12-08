@@ -22,7 +22,8 @@ Three things, enough to make it again:
 - the domain: `from domains/driftspec`;
 - the domain's revision: `at 078c1df`, the driftdomain commit it was read from.
 
-When the version and the revision disagree, the revision wins: it is what makes the file again.
+The version is what the file is checked by, and the revision a second check: the driftdomain installed to make it
+again must be that version, built from that revision.
 
 And one instruction: `Do not edit: regenerate.`
 
@@ -33,13 +34,13 @@ again from the new revision, with ds's `.clang-format`, and the change to it is 
 alone. A hand edit would be lost at the next generation, and nobody could tell the domain and the code
 apart any more.
 
-The command, run from a driftdomain checkout at the revision named:
+The command, with driftdomain installed (its wheel, or a checkout with `pip install -e`) at the version to name:
 
 ```bash
-build/dd read domains/driftspec > driftspec.ir.json
-PYTHONPATH=src python -m driftdomain.ir.dsgenerator driftspec.ir.json --only artefacts \
+driftdomain read "$(python -c 'from driftdomain.installed import Installed; print(Installed().domains())')/driftspec" > driftspec.ir.json
+python -m driftdomain.ir.dsgenerator driftspec.ir.json --only artefacts \
   --class ArtefactChecks --codes W-REQ-NO-VERIFICATION,W-VER-NO-TEST --out <driftspec> \
-  --source domains/driftspec --revision <commit> --clang-format <clang-format 20> \
+  --source domains/driftspec --revision <its BUILD_INFO commit, 7 hex> --clang-format <clang-format 20> \
   --style-file <driftspec>/.clang-format
 ```
 
@@ -48,8 +49,9 @@ unless the change says which outputs it means to change.
 
 ## How it is checked
 
-`tools/regenerate.py` makes the files again from the revision they name and fails when any byte
-differs. It runs as the test
-`TestGeneratedFiles.EachGeneratedFileIsWhatItsRevisionGeneratesByteForByte` when `DRIFTDOMAIN` names a driftdomain
-checkout at that revision with `build/dd` built (and `CLANG_FORMAT` a clang-format 20), and is skipped
-without it.
+`tools/regenerate.py` makes the files again with the driftdomain installed in its Python, after checking it is the
+version and the revision they name, and fails when any byte differs. It runs as the test
+`TestGeneratedFiles.EachGeneratedFileIsWhatItsRevisionGeneratesByteForByte` (with `CLANG_FORMAT` a clang-format 20),
+and is skipped when no driftdomain is installed. CI's `regenerate` job installs driftdomain at the revision the files
+name (from source through FLEET_GIT until driftdomain is in the registry) and runs it on every merge request that
+changes the files or the check.

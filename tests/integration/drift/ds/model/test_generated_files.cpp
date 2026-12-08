@@ -1,6 +1,7 @@
 // The files generated from the driftspec domain (DS-965): each opens naming its generator, its domain and the domain's
 // revision, and says it is changed only by generating it again (CST-00943-1, GUIDE-generated-code).
 #include <gtest/gtest.h>
+#include <sys/wait.h>
 
 #include <cstdlib>
 #include <filesystem>
@@ -36,9 +37,10 @@ TEST(TestGeneratedFiles, EachGeneratedFileNamesItsGeneratorItsDomainAndTheDomain
 }
 
 TEST(TestGeneratedFiles, EachGeneratedFileIsWhatItsRevisionGeneratesByteForByte) {
-  // tools/regenerate.py makes the files again from a driftdomain checkout at the revision they name (DRIFTDOMAIN) and
-  // fails on any byte; without one there is nothing to make them from: driftdomain is not in the registry yet (DS-970)
-  if (!std::getenv("DRIFTDOMAIN")) GTEST_SKIP() << "DRIFTDOMAIN is not set: a driftdomain checkout at the files' revision";
+  // tools/regenerate.py makes the files again with the driftdomain installed in the python3 on the PATH, which must be
+  // the version at the revision they name, and fails on any byte; with none installed it exits 77 (DS-970)
   const std::string command = "python3 \"" + (fs::path(DRIFTSPEC_SOURCE_DIR) / "tools" / "regenerate.py").string() + "\"";
-  EXPECT_EQ(std::system(command.c_str()), 0) << command;
+  const int status = std::system(command.c_str());
+  if (WIFEXITED(status) && WEXITSTATUS(status) == 77) GTEST_SKIP() << "driftdomain is not installed: " << command;
+  EXPECT_EQ(status, 0) << command;
 }
