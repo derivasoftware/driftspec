@@ -157,6 +157,29 @@ TEST_F(TestDeclaredNamesOfADesign, TheHighestRevisionAnswersByItsNumberNotItsTex
     EXPECT_EQ(model.index().revisionOf(asked), "REQ-00001-10") << asked;
 }
 
+TEST_F(TestDeclaredNamesOfADesign, ALinkBehindResolvesToTheHighestRevision) {
+  // REQ-00001-9 and -10 declared: a link to -9 is behind -10, the higher by its number though not by its text (DS-972)
+  Model model{metamodel};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  const auto file = parser.parseText("a.ds",
+                                     "package p {\n"
+                                     "  requirement REQ-00001-9 {\n    title: Nine\n  }\n"
+                                     "  requirement REQ-00001-10 {\n    title: Ten\n  }\n"
+                                     "  module m {\n    class A {\n      @requirement REQ-00001-9\n    }\n  }\n"
+                                     "}\n");
+  ASSERT_FALSE(file.hasSyntaxErrors) << file.errorDetail;
+  binder.bind(file);
+  drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  std::string drift;
+  for (const auto& f : model.findings())
+    if (f.code == "W-REVISION-DRIFT") drift = f.message;
+  EXPECT_NE(drift.find("declares REQ-00001-10"), std::string::npos) << drift;
+  bool toTen = false;
+  for (const auto& r : model.index().all()) toTen = toTen || (r.from == "p@m::A" && r.to == "REQ-00001-10");
+  EXPECT_TRUE(toTen);
+}
+
 TEST_F(TestDeclaredNamesOfADesign, EachNameIsKeptOnce) {
   for (const auto& dir : workspaces()) {
     Model model{metamodel};

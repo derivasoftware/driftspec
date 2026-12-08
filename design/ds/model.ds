@@ -242,13 +242,13 @@ module ds {
         by text REQ-00001-9 came after REQ-00001-10.
       verification VER-00731-2 {
         status: draft
-        title: Integration and unit tests confirm the highest declared revision answers by its number, one only expected left out, and compare every artefact's answer with a pass over the entities on DriftSpec's design, every example and every corpus, bound and checked
+        title: Integration tests confirm the highest declared revision answers by its number, one only expected left out, and compare every artefact's answer with a pass over the entities on DriftSpec's design, every example and every corpus, bound and checked
         method: test
         tests:
           tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.EveryWorkspaceIsAnsweredAsAPassOverItsEntities
           tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.AnArtefactIsAnsweredByItsLastDeclaredRevision
           tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.TheHighestRevisionAnswersByItsNumberNotItsText
-          tests/unit/drift/ds/model/test_declared_names.cpp::TestDeclaredNames.TheGreatestRevisionAnswersForTheArtefact
+          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.ALinkBehindResolvesToTheHighestRevision
       }
     }
 
@@ -1520,6 +1520,9 @@ module ds {
       - static pair(package: std::uint32_t, name: std::uint32_t) -> std::uint64_t
       - static add(list: DeclaredList, id: std::uint32_t) -> void
       - static drop(list: DeclaredList, id: std::uint32_t) -> void
+      - static revisionNumber(name: std::string_view) -> unsigned long long {   // REQ-00001-10 is 10 (DS-972)
+        @requirement REQ-00731-2
+      }
       - sort(list: DeclaredList) -> void      // in the order of the names, once until one more enters
       - read(list: DeclaredList) -> std::vector<std::string>
     }

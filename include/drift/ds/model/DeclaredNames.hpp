@@ -43,6 +43,8 @@ class DeclaredNames {
   void enterDeclared(std::uint32_t id, const Entity& entity);
   static void add(DeclaredList& list, std::uint32_t id);
   static void drop(DeclaredList& list, std::uint32_t id);
+  /// The number after a declared name's last dash, 0 when none is written there (DS-972).
+  static unsigned long long revisionNumber(std::string_view name);
   /// Puts a list in the order of its names, once until one more enters.
   void sort(DeclaredList& list) const;
   std::vector<std::string> read(DeclaredList& list) const;

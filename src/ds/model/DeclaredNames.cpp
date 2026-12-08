@@ -11,17 +11,13 @@ namespace drift {
 namespace ds {
 namespace model {
 
-namespace {
-
-/// The number after a declared name's last dash: REQ-00001-10 → 10 (0 when none is written there).
-unsigned long long revisionNumber(std::string_view name) {
+// the number after a declared name's last dash: REQ-00001-10 is 10, and 0 when none is written there (DS-972)
+unsigned long long DeclaredNames::revisionNumber(std::string_view name) {
   const std::size_t dash = name.rfind('-');
   unsigned long long n = 0;
   if (dash != std::string_view::npos) std::from_chars(name.data() + dash + 1, name.data() + name.size(), n);
   return n;
 }
-
-}  // namespace
 
 void DeclaredNames::add(DeclaredList& list, std::uint32_t id) {
   list.ids.push_back(id);
