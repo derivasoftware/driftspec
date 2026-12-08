@@ -146,7 +146,7 @@ std::vector<std::string> Resolver::overloadsOf(const std::string& type, const st
       for (const auto& id : model_.index().members(t)) {
         if (id.size() <= bare.size() || id.back() != ')' || model::Identity(id).bare().text() != bare) continue;
         const model::Entity* m = model_.find(id);
-        if (m && (argc < 0 || static_cast<int>(m->params.size()) == argc)) found.push_back(id);
+        if (m && (argc < 0 || m->takes(argc))) found.push_back(id);
       }
       for (const auto& r : model_.index().fromOfKind(t, "inherits")) next.push_back(r.to);
     }
@@ -172,7 +172,7 @@ std::vector<std::string> Resolver::functionOverloads(const std::string& name, co
       *owner = type;
       std::vector<std::string> found;
       for (const auto& id : any) {
-        if (argc < 0 || static_cast<int>(model_.find(id)->params.size()) == argc) found.push_back(id);
+        if (argc < 0 || model_.find(id)->takes(argc)) found.push_back(id);
       }
       return found;
     }

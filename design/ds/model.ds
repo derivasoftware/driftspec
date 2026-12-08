@@ -1269,10 +1269,12 @@ module ds {
       Package, Module, Requirement, Verification, Interface, Operation, View, Constraint, Class, Enum, Function, Method, Attribute, Operator, Sequence, Message, Frame, State, Diagram, UseCase, Outcome, Rule, Definition, Step
     }
 
-    dataclass Param {                        // one parameter as the binder read it: name and type (a template's: name and bound)
+    dataclass Param {                        // one parameter as the binder read it: name, type (a template's: name and bound) and default
       @requirement REQ-00066-2
+      @requirement REQ-00026-2
       + name: std::string
       + type: std::string
+      + defaultValue: std::string            // as written; "" when it has none (DS-333)
     }
 
     // a state machine's transitions and rules as it writes them, one record each, read once from the syntax (DS-384)
@@ -1316,6 +1318,12 @@ module ds {
       + owns location: driftcore@drift@core::finding::Location
       + expected: bool
       + has(flag: std::string) -> bool
+      + required() -> int {                  // the parameters a call must pass: those with no default (DS-333)
+        @requirement REQ-00980-1
+      }
+      + takes(argc: int) -> bool {           // at least the required ones, at most all
+        @requirement REQ-00980-1
+      }
       + field(key: std::string) -> std::string
       + number(key: std::string, out_number: int) -> bool   // a field written as a whole number an int holds; no number otherwise, never an abort (DS-337)
     }
