@@ -47,6 +47,9 @@ class Cut {
   /// them; empty when none of them holds it. The one way anything is lifted onto a cut: the cut of a diagram,
   /// and the participants of a scenario written between boxes (DS-233).
   static std::string standsAmong(const std::string& id, const std::set<std::string>& boxes);
+  /// What every identity a behaviour pattern names starts with (DS-939): the subject before ` / scenario`, what comes
+  /// before a final *, else the pattern itself. A sequence reads its patterns by it, and a tour finds its own box.
+  static std::string startOf(const std::string& pattern);
 
   /// How a relation reads between two boxes, once what they hold is not looked at (DS-230): "structural" (one
   /// owns, refers to, derives from or realises something of the other), "uses" (it names a type of the other,

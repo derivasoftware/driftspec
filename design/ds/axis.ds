@@ -103,6 +103,10 @@ module ds {
         @requirement REQ-00126-1
         @requirement REQ-00136-1
       }
+      // what every identity a behaviour pattern names starts with (DS-939): a sequence's patterns, a tour's own box
+      + static startOf(pattern: std::string) -> std::string {
+        @requirement REQ-00139-2
+      }
       // how a relation reads between two boxes once lifted: a structural bond, a use, or nothing (DS-230)
       + static bondOf(relation: std::string) -> std::string {
         @requirement REQ-00137-1

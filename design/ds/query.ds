@@ -360,7 +360,6 @@ module ds {
       + select(model: model::Model) -> std::set<std::string>
       + boxes(model: model::Model) -> std::set<std::string>   // what it selects (DS-423)
       + behaviours(model: model::Model) -> std::vector<Behaviour>   // read under each pattern's start, not over the whole model (DS-939)
-      - static startOf(pattern: std::string) -> std::string     // what every identity a pattern names starts with (DS-939)
     }
 
     // the machines it names and the states of each the design describes

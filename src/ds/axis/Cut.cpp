@@ -73,12 +73,12 @@ Cut::Cut(const model::Model& model, const model::Metamodel& metamodel, const mod
     for (const auto& step : pathTo(pair.first)) closed_.erase(step);
   }
   // a tour stays in its own box: the closed boxes around the behaviours its patterns name, read as a sequence reads
-  // them (the subject before ` / scenario`, what comes before a final *)
+  // them; `box::*` names what the box holds, so the box itself
   if (diagram.field("kind") != "tour") return;
   tour_ = true;
-  for (std::string subject : drift::core::text::splitTrimmed(diagram.field("include"), ',')) {
-    subject = subject.substr(0, subject.find(" / "));
-    while (!subject.empty() && (subject.back() == '*' || subject.back() == ':')) subject.pop_back();
+  for (const auto& pattern : drift::core::text::splitTrimmed(diagram.field("include"), ',')) {
+    std::string subject = startOf(pattern);
+    while (!subject.empty() && subject.back() == ':') subject.pop_back();
     const std::string box = standsAmong(subject, closed_);
     if (!box.empty()) home_.insert(box);
   }
@@ -97,6 +97,16 @@ std::string Cut::standsAmong(const std::string& id, const std::set<std::string>&
     if (boxes.count(step)) return step;
   }
   return "";
+}
+
+std::string Cut::startOf(const std::string& pattern) {
+  // a behaviour's identity starts with its subject's: `Class::op`, `Class::op / scenario` and `Class::op*` all name
+  // identities under the part before the scenario or the *, whichever is shorter
+  std::string start = pattern;
+  const auto slash = pattern.find(" / ");
+  if (slash != std::string::npos) start = pattern.substr(0, slash);
+  if (!pattern.empty() && pattern.back() == '*' && pattern.size() - 1 < start.size()) start = pattern.substr(0, pattern.size() - 1);
+  return start;
 }
 
 std::string Cut::standsFor(const std::string& id) const {

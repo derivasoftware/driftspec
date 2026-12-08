@@ -45,6 +45,8 @@ examples/shop render html css  # the scene carries the tours, which stop at thei
 examples/shop render html embed  # the scene carries the tours, which stop at their box now: fewer lifelines, boxes and shown entities (DS-944)
 examples/shop render json  # the scene carries the tours, which stop at their box now: fewer lifelines, boxes and shown entities (DS-944)
 examples/shop render json -o  # the scene carries the tours, which stop at their box now: fewer lifelines, boxes and shown entities (DS-944)
+manual behaviour  # the tour section says a tour on a cut stays in its own box, depth: counts inside it, unfold: opens a call (DS-944)
+manual behaviour --json  # the same page, as JSON
 tests/corpus/cut CL_Everything -f json  # the scene carries the tours, which stop at their box now: fewer lifelines, boxes and shown entities (DS-944)
 tests/corpus/cut CL_Everything html framed  # the scene carries the tours, which stop at their box now: fewer lifelines, boxes and shown entities (DS-944)
 tests/corpus/cut HLD_Borrowed -f json  # the scene carries the tours, which stop at their box now: fewer lifelines, boxes and shown entities (DS-944)

@@ -2833,8 +2833,11 @@ module ds {
           context. On a cut, a tour stops at the edge of its own box: a call into another closed
           box is drawn, saying what it expands to, and not followed, so what that box does inside
           and whom it calls is left to a tour of its own; tied with close: module, the tour stays
-          in its module. With no cut written it follows the calls as the sequence does. The parts are drawn side by side, and one under the other where the width asked
-          for does not hold them, or in a terminal. ds query shows answers who takes part.
+          in its module. An unfold: that names a call is an explicit request to open it, and it
+          goes through the edge: what it names is followed. depth: counts only the calls inside
+          the box. With no cut written the tour follows the calls as the sequence does. The parts
+          are drawn side by side, and one under the other where the width asked for does not
+          hold them, or in a terminal. ds query shows answers who takes part.
         rationale:
           Owner, 2026-11-16 (DS-245). A sequence says who talks to whom and a drawing of boxes says
           how they are held and related; reading one against the other by eye, when each is cut its

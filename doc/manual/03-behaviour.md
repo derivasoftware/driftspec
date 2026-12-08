@@ -644,3 +644,9 @@ diagram TOUR_Buy {
   depth: *
 }
 ```
+
+With no cut, as here, the tour follows the calls the way a sequence does. With a cut (`close: module`,
+`close: package`) it stays in its own box: a call into another closed box is drawn, and says what it
+expands to, but it is not followed. What that box does inside belongs to a tour of its own. `depth:`
+then counts only the calls inside the box. An `unfold:` that names a call opens it, so that call is
+followed past the edge.
