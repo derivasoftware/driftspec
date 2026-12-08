@@ -156,6 +156,36 @@ TEST_F(TestTableView, ATableWrittenWithRowsAndColumnsAnswersEachCell) {
   EXPECT_EQ(drafts["rows"][0]["label"], "REQ-00002-1");
 }
 
+/// A where that asks a field of the row to equal a text (DS-940): the rows that read so, and none when nothing does,
+/// over the whole model and inside a box, read from the evaluation's index over that field.
+TEST_F(TestTableView, AWhereThatAsksAFieldToEqualATextKeepsTheRowsThatReadSoOverTheWholeModel) {
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::model::Model other{metamodel};
+  drift::ds::bind::Binder binder(other, metamodel);
+  binder.bind(parser.parseText(
+      "a.ds",
+      "package p {\n"
+      "  requirement REQ-00001-1 {\n    title: The thing shall count\n    status: approved\n  }\n"
+      "  requirement REQ-00002-1 {\n    title: The thing shall rest\n    status: draft\n  }\n"
+      "  requirement REQ-00003-1 {\n    title: The thing shall wait\n    status: draft\n  }\n}\n"
+      "diagram TD {\n  kind: table\n  for requirement r\n  where r.status = \"draft\"\n  column requirement: r.id\n}\n"
+      "diagram TB {\n  kind: table\n  for requirement r in p\n  where r.status = \"draft\"\n  column requirement: r.id\n}\n"
+      "diagram TA {\n  kind: table\n  for requirement r\n  where r.status = \"approved\"\n  column requirement: r.id\n}\n"
+      "diagram TN {\n  kind: table\n  for requirement r\n  where r.title = \"The thing shall sleep\"\n  column requirement: r.id\n}\n"));
+  drift::ds::check::CheckerFactory::make(other, metamodel)->run(binder.notes());
+  const auto rows = [&](const std::string& name) {
+    std::vector<std::string> out;
+    const auto t =
+        nlohmann::json::parse(drift::ds::test::irJson(drift::ds::render::IrExport(other, metamodel), "diagram:" + name))["table"];
+    for (const auto& row : t["rows"]) out.push_back(row["label"].get<std::string>());
+    return out;
+  };
+  EXPECT_EQ(rows("TD"), (std::vector<std::string>{"REQ-00002-1", "REQ-00003-1"}));
+  EXPECT_EQ(rows("TB"), (std::vector<std::string>{"REQ-00002-1", "REQ-00003-1"}));
+  EXPECT_EQ(rows("TA"), (std::vector<std::string>{"REQ-00001-1"}));
+  EXPECT_TRUE(rows("TN").empty());
+}
+
 /// A column reads the same terms as a rule (DS-437): name(x), id(x) and kind(x) say what the entity of the row is.
 TEST_F(TestTableView, AColumnReadsWhatTheEntityOfTheRowIsAsARuleDoes) {
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
