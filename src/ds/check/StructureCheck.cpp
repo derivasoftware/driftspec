@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "Shared.hpp"
+#include "drift/ds/check/ArtefactChecks.hpp"
 #include "drift/ds/check/Evaluator.hpp"
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/model/Metamodel.hpp"
@@ -220,6 +221,9 @@ void StructureCheck::checkSatisfiesHome() {
 }
 
 void StructureCheck::checkArtefacts() {
+  // W-REQ-NO-VERIFICATION and W-VER-NO-TEST: generated from the driftspec domain (DS-965); the loop below keeps the
+  // codes not generated yet
+  ArtefactChecks::run(*context_, found_);
   std::set<std::string> verified, satisfied;
   std::map<std::string, std::vector<std::string>> refinedBy;
   for (const auto& r : model_->index().ofKind("verifies")) verified.insert(r.to);
@@ -239,10 +243,6 @@ void StructureCheck::checkArtefacts() {
     if (e.expected) continue;
     const auto status = e.fields.find("status");
     const bool approved = status != e.fields.end() && status->second == "approved";  // a draft owes nothing yet
-    if (e.kind == model::Kind::Requirement && approved && !verified.count(e.id)) {
-      found_.push_back(context_->metamodel().finding(model::Code::W_REQ_NO_VERIFICATION, e.id + " is approved and nothing verifies it",
-                                                     e.location, e.id));
-    }
     std::set<std::string> seen;
     if (e.kind == model::Kind::Requirement && approved && !realised(e.id, satisfied, refinedBy, seen)) {  // DS-429
       found_.push_back(context_->metamodel().finding(model::Code::W_REQ_UNREALISED,
@@ -253,13 +253,6 @@ void StructureCheck::checkArtefacts() {
     if (e.kind == model::Kind::Constraint && approved && !verified.count(e.id) && !checkedByRule.count(e.id)) {
       found_.push_back(context_->metamodel().finding(
           model::Code::W_CST_NO_VERIFICATION, e.id + " is approved and neither a verification nor a rule checks it", e.location, e.id));
-    }
-    const auto method = e.fields.find("method");
-    if (e.kind == model::Kind::Verification && method != e.fields.end() && method->second == "test") {
-      const auto tests = e.fields.find("tests");
-      if (tests == e.fields.end() || tests->second.empty())
-        found_.push_back(
-            context_->metamodel().finding(model::Code::W_VER_NO_TEST, e.id + " verifies by test but names no tests", e.location, e.id));
     }
   }
 }
