@@ -2,6 +2,7 @@
 // revision, and says it is changed only by generating it again (CST-00943-1, GUIDE-generated-code).
 #include <gtest/gtest.h>
 
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <regex>
@@ -32,4 +33,12 @@ TEST(TestGeneratedFiles, EachGeneratedFileNamesItsGeneratorItsDomainAndTheDomain
     EXPECT_NE(head.find("Do not edit"), std::string::npos) << path;
     EXPECT_NE(head.find("regenerate."), std::string::npos) << path;
   }
+}
+
+TEST(TestGeneratedFiles, EachGeneratedFileIsWhatItsRevisionGeneratesByteForByte) {
+  // tools/regenerate.py makes the files again from a driftdomain checkout at the revision they name (DRIFTDOMAIN) and
+  // fails on any byte; without one there is nothing to make them from: driftdomain is not in the registry yet (DS-970)
+  if (!std::getenv("DRIFTDOMAIN")) GTEST_SKIP() << "DRIFTDOMAIN is not set: a driftdomain checkout at the files' revision";
+  const std::string command = "python3 \"" + (fs::path(DRIFTSPEC_SOURCE_DIR) / "tools" / "regenerate.py").string() + "\"";
+  EXPECT_EQ(std::system(command.c_str()), 0) << command;
 }

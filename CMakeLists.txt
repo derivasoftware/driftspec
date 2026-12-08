@@ -559,22 +559,6 @@ else()
   add_test(NAME viewer_tours COMMAND ${CMAKE_COMMAND} -E false)
 endif()
 
-# ---- the files generated from the driftspec domain, made again and compared
-# (CST-00943-1, DS-965) ---- DRIFTDOMAIN: a driftdomain checkout at the revision
-# the files name, its dd built; unset, the test is skipped (driftdomain is not
-# installable from the registry yet: DS-970 moves this into CI)
-find_package(
-  Python3
-  COMPONENTS Interpreter
-  QUIET)
-if(Python3_Interpreter_FOUND)
-  add_test(NAME generated_files_regenerate
-           COMMAND ${Python3_EXECUTABLE}
-                   ${CMAKE_SOURCE_DIR}/tools/regenerate.py)
-  set_tests_properties(generated_files_regenerate PROPERTIES SKIP_RETURN_CODE
-                                                             77)
-endif()
-
 # ---- the pages' theme regions as the theme writes them (DS-393) ----
 find_program(DS_THEME_PYTHON3 python3)
 if(DS_THEME_PYTHON3)

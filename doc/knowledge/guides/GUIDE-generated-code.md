@@ -49,6 +49,7 @@ unless the change says which outputs it means to change.
 ## How it is checked
 
 `tools/regenerate.py` makes the files again from the revision they name and fails when any byte
-differs. It runs as the ctest `generated_files_regenerate` when `DRIFTDOMAIN` names a driftdomain
+differs. It runs as the test
+`TestGeneratedFiles.EachGeneratedFileIsWhatItsRevisionGeneratesByteForByte` when `DRIFTDOMAIN` names a driftdomain
 checkout at that revision with `build/dd` built (and `CLANG_FORMAT` a clang-format 20), and is skipped
 without it.

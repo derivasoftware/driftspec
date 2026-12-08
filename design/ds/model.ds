@@ -872,8 +872,8 @@ module ds {
         (python -m driftdomain.ir.dsgenerator) from <domain> at <revision>. Do not edit: regenerate.` A change
         to what it does is made in the domain and the file generated again, with ds's .clang-format; when the
         version and the revision disagree, the revision is what makes it again. The header is checked on every
-        run (VER-00943-1). That each file is what its revision generates, byte for byte, is checked by the
-        ctest generated_files_regenerate (tools/regenerate.py) where a driftdomain checkout at that revision is
+        run (VER-00943-1). That each file is what its revision generates, byte for byte, is checked by
+        TestGeneratedFiles.EachGeneratedFileIsWhatItsRevisionGeneratesByteForByte (tools/regenerate.py) where a driftdomain checkout at that revision is
         given (DRIFTDOMAIN), and skipped elsewhere: driftdomain is not installable from the registry yet, so CI
         does not run it until DS-970 adds a job that installs driftdomain at a pinned version.
       rationale:
@@ -886,10 +886,11 @@ module ds {
     verification VER-00943-1 {
       status: draft
       @constraint CST-00943-1
-      title: An integration test reads each file generated from the driftspec domain and finds its generator with its version, the domain, the domain's revision and the instruction to regenerate in its first lines
+      title: Integration tests read each file generated from the driftspec domain and find its generator with its version, the domain, the domain's revision and the instruction to regenerate in its first lines, and, given a driftdomain checkout at that revision, make each file again and find it the same byte for byte
       method: test
       tests:
         tests/integration/drift/ds/model/test_generated_files.cpp::TestGeneratedFiles.EachGeneratedFileNamesItsGeneratorItsDomainAndTheDomainsRevision
+        tests/integration/drift/ds/model/test_generated_files.cpp::TestGeneratedFiles.EachGeneratedFileIsWhatItsRevisionGeneratesByteForByte
     }
 
     // The language declared once (DS-341): a class whose tables are built when it is made, one made where

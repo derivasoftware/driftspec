@@ -3,7 +3,7 @@
 Each checked-in file names its generator, its domain and the domain's revision in its first line. This makes it again
 from a driftdomain checkout at that revision (DRIFTDOMAIN: its root, with the dd reader built at build/dd) and
 clang-format 20 (CLANG_FORMAT, or clang-format on the PATH), and fails when any byte differs. With DRIFTDOMAIN unset it
-says why and exits 77, which ctest reads as skipped: driftdomain is not installable from the registry yet (DS-970).
+says why and exits 77 (skipped): driftdomain is not installable from the registry yet (DS-970).
 """
 from __future__ import annotations
 
