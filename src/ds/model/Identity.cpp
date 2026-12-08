@@ -156,8 +156,17 @@ int ArtefactName::numberParts(const std::string& text, std::size_t* lastDash) {
   // one pass over the parts between dashes, no copy: letter parts first, then number parts (DS-335)
   int letters = 0;
   int numbers = 0;
+  // spec:ID names the artefact of another spec (REQ-00907-1): its parts are read after the spec's name, a name of no
+  // capital and no second colon (a module's :: is no spec)
   std::size_t start = 0;
-  for (std::size_t i = 0; i <= text.size(); ++i) {
+  const std::size_t colon = text.find(':');
+  if (colon != std::string::npos && colon > 0 && colon + 1 < text.size() && text[colon + 1] != ':' &&
+      text.find(':', colon + 1) == std::string::npos) {
+    for (std::size_t k = 0; k < colon; ++k)
+      if (text[k] >= 'A' && text[k] <= 'Z') return -1;
+    start = colon + 1;
+  }
+  for (std::size_t i = start; i <= text.size(); ++i) {
     if (i < text.size() && text[i] != '-') continue;
     if (i == start) return -1;  // an empty part: a dash that leads, trails or doubles
     bool upper = true;

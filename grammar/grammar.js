@@ -277,13 +277,16 @@ module.exports = grammar({
     column_holds: $ => seq('holds', $._literals),                                        // yes or no
 
     // ---- common -----------------------------------------------------------
-    annotation: $ => seq('@', field('kind', $.name), field('target', $.qualified_name)),
+    // `driftcore:REQ-00349-1` names an artefact of another spec (DS-947): its spec is one token with its colon, so a
+    // field written `key: value` on the next line is never read as one
+    annotation: $ => seq('@', field('kind', $.name), optional(field('spec', $.spec_prefix)), field('target', $.qualified_name)),
     field: $ => seq(field('key', $.name), optional(field('code', $.number)), ':', optional(field('value', choice($.block_text, $.line_text)))),
     // a comment starts where the value starts or after a space, so a URL is kept whole (DS-806): a word holds any slashes
     line_text: $ => /(\/[^ \t\r\n\f\v\/]\/*|\/[ \t\r\f\v]|[^ \t\r\n\f\v\/]\/*|[ \t\r\f\v])+/,
     // `pkg@` is one token (no space): `Model` followed by an `@requirement` line is never a package prefix
     qualified_name: $ => seq(repeat(field('package', $.package_prefix)), $.name, repeat(seq('::', choice($.name, '*')))),
     package_prefix: $ => token(seq(NAME, '@')),
+    spec_prefix: $ => token(seq(NAME, ':')),
     number: $ => /-?[0-9]+(\.[0-9]+)?/,
     string: $ => /"[^"\n]*"/,
     name: $ => NAME,

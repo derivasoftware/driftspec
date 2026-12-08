@@ -47,8 +47,9 @@ class Api {
   model::Model load(const std::vector<drift::core::parse::ParsedFile>& files, Output output = Output::Model,
                     const std::string& diagram = "") const;
   /// The first half of a load (DS-408): the files bound, each that does not read whole said where it stops; no step
-  /// of the check run yet.
-  Bound bound(const std::vector<drift::core::parse::ParsedFile>& files) const;
+  /// of the check run yet. `specs` are the folders of the workspaces given, the reader's own first: with two or more,
+  /// each is a spec, its artefacts spec:ID (REQ-00906-1, REQ-00907-1).
+  Bound bound(const std::vector<drift::core::parse::ParsedFile>& files, const std::vector<std::string>& specs = {}) const;
   /// The second half: the model checked with the steps chosen, what only echoes a broken file withdrawn, the findings
   /// in file and line order. load is bound, then checked with the steps its output reads.
   model::Model checked(Bound bound, const check::Selection& selection) const;
@@ -85,6 +86,9 @@ class Api {
   static constexpr int kDeepest = 400;
   /// The line where a file nests deeper than that, 0 when it does not (REQ-00785-1).
   static int tooDeepAt(const drift::core::parse::ParsedFile& file);
+  /// The top packages a file writes, each by the first name of its path (`package app@render` writes app): what names
+  /// the specs and tells a name of a spec not read (REQ-00906-1, REQ-00908-1).
+  static std::vector<std::string> topPackagesOf(const drift::core::parse::ParsedFile& file);
   /// The character written where a file stops parsing when it is no ASCII one (é, ñ), whole; "" otherwise (DS-620).
   static std::string nonAsciiAt(const std::string& text, int line, int column);
   /// The errors of a file that are its own, in order: a closing brace left over or missing after another error is the

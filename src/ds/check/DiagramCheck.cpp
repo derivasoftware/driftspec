@@ -87,7 +87,8 @@ void DiagramCheck::checkDiagrams() {
         // a cut may name a kind of box instead of a box (DS-229)
         const bool kind = (key == std::string("open") || key == std::string("close")) &&
                           (pattern == metamodel_->nameOf(model::Kind::Module) || pattern == metamodel_->nameOf(model::Kind::Package));
-        if (kind || namesSomething(pattern)) continue;
+        // a pattern into a spec that was not read draws what it has, and is said nowhere (REQ-00908-1)
+        if (kind || namesSomething(pattern) || model_->specs().namesUnread(pattern)) continue;
         found_.push_back(context_->metamodel().finding(
             model::Code::W_DIAGRAM_UNDECLARED, pair.second.name + " " + key + "s " + pattern + ", which the workspace declares nowhere",
             pair.second.location, pair.second.id));

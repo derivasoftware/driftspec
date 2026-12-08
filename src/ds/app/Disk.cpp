@@ -54,6 +54,26 @@ api::Files Disk::files(const std::string& dir) {
   return files;
 }
 
+api::Files Disk::filesOf(const std::vector<std::string>& dirs) {
+  api::Files files;
+  for (const auto& dir : dirs) files.merge(Disk::files(dir));  // a file under two of them is read once
+  return files;
+}
+
+std::vector<std::string> Disk::specsOf(const std::string& workspace, const std::vector<std::string>& with) {
+  std::vector<std::string> specs{workspace};
+  specs.insert(specs.end(), with.begin(), with.end());
+  return specs;
+}
+
+std::string Disk::whyNotWorkspaces(const std::vector<std::string>& dirs) {
+  for (const auto& dir : dirs) {
+    const std::string why = whyNoWorkspace(dir);
+    if (!why.empty()) return why;
+  }
+  return "";
+}
+
 std::string Disk::inside(const std::string& dir, const std::string& name) { return (std::filesystem::path(dir) / name).string(); }
 
 bool Disk::readable(const std::string& path) { return static_cast<bool>(std::ifstream(path)); }

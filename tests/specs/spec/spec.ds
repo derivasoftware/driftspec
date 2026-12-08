@@ -1,0 +1,22 @@
+// driftspec's side (DS-947): its own REQ-00001-1, driftcore's named driftcore:, and a type of driftcore's
+package driftspec {
+  requirement REQ-00001-1 {
+    status: approved
+    title: The checker shall report findings
+  }
+  module check {
+    class Checker {
+      @requirement REQ-00001-1
+      @requirement driftcore:REQ-00001-1
+      - refs found: driftcore@finding::Finding
+    }
+  }
+}
+diagram checking {
+  kind: class
+  include: driftspec@check::*, driftcore@finding::*
+}
+diagram REQ_Checking {
+  kind: requirement
+  include: REQ-00001-1, driftcore:REQ-00001-1
+}

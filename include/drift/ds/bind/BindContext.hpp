@@ -7,6 +7,7 @@
 #include "drift/core/parse/TreeReader.hpp"
 #include "drift/ds/bind/Dispatch.hpp"
 #include "drift/ds/bind/Notes.hpp"
+#include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 
@@ -61,8 +62,25 @@ struct BindContext {
   void refine(const model::Entity& later) const { model.refine(later); }
   /// What a rule, a definition or a table states (DS-94, DS-268).
   void state(const std::string& id, const model::Formula& formula) const { model.state(id, formula); }
-  /// A name written, for the checker to resolve.
-  void refer(const Reference& reference) const { notes.references.push_back(reference); }
+  /// The identity of an artefact written `written` in a file at `at`: ID, or spec:ID with several specs read (REQ-00907-1).
+  std::string artefact(const std::string& written, const drift::core::finding::Location& at) const {
+    return model.specs().artefact(written, at.file);
+  }
+  /// A name written, for the checker to resolve. An artefact's name is its identity in the specs read (REQ-00907-1);
+  /// one of a spec that was not read relates nothing and is said nowhere (REQ-00908-1).
+  void refer(Reference reference) const {
+    if (model::ArtefactName::matches(reference.target)) {
+      const std::string named = artefact(reference.target, reference.location);
+      if (named.empty()) {
+        model.referUnread(model::Specs::specIn(reference.target));  // listed by ds query specs (REQ-00910-1)
+        return;
+      }
+      reference.target = named;
+    } else if (model.specs().namesUnread(reference.target)) {
+      model.referUnread(model::Specs::specIn(reference.target));
+    }
+    notes.references.push_back(std::move(reference));
+  }
   /// A message of a behaviour, for the checker to type.
   void noteMessage(const Message& message) const { notes.messages.push_back(message); }
   /// An event of a state machine, for the checker to find on its entity.

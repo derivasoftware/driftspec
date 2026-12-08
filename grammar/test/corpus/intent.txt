@@ -524,3 +524,40 @@ package bank {
           (name)
           (name))
         (line_text)))))
+
+=====================================
+An artefact of another spec (DS-947)
+=====================================
+
+package driftspec {
+  module ds {
+    class Finding {
+      @requirement driftcore:REQ-00349-1
+      @requirement REQ-00349-1
+      title: kept apart
+    }
+  }
+}
+
+---
+
+(source_file
+  (package
+    (name)
+    (module
+      (name)
+      (class
+        (name)
+        (class_body
+          (annotation
+            (name)
+            (spec_prefix)
+            (qualified_name
+              (name)))
+          (annotation
+            (name)
+            (qualified_name
+              (name)))
+          (field
+            (name)
+            (line_text)))))))

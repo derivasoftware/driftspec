@@ -116,6 +116,28 @@ ds skill print                           # this guide and the commands as a skil
 used wrongly or finds no workspace at the path, so it fits in a pipeline as it is. Every command takes `--help`, and `ds manual commands` lists what
 each exit code means.
 
+### Several specs at once: `--with`
+
+`check`, `export`, `render` and `query` read one more workspace with each `--with`: every
+workspace given is a **spec**, and all of them are one model. A name written in one spec means
+the entity the other declares.
+
+```bash
+ds check design --with ../driftcore/design    # driftspec's design and driftcore's, as one model
+```
+
+- **A spec is named after its top package**: the package it writes that no other workspace given
+  writes. When there is none, or several, it takes its folder's name.
+- **An artefact is named by its spec** when more than one is read: `driftcore:REQ-00349-1`. Write
+  that form to name another spec's artefact; a bare `REQ-00349-1` is always your own spec's.
+- **A spec you did not give is not an error.** A name in it, or `driftcore:REQ-…` with driftcore
+  not given, relates nothing and says nothing; a design read alone is complete.
+- **`ds query <workspace> specs` lists them**: each spec read with its folder, then every spec a
+  name points into that was not given. A misspelt spec is not reported, so it shows up in this
+  list instead, next to the one you meant.
+- **Two specs with one name are refused** (exit 2), with both folders named: give each a top
+  package that only it writes.
+
 ### Several files at once: `-j`
 
 `check`, `export`, `render` and `query` take `-j N` (or `--jobs N`): they parse `N` files at the
@@ -238,6 +260,7 @@ artefact is named by its id alone, with no package).
 | `coverage [file \| id]` | a file, an identity, or nothing | what is still open in a file, or of an entity and everything it holds |
 | `coupling` | nothing | which boxes depend on which, and through what |
 | `names` | nothing | the names that link nothing and look like one the design declares: a misspelt type or receiver |
+| `specs` | nothing | the specs read, each with its folder, then the specs names point into that were not given |
 | `walkthroughs [walkthrough]` | a walkthrough, or nothing | every walkthrough with its title, or the steps of one |
 
 In `relations`, `->` means the subject points at the other entity and `<-` that the other

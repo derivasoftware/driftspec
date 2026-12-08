@@ -49,6 +49,7 @@ std::vector<Answer> Query::ask(const std::string& question, const std::string& s
   if (question == "coverage") return coverage(subject);
   if (question == "walkthroughs") return walkthroughs(subject);
   if (question == "names") return LooseNames(model_).all();
+  if (question == "specs") return specs();
   return coupling();
 }
 
@@ -68,6 +69,7 @@ std::string Query::whyEmpty(const std::string& question, const std::string& subj
   if (question == "walkthroughs") return subject.empty() ? "the workspace declares no walkthrough" : subject + " has no step";
   if (question == "names") return "every name links something";
   if (question == "coupling") return "no behaviour touches anything outside its module";
+  if (question == "specs") return "the files were given by no folder, and no name points into a spec not read";
   return "nothing answers " + question + in;  // a question this list does not name yet: the test over questions() says so
 }
 
@@ -263,6 +265,14 @@ std::vector<Answer> Query::shows(const std::string& diagram) const {
 }
 
 // derived from behaviour: a local or an attribute typed in another module is coupling to it
+std::vector<Answer> Query::specs() const {
+  std::vector<Answer> out;
+  const model::Specs& read = model_.specs();
+  for (std::size_t i = 0; i < read.names().size(); ++i) out.push_back({"read", read.names()[i], read.folders()[i]});
+  for (const std::string& name : model_.unread()) out.push_back({"not-read", name, "named, and not given"});
+  return out;
+}
+
 std::vector<Answer> Query::coupling() const {
   std::vector<Answer> out;
   for (const auto& r : model_.index().ofKinds({"couples-structural", "couples-transient"})) {

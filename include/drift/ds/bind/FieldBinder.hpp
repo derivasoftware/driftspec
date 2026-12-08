@@ -20,6 +20,8 @@ class FieldBinder {
 
  private:
   static bool takesOne(model::FieldType type);
+  /// `patterns` with each artefact named as the specs read name it (REQ-00907-1); as written when none changes.
+  static std::string artefactsNamed(const std::string& patterns, const BindContext& ctx, const drift::core::finding::Location& at);
 };
 
 }  // namespace bind

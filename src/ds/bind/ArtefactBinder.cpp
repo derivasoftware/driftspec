@@ -20,7 +20,8 @@ void ArtefactBinder::bind(TSNode node, const BindContext& ctx) const {
     const model::Kind kind = TreeReader::is(node, "requirement")    ? model::Kind::Requirement
                              : TreeReader::is(node, "verification") ? model::Kind::Verification
                                                                     : model::Kind::Constraint;
-    extensions_.bind(node, ctx, ctx.reader.fieldText(node, Field::id), kind, ctx.reader.fieldText(node, Field::id), scope, loc);
+    const std::string written = ctx.reader.fieldText(node, Field::id);
+    extensions_.bind(node, ctx, ctx.artefact(written, loc), kind, written, scope, loc);
     return;
   }
   model::Entity e;
@@ -28,7 +29,7 @@ void ArtefactBinder::bind(TSNode node, const BindContext& ctx) const {
            : TreeReader::is(node, "verification") ? model::Kind::Verification
                                                   : model::Kind::Constraint;
   e.name = ctx.reader.fieldText(node, Field::id);
-  e.id = e.name;  // process artefacts are identified by id (R5)
+  e.id = ctx.artefact(e.name, loc);  // process artefacts are identified by id (R5), in their spec (REQ-00907-1)
   e.scope = scope;
   e.location = loc;
   fields_.bind(node, ctx, e);

@@ -23,7 +23,7 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass, field
-from typing import Iterator, Mapping, Union
+from typing import Iterator, Mapping, Sequence, Union
 
 from . import _native
 
@@ -205,6 +205,19 @@ def read(source: Source) -> dict[str, str | bytes]:
     return texts
 
 
+def _several(source: object) -> bool:
+    """Whether a source is a list of folders, each a spec (REQ-00909-1), rather than one folder or a mapping."""
+    return isinstance(source, (list, tuple))
+
+
+def _read_all(folders: Sequence[str]) -> dict[str, str | bytes]:
+    """The texts of every folder, as read() reads each."""
+    texts: dict[str, str | bytes] = {}
+    for folder in folders:
+        texts.update(read(folder))
+    return texts
+
+
 def _entity(e: Mapping) -> Entity:
     return Entity(
         e["id"], e["kind"], e.get("name", ""), e.get("scope", ""), _location(e.get("location", {})),
@@ -302,13 +315,20 @@ class Workspace:
     """A workspace loaded once and kept in the engine (DS-173): asked as often as needed, each answer
     a copy. Several may be loaded at once; each keeps its own model."""
 
-    def __init__(self, source: Source):
-        self._native = _native.Workspace(read(source))
+    def __init__(self, source: Source | Sequence[str | os.PathLike]):
+        """A folder, a mapping of texts, or a list of folders read as as many specs, the first the reader's own
+        (REQ-00909-1): each answer is the one ds gives for those folders, the others named with --with."""
+        if _several(source):
+            folders = [os.fspath(f) for f in source]
+            self._native = _native.Workspace(_read_all(folders), folders)
+        else:
+            self._native = _native.Workspace(read(source))
 
-    def reload(self, source: Source) -> None:
+    def reload(self, source: Source | Sequence[str | os.PathLike]) -> None:
         """Loaded again from the source given, in place (DS-420): a file whose text has not changed is not parsed
-        again. What it answered before stays as it was; what it answers after reads the new files."""
-        self._native.reload(read(source))
+        again. What it answered before stays as it was; what it answers after reads the new files. A list of folders
+        is read again as the specs it was made with."""
+        self._native.reload(_read_all([os.fspath(f) for f in source]) if _several(source) else read(source))
 
     def model(self) -> Model:
         """The whole model, typed: what ds export says."""

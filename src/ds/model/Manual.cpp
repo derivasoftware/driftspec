@@ -27,17 +27,18 @@ Manual::Manual(const Metamodel& metamodel) : metamodel_(metamodel), commands_(bu
 std::vector<CommandSpec> Manual::buildCommands() {
   return {
       {"check",
-       "ds check <workspace> [--json] [-j N]",
+       "ds check <workspace> [--with workspace]... [--json] [-j N]",
        "the findings of a workspace, then the counts of its model",
        {{0, "no error among the findings (warnings may be)"},
         {1, "an error is among the findings"},
         {2, "bad usage, or no workspace at the path"}}},
       {"export",
-       "ds export <workspace> [-j N]",
+       "ds export <workspace> [--with workspace]... [-j N]",
        "the model as JSON: entities, relations, findings and its metamodel",
        {{0, "the model, even with findings"}, {2, "bad usage, or no workspace at the path"}}},
       {"render",
-       "ds render <workspace|ir.json> [diagram] [-f html|json|svg|text|cells|ir|layout] [-w N] [-o file] [--embed [--height N]] [--css "
+       "ds render <workspace|ir.json> [diagram] [--with workspace]... [-f html|json|svg|text|cells|ir|layout] [-w N] [-o file] [--embed "
+       "[--height N]] [--css "
        "file] [-j N]",
        "the whole model in the viewer (html, the default), its scene (json), or one diagram drawn (svg, text, cells) or as its data "
        "(ir, layout)",
@@ -45,7 +46,7 @@ std::vector<CommandSpec> Manual::buildCommands() {
         {1, "no such diagram, or a file of the workspace does not read whole: a drawing is not made of what did not parse"},
         {2, "bad usage (a format that needs a diagram without one), or nothing to read at the path"}}},
       {"query",
-       "ds query <workspace> <question> [subject] [--json] [-j N]",
+       "ds query <workspace> <question> [subject] [--with workspace]... [--json] [-j N]",
        // the usage of the one table of questions, which the query reads too (DS-436, DS-474)
        "ask the model: " + usage(),
        {{0, "answered; an answer that is empty says why on stderr, in a line"},
@@ -77,6 +78,7 @@ std::vector<Question> Manual::questions() {
           {"coverage", "[file | identity]", "a file, or an identity: the entity and everything it holds"},
           {"coupling", "", "no subject"},
           {"names", "", "no subject"},
+          {"specs", "", "no subject"},
           {"walkthroughs", "[walkthrough]", "a walkthrough: its steps in order"}};
 }
 
