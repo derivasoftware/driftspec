@@ -121,6 +121,237 @@ TEST_F(TestWorkspaceSpecs, TheSpecsQuestionListsTheSpecsReadAndTheOnesNamedUnrea
   EXPECT_TRUE(both.model().findings().empty()) << both.model().findings().front().message;
 }
 
+TEST_F(TestWorkspaceSpecs, ARequirementNamesWhatSatisfiesItByItsKind) {
+  Files files = twoSpecs();
+  files["spec/design/links.ds"] =
+      "package driftspec {\n"
+      "  requirement REQ-00002-1 {\n"
+      "    title: A finding shall say where it was read\n"
+      "    @class driftcore@finding::Finding\n"
+      "    @module driftspec@check\n"
+      "  }\n"
+      "}\n";
+  const Workspace both = Workspace::madeFor(metamodel, files, Output::Model, "", 1, "", "", {"spec/design", "core/design"});
+  EXPECT_TRUE(both.model().findings().empty()) << both.model().findings().front().message;
+  EXPECT_TRUE(relates(both.model(), "satisfies", "driftcore@finding::Finding", "driftspec:REQ-00002-1"));
+  EXPECT_TRUE(relates(both.model(), "satisfies", "driftspec@check", "driftspec:REQ-00002-1"));
+}
+
+TEST_F(TestWorkspaceSpecs, ATemplateIsNamedWithoutItsArity) {
+  Files files = twoSpecs();
+  files["core/design/box.ds"] =
+      "package driftcore {\n"
+      "  module finding {\n"
+      "    class Box<T> {\n"
+      "    }\n"
+      "  }\n"
+      "}\n";
+  files["spec/design/links.ds"] =
+      "package driftspec {\n"
+      "  requirement REQ-00002-1 {\n"
+      "    title: A finding shall say where it was read\n"
+      "    @class driftcore@finding::Box\n"
+      "  }\n"
+      "}\n";
+  const Workspace both = Workspace::madeFor(metamodel, files, Output::Model, "", 1, "", "", {"spec/design", "core/design"});
+  EXPECT_TRUE(both.model().findings().empty());
+  EXPECT_TRUE(relates(both.model(), "satisfies", "driftcore@finding::Box<1>", "driftspec:REQ-00002-1"));
+}
+
+TEST_F(TestWorkspaceSpecs, AnEntityNamedAsAnotherKindIsSaid) {
+  Files files = twoSpecs();
+  files["spec/design/links.ds"] =
+      "package driftspec {\n"
+      "  requirement REQ-00002-1 {\n"
+      "    title: A finding shall say where it was read\n"
+      "    @module driftcore@finding::Finding\n"
+      "  }\n"
+      "}\n";
+  const Workspace both = Workspace::madeFor(metamodel, files, Output::Model, "", 1, "", "", {"spec/design", "core/design"});
+  ASSERT_EQ(both.model().findings().size(), 1u);
+  EXPECT_EQ(both.model().findings().front().code, "E-RELATION-KIND");
+  EXPECT_NE(both.model().findings().front().message.find("write @class"), std::string::npos) << both.model().findings().front().message;
+  EXPECT_FALSE(relates(both.model(), "satisfies", "driftcore@finding::Finding", "driftspec:REQ-00002-1"));
+}
+
+TEST_F(TestWorkspaceSpecs, AConstraintNamesWhatObeysItAndALinkIntoASpecNotReadIsSilent) {
+  Files files = twoSpecs();
+  files.erase("core/design/core.ds");
+  files["spec/design/links.ds"] =
+      "package driftspec {\n"
+      "  constraint CST-00001-1 {\n"
+      "    title: The checker shall run in one thread\n"
+      "    @class driftspec@check::Checker\n"
+      "    @class driftcore@finding::Finding\n"
+      "  }\n"
+      "}\n";
+  const Workspace alone = Workspace::madeFor(metamodel, files, Output::Model, "", 1, "", "", {"spec/design"});
+  EXPECT_TRUE(alone.model().findings().empty()) << alone.model().findings().front().message;
+  EXPECT_TRUE(relates(alone.model(), "constrained-by", "driftspec@check::Checker", "CST-00001-1"));
+  EXPECT_EQ(alone.model().find("driftcore@finding::Finding"), nullptr);  // no expected node for the spec not read
+}
+
+TEST_F(TestWorkspaceSpecs, ARequirementSatisfiedOnlyInASpecNotReadIsNotUnrealised) {
+  const auto open = [&](const std::string& by) {
+    const Files files{{"spec/design/req.ds",
+                       "package driftspec {\n"
+                       "  requirement REQ-00003-1 {\n"
+                       "    title: A finding shall have a code\n"
+                       "    status: approved\n"
+                       "    @class " +
+                           by +
+                           "\n"
+                           "    verification VER-00003-1 {\n"
+                           "      title: A test reads a code\n"
+                           "      method: test\n"
+                           "      tests: tests/test_code.py::test_code\n"
+                           "    }\n"
+                           "  }\n"
+                           "  module check {\n"
+                           "    class Checker {\n"
+                           "    }\n"
+                           "  }\n"
+                           "}\n"}};
+    const Workspace w = Workspace::madeFor(metamodel, files, Output::Model, "", 1, "", "", {"spec/design"});
+    std::vector<std::string> codes;  // what is said and what is open
+    for (const auto& f : w.model().findings()) codes.push_back(f.code);
+    for (const auto& f : w.model().coverage()) codes.push_back(f.code);
+    return codes;
+  };
+  EXPECT_TRUE(open("driftcore@finding::Finding").empty());  // satisfied in driftcore, which was not read
+  EXPECT_TRUE(open("driftspec@check::Checker").empty());    // satisfied here
+  // a name of the spec read that is missing is said, as any name nobody declares
+  EXPECT_EQ(open("driftspec@check::Nobody"), (std::vector<std::string>{"W-REF-UNDECLARED"}));
+}
+
+TEST_F(TestWorkspaceSpecs, ARuleIntoASpecNotReadIsNotDecidedAndSaysNothing) {
+  Files files = twoSpecs();
+  files["spec/design/rule.ds"] =
+      "package driftspec {\n"
+      "  module check {\n"
+      "    rule nothing-holds-a-finding {\n"
+      "      title: no checker owns a finding\n"
+      "      for class c in driftspec@check\n"
+      "      never m in c, m refs f, f in driftcore@finding\n"
+      "    }\n"
+      "  }\n"
+      "}\n";
+  const auto codes = [&](const Workspace& w) {
+    std::vector<std::string> out;
+    for (const auto& f : w.model().findings()) out.push_back(f.code);
+    return out;
+  };
+  const Workspace both = Workspace::madeFor(metamodel, files, Output::Model, "", 1, "", "", {"spec/design", "core/design"});
+  EXPECT_EQ(codes(both), (std::vector<std::string>{"E-RULE-BROKEN"}));  // read, the rule is decided: the checker's field breaks it
+  files.erase("core/design/core.ds");
+  const Workspace alone = Workspace::madeFor(metamodel, files, Output::Model, "", 1, "", "", {"spec/design"});
+  EXPECT_TRUE(codes(alone).empty());  // not read: no E-RULE-UNKNOWN
+  files["spec/design/rule.ds"].replace(files["spec/design/rule.ds"].find("driftcore@finding"), 17, "driftspec@nowhere");
+  const Workspace local = Workspace::madeFor(metamodel, files, Output::Model, "", 1, "", "", {"spec/design"});
+  EXPECT_EQ(codes(local), (std::vector<std::string>{"E-RULE-UNKNOWN"}));  // a scope of the spec read that is missing is said
+}
+
+TEST_F(TestWorkspaceSpecs, ACallIntoASpecNotReadLeavesItsFailuresUnknown) {
+  // run says it may fail with Broken; its only call goes into driftcore, which is not read
+  const std::string calling = "      -> found.check() -> ok\n";
+  const std::string design = std::string("package driftspec {\n") +
+                             "  module check {\n"
+                             "    class Runner {\n"
+                             "      - refs found: driftcore@finding::Finding\n"
+                             "      - refs local: driftspec@check::Local\n"
+                             "      + run() -> bool fails Broken\n"
+                             "    }\n"
+                             "    class Local {\n"
+                             "      + check() -> bool\n"
+                             "    }\n"
+                             "    sequence Runner::run {\n" +
+                             calling +
+                             "      return ok\n"
+                             "    }\n"
+                             "  }\n"
+                             "}\n";
+  const auto unreached = [&](const std::string& text) {
+    const Workspace w = Workspace::madeFor(metamodel, {{"spec/design/run.ds", text}}, Output::Model, "", 1, "", "", {"spec/design"});
+    int n = 0;
+    for (const auto& f : w.model().findings()) n += f.code == "W-FAILURE-UNREACHED";
+    return n;
+  };
+  EXPECT_EQ(unreached(design), 0);  // what found.check() fails with is not known
+  std::string local = design;
+  local.replace(local.find(calling), calling.size(), "      -> local.check() -> ok\n");
+  EXPECT_EQ(unreached(local), 1);  // a call the spec read declares, failing with nothing: Broken is unreached
+}
+
+TEST_F(TestWorkspaceSpecs, WhatACallIntoASpecNotReadFailsWithIsUnknownUpTheWholeChainOfCalls) {
+  // run may fail with Broken; it calls step, a local operation, and only step calls into driftcore
+  const std::string deep = "      -> found.check() -> ok\n";
+  const std::string design = std::string("package driftspec {\n") +
+                             "  module check {\n"
+                             "    class Runner {\n"
+                             "      - refs local: driftspec@check::Local\n"
+                             "      + run() -> bool fails Broken\n"
+                             "    }\n"
+                             "    class Local {\n"
+                             "      - refs found: driftcore@finding::Finding\n"
+                             "      + step() -> bool\n"
+                             "    }\n"
+                             "    sequence Runner::run {\n"
+                             "      -> local.step() -> ok\n"
+                             "      return ok\n"
+                             "    }\n"
+                             "    sequence Local::step {\n" +
+                             deep +
+                             "      return ok\n"
+                             "    }\n"
+                             "  }\n"
+                             "}\n";
+  const auto unreached = [&](const std::string& text) {
+    const Workspace w = Workspace::madeFor(metamodel, {{"spec/design/run.ds", text}}, Output::Model, "", 1, "", "", {"spec/design"});
+    int n = 0;
+    for (const auto& f : w.model().findings()) n += f.code == "W-FAILURE-UNREACHED";
+    return n;
+  };
+  EXPECT_EQ(unreached(design), 0);  // two calls up from driftcore, what run may fail with is still not known
+  std::string local = design;
+  local.replace(local.find(deep), deep.size(), "");
+  EXPECT_EQ(unreached(local), 1);  // step calls nothing: Broken is unreached
+}
+
+TEST_F(TestWorkspaceSpecs, AHandlerAroundACallIntoASpecNotReadIsNotSaidToHandleNothing) {
+  const std::string calling = "        -> found.check() -> ok\n";
+  const std::string design = std::string("package driftspec {\n") +
+                             "  module check {\n"
+                             "    class Runner {\n"
+                             "      - refs found: driftcore@finding::Finding\n"
+                             "      - refs local: driftspec@check::Local\n"
+                             "      + run() -> bool\n"
+                             "    }\n"
+                             "    class Local {\n"
+                             "      + check() -> bool fails nothing\n"  // says how it fails: with nothing
+
+                             "    }\n"
+                             "    sequence Runner::run {\n"
+                             "      attempt {\n" +
+                             calling +
+                             "      } on Broken {\n"
+                             "        return false\n"
+                             "      }\n"
+                             "      return true\n"
+                             "    }\n"
+                             "  }\n"
+                             "}\n";
+  const auto unreached = [&](const std::string& text) {
+    const Workspace w = Workspace::madeFor(metamodel, {{"spec/design/run.ds", text}}, Output::Model, "", 1, "", "", {"spec/design"});
+    int n = 0;
+    for (const auto& f : w.model().findings()) n += f.code == "W-HANDLER-UNREACHED";
+    return n;
+  };
+  EXPECT_EQ(unreached(design), 0);  // driftcore's check may fail with Broken, for all anyone here can tell
+  std::string local = design;
+  local.replace(local.find(calling), calling.size(), "        -> local.check() -> ok\n");
+  EXPECT_EQ(unreached(local), 1);  // a local call that fails with nothing: the handler handles nothing
+}
+
 TEST_F(TestWorkspaceSpecs, ANameOneLetterOffASpecReadIsStillSaid) {
   const Workspace spec = Workspace::madeFor(metamodel,
                                             {{"design/a.ds",

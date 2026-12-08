@@ -20,6 +20,9 @@ class AnnotationBinder {
  private:
   /// What an annotation means from an entity of `from`'s kind: its relation, or the one it has on a verification.
   static std::string relationOf(model::Kind from, const model::AnnotationSpec& spec);
+  /// The relation `@word X` makes when `writer` is a requirement (satisfies) or a constraint (constrained-by) and the
+  /// word is a design kind that may start it: X, of that kind, satisfies or obeys the writer (REQ-00960-1); "" else.
+  static std::string realiserRelation(const model::Metamodel& metamodel, const std::string& word, model::Kind writer);
 };
 
 }  // namespace bind

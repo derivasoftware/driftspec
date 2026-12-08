@@ -32,7 +32,11 @@ std::vector<drift::core::finding::Finding> Linker::run() {
     // resolved once: until resolveReference declares an expected node, nothing here changes what a name resolves to,
     // and a reference was resolved three times (DS-686)
     const model::NameForm form = model::NameForm::of(r.target);  // read once for every question below (DS-734)
-    const std::string resolved = resolver_->resolve(r.target, r.scope, form);
+    std::string resolved = resolver_->resolve(r.target, r.scope, form);
+    if (r.reversed) {  // @class X::Box for Box<1>
+      const std::string written = templateNamed(resolved.empty() ? r.target : resolved);
+      if (!written.empty()) resolved = written;
+    }
     // a name in a spec that was not read relates nothing and is said nowhere (REQ-00908-1)
     if (resolved.empty() && model_->specs().namesUnread(r.target)) continue;
     if (reportAmbiguous(r, resolved, form)) continue;
@@ -124,6 +128,18 @@ std::string Linker::nearestDeclared(const bind::Reference& reference, const mode
   return (cut == std::string::npos ? "" : reference.target.substr(0, cut + 1)) + best->id.substr(best->id.rfind(':') + 1);
 }
 
+std::string Linker::templateNamed(const std::string& name) const {
+  if (name.find('<') != std::string::npos || model_->find(name)) return "";
+  const std::string start = name + "<";
+  std::string found;
+  for (auto it = model_->entities().lower_bound(start); it != model_->entities().end() && it->first.rfind(start, 0) == 0; ++it) {
+    if (it->second.expected || it->first.find("::", start.size()) != std::string::npos) continue;  // a member is no template
+    if (!found.empty()) return "";                                                                 // two arities: neither is meant
+    found = it->first;
+  }
+  return found;
+}
+
 void Linker::resolveReference(const bind::Reference& reference, const std::string& resolved) {
   const bool artefactRef = metamodel_->isArtefact(reference.expectedKind);
   if (artefactRef && model::ArtefactName::matches(reference.target)) {
@@ -190,7 +206,23 @@ void Linker::resolveReference(const bind::Reference& reference, const std::strin
     model_->relate({"contains", target, reference.from, reference.location, ""});
     return;
   }
+  if (reference.reversed && !resolved.empty()) {  // @class X in a requirement: X must be a class (REQ-00960-1)
+    const model::Entity* named = model_->find(target);
+    if (named && !named->expected && named->kind != reference.expectedKind) {
+      const std::string is = metamodel_->nameOf(named->kind);
+      context_->report(context_->metamodel().finding(model::Code::E_RELATION_KIND,
+                                                     reference.from + " names " + target + " as a " +
+                                                         metamodel_->nameOf(reference.expectedKind) + ", and it is a " + is + ": write @" +
+                                                         is + " " + reference.target,
+                                                     reference.location, reference.from));
+      return;
+    }
+  }
   if (!kindAllowed(reference, target)) return;
+  if (reference.reversed) {  // @class X in a requirement: the entity named is the relation's start (REQ-00960-1)
+    model_->relate({reference.relation, target, reference.from, reference.location, reference.multiplicity});
+    return;
+  }
   model_->relate({reference.relation, reference.from, target, reference.location, reference.multiplicity});
   const std::string& r = reference.relation;
   if (r == "uses" || r == "owns" || r == "refs" || r == "shares" || r == "inherits" || r == "bounded-by") {
@@ -203,14 +235,17 @@ void Linker::resolveReference(const bind::Reference& reference, const std::strin
 // a class that names an interface as its base does not inherit from it, it realises it, and is told so.
 bool Linker::kindAllowed(const bind::Reference& reference, const std::string& target) {
   const model::RelationSpec* spec = metamodel_->relationOf(reference.relation);
-  const model::Entity* from = model_->find(reference.from);
-  const model::Entity* to = model_->find(target);
-  if (!spec || !from || !to || to->expected || metamodel_->joins(*spec, from->kind, to->kind)) return true;
+  const std::string start = reference.reversed ? target : reference.from;  // written at the other end (REQ-00960-1)
+  const std::string end = reference.reversed ? reference.from : target;
+  const model::Entity* from = model_->find(start);
+  const model::Entity* to = model_->find(end);
+  if (!spec || !from || !to || to->expected || (reference.reversed && from->expected) || metamodel_->joins(*spec, from->kind, to->kind))
+    return true;
   const std::string kind = metamodel_->nameOf(to->kind);
   // a usecase, said "you": the one kind whose vowel is not an's (DS-226)
   const std::string article = std::string("aeio").find(kind[0]) == std::string::npos ? ", a " : ", an ";
-  std::string message = reference.from + " " + reference.relation + " " + target + article + kind + ": the language joins " +
-                        reference.relation + " only between other kinds";
+  std::string message = start + " " + reference.relation + " " + end + article + kind + ": the language joins " + reference.relation +
+                        " only between other kinds";
   if (reference.relation == "owns" && to->kind == model::Kind::Interface)  // DS-224: owns is the default of an attribute
     message = reference.from + " owns the interface " + target + ": an attribute refers to an interface, write - refs " + from->name +
               ": " + to->name;

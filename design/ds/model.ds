@@ -473,6 +473,9 @@ module ds {
         @requirement REQ-00908-1
       }
       + written() -> std::set<std::string>
+      + mentionsUnread(text: std::string) -> bool {   // a type or a call as written that holds such a name
+        @requirement REQ-00961-1
+      }
       + folders() -> std::vector<std::string>
       + static specIn(written: std::string) -> std::string   // x of x:ID, or the top package of x@m::X
       - reads(x: std::string) -> bool
@@ -1690,6 +1693,9 @@ module ds {
       - owns lookup_: EntityLookup              // entities_ by identity in constant time (DS-703)
       - owns specs_: Specs                      // the specs it was read from (REQ-00906-1)
       - many unread_: std::set<std::string>     // the specs names point into that were not read (REQ-00910-1)
+      - many callsUnread_: std::set<std::string>       // the messages whose call goes into a spec not read (REQ-00961-1)
+      - many failuresUnknown_: std::set<std::string>   // the operations whose escaping failures are not all known
+      - many satisfiedUnread_: std::set<std::string>   // the artefacts a link names a realiser for in a spec not read
       - owns derived_: Derived                  // what readers worked out, dropped on an entity or relation change, never copied or moved (DS-926)
       + Model(metamodel: Metamodel)
       + readFrom(specs: Specs) -> void {     // set before anything is bound: what an artefact written in a file is
@@ -1700,6 +1706,19 @@ module ds {
         @requirement REQ-00910-1
       }
       + unread() -> std::set<std::string>
+      + callUnread(message: std::string) -> void {   // a call into a spec not read: what it fails with is unknown
+        @requirement REQ-00961-1
+      }
+      + callsUnread(message: std::string) -> bool
+      + anyCallUnread() -> bool                  // none for a design read alone or whole: the failure analysis skips the walk
+      + failuresUnknown(operation: std::string) -> void {
+        @requirement REQ-00961-1
+      }
+      + failuresKnown(operation: std::string) -> bool
+      + satisfiedUnread(artefact: std::string) -> void {   // a realiser named in a spec not read
+        @requirement REQ-00961-1
+      }
+      + satisfiedUnread() -> std::set<std::string>
       + index() -> Index
       + derived(key: std::string) -> std::shared_ptr<const void>   // a reader's answer kept under its key; null when none (DS-926)
       + keep(key: std::string, value: std::shared_ptr<const void>) -> void   // until an entity or relation changes: declare, annotate, refine, relate, rename (DS-926)
