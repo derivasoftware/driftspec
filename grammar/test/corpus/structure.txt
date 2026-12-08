@@ -704,3 +704,45 @@ diagram CL_Carts {
     (field
       (name)
       (line_text))))
+
+==========================================================
+structure: A parameter written with its default (DS-333)
+==========================================================
+
+package ops {
+  module run {
+    function run(*command: str, timeout: int = 1800, env: dict[str, str] | None = None, mode: str = "x") -> str
+  }
+}
+
+---
+
+(source_file
+  (package
+    (name)
+    (module
+      (name)
+      (function
+        (member_name
+          (name))
+        (parameters
+          (parameter
+            (name)
+            (type))
+          (parameter
+            (name)
+            (type)
+            (default_value
+              (number)))
+          (parameter
+            (name)
+            (type)
+            (default_value
+              (qualified_name
+                (name))))
+          (parameter
+            (name)
+            (type)
+            (default_value
+              (string))))
+        (type)))))

@@ -1,6 +1,7 @@
 #include "drift/ds/bind/SignatureBinder.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cstring>
 
 #include "drift/core/text/Text.hpp"
@@ -53,10 +54,19 @@ void SignatureBinder::bind(TSNode node, const BindContext& ctx, model::Entity& o
     const uint32_t n = ts_node_named_child_count(parameters);
     for (uint32_t i = 0; i < n; ++i) {
       TSNode p = ts_node_named_child(parameters, i);
-      paramTexts.push_back(std::string(drift::core::text::trimWhitespace(ctx.reader.textOf(p))));
+      // the parameter's head as written, its default apart: what it takes is name: type, what it may be left as is
+      // the default (DS-333)
+      std::string head(ctx.reader.textOf(p));
+      const TSNode given = ctx.reader.child(p, Field::default_);
+      if (!ts_node_is_null(given)) {
+        head = head.substr(0, ts_node_start_byte(given) - ts_node_start_byte(p));
+        while (!head.empty() && (head.back() == '=' || std::isspace(static_cast<unsigned char>(head.back())))) head.pop_back();
+      }
+      paramTexts.push_back(std::string(drift::core::text::trimWhitespace(head)));
       TSNode type = ctx.reader.child(p, Field::type);
       out_entity.params.push_back({ctx.reader.fieldText(p, Field::name),
-                                   ts_node_is_null(type) ? "" : std::string(drift::core::text::trimWhitespace(ctx.reader.textOf(type)))});
+                                   ts_node_is_null(type) ? "" : std::string(drift::core::text::trimWhitespace(ctx.reader.textOf(type))),
+                                   ctx.reader.fieldText(p, Field::default_)});
       types_.bind(ctx.reader.child(p, Field::type), ctx, scope, out_entity.id, "uses", "", params, ctx.locationOf(p));
     }
   }

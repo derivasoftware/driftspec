@@ -227,23 +227,28 @@ module ds {
       }
     }
 
-    requirement REQ-00731-1 {
+    requirement REQ-00731-2 {
       tags: model, index
-      status: approved
+      status: draft
       @refines SREQ-00001-1
       title: The model shall answer the declared revision of an artefact named with any revision or with none
       text:
-        When several are declared, it is the last by identity, as text orders them; nothing declared answers with nothing.
+        When several are declared, it is the one with the highest revision number: REQ-00001-10 over REQ-00001-9. The
+        same number written twice is told by text. Nothing declared answers with nothing.
       rationale:
         The resolver and the checks ask this by name, with no pass over the model (DS-171, DS-336); phase 3 keeps the
         answers on names stored once (DS-764, CST-00730-1), and they stay those of a pass over the entities.
-      verification VER-00731-1 {
-        status: approved
-        title: Integration tests confirm the last declared revision answers, one only expected left out, and compare every artefact's answer with a pass over the entities on DriftSpec's design, every example and every corpus, bound and checked
+        Revision 2 (DS-972): the highest by number, not the last as text orders them, as driftdomain reads a revision;
+        by text REQ-00001-9 came after REQ-00001-10.
+      verification VER-00731-2 {
+        status: draft
+        title: Integration tests confirm the highest declared revision answers by its number, one only expected left out, and compare every artefact's answer with a pass over the entities on DriftSpec's design, every example and every corpus, bound and checked
         method: test
         tests:
           tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.EveryWorkspaceIsAnsweredAsAPassOverItsEntities
           tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.AnArtefactIsAnsweredByItsLastDeclaredRevision
+          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.TheHighestRevisionAnswersByItsNumberNotItsText
+          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.ALinkBehindResolvesToTheHighestRevision
       }
     }
 
@@ -1269,10 +1274,12 @@ module ds {
       Package, Module, Requirement, Verification, Interface, Operation, View, Constraint, Class, Enum, Function, Method, Attribute, Operator, Sequence, Message, Frame, State, Diagram, UseCase, Outcome, Rule, Definition, Step
     }
 
-    dataclass Param {                        // one parameter as the binder read it: name and type (a template's: name and bound)
+    dataclass Param {                        // one parameter as the binder read it: name, type (a template's: name and bound) and default
       @requirement REQ-00066-2
+      @requirement REQ-00026-2
       + name: std::string
       + type: std::string
+      + defaultValue: std::string            // as written; "" when it has none (DS-333)
     }
 
     // a state machine's transitions and rules as it writes them, one record each, read once from the syntax (DS-384)
@@ -1316,6 +1323,12 @@ module ds {
       + owns location: driftcore@drift@core::finding::Location
       + expected: bool
       + has(flag: std::string) -> bool
+      + required() -> int {                  // the parameters a call must pass: those with no default (DS-333)
+        @requirement REQ-00980-1
+      }
+      + takes(argc: int) -> bool {           // at least the required ones, at most all
+        @requirement REQ-00980-1
+      }
       + field(key: std::string) -> std::string
       + number(key: std::string, out_number: int) -> bool   // a field written as a whole number an int holds; no number otherwise, never an abort (DS-337)
     }
@@ -1498,7 +1511,7 @@ module ds {
     // once, in driftcore's Strings, and listed by id; the names are put in order when they are read.
     class DeclaredNames {
       @requirement REQ-00730-1
-      @requirement REQ-00731-1
+      @requirement REQ-00731-2
       @requirement REQ-00732-1
       @requirement REQ-00733-1
       @constraint CST-00730-1
@@ -1518,6 +1531,9 @@ module ds {
       - static pair(package: std::uint32_t, name: std::uint32_t) -> std::uint64_t
       - static add(list: DeclaredList, id: std::uint32_t) -> void
       - static drop(list: DeclaredList, id: std::uint32_t) -> void
+      - static revisionNumber(name: std::string_view) -> unsigned long long {   // REQ-00001-10 is 10 (DS-972)
+        @requirement REQ-00731-2
+      }
       - sort(list: DeclaredList) -> void      // in the order of the names, once until one more enters
       - read(list: DeclaredList) -> std::vector<std::string>
     }

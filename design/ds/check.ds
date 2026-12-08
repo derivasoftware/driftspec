@@ -1392,6 +1392,7 @@ module ds {
     class BehaviourTyping : IStep {       // messages typed against the static context: calls, types, expansions
       @requirement REQ-00036-2
       @requirement REQ-00038-2
+      @requirement REQ-00980-1                 // a message's arity, with and without defaults (DS-333)
       @requirement REQ-00037-1
       @requirement REQ-00059-2
       @requirement REQ-00056-1

@@ -82,11 +82,11 @@ TEST_F(TestCutFile, EachMistakeOfAFileIsSaidAndWhatOnlyEchoesOneIsNot) {
             (std::vector<int>{4, 11}));
   // two misspelt openers: their closing braces, left over at the top of the file, are no mistake of their own. Since a
   // module takes variables (DS-26), + run starts one, recovery wraps both openers in one error, and the narrower error
-  // inside it is said: line 4 alone. DS-978 (driftcore SyntaxError) says the outer one where it starts, {3}; clas B
+  // inside it would be said, line 4. DS-978 (driftcore SyntaxError) says the outer one where it starts, {3}; clas B
   // is plain nodes inside that one error, and DS-986 says it again: {3, 6}
   EXPECT_EQ(lines("package p {\n  module m {\n    clas A {\n      + run() -> int\n    }\n    clas B {\n      + stop() -> int\n"
                   "    }\n  }\n}\n"),
-            (std::vector<int>{4}));
+            (std::vector<int>{3}));
   // a misspelt opener is one mistake (DS-875, NEW-25): what is in its block and what the parser then reads in the
   // wrong place echo it; a real mistake after it, where the parser is back on track, is still said
   const std::string misspelt =
