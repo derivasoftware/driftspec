@@ -40,6 +40,15 @@ module ds {
     tags: cli, parse, exec
   }
 
+  verification VER-01300-1 {
+    status: draft
+    @requirement REQ-00107-2
+    title: An integration test confirms the behaviour, subject and scenario of a message or a frame are the sequence it lies in, inside a module and next to functions named sequence
+    method: test
+    tests:
+      tests/integration/drift/ds/api/test_behaviour_of_a_named_box.cpp::TestBehaviourOfANamedBox.AMessageLiesInItsSequenceWhateverTheBoxesAroundAreNamed
+  }
+
   verification VER-00728-1 {
     status: approved
     @constraint CST-00728-1

@@ -81,6 +81,17 @@ TEST(TestIdentity, ABehaviourAndWhatIsInItNameTheirSubject) {
   EXPECT_TRUE(Identity("p@m::C::run").behaviour().empty());
 }
 
+// a box or a function named sequence is no behaviour: only the ::sequence a sequence adds is (DS-1000)
+TEST(TestIdentity, ABoxNamedSequenceIsNoBehaviour) {
+  const Identity message("p@m::sequence::c::run::sequence/out::f0::b1::m3");
+  EXPECT_EQ(message.behaviour(), Identity("p@m::sequence::c::run::sequence/out"));
+  EXPECT_EQ(message.subject(), Identity("p@m::sequence::c::run"));
+  EXPECT_EQ(message.scenario(), "out");
+  EXPECT_EQ(Identity("p@m::c::sequence::sequence::m0").subject(), Identity("p@m::c::sequence"));
+  EXPECT_EQ(Identity("p@m::c::sequence_of::sequence").behaviour(), Identity("p@m::c::sequence_of::sequence"));
+  EXPECT_TRUE(Identity("p@m::sequence::c").behaviour().empty());
+}
+
 TEST(TestIdentity, AMemberNamedStateIsNoStateMachine) {
   // the state machine of C and a member of C named state share an identity: only a known machine is cut
   EXPECT_EQ(Identity("p@m::C").state().machineSubject(), Identity("p@m::C"));
