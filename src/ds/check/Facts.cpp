@@ -220,30 +220,41 @@ bool Facts::holds(const std::string& rule) const {
   return broken == model_.breaches().end() || broken->second.empty();
 }
 
-const std::vector<const std::string*>& Facts::ofKindIn(const std::string& kind, const std::string& scope) const {
-  const auto key = std::make_pair(kind, scope);
-  const auto found = inScope_.find(key);
-  if (found != inScope_.end()) return found->second;
-  std::vector<const std::string*> inside;
-  for (const std::string* entity : ofKind(kind))
-    if (contains(scope, *entity)) inside.push_back(entity);
-  return inScope_.emplace(key, std::move(inside)).first->second;
-}
-
-bool Facts::contains(const std::string& outer, const std::string& inner) const {
+template <class Visit>
+void Facts::eachBoxAround(const std::string& inner, Visit&& visit) const {
   const std::string* up = parentOf(&inner);
-  std::string box;
   if (!up) {  // an artefact hangs from no box by `contains`: it is in the box it was written in (DS-268)
     const model::Entity* e = model_.find(inner);
-    box = e ? e->scope : "";
+    std::string box = e ? e->scope : "";
     while (!box.empty() && (box.back() == '@' || box.back() == ':')) box.pop_back();
-    if (box.empty()) return false;
-    if (box == outer) return true;
+    if (box.empty() || !visit(box)) return;
     up = parentOf(&box);
   }
   for (; up; up = parentOf(up))
-    if (*up == outer) return true;
-  return false;
+    if (!visit(*up)) return;
+}
+
+const std::vector<const std::string*>& Facts::ofKindIn(const std::string& kind, const std::string& scope) const {
+  static const std::vector<const std::string*> none;
+  auto boxes = inBox_.find(kind);
+  if (boxes == inBox_.end()) {
+    // every box of the kind in one walk: each entity joins each box around it, in ofKind's order, and not one walk of
+    // the kind for each box asked (DS-941)
+    boxes = inBox_.emplace(kind, std::map<std::string, std::vector<const std::string*>>()).first;
+    for (const std::string* entity : ofKind(kind))
+      eachBoxAround(*entity, [&](const std::string& box) {
+        boxes->second[box].push_back(entity);
+        return true;
+      });
+  }
+  const auto found = boxes->second.find(scope);
+  return found == boxes->second.end() ? none : found->second;
+}
+
+bool Facts::contains(const std::string& outer, const std::string& inner) const {
+  bool found = false;
+  eachBoxAround(inner, [&](const std::string& box) { return !(found = box == outer); });
+  return found;
 }
 
 std::vector<std::pair<std::string, std::string>> Facts::argsTo(const std::string& call) const {

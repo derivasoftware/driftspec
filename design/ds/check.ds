@@ -789,7 +789,7 @@ module ds {
       - constants_: std::map<std::string, const std::string*>
       - owns patterns_: std::map<std::string, std::regex>                        // the patterns formulas match against, compiled (DS-403)
       - owns extension_: std::map<std::string, Extension>
-      - owns inScope_: std::map<std::pair<std::string, std::string>, std::vector<const std::string*>>  // kind and scope, to what the scope holds of it (DS-503)
+      - owns inBox_: std::map<std::string, std::map<std::string, std::vector<const std::string*>>>  // kind, then box, to what the box holds of it: every box in one walk (DS-503, DS-941)
       - readers_: std::size_t                                                      // solves reading now: the facts do not grow meanwhile
       - read_: bool                                                              // whether index() has read the model (CST-00716-1)
       + Facts(model: model::Model, metamodel: model::Metamodel)
@@ -847,6 +847,8 @@ module ds {
       + heldCount(id: std::string) -> std::uint32_t
       - countHeld() -> void
       + contains(outer: std::string, inner: std::string) -> bool
+      // each box around an entity, nearest first, as contains reads it: what contains and ofKindIn share (DS-941)
+      - eachBoxAround<Visit>(inner: std::string, visit: Visit) -> void
       + argsTo(call: std::string) -> std::vector<std::pair<std::string, std::string>>
       - static key(owner: std::string, written: std::string) -> std::string
       - kNone: std::uint32_t
