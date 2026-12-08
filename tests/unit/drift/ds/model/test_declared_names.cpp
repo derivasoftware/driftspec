@@ -77,9 +77,9 @@ TEST_F(TestDeclaredNames, WhatWasExpectedIsReplacedByItsDeclarationInTheSameScop
 TEST_F(TestDeclaredNames, TheGreatestRevisionAnswersForTheArtefact) {
   for (const char* id : {"REQ-00001-2", "REQ-00001-10", "REQ-00001-1"}) names.enter(entity(Kind::Requirement, "", id, id));
   for (const char* asked : {"REQ-00001", "REQ-00001-1", "REQ-00001-7"})
-    EXPECT_EQ(names.revisionOf(asked), "REQ-00001-2");  // the last by identity, as text orders them
-  names.leave(entity(Kind::Requirement, "", "REQ-00001-2", "REQ-00001-2"));
-  EXPECT_EQ(names.revisionOf("REQ-00001"), "REQ-00001-10");
+    EXPECT_EQ(names.revisionOf(asked), "REQ-00001-10");  // the highest by its number, not the last as text orders them (DS-972)
+  names.leave(entity(Kind::Requirement, "", "REQ-00001-10", "REQ-00001-10"));
+  EXPECT_EQ(names.revisionOf("REQ-00001"), "REQ-00001-2");
   EXPECT_EQ(names.revisionOf("REQ-00002"), "");
 }
 
