@@ -182,9 +182,14 @@ drift::core::render::IrDocument ClassProjector::project(const model::Entity& ent
   });
   // what a box does counts as much as what it declares, with or without open: (DS-219): its behaviours cross
   // boxes too. Types alone would leave an interface unconnected to what handles it
-  for (const auto& r : model_.index().ofKinds({"couples-transient", "couples-structural"})) {
+  // only the couplings that reach a placed box, in the model's order as before, and not every one of the model (DS-942)
+  std::vector<model::Relation> couplings;
+  model_.index().visitReaching(placed, [&](const model::Relation& r) {
+    if (r.kind == "couples-transient" || r.kind == "couples-structural") couplings.push_back(r);
+  });
+  for (const auto& r : couplings) {
     const model::Entity* seq = model_.find(r.from);
-    if (!seq || !placed.count(r.to)) continue;
+    if (!seq) continue;
     const std::string owner = query::ClassBoxes::drawnFrom(model_, *seq);
     if (!placed.count(owner) || owner == r.to) continue;
     // an edge between the two already says it (an attribute's ownership, a type used): no second arrow
@@ -264,7 +269,30 @@ drift::core::render::IrDocument ClassProjector::closeBoxes(drift::core::render::
   // the module map (DS-676): an arrow between two boxes says the functions of the one it reaches that the one it leaves
   // calls, its public boundary as it is used
   std::map<std::string, std::set<std::string>> functions;
-  for (const auto& r : model_.index().ofKinds({"consumes", "uses", "calls"})) {
+  // both are read only for the ends an arrow has, so only the relations that leave what stands for such an end are
+  // read: the end itself, and what a closed one holds, by its identity (DS-942). Not every one of the model: what
+  // they say is kept in sets, so the order they are read in says nothing
+  std::set<std::string> ends;
+  for (const drift::core::render::IrNode& n : nodes) ends.insert(n.id);
+  for (const drift::core::render::IrEdge& e : doc.edges) {
+    ends.insert(visible(e.from));
+    ends.insert(visible(e.to));
+  }
+  std::set<std::string> sources;
+  for (const std::string& end : ends) {
+    sources.insert(end);
+    if (!cut.closed(end)) continue;
+    // what it holds is written under it, `box::` or `box@`, and nothing else that starts with its name (m1, not m10)
+    const std::map<std::string, model::Entity>& entities = model_.entities();
+    for (const std::string& under : {end + "::", end + "@"})
+      for (auto it = entities.lower_bound(under); it != entities.end() && it->first.compare(0, under.size(), under) == 0; ++it)
+        sources.insert(it->first);
+  }
+  std::vector<model::Relation> read;
+  for (const std::string& source : sources)
+    for (const model::Relation& r : model_.index().from(source))
+      if (r.kind == "consumes" || r.kind == "uses" || r.kind == "calls") read.push_back(r);
+  for (const auto& r : read) {
     const model::Entity* target = model_.find(r.to);
     if (!target) continue;
     if (r.kind == "calls" && target->kind == model::Kind::Function) {
