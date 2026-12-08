@@ -7,8 +7,6 @@ manual attribute  # an attribute is a field of a class or a variable of a module
 manual attribute --json  # an attribute is a field of a class or a variable of a module (DS-26)
 manual grammar  # a module takes an attribute where it takes a function (DS-26)
 manual grammar --json  # a module takes an attribute where it takes a function (DS-26)
-manual skill  # the skill carries the structure chapter's module variables and the grammar's module line (DS-26)
-manual skill --json  # the skill carries the structure chapter's module variables and the grammar's module line (DS-26)
 manual structure  # the structure chapter says how a module declares its variables (DS-26)
 manual structure --json  # the structure chapter says how a module declares its variables (DS-26)
 playground/design export  # the metamodel's attribute kind may stand in a module: its meaning and parents, and contains gains (module, attribute) (DS-26)
