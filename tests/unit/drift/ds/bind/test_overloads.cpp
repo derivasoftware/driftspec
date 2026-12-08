@@ -14,7 +14,7 @@ using drift::core::parse::TreeReader;
 
 /// What a holder writes more than once, read in one walk (DS-928): an overload is another child of the same kind
 /// and name, whatever stands between them; one of a name, or of another kind, is none.
-class TestOverloadsReadOnce : public ::testing::Test {
+class TestOverloads : public ::testing::Test {
  protected:
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
   drift::core::parse::ParsedFile file;
@@ -36,7 +36,7 @@ class TestOverloadsReadOnce : public ::testing::Test {
   }
 };
 
-TEST_F(TestOverloadsReadOnce, TwoOperationsOfOneNameAreOverloadsAndOneOfItsOwnNameIsNot) {
+TEST_F(TestOverloads, TwoOperationsOfOneNameAreOverloadsAndOneOfItsOwnNameIsNot) {
   file = parser.parseText("a.ds",
                           "package p {\n  interface I {\n    operation of(a: int) -> none\n    operation keep() -> none\n"
                           "    operation of(a: string) -> none\n  }\n}\n");
@@ -51,7 +51,7 @@ TEST_F(TestOverloadsReadOnce, TwoOperationsOfOneNameAreOverloadsAndOneOfItsOwnNa
   EXPECT_TRUE(overloads.of(reader, ops[2]));
 }
 
-TEST_F(TestOverloadsReadOnce, AMethodAndAnAttributeOfOneNameAreNoOverloadsAndANullHolderWritesNone) {
+TEST_F(TestOverloads, AMethodAndAnAttributeOfOneNameAreNoOverloadsAndANullHolderWritesNone) {
   file = parser.parseText("a.ds", "package p {\n  module m {\n    class C {\n      + size: int\n      + size() -> int\n    }\n  }\n}\n");
   const TreeReader reader(file);
   const TSNode method = find(reader.root(), "method");
