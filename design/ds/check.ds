@@ -712,6 +712,7 @@ module ds {
       - owns invalid_: std::set<std::string>
       - owns variables_: std::map<std::string, Variables>   // each formula's variables and their slots (DS-381)
       - owns drives_: std::map<std::string, model::Formula>   // each never rule's ranges, where and claim as one body (DS-707)
+      - owns equal_: std::map<std::tuple<std::string, std::string, std::string>, std::map<std::string, std::vector<const std::string*>>>   // (kind, scope, field) -> value -> entities, for a table's where (DS-940)
       - kReportsPerRule: std::size_t            // how many findings a broken rule gets; the rest are counted in one
       + Evaluator(model: model::Model, metamodel: model::Metamodel, resolver: Resolver)
       + run() -> std::vector<driftcore@drift@core::finding::Finding>
@@ -746,6 +747,10 @@ module ds {
       }
       - tabulate(id: std::string, formula: model::Formula) -> void {
         @requirement REQ-00754-1
+        @requirement REQ-00154-1
+      }
+      // what a table's range can bind when its where asks x.f = "text" of it: an index lookup, not every entity (DS-940)
+      - equalTo(range: model::Range, scope: std::string, filter: std::vector<model::Literal>) -> std::vector<const std::string*> {
         @requirement REQ-00154-1
       }
       - report(code: model::Code, owner: std::string, message: std::string, at: driftcore@drift@core::finding::Location) -> void
@@ -959,6 +964,9 @@ module ds {
         @requirement REQ-00720-1
       }
       + static compares(form: model::LiteralForm) -> bool
+      + static number(text: std::string, out_number: double) -> bool
+      // how a field reads in a comparison: a number as it is, a text in quotes; the solver and the table index share it (DS-940)
+      + static asCompared(field: std::string) -> std::string
       + steps() -> std::size_t                // how many steps its solves have taken (DS-783)
       // one working binding, bound, continued and undone: nothing copied per answer (DS-401)
       // each term read by the slot and the constant its body was compiled with, never by its name (DS-507)
@@ -973,7 +981,6 @@ module ds {
       - value(term: model::Term, slot: int, constant: std::string, bindings: std::vector<const std::string*>) -> std::string
       - unify(term: model::Term, slot: int, constant: std::string, entity: std::string, out_bindings: std::vector<const std::string*>) -> bool
       - text(text: std::string) -> std::string
-      - static number(text: std::string, out_number: double) -> bool
       - static literal(text: std::string) -> bool
       - static compare(form: model::LiteralForm, a: std::string, z: std::string) -> bool
     }
