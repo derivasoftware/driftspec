@@ -73,6 +73,10 @@ class Identity {
   static const std::string kSequence;  ///< what a sequence adds to its subject: ::sequence
   static const std::string kState;     ///< what a state machine adds to its subject: ::state
   static const std::string kDiagram;   ///< what a diagram's identity starts with: diagram:
+  /// Where its sequence's own ::sequence starts: the first one followed by the end, a scenario (/) or what a sequence
+  /// mints inside it (::m<n>, ::f<n>, ::b<n>), so a module or a function named sequence is no behaviour (DS-1000);
+  /// npos when none.
+  std::size_t sequenceAt() const;
   std::string text_;
 };
 

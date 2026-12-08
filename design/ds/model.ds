@@ -389,6 +389,7 @@ module ds {
       - kSequence: std::string      // what a sequence adds to its subject: ::sequence
       - kState: std::string         // what a state machine adds to its subject: ::state
       - kDiagram: std::string       // what a diagram's identity starts with: diagram:
+      - sequenceAt() -> std::size_t  // its sequence's own ::sequence, by what a sequence mints inside it: a box named sequence is none (DS-1000)
     }
     class Scope <<==>> {          // where a name is written: p@, app@core@, p@m, p@m::C
       @constraint CST-00004-1

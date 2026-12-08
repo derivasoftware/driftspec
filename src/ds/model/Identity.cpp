@@ -1,6 +1,7 @@
 #include "drift/ds/model/Identity.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <utility>
 
 namespace drift {
@@ -81,8 +82,23 @@ Identity Identity::state() const { return Identity(text_ + kState); }
 
 Identity Identity::withScenario(const std::string& scenario) const { return Identity(text_ + "/" + scenario); }
 
+std::size_t Identity::sequenceAt() const {
+  for (auto at = text_.find(kSequence); at != std::string::npos; at = text_.find(kSequence, at + 1)) {
+    const std::size_t after = at + kSequence.size();
+    if (after == text_.size() || text_[after] == '/') return at;
+    if (after + 3 >= text_.size() || text_.compare(after, 2, "::") != 0) continue;
+    // a message, a frame or a branch: its letter and digits only, the whole segment (b64decode is a name, b1 a branch)
+    const char minted = text_[after + 2];
+    std::size_t end = after + 3;
+    while (end < text_.size() && std::isdigit(static_cast<unsigned char>(text_[end]))) ++end;
+    const bool segment = end == text_.size() || text_.compare(end, 2, "::") == 0;
+    if ((minted == 'm' || minted == 'f' || minted == 'b') && end > after + 3 && segment) return at;
+  }
+  return std::string::npos;
+}
+
 Identity Identity::behaviour() const {
-  const auto at = text_.find(kSequence);
+  const auto at = sequenceAt();
   if (at == std::string::npos) return Identity("");
   const auto end = text_.find("::", at + kSequence.size());  // a message or a frame inside it
   return Identity(end == std::string::npos ? text_ : text_.substr(0, end));
@@ -90,12 +106,12 @@ Identity Identity::behaviour() const {
 
 std::string Identity::scenario() const {
   const std::string b = behaviour().text_;
-  const auto slash = b.find('/', b.find(kSequence));
+  const auto slash = b.find('/', Identity(b).sequenceAt());
   return slash == std::string::npos ? "" : b.substr(slash + 1);
 }
 
 Identity Identity::subject() const {
-  const auto at = text_.find(kSequence);
+  const auto at = sequenceAt();
   return Identity(at == std::string::npos ? "" : text_.substr(0, at));
 }
 
