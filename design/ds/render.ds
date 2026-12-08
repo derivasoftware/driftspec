@@ -584,7 +584,7 @@ module ds {
       - refs metamodel_: model::Metamodel
       + TourProjector(model: model::Model, metamodel: model::Metamodel)
       + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
-        @requirement REQ-00139-1
+        @requirement REQ-00139-2
       }
     }
 

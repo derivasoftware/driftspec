@@ -11,6 +11,7 @@
 #include "drift/core/render/Svg.hpp"
 #include "drift/core/render/Text.hpp"
 #include "drift/core/theme/Theme.hpp"
+#include "drift/ds/axis/Cut.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
 #include "drift/ds/check/Steps.hpp"
@@ -87,17 +88,23 @@ TEST_F(TestTour, EachLifelineOfTheSequenceIsOneBoxOfTheOtherPart) {
     const auto tour = nlohmann::json::parse(ir(detail, name));
     EXPECT_EQ(boxes(tour), lifelines(tour)) << name;
   }
-  EXPECT_EQ(boxes(nlohmann::json::parse(ir(detail, "TOUR_Packages"))),
-            (std::set<std::string>{"shop@bank", "shop@sales", "shop@shell", "shop@warehouse"}));
+  // on a cut, who takes part is the tour's own box and the boxes it calls into, no further (DS-944)
+  EXPECT_EQ(boxes(nlohmann::json::parse(ir(detail, "TOUR_Packages"))), (std::set<std::string>{"shop@sales", "shop@shell"}));
 }
 
 TEST_F(TestTour, TheBoxesAreJoinedByTheRelationsBetweenThem) {
-  const auto tour = nlohmann::json::parse(ir(detail, "TOUR_Packages"));
+  const auto packages = nlohmann::json::parse(ir(detail, "TOUR_Packages"));
+  std::multiset<std::string> shellToSales;
+  for (const auto& e : packages["edges"])
+    if (e["part"] == "boxes" && e["from"] == "shop@shell" && e["to"] == "shop@sales") shellToSales.insert(e["kind"].get<std::string>());
+  EXPECT_EQ(shellToSales, (std::multiset<std::string>{"dependency"}));  // the shell uses the sales
+  // and with no cut, every box the scenario names, with the bonds between them: a structural one and a use
+  const auto purchase = nlohmann::json::parse(ir(written, "TOUR_Purchase"));
   std::multiset<std::string> salesToWarehouse;
-  for (const auto& e : tour["edges"])
+  for (const auto& e : purchase["edges"])
     if (e["part"] == "boxes" && e["from"] == "shop@sales" && e["to"] == "shop@warehouse")
       salesToWarehouse.insert(e["kind"].get<std::string>());
-  EXPECT_EQ(salesToWarehouse, (std::multiset<std::string>{"association", "dependency"}));  // a structural bond and a use
+  EXPECT_EQ(salesToWarehouse, (std::multiset<std::string>{"association", "dependency"}));
 }
 
 TEST_F(TestTour, TheSequencePartIsTheSequenceDiagramOfTheSameFields) {
@@ -107,8 +114,34 @@ TEST_F(TestTour, TheSequencePartIsTheSequenceDiagramOfTheSameFields) {
       if (part.empty() || e["part"] == part) out.push_back(e["label"].get<std::string>());
     return out;
   };
+  // with no cut, the sequence diagram of the same fields
+  EXPECT_EQ(labels(nlohmann::json::parse(ir(written, "TOUR_Purchase")), "sequence"),
+            labels(nlohmann::json::parse(ir(written, "SEQ_Written")), ""));
+  // on a cut it stops at the edge of its own box (DS-944): here the only call goes out of the shell, so it is the
+  // sequence that follows no call, and not the one that follows them all
   EXPECT_EQ(labels(nlohmann::json::parse(ir(detail, "TOUR_Modules")), "sequence"),
+            labels(nlohmann::json::parse(ir(detail, "SEQ_AsWritten")), ""));
+  EXPECT_NE(labels(nlohmann::json::parse(ir(detail, "TOUR_Modules")), "sequence"),
             labels(nlohmann::json::parse(ir(detail, "SEQ_Modules")), ""));
+}
+
+TEST_F(TestTour, OnACutATourStopsAtTheEdgeOfItsOwnBox) {
+  // a call into another closed box is drawn, and says what it expands to, but is not followed: what that box does
+  // inside, and whom it calls, belongs to a tour of its own (Owner 2026-12-08, DS-944)
+  for (const char* name : {"TOUR_Modules", "TOUR_Packages"}) {
+    const auto tour = nlohmann::json::parse(ir(detail, name));
+    bool sell = false;
+    for (const auto& e : tour["edges"]) {
+      if (e["part"] != "sequence" || e["label"] != "Desk::sell(item)") continue;
+      sell = true;
+      const std::string title = e.value("title", "");
+      EXPECT_NE(title.find("expands to: Desk::sell"), std::string::npos) << name;
+      EXPECT_EQ(title.find("expanded below"), std::string::npos) << name;
+    }
+    EXPECT_TRUE(sell) << name;
+    EXPECT_EQ(lifelines(tour).count("shop@warehouse"), 0u) << name;
+    EXPECT_EQ(lifelines(tour).count("shop@bank"), 0u) << name;
+  }
 }
 
 TEST_F(TestTour, ABoxNamedInAScenarioTakesPartAsOneBoxWithNoCutWritten) {
@@ -120,13 +153,30 @@ TEST_F(TestTour, ABoxNamedInAScenarioTakesPartAsOneBoxWithNoCutWritten) {
   EXPECT_TRUE(joined);
 }
 
+TEST_F(TestTour, AnUnfoldOpensACallPastTheEdgeAndDepthCountsOnlyInsideTheBox) {
+  // the call out of the shell into the sales: not followed on the cut alone, nor with any depth: written, and followed
+  // once an unfold: names it, an explicit request to open it (DS-944)
+  const std::string sell = "shop@sales@desk::Desk::sell";
+  drift::ds::model::Entity tour = *detail.find("diagram:TOUR_Modules");
+  EXPECT_FALSE(drift::ds::axis::Cut(detail, metamodel, tour).follows(sell, 3));
+  tour.fields["depth"] = "3";
+  EXPECT_FALSE(drift::ds::axis::Cut(detail, metamodel, tour).follows(sell, 3));
+  tour.fields["unfold"] = "shop@sales";
+  EXPECT_TRUE(drift::ds::axis::Cut(detail, metamodel, tour).follows(sell, 3));
+  // and a sequence of the same fields, which is no tour, follows it as it did
+  drift::ds::model::Entity sequence = *detail.find("diagram:TOUR_Modules");
+  sequence.fields["kind"] = "sequence";
+  EXPECT_TRUE(drift::ds::axis::Cut(detail, metamodel, sequence).follows(sell, 3));
+}
+
 TEST_F(TestTour, TheQueryShowsWhoTakesPart) {
   const auto filter = drift::ds::query::FilterFactory::of(metamodel, *detail.find("diagram:TOUR_Packages"));
-  EXPECT_EQ(filter->select(detail), (std::set<std::string>{"shop@bank", "shop@sales", "shop@shell", "shop@warehouse"}));
+  EXPECT_EQ(filter->select(detail), (std::set<std::string>{"shop@sales", "shop@shell"}));
 }
 
 TEST_F(TestTour, ItsPartsAreDrawnSideBySideAndOneUnderTheOtherWhenTheWidthAsksForIt) {
-  const auto doc = drift::core::render::IrDocument::parse(ir(detail, "TOUR_Packages"));
+  // the tour of the high level: four boxes, wide enough for 600 not to hold both parts side by side
+  const auto doc = drift::core::render::IrDocument::parse(ir(written, "TOUR_Purchase"));
   const std::string wide = drift::core::render::Svg(theme(), look().notation()).render(doc);
   EXPECT_NE(wide.find("data-part=\"boxes\""), std::string::npos);
   const auto sequence = wide.find("data-part=\"sequence\"");

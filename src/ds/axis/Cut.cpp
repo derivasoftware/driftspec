@@ -72,6 +72,16 @@ Cut::Cut(const model::Model& model, const model::Metamodel& metamodel, const mod
     if (!closes(pair.second) || !namedBy(metamodel, open, pair.second)) continue;
     for (const auto& step : pathTo(pair.first)) closed_.erase(step);
   }
+  // a tour stays in its own box: the closed boxes around the behaviours its patterns name, read as a sequence reads
+  // them; `box::*` names what the box holds, so the box itself
+  if (diagram.field("kind") != "tour") return;
+  tour_ = true;
+  for (const auto& pattern : drift::core::text::splitTrimmed(diagram.field("include"), ',')) {
+    std::string subject = startOf(pattern);
+    while (!subject.empty() && subject.back() == ':') subject.pop_back();
+    const std::string box = standsAmong(subject, closed_);
+    if (!box.empty()) home_.insert(box);
+  }
 }
 
 std::string Cut::bondOf(const std::string& relation) {
@@ -89,6 +99,16 @@ std::string Cut::standsAmong(const std::string& id, const std::set<std::string>&
   return "";
 }
 
+std::string Cut::startOf(const std::string& pattern) {
+  // a behaviour's identity starts with its subject's: `Class::op`, `Class::op / scenario` and `Class::op*` all name
+  // identities under the part before the scenario or the *, whichever is shorter
+  std::string start = pattern;
+  const auto slash = pattern.find(" / ");
+  if (slash != std::string::npos) start = pattern.substr(0, slash);
+  if (!pattern.empty() && pattern.back() == '*' && pattern.size() - 1 < start.size()) start = pattern.substr(0, pattern.size() - 1);
+  return start;
+}
+
 std::string Cut::standsFor(const std::string& id) const {
   const std::string box = standsAmong(id, closed_);
   return box.empty() ? id : box;
@@ -97,10 +117,17 @@ std::string Cut::standsFor(const std::string& id) const {
 bool Cut::follows(const std::string& operation, int left) const {
   if (reaches(unfold_, operation)) return true;  // unfold: goes through fold:
   if (reaches(fold_, operation)) return false;
-  if (deep_) return left > 0;  // the uniform case
-  if (folds_) return true;     // fold: draws the line: every other call is followed
-  if (unfolds_) return false;  // unfold: alone folds every other call
-  return written_;             // with a cut to stand on, every call is followed
+  if (leaves(operation)) return false;  // a tour stops at its box's edge, whatever depth: says
+  if (deep_) return left > 0;           // the uniform case
+  if (folds_) return true;              // fold: draws the line: every other call is followed
+  if (unfolds_) return false;           // unfold: alone folds every other call
+  return written_;                      // with a cut to stand on, every call is followed
+}
+
+bool Cut::leaves(const std::string& operation) const {
+  if (!tour_) return false;
+  const std::string box = standsAmong(operation, closed_);
+  return !box.empty() && !home_.count(box);
 }
 
 }  // namespace axis
