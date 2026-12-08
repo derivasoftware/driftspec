@@ -200,6 +200,10 @@ class Facts {
   std::vector<std::pair<std::string, std::string>> argsTo(const std::string& call) const;
 
  private:
+  /// Each box that holds `inner`, as contains reads it, from the nearest out, handed to `visit` until it returns false
+  /// (DS-941): the one walk contains and ofKindIn share.
+  template <class Visit>
+  void eachBoxAround(const std::string& inner, Visit&& visit) const;
   static constexpr std::uint32_t kNone = 0xFFFFFFFFu;  ///< no id
   /// The key of a name an owner writes.
   static std::string key(const std::string& owner, const std::string& written) { return owner + "\n" + written; }
@@ -237,8 +241,9 @@ class Facts {
   std::map<std::string, const std::string*> constants_;  ///< owner and name as written, to identity
   std::map<std::string, std::regex> patterns_;           ///< owner and pattern as written, compiled
   std::map<std::string, Extension> extension_;           ///< what each definition holds for
-  /// kind and scope, to the entities of that kind the scope holds (DS-503); a new entry never moves the others
-  mutable std::map<std::pair<std::string, std::string>, std::vector<const std::string*>> inScope_;
+  /// kind, then box, to the entities of that kind the box holds (DS-503), every box of a kind built in one walk of it on
+  /// the first ask (DS-941); a new entry never moves the others
+  mutable std::map<std::string, std::map<std::string, std::vector<const std::string*>>> inBox_;
   mutable std::size_t readers_ = 0;  ///< solves reading now
   bool read_ = false;                ///< whether index() has read the model (CST-00716-1)
 };
