@@ -1034,7 +1034,7 @@ module ds {
 
     verification VER-00424-2 {
       @constraint CST-00021-2
-      status: draft
+      status: approved
       title: An integration test counts every allocation of a check and confirms DriftSpec's design, every example, every corpus and designs generated to grow state machines, use cases and every kind of diagram stay within the budget per entity
       method: test
       tests:
