@@ -45,6 +45,11 @@ class Solver {
   /// Whether a literal tests what is bound and binds nothing: a comparison (!=, <, <=, >, >=), a match against a pattern
   /// or a member's flag (DS-403); it tests only what positive literals bind.
   static bool compares(model::LiteralForm form);
+  /// A number written as such, read whole: 150, -2.5; anything else is not one.
+  static bool number(const std::string& text, double& out_number);
+  /// How a field's text reads in a comparison: a number as it is, any other text as a string written in quotes, the
+  /// way a value is written in a rule (DS-268). One place, for the solver and an index over equal fields (DS-940).
+  static std::string asCompared(const std::string& field);
   /// How many steps its solves have taken: a body looked at for its next literal, or a candidate tried for a literal
   /// (CST-00719-1). The same design always takes the same.
   std::size_t steps() const { return steps_; }
@@ -79,8 +84,6 @@ class Solver {
              std::vector<const std::string*>& out_bindings) const;
   /// A text the solver computes or reads from outside the facts, kept once among its own texts.
   const std::string* text(const std::string& text) const { return &*texts_.insert(text).first; }
-  /// A number written as such, read whole: 150, -2.5; anything else is not one.
-  static bool number(const std::string& text, double& out_number);
   /// A value written in a sequence: a number or a string, not a name.
   static bool literal(const std::string& text);
   /// Whether `a` and `z` stand in the comparison: numbers as numbers, anything else equal or not as written.
