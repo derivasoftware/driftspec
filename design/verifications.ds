@@ -195,7 +195,7 @@ package driftspec {
   }
 
   verification SVER-00011-4 {
-    status: draft
+    status: approved
     @constraint CST-00001-3
     title: System tests confirm a hundred classes check, export and draw within each command's budget of instructions
     text:
@@ -213,7 +213,7 @@ package driftspec {
   }
 
   verification SVER-00038-2 {
-    status: draft
+    status: approved
     @constraint CST-00001-3
     title: A system test confirms a hundred classes load and draw within their budget of instructions, and one class diagram among sixteen times the modules costs under half again as much
     text:
