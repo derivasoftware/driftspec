@@ -153,6 +153,16 @@
           }
         ]
       },
+      "spec": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "spec_prefix",
+            "named": true
+          }
+        ]
+      },
       "target": {
         "multiple": false,
         "required": true,
@@ -3497,6 +3507,10 @@
   {
     "type": "shares",
     "named": false
+  },
+  {
+    "type": "spec_prefix",
+    "named": true
   },
   {
     "type": "state",

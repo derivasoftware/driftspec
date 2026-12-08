@@ -207,7 +207,7 @@ check::Selection AskModel::stepsOf(const model::Model& bound, const std::string&
   // a question that reads no findings asks only the steps a drawing asks for (DS-932): what is declared, its
   // relations and calls, and what the diagrams show; the findings, the coverage and what the check writes of a
   // design (escapes, what is linked to an artefact, a behaviour's own) need every step
-  static const std::set<std::string> drawn{"coupling", "diagrams", "entities", "names", "relations", "shows", "walkthroughs"};
+  static const std::set<std::string> drawn{"coupling", "diagrams", "entities", "names", "relations", "shows", "specs", "walkthroughs"};
   if (!drawn.count(question)) return check::Selection::every();
   const check::Selection drawing = check::Selection::of({check::Step::Linker, check::Step::Behaviour, check::Step::Derivation});
   const std::string id = model::Identity::ofDiagram(subject).text();

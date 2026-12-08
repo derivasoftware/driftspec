@@ -618,6 +618,9 @@ module ds {
         @requirement REQ-00260-1
       }
       + coupling() -> std::vector<Answer>
+      + specs() -> std::vector<Answer> {     // the specs read, then the ones written names point into, not read
+        @requirement REQ-00910-1
+      }
       + walkthroughs(subject: std::string) -> std::vector<Answer>   // the walkthroughs, or one's steps (DS-471)
       - known(id: std::string) -> bool                       // an entity, or a scope something is declared in
       - nearTo(name: std::string) -> std::vector<std::string> // the identities ending in a name: the hint of an unknown one

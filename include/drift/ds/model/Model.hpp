@@ -16,6 +16,7 @@
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Index.hpp"
 #include "drift/ds/model/Severity.hpp"
+#include "drift/ds/model/Specs.hpp"
 
 namespace drift {
 namespace ds {
@@ -194,6 +195,15 @@ struct Formula {
 class Model {
  public:
   explicit Model(const Metamodel& metamodel) : metamodel_(&metamodel) {}
+  /// The specs it is read from (REQ-00906-1), set before anything is bound: what an artefact written in a file is.
+  void readFrom(Specs specs) { specs_ = std::move(specs); }
+  const Specs& specs() const { return specs_; }
+  /// A spec a name or an artefact written in the files points into, and that was not read (REQ-00910-1).
+  void referUnread(const std::string& spec) {
+    if (!spec.empty()) unread_.insert(spec);
+  }
+  /// The specs written names point into and that were not read, by name (REQ-00910-1).
+  const std::set<std::string>& unread() const { return unread_; }
   /// An entity enters the model, or meets the one it keeps under that identity (R6, DS-222): what the model
   /// keeps comes back to be read. Only annotate and refine change it afterwards (DS-346).
   /// The entity is kept as it is handed: a caller that gives it up (a temporary, a std::move) hands it over, uncopied
@@ -272,7 +282,10 @@ class Model {
   std::map<std::string, std::vector<Breach>> breaches_;
   std::map<std::string, Tabulated> tables_;
   mutable Indexed indexed_;  ///< kept in step by declare, relate and rename; its tree is built when asked
-  mutable Derived derived_;  ///< readers' answers, dropped on an entity or relation change, never copied or moved (DS-926)
+  Specs specs_;
+  std::set<std::string> unread_;  ///< the specs names point into that were not read (REQ-00910-1)              ///< the specs it was read
+                                  ///< from (REQ-00906-1): one, unnamed, unless a workspace was given others
+  mutable Derived derived_;       ///< readers' answers, dropped on an entity or relation change, never copied or moved (DS-926)
 };
 
 }  // namespace model

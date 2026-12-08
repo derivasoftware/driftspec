@@ -447,6 +447,39 @@ module ds {
       }
     }
 
+    // the specs a model was read from (DS-947): each workspace given is one, named after the top package only it
+    // writes; with one, nothing is qualified
+    class Specs {
+      @requirement REQ-00906-1
+      @requirement REQ-00907-1
+      @requirement REQ-00908-1
+      - many names_: std::vector<std::string>          // one per folder given, or none
+      - many folders_: std::vector<std::string>        // the folders given, in the same order
+      - many byFile_: std::map<std::string, std::string>   // each file's spec, when several were read
+      - many written_: std::set<std::string>           // every top package written
+      + Specs()
+      + static of(folders: std::vector<std::string>, tops: std::map<std::string, std::vector<std::string>>) -> Specs fails std::invalid_argument {
+        @requirement REQ-00906-1                    // two specs with one name are refused, both folders named
+      }
+      + several() -> bool
+      + names() -> std::vector<std::string>
+      + specOf(file: std::string) -> std::string
+      + artefact(written: std::string, file: std::string) -> std::string {   // ID or spec:ID; "" for a spec not read
+        @requirement REQ-00907-1
+        @requirement REQ-00908-1
+      }
+      + writes(topPackage: std::string) -> bool
+      + namesUnread(identity: std::string) -> bool {   // a name under a top package no file read writes, and not a slip of one
+        @requirement REQ-00908-1
+      }
+      + written() -> std::set<std::string>
+      + folders() -> std::vector<std::string>
+      + static specIn(written: std::string) -> std::string   // x of x:ID, or the top package of x@m::X
+      - reads(x: std::string) -> bool
+      - static trimmed(folder: std::string) -> std::string
+      - static lastPart(folder: std::string) -> std::string
+    }
+
     // a walkthrough as written, its steps resolved: built once and written by each document in its own
     // convention, the export by identity and the scene by index (DS-471)
     dataclass Walkthrough {
@@ -1648,8 +1681,18 @@ module ds {
       - owns many tables_: std::map<std::string, Tabulated>
       - owns indexed_: Indexed
       - owns lookup_: EntityLookup              // entities_ by identity in constant time (DS-703)
+      - owns specs_: Specs                      // the specs it was read from (REQ-00906-1)
+      - many unread_: std::set<std::string>     // the specs names point into that were not read (REQ-00910-1)
       - owns derived_: Derived                  // what readers worked out, dropped on an entity or relation change, never copied or moved (DS-926)
       + Model(metamodel: Metamodel)
+      + readFrom(specs: Specs) -> void {     // set before anything is bound: what an artefact written in a file is
+        @requirement REQ-00906-1
+      }
+      + specs() -> Specs
+      + referUnread(spec: std::string) -> void {   // a spec a written name points into and that was not read
+        @requirement REQ-00910-1
+      }
+      + unread() -> std::set<std::string>
       + index() -> Index
       + derived(key: std::string) -> std::shared_ptr<const void>   // a reader's answer kept under its key; null when none (DS-926)
       + keep(key: std::string, value: std::shared_ptr<const void>) -> void   // until an entity or relation changes: declare, annotate, refine, relate, rename (DS-926)

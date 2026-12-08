@@ -156,7 +156,9 @@ PyObject* page(PyObject*, PyObject* args) {
 // (CST-00740-1): one that waited holding it would keep the thread whose turn it is from ever finishing. Recursive: while
 // a use case describes Python objects, Python may run a finalizer, and one that asks this workspace is let in.
 struct Turns {
-  explicit Turns(const drift::ds::api::Files& files) : workspace(drift::ds::api::Workspace::madeFor(kMetamodel, files)) {}
+  /// `specs`: the folders the files were read from, each a spec, the reader's own first (REQ-00909-1); none for one.
+  Turns(const drift::ds::api::Files& files, const std::vector<std::string>& specs)
+      : workspace(drift::ds::api::Workspace::madeFor(kMetamodel, files, drift::ds::api::Output::Model, "", 1, "", "", specs)) {}
   drift::ds::api::Workspace workspace;
   std::recursive_mutex turn;
   bool describing = false;  ///< a use case is reading the model: nothing may load it again (read and written in turn)
@@ -192,11 +194,14 @@ bool stringsOf(PyObject* iterable, std::vector<std::string>* out) {
 
 PyObject* workspaceNew(PyTypeObject* type, PyObject* args, PyObject*) {
   PyObject* dict = nullptr;
+  PyObject* folders = nullptr;  // the specs, when the files are several workspaces' (REQ-00909-1)
   drift::ds::api::Files files;
-  if (!PyArg_ParseTuple(args, "O", &dict) || !filesOf(dict, &files)) return nullptr;
+  std::vector<std::string> specs;
+  if (!PyArg_ParseTuple(args, "O|O", &dict, &folders) || !filesOf(dict, &files)) return nullptr;
+  if (folders && !stringsOf(folders, &specs)) return nullptr;
   Turns* loaded = nullptr;
   std::string failure;
-  Py_BEGIN_ALLOW_THREADS try { loaded = new Turns(files); } catch (const std::exception& e) {
+  Py_BEGIN_ALLOW_THREADS try { loaded = new Turns(files, specs); } catch (const std::exception& e) {
     failure = e.what();
   }
   Py_END_ALLOW_THREADS if (!loaded) {

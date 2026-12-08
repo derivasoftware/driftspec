@@ -28,6 +28,24 @@ class TestLoad:
             driftspec.load(os.path.join(tmp_path, "nowhere"))
 
 
+SPECS = os.path.join(os.path.dirname(__file__), "..", "..", "specs")
+
+
+class TestSpecs:
+    """Several folders read as as many specs, as the command reads them with --with (REQ-00909-1)."""
+
+    def test_a_list_of_folders_loads_as_specs_with_artefacts_named_by_their_spec(self):
+        both = driftspec.Workspace([os.path.join(SPECS, "spec"), os.path.join(SPECS, "core")])
+        assert not both.report().findings
+        targets = {r.target for r in both.relations_from("driftspec@check::Checker")}
+        assert {"driftspec:REQ-00001-1", "driftcore:REQ-00001-1"} <= targets
+
+    def test_one_folder_alone_names_its_artefacts_bare(self):
+        alone = driftspec.Workspace(os.path.join(SPECS, "spec"))
+        assert not alone.report().findings
+        assert alone.find("REQ-00001-1") is not None
+
+
 RULE = """package p {
   requirement REQ-00001-1: The core shall own nothing of render
   module render {
