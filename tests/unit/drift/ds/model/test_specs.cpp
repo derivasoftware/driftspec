@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <stdexcept>
+
 #include "drift/ds/model/Specs.hpp"
 
 namespace {
@@ -23,6 +25,18 @@ TEST(TestSpecs, EachFolderIsNamedAfterTheTopPackageOnlyItWrites) {
 TEST(TestSpecs, AFolderThatWritesNoTopPackageOfItsOwnIsNamedAfterTheFolder) {
   const Specs specs = Specs::of({"one/design", "two/shared"}, {{"one/design/a.ds", {"p", "q"}}, {"two/shared/b.ds", {"p", "q"}}});
   EXPECT_EQ(specs.names(), (std::vector<std::string>{"design", "shared"}));
+}
+
+TEST(TestSpecs, TwoFoldersThatWouldShareANameAreRefused) {
+  EXPECT_THROW(Specs::of({"one/design", "two/design"}, {{"one/design/a.ds", {"p", "q"}}, {"two/design/b.ds", {"p", "q"}}}),
+               std::invalid_argument);  // neither writes a top package of its own: both would be design
+}
+
+TEST(TestSpecs, AWrittenNameSaysTheSpecItPointsInto) {
+  EXPECT_EQ(Specs::specIn("driftcore:REQ-00001-1"), "driftcore");
+  EXPECT_EQ(Specs::specIn("driftcore@drift@core::finding::Finding"), "driftcore");
+  EXPECT_EQ(Specs::specIn("model::Model"), "");
+  EXPECT_EQ(Specs::specIn("REQ-00001-1"), "");
 }
 
 TEST(TestSpecs, OneSpecNamesNothingAndQualifiesNothing) {

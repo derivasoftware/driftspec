@@ -1,11 +1,13 @@
 #include <gtest/gtest.h>
 
+#include <stdexcept>
 #include <string>
 #include <vector>
 
 #include "drift/ds/api/Workspace.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
+#include "drift/ds/query/Query.hpp"
 
 namespace {
 
@@ -13,7 +15,7 @@ using drift::ds::api::Files;
 using drift::ds::api::Output;
 using drift::ds::api::Workspace;
 
-/// Several workspaces read at once, each a spec (REQ-00900-1, REQ-00901-1, REQ-00902-1): the loaded model, through the
+/// Several workspaces read at once, each a spec (REQ-00906-1, REQ-00907-1, REQ-00908-1): the loaded model, through the
 /// workspace that every door makes.
 class TestWorkspaceSpecs : public ::testing::Test {
  protected:
@@ -83,6 +85,40 @@ TEST_F(TestWorkspaceSpecs, ASpecReadAloneSaysWhatItSaidAndItsReferencesIntoTheOt
   ASSERT_NE(model.find("REQ-00001-1"), nullptr);  // bare: one spec qualifies nothing
   EXPECT_EQ(model.find("driftcore@finding::Finding"), nullptr);
   EXPECT_FALSE(relates(model, "satisfies", "driftspec@check::Checker", "driftcore:REQ-00001-1"));
+}
+
+TEST_F(TestWorkspaceSpecs, TwoSpecsThatWouldShareANameAreRefusedNamingBothFolders) {
+  // two folders called design, both writing p and q: neither has a top package of its own
+  const Files files{{"one/design/a.ds", "package p {\n}\npackage q {\n}\n"}, {"two/design/b.ds", "package p {\n}\npackage q {\n}\n"}};
+  try {
+    (void)Workspace::madeFor(metamodel, files, Output::Model, "", 1, "", "", {"one/design", "two/design"});
+    FAIL() << "two specs named design were read";
+  } catch (const std::invalid_argument& e) {
+    const std::string why = e.what();
+    EXPECT_NE(why.find("one/design"), std::string::npos) << why;
+    EXPECT_NE(why.find("two/design"), std::string::npos) << why;
+    EXPECT_NE(why.find("top package"), std::string::npos) << why;
+  }
+}
+
+TEST_F(TestWorkspaceSpecs, TheSpecsQuestionListsTheSpecsReadAndTheOnesNamedUnread) {
+  Files files = twoSpecs();
+  files["spec/design/more.ds"] =
+      "package driftspec {\n"
+      "  module more {\n"
+      "    class Later {\n"
+      "      @requirement drftcore:REQ-00001-1\n"  // a misspelt spec: silent, and listed
+      "      - refs other: argos@core::Thing\n"
+      "    }\n"
+      "  }\n"
+      "}\n";
+  const Workspace both = Workspace::madeFor(metamodel, files, Output::Model, "", 1, "", "", {"spec/design", "core/design"});
+  std::vector<std::string> said;
+  for (const auto& a : drift::ds::query::Query(both.model(), metamodel).ask("specs", ""))
+    said.push_back(a.kind + " " + a.id + " " + a.detail);
+  EXPECT_EQ(said, (std::vector<std::string>{"read driftspec spec/design", "read driftcore core/design",
+                                            "not-read argos named, and not given", "not-read drftcore named, and not given"}));
+  EXPECT_TRUE(both.model().findings().empty()) << both.model().findings().front().message;
 }
 
 TEST_F(TestWorkspaceSpecs, ANameOneLetterOffASpecReadIsStillSaid) {

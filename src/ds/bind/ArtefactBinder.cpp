@@ -29,7 +29,7 @@ void ArtefactBinder::bind(TSNode node, const BindContext& ctx) const {
            : TreeReader::is(node, "verification") ? model::Kind::Verification
                                                   : model::Kind::Constraint;
   e.name = ctx.reader.fieldText(node, Field::id);
-  e.id = ctx.artefact(e.name, loc);  // process artefacts are identified by id (R5), in their spec (REQ-00901-1)
+  e.id = ctx.artefact(e.name, loc);  // process artefacts are identified by id (R5), in their spec (REQ-00907-1)
   e.scope = scope;
   e.location = loc;
   fields_.bind(node, ctx, e);

@@ -156,7 +156,7 @@ PyObject* page(PyObject*, PyObject* args) {
 // (CST-00740-1): one that waited holding it would keep the thread whose turn it is from ever finishing. Recursive: while
 // a use case describes Python objects, Python may run a finalizer, and one that asks this workspace is let in.
 struct Turns {
-  /// `specs`: the folders the files were read from, each a spec, the reader's own first (REQ-00903-1); none for one.
+  /// `specs`: the folders the files were read from, each a spec, the reader's own first (REQ-00909-1); none for one.
   Turns(const drift::ds::api::Files& files, const std::vector<std::string>& specs)
       : workspace(drift::ds::api::Workspace::madeFor(kMetamodel, files, drift::ds::api::Output::Model, "", 1, "", "", specs)) {}
   drift::ds::api::Workspace workspace;
@@ -194,7 +194,7 @@ bool stringsOf(PyObject* iterable, std::vector<std::string>* out) {
 
 PyObject* workspaceNew(PyTypeObject* type, PyObject* args, PyObject*) {
   PyObject* dict = nullptr;
-  PyObject* folders = nullptr;  // the specs, when the files are several workspaces' (REQ-00903-1)
+  PyObject* folders = nullptr;  // the specs, when the files are several workspaces' (REQ-00909-1)
   drift::ds::api::Files files;
   std::vector<std::string> specs;
   if (!PyArg_ParseTuple(args, "O|O", &dict, &folders) || !filesOf(dict, &files)) return nullptr;

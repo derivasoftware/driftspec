@@ -1,6 +1,7 @@
 #include "drift/ds/model/Specs.hpp"
 
 #include <algorithm>
+#include <stdexcept>
 
 #include "drift/ds/model/Spelling.hpp"
 
@@ -8,26 +9,31 @@ namespace drift {
 namespace ds {
 namespace model {
 
-namespace {
-// a folder as a path's start: without the slash it may end with
-std::string trimmed(std::string folder) {
+std::string Specs::trimmed(std::string folder) {
   while (folder.size() > 1 && folder.back() == '/') folder.pop_back();
   return folder;
 }
 
-std::string lastPart(const std::string& folder) {
+std::string Specs::lastPart(const std::string& folder) {
   const std::size_t cut = folder.rfind('/');
   return cut == std::string::npos ? folder : folder.substr(cut + 1);
 }
-}  // namespace
+
+std::string Specs::specIn(const std::string& written) {
+  const std::size_t colon = written.find(':');
+  if (colon != std::string::npos && written.compare(colon, 2, "::") != 0) return written.substr(0, colon);
+  const std::size_t at = written.find('@');
+  return at == std::string::npos ? "" : written.substr(0, at);
+}
 
 Specs Specs::of(const std::vector<std::string>& folders, const std::map<std::string, std::vector<std::string>>& tops) {
   Specs specs;
   for (const auto& file : tops)
     for (const std::string& top : file.second) specs.written_.insert(top);
-  if (folders.size() < 2) return specs;  // one spec: nothing is named, nothing is qualified
+  if (folders.empty()) return specs;  // files of no folder: one spec, with no name
   std::vector<std::string> starts;
   for (const std::string& f : folders) starts.push_back(trimmed(f));
+  specs.folders_ = starts;
   std::map<std::string, std::size_t> folderOf;  // each file's folder, by index
   std::vector<std::set<std::string>> writes(starts.size());
   for (const auto& file : tops) {
@@ -61,6 +67,11 @@ Specs Specs::of(const std::vector<std::string>& folders, const std::map<std::str
       if (std::find(specs.names_.begin(), specs.names_.end(), top) == specs.names_.end()) free.push_back(top);
     specs.names_[i] = free.size() == 1 ? free.front() : lastPart(starts[i]);
   }
+  for (std::size_t i = 0; i < starts.size(); ++i)  // one name, two specs: spec:ID would mean either (REQ-00906-1)
+    for (std::size_t j = i + 1; j < starts.size(); ++j)
+      if (specs.names_[i] == specs.names_[j])
+        throw std::invalid_argument("the specs " + starts[i] + " and " + starts[j] + " are both named " + specs.names_[i] +
+                                    ": give each a top package that only it writes, to be named after");
   for (const auto& f : folderOf) specs.byFile_[f.first] = specs.names_[f.second];
   return specs;
 }

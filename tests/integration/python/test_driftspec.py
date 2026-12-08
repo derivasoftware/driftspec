@@ -32,7 +32,7 @@ SPECS = os.path.join(os.path.dirname(__file__), "..", "..", "specs")
 
 
 class TestSpecs:
-    """Several folders read as as many specs, as the command reads them with --with (REQ-00903-1)."""
+    """Several folders read as as many specs, as the command reads them with --with (REQ-00909-1)."""
 
     def test_a_list_of_folders_loads_as_specs_with_artefacts_named_by_their_spec(self):
         both = driftspec.Workspace([os.path.join(SPECS, "spec"), os.path.join(SPECS, "core")])

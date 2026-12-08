@@ -62,16 +62,22 @@ struct BindContext {
   void refine(const model::Entity& later) const { model.refine(later); }
   /// What a rule, a definition or a table states (DS-94, DS-268).
   void state(const std::string& id, const model::Formula& formula) const { model.state(id, formula); }
-  /// The identity of an artefact written `written` in a file at `at`: ID, or spec:ID with several specs read (REQ-00901-1).
+  /// The identity of an artefact written `written` in a file at `at`: ID, or spec:ID with several specs read (REQ-00907-1).
   std::string artefact(const std::string& written, const drift::core::finding::Location& at) const {
     return model.specs().artefact(written, at.file);
   }
-  /// A name written, for the checker to resolve. An artefact's name is its identity in the specs read (REQ-00901-1);
-  /// one of a spec that was not read relates nothing and is said nowhere (REQ-00902-1).
+  /// A name written, for the checker to resolve. An artefact's name is its identity in the specs read (REQ-00907-1);
+  /// one of a spec that was not read relates nothing and is said nowhere (REQ-00908-1).
   void refer(Reference reference) const {
     if (model::ArtefactName::matches(reference.target)) {
-      reference.target = artefact(reference.target, reference.location);
-      if (reference.target.empty()) return;
+      const std::string named = artefact(reference.target, reference.location);
+      if (named.empty()) {
+        model.referUnread(model::Specs::specIn(reference.target));  // listed by ds query specs (REQ-00910-1)
+        return;
+      }
+      reference.target = named;
+    } else if (model.specs().namesUnread(reference.target)) {
+      model.referUnread(model::Specs::specIn(reference.target));
     }
     notes.references.push_back(std::move(reference));
   }

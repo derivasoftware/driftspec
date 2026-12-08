@@ -25,7 +25,7 @@ void UseCaseBinder::bind(TSNode node, const BindContext& ctx) const {
   e.kind = model::Kind::UseCase;
   e.name = ctx.reader.fieldText(node, Field::id);
   e.location = ctx.locationOf(node);
-  e.id = ctx.artefact(e.name, e.location);  // in its spec (REQ-00901-1)
+  e.id = ctx.artefact(e.name, e.location);  // in its spec (REQ-00907-1)
   e.scope = scope;
   const std::string operation = ctx.reader.fieldText(node, Field::name);
   if (!operation.empty()) {

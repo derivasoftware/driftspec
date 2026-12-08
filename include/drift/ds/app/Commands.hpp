@@ -27,7 +27,7 @@ class CheckCommand : public ICommand {
  private:
   const model::Metamodel& metamodel_;
   std::string workspace_;
-  std::vector<std::string> with_;  ///< --with: the other workspaces read beside it, each a spec (REQ-00900-1)
+  std::vector<std::string> with_;  ///< --with: the other workspaces read beside it, each a spec (REQ-00906-1)
   std::size_t jobs_ = 1;           ///< -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
   bool json_ = false;
 };
@@ -45,7 +45,7 @@ class ExportCommand : public ICommand {
  private:
   const model::Metamodel& metamodel_;
   std::string workspace_;
-  std::vector<std::string> with_;  ///< --with: the other workspaces read beside it, each a spec (REQ-00900-1)
+  std::vector<std::string> with_;  ///< --with: the other workspaces read beside it, each a spec (REQ-00906-1)
   std::size_t jobs_ = 1;           ///< -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
 };
 
@@ -78,7 +78,7 @@ class RenderCommand : public ICommand {
   const model::Metamodel& metamodel_;
   const render::Look& look_;  ///< the style and notation a render-IR document is drawn in, made once where the command starts (DS-393)
   std::string input_;
-  std::vector<std::string> with_;  ///< --with: the other workspaces read beside it, each a spec (REQ-00900-1)
+  std::vector<std::string> with_;  ///< --with: the other workspaces read beside it, each a spec (REQ-00906-1)
   std::size_t jobs_ = 1;           ///< -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
   std::string diagram_;
   std::string format_ = "html";
@@ -102,7 +102,7 @@ class QueryCommand : public ICommand {
  private:
   const model::Metamodel& metamodel_;
   std::string workspace_;
-  std::vector<std::string> with_;  ///< --with: the other workspaces read beside it, each a spec (REQ-00900-1)
+  std::vector<std::string> with_;  ///< --with: the other workspaces read beside it, each a spec (REQ-00906-1)
   std::size_t jobs_ = 1;           ///< -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
   std::string question_;
   std::string subject_;

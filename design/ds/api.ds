@@ -196,7 +196,7 @@ module ds {
       - diagram_: std::string
       - folder_: std::string                  // the workspace folder its files were read from, or "" (REQ-00763-1)
       - question_: std::string                // the one question it was made to answer, or "" (DS-932)
-      - specs_: std::vector<std::string>      // the folders of the workspaces given, its own first (REQ-00900-1)
+      - specs_: std::vector<std::string>      // the folders of the workspaces given, its own first (REQ-00906-1)
       - given_: bool                          // made for an output: every reload checks what it reads
       - owns many parsed_: std::map<std::string, driftcore@drift@core::parse::ParsedFile>  // each file as last parsed: a reload parses only what changed
       - owns selection_: check::Selection     // the steps its model is checked with: all its use cases asked (DS-408)
@@ -207,7 +207,7 @@ module ds {
       // made for an output, the doors' until DS-409: checked at once with what that output reads
       + static madeFor(metamodel: model::Metamodel, files: Files, output: Output, diagram: std::string, jobs: std::size_t, folder: std::string, question: std::string, specs: std::vector<std::string>) -> Workspace {
         @requirement REQ-00522-1
-        @requirement REQ-00900-1               // specs: the folders of the workspaces given, its own first
+        @requirement REQ-00906-1               // specs: the folders of the workspaces given, its own first
         // folder: every drawing names its files from it (REQ-00763-1)
         @constraint CST-00728-1                // its files parsed through an executor of that many jobs
       }
@@ -478,7 +478,7 @@ module ds {
       // a load's two halves (DS-408): bound, so a use case can say what it reads, then checked with that
       + bound(files: std::vector<driftcore@drift@core::parse::ParsedFile>, specs: std::vector<std::string>) -> Bound {
         @requirement REQ-00262-1
-        @requirement REQ-00900-1
+        @requirement REQ-00906-1
       }
       + checked(bound: Bound, selection: check::Selection) -> model::Model {
         @requirement REQ-00262-1
@@ -504,7 +504,7 @@ module ds {
         @requirement REQ-00785-1
       }
       - static topPackagesOf(file: driftcore@drift@core::parse::ParsedFile) -> std::vector<std::string> {   // what a file writes at its top (DS-947)
-        @requirement REQ-00900-1
+        @requirement REQ-00906-1
       }
       - static unclosedBlock(text: std::string) -> Unclosed   // the block a file leaves open, read from its indentation (DS-304, DS-477)
       - static nonAsciiAt(text: std::string, line: int, column: int) -> std::string   // the letter a file stops at, when not ASCII (DS-620)

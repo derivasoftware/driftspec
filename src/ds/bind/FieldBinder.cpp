@@ -26,8 +26,10 @@ std::string FieldBinder::artefactsNamed(const std::string& patterns, const BindC
   bool changed = false;
   for (const std::string& pattern : drift::core::text::splitTrimmed(patterns, ',')) {
     const std::string named = model::ArtefactName::matches(pattern) ? ctx.artefact(pattern, at) : pattern;
+    if (named.empty() || ctx.model.specs().namesUnread(pattern))
+      ctx.model.referUnread(model::Specs::specIn(pattern));  // listed by ds query specs (REQ-00910-1)
     changed = changed || named != pattern;
-    if (!named.empty()) kept.push_back(named);  // one of a spec not read selects nothing (REQ-00902-1)
+    if (!named.empty()) kept.push_back(named);  // one of a spec not read selects nothing (REQ-00908-1)
   }
   return changed ? join(kept, ", ") : patterns;  // as written when no artefact is renamed
 }

@@ -206,7 +206,7 @@ def read(source: Source) -> dict[str, str | bytes]:
 
 
 def _several(source: object) -> bool:
-    """Whether a source is a list of folders, each a spec (REQ-00903-1), rather than one folder or a mapping."""
+    """Whether a source is a list of folders, each a spec (REQ-00909-1), rather than one folder or a mapping."""
     return isinstance(source, (list, tuple))
 
 
@@ -317,7 +317,7 @@ class Workspace:
 
     def __init__(self, source: Source | Sequence[str | os.PathLike]):
         """A folder, a mapping of texts, or a list of folders read as as many specs, the first the reader's own
-        (REQ-00903-1): each answer is the one ds gives for those folders, the others named with --with."""
+        (REQ-00909-1): each answer is the one ds gives for those folders, the others named with --with."""
         if _several(source):
             folders = [os.fspath(f) for f in source]
             self._native = _native.Workspace(_read_all(folders), folders)

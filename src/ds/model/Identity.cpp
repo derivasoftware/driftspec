@@ -156,7 +156,7 @@ int ArtefactName::numberParts(const std::string& text, std::size_t* lastDash) {
   // one pass over the parts between dashes, no copy: letter parts first, then number parts (DS-335)
   int letters = 0;
   int numbers = 0;
-  // spec:ID names the artefact of another spec (REQ-00901-1): its parts are read after the spec's name, a name of no
+  // spec:ID names the artefact of another spec (REQ-00907-1): its parts are read after the spec's name, a name of no
   // capital and no second colon (a module's :: is no spec)
   std::size_t start = 0;
   const std::size_t colon = text.find(':');

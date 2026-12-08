@@ -328,7 +328,7 @@ module ds {
       @requirement REQ-00205-1
       - refs metamodel_: model::Metamodel
       - workspace_: std::string
-      - many with_: std::vector<std::string>   // --with: the other workspaces read beside it, each a spec (REQ-00900-1)
+      - many with_: std::vector<std::string>   // --with: the other workspaces read beside it, each a spec (REQ-00906-1)
       - jobs_: std::size_t                   // -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
       - json_: bool
       + CheckCommand(metamodel: model::Metamodel)
@@ -344,7 +344,7 @@ module ds {
       @requirement REQ-00205-1
       - refs metamodel_: model::Metamodel
       - workspace_: std::string
-      - many with_: std::vector<std::string>   // --with: the other workspaces read beside it, each a spec (REQ-00900-1)
+      - many with_: std::vector<std::string>   // --with: the other workspaces read beside it, each a spec (REQ-00906-1)
       - jobs_: std::size_t                   // -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
       + ExportCommand(metamodel: model::Metamodel)
       + name() -> std::string
@@ -364,7 +364,7 @@ module ds {
       - refs metamodel_: model::Metamodel
       - refs look_: render::Look                    // the style and notation a render-IR document is drawn in (DS-393, DS-647)
       - input_: std::string
-      - many with_: std::vector<std::string>   // --with: the other workspaces read beside it, each a spec (REQ-00900-1)
+      - many with_: std::vector<std::string>   // --with: the other workspaces read beside it, each a spec (REQ-00906-1)
       - jobs_: std::size_t                   // -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
       - diagram_: std::string
       - format_: std::string
@@ -391,7 +391,7 @@ module ds {
       @requirement REQ-00205-1
       - refs metamodel_: model::Metamodel
       - workspace_: std::string
-      - many with_: std::vector<std::string>   // --with: the other workspaces read beside it, each a spec (REQ-00900-1)
+      - many with_: std::vector<std::string>   // --with: the other workspaces read beside it, each a spec (REQ-00906-1)
       - jobs_: std::size_t                   // -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
       - question_: std::string
       - subject_: std::string
@@ -443,8 +443,8 @@ module ds {
       + static holdsDesign(dir: std::string) -> bool             // a directory with no .ds file under it is not a workspace
       + static whyNoWorkspace(dir: std::string) -> std::string   // "" when it is one
       + static files(dir: std::string) -> api::Files fails std::runtime_error
-      + static filesOf(dirs: std::vector<std::string>) -> api::Files fails std::runtime_error {   // each spec's files (REQ-00900-1)
-        @requirement REQ-00900-1
+      + static filesOf(dirs: std::vector<std::string>) -> api::Files fails std::runtime_error {   // each spec's files (REQ-00906-1)
+        @requirement REQ-00906-1
       }
       + static specsOf(workspace: std::string, with: std::vector<std::string>) -> std::vector<std::string>   // the workspace, then --with's
       + static whyNotWorkspaces(dirs: std::vector<std::string>) -> std::string   // the first that is not one

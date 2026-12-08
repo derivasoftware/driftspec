@@ -37,10 +37,10 @@ void CheckCommand::declare(CLI::App& sub) {
 }
 
 service::Outcome CheckCommand::run() const {
-  const std::string why = Disk::whyNotWorkspaces(Disk::specsOf(workspace_, with_));
+  const std::vector<std::string> specs = Disk::specsOf(workspace_, with_);  // the workspace, then each --with
+  const std::string why = Disk::whyNotWorkspaces(specs);
   if (!why.empty()) return {"bad-usage", why};  // no workspace to check: the command line is wrong, not the design
-  api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::filesOf(Disk::specsOf(workspace_, with_)), api::Output::Findings, "",
-                                                     jobs_, "", "", Disk::specsOf(workspace_, with_));
+  api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::filesOf(specs), api::Output::Findings, "", jobs_, "", "", specs);
   // the one report of a check, described into the sink of its technology (DS-399): with --json the JSON sink, indented
   // as ds check --json has always printed it (DS-398), else the text sink; the workspace as it was given is where the
   // report says the open coverage is listed (DS-431)
@@ -63,10 +63,10 @@ void ExportCommand::declare(CLI::App& sub) {
 }
 
 service::Outcome ExportCommand::run() const {
-  const std::string why = Disk::whyNotWorkspaces(Disk::specsOf(workspace_, with_));
+  const std::vector<std::string> specs = Disk::specsOf(workspace_, with_);  // the workspace, then each --with
+  const std::string why = Disk::whyNotWorkspaces(specs);
   if (!why.empty()) return {"no-workspace", why};
-  api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::filesOf(Disk::specsOf(workspace_, with_)), api::Output::Model, "",
-                                                     jobs_, "", "", Disk::specsOf(workspace_, with_));
+  api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::filesOf(specs), api::Output::Model, "", jobs_, "", "", specs);
   const auto sink =
       drift::core::emit::SinkFactory::json(true);  // indented, as ds export has always printed it; written whole or not at all
   const service::Outcome outcome = workspace.run("hand-model", {}, *sink);
@@ -99,14 +99,14 @@ void RenderCommand::declare(CLI::App& sub) {
 }
 
 service::Outcome RenderCommand::run() const {
-  if (!Disk::isDirectory(input_)) return document();  // a render-IR document someone else produced
-  const std::string why = Disk::whyNotWorkspaces(Disk::specsOf(input_, with_));
+  if (!Disk::isDirectory(input_)) return document();                    // a render-IR document someone else produced
+  const std::vector<std::string> specs = Disk::specsOf(input_, with_);  // the workspace, then each --with
+  const std::string why = Disk::whyNotWorkspaces(specs);
   if (!why.empty()) return {"no-workspace", why};
   // the viewer shows the findings and what every step derives; a drawing, only what it draws (DS-376)
   const bool viewer = format_ == "html" || format_ == "json";
-  api::Workspace workspace =
-      api::Workspace::madeFor(metamodel_, Disk::filesOf(Disk::specsOf(input_, with_)), viewer ? api::Output::Viewer : api::Output::Drawing,
-                              diagram_, jobs_, input_, "", Disk::specsOf(input_, with_));
+  api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::filesOf(specs), viewer ? api::Output::Viewer : api::Output::Drawing,
+                                                     diagram_, jobs_, input_, "", specs);
   if (!viewer && diagram_.empty()) return {"bad-usage", "which diagram? ds query " + input_ + " diagrams lists them"};
   // every format is see-design's (DS-474): the structure in JSON, the scene and the IR indented for a reader and a
   // layout and its cells compact, a line after (DS-398); a drawing in svg or text and the page in the text sink, as
@@ -183,11 +183,12 @@ void QueryCommand::declare(CLI::App& sub) {
 }
 
 service::Outcome QueryCommand::run() const {
-  const std::string why = Disk::whyNotWorkspaces(Disk::specsOf(workspace_, with_));
+  const std::vector<std::string> specs = Disk::specsOf(workspace_, with_);  // the workspace, then each --with
+  const std::string why = Disk::whyNotWorkspaces(specs);
   if (!why.empty()) return {"no-workspace", why};
   // made for this question about this subject: it checks only what the question reads (DS-932)
-  api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::filesOf(Disk::specsOf(workspace_, with_)), api::Output::Answers,
-                                                     subject_, jobs_, "", question_, Disk::specsOf(workspace_, with_));
+  api::Workspace workspace =
+      api::Workspace::madeFor(metamodel_, Disk::filesOf(specs), api::Output::Answers, subject_, jobs_, "", question_, specs);
   // the answers (DS-126), described into the sink of their technology (DS-399): with --json the JSON sink (DS-398),
   // else the text sink
   const auto sink = drift::core::emit::SinkFactory::of(json_ ? "json" : "text", false);

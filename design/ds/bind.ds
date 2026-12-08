@@ -382,10 +382,10 @@ module ds {
       + refine(later: model::Entity) -> void
       + state(id: std::string, formula: model::Formula) -> void
       + artefact(written: std::string, at: driftcore@drift@core::finding::Location) -> std::string {   // its identity in the specs read
-        @requirement REQ-00901-1
+        @requirement REQ-00907-1
       }
       + refer(reference: Reference) -> void {   // an artefact's name qualified; one of a spec not read relates nothing
-        @requirement REQ-00902-1
+        @requirement REQ-00908-1
       }
       + noteMessage(message: Message) -> void
       + noteEvent(event: Event) -> void
@@ -482,7 +482,7 @@ module ds {
       }
       - static takesOne(type: model::FieldType) -> bool   // a field of one value, not a list (DS-616)
       - static artefactsNamed(patterns: std::string, ctx: BindContext, at: driftcore@drift@core::finding::Location) -> std::string {
-        @requirement REQ-00901-1                      // a diagram's include of an artefact names it in its spec
+        @requirement REQ-00907-1                      // a diagram's include of an artefact names it in its spec
       }
     }
     class FormulaBinder {                    // what a rule, a definition or a table says, as the model's formula (DS-356)

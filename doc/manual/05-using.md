@@ -132,6 +132,11 @@ ds check design --with ../driftcore/design    # driftspec's design and driftcore
   that form to name another spec's artefact; a bare `REQ-00349-1` is always your own spec's.
 - **A spec you did not give is not an error.** A name in it, or `driftcore:REQ-…` with driftcore
   not given, relates nothing and says nothing; a design read alone is complete.
+- **`ds query <workspace> specs` lists them**: each spec read with its folder, then every spec a
+  name points into that was not given. A misspelt spec is not reported, so it shows up in this
+  list instead, next to the one you meant.
+- **Two specs with one name are refused** (exit 2), with both folders named: give each a top
+  package that only it writes.
 
 ### Several files at once: `-j`
 
@@ -255,6 +260,7 @@ artefact is named by its id alone, with no package).
 | `coverage [file \| id]` | a file, an identity, or nothing | what is still open in a file, or of an entity and everything it holds |
 | `coupling` | nothing | which boxes depend on which, and through what |
 | `names` | nothing | the names that link nothing and look like one the design declares: a misspelt type or receiver |
+| `specs` | nothing | the specs read, each with its folder, then the specs names point into that were not given |
 | `walkthroughs [walkthrough]` | a walkthrough, or nothing | every walkthrough with its title, or the steps of one |
 
 In `relations`, `->` means the subject points at the other entity and `<-` that the other

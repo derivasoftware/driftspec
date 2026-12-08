@@ -22,9 +22,9 @@ class Disk {
   /// Every .ds file under `dir`, by its path, read whole as it is on the disk, in the order of their paths; a file that
   /// cannot be read fails, std::runtime_error "cannot read <path>".
   static api::Files files(const std::string& dir);
-  /// Every .ds file under each of `dirs`, the specs a command was given (REQ-00900-1): its workspace, then --with's.
+  /// Every .ds file under each of `dirs`, the specs a command was given (REQ-00906-1): its workspace, then --with's.
   static api::Files filesOf(const std::vector<std::string>& dirs);
-  /// The specs a command reads: its workspace, then those --with names, in that order (REQ-00900-1).
+  /// The specs a command reads: its workspace, then those --with names, in that order (REQ-00906-1).
   static std::vector<std::string> specsOf(const std::string& workspace, const std::vector<std::string>& with);
   /// Why one of `dirs` is not a workspace, the first that is not, as whyNoWorkspace says it; "" when each is one.
   static std::string whyNotWorkspaces(const std::vector<std::string>& dirs);

@@ -37,7 +37,7 @@ void AnnotationBinder::bind(TSNode node, const BindContext& ctx, const std::stri
           "@" + kind + " is no annotation the language knows (" + known + "); it is kept as a link nothing reads", ctx.locationOf(c)));
     }
     const std::string relation = relationOf(entity ? entity->kind : model::Kind::Class, spec);
-    // spec:ID, an artefact of another spec (REQ-00901-1): the spec's name is written before the target, with its colon
+    // spec:ID, an artefact of another spec (REQ-00907-1): the spec's name is written before the target, with its colon
     const std::string target = ctx.reader.fieldText(c, Field::spec) + ctx.reader.fieldText(c, Field::target);
     ctx.refer({from, target, scope, relation, spec.target, ctx.locationOf(c), "", {}});
   }
