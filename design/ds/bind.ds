@@ -56,6 +56,31 @@ module ds {
       + owns location: driftcore@drift@core::finding::Location
     }
 
+    requirement REQ-00914-1 {
+      status: draft
+      @refines REQ-00005-1
+      title: The binder shall write each definition's parameters, in the order written, among its fields, so the export carries them
+      text:
+        A definition's parameters are a field of it, parameters, written as a
+        names field reads back (reaches(a, b): "a, b"). The metamodel declares
+        the field, set by the syntax; the exporter writes it as any other.
+      rationale:
+        A host that reads the export and evaluates its rules (driftdomain's
+        dd, DS-960) applies a definition to as many arguments as it takes and
+        binds each to its parameter; without them every application reads as
+        one to a definition of no parameters.
+      tags: export, json, rules
+    }
+
+    verification VER-00914-1 {
+      status: draft
+      @requirement REQ-00914-1
+      title: An integration test confirms a definition's parameters are among its fields in the export, in the order written
+      method: test
+      tests:
+        tests/integration/drift/ds/exporter/test_export_of_a_design.cpp::TestExportOfADesign.ADefinitionsParametersAreAmongItsFields
+    }
+
     // ---- what the binder is, as requirements and the rules that hold them (DS-365) ---------------------------
     requirement REQ-00171-1 {
       tags: architecture, bind
