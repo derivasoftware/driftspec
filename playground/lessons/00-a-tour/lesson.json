@@ -240,15 +240,15 @@
       "write": {
         "file": "tour.ds",
         "end": true,
-        "text": "diagram T_Tour {\n  kind: tour\n  include: driftspec@drift@ds::cli::check\n  close: module\n  depth: 3\n}"
+        "text": "diagram T_Tour {\n  kind: tour\n  include: driftspec@drift@ds::cli::check\n  close: module\n}"
       },
       "at": {
         "pane": "T_Tour"
       },
       "shows": "T_Tour",
       "text": {
-        "en": "Diagrams are text too. I've just written this one in `tour.ds`: it asks for the same `ds check`, animated over the modules it goes through. It loads the files, checks them and writes the report.",
-        "es": "Los diagramas también son texto. Acabo de escribir este en `tour.ds`: pide el mismo `ds check`, pero animado sobre los módulos por los que pasa. Carga los ficheros, los comprueba y escribe el informe."
+        "en": "Diagrams are text too. I've just written this one in `tour.ds`: it asks for the same `ds check`, animated inside its module, with the modules it calls drawn as boxes. It reads the command, hands the files to be checked and writes the report.",
+        "es": "Los diagramas también son texto. Acabo de escribir este en `tour.ds`: pide el mismo `ds check`, animado dentro de su módulo, con los módulos a los que llama dibujados como cajas. Lee la orden, pasa los ficheros a comprobar y escribe el informe."
       },
       "done": {
         "ack": {
