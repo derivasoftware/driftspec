@@ -1,6 +1,7 @@
 #ifndef DRIFTSPEC_RENDER_CALLERSPROJECTOR_HPP
 #define DRIFTSPEC_RENDER_CALLERSPROJECTOR_HPP
 
+#include <map>
 #include <string>
 #include <vector>
 
@@ -27,6 +28,10 @@ class CallersProjector : public IProjector {
   drift::core::render::IrDocument tree(const std::vector<std::string>& targets, const query::Callers& callers) const;
   /// Shape (b): one container per stack, its frames from #0 at the top to its entry at the bottom.
   drift::core::render::IrDocument stacks(const std::vector<std::string>& targets, const query::Callers& callers) const;
+  /// The cycles among the functions `order` holds, read upwards through `callers` (DS-943): each function to the
+  /// strongly connected component it is in, found in one walk (Tarjan), so two functions share a number exactly when
+  /// each reaches the other. An arrow closes a cycle when its two ends share one.
+  static std::map<std::string, std::size_t> cyclesOf(const std::vector<std::string>& order, const query::Callers& callers);
   /// How a function is named in a box: its name, a method's or an operation's with its holder's.
   std::string nameOf(const std::string& id) const;
   /// What a function is in the reach: the target, an entry point, a public function, or nothing to say.
