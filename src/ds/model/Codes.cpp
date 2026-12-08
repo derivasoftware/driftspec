@@ -121,6 +121,10 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
       {Code::W_MSG_NOT_STATIC, "W-MSG-NOT-STATIC", Severity::warning,
        "A message calls a class's operation on the class itself, and the operation is not static.",
        "Make the operation static, or call it through an instance: a local, an attribute or a parameter."},
+      {Code::W_MSG_UNRESOLVED, "W-MSG-UNRESOLVED", Severity::warning,
+       "A message names an operation by a box of the design that its qualified name does not reach from where the "
+       "behaviour is: the box is written by a path that resolves from elsewhere.",
+       "Write the box by the path that reaches it from the behaviour's module, as the finding says."},
       {Code::W_ARG_TYPE, "W-ARG-TYPE", Severity::warning,
        "An argument does not fit the class its parameter expects: a value of a class that does not derive from it, or a literal. "
        "A type the design does not declare (int, str, std::string) is never compared.",
