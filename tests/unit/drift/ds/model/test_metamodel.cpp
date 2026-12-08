@@ -347,10 +347,10 @@ TEST_F(TestBuildCodes, ListsEveryCodeSyntaxFirst) {
   EXPECT_EQ(metamodel.codes()[0].code, "E-SYNTAX");
 }
 
-TEST_F(TestKnownAnnotations, AreTheAnnotationsThatMeanSomethingAndTheManualListsTwoRowsMore) {
+TEST_F(TestKnownAnnotations, AreTheAnnotationsThatMeanSomethingAndTheManualListsFourRowsMore) {
   const auto& known = metamodel.knownAnnotations();
   const auto& all = metamodel.annotations();
-  ASSERT_EQ(all.size(), known.size() + 2);
+  ASSERT_EQ(all.size(), known.size() + 4);
   for (std::size_t i = 0; i < known.size(); ++i) {
     EXPECT_EQ(all[i].name, known[i].name);
     EXPECT_EQ(known[i].name.rfind("@", 0), 0u) << known[i].name;
@@ -360,6 +360,9 @@ TEST_F(TestKnownAnnotations, AreTheAnnotationsThatMeanSomethingAndTheManualLists
   // any other word binds as the row the manual lists for it; the colon after an operation is no annotation
   EXPECT_EQ(metamodel.annotationOf("whatever").name, "@<any other word>");
   EXPECT_EQ(all[known.size()].name, "@<any other word>");
+  // a design kind in a requirement or a constraint names what satisfies or obeys it (REQ-00960-1)
+  EXPECT_EQ(all[known.size() + 1].relation, "satisfies");
+  EXPECT_EQ(all[known.size() + 2].relation, "constrained-by");
   EXPECT_EQ(all.back().name, ": <UC ID> after an operation");
 }
 

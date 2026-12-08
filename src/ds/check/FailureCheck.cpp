@@ -69,6 +69,7 @@ void FailureCheck::checkHandlers() {
           continue;
         }
         if (c->kind != model::Kind::Message) continue;
+        if (model_->callsUnread(child)) known = false;  // a call into a spec not read fails with what is not known (REQ-00961-1)
         if (!c->field("fails").empty()) possible.insert(c->field("fails"));
         for (const auto& r : index.from(child)) {
           if (r.kind != "calls") continue;
@@ -77,6 +78,7 @@ void FailureCheck::checkHandlers() {
           bool behaves = false;
           for (const auto& b : index.to(op->id)) behaves = behaves || b.kind == "behaviour-of";
           if (!behaves && op->fields.count("fails") == 0) known = false;  // says nothing of how it fails
+          if (!model_->failuresKnown(op->id)) known = false;              // reaches a spec not read (REQ-00961-1)
           for (const auto& f : splitTrimmed(op->field("escapes"), ',')) possible.insert(f);
         }
       }
@@ -112,7 +114,8 @@ void FailureCheck::checkFailures(const model::Entity& op) {
         op.location, op.id));
   }
   const bool behaviour = !model_->index().toOfKind(op.id, "behaviour-of").empty();
-  if (!behaviour) return;  // with no behaviour, the signature is what it fails with
+  if (!behaviour) return;                     // with no behaviour, the signature is what it fails with
+  if (!model_->failuresKnown(op.id)) return;  // it reaches a spec not read: what escapes is not all known (REQ-00961-1)
   for (const auto& name : declared) {
     if (escaping.count(name)) continue;
     found_.push_back(context_->metamodel().finding(model::Code::W_FAILURE_UNREACHED,

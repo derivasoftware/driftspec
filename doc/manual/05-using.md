@@ -135,6 +135,12 @@ ds check design --with ../driftcore/design    # driftspec's design and driftcore
 - **`ds query <workspace> specs` lists them**: each spec read with its folder, then every spec a
   name points into that was not given. A misspelt `spec:ID` prefix is not reported, so it shows up
   in this list instead, next to the one you meant.
+- **Link your requirements to another spec's parts from your side**: in a requirement or a
+  constraint, write the part's kind and its whole name, `@class driftcore@drift@core::finding::Finding`.
+  Nothing is copied. With that spec given, the part must be of that kind; not given, the link
+  relates nothing and says nothing.
+- **What you cannot know is not a finding.** A rule that names a spec not given is not decided;
+  a call into one fails with what is not known, so no failure it might raise is "unreached".
 - **Two specs with one name are refused** (exit 2), with both folders named: give each a top
   package that only it writes.
 
