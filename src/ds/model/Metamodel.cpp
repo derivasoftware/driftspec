@@ -533,6 +533,13 @@ AnnotationSpec Metamodel::buildOtherAnnotation() {
 std::vector<AnnotationSpec> Metamodel::buildAnnotations() const {
   std::vector<AnnotationSpec> all = known_;
   all.push_back(other_);
+  // written in a requirement or a constraint, a design kind names what satisfies or obeys it, in any spec (REQ-00960-1)
+  all.push_back({"@<kind> in a requirement", "satisfies",
+                 "names the design entity of that kind that satisfies the requirement, in any spec: @class p@m::X, @module p@m, "
+                 "@function p@m::f; a template without its arity; the relation @requirement makes written in the entity"});
+  all.push_back({"@<kind> in a constraint", "constrained-by",
+                 "names the design entity of that kind that obeys the constraint, in any spec; the relation @constraint makes "
+                 "written in the entity"});
   all.push_back({": <UC ID> after an operation", "realises", "not an annotation: an interface operation realises the use case it names"});
   return all;
 }

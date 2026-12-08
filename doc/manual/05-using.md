@@ -85,6 +85,9 @@ $ ds check library
   `Library` of the module `books` of the package `lib`.
 - **A field** is `+|- [owns | refs | shares] [many | optional] name: Type [= default]`; `owns`
   is the default, and a type the design declares links the class to it.
+- **A parameter** is `name: Type [= default]`, as the code writes it: `run(cmd: str, timeout: int = 30)`. A call
+  may leave out a parameter with a default, so `run(cmd)` and `run(cmd, 10)` are both calls of it. A default may
+  stand before a parameter with none, as Python's `f(a=1, *, b)` does: ds takes it as written.
 - **A sequence is written beside its method's class**, `sequence Library::borrow`: `self ->`
   calls, `fail` and `return` end it. In `opt <prose> / lent { }` the prose is the condition, and the
   optional `/ lent` names that path as a scenario. Each side of an `alt` is written the same;
@@ -133,8 +136,14 @@ ds check design --with ../driftcore/design    # driftspec's design and driftcore
 - **A spec you did not give is not an error.** A name in it, or `driftcore:REQ-…` with driftcore
   not given, relates nothing and says nothing; a design read alone is complete.
 - **`ds query <workspace> specs` lists them**: each spec read with its folder, then every spec a
-  name points into that was not given. A misspelt spec is not reported, so it shows up in this
-  list instead, next to the one you meant.
+  name points into that was not given. A misspelt `spec:ID` prefix is not reported, so it shows up
+  in this list instead, next to the one you meant.
+- **Link your requirements to another spec's parts from your side**: in a requirement or a
+  constraint, write the part's kind and its whole name, `@class driftcore@drift@core::finding::Finding`.
+  Nothing is copied. With that spec given, the part must be of that kind; not given, the link
+  relates nothing and says nothing.
+- **What you cannot know is not a finding.** A rule that names a spec not given is not decided;
+  a call into one fails with what is not known, so no failure it might raise is "unreached".
 - **Two specs with one name are refused** (exit 2), with both folders named: give each a top
   package that only it writes.
 

@@ -20,6 +20,7 @@ module ds {
       + multiplicity: std::string
       + args: std::vector<std::string>
       + soft: bool                           // read out of a type, a base or a bound: text when nobody designs it (DS-18)
+      + reversed: bool                       // written at the other end, @class X in a requirement: from what it resolves to, to the writer (REQ-00960-1)
     }
 
     // one name a type's text holds, with the arguments of a bracket right after it (DS-18)
@@ -442,8 +443,12 @@ module ds {
       + bind(node: TSNode, ctx: BindContext, from: std::string, scope: std::string) -> void {
         @requirement REQ-00044-1
         @requirement REQ-00114-1
+        @requirement REQ-00960-1                // @class X in a requirement: a reference written at the other end
       }
       - static relationOf(from: model::Kind, spec: model::AnnotationSpec) -> std::string
+      - static realiserRelation(metamodel: model::Metamodel, word: std::string, writer: model::Kind) -> std::string {
+        @requirement REQ-00960-1                // satisfies in a requirement, constrained-by in a constraint; "" for no design kind
+      }
     }
     class DiagramBinder : INodeBinder {      // a diagram: its fields and the table its clauses say (DS-356)
       - refs fields_: FieldBinder

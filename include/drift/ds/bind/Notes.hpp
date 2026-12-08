@@ -23,6 +23,8 @@ struct Reference {
   /// a name read out of a type, a base or a bound: it relates only to what the design declares, and is
   /// text otherwise, with no expected node and no finding (DS-18)
   bool soft = false;
+  /// written at the other end (@class X in a requirement): the relation goes from what the name resolves to, to `from`
+  bool reversed = false;
 };
 
 /// A message of a behaviour: `from -> to.op(args) -> result`, checked against the static

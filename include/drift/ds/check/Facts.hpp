@@ -129,6 +129,8 @@ class Facts {
   void reading() const { ++readers_; }
   void done() const { --readers_; }
 
+  /// Whether a name as a rule writes it points into a spec that was not read (REQ-00961-1).
+  bool intoUnread(const std::string& written) const { return model_.specs().namesUnread(written); }
   /// The formulas of the model, by the identity of the rule, definition or table that writes each.
   const std::map<std::string, model::Formula>& formulas() const { return model_.formulas(); }
   /// Whether an entity is declared and of a kind of the language.

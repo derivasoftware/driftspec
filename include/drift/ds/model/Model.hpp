@@ -53,10 +53,12 @@ enum class Kind {
 class Metamodel;
 
 /// One declared (or expected, R6) entity of the workspace.
-/// One parameter as the binder read it: its name and its type as written (a template's: its name and bound).
+/// One parameter as the binder read it: its name and its type as written (a template's: its name and bound), and the
+/// default a call may leave it as, as written; "" when it has none (DS-333).
 struct Param {
   std::string name;
   std::string type;
+  std::string defaultValue;
 };
 
 /// One transition of a state machine as it is written (DS-384): from a state to another on an event, with the guard
@@ -103,6 +105,10 @@ struct Entity {
   bool expected = false;  ///< referenced somewhere but declared nowhere
 
   bool has(const std::string& flag) const;
+  /// The parameters a call must pass: those written with no default (DS-333).
+  int required() const;
+  /// Whether argc arguments are a call of it: at least its required parameters, at most all of them (DS-333).
+  bool takes(int argc) const;
   /// The value of a field; "" when it does not carry it.
   const std::string& field(const std::string& key) const;
   /// Whether a field is written as a whole number an int holds (`depth: 3`), read into out_number: the one
@@ -204,6 +210,19 @@ class Model {
   }
   /// The specs written names point into and that were not read, by name (REQ-00910-1).
   const std::set<std::string>& unread() const { return unread_; }
+  /// A message whose call goes into a spec that was not read: what it calls, and so what it fails with, is unknown
+  /// (REQ-00961-1).
+  void callUnread(const std::string& message) { callsUnread_.insert(message); }
+  bool callsUnread(const std::string& message) const { return callsUnread_.count(message) > 0; }
+  /// whether any call reaches into a spec not read: a design read alone or whole has none (REQ-00961-1)
+  bool anyCallUnread() const { return !callsUnread_.empty(); }
+  /// An operation whose behaviour reaches such a call: the failures that escape it are not all known (REQ-00961-1).
+  void failuresUnknown(const std::string& operation) { failuresUnknown_.insert(operation); }
+  bool failuresKnown(const std::string& operation) const { return failuresUnknown_.count(operation) == 0; }
+  /// An artefact whose @<kind> link (@class X in a requirement) names an entity of a spec that was not read: satisfied there, as far as
+  /// anyone can tell, so never "unrealised" (REQ-00961-1).
+  void satisfiedUnread(const std::string& artefact) { satisfiedUnread_.insert(artefact); }
+  const std::set<std::string>& satisfiedUnread() const { return satisfiedUnread_; }
   /// An entity enters the model, or meets the one it keeps under that identity (R6, DS-222): what the model
   /// keeps comes back to be read. Only annotate and refine change it afterwards (DS-346).
   /// The entity is kept as it is handed: a caller that gives it up (a temporary, a std::move) hands it over, uncopied
@@ -282,10 +301,17 @@ class Model {
   std::map<std::string, std::vector<Breach>> breaches_;
   std::map<std::string, Tabulated> tables_;
   mutable Indexed indexed_;  ///< kept in step by declare, relate and rename; its tree is built when asked
+  /// the specs it was read from (REQ-00906-1): one, unnamed, unless a workspace was given others
   Specs specs_;
-  std::set<std::string> unread_;  ///< the specs names point into that were not read (REQ-00910-1)              ///< the specs it was read
-                                  ///< from (REQ-00906-1): one, unnamed, unless a workspace was given others
-  mutable Derived derived_;       ///< readers' answers, dropped on an entity or relation change, never copied or moved (DS-926)
+  /// the specs written names point into that were not read (REQ-00910-1)
+  std::set<std::string> unread_;
+  /// the messages whose call goes into a spec that was not read (REQ-00961-1)
+  std::set<std::string> callsUnread_;
+  /// the operations whose escaping failures are not all known (REQ-00961-1)
+  std::set<std::string> failuresUnknown_;
+  /// the artefacts a link names a realiser for in a spec that was not read (REQ-00961-1)
+  std::set<std::string> satisfiedUnread_;
+  mutable Derived derived_;  ///< readers' answers, dropped on an entity or relation change, never copied or moved (DS-926)
 };
 
 }  // namespace model

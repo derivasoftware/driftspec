@@ -20,6 +20,12 @@ bool Entity::has(const std::string& flag) const {
   return false;
 }
 
+int Entity::required() const {
+  return static_cast<int>(std::count_if(params.begin(), params.end(), [](const Param& p) { return p.defaultValue.empty(); }));
+}
+
+bool Entity::takes(int argc) const { return argc >= required() && argc <= static_cast<int>(params.size()); }
+
 const std::string& Entity::field(const std::string& key) const {
   static const std::string kNone;  // no copy for a field read, written or not (DS-345)
   const auto found = fields.find(key);

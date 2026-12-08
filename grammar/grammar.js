@@ -196,7 +196,9 @@ module.exports = grammar({
     visibility: $ => choice('+', '-', '#'),
     parameters: $ => seq('(', optional(seq($.parameter, repeat(seq(',', $.parameter)))), ')'),
     // *args and **kwargs are names like any other: the stars are part of the text (DS-18)
-    parameter: $ => seq(field('name', choice($.name, alias($.starred_name, $.name))), optional(seq(':', field('type', $.type)))),
+    // a default is written as an attribute's is: name: type = default, the parameter a call may leave out (DS-333)
+    parameter: $ => seq(field('name', choice($.name, alias($.starred_name, $.name))), optional(seq(':', field('type', $.type))),
+      optional(seq('=', field('default', $.default_value)))),
     starred_name: $ => token(seq(choice('*', '**'), NAME)),
     default_value: $ => choice($.number, $.string, 'true', 'false', $.qualified_name),
     // a transition's guard, as UML writes it; kept as text until a state machine asks for more

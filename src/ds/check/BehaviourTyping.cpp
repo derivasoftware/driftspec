@@ -78,15 +78,19 @@ void BehaviourTyping::call(const model::Entity& msg, const model::Entity& op, co
   model_->relate({"calls", msg.id, op.id, message.location, ""});
   // seen from who sends it: the sender written, or the behaviour itself (DS-232)
   context_->checkVisibility(msg.field("from-type").empty() ? msg.scope : msg.field("from-type"), op.id, message.location);
-  const int expected = static_cast<int>(op.params.size());
-  if (expected != message.argc) {
+  // a parameter written with a default may be left out: a call passes at least the others and at most all (DS-333)
+  const int most = static_cast<int>(op.params.size());
+  const int least = op.required();
+  const bool taken = op.takes(message.argc);
+  if (!taken) {
     // the subject is the operation: the sentence is about what it takes, not about the behaviour that calls it (DS-478)
-    context_->report(context_->metamodel().finding(model::Code::E_MSG_ARITY,
-                                                   op.id + " takes " + std::to_string(expected) + " parameter" +
-                                                       (expected == 1 ? "" : "s") + ", " + std::to_string(message.argc) + " given",
-                                                   message.location, op.id));
+    const std::string expected = least == most ? std::to_string(most) : std::to_string(least) + " to " + std::to_string(most);
+    context_->report(context_->metamodel().finding(
+        model::Code::E_MSG_ARITY,
+        op.id + " takes " + expected + " parameter" + (most == 1 ? "" : "s") + ", " + std::to_string(message.argc) + " given",
+        message.location, op.id));
   }
-  if (expected == message.argc) checkArguments(msg, op, message);
+  if (taken) checkArguments(msg, op, message);
   const auto returns = op.fields.find("returns");
   if (returns != op.fields.end()) {
     model_->annotate(msg.id, "result_type", returns->second);
@@ -188,7 +192,10 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
     if (callStatic(*seq, *msg, message, home)) return;
     // a function nobody designs (subprocess::run, a library's helper) is text: no relation, no finding; so is a
     // qualified call from a class's behaviour. Only a bare call on self still asks the class (DS-18)
-    if (function || message.op.find("::") != std::string::npos) return;
+    if (function || message.op.find("::") != std::string::npos) {
+      if (model_->specs().mentionsUnread(message.op)) model_->callUnread(msg->id);  // into a spec not read (REQ-00961-1)
+      return;
+    }
   }
   // the participant: self, or a name of the behaviour's context (B3)
   std::string typeId;
@@ -198,10 +205,17 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
   } else {
     std::pair<std::string, std::string> value;
     if (typeOfName(*seq, cls, *subject, message.to, &value, &transient)) {
+      if (model_->specs().mentionsUnread(value.first)) {  // a type of a spec not read: what it offers is unknown (REQ-00961-1)
+        model_->callUnread(msg->id);
+        return;
+      }
       typeId = value.first.empty() ? "" : resolver_->resolveTypeText(value.first, value.second);
     } else {
       typeId = namedEntity(message.to, home);  // a box, an interface or a class named as such is the participant (DS-232)
-      if (typeId.empty()) return;              // a receiver nobody designs is text: no relation, no finding (DS-18)
+      if (typeId.empty()) {                    // a receiver nobody designs is text: no relation, no finding (DS-18)
+        if (model_->specs().mentionsUnread(message.to)) model_->callUnread(msg->id);
+        return;
+      }
     }
   }
   if (typeId.empty()) return;  // a primitive or an unknown spelling: nothing to check
