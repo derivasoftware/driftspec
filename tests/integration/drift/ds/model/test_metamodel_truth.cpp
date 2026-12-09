@@ -52,10 +52,13 @@ class TestMetamodelTruth : public ::testing::Test {
     return rule[0] == '_' || (rule.size() > 5 && rule.compare(rule.size() - 5, 5, "_body") == 0);
   }
 
-  // a loop, an alt, an opt, an attempt and its handlers are written by their own rules and are each a
-  // frame of the model (DS-172, DS-187)
+  // a loop, an alt, an opt, an attempt and its handlers, and a group are written by their own rules and are each a
+  // frame of the model (DS-172, DS-187, DDEV-1697)
   static std::string kindOfRule(const std::string& rule) {
-    return rule == "alt" || rule == "else_if" || rule == "opt" || rule == "loop" || rule == "attempt" || rule == "handler" ? "frame" : rule;
+    return rule == "alt" || rule == "else_if" || rule == "opt" || rule == "loop" || rule == "attempt" || rule == "handler" ||
+                   rule == "group"
+               ? "frame"
+               : rule;
   }
 
   // the rules a kind is written in, seen through the lists, bodies and frames between them

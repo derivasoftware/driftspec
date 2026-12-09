@@ -176,6 +176,12 @@ class TestCompletionFitsThePlace:
         labels = self.labels(shop, "opt the warehouse does not hold it", "          self -> ")
         assert labels["counter"] == "attribute"
 
+    def test_in_a_group_still_its_names(self, shop):
+        path, text, s = shop
+        grouped = text.replace("opt the warehouse does not hold it / sold-out {", "group the warehouse does not hold it {")
+        labels = self.labels((path, grouped, s), "group the warehouse does not hold it", "          self -> ")
+        assert labels["counter"] == "attribute"
+
     def test_elsewhere_as_before(self, shop):
         labels = self.labels(shop, "module desk", "    ")
         assert "class" in labels and labels.get("Desk") == "class"

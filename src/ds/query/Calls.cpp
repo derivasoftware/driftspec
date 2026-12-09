@@ -155,6 +155,7 @@ std::string Calls::fragmentOf(const model::Entity& frame) const {
     return first ? "" : "[else]";
   }
   if (kind == "alt" || kind == "attempt") return "";  // its branches, or its handlers, say what each holds
+  if (kind == "group") return "";                     // a name for a stretch, not a guard: every path runs it (DDEV-1697)
   if (kind == "handler" && scenario.empty()) return "[on " + frame.field("failure") + "]";
   if (!scenario.empty()) return "[" + scenario + "]";
   return condition.empty() ? "" : "[" + condition + "]";

@@ -209,9 +209,9 @@ std::vector<KindSpec> Metamodel::build() {
                {},
                {Kind::Sequence, Kind::Frame}});
   k.push_back({Kind::Frame,
-               "a loop, alt, opt or attempt around the steps it holds, in the order written; an alt holds its sides as "
+               "a loop, alt, opt, attempt or group around the steps it holds, in the order written; an alt holds its sides as "
                "branches, an attempt its handlers",
-               {syntax("kind", FieldType::Name, "loop, alt, opt, attempt, branch for a side of an alt, handler of an attempt"),
+               {syntax("kind", FieldType::Name, "loop, alt, opt, attempt, group, branch for a side of an alt, handler of an attempt"),
                 syntax("condition", FieldType::Text, "its guard, as prose"),
                 syntax("failure", FieldType::Name, "the failure a handler handles: on <Failure>"),
                 syntax("scenario", FieldType::Name, "the scenario a loop, an opt or a branch names")},

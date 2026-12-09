@@ -43,7 +43,7 @@ SENT = re.compile(r"^\s*(?:[\w.]+\s+)?->\s*\w*$")
 OPENS = re.compile(r"^\s*sequence\s+([\w@:.-]+)")
 LOCAL = re.compile(r"^\s*local\s+(\w+)\s*:")
 # the frames a sequence holds: a block of one of them is still inside the sequence
-FRAME = re.compile(r"^\s*(?:\}\s*)?(?:opt|alt|else|loop|attempt|on)\b")
+FRAME = re.compile(r"^\s*(?:\}\s*)?(?:opt|alt|else|loop|attempt|group|on)\b")
 # The relation each annotation makes: what it may name is what the metamodel says that relation goes to.
 ANNOTATIONS = {"requirement": "satisfies", "refines": "refines", "constraint": "constrained-by", "interface": "realises",
                "consumes": "consumes", "verification": "exercised-by"}

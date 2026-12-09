@@ -217,7 +217,7 @@ module.exports = grammar({
     sequence: $ => seq('sequence', field('subject', $.qualified_name), optional(field('overload', $.overload_types)),
       optional(seq('/', field('scenario', $.name))), '{', repeat($._sequence_item), '}'),
     overload_types: $ => seq('(', optional(seq($.type, repeat(seq(',', $.type)))), ')'),
-    _sequence_item: $ => choice($.field, $.annotation, $.participant, $.local, $.message, $.return, $.fail, $.loop, $.alt, $.opt, $.attempt),
+    _sequence_item: $ => choice($.field, $.annotation, $.participant, $.local, $.message, $.return, $.fail, $.loop, $.alt, $.opt, $.attempt, $.group),
     participant: $ => seq('participant', field('name', $.name), ':', field('type', $.type)),  // kept for older files: the same as local
     local: $ => seq('local', field('name', $.name), ':', field('type', $.type)),
     message: $ => seq(
@@ -248,6 +248,8 @@ module.exports = grammar({
     _branch_name: $ => seq('/', field('scenario', $.name)),
     // what the steps of an attempt may fail with, each handled on its own: resolved, translated
     // into another failure, or let go by not being named (DS-187)
+    // a stretch of steps named in prose, that always happens: no condition, no branch, no scenario (DDEV-1697)
+    group: $ => seq('group', field('condition', $.condition), '{', repeat($._sequence_item), '}'),
     attempt: $ => seq('attempt', '{', repeat($._sequence_item), '}', repeat1($.handler)),
     handler: $ => seq('on', field('failure', $.qualified_name), optional($._branch_name), '{', repeat($._sequence_item), '}'),
     // prose; a slash starts the scenario's name only when a space follows it: `the ratio a/b` and `/tmp` stay prose (DS-224)

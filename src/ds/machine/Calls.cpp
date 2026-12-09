@@ -71,7 +71,8 @@ void Calls::walkFrame(const model::Entity& sequence, const std::string& id, May&
   } else {
     May inside = may;
     walk(sequence, id, inside, found);
-    after = either(may, inside);
+    // a group always happens (DDEV-1697); a loop or an opt may not
+    after = model_.find(id)->field("kind") == "group" ? inside : either(may, inside);
   }
   may = after;
 }

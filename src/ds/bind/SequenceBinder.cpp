@@ -102,7 +102,7 @@ void SequenceBinder::bindSteps(const BindContext& ctx, TSNode node, const model:
           {sequenceId, m.id, m.fields["to"], m.fields["op"], argc, loc, TreeReader::is(c, "return") || TreeReader::is(c, "fail")});
       ++out_order;
     } else if (TreeReader::is(c, "loop") || TreeReader::is(c, "alt") || TreeReader::is(c, "opt") || TreeReader::is(c, "attempt") ||
-               TreeReader::is(c, "handler")) {
+               TreeReader::is(c, "handler") || TreeReader::is(c, "group")) {
       model::Entity f;
       f.kind = model::Kind::Frame;
       f.id = sequenceId + "::f" + std::to_string(out_frames++);
@@ -174,7 +174,7 @@ void SequenceBinder::bind(TSNode c, const BindContext& ctx) const {
     for (uint32_t j = 0; j < n; ++j) {
       TSNode s = ts_node_named_child(node, j);
       if (TreeReader::is(s, "loop") || TreeReader::is(s, "alt") || TreeReader::is(s, "opt") || TreeReader::is(s, "attempt") ||
-          TreeReader::is(s, "handler") || TreeReader::is(s, "else_if"))
+          TreeReader::is(s, "handler") || TreeReader::is(s, "else_if") || TreeReader::is(s, "group"))
         pending.push_back(s);
       if (!TreeReader::is(s, "local") && !TreeReader::is(s, "participant")) continue;
       const std::string name = ctx.reader.fieldText(s, Field::name);
