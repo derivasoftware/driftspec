@@ -47,9 +47,8 @@ Specs Specs::of(const std::vector<std::string>& folders, const std::map<std::str
   std::vector<std::size_t> given;  // the place in `starts` of each root
   std::set<std::filesystem::path> seen;
   for (std::size_t i = 0; i < starts.size(); ++i) {
-    std::filesystem::path folder = std::filesystem::weakly_canonical(std::filesystem::absolute(starts[i]));
-    if (!folder.has_filename()) folder = folder.parent_path();
-    if (!seen.insert(folder).second) continue;
+    // driftcore's rule for a root's folder, so a folder given twice is deduped as the Workspace would refuse it (DS-1012)
+    if (!seen.insert(drift::core::workspace::Workspace::normalFolder(starts[i])).second) continue;
     unnamed.push_back({"spec" + std::to_string(i), starts[i]});
     given.push_back(i);
   }
