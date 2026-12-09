@@ -334,8 +334,10 @@ module ds {
       - static shownIn(document: scene::SceneDocument) -> std::map<std::string, std::set<std::string>>   // a member counts for its box
       - static requirement(document: scene::SceneDocument, r: scene::Requirement, shown: std::map<std::string, std::set<std::string>>, depth: int) -> std::string
       - static figure(d: scene::DiagramView, drawing: std::string, shows: std::set<std::string>) -> std::string
+      - static layout() -> std::string   // its own layout over the viewer's colours and fonts
       - static escape(text: std::string) -> std::string
-      - static anchor(prefix: std::string, id: std::string) -> std::string
+      - static anchor(prefix: std::string, id: std::string) -> std::string   // each identity its own
+      - static unrepeated(drawing: std::string, seen: std::set<std::string>) -> std::string   // each stylesheet once
     }
 
     // ---- what each factory makes (DS-451: a factory names its products) -----------------------

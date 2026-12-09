@@ -33,10 +33,14 @@ class ReportPage : public drift::core::format::IFormat<scene::SceneDocument> {
                                  const std::map<std::string, std::set<std::string>>& shown, int depth);
   /// One diagram as a figure: its drawing and the requirements it shows.
   static std::string figure(const scene::DiagramView& d, const std::string& drawing, const std::set<std::string>& shows);
+  /// The page's own layout, over the viewer's colours and fonts: the look it is handed stays the viewer's.
+  static const std::string& layout();
   /// Text as HTML holds it.
   static std::string escape(const std::string& text);
-  /// An identity as an anchor holds it.
+  /// An identity as an anchor holds it, each identity its own.
   static std::string anchor(const std::string& prefix, const std::string& id);
+  /// A drawing without the stylesheets the page already carries: each distinct one is kept once, where first met.
+  static std::string unrepeated(const std::string& drawing, std::set<std::string>& seen);
 };
 
 }  // namespace format

@@ -98,6 +98,18 @@ TEST_F(TestReportPage, EveryDrawingIsAFigureOnceEvenOneTheSceneDoesNotList) {
   EXPECT_EQ(count(h, "<svg id=\"drawn-run\">"), 1u);
 }
 
+TEST_F(TestReportPage, EachDiagramHasItsOwnAnchorAndEachStylesheetOfTheDrawingsIsCarriedOnce) {
+  document.diagrams.clear();
+  const std::string style = "<style>.pr-diagram{fill:none}</style>";
+  options.drawings = {{"A.B", "<svg id=\"one\">" + style + "</svg>"},
+                      {"A/B", "<svg id=\"two\">" + style + "<style>.other{}</style></svg>"}};
+  const std::string h = page();
+  EXPECT_EQ(count(h, "<figure id=\"d-A.2eB\""), 1u);  // . and / would both have been .
+  EXPECT_EQ(count(h, "<figure id=\"d-A.2fB\""), 1u);
+  EXPECT_EQ(count(h, style), 1u);  // the page holds it once, for every drawing
+  EXPECT_EQ(count(h, "<style>.other{}</style>"), 1u);
+}
+
 TEST_F(TestReportPage, ItIsOnePageInTheLookItIsHandedWithEveryTextEscaped) {
   const std::string h = page();
   EXPECT_EQ(h.rfind("<!doctype html>", 0), 0u);

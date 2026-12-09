@@ -2759,6 +2759,7 @@ module ds {
           tests/integration/drift/ds/format/test_report_page.cpp::TestReportPage.ARequirementSaysWhatVerifiesItAndLinksTheDiagramsThatShowItAMemberCountingForItsBox
           tests/integration/drift/ds/format/test_report_page.cpp::TestReportPage.EveryDrawingIsAFigureOnceEvenOneTheSceneDoesNotList
           tests/integration/drift/ds/format/test_report_page.cpp::TestReportPage.ItIsOnePageInTheLookItIsHandedWithEveryTextEscaped
+          tests/integration/drift/ds/format/test_report_page.cpp::TestReportPage.EachDiagramHasItsOwnAnchorAndEachStylesheetOfTheDrawingsIsCarriedOnce
       }
     }
 

@@ -11,10 +11,9 @@ namespace drift {
 namespace ds {
 namespace format {
 
-namespace {
-
 // the page's own layout, over the viewer's colours and fonts (var(--bg), var(--fg), ...): the look is the viewer's
-const char* const kLayout = R"CSS(
+const std::string& ReportPage::layout() {
+  static const std::string css = R"CSS(
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--sans)}
 header,main{max-width:1060px;margin:0 auto;padding:0 28px}
@@ -49,8 +48,8 @@ figcaption b{font:600 14px var(--mono)}
 figure svg{max-width:100%;height:auto}
 @media print{body{background:none}article,figure{break-inside:avoid}nav{display:none}}
 )CSS";
-
-}  // namespace
+  return css;
+}
 
 std::string ReportPage::name() const { return "report"; }
 
@@ -60,9 +59,38 @@ std::string ReportPage::escape(const std::string& text) {
   return out;
 }
 
+// letters, digits, - and _ as they are, any other byte as . and its two hex digits: two identities never share an anchor
 std::string ReportPage::anchor(const std::string& prefix, const std::string& id) {
+  static const char* const hex = "0123456789abcdef";
   std::string out = prefix;
-  for (const char c : id) out += std::isalnum(static_cast<unsigned char>(c)) || c == '-' || c == '_' ? c : '.';
+  for (const char c : id) {
+    const auto b = static_cast<unsigned char>(c);
+    if (std::isalnum(b) || c == '-' || c == '_') {
+      out += c;
+    } else {
+      out += '.';
+      out += hex[b >> 4];
+      out += hex[b & 15];
+    }
+  }
+  return out;
+}
+
+// a stylesheet inside an HTML page holds for the whole page: each drawing carries render's, and the page keeps each
+// distinct one once, where it is first met
+std::string ReportPage::unrepeated(const std::string& drawing, std::set<std::string>& seen) {
+  std::string out = drawing;
+  for (size_t at = out.find("<style"); at != std::string::npos;) {
+    const size_t end = out.find("</style>", at);
+    if (end == std::string::npos) break;
+    const size_t past = end + 8;
+    if (!seen.insert(out.substr(at, past - at)).second) {
+      out.erase(at, past - at);
+      at = out.find("<style", at);
+    } else {
+      at = out.find("<style", past);
+    }
+  }
   return out;
 }
 
@@ -167,7 +195,7 @@ std::string ReportPage::write(const scene::SceneDocument& document, const drift:
   std::string h =
       "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" "
       "content=\"width=device-width,initial-scale=1\"><title>" +
-      escape(title) + "</title><style>" + kLayout + "</style><style>" + style + "</style></head><body>";
+      escape(title) + "</title><style>" + layout() + "</style><style>" + style + "</style></head><body>";
   h += "<header><h1>" + escape(title) + "</h1><p class=\"meta\">" + counts +
        "</p><nav><a href=\"#requirements\">Requirements</a><a href=\"#diagrams\">Diagrams</a></nav></header><main>";
 
@@ -186,11 +214,12 @@ std::string ReportPage::write(const scene::SceneDocument& document, const drift:
   std::map<std::string, const scene::DiagramView*> views;
   for (const auto& d : document.diagrams) views[d.name] = &d;
   h += "</section><section id=\"diagrams\"><h2>Diagrams</h2>";
+  std::set<std::string> styles;  // the drawings' stylesheets met so far
   for (const auto& [name, drawing] : options.drawings) {
     const auto v = views.find(name);
     const scene::DiagramView d = v != views.end() ? *v->second : scene::DiagramView{name, "", {}};
     const auto s = shows.find(name);
-    h += figure(d, drawing, s == shows.end() ? std::set<std::string>{} : s->second);
+    h += figure(d, unrepeated(drawing, styles), s == shows.end() ? std::set<std::string>{} : s->second);
   }
   return h + "</section></main></body></html>\n";
 }
