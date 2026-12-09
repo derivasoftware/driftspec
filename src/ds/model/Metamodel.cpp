@@ -201,6 +201,7 @@ std::vector<KindSpec> Metamodel::build() {
                 syntax("scenario", FieldType::Name, "the scenario of the callee it follows"),
                 derived("type", FieldType::Type, "the type of its target"),
                 derived("from-type", FieldType::Type, "who sends it, when the sender is written"),
+                derived("from-outside", FieldType::Name, "the sender written, when the behaviour does not see it and nobody designs it"),
                 derived("result_type", FieldType::Type, "the type of its result"),
                 derived("result_scope", FieldType::Name, "where that type resolves"),
                 holdingIdentity(derived("expands", FieldType::Name, "the sequence it expands to")),

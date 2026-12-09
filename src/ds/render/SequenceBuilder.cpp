@@ -226,10 +226,13 @@ std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& s
     }
     const std::string to = m->field("to");
     const std::string typeId = m->field("type");
-    // who sends is the sender written, a participant like any other; the subject when none is (DS-232)
+    // who sends is the sender written, a participant like any other, typed or not; the subject when none is (DS-232). A
+    // sender the behaviour does not see and nobody designs stands outside: a lifeline of its own drawn as an actor, as
+    // the test that tells a story (DDEV-1696)
     const std::string sender = m->field("from");
-    const std::string from =
-        sender.empty() || sender == "self" || m->field("from-type").empty() ? selfLine : lineOf(m->field("from-type"), sender, seq.id);
+    const std::string from = sender.empty() || sender == "self"  ? selfLine
+                             : !m->field("from-outside").empty() ? lifeline(sender, sender, "actor")
+                                                                 : lineOf(m->field("from-type"), sender, seq.id);
     std::string target = selfLine;
     const std::string box = closedAround(typeId);
     // a call on self from a method drawn on an object's lifeline (server: pool_server) stays on that lifeline: it is

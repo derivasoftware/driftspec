@@ -182,6 +182,11 @@ diagram SEQ_Lifted {                     // the detail, lifted onto the same box
   close: package
 }
 
+diagram SEQ_Clashes {                    // what clashes with the level below, and a sender nobody designs (DDEV-1696)
+  kind: sequence
+  include: UC-00002-1
+}
+
 diagram SEQ_Sales {                      // the scenario of a box
   kind: sequence
   include: shop@sales
