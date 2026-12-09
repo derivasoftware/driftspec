@@ -3900,7 +3900,8 @@
               "derived-stereotypes",
               "design",
               "verifications",
-              "stacks"
+              "stacks",
+              "rules"
             ]
           },
           {

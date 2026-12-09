@@ -1,8 +1,12 @@
 #include "drift/ds/render/ClassProjector.hpp"
 
 #include <algorithm>
+#include <map>
+#include <set>
+#include <string>
 #include <tuple>
 #include <utility>
+#include <vector>
 
 #include "drift/core/text/Text.hpp"
 #include "drift/ds/query/ClassBoxes.hpp"
@@ -82,6 +86,31 @@ drift::core::render::IrDocument ClassProjector::project(const model::Entity& ent
     placed.insert(box.id);
   }
 
+  // with `show: rules`, the rules that speak of each box drawn and the ones it breaks (DS-1023): an entity a rule's
+  // ranges cover, or the first binding of a breach, counts for the nearest box drawn that holds it, as the map lands it
+  std::map<std::string, std::set<std::string>> speaking, breaking;
+  if (shows("rules")) {
+    auto boxOf = [&](std::string s) {
+      while (!s.empty() && !selected.count(s)) {
+        const std::string held = tree.parent(s);
+        const std::string next = held.empty() ? up(s) : held;
+        if (next == s) return std::string();
+        s = next;
+      }
+      return s;
+    };
+    for (const auto& [rule, entities] : model_.speaks())
+      for (const auto& entity : entities)
+        if (const std::string box = boxOf(entity); !box.empty()) speaking[box].insert(rule);
+    for (const auto& [rule, list] : model_.breaches())
+      for (const auto& b : list)
+        if (!b.bindings.empty())
+          if (const std::string box = boxOf(b.bindings.front().second); !box.empty()) {
+            breaking[box].insert(rule);
+            speaking[box].insert(rule);
+          }
+  }
+
   for (const auto& id : selected) {
     const model::Entity& e = *model_.find(id);
     if (!isBox(e)) continue;
@@ -150,6 +179,26 @@ drift::core::render::IrDocument ClassProjector::project(const model::Entity& ent
       n.label = note;
       out.nodes.push_back(n);
       out.edges.push_back(drift::core::render::IrEdge::between(id + "::note", id, "attachment"));
+    }
+    if (const auto spoken = speaking.find(id); spoken != speaking.end()) {
+      // one note: by name the rules it breaks, then one line counting the others, the map's cap (DS-271)
+      std::vector<std::string> broken;
+      if (const auto b = breaking.find(id); b != breaking.end())
+        for (const auto& rule : b->second)
+          if (const model::Entity* r = model_.find(rule)) broken.push_back(r->name);
+      std::sort(broken.begin(), broken.end());
+      std::string text;
+      for (const auto& name : broken) text += (text.empty() ? "" : "\n") + std::string("\u2717 ") + name;
+      const std::size_t rest = spoken->second.size() - broken.size();
+      if (rest) text += (text.empty() ? "\u00b7 " : "\n+") + std::to_string(rest) + (rest == 1 ? " rule" : " rules");
+      drift::core::render::IrNode n;
+      n.id = id + "::rules";
+      n.kind = "note";
+      n.label = text;
+      n.classifier = broken.empty() ? "rule" : "breach";
+      n.parent = node.parent;  // beside its box, inside what holds it
+      out.nodes.push_back(n);
+      out.edges.push_back(drift::core::render::IrEdge::between(id + "::rules", id, "attachment"));
     }
     if (shows("requirements")) {
       // the artefacts this entity realises or is bound by, one note

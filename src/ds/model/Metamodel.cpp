@@ -246,9 +246,10 @@ std::vector<KindSpec> Metamodel::build() {
                      "the calls a sequence follows: *, a box, an operation; alone, every other call is folded"),
         writtenField("fold", FieldType::Patterns, "the calls a sequence does not follow"),
         // what a drawing reads of show: and hide:, and nothing else (DS-435)
-        closed("show", FieldType::Names, "the extras it draws",
-               {"ownership", "multiplicity", "operators", "notes", "requirements", "derived-stereotypes", "design", "verifications",
-                "stacks"}),  // stacks: a callers diagram as one backtrace per way (DS-677)
+        closed(
+            "show", FieldType::Names, "the extras it draws",
+            {"ownership", "multiplicity", "operators", "notes", "requirements", "derived-stereotypes", "design", "verifications", "stacks",
+             "rules"}),  // stacks: a callers diagram as one backtrace per way (DS-677); rules: what speaks of each class (DS-1023)
         closed("hide", FieldType::Names, "the compartments it leaves out", {"fields", "methods"}),
         writtenField("neighbours", FieldType::Number, "how many steps of neighbours it adds"),
         syntax("for", FieldType::Text, "the rows of a table: what it ranges over, as a rule does"),

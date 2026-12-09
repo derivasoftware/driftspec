@@ -37,6 +37,11 @@ const char* const kDesign =
     "diagram CL_P {\n"
     "  kind: class\n"
     "  include: p@m::*\n"
+    "}\n\n"
+    "diagram CL_R {\n"
+    "  kind: class\n"
+    "  include: p@m::*\n"
+    "  show: rules\n"
     "}\n";
 
 /// A sink that writes into another and says whether anything was written (DS-462): a use case that ends in an outcome
@@ -160,6 +165,11 @@ TEST_F(TestSeeDesign, ADiagramIsDrawnAsItsLayoutAndOneTheWorkspaceLacksIsNoDiagr
                drift::core::emit::NotImplemented);  // no JSON: its sink says so (DS-474)
   EXPECT_FALSE(see.needs(model, {{{"format", "layout"}, {"diagram", "CL_P"}}}).has(drift::ds::check::Step::Rules));  // a class diagram
   EXPECT_TRUE(see.needs(model, {{{"format", "json"}}}).has(drift::ds::check::Step::Rules));  // the viewer reads every step
+}
+
+TEST_F(TestSeeDesign, AClassDiagramThatShowsRulesAsksTheCheckForThem) {
+  const drift::ds::service::SeeDesign see(metamodel);
+  EXPECT_TRUE(see.needs(model, {{{"format", "svg"}, {"diagram", "CL_R"}}}).has(drift::ds::check::Step::Rules));  // DS-1023
 }
 
 TEST_F(TestAskModel, AQuestionIsAnsweredAndOneTheModelDoesNotAnswerIsAnUnknownQuestion) {

@@ -81,7 +81,14 @@ check::Selection SeeDesign::needs(const model::Model& bound, const Request& requ
   // a drawing shows relations, calls and couplings, and stereotypes; a table is the answers of its rules (DS-268, DS-376)
   const check::Selection drawing = check::Selection::of({check::Step::Linker, check::Step::Behaviour, check::Step::Derivation});
   const std::string id = model::Identity::ofDiagram(request.getOr("diagram", "")).text();
-  return bound.formulas().count(id) ? drawing.with(check::Step::Rules) : drawing;
+  if (bound.formulas().count(id)) return drawing.with(check::Step::Rules);
+  // a class diagram that shows rules says what they speak of and where they break: it asks for them (DS-1023)
+  const model::Entity* diagram = bound.find(id);
+  if (diagram) {
+    const std::vector<std::string> shown = drift::core::text::splitTrimmed(diagram->field("show"), ',');
+    if (std::find(shown.begin(), shown.end(), "rules") != shown.end()) return drawing.with(check::Step::Rules);
+  }
+  return drawing;
 }
 
 std::vector<std::string> SeeDesign::formats() { return {"cells", "html", "ir", "json", "layout", "svg", "text"}; }
