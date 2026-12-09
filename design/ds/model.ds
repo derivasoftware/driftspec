@@ -2066,7 +2066,8 @@ package driftcore {
           + view(id: NameId) -> std::string_view
         }
       }
-      // what Specs takes of driftcore's workspace (DS-1005): the roots, the file's root and the one root-prefix splitter
+      // what Specs takes of driftcore's workspace (DS-1005): the roots, the file's root, the folder rule (DS-1012) and
+      // the one root-prefix splitter
       module workspace {
         dataclass Root {
           + name: std::string
@@ -2074,6 +2075,7 @@ package driftcore {
         }
         class Workspace {
           + Workspace(roots: std::vector<Root>) fails InvalidArgument
+          + static normalFolder(folder: std::string) -> std::filesystem::path
           + rootOf(path: std::string) -> std::optional<std::size_t>
         }
         dataclass Qualified {
