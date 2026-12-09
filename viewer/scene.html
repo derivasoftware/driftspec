@@ -1018,9 +1018,14 @@ function drawLogic(){if(PERSP!=='logic'||!RULES.length) return; const home=new M
   // what speaks of each box (DS-271): the rules whose ranges cover it, under its count, red with a cross when it breaks one
   const speaks=new Map(); RULES.forEach(r=>{if(r.kind!=='rule'||(on&&r!==on)) return; const broke=new Set(r.breaches.map(b=>b.node));
     (r.covers||[]).forEach(c=>{if(!N[c]) return; const l=speaks.get(c)||[]; l.push({name:r.name,broken:broke.has(c)}); speaks.set(c,l);});});
-  // the list stands beside the box, on its right, one rule a line from its top: a class box holds its members
-  ctx.save(); speaks.forEach((l,id)=>{const n=anchorOf(id); if(!n) return; const b=scr(n); if(!onScreen(b)) return;
-    l.sort((a,c)=>(c.broken-a.broken)||a.name.localeCompare(c.name)); const fit=Math.max(2,Math.floor(b.h/14)), shown=l.slice(0,fit);
+  // the list stands beside the box, on its right, one rule a line from its top: a class box holds its members. Only a
+  // box drawn large enough to read carries it, and only as many lines as its height holds, the rest counted: a design
+  // whose broad rules speak of every box stays readable zoomed out (w2:pC on !660)
+  // A package or a module carries no list beside it, where its neighbours are: what speaks of it rings it when that
+  // rule is lit
+  ctx.save(); speaks.forEach((l,id)=>{const n=anchorOf(id); if(!n||!visible(n)||n.kind==='package'||n.kind==='module') return;
+    const b=scr(n); if(!onScreen(b)||b.w<90) return;
+    l.sort((a,c)=>(c.broken-a.broken)||a.name.localeCompare(c.name)); const fit=Math.max(1,Math.floor(b.h/14)), shown=l.slice(0,fit);
     ctx.font=`500 10px ${K.mono}`; shown.forEach((s,i)=>{const t=(s.broken?'✗ ':'· ')+s.name+(i===fit-1&&l.length>fit?' +'+(l.length-fit):'');
       text(t.length>32?t.slice(0,31)+'…':t,b.x+b.w+8,b.y+11+i*14,10,s.broken?K.bad:K.muted,s.broken?'600':'500');});});
   if(on) on.covers.forEach(c=>{const n=anchorOf(c); if(!n) return; const b=scr(n); if(!onScreen(b)) return; rr(b.x-2,b.y-2,b.w+4,b.h+4,7); ctx.strokeStyle=K.ifc||K.accent; ctx.lineWidth=1.4; ctx.setLineDash([4,3]); ctx.stroke(); ctx.setLineDash([]);});
