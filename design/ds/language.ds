@@ -1525,6 +1525,7 @@ module ds {
               tests/integration/drift/ds/check/test_levels.cpp::TestLevels.TheParticipantWrittenBeforeTheArrowSendsTheMessage
               tests/integration/drift/ds/check/test_levels.cpp::TestLevels.ASenderNobodyDesignsLeavesALifelineOfItsOwnDrawnAsAnActor
               tests/integration/drift/ds/check/test_levels.cpp::TestLevelsUntyped.AParticipantOfATypeNobodyDesignsSendsFromItsOwnLifeline
+              tests/integration/drift/ds/check/test_levels.cpp::TestLevels.ANameNobodyDesignsThatSendsAndReceivesIsOneLifeline
           }
         }
         requirement REQ-00135-1 {

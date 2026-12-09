@@ -107,12 +107,22 @@ TEST_F(TestLevels, TheParticipantWrittenBeforeTheArrowSendsTheMessage) {
 TEST_F(TestLevels, ASenderNobodyDesignsLeavesALifelineOfItsOwnDrawnAsAnActor) {
   const auto ir = diagram("SEQ_Clashes");
   const auto drawn = crossings(ir);
-  const auto courier = std::make_pair(std::string("courier"), std::string("shop@sales"));
+  const auto courier = std::make_pair(std::string("UC-00002-1::sequence::courier"), std::string("shop@sales"));
   EXPECT_NE(std::find(drawn.begin(), drawn.end(), courier), drawn.end());  // text, not whoever asks
   std::string classifier;
   for (const auto& node : ir["nodes"])
-    if (node.value("id", "") == "courier") classifier = node.value("classifier", "");
+    if (node.value("id", "") == "UC-00002-1::sequence::courier") classifier = node.value("classifier", "");
   EXPECT_EQ(classifier, "actor");
+}
+
+TEST_F(TestLevels, ANameNobodyDesignsThatSendsAndReceivesIsOneLifeline) {
+  const auto ir = diagram("SEQ_Clashes");
+  int couriers = 0;
+  for (const auto& node : ir["nodes"]) couriers += node.value("kind", "") == "lifeline" && node.value("label", "").rfind("courier", 0) == 0;
+  EXPECT_EQ(couriers, 1);
+  const auto drawn = crossings(ir);
+  const auto back = std::make_pair(std::string("shop@sales"), std::string("UC-00002-1::sequence::courier"));
+  EXPECT_NE(std::find(drawn.begin(), drawn.end(), back), drawn.end());  // the courier receives on the lifeline it sends from
 }
 
 TEST_F(TestLevelsUntyped, AParticipantOfATypeNobodyDesignsSendsFromItsOwnLifeline) {
