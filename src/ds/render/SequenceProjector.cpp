@@ -43,8 +43,9 @@ drift::core::render::IrDocument SequenceProjector::project(const model::Entity& 
   for (const model::Entity* seq : selected) {
     const std::string subjectId = model::Identity(seq->id).subject().text();
     const model::Entity* subject = model_.find(subjectId);
-    const bool written =
-        subject && (subject->kind == model::Kind::Package || subject->kind == model::Kind::Module || subject->kind == model::Kind::UseCase);
+    // a requirement's story is written between the boxes too, and asked from outside (DDEV-1700)
+    const bool outside = subject && (subject->kind == model::Kind::UseCase || subject->kind == model::Kind::Requirement);
+    const bool written = subject && (subject->kind == model::Kind::Package || subject->kind == model::Kind::Module || outside);
     // a method runs on its class, a function on its module
     const bool function = subject && subject->kind == model::Kind::Function;
     const bool method = subject && (subject->kind == model::Kind::Method || subject->kind == model::Kind::Operation || function);
@@ -54,10 +55,10 @@ drift::core::render::IrDocument SequenceProjector::project(const model::Entity& 
     const std::string selfLabel = cls ? (function ? cls->name : "self: " + cls->name) : "self: " + subjectId;
     const std::string around = cls ? b.closedAround(cls->id) : "";
     // a scenario of a use case starts from whoever asks; one of a box runs on the box (DS-232)
-    const std::string self = written && subject->kind == model::Kind::UseCase ? b.lifeline("caller", "caller", "actor")
-                             : written                                        ? b.lineOf(subjectId, subject->name, seq->id)
-                             : !around.empty()                                ? b.boxLine(around)
-                                               : b.lifeline(cls ? cls->id : subjectId, selfLabel, "participant", cls ? cls->id : "");
+    const std::string self = written && outside ? b.lifeline("caller", "caller", "actor")
+                             : written          ? b.lineOf(subjectId, subject->name, seq->id)
+                             : !around.empty()  ? b.boxLine(around)
+                                                : b.lifeline(cls ? cls->id : subjectId, selfLabel, "participant", cls ? cls->id : "");
     if (written) subjects.insert(self);
     if (method) {
       drift::core::render::IrEdge call = drift::core::render::IrEdge::between(caller, self, "message");

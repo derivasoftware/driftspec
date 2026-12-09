@@ -20,6 +20,12 @@ std::vector<std::string> FailureFlow::needs() const { return {"linker", "behavio
 
 FailureFlow::FailureFlow(Context& context) : context_(&context), model_(&context.model()) {}
 
+// a requirement's story promises no failure: what its calls fail with escapes no operation of it (DDEV-1700)
+bool FailureFlow::told(const std::string& subject) const {
+  const model::Entity* e = model_->find(subject);
+  return e && e->kind == model::Kind::Requirement;
+}
+
 std::vector<drift::core::finding::Finding> FailureFlow::run() {
   std::map<std::string, std::map<std::string, Escape>> escapes;  // operation -> failure -> how it escapes
   while (pass(escapes)) {
@@ -42,7 +48,7 @@ void FailureFlow::markUnknown() {
     if (seq.kind != model::Kind::Sequence || seq.expected) continue;
     std::string operation;
     for (const auto& r : model_->index().fromOfKind(seq.id, "behaviour-of")) operation = r.to;
-    if (operation.empty()) continue;
+    if (operation.empty() || told(operation)) continue;
     const model::SequenceTree tree(*model_, seq.id);
     for (const auto& id : tree.messages()) {
       if (model_->callsUnread(id) && unknown.insert(operation).second) work.push_back(operation);
@@ -115,7 +121,7 @@ bool FailureFlow::pass(std::map<std::string, std::map<std::string, Escape>>& out
     if (seq.kind != model::Kind::Sequence || seq.expected) continue;
     std::string operation;
     for (const auto& r : model_->index().fromOfKind(seq.id, "behaviour-of")) operation = r.to;
-    if (operation.empty()) continue;
+    if (operation.empty() || told(operation)) continue;
     auto& own = out_escapes[operation];
     const model::SequenceTree tree(*model_, seq.id);  // kept: its messages are read while it lives
     for (const auto& id : tree.messages()) {

@@ -184,8 +184,8 @@ std::vector<KindSpec> Metamodel::build() {
                {Cl, M}});
   k.push_back({Kind::Operator, "an operator of a class", {syntax("symbol", FieldType::Name, "the operator"), kParams, kReturns}, {}, {Cl}});
   k.push_back({Kind::Sequence,
-               "the behaviour of a class, a method, a function, an interface, an operation, a package, a module or a use case, as "
-               "messages in order",
+               "the behaviour of a class, a method, a function, an interface, an operation, a package, a module, a use case "
+               "or the requirement whose story it tells, as messages in order",
                {syntax("subject", FieldType::Name, "whose behaviour it is"),
                 syntax("scenario", FieldType::Name, "the scenario, when written apart"),
                 syntax("local.*", FieldType::Type, "a local and its type")},
@@ -332,7 +332,7 @@ std::vector<RelationSpec> Metamodel::buildRelations() const {
           {Cl, E, I}),  // an attribute owns, refs or shares its type (DS-439)
       // a sequence is the behaviour of any of these; a state machine of a class, or of an interface (its navigation) (DS-226)
       paired("behaviour-of", "a sequence or a state machine is the behaviour of its subject",
-             {{S, Cl}, {S, F}, {S, Me}, {S, Op}, {S, I}, {S, P}, {S, M}, {S, Uc}, {St, Cl}, {St, I}}),
+             {{S, Cl}, {S, F}, {S, Me}, {S, Op}, {S, I}, {S, P}, {S, M}, {S, Uc}, {S, Rq}, {St, Cl}, {St, I}}),
       rel("calls", "a message calls an operation", {Ms}, {F, Me, Op}),
       rel("expands-to", "a message expands to the sequence of what it calls", {Ms}, {S}),
       rel("couples-transient", "a behaviour touches a type for the length of a call", {S}, {Cl, E, F, I}),

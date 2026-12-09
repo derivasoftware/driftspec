@@ -315,7 +315,7 @@ TEST(TestSequenceMeaning, ASequenceSaysItIsTheBehaviourOfEverySubjectItMayHave) 
     const std::string name = to == Kind::UseCase ? "use case" : metamodel.nameOf(to);
     EXPECT_NE(meaning.find(name), std::string::npos) << name << " is not in: " << meaning;
   }
-  EXPECT_EQ(subjects, 8);
+  EXPECT_EQ(subjects, 9);  // and a requirement, whose story it tells (DDEV-1700)
 }
 
 }  // namespace

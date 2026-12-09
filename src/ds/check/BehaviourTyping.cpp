@@ -168,12 +168,21 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
   const model::Entity* subject = nullptr;
   const model::Entity* cls = subjectClass(*seq, &subject);
   const bool function = subject && (subject->kind == model::Kind::Function || subject->kind == model::Kind::Operation);
-  // a use case, a package or a module as subject: a scenario written at its cut, between the boxes it sees (DS-232)
-  const bool box =
-      subject && (subject->kind == model::Kind::Package || subject->kind == model::Kind::Module || subject->kind == model::Kind::UseCase);
+  // a use case, a package or a module as subject: a scenario written at its cut, between the boxes it sees (DS-232);
+  // a requirement's story too, told from outside (DDEV-1700)
+  const bool told = subject && subject->kind == model::Kind::Requirement;
+  const bool box = subject && (subject->kind == model::Kind::Package || subject->kind == model::Kind::Module ||
+                               subject->kind == model::Kind::UseCase || told);
   if (!cls && !function && !box) return;  // the subject waits for its declaration (R6)
-  // where its names resolve from: a class's module, a box's inside, the scope a function or a use case is declared in
-  std::string home = cls ? cls->scope : subject->scope;
+  // where its names resolve from: a class's module, a box's inside, the scope a function or a use case is declared in;
+  // a story's, where it is written: a requirement may be declared anywhere
+  std::string home = cls ? cls->scope : told ? seq->scope : subject->scope;
+  if (told && (msg->field("from").empty() || msg->field("from") == "self")) {
+    context_->report(context_->metamodel().finding(
+        model::Code::E_STORY_NO_SENDER,
+        seq->name + " sends " + message.op + " from nobody: the story of " + subject->id + " is told from outside, and has no self",
+        message.location, seq->id));
+  }
   if (subject->kind == model::Kind::Package) home = subject->id + "@";
   if (subject->kind == model::Kind::Module) home = subject->id;
   typeSender(*seq, cls, *subject, *msg, home);
@@ -229,7 +238,7 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
   // a message written between two participants says that the one uses the other (DS-230): the sender written,
   // or the box a scenario is of; whoever asks for a use case is outside the design
   std::string sender = msg->field("from-type");
-  if (sender.empty() && box && subject->kind != model::Kind::UseCase) sender = subject->id;
+  if (sender.empty() && box && subject->kind != model::Kind::UseCase && !told) sender = subject->id;
   if (!sender.empty() && sender != typeId) {
     bool said = false;
     for (const auto& r : model_->index().fromOfKind(sender, "sends")) said = said || r.to == typeId;
@@ -376,6 +385,12 @@ void BehaviourTyping::unresolvedQualified(const model::Entity& seq, const bind::
 }
 
 const model::Entity* BehaviourTyping::offered(const model::Entity& box, const std::string& op) const {
+  // a path inside the box reaches what it names there: a function of a module in it, or a method of a class in it
+  // (DDEV-1700, Owner 2026-12-09: a story told at the boxes calls what the code calls)
+  if (op.find("::") != std::string::npos) {
+    const model::Entity* inside = model_->find(box.id + (box.kind == model::Kind::Package ? "@" : "::") + op);
+    if (inside && !inside->expected && (inside->kind == model::Kind::Function || inside->kind == model::Kind::Method)) return inside;
+  }
   // a module offers its functions; a package, the operations of its interfaces: one of that name, or none
   if (box.kind == model::Kind::Module) {
     const model::Entity* function = model_->find(box.id + "::" + op);

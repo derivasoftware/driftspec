@@ -223,7 +223,7 @@ std::string Manual::grammarPage() const {
       "  or a value and it is a definition.\n\n"
       "Behaviour\n"
       "  A sequence is the behaviour of its subject: a method, a function, an operation, a class, an interface, a package,\n"
-      "  a module or a use case: sequence Cart::add { ... }. A message\n"
+      "  a module, a use case, or the requirement whose story it tells, from outside: sequence Cart::add { ... }. A message\n"
       "  goes to self, an attribute, a local (local x: Type) or an earlier result: self -> stock.has(item) -> ok.\n"
       "  A scenario is one path through it, named: written apart (sequence Cart::add / out { ... }) or on a branch\n"
       "  (opt the item is out / out { ... }). A call names the scenario it enters: -> add(item) / out -> r.\n"

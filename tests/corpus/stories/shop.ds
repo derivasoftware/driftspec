@@ -1,0 +1,55 @@
+// A requirement's story (DDEV-1700): a sequence whose subject is the requirement it tells, told from outside by the
+// test that verifies it, between the boxes of the design. It has no self: each message names who sends it. Each call
+// is bound to what it crosses, a function or a method a path inside the box names, and checked against it; what the
+// story's calls fail with escapes no operation of it.
+package shop {
+  requirement REQ-00001-1 {
+    title: A sale shall take the item from the warehouse
+    verification VER-00001-1 {
+      title: Tests confirm a sale takes the item
+      method: test
+      tests:
+        tests/test_sale.py::test_a_sale_takes_the_item
+    }
+  }
+
+  package warehouse {
+    module stock {
+      function take(item: str) -> int fails SoldOut
+      sequence take {
+        opt nothing is left / empty {
+          fail SoldOut
+        }
+        return 1
+      }
+      class Shelf {
+        + count() -> int
+      }
+    }
+  }
+
+  package sales {
+    module desk {
+      function sell(item: str) -> int
+    }
+  }
+
+  sequence REQ-00001-1 {
+    local shelf: shop@warehouse@stock::Shelf
+    test -> sales.desk::sell(item)
+    sales -> warehouse.stock::take(item)
+    sales -> warehouse.stock::Shelf::count()
+    sales -> shelf.count()
+    alt the item was the last one / last {
+      sales -> warehouse.stock::take(item, 2)    // ! E-MSG-ARITY: a story's call is checked against what it crosses
+    } else {
+      -> warehouse.stock::take(item)             // ! E-STORY-NO-SENDER: a story has no self to send from
+    }
+  }
+}
+
+diagram SEQ_Sale {
+  kind: sequence
+  include: REQ-00001-1
+  close: package
+}
