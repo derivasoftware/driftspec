@@ -308,9 +308,9 @@ ctest --test-dir build
 ```
 
 The binary is `build/ds`. It needs a C++17 compiler, CMake 3.21 or later and git to build, and
-nothing at run time. The build fetches driftcore from its public repository
-(github.com/derivasoftware/driftcore) at the commit `CMakeLists.txt` pins, and every other library
-at a pinned version, with no account or token.
+nothing at run time. The build fetches driftcore from deriva's GitLab
+(gitlab.semantiqa.dev/deriva/drift/driftcore) at the release `CMakeLists.txt` pins, which needs
+access to it, and every other library at a pinned version.
 `pip install .` from a checkout builds the same `ds` and puts it in the environment's scripts,
 beside the Python package. On
 Windows, from the Developer Command Prompt of Visual Studio 2022 (its Build Tools are enough):

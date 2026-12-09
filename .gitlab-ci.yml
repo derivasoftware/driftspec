@@ -136,6 +136,25 @@ cpp-test:
       junit: $BUILD_DIR/*.junit.xml
     expire_in: 1 week
 
+# The build anyone makes outside the fleet's CI (DS-1018): fleet_package() takes driftcore at the pin CMakeLists.txt
+# declares, on deriva's GitLab, instead of the same change's branch, so a change that needs more of driftcore than its
+# pin fails in its own merge request (DS-1005 needed the workspace module while the pin was older, and only a build
+# outside CI saw it). FLEET_PINNED takes it at the pin from the group
+# cpp-test clones from, with the job token (cmake/fleet.cmake). It builds ds and its tests, and runs none: cpp-test runs them.
+cpp-pinned:
+  extends: [.on-mr, .ccache]
+  stage: test
+  variables:
+    FLEET_PINNED: "1"
+    BUILD_DIR: build-pinned
+  script:
+    - |
+      set -euo pipefail
+      cmake -S . -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release > "$BUILD_DIR.configure.log" 2>&1 || { tail -40 "$BUILD_DIR.configure.log"; exit 1; }
+      grep -E "fleet:" "$BUILD_DIR.configure.log"
+      grep -q "fleet: driftcore from .* (pinned)" "$BUILD_DIR.configure.log"
+      cmake --build "$BUILD_DIR" --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
+
 # Every C++ test under AddressSanitizer and UndefinedBehaviorSanitizer (DS-812): the parser, the binder, the checks and
 # the drawings read every user's file, and no other job sees an access outside their memory.
 # A sanitized build measures no speed: DS_EVIDENCE_BUILD skips the time budgets, which cpp-test runs.
