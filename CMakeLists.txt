@@ -132,12 +132,15 @@ endif()
 
 # cmake/fleet.cmake: a local copy when FETCHCONTENT_SOURCE_DIR_DRIFTCORE names
 # one; in the fleet's CI (FLEET_GIT), the same change's branch, else main; for
-# anyone else, its public repository at the pin below, moved at a release
-# (DS-914). It builds the process's one tree-sitter runtime,
-# driftcore::tree_sitter, from the pin declared above, and its own build options
-# stay its own. driftspec parses, lays out, draws and writes through it.
-fleet_package(driftcore PUBLIC https://github.com/derivasoftware/driftcore.git
-              PIN 9afeeb300828f251ce0d241806d6a72788fcdd3b)
+# anyone else, deriva's GitLab at the release pinned below, moved at a driftcore
+# release (DS-1018: repositories on GitLab take the fleet from GitLab; CI's
+# cpp-pinned builds at this pin). It builds the process's one tree-sitter
+# runtime, driftcore::tree_sitter, from the pin declared above, and its own
+# build options stay its own. driftspec parses, lays out, draws and writes
+# through it.
+fleet_package(
+  driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
+  v0.2.45)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)

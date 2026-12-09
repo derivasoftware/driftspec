@@ -119,9 +119,10 @@ and `ds-macos-arm64.tar.gz`. There are no builds for ARM Linux, ARM Windows or I
 from source there.
 
 To build from a checkout you need a C++17 compiler, CMake 3.21 or later and git. The build fetches
-what it needs, with no account or token: driftcore, the drift family's language-free core, from
-[its public repository](https://github.com/derivasoftware/driftcore) at the commit pinned in
-`CMakeLists.txt` (`fleet_package(driftcore …)`), and the other libraries at pinned versions.
+what it needs: driftcore, the drift family's language-free core, from
+[deriva's GitLab](https://gitlab.semantiqa.dev/deriva/drift/driftcore) at the release pinned in
+`CMakeLists.txt` (`fleet_package(driftcore …)`), which needs access to it, and the other libraries
+at pinned versions.
 
 ```bash
 pip install ".[lsp]"                                  # ds and the Python package

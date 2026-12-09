@@ -36,8 +36,8 @@ the headers the generator writes beside every parser, under tree-sitter's MIT li
 ## driftcore
 
 driftcore is the core DriftSpec is built on since 0.3 (the parser, the layout, the renderer and its theme, the
-writing of documents, the findings catalogue): taken through `cmake/fleet.cmake`, from its public repository
-(github.com/derivasoftware/driftcore) at the commit `CMakeLists.txt` pins, or, in deriva's own CI, at the commit of
+writing of documents, the findings catalogue): taken through `cmake/fleet.cmake`, from deriva's GitLab
+(gitlab.semantiqa.dev/deriva/drift/driftcore) at the release `CMakeLists.txt` pins, or, in deriva's own CI, at the commit of
 the same change's branch or of driftcore's main. It is deriva's, under the licence DriftSpec itself is under:
 
     Copyright 2026 ARGOSQA SLU (deriva)
