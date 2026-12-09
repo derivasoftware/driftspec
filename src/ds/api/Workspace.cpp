@@ -120,7 +120,7 @@ std::string Workspace::find(const std::string& id) const {
   const auto sink = drift::core::emit::SinkFactory::json(false);
   const model::Entity* e = model_.find(id);
   if (e)
-    exporter::JsonExport(metamodel_).entity(*e, *sink);
+    exporter::JsonExport(metamodel_).entity(*e, model_, *sink);
   else
     sink->null();
   return sink->result();

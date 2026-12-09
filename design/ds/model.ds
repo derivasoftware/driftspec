@@ -1421,6 +1421,14 @@ module ds {
       + parameters: std::vector<std::string>
       + many cases: std::vector<std::vector<Literal>>
       + owns many columns: std::vector<Column>
+      + owns many written: std::vector<WrittenClause>        // every clause line in the order written (DS-1019)
+    }
+
+    dataclass WrittenClause {                // one clause line of a rule or a definition as written: key, place, parts' places
+      @requirement REQ-00095-2
+      + key: std::string
+      + owns location: driftcore@drift@core::finding::Location
+      + owns many parts: std::vector<driftcore@drift@core::finding::Location>
     }
 
     dataclass Breach {                       // one binding that breaks a rule, its answer, where it lands

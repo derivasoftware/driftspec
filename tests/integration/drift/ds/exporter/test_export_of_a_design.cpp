@@ -112,3 +112,77 @@ TEST_F(TestExportOfADesign, ADefinitionsParametersAreAmongItsFields) {
   EXPECT_EQ((*one)["fields"]["parameters"], "x");
   for (const auto& f : doc["findings"]) EXPECT_NE(f["code"], "W-FIELD-UNKNOWN") << f.dump();
 }
+
+/// A rule's and a definition's clauses, one record per line written in order, each with its key and the place of
+/// each range or literal on it (REQ-00968-1): two if lines are two records, and the fields keep their joined texts.
+TEST_F(TestExportOfADesign, EachClauseOfARuleOrADefinitionSaysWhereItsPartsAreWritten) {
+  const char* design =
+      "package p {\n"
+      "  module m {\n"
+      "    class A\n"
+      "    definition concrete(c) {\n"
+      "      if m in c, m is method, not m is abstract\n"
+      "      if m in c, m is attribute\n"
+      "    }\n"
+      "    rule none-concrete {\n"
+      "      for class c in p@m, class d in p@m\n"
+      "      where c != d\n"
+      "      where c is class\n"
+      "      never concrete(c)\n"
+      "    }\n"
+      "  }\n"
+      "}\n";
+  const auto doc = nlohmann::json::parse(drift::ds::api::Api(metamodel).exportModel({{"a.ds", design}}));
+  const nlohmann::json* definition = byId(doc["entities"], "p@m::concrete");
+  ASSERT_NE(definition, nullptr);
+  const nlohmann::json& cases = (*definition)["clauses"];
+  ASSERT_EQ(cases.size(), 2u);
+  EXPECT_EQ(cases[0]["key"], "if");
+  EXPECT_EQ(cases[0]["location"]["line"], 5);
+  EXPECT_EQ(cases[0]["parts"].size(), 3u);
+  EXPECT_EQ(cases[1]["location"]["line"], 6);
+  EXPECT_EQ(cases[1]["parts"].size(), 2u);
+  EXPECT_EQ(cases[1]["parts"][1]["column"], 18);  // m is attribute
+  EXPECT_EQ(cases[1]["parts"][1]["file"], "a.ds");
+  EXPECT_EQ((*definition)["fields"]["if"], "m in c, m is method, not m is abstract; m in c, m is attribute");
+
+  const nlohmann::json* rule = byId(doc["entities"], "p@m::none-concrete");
+  ASSERT_NE(rule, nullptr);
+  const nlohmann::json& clauses = (*rule)["clauses"];
+  ASSERT_EQ(clauses.size(), 4u);
+  EXPECT_EQ(clauses[0]["key"], "for");
+  EXPECT_EQ(clauses[0]["parts"].size(), 2u);  // two ranges on one line
+  EXPECT_EQ(clauses[1]["key"], "where");      // two where lines are two records, as the field joins them
+  EXPECT_EQ(clauses[1]["location"]["line"], 10);
+  EXPECT_EQ(clauses[2]["key"], "where");
+  EXPECT_EQ(clauses[2]["location"]["line"], 11);
+  EXPECT_EQ((*rule)["fields"]["where"], "c != d; c is class");
+  EXPECT_EQ(clauses[3]["key"], "never");
+  EXPECT_EQ(clauses[3]["location"]["line"], 12);
+  EXPECT_EQ(byId(doc["entities"], "p@m::A")->count("clauses"), 0u);  // only rules and definitions carry them
+}
+
+/// A clause's part is where ds places its own finding about it (REQ-00968-1): the literal applying a definition no
+/// one declares has the place of the E-RULE-UNKNOWN finding.
+TEST_F(TestExportOfADesign, AClauseIsPlacedWhereDsPlacesItsFindingAboutIt) {
+  const char* design =
+      "package p {\n"
+      "  module m {\n"
+      "    class A\n"
+      "    rule r {\n"
+      "      for class c in p@m\n"
+      "      never c is class, nowhere(c)\n"
+      "    }\n"
+      "  }\n"
+      "}\n";
+  const auto doc = nlohmann::json::parse(drift::ds::api::Api(metamodel).exportModel({{"a.ds", design}}));
+  const nlohmann::json* finding = nullptr;
+  for (const auto& f : doc["findings"])
+    if (f["code"] == "E-RULE-UNKNOWN") finding = &f;
+  ASSERT_NE(finding, nullptr);
+  const nlohmann::json* rule = byId(doc["entities"], "p@m::r");
+  ASSERT_NE(rule, nullptr);
+  const nlohmann::json& part = (*rule)["clauses"][1]["parts"][1];
+  EXPECT_EQ(part["line"], (*finding)["location"]["line"]);
+  EXPECT_EQ(part["column"], (*finding)["location"]["column"]);
+}

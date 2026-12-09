@@ -184,6 +184,13 @@ struct Tabulated {
   std::vector<std::vector<std::string>> kinds;  ///< how each cell reads: "" plain, "against" a no, "none" empty
 };
 
+/// One clause line of a rule or a definition as written (DS-1019): its key (for, where, holds, never, if), where the
+/// line is written, and where each of its parts is, a range of for or a literal of the others, in the order written.
+struct WrittenClause {
+  std::string key;
+  drift::core::finding::Location location;
+  std::vector<drift::core::finding::Location> parts;
+};
 /// What a rule or a definition says, read from its syntax and never from prose.
 struct Formula {
   std::vector<Range> ranges;                 ///< a rule's for
@@ -194,6 +201,8 @@ struct Formula {
   std::vector<std::string> parameters;       ///< a definition's parameters
   std::vector<std::vector<Literal>> cases;   ///< a definition's if lines
   std::vector<Column> columns;               ///< a table's columns
+  /// every clause line, in the order written: one per text the fields join with "; " under its key (DS-1019)
+  std::vector<WrittenClause> written;
 };
 
 /// The resolved workspace: entities by identity, relations and findings, written in the language of the metamodel

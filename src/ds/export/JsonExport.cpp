@@ -25,8 +25,25 @@ void JsonExport::pairs(const std::vector<std::pair<std::string, std::string>>& p
   out_sink.endList();
 }
 
-void JsonExport::entity(const model::Entity& e, drift::core::emit::ISink& out_sink) const {
-  out_sink.beginRecord().field("expected").boolean(e.expected).field("fields").beginRecord();
+void JsonExport::clauses(const model::Formula& formula, drift::core::emit::ISink& out_sink) {
+  out_sink.field("clauses").beginList();
+  for (const model::WrittenClause& c : formula.written) {
+    out_sink.beginRecord().field("key").value(c.key).field("location");
+    location(c.location, out_sink);
+    out_sink.field("parts").beginList();
+    for (const auto& place : c.parts) location(place, out_sink);
+    out_sink.endList().endRecord();
+  }
+  out_sink.endList();
+}
+
+void JsonExport::entity(const model::Entity& e, const model::Model& model, drift::core::emit::ISink& out_sink) const {
+  out_sink.beginRecord();
+  // a rule's or a definition's clauses, where ds places its findings about them (DS-1019); a table's are its columns
+  const auto formula = model.formulas().find(e.id);
+  if ((e.kind == model::Kind::Rule || e.kind == model::Kind::Definition) && formula != model.formulas().end())
+    clauses(formula->second, out_sink);
+  out_sink.field("expected").boolean(e.expected).field("fields").beginRecord();
   // a std::map, in byte order; a machine's rules and transitions, records, take their places among them (DS-384)
   const auto records = [&](const std::string& name) {
     if (name == "rules") machineRules(e.rules, out_sink);
@@ -166,7 +183,7 @@ void JsonExport::render(const model::Model& model, drift::core::emit::ISink& out
   out_sink.field("coverage");
   findings(model.coverage(), out_sink);
   out_sink.field("entities").beginList();
-  for (const auto& pair : model.entities()) entity(pair.second, out_sink);
+  for (const auto& pair : model.entities()) entity(pair.second, model, out_sink);
   out_sink.endList().field("findings");
   findings(model.findings(), out_sink);
   // who wrote it and in which shape: a reader can tell a document it does not know (DS-278)

@@ -87,22 +87,33 @@ void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out
     }
     return out;
   };
-  const auto append = [&](const char* key, const std::string& text) {
+  // each clause line goes into its field, joined with "; ", and is kept as written with the places of its parts, in
+  // the same order, so the n-th text of a field is the n-th clause of its key (DS-1019)
+  const auto append = [&](const char* key, const std::string& text, TSNode clause, std::vector<drift::core::finding::Location> parts) {
     std::string& field = out_entity.fields[key];
     field += (field.empty() ? "" : "; ") + text;
+    formula.written.push_back({key, ctx.locationOf(clause), std::move(parts)});
+  };
+  const auto placesOf = [](const std::vector<model::Literal>& read) {
+    std::vector<drift::core::finding::Location> places;
+    for (const model::Literal& l : read) places.push_back(l.location);
+    return places;
   };
   const uint32_t count = ts_node_child_count(node);
   for (uint32_t i = 0; i < count; ++i) {
     TSNode c = ts_node_child(node, i);
     if (TreeReader::is(c, "rule_for")) {
       const uint32_t n = ts_node_named_child_count(c);
+      std::vector<drift::core::finding::Location> parts;
       for (uint32_t j = 0; j < n; ++j) {
         TSNode r = ts_node_named_child(c, j);
-        if (TreeReader::is(r, "range"))
+        if (TreeReader::is(r, "range")) {
           formula.ranges.push_back({ctx.reader.fieldText(r, Field::kind), ctx.reader.fieldText(r, Field::variable),
                                     ctx.reader.fieldText(r, Field::scope), ctx.locationOf(r)});
+          parts.push_back(formula.ranges.back().location);
+        }
       }
-      append("for", clauseText(ctx.reader, c));
+      append("for", clauseText(ctx.reader, c), c, parts);
     } else if (TreeReader::is(c, "rule_where")) {
       // a where right after a column that reads a variable no range gives says what that variable is, and keeps the rows
       // it finds nothing for (REQ-00754-1); any other where filters the rows
@@ -122,11 +133,11 @@ void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out
       else
         formula.filter.insert(formula.filter.end(), where.begin(), where.end());
       formula.where.insert(formula.where.end(), where.begin(), where.end());  // what is checked is checked of them all
-      append("where", clauseText(ctx.reader, c));
+      append("where", clauseText(ctx.reader, c), c, placesOf(where));
     } else if (TreeReader::is(c, "rule_holds") || TreeReader::is(c, "rule_never")) {
       formula.claims.push_back(literals(c));
       formula.never = TreeReader::is(c, "rule_never");
-      append(formula.never ? "never" : "holds", clauseText(ctx.reader, c));
+      append(formula.never ? "never" : "holds", clauseText(ctx.reader, c), c, placesOf(formula.claims.back()));
     } else if (TreeReader::is(c, "column")) {
       TSNode what = ts_node_named_child(c, ts_node_named_child_count(c) - 1);
       model::Column column;
@@ -151,7 +162,7 @@ void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out
       formula.columns.push_back(column);
     } else if (TreeReader::is(c, "definition_case")) {
       formula.cases.push_back(literals(c));
-      append("if", clauseText(ctx.reader, c));
+      append("if", clauseText(ctx.reader, c), c, placesOf(formula.cases.back()));
     } else if (TreeReader::is(c, "name") && !ts_node_field_name_for_child(node, i)) {
       formula.parameters.push_back(ctx.reader.textOf(c));  // a definition's parameters
     }
