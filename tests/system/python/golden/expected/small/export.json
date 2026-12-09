@@ -1698,6 +1698,13 @@
             "values": []
           },
           {
+            "meaning": "the sender written, when the behaviour does not see it and nobody designs it",
+            "name": "from-outside",
+            "source": "derived",
+            "type": "name",
+            "values": []
+          },
+          {
             "meaning": "the type of its result",
             "name": "result_type",
             "source": "derived",

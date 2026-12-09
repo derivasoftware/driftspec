@@ -1455,7 +1455,7 @@ module ds {
       }
       // who sends: the participant written before the arrow, typed like the receiver
       - typeSender(seq: model::Entity, cls: model::Entity, subject: model::Entity, msg: model::Entity, home: std::string) -> void {
-        @requirement REQ-00134-1
+        @requirement REQ-00134-2
       }
       // the operation a box offers under a name: a function of a module, an operation of one interface of a package
       - offered(box: model::Entity, op: std::string) -> model::Entity {

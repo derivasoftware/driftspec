@@ -1499,25 +1499,32 @@ module ds {
               tests/integration/drift/ds/check/test_levels.cpp::TestLevels.TheQueryShowsWhoTakesPartInAWrittenScenario
           }
         }
-        requirement REQ-00134-1 {
+        requirement REQ-00134-2 {
           tags: language, behaviour, levels
-          status: approved
+          status: draft
           title: A message shall be sent by the participant written before its arrow, and by the subject of the behaviour when none is written
           text:
             sales -> warehouse.take(item) leaves the sales. The sender is who calls: what it may see
             (W-NOT-VISIBLE) and what it declares to use (W-CONSUMES-UNDECLARED) are checked from it, and
             it is where the message leaves in a drawing. A message with no sender written is the
-            subject's, as before.
+            subject's, as before. A participant whose type nobody designs still sends from its own
+            lifeline; a sender the behaviour does not see and nobody designs is text (DS-18) that stands
+            outside, on a lifeline of its own drawn as an actor, as the test that tells a requirement's
+            story does.
           rationale:
             Owner, 2026-11-15 (DS-232, probe e80). The grammar kept the sender of a message from the
             proof of concept and the engine ignored it: written in one block, every message left the
-            first participant.
-          verification VER-00150-1 {
-            title: Integration tests confirm a message leaves the participant written before its arrow, in the model and in the drawing
-            status: approved
+            first participant. Revision 2 (DDEV-1696, Owner 2026-12-09, the story form of DDEV-1689): a
+            sender nobody designs, a participant of an undesigned type among them, was drawn leaving the
+            subject, as if the subject had sent it.
+          verification VER-00150-2 {
+            title: Integration tests confirm a message leaves the participant written before its arrow, in the model and in the drawing, a participant of a type nobody designs from its own lifeline, and a sender the behaviour does not see from an actor of its own
+            status: draft
             method: test
             tests:
               tests/integration/drift/ds/check/test_levels.cpp::TestLevels.TheParticipantWrittenBeforeTheArrowSendsTheMessage
+              tests/integration/drift/ds/check/test_levels.cpp::TestLevels.ASenderNobodyDesignsLeavesALifelineOfItsOwnDrawnAsAnActor
+              tests/integration/drift/ds/check/test_levels.cpp::TestLevelsUntyped.AParticipantOfATypeNobodyDesignsSendsFromItsOwnLifeline
           }
         }
         requirement REQ-00135-1 {

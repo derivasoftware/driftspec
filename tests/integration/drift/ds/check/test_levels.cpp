@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <nlohmann/json.hpp>
 #include <set>
 #include <string>
@@ -23,10 +24,12 @@ namespace {
 /// purchase of a shop written as a scenario of its use case, beside the same purchase in detail.
 class TestLevels : public ::testing::Test {
  protected:
+  virtual std::string corpus() const { return "levels"; }
+
   void SetUp() override {
     drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
     drift::ds::bind::Binder binder(model, metamodel);
-    for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_CORPUS_DIR) + "/levels")) binder.bind(f);
+    for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_CORPUS_DIR) + "/" + corpus())) binder.bind(f);
     drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
   }
 
@@ -68,6 +71,12 @@ class TestLevels : public ::testing::Test {
   drift::ds::model::Model model{metamodel};
 };
 
+/// The same reading over tests/corpus/diag, whose SendOnce names two participants of types nobody designs.
+class TestLevelsUntyped : public TestLevels {
+ protected:
+  std::string corpus() const override { return "diag"; }
+};
+
 TEST_F(TestLevels, AUseCaseOrABoxIsTheSubjectOfAScenario) {
   EXPECT_TRUE(related("behaviour-of", "UC-00001-1::sequence", "UC-00001-1"));
   EXPECT_TRUE(related("behaviour-of", "shop@sales::sequence", "shop@sales"));
@@ -93,6 +102,26 @@ TEST_F(TestLevels, TheParticipantWrittenBeforeTheArrowSendsTheMessage) {
   EXPECT_EQ(drawn[0], (std::make_pair(std::string("caller"), std::string("shop@shell"))));  // nobody written: whoever asks
   EXPECT_EQ(drawn[2], (std::make_pair(std::string("shop@sales"), std::string("shop@warehouse"))));
   EXPECT_EQ(drawn[3], (std::make_pair(std::string("shop@warehouse"), std::string("shop@bank"))));
+}
+
+TEST_F(TestLevels, ASenderNobodyDesignsLeavesALifelineOfItsOwnDrawnAsAnActor) {
+  const auto ir = diagram("SEQ_Clashes");
+  const auto drawn = crossings(ir);
+  const auto courier = std::make_pair(std::string("courier"), std::string("shop@sales"));
+  EXPECT_NE(std::find(drawn.begin(), drawn.end(), courier), drawn.end());  // text, not whoever asks
+  std::string classifier;
+  for (const auto& node : ir["nodes"])
+    if (node.value("id", "") == "courier") classifier = node.value("classifier", "");
+  EXPECT_EQ(classifier, "actor");
+}
+
+TEST_F(TestLevelsUntyped, AParticipantOfATypeNobodyDesignsSendsFromItsOwnLifeline) {
+  const auto drawn = crossings(diagram("SEQ_SendOnce"));
+  ASSERT_EQ(drawn.size(), 2U);
+  EXPECT_EQ(drawn[0],
+            (std::make_pair(std::string("ds@lsp::SendOnce::sequence::client"), std::string("ds@lsp::SendOnce::sequence::server"))));
+  EXPECT_EQ(drawn[1],
+            (std::make_pair(std::string("ds@lsp::SendOnce::sequence::server"), std::string("ds@lsp::SendOnce::sequence::client"))));
 }
 
 TEST_F(TestLevels, AMessageToABoxIsBoundToTheOperationTheBoxOffers) {

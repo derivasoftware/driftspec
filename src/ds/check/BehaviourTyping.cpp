@@ -304,6 +304,8 @@ void BehaviourTyping::typeSender(const model::Entity& seq, const model::Entity* 
     type = value.first.empty() ? "" : resolver_->resolveTypeText(value.first, value.second);
   } else {
     type = namedEntity(sender, home);
+    // neither in the behaviour's context nor designed: it stands outside, as the test that tells a story (DDEV-1696)
+    if (type.empty()) model_->annotate(msg.id, "from-outside", sender);
   }
   if (!type.empty()) model_->annotate(msg.id, "from-type", type);
 }
