@@ -1,0 +1,4 @@
+manual using  # the guide says driftcore is fetched from deriva's GitLab at the release CMakeLists.txt pins (DS-1018)
+manual using --json  # the same section, as JSON (DS-1018)
+manual skill  # the skill carries the guide's line on where driftcore comes from (DS-1018)
+manual skill --json  # the same, as JSON (DS-1018)
