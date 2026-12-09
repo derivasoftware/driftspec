@@ -109,11 +109,16 @@ folder instead, and one of its diagrams (`ds query <folder> diagrams` lists them
 ds check library                         # the findings, then the counts of the model
 ds render library -o library.html        # the whole design in the viewer, one HTML file
 ds render library CL_Library -f svg      # one diagram drawn: svg, or text for a terminal
+ds render library -f report -o r.html    # the report: every requirement and every diagram, one page
 ds query library coverage                # ask the model: what is still open, and more (below)
 ds export library                        # the model as JSON, for another tool
 ds manual                                # this manual; ds manual <chapter>, <kind> or <CODE> for one page
 ds skill print                           # this guide and the commands as a skill for an agent (below)
 ```
+
+The report reads top to bottom and prints: the use cases, requirements and constraints as a
+tree, each with what realises it, what verifies it and the diagrams that show it, then every
+diagram drawn, each with the requirements it shows, in the viewer's colours (`--css` over them).
 
 `ds check` exits with 0 when no finding is an error, with 1 when one is, and with 2 when it is
 used wrongly or finds no workspace at the path, so it fits in a pipeline as it is. Every command takes `--help`, and `ds manual commands` lists what

@@ -328,6 +328,23 @@ TEST_F(TestQualification, TheViewerIsOnePageWithTheWholeModelInside) {
   EXPECT_LT(run.out.size(), scene.out.size() + 60u * 1024u);  // the whole viewer costs less than the scene unpacked plus its code
 }
 
+// UC-00002-2: the report is one page with every requirement and every diagram the workspace draws (DS-197)
+TEST_F(TestQualification, TheReportIsOnePageWithEveryRequirementAndEveryDiagram) {
+  const Outcome run = ds("render " + examples("artefacts") + " -f report");
+  EXPECT_EQ(run.code, 0);
+  EXPECT_EQ(run.out.rfind("<!doctype html>", 0), 0u);
+  std::size_t figures = 0, articles = 0;
+  for (std::size_t at = run.out.find("<figure id=\"d-"); at != std::string::npos; at = run.out.find("<figure id=\"d-", at + 1)) ++figures;
+  for (std::size_t at = run.out.find("<article id=\"r-"); at != std::string::npos; at = run.out.find("<article id=\"r-", at + 1))
+    ++articles;
+  const Outcome diagrams = ds("query " + examples("artefacts") + " diagrams");
+  std::size_t listed = 0;
+  for (std::size_t at = diagrams.out.find("diagram "); at != std::string::npos; at = diagrams.out.find("\ndiagram ", at + 1)) ++listed;
+  EXPECT_EQ(figures, listed);  // every diagram drawn
+  EXPECT_GE(articles, 10u);    // every requirement, constraint and use case of the corpus
+  EXPECT_NE(run.out.find("<article id=\"r-SREQ-00001-2\""), std::string::npos);
+}
+
 // SREQ-00013-1: the viewer embeds into another document as one frame, in the reader's colours
 TEST_F(TestQualification, TheViewerEmbedsAsAFrameInTheReadersColours) {
   const std::string dir = scratch("ds-theme"), tmp = dir + "/theme.css";

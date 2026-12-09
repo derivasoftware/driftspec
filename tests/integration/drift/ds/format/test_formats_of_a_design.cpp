@@ -68,9 +68,10 @@ TEST_F(TestSceneFormatsOfADesign, EachFormatFoundByItsNameWritesTheSceneOfTheDes
   const std::string written = sink->result();
   EXPECT_EQ(nlohmann::json::parse(written)["nodes"].size(), scene.nodes.size());
   EXPECT_NE(written.find("hola@core::Greeter"), std::string::npos);
-  const auto formats = drift::ds::format::FormatFactory::scene();  // the page, found by its name
-  ASSERT_EQ(formats.size(), 1u);
+  const auto formats = drift::ds::format::FormatFactory::scene();  // the pages, found by their name
+  ASSERT_EQ(formats.size(), 2u);
   EXPECT_NE(formats.at("html")->write(scene, {}, *sink).find("<html"), std::string::npos);
+  EXPECT_NE(formats.at("report")->write(scene, {}, *sink).find("<html"), std::string::npos);  // DS-197
 }
 
 TEST_F(TestSceneFormatsOfADesign, ThePageOfTheDesignIsAFrameCarryingItWholeWhenAskedToEmbed) {
@@ -91,7 +92,7 @@ TEST_F(TestSceneFormatsOfADesign, ThePageOfTheDesignIsAFrameCarryingItWholeWhenA
 class TestDiagramFormatsOfADesign : public TestFormatsOfADesign {};
 
 TEST_F(TestDiagramFormatsOfADesign, EveryFormatFoundByItsNameDrawsTheDiagramTheDesignDeclares) {
-  ASSERT_EQ(drift::ds::format::FormatFactory::scene().size(), 1u);  // the page alone is a writer: the drawings are see-design's (DS-474)
+  ASSERT_EQ(drift::ds::format::FormatFactory::scene().size(), 2u);  // the pages alone are writers: the drawings are see-design's (DS-474)
   const drift::ds::api::Workspace workspace = drift::ds::api::Workspace::madeFor(metamodel, files);
   std::set<std::string> drawn;
   for (const char* format : {"cells", "ir", "layout", "svg", "text"}) {

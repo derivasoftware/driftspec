@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <filesystem>
 #include <set>
 
 #include "drift/core/emit/NotImplemented.hpp"
@@ -77,7 +78,8 @@ std::string SeeDesign::unread(const model::Model& model, const std::string& name
 
 check::Selection SeeDesign::needs(const model::Model& bound, const Request& request) const {
   const std::string format = request.getOr("format", "json");
-  if (format == "json" || format == "html") return check::Selection::every();  // the viewer shows all a check derives
+  if (format == "json" || format == "html" || format == "report")
+    return check::Selection::every();  // the viewer and the report show all a check derives
   // a drawing shows relations, calls and couplings, and stereotypes; a table is the answers of its rules (DS-268, DS-376)
   const check::Selection drawing = check::Selection::of({check::Step::Linker, check::Step::Behaviour, check::Step::Derivation});
   const std::string id = model::Identity::ofDiagram(request.getOr("diagram", "")).text();
@@ -91,7 +93,7 @@ check::Selection SeeDesign::needs(const model::Model& bound, const Request& requ
   return drawing;
 }
 
-std::vector<std::string> SeeDesign::formats() { return {"cells", "html", "ir", "json", "layout", "svg", "text"}; }
+std::vector<std::string> SeeDesign::formats() { return {"cells", "html", "ir", "json", "layout", "report", "svg", "text"}; }
 
 Outcome SeeDesign::run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const {
   const std::string format = request.getOr("format", "json");
@@ -103,7 +105,25 @@ Outcome SeeDesign::run(const model::Model& model, const Request& request, drift:
     return {"default"};
   }
   if (format == "html") return page(model, request, sink);
+  if (format == "report") return report(model, request, sink);
   return drawn(model, format, request, sink);
+}
+
+Outcome SeeDesign::report(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const {
+  const std::string workspace = request.getOr("workspace", "");
+  std::string title = request.getOr("title", "");
+  if (title.empty() && !workspace.empty()) {
+    const std::filesystem::path folder = std::filesystem::path(workspace).lexically_normal();
+    title = (folder.has_filename() ? folder.filename() : folder.parent_path().filename()).string();
+  }
+  drift::core::format::FormatOptions options;
+  options.title = title;
+  const drift::core::theme::Theme& theme = look_.theme();  // the viewer's look, its values filled in, then the reader's
+  options.css = theme.filled(theme.pageStyleSheet("viewer"), theme.page("viewer")) + request.getOr("css", "");
+  options.drawings = render::Drawings::of(model, metamodel_, look_, workspace);  // every diagram, as render draws it
+  const auto inside = drift::core::emit::SinkFactory::json(false);
+  sink.verbatim(format::FormatFactory::scene().at("report")->write(viewer(model), options, *inside));
+  return {"default"};
 }
 
 Outcome SeeDesign::page(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const {

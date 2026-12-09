@@ -2735,6 +2735,34 @@ module ds {
       }
     }
 
+    requirement REQ-00971-1 {
+      tags: render, report, requirements
+      status: draft
+      @refines SREQ-00005-1
+      title: ds render -f report shall write one page with every requirement and every diagram of a workspace
+      text:
+        One self-contained page that reads top to bottom and prints: the use cases, requirements and
+        constraints as a tree, each with what realises it, what verifies it and the diagrams that
+        show it; then every diagram the workspace draws, each with the requirements it shows. It is
+        written from the scene and the drawings render makes, in the viewer's colours with a
+        reader's stylesheet over them. A walkthrough is played in the viewer, not drawn here.
+      rationale:
+        DS-197: a workspace used with ds alone has no report; one governed by argos keeps folio's.
+        code-f3, 2026-12-09: ds writes the whole report, as a format of render, no new command.
+
+      verification VER-00971-1 {
+        title: Integration tests confirm the report writes every requirement once in its tree with what verifies and shows it, every drawing once, in the look handed
+        status: draft
+        method: test
+        tests:
+          tests/integration/drift/ds/format/test_report_page.cpp::TestReportPage.EveryRequirementIsWrittenOnceInItsTreeUseCasesFirstAndOneWhoseParentIsMissingAtTheTop
+          tests/integration/drift/ds/format/test_report_page.cpp::TestReportPage.ARequirementSaysWhatVerifiesItAndLinksTheDiagramsThatShowItAMemberCountingForItsBox
+          tests/integration/drift/ds/format/test_report_page.cpp::TestReportPage.EveryDrawingIsAFigureOnceEvenOneTheSceneDoesNotList
+          tests/integration/drift/ds/format/test_report_page.cpp::TestReportPage.ItIsOnePageInTheLookItIsHandedWithEveryTextEscaped
+          tests/integration/drift/ds/format/test_report_page.cpp::TestReportPage.EachDiagramHasItsOwnAnchorAndEachStylesheetOfTheDrawingsIsCarriedOnce
+      }
+    }
+
     // ======================= artefacts ====================================
     requirement REQ-00042-1 {
       tags: language, artefacts

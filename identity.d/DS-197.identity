@@ -1,0 +1,6 @@
+manual skill  # the skill is made from the using chapter, which now shows ds render -f report (DS-197)
+manual skill --json  # the skill is made from the using chapter, which now shows ds render -f report (DS-197)
+manual using  # the using chapter shows ds render -f report and what the report holds (DS-197)
+manual using --json  # the using chapter shows ds render -f report and what the report holds (DS-197)
+render --help  # -f lists report: every requirement and diagram in one page (DS-197)
+render bad format  # the formats render writes now include report (DS-197)

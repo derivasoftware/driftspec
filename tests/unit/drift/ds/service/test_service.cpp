@@ -287,7 +287,7 @@ TEST_F(TestSeeDesign, AFormatItDoesNotWriteIsNotImplemented) {
   } catch (const drift::core::emit::NotImplemented& e) {
     EXPECT_EQ(e.document(), "diagram");
     EXPECT_EQ(e.technology(), "yaml");
-    EXPECT_EQ(std::string(e.what()), "the diagram is not written in yaml; there is: cells html ir json layout svg text");
+    EXPECT_EQ(std::string(e.what()), "the diagram is not written in yaml; there is: cells html ir json layout report svg text");
   }
 }
 

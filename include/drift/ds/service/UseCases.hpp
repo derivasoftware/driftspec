@@ -56,6 +56,9 @@ class SeeDesign : public IUseCase {
   /// diagram asked shows (no-diagram when there is none) or on the identities of focus, titled, with a reader's
   /// stylesheet, embedded and how tall as the request says.
   Outcome page(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const;
+  /// The report (DS-197): one page with every requirement and every diagram drawn, in the viewer's look, titled as asked
+  /// or after the workspace, with a reader's stylesheet over it.
+  Outcome report(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const;
   /// One diagram in the format asked: its IR, layout and cells described into the sink, its drawing in svg or text
   /// handed to it as a verbatim text. Asked whole, one that reads a file that did not read whole is not drawn (DS-433).
   Outcome drawn(const model::Model& model, const std::string& format, const Request& request, drift::core::emit::ISink& sink) const;
