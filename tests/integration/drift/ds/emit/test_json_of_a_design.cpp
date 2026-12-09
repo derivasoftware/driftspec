@@ -94,7 +94,7 @@ TEST_F(TestJsonOfADesign, EveryWriterLentACheckedSinkWritesWhatNlohmannWrote) {
     int written = 0;
     for (const auto& e : model.entities()) {
       if (++written > 300) break;  // enough of every kind, in the order of identities; the export above holds them all
-      exporter.entity(e.second, sink);
+      exporter.entity(e.second, model, sink);
       asNlohmannWrites(sink.result(), false, e.first);
       exporter.relations(model.index().touching(e.first), sink);
       asNlohmannWrites(sink.result(), false, e.first + " touching");

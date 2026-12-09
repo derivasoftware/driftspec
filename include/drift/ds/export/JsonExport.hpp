@@ -23,8 +23,8 @@ class JsonExport {
   explicit JsonExport(const model::Metamodel& metamodel) : metamodel_(metamodel) {}
   /// The whole model as one document, indented or compact as the sink writes.
   void render(const model::Model& model, drift::core::emit::ISink& out_sink) const;
-  /// One entity, as the export writes it.
-  void entity(const model::Entity& entity, drift::core::emit::ISink& out_sink) const;
+  /// One entity, as the export writes it; a rule's or a definition's with its clauses, read from `model` (DS-1019).
+  void entity(const model::Entity& entity, const model::Model& model, drift::core::emit::ISink& out_sink) const;
   /// Relations, as the export writes them, in the order given.
   void relations(const std::vector<model::Relation>& relations, drift::core::emit::ISink& out_sink) const;
 
@@ -36,6 +36,10 @@ class JsonExport {
   /// A machine's transitions and rules as records, each field in byte order, what is not written left out (DS-384).
   static void machineTransitions(const std::vector<model::WrittenTransition>& transitions, drift::core::emit::ISink& out_sink);
   static void machineRules(const std::vector<model::WrittenRule>& rules, drift::core::emit::ISink& out_sink);
+  /// A rule's or a definition's clauses, one record per line written, in the order its fields join them (DS-1019):
+  /// its key (for, where, holds, never, if), the line's place and the place of each part, a range of for or a literal
+  /// of the others: where ds places a finding about it, so another reader of the rule places its own there too.
+  static void clauses(const model::Formula& formula, drift::core::emit::ISink& out_sink);
   /// Findings or coverage: code, location, message and severity.
   void findings(const std::vector<drift::core::finding::Finding>& findings, drift::core::emit::ISink& out_sink) const;
   /// What breaks each rule, structured (DS-108): its bindings, its witness and where.

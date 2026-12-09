@@ -33,6 +33,34 @@ module ds {
         tests/integration/drift/ds/exporter/test_export_of_a_design.cpp::TestExportOfADesign.TheCompactFormSaysTheSameOnOneLine
     }
 
+    requirement REQ-00968-1 {
+      status: draft
+      @refines SREQ-00006-1
+      title: The exporter shall write, for each rule and definition, the place of every clause line and of every part of it
+      text:
+        Each rule and definition entity carries clauses: one record per line
+        written, in order, with its key (for, where, holds, never, if), its
+        location and the location of each part, a range of for or a literal
+        of the others, in the shape every other location of the document
+        has. These are the places ds puts its own findings about a rule.
+      rationale:
+        A host that checks a rule with a validator of its own (driftdomain's
+        dd, DS-1019) places its findings where ds places them, on the clause
+        or literal they read, instead of on the whole rule. The fields keep
+        their texts as before.
+      tags: export, json, rules
+    }
+
+    verification VER-00968-1 {
+      status: draft
+      @requirement REQ-00968-1
+      title: Integration tests confirm a rule's and a definition's clauses come out one record per line written, each with the place of its parts, where ds places its own findings
+      method: test
+      tests:
+        tests/integration/drift/ds/exporter/test_export_of_a_design.cpp::TestExportOfADesign.EachClauseOfARuleOrADefinitionSaysWhereItsPartsAreWritten
+        tests/integration/drift/ds/exporter/test_export_of_a_design.cpp::TestExportOfADesign.AClauseIsPlacedWhereDsPlacesItsFindingAboutIt
+    }
+
     requirement REQ-00068-1 {
       status: approved
       @refines SREQ-00006-1
@@ -121,16 +149,18 @@ module ds {
       @requirement REQ-00183-1
       @requirement REQ-00005-1
       @requirement REQ-00068-1
+      @requirement REQ-00968-1
       - refs metamodel_: model::Metamodel     // the language it writes in: the kinds by name, and itself (DS-341)
       + JsonExport(metamodel: model::Metamodel)
       // written into the sink it is lent, indented or compact as the sink writes, each record's fields in byte order (DS-397)
       + render(model: model::Model, out_sink: driftcore@drift@core::emit::ISink) -> void
-      + entity(entity: model::Entity, out_sink: driftcore@drift@core::emit::ISink) -> void     // one entity, as the whole model writes it (DS-173)
+      + entity(entity: model::Entity, model: model::Model, out_sink: driftcore@drift@core::emit::ISink) -> void     // one entity, as the whole model writes it (DS-173), a rule's with its clauses (DS-1019)
       + relations(relations: std::vector<model::Relation>, out_sink: driftcore@drift@core::emit::ISink) -> void
       - static location(l: driftcore@drift@core::finding::Location, out_sink: driftcore@drift@core::emit::ISink) -> void
       - static relation(r: model::Relation, out_sink: driftcore@drift@core::emit::ISink) -> void
       - static machineTransitions(transitions: std::vector<model::WrittenTransition>, out_sink: driftcore@drift@core::emit::ISink) -> void   // as records (DS-384)
       - static machineRules(rules: std::vector<model::WrittenRule>, out_sink: driftcore@drift@core::emit::ISink) -> void
+      - static clauses(formula: model::Formula, out_sink: driftcore@drift@core::emit::ISink) -> void   // one record per clause line (DS-1019)
       - findings(findings: std::vector<driftcore@drift@core::finding::Finding>, out_sink: driftcore@drift@core::emit::ISink) -> void
       - static breaches(model: model::Model, out_sink: driftcore@drift@core::emit::ISink) -> void
       - kindNames(kinds: std::vector<model::Kind>, out_sink: driftcore@drift@core::emit::ISink) -> void
@@ -149,7 +179,7 @@ module ds {
       -> findings(coverage, out_sink)
       self -> model.entities() -> entities
       loop each entity {
-        -> entity(e, out_sink)
+        -> entity(e, model, out_sink)
       }
       self -> model.findings() -> found
       -> findings(found, out_sink)
