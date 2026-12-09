@@ -454,6 +454,7 @@ module ds {
       + ClassProjector(model: model::Model, metamodel: model::Metamodel)
       + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
         @requirement REQ-00057-1
+        @requirement REQ-00970-1
       }
       - closeBoxes(doc: driftcore@drift@core::render::IrDocument, cut: axis::Cut) -> driftcore@drift@core::render::IrDocument {
         @requirement REQ-00064-5

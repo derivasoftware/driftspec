@@ -383,7 +383,9 @@ module ds {
       + diagram(model: model::Model, name: std::string) -> std::optional<driftcore@drift@core::render::IrDocument>   // the IR as a value; none when no such diagram (DS-418)
       + unread(model: model::Model, name: std::string, workspace: std::string) -> std::string   // what it reads that did not read whole (DS-433); "" when it read whole
       + name() -> std::string
-      + needs(bound: model::Model, request: Request) -> check::Selection
+      + needs(bound: model::Model, request: Request) -> check::Selection {   // a class diagram that shows rules asks for them (DS-1023)
+        @requirement REQ-00970-1
+      }
       // what escapes it: a request it cannot read, a format it does not write, a document its sink does not write
       // (NotImplemented, as emit's sink and description say it), a diagram of a kind render does not draw, a second
       // verbatim text

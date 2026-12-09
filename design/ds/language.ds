@@ -2708,6 +2708,33 @@ module ds {
       }
     }
 
+    requirement REQ-00970-1 {
+      tags: logic, rules, drawing
+      status: draft
+      @refines REQ-00969-1
+      title: A class diagram that shows rules shall hang on each class the rules that speak of it, the ones it breaks by name
+      text:
+        With show: rules, each class or interface a diagram draws that some rule speaks of carries
+        one note: by name the rules it breaks, each with a cross, then one line counting the others.
+        What a rule speaks of inside a class, a method or an attribute, counts for its class. The
+        drawing asks the check for the rules it shows; a diagram that does not show them draws as
+        before.
+      rationale:
+        The Owner, 2026-11-17 (DS-271): in the class diagram, see the rules that affect each entity
+        and when one is broken. code-f3, 2026-12-09 (DS-1023): the map's cap, and opt-in, so a drawing
+        says what its author chose and the drawings written before stay as they were.
+
+      verification VER-00970-1 {
+        title: Integration tests confirm the note on each class of a diagram that shows rules, a member counted for its class, and none without show: rules
+        status: draft
+        method: test
+        tests:
+          tests/integration/drift/ds/render/test_rules_drawn.cpp::TestRulesDrawn.AClassDiagramThatShowsRulesHangsOnEachClassTheRulesThatSpeakOfItTheBrokenOneByName
+          tests/integration/drift/ds/render/test_rules_drawn.cpp::TestRulesDrawn.ARuleThatSpeaksOfAMemberCountsForItsClass
+          tests/integration/drift/ds/render/test_rules_drawn.cpp::TestRulesDrawn.AClassDiagramThatDoesNotShowRulesDrawsNoNoteOfThem
+      }
+    }
+
     // ======================= artefacts ====================================
     requirement REQ-00042-1 {
       tags: language, artefacts
