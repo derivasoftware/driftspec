@@ -2,8 +2,12 @@
 
 #include <algorithm>
 #include <cctype>
+#include <filesystem>
+#include <set>
 #include <stdexcept>
 
+#include "drift/core/workspace/QualifiedNames.hpp"
+#include "drift/core/workspace/Workspace.hpp"
 #include "drift/ds/model/Spelling.hpp"
 
 namespace drift {
@@ -21,8 +25,9 @@ std::string Specs::lastPart(const std::string& folder) {
 }
 
 std::string Specs::specIn(const std::string& written) {
-  const std::size_t colon = written.find(':');
-  if (colon != std::string::npos && written.compare(colon, 2, "::") != 0) return written.substr(0, colon);
+  // spec:ID by driftcore's one reading of a root prefix (DS-1005), else the top package of p@m::X
+  const std::string root = drift::core::workspace::QualifiedNames::split(written).root;
+  if (!root.empty()) return root;
   const std::size_t at = written.find('@');
   return at == std::string::npos ? "" : written.substr(0, at);
 }
@@ -35,18 +40,24 @@ Specs Specs::of(const std::vector<std::string>& folders, const std::map<std::str
   std::vector<std::string> starts;
   for (const std::string& f : folders) starts.push_back(trimmed(f));
   specs.folders_ = starts;
-  std::map<std::string, std::size_t> folderOf;  // each file's folder, by index
+  // each file's folder, by index: the deepest it lies in, by driftcore's workspace (folder by folder, normalised); a
+  // file of none is of the first. The roots are named once the names are known, below; a placeholder name each here.
+  // A folder given twice is one root, its files the first's; the names below then clash and say so, as before.
+  std::vector<drift::core::workspace::Root> unnamed;
+  std::vector<std::size_t> given;  // the place in `starts` of each root
+  std::set<std::filesystem::path> seen;
+  for (std::size_t i = 0; i < starts.size(); ++i) {
+    std::filesystem::path folder = std::filesystem::weakly_canonical(std::filesystem::absolute(starts[i]));
+    if (!folder.has_filename()) folder = folder.parent_path();
+    if (!seen.insert(folder).second) continue;
+    unnamed.push_back({"spec" + std::to_string(i), starts[i]});
+    given.push_back(i);
+  }
+  const drift::core::workspace::Workspace located(unnamed);
+  std::map<std::string, std::size_t> folderOf;
   std::vector<std::set<std::string>> writes(starts.size());
   for (const auto& file : tops) {
-    std::size_t best = 0, length = 0;
-    for (std::size_t i = 0; i < starts.size(); ++i) {
-      const std::string& s = starts[i];
-      const bool under = file.first.size() > s.size() && file.first.compare(0, s.size(), s) == 0 && file.first[s.size()] == '/';
-      if (under && s.size() > length) {
-        best = i;
-        length = s.size();
-      }
-    }
+    const std::size_t best = given[located.rootOf(file.first).value_or(0)];
     folderOf[file.first] = best;
     writes[best].insert(file.second.begin(), file.second.end());
   }
@@ -116,11 +127,10 @@ bool Specs::mentionsUnread(const std::string& text) const {
 }
 
 std::string Specs::artefact(const std::string& written, const std::string& file) const {
-  const std::size_t colon = written.find(':');
-  if (colon == std::string::npos || written.compare(colon, 2, "::") == 0) return several() ? specOf(file) + ":" + written : written;
-  const std::string spec = written.substr(0, colon);
-  if (!reads(spec)) return "";
-  return several() ? written : written.substr(colon + 1);
+  const drift::core::workspace::Qualified q = drift::core::workspace::QualifiedNames::split(written);  // DS-1005
+  if (q.root.empty()) return several() ? specOf(file) + ":" + written : written;
+  if (!reads(q.root)) return "";
+  return several() ? written : q.local;
 }
 
 }  // namespace model
