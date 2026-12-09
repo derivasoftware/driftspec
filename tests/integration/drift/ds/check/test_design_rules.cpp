@@ -46,4 +46,17 @@ TEST_F(TestDesignRules, TheRuleCheckAloneFindsWhatEveryStepFindsInABrokenEmitter
   same({{"ds/render.ds", "    sequence IrExport::document {", "      local sink: driftcore@drift@core::emit::JsonSink\n"}});
 }
 
+/// driftspec's design is read with driftcore's beside it (DS-975): a rule ds's design writes about driftcore is decided
+/// by what driftcore's own design states. driftcore declares its memory's Arena, Region and Block, which depend on each
+/// other; driftspec's copy of driftcore holds only Strings, so with driftcore not read the rule would find nothing.
+TEST_F(TestDesignRules, ARuleAboutDriftcoreIsDecidedByWhatDriftcoresOwnDesignStates) {
+  const auto broken = DesignRules::broken({{"ds/emit.ds", "module ds {",
+                                            "  rule test-memory-keeps-to-itself {\n"
+                                            "    title: no class of driftcore's memory depends on another of it\n"
+                                            "    for class c in driftcore@drift@core::memory\n"
+                                            "    never depends(c, x), x in driftcore@drift@core::memory\n"
+                                            "  }\n"}});
+  EXPECT_TRUE(DesignRules::has(broken, "driftspec@drift@ds::test-memory-keeps-to-itself"));
+}
+
 }  // namespace

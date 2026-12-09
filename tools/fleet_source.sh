@@ -14,9 +14,11 @@ if [ -n "$local_copy" ]; then
   echo "fleet: $name from local copy $local_copy"
   exit 0
 fi
+# git's errors name the repository's URL, credentials and all: masked before they reach the job's log (w2:p23)
+masked() { git "$@" 2> >(sed -E 's#(://)[^/@[:space:]]+@#\1***@#g' >&2); }
 repo="${FLEET_GIT:-https://gitlab.semantiqa.dev/deriva/drift}/$name.git"
 change="${FLEET_CHANGE:-${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-}}"
 ref=main
-if [ -n "$change" ] && [ -n "$(git ls-remote --heads "$repo" "$change")" ]; then ref=$change; fi
-git clone -q --depth 1 --branch "$ref" "$repo" "$dest"
+if [ -n "$change" ] && [ -n "$(masked ls-remote --heads "$repo" "$change")" ]; then ref=$change; fi
+masked clone -q --depth 1 --branch "$ref" "$repo" "$dest"
 echo "fleet: $name from ${repo##*@} @ $ref"
