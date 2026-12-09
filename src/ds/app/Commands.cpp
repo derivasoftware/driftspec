@@ -139,9 +139,11 @@ service::Request RenderCommand::request() const {
 service::Outcome RenderCommand::document() const {
   if (!Disk::readable(input_)) return {"no-workspace", "cannot read " + input_ + ": neither a workspace nor a render-IR document"};
   const std::string doc = Disk::read(input_);
-  if (format_ == "html" || format_ == "json" || format_ == "report")
-    return {"bad-usage", "a render-IR document draws as svg, text, cells or layout; the viewer and the report need a workspace"};
-  if (format_ == "ir") return written(doc, "", {"default"});  // the IR as it came
+  if (format_ == "html" || format_ == "json")
+    return {"bad-usage", "a render-IR document draws as svg, text, cells or layout; the viewer needs a workspace"};
+  if (format_ == "report")
+    return {"bad-usage", "a render-IR document draws as svg, text, cells or layout; the report needs a workspace"};  // DS-197
+  if (format_ == "ir") return written(doc, "", {"default"});                                                         // the IR as it came
   // read once, here where the text arrives (DS-458): what draws it is handed the document
   return written(draw(drift::core::render::IrDocument::parse(doc)), "", {"default"});
 }

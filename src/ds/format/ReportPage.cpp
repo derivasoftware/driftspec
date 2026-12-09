@@ -47,7 +47,7 @@ figcaption b{font:600 14px var(--mono)}
 .kind{color:var(--muted);font-size:12px}
 .shows{font-size:13px;color:var(--muted);margin:8px 0 0}
 figure svg{max-width:100%;height:auto}
-@media print{body{background:#fff}article,figure{break-inside:avoid}nav{display:none}}
+@media print{body{background:none}article,figure{break-inside:avoid}nav{display:none}}
 )CSS";
 
 }  // namespace
