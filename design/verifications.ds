@@ -574,4 +574,16 @@ package driftspec {
       tests/system/ds/test_specs_cli.cpp::TestSpecsCli.WithTwoSpecsAnArtefactIsNamedByItsSpec
       tests/system/ds/test_specs_cli.cpp::TestSpecsCli.AWithThatIsNotAWorkspaceIsBadUsage
   }
+
+  verification SVER-00971-1 {
+    status: draft
+    @requirement SREQ-00005-1
+    title: System tests confirm ds render -f report writes one page with every requirement and every diagram the workspace draws
+    text:
+      ds render of the artefacts corpus with -f report exits 0 with one HTML page: a figure for every diagram ds query lists,
+      an article for each of its requirements (DS-197).
+    method: test
+    tests:
+      tests/system/ds/test_qualification.cpp::TestQualification.TheReportIsOnePageWithEveryRequirementAndEveryDiagram
+  }
 }

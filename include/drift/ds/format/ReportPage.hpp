@@ -1,0 +1,46 @@
+#ifndef DRIFTSPEC_FORMAT_REPORTPAGE_HPP
+#define DRIFTSPEC_FORMAT_REPORTPAGE_HPP
+
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "drift/core/emit/Sink.hpp"
+#include "drift/core/format/Format.hpp"
+#include "drift/ds/scene/Document.hpp"
+
+namespace drift {
+namespace ds {
+namespace format {
+
+/// The report of a workspace as one self-contained page that reads top to bottom and prints (ds render -f report,
+/// DS-197): every requirement, constraint and use case as a tree, each with what realises it, what verifies it and the
+/// diagrams that show it, then every diagram drawn, each with the requirements it shows. It is written from the scene
+/// and the drawings render makes (options.drawings, every diagram in svg); options.css carries the look, the viewer's
+/// stylesheet first. FormatFactory names it.
+class ReportPage : public drift::core::format::IFormat<scene::SceneDocument> {
+ public:
+  std::string name() const override;
+  std::string write(const scene::SceneDocument& document, const drift::core::format::FormatOptions& options,
+                    drift::core::emit::ISink& out_sink) const override;
+
+ private:
+  /// For each requirement, the diagrams that show one of the nodes answering to it, a member counting for its box.
+  static std::map<std::string, std::set<std::string>> shownIn(const scene::SceneDocument& document);
+  /// One requirement as an article, with the ones that refine it inside, in the order of their identities.
+  static std::string requirement(const scene::SceneDocument& document, const scene::Requirement& r,
+                                 const std::map<std::string, std::set<std::string>>& shown, int depth);
+  /// One diagram as a figure: its drawing and the requirements it shows.
+  static std::string figure(const scene::DiagramView& d, const std::string& drawing, const std::set<std::string>& shows);
+  /// Text as HTML holds it.
+  static std::string escape(const std::string& text);
+  /// An identity as an anchor holds it.
+  static std::string anchor(const std::string& prefix, const std::string& id);
+};
+
+}  // namespace format
+}  // namespace ds
+}  // namespace drift
+
+#endif  // DRIFTSPEC_FORMAT_REPORTPAGE_HPP

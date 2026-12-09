@@ -11,6 +11,7 @@
 #include "drift/core/theme/Theme.hpp"
 #include "drift/ds/check/Report.hpp"
 #include "drift/ds/format/Descriptions.hpp"
+#include "drift/ds/format/ReportPage.hpp"
 #include "drift/ds/format/ViewerPage.hpp"
 #include "drift/ds/query/Query.hpp"
 #include "drift/ds/render/Look.hpp"
@@ -123,6 +124,19 @@ TEST(TestViewerPage, APageTitledAsAskedThatCarriesTheScene) {
   const std::string page = f.write(onePackage(), options, sink);
   EXPECT_NE(page.find("The shop"), std::string::npos);
   EXPECT_NE(page.find("<html"), std::string::npos);
+}
+
+TEST(TestReportPage, AReportTitledAsAskedWithItsTwoSectionsAndNothingWrittenIntoTheSink) {
+  drift::core::emit::JsonSink sink(false, true);
+  const drift::ds::format::ReportPage f;
+  EXPECT_EQ(f.name(), "report");
+  drift::core::format::FormatOptions options;
+  options.title = "The shop";
+  const std::string page = f.write(onePackage(), options, sink);
+  EXPECT_NE(page.find("<title>The shop</title>"), std::string::npos);
+  EXPECT_NE(page.find("id=\"requirements\""), std::string::npos);
+  EXPECT_NE(page.find("id=\"diagrams\""), std::string::npos);
+  EXPECT_ANY_THROW(sink.result());  // the report is no description: nothing is written into the sink lent
 }
 
 const std::vector<drift::ds::query::Answer> kAnswers{{"class", "p@m::A", "a class"}, {"class", "p@m::B", ""}};

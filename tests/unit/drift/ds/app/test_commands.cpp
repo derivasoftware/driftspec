@@ -106,7 +106,8 @@ TEST_F(TestRenderCommand, ARenderIrDocumentIsDrawnAsItCameAndTheViewerNeedsAWork
   EXPECT_EQ(run({"render", file.string(), "-f", "svg"}).outcome.name, "default");
   const Ended viewer = run({"render", file.string(), "-f", "html"});
   EXPECT_EQ(viewer.outcome.name, "bad-usage");
-  EXPECT_EQ(viewer.outcome.message, "a render-IR document draws as svg, text, cells or layout; the viewer needs a workspace");
+  EXPECT_EQ(viewer.outcome.message, "a render-IR document draws as svg, text, cells or layout; the viewer and the report need a workspace");
+  EXPECT_EQ(run({"render", file.string(), "-f", "report"}).outcome.name, "bad-usage");  // the report reads a workspace too (DS-197)
 }
 
 class TestQueryCommand : public Commands {};
