@@ -599,6 +599,7 @@ module ds {
 
     dataclass RuleView {                     // a rule or a definition as the logic perspective shows it
       @requirement REQ-00099-1
+      @requirement REQ-00969-1
       + id: std::string
       + kind: std::string
       + name: std::string
@@ -609,6 +610,7 @@ module ds {
       + many breaches: std::vector<BreachView>
       + file: std::string
       + line: int
+      + covers: std::vector<std::string>      // the nodes it speaks of (DS-271)
     }
 
     dataclass Outcome {                      // one way a use case may end, as the viewer lists it
@@ -963,6 +965,7 @@ module ds {
     // rules: each rule and definition where it is written, and what breaks it, placed on the map
     class RulesLayer : ILayer {
       @requirement REQ-00099-1
+      @requirement REQ-00969-1
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel     // the kind of each rule by name (DS-351)
       - refs map_: Map

@@ -162,7 +162,8 @@
       "requirements",
       "breaches",
       "file",
-      "line"
+      "line",
+      "covers"
     ],
     "tour": [
       "behaviour",

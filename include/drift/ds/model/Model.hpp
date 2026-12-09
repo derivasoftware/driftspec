@@ -274,6 +274,10 @@ class Model {
   /// The bindings that break each rule, by the rule's identity, as the evaluator found them.
   const std::map<std::string, std::vector<Breach>>& breaches() const { return breaches_; }
   void breach(const std::string& rule, const Breach& breach) { breaches_[rule].push_back(breach); }
+  /// What each rule speaks of, by the rule's identity (DS-271): every entity one of its ranges covers, each kind in its
+  /// scope, as the evaluator walked them; its where does not narrow it.
+  const std::map<std::string, std::set<std::string>>& speaks() const { return speaks_; }
+  void speak(const std::string& rule, const std::string& entity) { speaks_[rule].insert(entity); }
   /// The tables the checker answered, by diagram (DS-268).
   const std::map<std::string, Tabulated>& tables() const { return tables_; }
   /// The table the checker answered for a diagram, in place of any it answered before.
@@ -311,6 +315,7 @@ class Model {
   std::vector<drift::core::finding::Finding> coverage_;
   std::map<std::string, Formula> formulas_;
   std::map<std::string, std::vector<Breach>> breaches_;
+  std::map<std::string, std::set<std::string>> speaks_;
   std::map<std::string, Tabulated> tables_;
   mutable Indexed indexed_;  ///< kept in step by declare, relate and rename; its tree is built when asked
   /// the specs it was read from (REQ-00906-1): one, unnamed, unless a workspace was given others

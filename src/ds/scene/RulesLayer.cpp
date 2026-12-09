@@ -54,6 +54,13 @@ void RulesLayer::decorate(SceneDocument& out_document) {
         v.line = b.location.line;
         r.breaches.push_back(v);
       }
+    // the nodes it speaks of: what its ranges cover, landed on the map, each once in the order of identities (DS-271)
+    const auto covered = model_.speaks().find(e.id);
+    if (covered != model_.speaks().end()) {
+      std::set<std::string> seen;
+      for (const std::string& entity : covered->second)
+        if (const std::string node = place(entity); !node.empty() && seen.insert(node).second) r.covers.push_back(node);
+    }
     r.file = e.location.file;
     r.line = e.location.line;
     out_document.rules.push_back(r);

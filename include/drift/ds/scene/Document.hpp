@@ -150,6 +150,7 @@ struct RuleView {
   std::vector<BreachView> breaches;
   std::string file;
   int line = 0;
+  std::vector<std::string> covers;  ///< the nodes what its ranges cover lands on, each once (DS-271)
 };
 
 /// The whole model laid out once, nested, in two variants: every member, public members only.

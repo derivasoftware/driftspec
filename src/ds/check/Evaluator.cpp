@@ -456,6 +456,12 @@ std::string Evaluator::through(const std::string& owner, const std::vector<model
 }
 
 void Evaluator::evaluateRule(const std::string& id, const model::Formula& formula) {
+  // what the rule speaks of: every entity each range covers, its kind in its scope, the where left aside (DS-271)
+  for (const model::Range& r : formula.ranges) {
+    std::string scope;
+    if (!r.scope.empty()) facts_.constant(id, r.scope, scope);
+    for (const std::string* entity : scope.empty() ? facts_.ofKind(r.kind) : facts_.ofKindIn(r.kind, scope)) model_.speak(id, *entity);
+  }
   if (formula.claims.size() != 1) return;  // the checker says so (W-RULE-NO-CLAIM)
   const drift::core::finding::Location ruleAt = facts_.locationOf(id);
   const auto& claim = formula.claims.front();

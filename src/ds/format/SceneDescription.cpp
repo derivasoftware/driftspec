@@ -90,7 +90,7 @@ void SceneDescription::say(drift::core::emit::ISink& out_sink) const {
   out_sink.field("requirement");
   texts({"id", "kind", "title", "status", "text", "parent", "scope", "nodes", "signature", "outcomes", "binds"}, out_sink);
   out_sink.field("rule");
-  texts({"id", "kind", "name", "title", "scope", "lines", "requirements", "breaches", "file", "line"}, out_sink);
+  texts({"id", "kind", "name", "title", "scope", "lines", "requirements", "breaches", "file", "line", "covers"}, out_sink);
   const bool walks = !doc.walkthroughs.empty();  // a workspace with none is written as it was (DS-471)
   if (walks) {
     out_sink.field("step");
@@ -150,7 +150,9 @@ void SceneDescription::say(drift::core::emit::ISink& out_sink) const {
       pairs(b.witness, out_sink);
       out_sink.value(b.file).integer(b.line).endList();
     }
-    out_sink.endList().value(r.file).integer(r.line).endList();
+    out_sink.endList().value(r.file).integer(r.line).beginList();
+    for (const std::string& n : r.covers) out_sink.integer(node(n));  // the nodes it speaks of (DS-271)
+    out_sink.endList().endList();
   }
   out_sink.endList().field("titles").beginRecord();
   for (const auto& t : doc.titles) out_sink.field(t.first).value(t.second);  // a std::map: in byte order

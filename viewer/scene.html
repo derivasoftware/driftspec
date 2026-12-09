@@ -231,7 +231,7 @@ function decode(r){if(r.version!==2) return r;
     links:r.links.map(col('link')).map(l=>({from:id(l.from),to:id(l.to),kind:l.kind,count:l.count,multiplicity:l.multiplicity,sequences:l.behaviours.map(b=>behaviours[b]?behaviours[b].id:'')})),
     diagrams:r.diagrams.map(col('diagram')).map(d=>({name:d.name,kind:d.kind,nodes:d.nodes.map(id)})),
     ...trace(r,col,id),
-    rules:(r.rules||[]).map(col('rule')).map(x=>({...x,scope:id(x.scope),
+    rules:(r.rules||[]).map(col('rule')).map(x=>({...x,scope:id(x.scope),covers:(x.covers||[]).map(id),
       breaches:(x.breaches||[]).map(col('breach')).map(b=>({...b,node:id(b.node),to:id(b.to)}))}))};}
 // the requirements and verifications, their ids in place of indices
 function trace(r,col,id){if(!r.requirements) return {requirements:[],verifications:[]};
@@ -1014,6 +1014,27 @@ function drawLogic(){if(PERSP!=='logic'||!RULES.length) return; const home=new M
   home.forEach((g,id)=>{const n=anchorOf(id); if(!n) return; const b=scr(n); if(!onScreen(b)||b.w<40) return;
     const t=(g.broken?'✗ ':'✓ ')+g.n+(g.n===1?' rule':' rules'); ctx.font=`600 11px ${K.mono}`; const w=ctx.measureText(t).width+14, x=b.x+b.w-w-6, y=b.y+6;
     rr(x,y,w,18,9); ctx.fillStyle=K.panel; ctx.fill(); ctx.strokeStyle=g.broken?K.bad:K.ok; ctx.lineWidth=1.6; ctx.stroke(); text(t,x+7,y+13,11,g.broken?K.bad:K.ok,'600');});
+  ctx.restore();
+  // what speaks of each box (DS-271): the rules whose ranges cover it, under its count, red with a cross when it breaks one
+  const speaks=new Map(); RULES.forEach(r=>{if(r.kind!=='rule'||(on&&r!==on)) return; const broke=new Set(r.breaches.map(b=>b.node));
+    (r.covers||[]).forEach(c=>{if(!N[c]) return; const l=speaks.get(c)||[]; l.push({name:r.name,broken:broke.has(c)}); speaks.set(c,l);});});
+  // Beside the box, on its right, from its top: by name only the rules it breaks (and the lit rule), then one line
+  // counting the rest; a design whose broad rules speak of every class keeps its map (w2:pC, code-f3 on !660). Only
+  // a class or interface box drawn large enough to read carries it; a package or a module keeps its badge. A line
+  // stays in the gap before the next box drawn on its right and is left out where it does not fit (the box's ring
+  // still marks a breach); when the lines outnumber the box's height the last one left is the count
+  const drawn=[]; UNITS.forEach(u=>{const m=N[u]; if(m.hidden||!visible(m)) return; const r=scr(m); if(onScreen(r)) drawn.push(r);});
+  ctx.save(); speaks.forEach((l,id)=>{const n=anchorOf(id); if(!n||!visible(n)||n.kind==='package'||n.kind==='module') return;
+    const b=scr(n); if(!onScreen(b)||b.w<90) return;
+    const named=l.filter(s=>s.broken||on).sort((a,c)=>(c.broken-a.broken)||a.name.localeCompare(c.name)), fit=Math.max(1,Math.floor(b.h/14));
+    const shown=named.length>fit?named.slice(0,fit-1):named, rest=l.length-shown.length;
+    const lines=shown.map(s=>({t:(s.broken?'✗ ':'· ')+s.name,c:s.broken?K.bad:K.muted,w:s.broken?'600':'500'}));
+    if(rest) lines.push({t:(shown.length?'+':'· ')+rest+(rest===1?' rule':' rules'),c:K.muted,w:'500'});
+    const x0=b.x+b.w+8; lines.forEach((x,i)=>{const y=b.y+11+i*14;
+      const room=drawn.reduce((g,r)=>r.x>=b.x+b.w&&r.y<y+4&&r.y+r.h>y-10?Math.min(g,r.x-x0-4):g,Infinity);
+      let t=x.t.length>32?x.t.slice(0,31)+'…':x.t; ctx.font=`${x.w} 10px ${K.mono}`; if(ctx.measureText(t).width>room) return;
+      text(t,x0,y,10,x.c,x.w);});});
+  if(on) on.covers.forEach(c=>{const n=anchorOf(c); if(!n) return; const b=scr(n); if(!onScreen(b)) return; rr(b.x-2,b.y-2,b.w+4,b.h+4,7); ctx.strokeStyle=K.ifc||K.accent; ctx.lineWidth=1.4; ctx.setLineDash([4,3]); ctx.stroke(); ctx.setLineDash([]);});
   ctx.restore();
   if(on){const seen=new Set(); on.breaches.forEach(b=>{const n=anchorOf(b.node); if(!n||seen.has(n.id)) return; seen.add(n.id); bubble(n,'✗ '+on.name+': '+said(b),K.bad);});}}
 const drawBase=draw;
