@@ -9,6 +9,9 @@ name=${1:?usage: fleet_source.sh <name> <dest>}
 dest=${2:?usage: fleet_source.sh <name> <dest>}
 up=$(printf '%s' "$name" | tr '[:lower:]' '[:upper:]')
 local_copy=$(printenv "FETCHCONTENT_SOURCE_DIR_$up" || true)
+# a shell runner keeps <dest> from the last job: what is there goes, so the source is never stale (w2:p23)
+case "$dest" in "" | "/" | "." | "..") echo "fleet: refusing to clear '$dest'" >&2; exit 2 ;; esac
+rm -rf -- "$dest"
 if [ -n "$local_copy" ]; then
   ln -sfn "$local_copy" "$dest"
   echo "fleet: $name from local copy $local_copy"
