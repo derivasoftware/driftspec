@@ -2675,6 +2675,32 @@ module ds {
       }
     }
 
+    requirement REQ-00969-1 {
+      tags: logic, rules, viewer
+      status: draft
+      @refines SREQ-00013-1
+      title: The viewer shall show, on each box of the logic perspective, the rules that speak of it, and mark the one it breaks
+      text:
+        A rule speaks of every entity one of its ranges covers: each entity of the range's kind, in
+        the range's scope when it names one, its where left aside. The engine keeps them by the
+        rule's identity, and the scene carries them as the nodes they land on. In the logic
+        perspective each box lists the rules that speak of it, a rule it breaks first and marked
+        with a cross; a lit rule rings every box it speaks of.
+      rationale:
+        The Owner, 2026-11-17 (DS-271): in the class diagram, see the rules that affect each entity
+        and when one is broken; what a rule ranges over has to be computed from its ranges. The map's
+        logic perspective first; drawn class diagrams follow (DS-1023).
+
+      verification VER-00969-1 {
+        title: Integration tests confirm a rule speaks of every box its ranges cover, and the logic perspective lists them on each box
+        status: draft
+        method: test
+        tests:
+          tests/integration/drift/ds/scene/test_scene_rules.cpp::TestSceneRules.ARuleSpeaksOfEveryBoxItsRangesCover
+          tests/integration/drift/ds/scene/test_scene_rules.cpp::TestSceneRules.TheLogicPerspectiveListsOnEachBoxTheRulesThatSpeakOfIt
+      }
+    }
+
     // ======================= artefacts ====================================
     requirement REQ-00042-1 {
       tags: language, artefacts

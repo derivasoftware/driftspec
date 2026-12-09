@@ -31,6 +31,7 @@ module ds {
     if b = driftspec@drift@ds::model::Model::sortFindings
     if b = driftspec@drift@ds::model::Model::state
     if b = driftspec@drift@ds::model::Model::breach
+    if b = driftspec@drift@ds::model::Model::speak
     if b = driftspec@drift@ds::model::Model::tabulate
   }
 
@@ -1720,6 +1721,7 @@ module ds {
       - owns many coverage_: std::vector<driftcore@drift@core::finding::Finding>
       - owns many formulas_: std::map<std::string, Formula>
       - owns many breaches_: std::map<std::string, std::vector<Breach>>
+      - speaks_: std::map<std::string, std::set<std::string>>      // what each rule's ranges cover (DS-271)
       - owns many tables_: std::map<std::string, Tabulated>
       - owns indexed_: Indexed
       - owns lookup_: EntityLookup              // entities_ by identity in constant time (DS-703)
@@ -1793,6 +1795,12 @@ module ds {
       }
       + breach(rule: std::string, breach: Breach) -> void {
         @requirement REQ-00098-1
+      }
+      + speaks() -> std::map<std::string, std::set<std::string>> {   // what each rule speaks of (DS-271)
+        @requirement REQ-00969-1
+      }
+      + speak(rule: std::string, entity: std::string) -> void {
+        @requirement REQ-00969-1
       }
       + tables() -> std::map<std::string, Tabulated> {
         @requirement REQ-00154-1

@@ -731,6 +731,7 @@ module ds {
       }
       - evaluateRule(id: std::string, formula: model::Formula) -> void {
         @requirement REQ-00757-1
+        @requirement REQ-00969-1               // what its ranges cover, kept as it walks them (DS-271)
       }
       // a never is broken only where its claim answers: found from the claim's side when that is cheaper (DS-707)
       - claimDrives(id: std::string, formula: model::Formula) -> bool {

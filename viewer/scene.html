@@ -231,7 +231,7 @@ function decode(r){if(r.version!==2) return r;
     links:r.links.map(col('link')).map(l=>({from:id(l.from),to:id(l.to),kind:l.kind,count:l.count,multiplicity:l.multiplicity,sequences:l.behaviours.map(b=>behaviours[b]?behaviours[b].id:'')})),
     diagrams:r.diagrams.map(col('diagram')).map(d=>({name:d.name,kind:d.kind,nodes:d.nodes.map(id)})),
     ...trace(r,col,id),
-    rules:(r.rules||[]).map(col('rule')).map(x=>({...x,scope:id(x.scope),
+    rules:(r.rules||[]).map(col('rule')).map(x=>({...x,scope:id(x.scope),covers:(x.covers||[]).map(id),
       breaches:(x.breaches||[]).map(col('breach')).map(b=>({...b,node:id(b.node),to:id(b.to)}))}))};}
 // the requirements and verifications, their ids in place of indices
 function trace(r,col,id){if(!r.requirements) return {requirements:[],verifications:[]};
@@ -1014,6 +1014,16 @@ function drawLogic(){if(PERSP!=='logic'||!RULES.length) return; const home=new M
   home.forEach((g,id)=>{const n=anchorOf(id); if(!n) return; const b=scr(n); if(!onScreen(b)||b.w<40) return;
     const t=(g.broken?'✗ ':'✓ ')+g.n+(g.n===1?' rule':' rules'); ctx.font=`600 11px ${K.mono}`; const w=ctx.measureText(t).width+14, x=b.x+b.w-w-6, y=b.y+6;
     rr(x,y,w,18,9); ctx.fillStyle=K.panel; ctx.fill(); ctx.strokeStyle=g.broken?K.bad:K.ok; ctx.lineWidth=1.6; ctx.stroke(); text(t,x+7,y+13,11,g.broken?K.bad:K.ok,'600');});
+  ctx.restore();
+  // what speaks of each box (DS-271): the rules whose ranges cover it, under its count, red with a cross when it breaks one
+  const speaks=new Map(); RULES.forEach(r=>{if(r.kind!=='rule'||(on&&r!==on)) return; const broke=new Set(r.breaches.map(b=>b.node));
+    (r.covers||[]).forEach(c=>{if(!N[c]) return; const l=speaks.get(c)||[]; l.push({name:r.name,broken:broke.has(c)}); speaks.set(c,l);});});
+  // the list stands beside the box, on its right, one rule a line from its top: a class box holds its members
+  ctx.save(); speaks.forEach((l,id)=>{const n=anchorOf(id); if(!n) return; const b=scr(n); if(!onScreen(b)) return;
+    l.sort((a,c)=>(c.broken-a.broken)||a.name.localeCompare(c.name)); const fit=Math.max(2,Math.floor(b.h/14)), shown=l.slice(0,fit);
+    ctx.font=`500 10px ${K.mono}`; shown.forEach((s,i)=>{const t=(s.broken?'✗ ':'· ')+s.name+(i===fit-1&&l.length>fit?' +'+(l.length-fit):'');
+      text(t.length>32?t.slice(0,31)+'…':t,b.x+b.w+8,b.y+11+i*14,10,s.broken?K.bad:K.muted,s.broken?'600':'500');});});
+  if(on) on.covers.forEach(c=>{const n=anchorOf(c); if(!n) return; const b=scr(n); if(!onScreen(b)) return; rr(b.x-2,b.y-2,b.w+4,b.h+4,7); ctx.strokeStyle=K.ifc||K.accent; ctx.lineWidth=1.4; ctx.setLineDash([4,3]); ctx.stroke(); ctx.setLineDash([]);});
   ctx.restore();
   if(on){const seen=new Set(); on.breaches.forEach(b=>{const n=anchorOf(b.node); if(!n||seen.has(n.id)) return; seen.add(n.id); bubble(n,'✗ '+on.name+': '+said(b),K.bad);});}}
 const drawBase=draw;

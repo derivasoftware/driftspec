@@ -112,8 +112,10 @@ TEST_F(TestSceneRules, TheDocumentCarriesTheRulesAndThePageItsThreePerspectives)
   const drift::ds::scene::SceneDocument document = drift::ds::scene::Scene(model, metamodel).build();
   drift::ds::format::DescriptionFactory::scene(document)->describe(sink);
   const std::string json = sink.result();
-  EXPECT_NE(json.find("\"rule\":[\"id\",\"kind\",\"name\",\"title\",\"scope\",\"lines\",\"requirements\",\"breaches\",\"file\",\"line\"]"),
-            std::string::npos);
+  EXPECT_NE(
+      json.find(
+          "\"rule\":[\"id\",\"kind\",\"name\",\"title\",\"scope\",\"lines\",\"requirements\",\"breaches\",\"file\",\"line\",\"covers\"]"),
+      std::string::npos);
   EXPECT_NE(json.find("\"breach\":[\"node\",\"to\",\"bindings\",\"witness\",\"file\",\"line\"]"), std::string::npos);
   const std::string page = drift::ds::format::ViewerPage().write(drift::ds::scene::Scene(model, metamodel).build(), {"rules"}, sink);
   for (const char* p : {"data-p=\"structure\"", "data-p=\"behaviour\"", "data-p=\"logic\""})
@@ -122,6 +124,32 @@ TEST_F(TestSceneRules, TheDocumentCarriesTheRulesAndThePageItsThreePerspectives)
   const std::string viewer = drift::core::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at));
   for (const char* part : {"function setPersp(", "function route(", "function spreadLanes(", "function drawLogic(", "lightRule(id){"})
     EXPECT_NE(viewer.find(part), std::string::npos) << part;  // the strokes of each perspective, and a host lights one rule
+}
+
+/// What a rule speaks of (REQ-00969-1): every box its ranges cover, its kind in its scope, the where left aside; a
+/// definition speaks of none of its own, and what is outside the range's scope is none of it.
+TEST_F(TestSceneRules, ARuleSpeaksOfEveryBoxItsRangesCover) {
+  const auto& r = rule("p@core::blind");
+  EXPECT_EQ(r.covers, (std::vector<std::string>{"p@core::Client", "p@core::Link", "p@core::Model"}));  // not Canvas
+  const auto& call = rule("p@core::Link::send::in-range");  // for message k: every message, on the member that writes it
+  EXPECT_EQ(call.covers, (std::vector<std::string>{"p@core::Client::run"}));
+  EXPECT_TRUE(rule("p@core::owns-in").covers.empty());
+}
+
+/// The scene carries what each rule speaks of as nodes, and the logic perspective draws on each box the rules that speak
+/// of it, a cross on the one it breaks (REQ-00969-1).
+TEST_F(TestSceneRules, TheLogicPerspectiveListsOnEachBoxTheRulesThatSpeakOfIt) {
+  drift::core::emit::JsonSink sink(false, true);
+  const drift::ds::scene::SceneDocument document = drift::ds::scene::Scene(model, metamodel).build();
+  drift::ds::format::DescriptionFactory::scene(document)->describe(sink);
+  const std::string json = sink.result();
+  EXPECT_NE(json.find("\"blind\""), std::string::npos);
+  EXPECT_NE(json.find("\"covers\"]"), std::string::npos);
+  const std::string page = drift::ds::format::ViewerPage().write(document, {"rules"}, sink);
+  const auto v = page.find("const VIEWER='") + std::string("const VIEWER='").size();
+  const std::string viewer = drift::core::format::common::Packing::unpack(page.substr(v, page.find('\'', v) - v));
+  for (const char* part : {"covers:(x.covers||[]).map(id)", "const speaks=new Map()", "on.covers.forEach("})
+    EXPECT_NE(viewer.find(part), std::string::npos) << part;
 }
 
 }  // namespace
