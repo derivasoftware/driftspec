@@ -31,6 +31,7 @@ package shop {
   package sales {
     module desk {
       function sell(item: str) -> int
+        @requirement REQ-00002-1                 // ! W-REF-UNDECLARED: declared outside the design, in argos
     }
   }
 
@@ -45,6 +46,13 @@ package shop {
     } else {
       -> warehouse.stock::take(item)             // ! E-STORY-NO-SENDER: a story has no self to send from
     }
+  }
+}
+
+// the story of a requirement declared outside the design is told and checked all the same
+package shop {
+  sequence REQ-00002-1 {
+    test -> sales.desk::sell(item)
   }
 }
 

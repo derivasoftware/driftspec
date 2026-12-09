@@ -1996,7 +1996,8 @@ module ds {
             warehouse.stock::Shelf::count(); bound, the call is checked against it like any other. A
             story promises no failure and names no scenario of an operation: what its calls fail with
             escapes no operation of it. Its evidence is the requirement's verifications, which it does
-            not repeat.
+            not repeat. A requirement declared outside the design, as argos's are, named by
+            @requirement, has its story told and checked all the same.
           rationale:
             DDEV-1700, the story form of DDEV-1689 (Owner, 2026-12-09): argos writes each requirement's
             sequence from the trace of its tests, as iris's 135 pages show, and the story form lets
@@ -2010,6 +2011,7 @@ module ds {
             tests:
               tests/integration/drift/ds/check/test_stories.cpp::TestStories.AStoryIsTheBehaviourOfTheRequirementItTells
               tests/integration/drift/ds/check/test_stories.cpp::TestStories.EachCallOfAStoryIsBoundToTheFunctionOrMethodAPathInsideABoxNames
+              tests/integration/drift/ds/check/test_stories.cpp::TestStories.AStoryOfARequirementDeclaredOutsideTheDesignIsBoundAndCheckedToo
               tests/integration/drift/ds/check/test_stories.cpp::TestStories.EachCallOfAStoryIsCheckedAgainstWhatItCrosses
               tests/integration/drift/ds/check/test_stories.cpp::TestStories.AMessageOfAStoryThatNamesNoSenderIsAnError
               tests/integration/drift/ds/check/test_stories.cpp::TestStories.AStoryPromisesNoFailureOfItsOwn

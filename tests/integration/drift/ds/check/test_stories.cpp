@@ -72,6 +72,19 @@ TEST_F(TestStories, EachCallOfAStoryIsBoundToTheFunctionOrMethodAPathInsideABoxN
   EXPECT_EQ(said("W-MESSAGE-NO-OPERATION"), std::vector<std::string>{});
 }
 
+TEST_F(TestStories, AStoryOfARequirementDeclaredOutsideTheDesignIsBoundAndCheckedToo) {
+  const drift::ds::model::Entity* outside = model.find("REQ-00002-1");
+  ASSERT_NE(outside, nullptr);
+  EXPECT_TRUE(outside->expected);  // only named by @requirement, as argos's requirements are
+  bool bound = false;
+  for (const auto& pair : model.entities()) {
+    const drift::ds::model::Entity& m = pair.second;
+    if (m.kind != drift::ds::model::Kind::Message || m.id.find("REQ-00002-1::sequence") == std::string::npos) continue;
+    for (const auto& r : model.index().from(m.id)) bound = bound || (r.kind == "calls" && r.to == "shop@sales@desk::sell");
+  }
+  EXPECT_TRUE(bound);
+}
+
 TEST_F(TestStories, EachCallOfAStoryIsCheckedAgainstWhatItCrosses) {
   EXPECT_EQ(said("E-MSG-ARITY"), (std::vector<std::string>{"shop@warehouse@stock::take takes 1 parameter, 2 given"}));
 }
@@ -84,7 +97,7 @@ TEST_F(TestStories, AMessageOfAStoryThatNamesNoSenderIsAnError) {
 TEST_F(TestStories, AStoryPromisesNoFailureOfItsOwn) {
   EXPECT_EQ(model.find("REQ-00001-1")->field("escapes"), "");  // SoldOut, which take fails with, escapes no operation
   EXPECT_TRUE(said("W-FIELD-UNKNOWN").empty());
-  EXPECT_EQ(model.findings().size(), 2U);  // the two the corpus marks, and no failure or scenario of an operation
+  EXPECT_EQ(model.findings().size(), 3U);  // the three the corpus marks, and no failure or scenario of an operation
 }
 
 TEST_F(TestStories, ASequenceDiagramDrawsAStoryFromItsTestBetweenTheBoxesWithNoSelf) {

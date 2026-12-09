@@ -38,7 +38,9 @@ const model::Entity* BehaviourTyping::subjectClass(const model::Entity& sequence
   if (field == sequence.fields.end()) return nullptr;
   const std::string id = resolver_->resolve(field->second, sequence.scope);
   const model::Entity* s = id.empty() ? nullptr : model_->find(id);
-  if (!s || s->expected) return nullptr;
+  // a requirement declared outside the design (argos's, named by @requirement) still has its story told and checked:
+  // the story needs only to know its subject is a requirement (DDEV-1700)
+  if (!s || (s->expected && s->kind != model::Kind::Requirement)) return nullptr;
   *subject = s;
   if (s->kind == model::Kind::Method) return model_->find(s->scope);
   if (s->kind == model::Kind::Class) return s;
