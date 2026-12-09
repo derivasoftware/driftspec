@@ -192,6 +192,11 @@ argos-diagnose:
   script:
     - pip install --no-deps -r ci/argos-plugins.txt  # the plugins, pinned (DS-645)
     - pip install --no-deps --upgrade dist/driftspec-*.whl  # this pipeline's own wheel
+    # driftspec's design names driftcore's (DS-894): the reader reads driftcore's design beside it, the driftcore
+    # this change builds with (tools/fleet_source.sh, fleet.cmake's rule), or its rules into driftcore decide nothing
+    # (DS-975). The plugin reads the folders DRIFTSPEC_WITH names (DS-976).
+    - tools/fleet_source.sh driftcore "$CI_PROJECT_DIR/../driftcore-src"
+    - export DRIFTSPEC_WITH="$CI_PROJECT_DIR/../driftcore-src/design"
     - !reference [.argos-diagnose-gate, script]
 
 # the driftspec package, the Python face (DS-84, DS-288): the engine built as its CPython extension and

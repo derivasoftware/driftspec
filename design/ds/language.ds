@@ -312,6 +312,7 @@ module ds {
         tests:
           tests/integration/drift/ds/api/test_workspace_specs.cpp::TestWorkspaceSpecs.TwoSpecsGiveOneModelInWhichANameMeansTheEntityTheOtherDeclares
           tests/integration/drift/ds/api/test_workspace_specs.cpp::TestWorkspaceSpecs.TwoSpecsThatWouldShareANameAreRefusedNamingBothFolders
+          tests/integration/drift/ds/check/test_design_rules.cpp::TestDesignRules.ARuleAboutDriftcoreIsDecidedByWhatDriftcoresOwnDesignStates
       }
     }
     requirement REQ-00907-1 {

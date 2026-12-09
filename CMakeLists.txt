@@ -466,7 +466,10 @@ function(driftspec_test target)
     ${target}
     PRIVATE DRIFTSPEC_EXAMPLES_DIR="${CMAKE_SOURCE_DIR}/examples"
             DRIFTSPEC_CORPUS_DIR="${CMAKE_SOURCE_DIR}/tests/corpus"
-            DRIFTSPEC_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+            DRIFTSPEC_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+            # the design of the driftcore this build fetched, read beside ds's
+            # own (DS-975)
+            DRIFTCORE_DESIGN_DIR="${driftcore_SOURCE_DIR}/design")
   # argos-test-gtest's evidence build (-O0, instrumented): a test that times the
   # product skips there, in a unit or integration program too (DS-480, DS-890)
   if(ARGOS_EVIDENCE)
@@ -521,6 +524,7 @@ foreach(test_src IN LISTS driftspec_SYSTEM_TESTS)
     PRIVATE DRIFTSPEC_EXAMPLES_DIR="${CMAKE_SOURCE_DIR}/examples"
             DRIFTSPEC_CORPUS_DIR="${CMAKE_SOURCE_DIR}/tests/corpus"
             DRIFTSPEC_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+            DRIFTCORE_DESIGN_DIR="${driftcore_SOURCE_DIR}/design"
             DRIFTSPEC_DS_BIN="$<TARGET_FILE:ds>")
   driftspec_budgets(${test_name})
   # argos-test-gtest's evidence build (-O0, instrumented): a test that times the
