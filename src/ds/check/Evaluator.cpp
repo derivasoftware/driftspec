@@ -159,12 +159,10 @@ void Evaluator::deriveCase(const std::string& d, const std::vector<model::Litera
   const Variables& variables = variables_.at(d);
   std::vector<int> parameters;  // what a tuple is made of: one answer for each is enough
   for (const auto& p : facts_.formulas().at(d).parameters) parameters.push_back(variables.slotOf(p));
-  for (const auto& b : solver_.solveDistinct(d, body, variables, parameters, fresh)) {
-    std::vector<const std::string*> t;
-    t.reserve(parameters.size());
-    for (const int p : parameters) t.push_back(b[static_cast<std::size_t>(p)]);
-    facts_.derive(d, std::move(t));
-  }
+  DistinctAnswers answers(parameters);
+  solver_.solveDistinct(d, body, variables, answers, fresh);
+  // each answer's parameters, where the solve kept them, in the order it found them (DS-885)
+  facts_.deriveRows(d, answers.size() ? answers.row(0) : nullptr, answers.size(), parameters.size());
 }
 
 bool Evaluator::claimDrives(const std::string& id, const model::Formula& formula) const {

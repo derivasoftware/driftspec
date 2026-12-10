@@ -125,6 +125,9 @@ class Facts {
   }
   /// Adds a tuple a definition holds for, each name where the facts keep it; true when it is new (DS-770).
   bool derive(const std::string& definition, std::vector<const std::string*> tuple);
+  /// Adds the tuples a solve kept, `count` rows of `arity` names one after another, as derive adds each: the definition
+  /// looked up once, one buffer for every tuple (DS-885).
+  void deriveRows(const std::string& definition, const std::string* const* rows, std::size_t count, std::size_t arity);
   /// A solve starts reading the facts, and ends; while one reads, the facts refuse to grow (DS-381).
   void reading() const { ++readers_; }
   void done() const { --readers_; }

@@ -147,6 +147,19 @@ bool Facts::derive(const std::string& definition, std::vector<const std::string*
   return extension_.try_emplace(definition, names_).first->second.insert(tuple);
 }
 
+void Facts::deriveRows(const std::string& definition, const std::string* const* rows, std::size_t count, std::size_t arity) {
+  if (count == 0) return;
+  if (readers_) throw std::logic_error("the facts grow only between solves: a binding points into them");
+  Extension& extension = extension_.try_emplace(definition, names_).first->second;
+  std::vector<const std::string*> tuple;
+  for (std::size_t k = 0; k < count; ++k) {
+    tuple.assign(rows + k * arity, rows + (k + 1) * arity);
+    for (const std::string*& name : tuple)
+      if (!kept(name)) name = keep(*name);
+    extension.insert(tuple);
+  }
+}
+
 bool Facts::kindIs(const std::string& id, model::Kind kind) const {
   const model::Entity* e = model_.find(id);
   return e && e->kind == kind;
