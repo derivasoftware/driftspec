@@ -35,7 +35,7 @@ package shop {
     }
   }
 
-  usecase UC-00001-1 sell(item: str) -> int {
+  usecase UC-00001-1 sell(item: str) -> int {   // ? W-USECASE-UNREALISED: no operation takes it: only its scenario matters here
     title: Sell an item
     outcome default: the item is sold
   }
