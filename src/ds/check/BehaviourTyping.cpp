@@ -253,6 +253,15 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
         seq->name + " sends " + message.op + " from nobody: the story of " + subject->id + " is told from outside, and has no self",
         message.location, seq->id));
   }
+  // nor a self to call: a message with no box is no call of the requirement's, whether it is declared here or in argos
+  // (DDEV-1707)
+  if (told && message.to == "self") {
+    context_->report(context_->metamodel().finding(
+        model::Code::E_STORY_NO_RECEIVER,
+        seq->name + " sends " + message.op + " to no box: the story of " + subject->id + " has no self, write box.path::fn",
+        message.location, seq->id));
+    return;
+  }
   if (subject->kind == model::Kind::Package) home = subject->id + "@";
   if (subject->kind == model::Kind::Module) home = subject->id;
   typeSender(*seq, cls, *subject, *msg, home);

@@ -2020,6 +2020,8 @@ module ds {
               tests/integration/drift/ds/check/test_stories.cpp::TestStories.AStoryPromisesNoFailureOfItsOwn
               tests/integration/drift/ds/check/test_stories.cpp::TestStories.ASequenceDiagramDrawsAStoryFromItsTestBetweenTheBoxesWithNoSelf
               tests/integration/drift/ds/check/test_stories.cpp::TestStories.AStoryWrittenInAPackageIsDrawnWithNoSelfToo
+              tests/integration/drift/ds/check/test_stories.cpp::TestStories.AMessageOfAStoryToNoBoxIsAnErrorEvenWhenItsRequirementIsDeclaredOutside
+              tests/integration/drift/ds/check/test_stories.cpp::TestStoryOrder.AStoryReadBeforeItsRequirementIsCitedTellsThatRequirementAndNoClass
           }
         }
         requirement REQ-01402-1 {
