@@ -12,6 +12,7 @@
 #include "drift/ds/check/Below.hpp"
 #include "drift/ds/check/Context.hpp"
 #include "drift/ds/check/Crossing.hpp"
+#include "drift/ds/check/FailureBehaviour.hpp"
 #include "drift/ds/check/Resolver.hpp"
 #include "drift/ds/check/Selection.hpp"
 #include "drift/ds/check/Step.hpp"
@@ -291,23 +292,6 @@ class Derivation : public IStep {
 struct Escape {
   std::vector<std::string> through;
   std::string origin;
-};
-
-/// A message of a behaviour as the failure flow reads it on every pass: what it fails with, what the attempts around
-/// it handle, and the operation it calls; none of it changes from one pass to the next, so it is read once (DS-885).
-struct FailureStep {
-  std::string id;
-  std::string fails;
-  std::set<std::string> handled;
-  std::string called;
-};
-
-/// A behaviour the failure flow passes over: its sequence, the operation it is of, and its messages in the order
-/// written (DS-885).
-struct FailureBehaviour {
-  std::string sequence;
-  std::string operation;
-  std::vector<FailureStep> steps;
 };
 
 /// What failures escape each operation, and the path each comes by (DS-188): computed from where a
