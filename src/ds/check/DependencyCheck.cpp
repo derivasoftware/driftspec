@@ -82,7 +82,7 @@ void DependencyCheck::checkDependencies() {
       bool outside = false;
       for (const auto& b : model_->index().from(msg->scope)) {
         const model::Entity* of = b.kind == "behaviour-of" ? model_->find(b.to) : nullptr;
-        outside = outside || (of && of->kind == model::Kind::UseCase);
+        outside = outside || (of && (of->kind == model::Kind::UseCase || of->kind == model::Kind::Requirement));
       }
       if (outside) continue;
     }

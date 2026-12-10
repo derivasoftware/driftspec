@@ -3587,7 +3587,7 @@
         ],
         "flags": [],
         "kind": "sequence",
-        "meaning": "the behaviour of a class, a method, a function, an interface, an operation, a package, a module or a use case, as messages in order",
+        "meaning": "the behaviour of a class, a method, a function, an interface, an operation, a package, a module, a use case or the requirement whose story it tells, as messages in order",
         "parents": [
           "package",
           "module"
@@ -4624,6 +4624,10 @@
             "usecase"
           ],
           [
+            "sequence",
+            "requirement"
+          ],
+          [
             "state",
             "class"
           ],
@@ -4640,7 +4644,8 @@
           "interface",
           "package",
           "module",
-          "usecase"
+          "usecase",
+          "requirement"
         ]
       },
       {

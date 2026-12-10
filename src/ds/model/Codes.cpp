@@ -294,11 +294,15 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
        "Two outcomes of one use case, or of it and a use case it specialises, say they are the end of the same failure: "
        "one failure ends in one outcome. An outcome that redefines its base's of the same name is no second one.",
        "Keep the failure on one of them, or name another failure on the other."},
+      {Code::E_STORY_NO_SENDER, "E-STORY-NO-SENDER", Severity::error,
+       "A message of a requirement's story names no sender, or names self: a story is told from outside, and has no self "
+       "to send from.",
+       "Write who sends it before the arrow: test -> shell.buy(item), or the box that calls it."},
   };
   // a finding is made by its slot: a row out of the order of Code, or a Code with no row, would give another code
   for (std::size_t i = 0; i < out.size(); ++i)
     if (static_cast<std::size_t>(out[i].id) != i) throw std::logic_error("the catalogue is out of the order of Code at " + out[i].code);
-  if (out.size() != static_cast<std::size_t>(Code::W_OUTCOME_FAILURE_TWICE) + 1)
+  if (out.size() != static_cast<std::size_t>(Code::E_STORY_NO_SENDER) + 1)
     throw std::logic_error("the catalogue does not hold one row per Code");
   return out;
 }

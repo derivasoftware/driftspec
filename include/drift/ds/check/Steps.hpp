@@ -101,8 +101,9 @@ class BehaviourTyping : public IStep {
   /// Types who sends a message, the participant written before its arrow; a name nobody designs is text.
   void typeSender(const model::Entity& seq, const model::Entity* cls, const model::Entity& subject, const model::Entity& msg,
                   const std::string& home);
-  /// The operation a box offers under a name: a function of a module, an operation of one interface of a package.
-  const model::Entity* offered(const model::Entity& box, const std::string& op) const;
+  /// The operation a box offers under a name: a function of a module, an operation of one interface of a package; with
+  /// `inside`, for a story, also the function or method a path inside the box names (DDEV-1700).
+  const model::Entity* offered(const model::Entity& box, const std::string& op, bool inside = false) const;
   /// The type a name has in a behaviour: attribute, parameter, local or an earlier result (B3). A value is
   /// a pair: the type as written and the scope that resolves it; an empty type is an unknown one.
   bool typeOfName(const model::Entity& sequence, const model::Entity* cls, const model::Entity& subject, const std::string& name,
@@ -306,6 +307,8 @@ class FailureFlow : public IStep {
   bool hasBehaviour(const std::string& operation) const;
   /// The operation a message calls; "" when it calls none ds knows.
   std::string callee(const std::string& message) const;
+  /// Whether a behaviour's subject is a requirement it tells: a story promises no failure (DDEV-1700).
+  bool told(const std::string& subject) const;
   /// One pass over every operation; whether anything new escaped.
   bool pass(std::map<std::string, std::map<std::string, Escape>>& out_escapes) const;
   void write(const std::map<std::string, std::map<std::string, Escape>>& escapes);

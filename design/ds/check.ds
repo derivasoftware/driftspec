@@ -1414,6 +1414,7 @@ module ds {
       + run() -> std::vector<driftcore@drift@core::finding::Finding>
       - subjectClass(sequence: model::Entity, subject: model::Entity) -> model::Entity {
         @requirement REQ-00036-2
+        @requirement REQ-01401-1               // a requirement's story, its requirement declared here or in argos (DDEV-1700)
       }
       - couple(sequence: model::Entity, type: model::Entity, transient: bool) -> void {
         @requirement REQ-00038-2
@@ -1456,10 +1457,12 @@ module ds {
       // who sends: the participant written before the arrow, typed like the receiver
       - typeSender(seq: model::Entity, cls: model::Entity, subject: model::Entity, msg: model::Entity, home: std::string) -> void {
         @requirement REQ-00134-2
+        @requirement REQ-01401-1               // a story has no self: a message names who sends it (DDEV-1700)
       }
       // the operation a box offers under a name: a function of a module, an operation of one interface of a package
-      - offered(box: model::Entity, op: std::string) -> model::Entity {
+      - offered(box: model::Entity, op: std::string, inside: bool) -> model::Entity {
         @requirement REQ-00135-1
+        @requirement REQ-01401-1               // or what a path inside the box names: a function or a method (DDEV-1700)
       }
       - typeOfName(sequence: model::Entity, cls: model::Entity, subject: model::Entity, name: std::string, value: std::pair<std::string, std::string>, transient: bool) -> bool {
         @requirement REQ-00036-2
@@ -1756,6 +1759,7 @@ module ds {
 
     class DependencyCheck : ACheck {       // what a box declares it uses against what its behaviours call
       @requirement REQ-00094-2
+      @requirement REQ-01401-1                 // a story, like a use case, calls from outside (DDEV-1700)
       + DependencyCheck(context: Context)                 // given what it reads once, when it is made (DS-425)
       - refs context_: Context
       - refs model_: model::Model
@@ -1807,6 +1811,9 @@ module ds {
       - write(escapes: std::map<std::string, std::map<std::string, Escape>>) -> void
       - markUnknown() -> void {     // what reaches a call into a spec not read fails with what is not known; linear, nothing when no call is unread
         @requirement REQ-00961-1
+      }
+      - told(subject: std::string) -> bool {   // a requirement's story: it promises no failure of its own (DDEV-1700)
+        @requirement REQ-01401-1
       }
     }
 

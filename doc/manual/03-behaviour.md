@@ -612,6 +612,53 @@ diagram SEQ_SoldOut {
 }
 ```
 
+## The story of a requirement
+
+A sequence whose subject is a requirement tells its story: what happens, between the boxes of the
+design, when the test that verifies it runs. It is told from outside, so it has no `self`. Each
+message names who sends it: the test, or the box that calls. One that names nobody is
+`E-STORY-NO-SENDER`.
+
+A message to a box names what it calls by its path inside the box: a function of a module in it,
+or a method of a class in it. The call is bound to that function or method, and checked against it,
+as any call is. A local is typed by the workspace's name for its type. A story promises no failure
+of its own, and its evidence is the requirement's verifications.
+
+```ds
+package shop {
+  requirement REQ-00001-1 {
+    title: A sale shall take the item from the warehouse
+  }
+
+  package warehouse {
+    module stock {
+      function take(item: str) -> int
+      class Shelf {
+        + count() -> int
+      }
+    }
+  }
+
+  package sales {
+    module desk {
+      function sell(item: str) -> int
+    }
+  }
+
+  sequence REQ-00001-1 {
+    test -> sales.desk::sell(item)
+    sales -> warehouse.stock::take(item)
+    sales -> warehouse.stock::Shelf::count()
+  }
+}
+
+diagram SEQ_Sale {
+  kind: sequence
+  include: REQ-00001-1
+  close: package
+}
+```
+
 ## Outcomes, scenarios, failures and exit codes
 
 The same way through a behaviour has a name in each place that tells it:

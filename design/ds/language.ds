@@ -1983,6 +1983,44 @@ module ds {
               tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_in_a_group_still_its_names
           }
         }
+        requirement REQ-01401-1 {
+          tags: language, lld, sequence, levels
+          status: draft
+          title: A sequence whose subject is a requirement shall tell its story from outside, between the boxes of the design, each call bound to what it crosses and checked against it
+          text:
+            `sequence REQ-00001-1 { test -> sales.desk::sell(item) ... }` is the behaviour of the
+            requirement it tells. It has no self: each message names who sends it, and one that names
+            nobody, or self, is E-STORY-NO-SENDER. Its names resolve where it is written, and its locals
+            are typed by the workspace's names. A message to a box binds to what a path inside the box
+            names: a function of a module in it, or a method of a class in it, as
+            warehouse.stock::Shelf::count(); bound, the call is checked against it like any other. Only
+            a story reaches inside a box so: a use case's scenario at the boxes still reaches only what
+            a box offers. A
+            story promises no failure and names no scenario of an operation: what its calls fail with
+            escapes no operation of it. Its evidence is the requirement's verifications, which it does
+            not repeat. A requirement declared outside the design, as argos's are, named by
+            @requirement, has its story told and checked all the same.
+          rationale:
+            DDEV-1700, the story form of DDEV-1689 (Owner, 2026-12-09): argos writes each requirement's
+            sequence from the trace of its tests, as iris's 135 pages show, and the story form lets
+            DriftSpec check it against the design. A pass over those pages bound 518 of their 707 calls
+            as box and path; the Owner decided that a path may also name a method of a class inside the
+            box, which takes 166 more.
+          verification VER-01401-1 {
+            title: Integration tests confirm a story is the behaviour of the requirement it tells, each call bound to the function or method a path inside a box names and checked against it, a message with no sender an error, no failure promised, and the diagram drawn from its test with no self
+            status: draft
+            method: test
+            tests:
+              tests/integration/drift/ds/check/test_stories.cpp::TestStories.AStoryIsTheBehaviourOfTheRequirementItTells
+              tests/integration/drift/ds/check/test_stories.cpp::TestStories.EachCallOfAStoryIsBoundToTheFunctionOrMethodAPathInsideABoxNames
+              tests/integration/drift/ds/check/test_stories.cpp::TestStories.AStoryOfARequirementDeclaredOutsideTheDesignIsBoundAndCheckedToo
+              tests/integration/drift/ds/check/test_stories.cpp::TestStories.AUseCaseAtTheBoxesReachesOnlyWhatABoxOffersNotAPathInsideIt
+              tests/integration/drift/ds/check/test_stories.cpp::TestStories.EachCallOfAStoryIsCheckedAgainstWhatItCrosses
+              tests/integration/drift/ds/check/test_stories.cpp::TestStories.AMessageOfAStoryThatNamesNoSenderIsAnError
+              tests/integration/drift/ds/check/test_stories.cpp::TestStories.AStoryPromisesNoFailureOfItsOwn
+              tests/integration/drift/ds/check/test_stories.cpp::TestStories.ASequenceDiagramDrawsAStoryFromItsTestBetweenTheBoxesWithNoSelf
+          }
+        }
         requirement REQ-00108-1 {
           tags: language, lld, sequence
           status: approved
