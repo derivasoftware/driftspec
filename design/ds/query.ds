@@ -418,7 +418,7 @@ module ds {
       - walk(node: std::string, fragments: std::vector<std::string>, parameters: std::set<std::string>, caught: std::set<std::string>, out_calls: std::vector<Call>, out_returns: std::vector<Return>) -> void
       - functionNamed(name: std::string, scope: std::string) -> std::string   // through functions(): the scope's first (DS-926)
       - functions() -> std::map<std::string, std::vector<std::pair<std::string, std::string>>>
-      - fragmentOf(frame: model::Entity) -> std::string
+      - fragmentOf(frame: model::Entity) -> std::string { @requirement REQ-01400-1 }   // a group writes no guard (DDEV-1697)
     }
 
     // the functions its patterns take and what they call (DS-674)
