@@ -228,10 +228,10 @@ std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& s
     const std::string typeId = m->field("type");
     // who sends is the sender written, a participant like any other, typed or not; the subject when none is (DS-232). A
     // sender the behaviour does not see and nobody designs stands outside: a lifeline of its own drawn as an actor, as
-    // the test that tells a story (DDEV-1696)
+    // the test that tells a story (DDEV-1696), keyed as the same name is when it receives, so a name is one lifeline
     const std::string sender = m->field("from");
     const std::string from = sender.empty() || sender == "self"  ? selfLine
-                             : !m->field("from-outside").empty() ? lifeline(sender, sender, "actor")
+                             : !m->field("from-outside").empty() ? lifeline(seq.id + "::" + sender, sender, "actor")
                                                                  : lineOf(m->field("from-type"), sender, seq.id);
     std::string target = selfLine;
     const std::string box = closedAround(typeId);

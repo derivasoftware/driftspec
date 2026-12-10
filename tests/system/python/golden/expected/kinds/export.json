@@ -3723,7 +3723,7 @@
         "category": "behaviour",
         "fields": [
           {
-            "meaning": "loop, alt, opt, attempt, branch for a side of an alt, handler of an attempt",
+            "meaning": "loop, alt, opt, attempt, group, branch for a side of an alt, handler of an attempt",
             "name": "kind",
             "source": "syntax",
             "type": "name",
@@ -3753,7 +3753,7 @@
         ],
         "flags": [],
         "kind": "frame",
-        "meaning": "a loop, alt, opt or attempt around the steps it holds, in the order written; an alt holds its sides as branches, an attempt its handlers",
+        "meaning": "a loop, alt, opt, attempt or group around the steps it holds, in the order written; an alt holds its sides as branches, an attempt its handlers",
         "parents": [
           "sequence",
           "frame"

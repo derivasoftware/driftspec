@@ -48,6 +48,10 @@
             "named": true
           },
           {
+            "type": "group",
+            "named": true
+          },
+          {
             "type": "local",
             "named": true
           },
@@ -110,6 +114,10 @@
         },
         {
           "type": "field",
+          "named": true
+        },
+        {
+          "type": "group",
           "named": true
         },
         {
@@ -295,6 +303,10 @@
         },
         {
           "type": "field",
+          "named": true
+        },
+        {
+          "type": "group",
           "named": true
         },
         {
@@ -985,6 +997,10 @@
           "named": true
         },
         {
+          "type": "group",
+          "named": true
+        },
+        {
           "type": "local",
           "named": true
         },
@@ -1267,6 +1283,76 @@
     }
   },
   {
+    "type": "group",
+    "named": true,
+    "fields": {
+      "condition": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "condition",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "alt",
+          "named": true
+        },
+        {
+          "type": "annotation",
+          "named": true
+        },
+        {
+          "type": "attempt",
+          "named": true
+        },
+        {
+          "type": "fail",
+          "named": true
+        },
+        {
+          "type": "field",
+          "named": true
+        },
+        {
+          "type": "group",
+          "named": true
+        },
+        {
+          "type": "local",
+          "named": true
+        },
+        {
+          "type": "loop",
+          "named": true
+        },
+        {
+          "type": "message",
+          "named": true
+        },
+        {
+          "type": "opt",
+          "named": true
+        },
+        {
+          "type": "participant",
+          "named": true
+        },
+        {
+          "type": "return",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "guard",
     "named": true,
     "fields": {
@@ -1329,6 +1415,10 @@
         },
         {
           "type": "field",
+          "named": true
+        },
+        {
+          "type": "group",
           "named": true
         },
         {
@@ -1579,6 +1669,10 @@
         },
         {
           "type": "field",
+          "named": true
+        },
+        {
+          "type": "group",
           "named": true
         },
         {
@@ -2105,6 +2199,10 @@
         },
         {
           "type": "field",
+          "named": true
+        },
+        {
+          "type": "group",
           "named": true
         },
         {
@@ -2753,6 +2851,10 @@
           "named": true
         },
         {
+          "type": "group",
+          "named": true
+        },
+        {
           "type": "local",
           "named": true
         },
@@ -3372,6 +3474,10 @@
   },
   {
     "type": "function",
+    "named": false
+  },
+  {
+    "type": "group",
     "named": false
   },
   {

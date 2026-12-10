@@ -901,3 +901,41 @@ package p {
             (arguments)))
         (return
           (number))))))
+
+=====================================
+behaviour: A group names its steps
+=====================================
+
+package shop {
+  module store {
+    sequence Cart::add {
+      group entry: the cart is opened {
+        self -> stock.reserve(item)
+      }
+      return true
+    }
+  }
+}
+
+---
+
+(source_file
+  (package
+    (name)
+    (module
+      (name)
+      (sequence
+        (qualified_name
+          (name)
+          (name))
+        (group
+          (condition)
+          (message
+            (name)
+            (name)
+            (qualified_name
+              (name))
+            (arguments
+              (argument
+                (name)))))
+        (return)))))

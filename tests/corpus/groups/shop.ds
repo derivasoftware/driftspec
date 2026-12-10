@@ -1,0 +1,58 @@
+// A group names a stretch of steps in prose, and the stretch always happens (DDEV-1697): it is no choice, so every path
+// runs it and a machine finds its receiver as the group's steps leave it. An opt beside it may not happen.
+package shop {
+  module store {
+    class Order {
+      + pay() -> void
+      + ship() -> void
+      + cancel() -> void
+      + note() -> void
+    }
+
+    state Order {
+      initial Open
+      Open -> Paid on pay
+      Paid -> Shipped on ship
+      Open -> Cancelled on cancel
+      Paid -> Cancelled on cancel
+    }
+
+    class Desk {
+      - owns order: Order
+      + sell() -> void
+      + rush() -> void
+      + hold() -> void
+    }
+
+    sequence Desk::sell {
+      group entry: the order is taken {
+        self -> order.pay()
+      }
+      opt the customer asks for a note / noted {
+        self -> order.note()
+      }
+      self -> order.ship()
+    }
+
+    sequence Desk::rush {
+      group the order goes out {
+        self -> order.pay()
+        self -> order.ship()
+      }
+      self -> order.cancel()             // ! W-STATE-ORDER: the group always happens, so the order is shipped
+    }
+
+    sequence Desk::hold {
+      opt the customer pays now {
+        self -> order.pay()
+        self -> order.ship()
+      }
+      self -> order.cancel()             // an opt may not happen: the order may still be open
+    }
+  }
+}
+
+diagram SEQ_Sell {
+  kind: sequence
+  include: shop@store::Desk::sell
+}

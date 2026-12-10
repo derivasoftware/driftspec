@@ -158,6 +158,33 @@ diagram SEQ_Parse {
 }
 ```
 
+`group` names a stretch of steps in plain words, such as the steps that set something up. It is no
+choice: it takes no `else` and names no scenario, and every path runs its steps. It is drawn as a
+frame with its words as the label.
+
+```ds
+package config {
+  module reader {
+    function load(path: std::string) -> int
+    - function open(path: std::string) -> int
+    - function parse(line: std::string) -> int
+
+    sequence load {
+      group entry: the file is read {
+        -> open(path) -> file
+        -> parse(file) -> code
+      }
+      return code
+    }
+  }
+}
+
+diagram SEQ_Load {
+  kind: sequence
+  include: config@reader::load
+}
+```
+
 ## Scenarios
 
 A branch may carry a name after a slash, and that name is a scenario: one way the operation

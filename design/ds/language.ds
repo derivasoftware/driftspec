@@ -1525,6 +1525,7 @@ module ds {
               tests/integration/drift/ds/check/test_levels.cpp::TestLevels.TheParticipantWrittenBeforeTheArrowSendsTheMessage
               tests/integration/drift/ds/check/test_levels.cpp::TestLevels.ASenderNobodyDesignsLeavesALifelineOfItsOwnDrawnAsAnActor
               tests/integration/drift/ds/check/test_levels.cpp::TestLevelsUntyped.AParticipantOfATypeNobodyDesignsSendsFromItsOwnLifeline
+              tests/integration/drift/ds/check/test_levels.cpp::TestLevels.ANameNobodyDesignsThatSendsAndReceivesIsOneLifeline
           }
         }
         requirement REQ-00135-1 {
@@ -1953,6 +1954,31 @@ module ds {
               tests/integration/drift/ds/check/test_behaviour.cpp::TestBehaviour.AnAltHoldsItsSidesAsBranchesAndEachSideItsSteps
               tests/integration/drift/ds/check/test_checker.cpp::TestChecker.MessagesToExpectedTypesAreNotReportedTwice
               tests/integration/drift/ds/check/test_audit_defects.cpp::TestAuditDefects.ASlashFollowedByTextStaysInTheProseOfACondition
+          }
+        }
+        requirement REQ-01400-1 {
+          tags: language, lld, sequence
+          status: draft
+          title: A group shall name a stretch of a sequence in prose, and its steps shall run on every path through it
+          text:
+            `group entry: the cart is opened { ... }` holds steps like any frame and keeps its prose,
+            drawn as the frame's label. It is no choice: it names no scenario and takes no else, every
+            path runs its steps, and a machine finds its receiver as those steps leave it, where an opt
+            beside it may not happen.
+          rationale:
+            DDEV-1697, the story form of DDEV-1689 (Owner, 2026-12-09): iris's 135 sequence pages, the
+            corpus of the story form, write 187 groups, the entry: groups argos writes among them; their
+            two par blocks are written as groups too, since par is not built.
+          verification VER-01400-1 {
+            title: Integration tests confirm a group is a frame that keeps its prose and holds its steps, every path runs them, a machine finds its receiver as they leave it, a sequence diagram draws the frame named by its prose, and the language server offers the sequence's names inside it
+            status: draft
+            method: test
+            tests:
+              tests/integration/drift/ds/check/test_groups.cpp::TestGroups.AGroupIsAFrameThatKeepsItsProseAndHoldsItsSteps
+              tests/integration/drift/ds/check/test_groups.cpp::TestGroups.EveryPathRunsTheStepsOfAGroup
+              tests/integration/drift/ds/check/test_groups.cpp::TestGroups.AMachineFindsItsReceiverAsTheStepsOfAGroupLeaveIt
+              tests/integration/drift/ds/check/test_groups.cpp::TestGroups.ASequenceDiagramDrawsAGroupAsAFrameNamedByItsProse
+              tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_in_a_group_still_its_names
           }
         }
         requirement REQ-00108-1 {
