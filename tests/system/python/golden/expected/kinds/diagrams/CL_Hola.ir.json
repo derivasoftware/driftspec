@@ -2,19 +2,19 @@
   "edges": [
     {
       "from": "hola@app::App",
-      "kind": "aggregation",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "hola@core::Greeter"
-    },
-    {
-      "from": "hola@app::App",
       "kind": "composition",
       "refs": {
         "bond": "structural"
       },
       "to": "hola@app::Console"
+    },
+    {
+      "from": "hola@app::App",
+      "kind": "aggregation",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "hola@core::Greeter"
     },
     {
       "from": "hola@app::App",
@@ -41,6 +41,14 @@
       "to": "hola@app::App"
     },
     {
+      "from": "hola@core::Casual",
+      "kind": "inheritance",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "hola@core::Style"
+    },
+    {
       "from": "hola@core::Channel",
       "kind": "dependency",
       "refs": {
@@ -49,12 +57,28 @@
       "to": "hola@core::Greeting"
     },
     {
-      "from": "hola@core::Greeter",
-      "kind": "composition",
+      "from": "hola@core::Formal",
+      "kind": "inheritance",
       "refs": {
         "bond": "structural"
       },
       "to": "hola@core::Style"
+    },
+    {
+      "from": "hola@core::Greeter",
+      "kind": "aggregation",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "hola@core::GreetingCache"
+    },
+    {
+      "from": "hola@core::Greeter",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "hola@core::Greeting"
     },
     {
       "from": "hola@core::Greeter",
@@ -74,43 +98,11 @@
     },
     {
       "from": "hola@core::Greeter",
-      "kind": "aggregation",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "hola@core::GreetingCache"
-    },
-    {
-      "from": "hola@core::Greeter",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "hola@core::Greeting"
-    },
-    {
-      "from": "hola@core::Formal",
-      "kind": "inheritance",
+      "kind": "composition",
       "refs": {
         "bond": "structural"
       },
       "to": "hola@core::Style"
-    },
-    {
-      "from": "hola@core::Casual",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "hola@core::Style"
-    },
-    {
-      "from": "hola@core::GreetingCache",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "hola@core::Greeting"
     },
     {
       "from": "hola@core::GreetingCache",
@@ -119,6 +111,46 @@
         "bond": "structural"
       },
       "to": "hola@core::Greeting"
+    },
+    {
+      "from": "hola@core::GreetingCache",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "hola@core::Greeting"
+    },
+    {
+      "from": "hola@server::Response",
+      "kind": "inheritance",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "hola@core::Channel"
+    },
+    {
+      "from": "hola@server::Server",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "hola@core::Greeting"
+    },
+    {
+      "from": "hola@server::Server",
+      "kind": "aggregation",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "hola@core::Greeter"
+    },
+    {
+      "from": "hola@server::Server",
+      "kind": "composition",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "hola@server::Response"
     },
     {
       "from": "hola@shell",
@@ -143,38 +175,6 @@
         "bond": "uses"
       },
       "to": "hola@server::Server"
-    },
-    {
-      "from": "hola@server::Server",
-      "kind": "aggregation",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "hola@core::Greeter"
-    },
-    {
-      "from": "hola@server::Server",
-      "kind": "composition",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "hola@server::Response"
-    },
-    {
-      "from": "hola@server::Server",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "hola@core::Greeting"
-    },
-    {
-      "from": "hola@server::Response",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "hola@core::Channel"
     },
     {
       "from": "hola@shell",

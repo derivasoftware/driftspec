@@ -6,38 +6,6 @@
       "refs": {
         "bond": "structural"
       },
-      "to": "driftspec@ds@workspace"
-    },
-    {
-      "from": "driftspec@ds@api",
-      "kind": "association",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model"
-    },
-    {
-      "from": "driftspec@ds@api",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model"
-    },
-    {
-      "from": "driftspec@ds@api",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@exporter"
-    },
-    {
-      "from": "driftspec@ds@api",
-      "kind": "association",
-      "refs": {
-        "bond": "structural"
-      },
       "to": "driftspec@ds@engine"
     },
     {
@@ -46,7 +14,23 @@
       "refs": {
         "bond": "uses"
       },
+      "to": "driftspec@ds@model"
+    },
+    {
+      "from": "driftspec@ds@api",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
       "to": "driftspec@ds@parse"
+    },
+    {
+      "from": "driftspec@ds@api",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind"
     },
     {
       "from": "driftspec@ds@api",
@@ -63,7 +47,23 @@
       "refs": {
         "bond": "structural"
       },
+      "to": "driftspec@ds@model"
+    },
+    {
+      "from": "driftspec@ds@api",
+      "kind": "association",
+      "refs": {
+        "bond": "structural"
+      },
       "to": "driftspec@ds@browser"
+    },
+    {
+      "from": "driftspec@ds@api",
+      "kind": "association",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@workspace"
     },
     {
       "from": "driftspec@ds@api",
@@ -71,31 +71,7 @@
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@bind"
-    },
-    {
-      "from": "driftspec@ds@browser",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@api"
-    },
-    {
-      "from": "driftspec@ds@engine",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@api"
-    },
-    {
-      "from": "driftspec@ds@workspace",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@api"
+      "to": "driftspec@ds@exporter"
     },
     {
       "from": "driftspec@ds@app",
@@ -108,19 +84,19 @@
     {
       "from": "driftspec@ds@app",
       "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@api"
-    },
-    {
-      "from": "driftspec@ds@app",
-      "kind": "dependency",
       "label": "answerFormats\ndiagramFormats\nreportFormats\nsceneFormats",
       "refs": {
         "bond": "uses"
       },
       "to": "driftspec@ds@format"
+    },
+    {
+      "from": "driftspec@ds@app",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@api"
     },
     {
       "from": "driftspec@ds@app",
@@ -144,7 +120,7 @@
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@scene"
+      "to": "driftspec@ds@render"
     },
     {
       "from": "driftspec@ds@app",
@@ -160,7 +136,7 @@
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@render"
+      "to": "driftspec@ds@scene"
     },
     {
       "from": "driftspec@ds@axis",
@@ -172,27 +148,19 @@
     },
     {
       "from": "driftspec@ds@bind",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model"
+    },
+    {
+      "from": "driftspec@ds@bind",
       "kind": "association",
       "refs": {
         "bond": "structural"
       },
       "to": "driftspec@ds@model"
-    },
-    {
-      "from": "driftspec@ds@bind",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model"
-    },
-    {
-      "from": "driftspec@ds@bind",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@parse"
     },
     {
       "from": "driftspec@ds@bind",
@@ -203,12 +171,20 @@
       "to": "driftspec@ds@parse"
     },
     {
-      "from": "driftspec@ds@check",
-      "kind": "association",
+      "from": "driftspec@ds@bind",
+      "kind": "dependency",
       "refs": {
-        "bond": "structural"
+        "bond": "uses"
       },
-      "to": "driftspec@ds@model"
+      "to": "driftspec@ds@parse"
+    },
+    {
+      "from": "driftspec@ds@browser",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@api"
     },
     {
       "from": "driftspec@ds@check",
@@ -232,7 +208,31 @@
       "refs": {
         "bond": "structural"
       },
+      "to": "driftspec@ds@model"
+    },
+    {
+      "from": "driftspec@ds@check",
+      "kind": "association",
+      "refs": {
+        "bond": "structural"
+      },
       "to": "driftspec@ds@bind"
+    },
+    {
+      "from": "driftspec@ds@engine",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@api"
+    },
+    {
+      "from": "driftspec@ds@exporter",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model"
     },
     {
       "from": "driftspec@ds@exporter",
@@ -241,30 +241,6 @@
         "bond": "structural"
       },
       "to": "driftspec@ds@model"
-    },
-    {
-      "from": "driftspec@ds@exporter",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model"
-    },
-    {
-      "from": "driftspec@ds@format",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@scene"
-    },
-    {
-      "from": "driftspec@ds@format",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@render"
     },
     {
       "from": "driftspec@ds@format",
@@ -280,15 +256,23 @@
       "refs": {
         "bond": "uses"
       },
+      "to": "driftspec@ds@render"
+    },
+    {
+      "from": "driftspec@ds@format",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
       "to": "driftspec@ds@check"
     },
     {
-      "from": "driftspec@ds@machine",
-      "kind": "association",
+      "from": "driftspec@ds@format",
+      "kind": "dependency",
       "refs": {
-        "bond": "structural"
+        "bond": "uses"
       },
-      "to": "driftspec@ds@model"
+      "to": "driftspec@ds@scene"
     },
     {
       "from": "driftspec@ds@machine",
@@ -299,10 +283,10 @@
       "to": "driftspec@ds@model"
     },
     {
-      "from": "driftspec@ds@query",
-      "kind": "dependency",
+      "from": "driftspec@ds@machine",
+      "kind": "association",
       "refs": {
-        "bond": "uses"
+        "bond": "structural"
       },
       "to": "driftspec@ds@model"
     },
@@ -311,6 +295,14 @@
       "kind": "association",
       "refs": {
         "bond": "structural"
+      },
+      "to": "driftspec@ds@model"
+    },
+    {
+      "from": "driftspec@ds@query",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
       },
       "to": "driftspec@ds@model"
     },
@@ -324,14 +316,6 @@
     },
     {
       "from": "driftspec@ds@render",
-      "kind": "association",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model"
-    },
-    {
-      "from": "driftspec@ds@render",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
@@ -345,6 +329,14 @@
         "bond": "uses"
       },
       "to": "driftspec@ds@axis"
+    },
+    {
+      "from": "driftspec@ds@render",
+      "kind": "association",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model"
     },
     {
       "from": "driftspec@ds@render",
@@ -357,6 +349,14 @@
     },
     {
       "from": "driftspec@ds@scene",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model"
+    },
+    {
+      "from": "driftspec@ds@scene",
       "kind": "association",
       "refs": {
         "bond": "structural"
@@ -364,12 +364,12 @@
       "to": "driftspec@ds@model"
     },
     {
-      "from": "driftspec@ds@scene",
+      "from": "driftspec@ds@workspace",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@model"
+      "to": "driftspec@ds@api"
     },
     {
       "from": "driftspec@ds@app",

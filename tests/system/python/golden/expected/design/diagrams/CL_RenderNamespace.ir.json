@@ -1,6 +1,46 @@
 {
   "edges": [
     {
+      "from": "driftspec@ds@render::IrDocument",
+      "kind": "composition",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@render::IrEdge"
+    },
+    {
+      "from": "driftspec@ds@render::IrDocument",
+      "kind": "composition",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@render::IrNode"
+    },
+    {
+      "from": "driftspec@ds@render::IrDocument",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@render::IrEdge"
+    },
+    {
+      "from": "driftspec@ds@render::IrDocument",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@render::IrNode"
+    },
+    {
+      "from": "driftspec@ds@render::IrDocument",
+      "kind": "composition",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@render::IrTable"
+    },
+    {
       "from": "driftspec@ds@render::IrRow",
       "kind": "composition",
       "refs": {
@@ -17,39 +57,39 @@
       "to": "driftspec@ds@render::IrRow"
     },
     {
-      "from": "driftspec@ds@render::IrDocument",
-      "kind": "composition",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@render::IrTable"
-    },
-    {
-      "from": "driftspec@ds@render::IrDocument",
-      "kind": "composition",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@render::IrNode"
-    },
-    {
-      "from": "driftspec@ds@render::IrDocument",
-      "kind": "composition",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@render::IrEdge"
-    },
-    {
-      "from": "driftspec@ds@render::IrDocument",
+      "from": "driftspec@ds@render::Layout",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@render::IrEdge"
+      "to": "driftspec@ds@render::Metrics"
     },
     {
-      "from": "driftspec@ds@render::IrDocument",
+      "from": "driftspec@ds@render::Layout",
+      "kind": "composition",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@render::Metrics"
+    },
+    {
+      "from": "driftspec@ds@render::Layout",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@render::IrDocument"
+    },
+    {
+      "from": "driftspec@ds@render::Layout",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@render::LayoutResult"
+    },
+    {
+      "from": "driftspec@ds@render::Layout",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
@@ -57,26 +97,10 @@
       "to": "driftspec@ds@render::IrNode"
     },
     {
-      "from": "driftspec@ds@render::Route",
-      "kind": "composition",
+      "from": "driftspec@ds@render::Layout",
+      "kind": "dependency",
       "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@render::Point"
-    },
-    {
-      "from": "driftspec@ds@render::Placed",
-      "kind": "aggregation",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@render::IrNode"
-    },
-    {
-      "from": "driftspec@ds@render::Placed",
-      "kind": "composition",
-      "refs": {
-        "bond": "structural"
+        "bond": "uses"
       },
       "to": "driftspec@ds@render::Rect"
     },
@@ -97,39 +121,31 @@
       "to": "driftspec@ds@render::Route"
     },
     {
-      "from": "driftspec@ds@render::Layout",
-      "kind": "composition",
+      "from": "driftspec@ds@render::Placed",
+      "kind": "aggregation",
       "refs": {
         "bond": "structural"
-      },
-      "to": "driftspec@ds@render::Metrics"
-    },
-    {
-      "from": "driftspec@ds@render::Layout",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@render::Metrics"
-    },
-    {
-      "from": "driftspec@ds@render::Layout",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
       },
       "to": "driftspec@ds@render::IrNode"
     },
     {
-      "from": "driftspec@ds@render::Layout",
-      "kind": "dependency",
+      "from": "driftspec@ds@render::Placed",
+      "kind": "composition",
       "refs": {
-        "bond": "uses"
+        "bond": "structural"
       },
       "to": "driftspec@ds@render::Rect"
     },
     {
-      "from": "driftspec@ds@render::Layout",
+      "from": "driftspec@ds@render::Route",
+      "kind": "composition",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@render::Point"
+    },
+    {
+      "from": "driftspec@ds@render::Svg",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
@@ -137,15 +153,15 @@
       "to": "driftspec@ds@render::IrDocument"
     },
     {
-      "from": "driftspec@ds@render::Layout",
+      "from": "driftspec@ds@render::Svg",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@render::LayoutResult"
+      "to": "driftspec@ds@render::Layout"
     },
     {
-      "from": "driftspec@ds@render::Svg",
+      "from": "driftspec@ds@render::Text",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
@@ -158,7 +174,47 @@
       "refs": {
         "bond": "uses"
       },
+      "to": "driftspec@ds@render::Layout"
+    },
+    {
+      "from": "driftspec@ds@render::classGrid",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
       "to": "driftspec@ds@render::IrDocument"
+    },
+    {
+      "from": "driftspec@ds@render::classGrid",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@render::LayoutResult"
+    },
+    {
+      "from": "driftspec@ds@render::classGrid",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@render::Grid"
+    },
+    {
+      "from": "driftspec@ds@render::sequenceGrid",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@render::IrDocument"
+    },
+    {
+      "from": "driftspec@ds@render::sequenceGrid",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@render::Grid"
     },
     {
       "from": "driftspec@ds@render::sequenceSvg",
@@ -169,84 +225,28 @@
       "to": "driftspec@ds@render::IrDocument"
     },
     {
+      "from": "driftspec@ds@render::tableGrid",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@render::IrDocument"
+    },
+    {
+      "from": "driftspec@ds@render::tableGrid",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@render::Grid"
+    },
+    {
       "from": "driftspec@ds@render::tableSvg",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
       },
       "to": "driftspec@ds@render::IrDocument"
-    },
-    {
-      "from": "driftspec@ds@render::sequenceGrid",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@render::IrDocument"
-    },
-    {
-      "from": "driftspec@ds@render::sequenceGrid",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@render::Grid"
-    },
-    {
-      "from": "driftspec@ds@render::classGrid",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@render::IrDocument"
-    },
-    {
-      "from": "driftspec@ds@render::classGrid",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@render::LayoutResult"
-    },
-    {
-      "from": "driftspec@ds@render::classGrid",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@render::Grid"
-    },
-    {
-      "from": "driftspec@ds@render::tableGrid",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@render::IrDocument"
-    },
-    {
-      "from": "driftspec@ds@render::tableGrid",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@render::Grid"
-    },
-    {
-      "from": "driftspec@ds@render::Svg",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@render::Layout"
-    },
-    {
-      "from": "driftspec@ds@render::Text",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@render::Layout"
     }
   ],
   "ir": 1,

@@ -9,14 +9,6 @@
       "to": "driftspec@ds@parse::ParsedFile"
     },
     {
-      "from": "driftspec@ds@parse::SyntaxError",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@parse::ParsedFile"
-    },
-    {
       "from": "driftspec@ds@parse::Parser",
       "kind": "dependency",
       "refs": {
@@ -25,11 +17,10 @@
       "to": "driftspec@ds@parse::SyntaxError"
     },
     {
-      "from": "driftspec@ds@parse::TreeReader",
-      "kind": "aggregation",
-      "label": "file_",
+      "from": "driftspec@ds@parse::SyntaxError",
+      "kind": "dependency",
       "refs": {
-        "bond": "structural"
+        "bond": "uses"
       },
       "to": "driftspec@ds@parse::ParsedFile"
     },
@@ -48,6 +39,15 @@
         "bond": "uses"
       },
       "to": "driftspec@ds@parse::Field"
+    },
+    {
+      "from": "driftspec@ds@parse::TreeReader",
+      "kind": "aggregation",
+      "label": "file_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@parse::ParsedFile"
     },
     {
       "from": "driftspec@ds@parse::TreeReader",

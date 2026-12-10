@@ -1,40 +1,24 @@
 {
   "edges": [
     {
-      "from": "driftspec@ds@model::Identity",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::Scope"
-    },
-    {
-      "from": "driftspec@ds@model::Scope",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::Identity"
-    },
-    {
-      "from": "driftspec@ds@model::Paths",
-      "kind": "aggregation",
-      "label": "model_",
+      "from": "driftspec@ds@model::AnnotationSpec",
+      "kind": "association",
+      "label": "target",
       "refs": {
         "bond": "structural"
       },
-      "to": "driftspec@ds@model::Model"
+      "to": "driftspec@ds@model::Kind"
     },
     {
-      "from": "driftspec@ds@model::Paths",
+      "from": "driftspec@ds@model::Branches",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@model::Model"
+      "to": "driftspec@ds@model::SequenceTree"
     },
     {
-      "from": "driftspec@ds@model::Paths",
+      "from": "driftspec@ds@model::Branches",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
@@ -51,117 +35,13 @@
       "to": "driftspec@ds@model::SequenceTree"
     },
     {
-      "from": "driftspec@ds@model::Branches",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::SequenceTree"
-    },
-    {
-      "from": "driftspec@ds@model::Branches",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::Entity"
-    },
-    {
-      "from": "driftspec@ds@model::SequenceTree",
-      "kind": "aggregation",
-      "label": "model_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Model"
-    },
-    {
-      "from": "driftspec@ds@model::SequenceTree",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::Model"
-    },
-    {
-      "from": "driftspec@ds@model::SequenceTree",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::Entity"
-    },
-    {
-      "from": "driftspec@ds@model::FieldSpec",
-      "kind": "association",
-      "label": "type",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::FieldType"
-    },
-    {
-      "from": "driftspec@ds@model::FieldSpec",
-      "kind": "association",
-      "label": "source",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::FieldSource"
-    },
-    {
-      "from": "driftspec@ds@model::KindSpec",
-      "kind": "association",
-      "label": "kind",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Kind"
-    },
-    {
-      "from": "driftspec@ds@model::KindSpec",
+      "from": "driftspec@ds@model::Breach",
       "kind": "composition",
-      "label": "fields",
+      "label": "location",
       "refs": {
         "bond": "structural"
       },
-      "to": "driftspec@ds@model::FieldSpec"
-    },
-    {
-      "from": "driftspec@ds@model::KindSpec",
-      "kind": "association",
-      "label": "parents",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Kind"
-    },
-    {
-      "from": "driftspec@ds@model::RelationSpec",
-      "kind": "association",
-      "label": "from",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Kind"
-    },
-    {
-      "from": "driftspec@ds@model::RelationSpec",
-      "kind": "association",
-      "label": "to",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Kind"
-    },
-    {
-      "from": "driftspec@ds@model::RelationSpec",
-      "kind": "association",
-      "label": "pairs",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Kind"
+      "to": "driftspec@ds@model::Location"
     },
     {
       "from": "driftspec@ds@model::CodeSpec",
@@ -182,22 +62,389 @@
       "to": "driftspec@ds@model::Severity"
     },
     {
-      "from": "driftspec@ds@model::SeveritySpec",
+      "from": "driftspec@ds@model::Column",
+      "kind": "composition",
+      "label": "body",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Literal"
+    },
+    {
+      "from": "driftspec@ds@model::Column",
+      "kind": "composition",
+      "label": "location",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Location"
+    },
+    {
+      "from": "driftspec@ds@model::Entity",
       "kind": "association",
-      "label": "id",
+      "label": "kind",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Kind"
+    },
+    {
+      "from": "driftspec@ds@model::Entity",
+      "kind": "composition",
+      "label": "location",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Location"
+    },
+    {
+      "from": "driftspec@ds@model::Entity",
+      "kind": "composition",
+      "label": "params",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Param"
+    },
+    {
+      "from": "driftspec@ds@model::FieldSpec",
+      "kind": "association",
+      "label": "source",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::FieldSource"
+    },
+    {
+      "from": "driftspec@ds@model::FieldSpec",
+      "kind": "association",
+      "label": "type",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::FieldType"
+    },
+    {
+      "from": "driftspec@ds@model::Finding",
+      "kind": "composition",
+      "label": "location",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Location"
+    },
+    {
+      "from": "driftspec@ds@model::Finding",
+      "kind": "association",
+      "label": "severity",
       "refs": {
         "bond": "structural"
       },
       "to": "driftspec@ds@model::Severity"
     },
     {
-      "from": "driftspec@ds@model::AnnotationSpec",
+      "from": "driftspec@ds@model::Formula",
+      "kind": "composition",
+      "label": "cases",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Literal"
+    },
+    {
+      "from": "driftspec@ds@model::Formula",
+      "kind": "composition",
+      "label": "claims",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Literal"
+    },
+    {
+      "from": "driftspec@ds@model::Formula",
+      "kind": "composition",
+      "label": "columns",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Column"
+    },
+    {
+      "from": "driftspec@ds@model::Formula",
+      "kind": "composition",
+      "label": "ranges",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Range"
+    },
+    {
+      "from": "driftspec@ds@model::Formula",
+      "kind": "composition",
+      "label": "where",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Literal"
+    },
+    {
+      "from": "driftspec@ds@model::Identity",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::Scope"
+    },
+    {
+      "from": "driftspec@ds@model::Index",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::Model"
+    },
+    {
+      "from": "driftspec@ds@model::Index",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::Relation"
+    },
+    {
+      "from": "driftspec@ds@model::Index",
+      "kind": "aggregation",
+      "label": "model_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Model"
+    },
+    {
+      "from": "driftspec@ds@model::Index",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::ArtefactName"
+    },
+    {
+      "from": "driftspec@ds@model::KindSpec",
+      "kind": "composition",
+      "label": "fields",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::FieldSpec"
+    },
+    {
+      "from": "driftspec@ds@model::KindSpec",
       "kind": "association",
-      "label": "target",
+      "label": "kind",
       "refs": {
         "bond": "structural"
       },
       "to": "driftspec@ds@model::Kind"
+    },
+    {
+      "from": "driftspec@ds@model::KindSpec",
+      "kind": "association",
+      "label": "parents",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Kind"
+    },
+    {
+      "from": "driftspec@ds@model::Literal",
+      "kind": "association",
+      "label": "form",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::LiteralForm"
+    },
+    {
+      "from": "driftspec@ds@model::Literal",
+      "kind": "composition",
+      "label": "location",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Location"
+    },
+    {
+      "from": "driftspec@ds@model::Literal",
+      "kind": "composition",
+      "label": "terms",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Term"
+    },
+    {
+      "from": "driftspec@ds@model::Manual",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::Metamodel"
+    },
+    {
+      "from": "driftspec@ds@model::Manual",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::CommandSpec"
+    },
+    {
+      "from": "driftspec@ds@model::Manual",
+      "kind": "composition",
+      "label": "commands_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::CommandSpec"
+    },
+    {
+      "from": "driftspec@ds@model::Manual",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::KindSpec"
+    },
+    {
+      "from": "driftspec@ds@model::Manual",
+      "kind": "aggregation",
+      "label": "metamodel_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Metamodel"
+    },
+    {
+      "from": "driftspec@ds@model::Manual",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::Kind"
+    },
+    {
+      "from": "driftspec@ds@model::Metamodel",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::Kind"
+    },
+    {
+      "from": "driftspec@ds@model::Metamodel",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::AnnotationSpec"
+    },
+    {
+      "from": "driftspec@ds@model::Metamodel",
+      "kind": "composition",
+      "label": "annotations_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::AnnotationSpec"
+    },
+    {
+      "from": "driftspec@ds@model::Metamodel",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::FieldSpec"
+    },
+    {
+      "from": "driftspec@ds@model::Metamodel",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::KindSpec"
+    },
+    {
+      "from": "driftspec@ds@model::Metamodel",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::CodeSpec"
+    },
+    {
+      "from": "driftspec@ds@model::Metamodel",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::RelationSpec"
+    },
+    {
+      "from": "driftspec@ds@model::Metamodel",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::SeveritySpec"
+    },
+    {
+      "from": "driftspec@ds@model::Metamodel",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::FieldType"
+    },
+    {
+      "from": "driftspec@ds@model::Metamodel",
+      "kind": "composition",
+      "label": "codes_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::CodeSpec"
+    },
+    {
+      "from": "driftspec@ds@model::Metamodel",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::FieldSource"
+    },
+    {
+      "from": "driftspec@ds@model::Metamodel",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::Code"
+    },
+    {
+      "from": "driftspec@ds@model::Metamodel",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::Location"
+    },
+    {
+      "from": "driftspec@ds@model::Metamodel",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::Finding"
     },
     {
       "from": "driftspec@ds@model::Metamodel",
@@ -220,33 +467,6 @@
     {
       "from": "driftspec@ds@model::Metamodel",
       "kind": "composition",
-      "label": "relations_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::RelationSpec"
-    },
-    {
-      "from": "driftspec@ds@model::Metamodel",
-      "kind": "composition",
-      "label": "codes_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::CodeSpec"
-    },
-    {
-      "from": "driftspec@ds@model::Metamodel",
-      "kind": "composition",
-      "label": "severities_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::SeveritySpec"
-    },
-    {
-      "from": "driftspec@ds@model::Metamodel",
-      "kind": "composition",
       "label": "known_",
       "refs": {
         "bond": "structural"
@@ -265,65 +485,18 @@
     {
       "from": "driftspec@ds@model::Metamodel",
       "kind": "composition",
-      "label": "annotations_",
+      "label": "relations_",
       "refs": {
         "bond": "structural"
-      },
-      "to": "driftspec@ds@model::AnnotationSpec"
-    },
-    {
-      "from": "driftspec@ds@model::Metamodel",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::KindSpec"
-    },
-    {
-      "from": "driftspec@ds@model::Metamodel",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
       },
       "to": "driftspec@ds@model::RelationSpec"
     },
     {
       "from": "driftspec@ds@model::Metamodel",
-      "kind": "dependency",
+      "kind": "composition",
+      "label": "severities_",
       "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::Kind"
-    },
-    {
-      "from": "driftspec@ds@model::Metamodel",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::FieldSpec"
-    },
-    {
-      "from": "driftspec@ds@model::Metamodel",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::CodeSpec"
-    },
-    {
-      "from": "driftspec@ds@model::Metamodel",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::Code"
-    },
-    {
-      "from": "driftspec@ds@model::Metamodel",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
+        "bond": "structural"
       },
       "to": "driftspec@ds@model::SeveritySpec"
     },
@@ -336,65 +509,7 @@
       "to": "driftspec@ds@model::Severity"
     },
     {
-      "from": "driftspec@ds@model::Metamodel",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::Location"
-    },
-    {
-      "from": "driftspec@ds@model::Metamodel",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::Finding"
-    },
-    {
-      "from": "driftspec@ds@model::Metamodel",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::AnnotationSpec"
-    },
-    {
-      "from": "driftspec@ds@model::Metamodel",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::FieldType"
-    },
-    {
-      "from": "driftspec@ds@model::Metamodel",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::FieldSource"
-    },
-    {
-      "from": "driftspec@ds@model::Manual",
-      "kind": "aggregation",
-      "label": "metamodel_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Metamodel"
-    },
-    {
-      "from": "driftspec@ds@model::Manual",
-      "kind": "composition",
-      "label": "commands_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::CommandSpec"
-    },
-    {
-      "from": "driftspec@ds@model::Manual",
+      "from": "driftspec@ds@model::Model",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
@@ -402,15 +517,7 @@
       "to": "driftspec@ds@model::Metamodel"
     },
     {
-      "from": "driftspec@ds@model::Manual",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::CommandSpec"
-    },
-    {
-      "from": "driftspec@ds@model::Manual",
+      "from": "driftspec@ds@model::Model",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
@@ -418,233 +525,27 @@
       "to": "driftspec@ds@model::Kind"
     },
     {
-      "from": "driftspec@ds@model::Manual",
+      "from": "driftspec@ds@model::Model",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@model::KindSpec"
+      "to": "driftspec@ds@model::Breach"
     },
     {
-      "from": "driftspec@ds@model::Entity",
-      "kind": "association",
-      "label": "kind",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Kind"
-    },
-    {
-      "from": "driftspec@ds@model::Entity",
+      "from": "driftspec@ds@model::Model",
       "kind": "composition",
-      "label": "params",
+      "label": "breaches_",
       "refs": {
         "bond": "structural"
       },
-      "to": "driftspec@ds@model::Param"
+      "to": "driftspec@ds@model::Breach"
     },
     {
-      "from": "driftspec@ds@model::Entity",
-      "kind": "composition",
-      "label": "location",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Location"
-    },
-    {
-      "from": "driftspec@ds@model::Relation",
-      "kind": "composition",
-      "label": "location",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Location"
-    },
-    {
-      "from": "driftspec@ds@model::Literal",
-      "kind": "association",
-      "label": "form",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::LiteralForm"
-    },
-    {
-      "from": "driftspec@ds@model::Literal",
-      "kind": "composition",
-      "label": "terms",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Term"
-    },
-    {
-      "from": "driftspec@ds@model::Literal",
-      "kind": "composition",
-      "label": "location",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Location"
-    },
-    {
-      "from": "driftspec@ds@model::Range",
-      "kind": "composition",
-      "label": "location",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Location"
-    },
-    {
-      "from": "driftspec@ds@model::Column",
-      "kind": "composition",
-      "label": "body",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Literal"
-    },
-    {
-      "from": "driftspec@ds@model::Column",
-      "kind": "composition",
-      "label": "location",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Location"
-    },
-    {
-      "from": "driftspec@ds@model::Formula",
-      "kind": "composition",
-      "label": "ranges",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Range"
-    },
-    {
-      "from": "driftspec@ds@model::Formula",
-      "kind": "composition",
-      "label": "where",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Literal"
-    },
-    {
-      "from": "driftspec@ds@model::Formula",
-      "kind": "composition",
-      "label": "claims",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Literal"
-    },
-    {
-      "from": "driftspec@ds@model::Formula",
-      "kind": "composition",
-      "label": "cases",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Literal"
-    },
-    {
-      "from": "driftspec@ds@model::Formula",
-      "kind": "composition",
-      "label": "columns",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Column"
-    },
-    {
-      "from": "driftspec@ds@model::Breach",
-      "kind": "composition",
-      "label": "location",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Location"
-    },
-    {
-      "from": "driftspec@ds@model::Finding",
-      "kind": "association",
-      "label": "severity",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Severity"
-    },
-    {
-      "from": "driftspec@ds@model::Finding",
-      "kind": "composition",
-      "label": "location",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Location"
-    },
-    {
-      "from": "driftspec@ds@model::Index",
-      "kind": "aggregation",
-      "label": "model_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Model"
-    },
-    {
-      "from": "driftspec@ds@model::Index",
+      "from": "driftspec@ds@model::Model",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
-      },
-      "to": "driftspec@ds@model::Model"
-    },
-    {
-      "from": "driftspec@ds@model::Index",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::Relation"
-    },
-    {
-      "from": "driftspec@ds@model::Model",
-      "kind": "aggregation",
-      "label": "metamodel_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Metamodel"
-    },
-    {
-      "from": "driftspec@ds@model::Model",
-      "kind": "composition",
-      "label": "entities_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Entity"
-    },
-    {
-      "from": "driftspec@ds@model::Model",
-      "kind": "composition",
-      "label": "relations_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Relation"
-    },
-    {
-      "from": "driftspec@ds@model::Model",
-      "kind": "composition",
-      "label": "findings_",
-      "refs": {
-        "bond": "structural"
       },
       "to": "driftspec@ds@model::Finding"
     },
@@ -659,58 +560,6 @@
     },
     {
       "from": "driftspec@ds@model::Model",
-      "kind": "composition",
-      "label": "formulas_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Formula"
-    },
-    {
-      "from": "driftspec@ds@model::Model",
-      "kind": "composition",
-      "label": "breaches_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Breach"
-    },
-    {
-      "from": "driftspec@ds@model::Model",
-      "kind": "composition",
-      "label": "tables_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Tabulated"
-    },
-    {
-      "from": "driftspec@ds@model::Model",
-      "kind": "composition",
-      "label": "indexed_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@model::Indexed"
-    },
-    {
-      "from": "driftspec@ds@model::Model",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::Metamodel"
-    },
-    {
-      "from": "driftspec@ds@model::Model",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::Index"
-    },
-    {
-      "from": "driftspec@ds@model::Model",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
@@ -719,17 +568,19 @@
     },
     {
       "from": "driftspec@ds@model::Model",
-      "kind": "dependency",
+      "kind": "composition",
+      "label": "entities_",
       "refs": {
-        "bond": "uses"
+        "bond": "structural"
       },
-      "to": "driftspec@ds@model::Relation"
+      "to": "driftspec@ds@model::Entity"
     },
     {
       "from": "driftspec@ds@model::Model",
-      "kind": "dependency",
+      "kind": "composition",
+      "label": "findings_",
       "refs": {
-        "bond": "uses"
+        "bond": "structural"
       },
       "to": "driftspec@ds@model::Finding"
     },
@@ -743,11 +594,12 @@
     },
     {
       "from": "driftspec@ds@model::Model",
-      "kind": "dependency",
+      "kind": "composition",
+      "label": "formulas_",
       "refs": {
-        "bond": "uses"
+        "bond": "structural"
       },
-      "to": "driftspec@ds@model::Breach"
+      "to": "driftspec@ds@model::Formula"
     },
     {
       "from": "driftspec@ds@model::Model",
@@ -755,15 +607,7 @@
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@model::Tabulated"
-    },
-    {
-      "from": "driftspec@ds@model::Model",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@model::Kind"
+      "to": "driftspec@ds@model::Index"
     },
     {
       "from": "driftspec@ds@model::Model",
@@ -782,12 +626,168 @@
       "to": "driftspec@ds@model::Scope"
     },
     {
-      "from": "driftspec@ds@model::Index",
+      "from": "driftspec@ds@model::Model",
+      "kind": "composition",
+      "label": "indexed_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Indexed"
+    },
+    {
+      "from": "driftspec@ds@model::Model",
+      "kind": "aggregation",
+      "label": "metamodel_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Metamodel"
+    },
+    {
+      "from": "driftspec@ds@model::Model",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@model::ArtefactName"
+      "to": "driftspec@ds@model::Relation"
+    },
+    {
+      "from": "driftspec@ds@model::Model",
+      "kind": "composition",
+      "label": "relations_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Relation"
+    },
+    {
+      "from": "driftspec@ds@model::Model",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::Tabulated"
+    },
+    {
+      "from": "driftspec@ds@model::Model",
+      "kind": "composition",
+      "label": "tables_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Tabulated"
+    },
+    {
+      "from": "driftspec@ds@model::Paths",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::Model"
+    },
+    {
+      "from": "driftspec@ds@model::Paths",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::Entity"
+    },
+    {
+      "from": "driftspec@ds@model::Paths",
+      "kind": "aggregation",
+      "label": "model_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Model"
+    },
+    {
+      "from": "driftspec@ds@model::Range",
+      "kind": "composition",
+      "label": "location",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Location"
+    },
+    {
+      "from": "driftspec@ds@model::Relation",
+      "kind": "composition",
+      "label": "location",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Location"
+    },
+    {
+      "from": "driftspec@ds@model::RelationSpec",
+      "kind": "association",
+      "label": "from",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Kind"
+    },
+    {
+      "from": "driftspec@ds@model::RelationSpec",
+      "kind": "association",
+      "label": "pairs",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Kind"
+    },
+    {
+      "from": "driftspec@ds@model::RelationSpec",
+      "kind": "association",
+      "label": "to",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Kind"
+    },
+    {
+      "from": "driftspec@ds@model::Scope",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::Identity"
+    },
+    {
+      "from": "driftspec@ds@model::SequenceTree",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::Model"
+    },
+    {
+      "from": "driftspec@ds@model::SequenceTree",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@model::Entity"
+    },
+    {
+      "from": "driftspec@ds@model::SequenceTree",
+      "kind": "aggregation",
+      "label": "model_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Model"
+    },
+    {
+      "from": "driftspec@ds@model::SeveritySpec",
+      "kind": "association",
+      "label": "id",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@model::Severity"
     }
   ],
   "ir": 1,

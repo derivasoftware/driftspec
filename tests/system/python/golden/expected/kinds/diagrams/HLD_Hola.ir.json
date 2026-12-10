@@ -17,6 +17,22 @@
       "to": "hola@core"
     },
     {
+      "from": "hola@server",
+      "kind": "association",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "hola@core"
+    },
+    {
+      "from": "hola@server",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "hola@core"
+    },
+    {
       "from": "hola@shell",
       "kind": "dependency",
       "refs": {
@@ -39,22 +55,6 @@
         "bond": "uses"
       },
       "to": "hola@server"
-    },
-    {
-      "from": "hola@server",
-      "kind": "association",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "hola@core"
-    },
-    {
-      "from": "hola@server",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "hola@core"
     },
     {
       "from": "hola@shell",

@@ -1,6 +1,49 @@
 {
   "edges": [
     {
+      "from": "driftspec@ds@render::IrDocument",
+      "kind": "composition",
+      "label": "edges",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@render::IrEdge"
+    },
+    {
+      "from": "driftspec@ds@render::IrDocument",
+      "kind": "composition",
+      "label": "nodes",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@render::IrNode"
+    },
+    {
+      "from": "driftspec@ds@render::IrDocument",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@render::IrEdge"
+    },
+    {
+      "from": "driftspec@ds@render::IrDocument",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@render::IrNode"
+    },
+    {
+      "from": "driftspec@ds@render::IrDocument",
+      "kind": "composition",
+      "label": "table",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@render::IrTable"
+    },
+    {
       "from": "driftspec@ds@render::IrRow",
       "kind": "composition",
       "label": "cells",
@@ -17,49 +60,6 @@
         "bond": "structural"
       },
       "to": "driftspec@ds@render::IrRow"
-    },
-    {
-      "from": "driftspec@ds@render::IrDocument",
-      "kind": "composition",
-      "label": "table",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@render::IrTable"
-    },
-    {
-      "from": "driftspec@ds@render::IrDocument",
-      "kind": "composition",
-      "label": "nodes",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@render::IrNode"
-    },
-    {
-      "from": "driftspec@ds@render::IrDocument",
-      "kind": "composition",
-      "label": "edges",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@render::IrEdge"
-    },
-    {
-      "from": "driftspec@ds@render::IrDocument",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@render::IrEdge"
-    },
-    {
-      "from": "driftspec@ds@render::IrDocument",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@render::IrNode"
     }
   ],
   "ir": 1,

@@ -1,6 +1,54 @@
 {
   "edges": [
     {
+      "from": "REQ-00001-1",
+      "kind": "realization",
+      "label": "refines",
+      "to": "SREQ-00001-1"
+    },
+    {
+      "from": "REQ-00002-1",
+      "kind": "realization",
+      "label": "refines",
+      "to": "SREQ-00001-1"
+    },
+    {
+      "from": "REQ-00003-1",
+      "kind": "realization",
+      "label": "refines",
+      "to": "SREQ-00003-1"
+    },
+    {
+      "from": "SREQ-00001-1",
+      "kind": "dependency",
+      "label": "satisfied by",
+      "to": "UC-00001-1"
+    },
+    {
+      "from": "SREQ-00002-1",
+      "kind": "dependency",
+      "label": "satisfied by",
+      "to": "UC-00001-1"
+    },
+    {
+      "from": "SREQ-00003-1",
+      "kind": "dependency",
+      "label": "satisfied by",
+      "to": "UC-00002-1"
+    },
+    {
+      "from": "REQ-00001-1",
+      "kind": "dependency",
+      "label": "verified by",
+      "to": "VER-00001-1"
+    },
+    {
+      "from": "REQ-00002-1",
+      "kind": "dependency",
+      "label": "verified by",
+      "to": "VER-00002-1"
+    },
+    {
       "from": "REQ-00002-1",
       "kind": "dependency",
       "label": "satisfied by",
@@ -17,6 +65,12 @@
       "kind": "dependency",
       "label": "satisfied by",
       "to": "hola@core::Greeter"
+    },
+    {
+      "from": "REQ-00003-1",
+      "kind": "dependency",
+      "label": "satisfied by",
+      "to": "hola@server::Server"
     },
     {
       "from": "SREQ-00002-1",
@@ -53,60 +107,6 @@
       "kind": "dependency",
       "label": "constrains",
       "to": "hola@web::state::Result"
-    },
-    {
-      "from": "REQ-00001-1",
-      "kind": "realization",
-      "label": "refines",
-      "to": "SREQ-00001-1"
-    },
-    {
-      "from": "REQ-00002-1",
-      "kind": "realization",
-      "label": "refines",
-      "to": "SREQ-00001-1"
-    },
-    {
-      "from": "REQ-00003-1",
-      "kind": "realization",
-      "label": "refines",
-      "to": "SREQ-00003-1"
-    },
-    {
-      "from": "REQ-00003-1",
-      "kind": "dependency",
-      "label": "satisfied by",
-      "to": "hola@server::Server"
-    },
-    {
-      "from": "SREQ-00001-1",
-      "kind": "dependency",
-      "label": "satisfied by",
-      "to": "UC-00001-1"
-    },
-    {
-      "from": "SREQ-00002-1",
-      "kind": "dependency",
-      "label": "satisfied by",
-      "to": "UC-00001-1"
-    },
-    {
-      "from": "SREQ-00003-1",
-      "kind": "dependency",
-      "label": "satisfied by",
-      "to": "UC-00002-1"
-    },
-    {
-      "from": "REQ-00001-1",
-      "kind": "dependency",
-      "label": "verified by",
-      "to": "VER-00001-1"
-    },
-    {
-      "from": "REQ-00002-1",
-      "kind": "dependency",
-      "label": "verified by",
-      "to": "VER-00002-1"
     }
   ],
   "ir": 1,

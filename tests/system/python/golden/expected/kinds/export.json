@@ -4959,6 +4959,342 @@
   },
   "relations": [
     {
+      "from": "CST-00001-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 116,
+          "line": 19
+        },
+        "file": "kinds/requirements.ds",
+        "line": 19
+      },
+      "to": "hola"
+    },
+    {
+      "from": "REQ-00001-1",
+      "kind": "about",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 26
+        },
+        "file": "kinds/requirements.ds",
+        "line": 22
+      },
+      "to": "hola@core"
+    },
+    {
+      "from": "REQ-00001-1",
+      "kind": "refines",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 28,
+          "line": 23
+        },
+        "file": "kinds/requirements.ds",
+        "line": 23
+      },
+      "to": "SREQ-00001-1"
+    },
+    {
+      "from": "REQ-00002-1",
+      "kind": "about",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 34
+        },
+        "file": "kinds/requirements.ds",
+        "line": 30
+      },
+      "to": "hola@app"
+    },
+    {
+      "from": "REQ-00002-1",
+      "kind": "refines",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 28,
+          "line": 31
+        },
+        "file": "kinds/requirements.ds",
+        "line": 31
+      },
+      "to": "SREQ-00001-1"
+    },
+    {
+      "from": "REQ-00003-1",
+      "kind": "about",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 10
+        },
+        "file": "kinds/server/Server.ds",
+        "line": 6
+      },
+      "to": "hola@server"
+    },
+    {
+      "from": "REQ-00003-1",
+      "kind": "refines",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 28,
+          "line": 7
+        },
+        "file": "kinds/server/Server.ds",
+        "line": 7
+      },
+      "to": "SREQ-00003-1"
+    },
+    {
+      "from": "SREQ-00001-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 7
+        },
+        "file": "kinds/requirements.ds",
+        "line": 4
+      },
+      "to": "hola"
+    },
+    {
+      "from": "SREQ-00002-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 12
+        },
+        "file": "kinds/requirements.ds",
+        "line": 9
+      },
+      "to": "hola"
+    },
+    {
+      "from": "SREQ-00003-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 17
+        },
+        "file": "kinds/requirements.ds",
+        "line": 14
+      },
+      "to": "hola"
+    },
+    {
+      "from": "UC-00001-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 17
+        },
+        "file": "kinds/usecases.ds",
+        "line": 9
+      },
+      "to": "hola"
+    },
+    {
+      "from": "UC-00001-1",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 46,
+          "line": 15
+        },
+        "file": "kinds/usecases.ds",
+        "line": 15
+      },
+      "to": "UC-00001-1::default"
+    },
+    {
+      "from": "UC-00001-1",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 92,
+          "line": 16
+        },
+        "file": "kinds/usecases.ds",
+        "line": 16
+      },
+      "to": "UC-00001-1::empty-name"
+    },
+    {
+      "from": "UC-00001-1",
+      "kind": "uses",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 17
+        },
+        "file": "kinds/usecases.ds",
+        "line": 9
+      },
+      "to": "hola@core::Greeting"
+    },
+    {
+      "from": "UC-00001-1",
+      "kind": "satisfies",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 30,
+          "line": 12
+        },
+        "file": "kinds/usecases.ds",
+        "line": 12
+      },
+      "to": "SREQ-00001-1"
+    },
+    {
+      "from": "UC-00001-1",
+      "kind": "satisfies",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 30,
+          "line": 13
+        },
+        "file": "kinds/usecases.ds",
+        "line": 13
+      },
+      "to": "SREQ-00002-1"
+    },
+    {
+      "from": "UC-00002-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 24
+        },
+        "file": "kinds/usecases.ds",
+        "line": 20
+      },
+      "to": "hola"
+    },
+    {
+      "from": "UC-00002-1",
+      "kind": "uses",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 24
+        },
+        "file": "kinds/usecases.ds",
+        "line": 20
+      },
+      "to": "hola@core::Greeting"
+    },
+    {
+      "from": "UC-00002-1",
+      "kind": "inherits",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 24
+        },
+        "file": "kinds/usecases.ds",
+        "line": 20
+      },
+      "to": "UC-00001-1"
+    },
+    {
+      "from": "UC-00002-1",
+      "kind": "satisfies",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 30,
+          "line": 23
+        },
+        "file": "kinds/usecases.ds",
+        "line": 23
+      },
+      "to": "SREQ-00003-1"
+    },
+    {
+      "from": "VER-00001-1",
+      "kind": "about",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 12
+        },
+        "file": "kinds/verifications.ds",
+        "line": 5
+      },
+      "to": "hola@core"
+    },
+    {
+      "from": "VER-00001-1",
+      "kind": "verifies",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 31,
+          "line": 6
+        },
+        "file": "kinds/verifications.ds",
+        "line": 6
+      },
+      "to": "REQ-00001-1"
+    },
+    {
+      "from": "VER-00002-1",
+      "kind": "about",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 22
+        },
+        "file": "kinds/verifications.ds",
+        "line": 16
+      },
+      "to": "hola@app"
+    },
+    {
+      "from": "VER-00002-1",
+      "kind": "verifies",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 31,
+          "line": 17
+        },
+        "file": "kinds/verifications.ds",
+        "line": 17
+      },
+      "to": "REQ-00002-1"
+    },
+    {
       "from": "hola",
       "kind": "contains",
       "location": {
@@ -4973,6 +5309,118 @@
       "to": "hola@app"
     },
     {
+      "from": "hola",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 10
+        },
+        "file": "kinds/core/Channel.ds",
+        "line": 5
+      },
+      "to": "hola@core"
+    },
+    {
+      "from": "hola",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 20,
+          "line": 16
+        },
+        "file": "kinds/hld.ds",
+        "line": 16
+      },
+      "to": "hola@server"
+    },
+    {
+      "from": "hola",
+      "kind": "exposes",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 19
+        },
+        "file": "kinds/interfaces/shell.ds",
+        "line": 6
+      },
+      "to": "hola@shell"
+    },
+    {
+      "from": "hola",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 23
+        },
+        "file": "kinds/interfaces/shell.ds",
+        "line": 21
+      },
+      "to": "hola@shell::greet::sequence"
+    },
+    {
+      "from": "hola",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 27
+        },
+        "file": "kinds/interfaces/shell.ds",
+        "line": 25
+      },
+      "to": "hola@shell::greet::sequence/empty-name"
+    },
+    {
+      "from": "hola",
+      "kind": "exposes",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 13
+        },
+        "file": "kinds/interfaces/web.ds",
+        "line": 8
+      },
+      "to": "hola@web"
+    },
+    {
+      "from": "hola",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 49
+        },
+        "file": "kinds/interfaces/web.ds",
+        "line": 46
+      },
+      "to": "hola@web::greet::sequence"
+    },
+    {
+      "from": "hola",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 54
+        },
+        "file": "kinds/interfaces/web.ds",
+        "line": 51
+      },
+      "to": "hola@web::greet::sequence/empty-name"
+    },
+    {
       "from": "hola@app",
       "kind": "contains",
       "location": {
@@ -4985,6 +5433,90 @@
         "line": 6
       },
       "to": "hola@app::App"
+    },
+    {
+      "from": "hola@app",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 25
+        },
+        "file": "kinds/app/App.ds",
+        "line": 20
+      },
+      "to": "hola@app::App::run::sequence"
+    },
+    {
+      "from": "hola@app",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 31
+        },
+        "file": "kinds/app/App.ds",
+        "line": 27
+      },
+      "to": "hola@app::App::run::sequence/empty-name"
+    },
+    {
+      "from": "hola@app",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 18
+        },
+        "file": "kinds/app/App.ds",
+        "line": 15
+      },
+      "to": "hola@app::Console"
+    },
+    {
+      "from": "hola@app",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 7
+        },
+        "file": "kinds/app/main.ds",
+        "line": 5
+      },
+      "to": "hola@app::main"
+    },
+    {
+      "from": "hola@app",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 13
+        },
+        "file": "kinds/app/main.ds",
+        "line": 9
+      },
+      "to": "hola@app::main::sequence"
+    },
+    {
+      "from": "hola@app",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 19
+        },
+        "file": "kinds/app/main.ds",
+        "line": 15
+      },
+      "to": "hola@app::main::sequence/empty-name"
     },
     {
       "from": "hola@app::App",
@@ -5057,60 +5589,62 @@
       "to": "hola@app::App::fail"
     },
     {
-      "from": "hola@app",
-      "kind": "contains",
+      "from": "hola@app::App",
+      "kind": "satisfies",
       "location": {
-        "column": 5,
+        "column": 7,
         "end": {
-          "column": 6,
-          "line": 18
+          "column": 31,
+          "line": 7
         },
         "file": "kinds/app/App.ds",
-        "line": 15
+        "line": 7
       },
+      "to": "REQ-00002-1"
+    },
+    {
+      "from": "hola@app::App::console",
+      "kind": "owns",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 30,
+          "line": 9
+        },
+        "file": "kinds/app/App.ds",
+        "line": 9
+      },
+      "multiplicity": "1",
       "to": "hola@app::Console"
     },
     {
-      "from": "hola@app::Console",
-      "kind": "contains",
+      "from": "hola@app::App::greeter",
+      "kind": "shares",
       "location": {
         "column": 7,
         "end": {
-          "column": 41,
-          "line": 16
+          "column": 38,
+          "line": 8
         },
         "file": "kinds/app/App.ds",
-        "line": 16
+        "line": 8
       },
-      "to": "hola@app::Console::write"
+      "multiplicity": "1",
+      "to": "hola@core::Greeter"
     },
     {
-      "from": "hola@app::Console",
-      "kind": "contains",
+      "from": "hola@app::App::print",
+      "kind": "uses",
       "location": {
-        "column": 7,
+        "column": 15,
         "end": {
-          "column": 21,
-          "line": 17
+          "column": 39,
+          "line": 11
         },
         "file": "kinds/app/App.ds",
-        "line": 17
+        "line": 11
       },
-      "to": "hola@app::Console::colour"
-    },
-    {
-      "from": "hola@app",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 25
-        },
-        "file": "kinds/app/App.ds",
-        "line": 20
-      },
-      "to": "hola@app::App::run::sequence"
+      "to": "hola@core::Greeting"
     },
     {
       "from": "hola@app::App::run::sequence",
@@ -5169,18 +5703,32 @@
       "to": "hola@app::App::run::sequence::m3"
     },
     {
-      "from": "hola@app",
-      "kind": "contains",
+      "from": "hola@app::App::run::sequence",
+      "kind": "behaviour-of",
       "location": {
         "column": 5,
         "end": {
           "column": 6,
-          "line": 31
+          "line": 25
         },
         "file": "kinds/app/App.ds",
-        "line": 27
+        "line": 20
       },
-      "to": "hola@app::App::run::sequence/empty-name"
+      "to": "hola@app::App::run"
+    },
+    {
+      "from": "hola@app::App::run::sequence",
+      "kind": "couples-structural",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 25
+        },
+        "file": "kinds/app/App.ds",
+        "line": 20
+      },
+      "to": "hola@core::Greeter"
     },
     {
       "from": "hola@app::App::run::sequence/empty-name",
@@ -5225,32 +5773,172 @@
       "to": "hola@app::App::run::sequence/empty-name::m2"
     },
     {
-      "from": "hola@app",
-      "kind": "contains",
+      "from": "hola@app::App::run::sequence/empty-name",
+      "kind": "behaviour-of",
       "location": {
         "column": 5,
         "end": {
           "column": 6,
-          "line": 7
+          "line": 31
         },
-        "file": "kinds/app/main.ds",
-        "line": 5
+        "file": "kinds/app/App.ds",
+        "line": 27
       },
-      "to": "hola@app::main"
+      "to": "hola@app::App::run"
     },
     {
-      "from": "hola@app",
-      "kind": "contains",
+      "from": "hola@app::App::run::sequence/empty-name",
+      "kind": "couples-structural",
       "location": {
         "column": 5,
         "end": {
           "column": 6,
-          "line": 13
+          "line": 31
+        },
+        "file": "kinds/app/App.ds",
+        "line": 27
+      },
+      "to": "hola@core::Greeter"
+    },
+    {
+      "from": "hola@app::App::run::sequence/empty-name::m0",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 40,
+          "line": 28
+        },
+        "file": "kinds/app/App.ds",
+        "line": 28
+      },
+      "to": "hola@core::Greeter::valid"
+    },
+    {
+      "from": "hola@app::App::run::sequence/empty-name::m1",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 22,
+          "line": 29
+        },
+        "file": "kinds/app/App.ds",
+        "line": 29
+      },
+      "to": "hola@app::App::fail"
+    },
+    {
+      "from": "hola@app::App::run::sequence::m0",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 40,
+          "line": 21
+        },
+        "file": "kinds/app/App.ds",
+        "line": 21
+      },
+      "to": "hola@core::Greeter::valid"
+    },
+    {
+      "from": "hola@app::App::run::sequence::m1",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 46,
+          "line": 22
+        },
+        "file": "kinds/app/App.ds",
+        "line": 22
+      },
+      "to": "hola@core::Greeter::greet"
+    },
+    {
+      "from": "hola@app::App::run::sequence::m1",
+      "kind": "expands-to",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 46,
+          "line": 22
+        },
+        "file": "kinds/app/App.ds",
+        "line": 22
+      },
+      "to": "hola@core::Greeter::greet::sequence"
+    },
+    {
+      "from": "hola@app::App::run::sequence::m2",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 25,
+          "line": 23
+        },
+        "file": "kinds/app/App.ds",
+        "line": 23
+      },
+      "to": "hola@app::App::print"
+    },
+    {
+      "from": "hola@app::Console",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 41,
+          "line": 16
+        },
+        "file": "kinds/app/App.ds",
+        "line": 16
+      },
+      "to": "hola@app::Console::write"
+    },
+    {
+      "from": "hola@app::Console",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 21,
+          "line": 17
+        },
+        "file": "kinds/app/App.ds",
+        "line": 17
+      },
+      "to": "hola@app::Console::colour"
+    },
+    {
+      "from": "hola@app::Console",
+      "kind": "inherits",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 18
+        },
+        "file": "kinds/app/App.ds",
+        "line": 15
+      },
+      "to": "hola@core::Channel"
+    },
+    {
+      "from": "hola@app::main",
+      "kind": "satisfies",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 31,
+          "line": 6
         },
         "file": "kinds/app/main.ds",
-        "line": 9
+        "line": 6
       },
-      "to": "hola@app::main::sequence"
+      "to": "REQ-00002-1"
     },
     {
       "from": "hola@app::main::sequence",
@@ -5281,18 +5969,32 @@
       "to": "hola@app::main::sequence::m1"
     },
     {
-      "from": "hola@app",
-      "kind": "contains",
+      "from": "hola@app::main::sequence",
+      "kind": "behaviour-of",
       "location": {
         "column": 5,
         "end": {
           "column": 6,
-          "line": 19
+          "line": 13
         },
         "file": "kinds/app/main.ds",
-        "line": 15
+        "line": 9
       },
-      "to": "hola@app::main::sequence/empty-name"
+      "to": "hola@app::main"
+    },
+    {
+      "from": "hola@app::main::sequence",
+      "kind": "uses",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 21,
+          "line": 10
+        },
+        "file": "kinds/app/main.ds",
+        "line": 10
+      },
+      "to": "hola@app::App"
     },
     {
       "from": "hola@app::main::sequence/empty-name",
@@ -5323,18 +6025,102 @@
       "to": "hola@app::main::sequence/empty-name::m1"
     },
     {
-      "from": "hola",
+      "from": "hola@app::main::sequence/empty-name",
+      "kind": "behaviour-of",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 19
+        },
+        "file": "kinds/app/main.ds",
+        "line": 15
+      },
+      "to": "hola@app::main"
+    },
+    {
+      "from": "hola@app::main::sequence/empty-name",
+      "kind": "uses",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 21,
+          "line": 16
+        },
+        "file": "kinds/app/main.ds",
+        "line": 16
+      },
+      "to": "hola@app::App"
+    },
+    {
+      "from": "hola@app::main::sequence/empty-name::m0",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 44,
+          "line": 17
+        },
+        "file": "kinds/app/main.ds",
+        "line": 17
+      },
+      "to": "hola@app::App::run"
+    },
+    {
+      "from": "hola@app::main::sequence/empty-name::m0",
+      "kind": "expands-to",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 44,
+          "line": 17
+        },
+        "file": "kinds/app/main.ds",
+        "line": 17
+      },
+      "to": "hola@app::App::run::sequence/empty-name"
+    },
+    {
+      "from": "hola@app::main::sequence::m0",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 31,
+          "line": 11
+        },
+        "file": "kinds/app/main.ds",
+        "line": 11
+      },
+      "to": "hola@app::App::run"
+    },
+    {
+      "from": "hola@app::main::sequence::m0",
+      "kind": "expands-to",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 31,
+          "line": 11
+        },
+        "file": "kinds/app/main.ds",
+        "line": 11
+      },
+      "to": "hola@app::App::run::sequence"
+    },
+    {
+      "from": "hola@core",
       "kind": "contains",
       "location": {
-        "column": 3,
+        "column": 5,
         "end": {
-          "column": 4,
-          "line": 10
+          "column": 6,
+          "line": 17
         },
-        "file": "kinds/core/Channel.ds",
-        "line": 5
+        "file": "kinds/core/Style.ds",
+        "line": 14
       },
-      "to": "hola@core"
+      "to": "hola@core::Casual"
     },
     {
       "from": "hola@core",
@@ -5349,6 +6135,146 @@
         "line": 6
       },
       "to": "hola@core::Channel"
+    },
+    {
+      "from": "hola@core",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 12
+        },
+        "file": "kinds/core/Style.ds",
+        "line": 10
+      },
+      "to": "hola@core::Formal"
+    },
+    {
+      "from": "hola@core",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 16
+        },
+        "file": "kinds/core/Greeter.ds",
+        "line": 7
+      },
+      "to": "hola@core::Greeter"
+    },
+    {
+      "from": "hola@core",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 21
+        },
+        "file": "kinds/core/Greeter.ds",
+        "line": 18
+      },
+      "to": "hola@core::Greeter::greet::sequence"
+    },
+    {
+      "from": "hola@core",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 5
+        },
+        "file": "kinds/core/Greeting.ds",
+        "line": 3
+      },
+      "to": "hola@core::Greeting"
+    },
+    {
+      "from": "hola@core",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 12
+        },
+        "file": "kinds/core/Values.ds",
+        "line": 8
+      },
+      "to": "hola@core::GreetingCache"
+    },
+    {
+      "from": "hola@core",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 6
+        },
+        "file": "kinds/core/Values.ds",
+        "line": 3
+      },
+      "to": "hola@core::Locale"
+    },
+    {
+      "from": "hola@core",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 8
+        },
+        "file": "kinds/core/Style.ds",
+        "line": 6
+      },
+      "to": "hola@core::Style"
+    },
+    {
+      "from": "hola@core::Casual",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 48,
+          "line": 15
+        },
+        "file": "kinds/core/Style.ds",
+        "line": 15
+      },
+      "to": "hola@core::Casual::apply"
+    },
+    {
+      "from": "hola@core::Casual",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 27,
+          "line": 16
+        },
+        "file": "kinds/core/Style.ds",
+        "line": 16
+      },
+      "to": "hola@core::Casual::emoji"
+    },
+    {
+      "from": "hola@core::Casual",
+      "kind": "inherits",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 17
+        },
+        "file": "kinds/core/Style.ds",
+        "line": 14
+      },
+      "to": "hola@core::Style"
     },
     {
       "from": "hola@core::Channel",
@@ -5379,18 +6305,46 @@
       "to": "hola@core::Channel::write"
     },
     {
-      "from": "hola@core",
+      "from": "hola@core::Channel::deliver",
+      "kind": "uses",
+      "location": {
+        "column": 17,
+        "end": {
+          "column": 35,
+          "line": 7
+        },
+        "file": "kinds/core/Channel.ds",
+        "line": 7
+      },
+      "to": "hola@core::Greeting"
+    },
+    {
+      "from": "hola@core::Formal",
       "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 48,
+          "line": 11
+        },
+        "file": "kinds/core/Style.ds",
+        "line": 11
+      },
+      "to": "hola@core::Formal::apply"
+    },
+    {
+      "from": "hola@core::Formal",
+      "kind": "inherits",
       "location": {
         "column": 5,
         "end": {
           "column": 6,
-          "line": 16
+          "line": 12
         },
-        "file": "kinds/core/Greeter.ds",
-        "line": 7
+        "file": "kinds/core/Style.ds",
+        "line": 10
       },
-      "to": "hola@core::Greeter"
+      "to": "hola@core::Style"
     },
     {
       "from": "hola@core::Greeter",
@@ -5491,18 +6445,47 @@
       "to": "hola@core::Greeter::format"
     },
     {
-      "from": "hola@core",
-      "kind": "contains",
+      "from": "hola@core::Greeter",
+      "kind": "satisfies",
       "location": {
-        "column": 5,
+        "column": 7,
         "end": {
-          "column": 6,
-          "line": 21
+          "column": 31,
+          "line": 8
         },
         "file": "kinds/core/Greeter.ds",
-        "line": 18
+        "line": 8
       },
-      "to": "hola@core::Greeter::greet::sequence"
+      "to": "REQ-00001-1"
+    },
+    {
+      "from": "hola@core::Greeter::cache",
+      "kind": "shares",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 36,
+          "line": 12
+        },
+        "file": "kinds/core/Greeter.ds",
+        "line": 12
+      },
+      "multiplicity": "1",
+      "to": "hola@core::GreetingCache"
+    },
+    {
+      "from": "hola@core::Greeter::greet",
+      "kind": "uses",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 45,
+          "line": 13
+        },
+        "file": "kinds/core/Greeter.ds",
+        "line": 13
+      },
+      "to": "hola@core::Greeting"
     },
     {
       "from": "hola@core::Greeter::greet::sequence",
@@ -5533,18 +6516,91 @@
       "to": "hola@core::Greeter::greet::sequence::m1"
     },
     {
-      "from": "hola@core",
-      "kind": "contains",
+      "from": "hola@core::Greeter::greet::sequence",
+      "kind": "behaviour-of",
       "location": {
         "column": 5,
         "end": {
           "column": 6,
-          "line": 5
+          "line": 21
         },
-        "file": "kinds/core/Greeting.ds",
-        "line": 3
+        "file": "kinds/core/Greeter.ds",
+        "line": 18
       },
+      "to": "hola@core::Greeter::greet"
+    },
+    {
+      "from": "hola@core::Greeter::greet::sequence::m0",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 30,
+          "line": 19
+        },
+        "file": "kinds/core/Greeter.ds",
+        "line": 19
+      },
+      "to": "hola@core::Greeter::format"
+    },
+    {
+      "from": "hola@core::Greeter::greet::sequence::m1",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 37,
+          "line": 20
+        },
+        "file": "kinds/core/Greeter.ds",
+        "line": 20
+      },
+      "to": "hola@core::Style::apply"
+    },
+    {
+      "from": "hola@core::Greeter::history",
+      "kind": "owns",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 49,
+          "line": 10
+        },
+        "file": "kinds/core/Greeter.ds",
+        "line": 10
+      },
+      "multiplicity": "*",
       "to": "hola@core::Greeting"
+    },
+    {
+      "from": "hola@core::Greeter::locale",
+      "kind": "refs",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 28,
+          "line": 11
+        },
+        "file": "kinds/core/Greeter.ds",
+        "line": 11
+      },
+      "multiplicity": "1",
+      "to": "hola@core::Locale"
+    },
+    {
+      "from": "hola@core::Greeter::style",
+      "kind": "owns",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 26,
+          "line": 9
+        },
+        "file": "kinds/core/Greeter.ds",
+        "line": 9
+      },
+      "multiplicity": "1",
+      "to": "hola@core::Style"
     },
     {
       "from": "hola@core::Greeting",
@@ -5559,160 +6615,6 @@
         "line": 4
       },
       "to": "hola@core::Greeting::text"
-    },
-    {
-      "from": "hola@core",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 8
-        },
-        "file": "kinds/core/Style.ds",
-        "line": 6
-      },
-      "to": "hola@core::Style"
-    },
-    {
-      "from": "hola@core::Style",
-      "kind": "contains",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 57,
-          "line": 7
-        },
-        "file": "kinds/core/Style.ds",
-        "line": 7
-      },
-      "to": "hola@core::Style::apply"
-    },
-    {
-      "from": "hola@core",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 12
-        },
-        "file": "kinds/core/Style.ds",
-        "line": 10
-      },
-      "to": "hola@core::Formal"
-    },
-    {
-      "from": "hola@core::Formal",
-      "kind": "contains",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 48,
-          "line": 11
-        },
-        "file": "kinds/core/Style.ds",
-        "line": 11
-      },
-      "to": "hola@core::Formal::apply"
-    },
-    {
-      "from": "hola@core",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 17
-        },
-        "file": "kinds/core/Style.ds",
-        "line": 14
-      },
-      "to": "hola@core::Casual"
-    },
-    {
-      "from": "hola@core::Casual",
-      "kind": "contains",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 48,
-          "line": 15
-        },
-        "file": "kinds/core/Style.ds",
-        "line": 15
-      },
-      "to": "hola@core::Casual::apply"
-    },
-    {
-      "from": "hola@core::Casual",
-      "kind": "contains",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 27,
-          "line": 16
-        },
-        "file": "kinds/core/Style.ds",
-        "line": 16
-      },
-      "to": "hola@core::Casual::emoji"
-    },
-    {
-      "from": "hola@core",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 6
-        },
-        "file": "kinds/core/Values.ds",
-        "line": 3
-      },
-      "to": "hola@core::Locale"
-    },
-    {
-      "from": "hola@core::Locale",
-      "kind": "contains",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 30,
-          "line": 4
-        },
-        "file": "kinds/core/Values.ds",
-        "line": 4
-      },
-      "to": "hola@core::Locale::language"
-    },
-    {
-      "from": "hola@core::Locale",
-      "kind": "contains",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 28,
-          "line": 5
-        },
-        "file": "kinds/core/Values.ds",
-        "line": 5
-      },
-      "to": "hola@core::Locale::region"
-    },
-    {
-      "from": "hola@core",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 12
-        },
-        "file": "kinds/core/Values.ds",
-        "line": 8
-      },
-      "to": "hola@core::GreetingCache"
     },
     {
       "from": "hola@core::GreetingCache",
@@ -5757,326 +6659,103 @@
       "to": "hola@core::GreetingCache::entries"
     },
     {
-      "from": "hola",
-      "kind": "contains",
+      "from": "hola@core::GreetingCache::entries",
+      "kind": "owns",
       "location": {
-        "column": 3,
+        "column": 7,
         "end": {
-          "column": 20,
-          "line": 16
+          "column": 59,
+          "line": 11
         },
-        "file": "kinds/hld.ds",
-        "line": 16
+        "file": "kinds/core/Values.ds",
+        "line": 11
       },
-      "to": "hola@server"
+      "multiplicity": "*",
+      "to": "hola@core::Greeting"
     },
     {
-      "from": "hola",
-      "kind": "exposes",
+      "from": "hola@core::GreetingCache::find",
+      "kind": "uses",
       "location": {
-        "column": 3,
+        "column": 7,
         "end": {
-          "column": 4,
-          "line": 19
+          "column": 59,
+          "line": 9
         },
-        "file": "kinds/interfaces/shell.ds",
-        "line": 6
-      },
-      "to": "hola@shell"
-    },
-    {
-      "from": "hola@shell",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 18
-        },
-        "file": "kinds/interfaces/shell.ds",
-        "line": 12
-      },
-      "to": "hola@shell::greet"
-    },
-    {
-      "from": "hola",
-      "kind": "contains",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 23
-        },
-        "file": "kinds/interfaces/shell.ds",
-        "line": 21
-      },
-      "to": "hola@shell::greet::sequence"
-    },
-    {
-      "from": "hola@shell::greet::sequence",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 31,
-          "line": 22
-        },
-        "file": "kinds/interfaces/shell.ds",
-        "line": 22
-      },
-      "to": "hola@shell::greet::sequence::m0"
-    },
-    {
-      "from": "hola",
-      "kind": "contains",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 27
-        },
-        "file": "kinds/interfaces/shell.ds",
-        "line": 25
-      },
-      "to": "hola@shell::greet::sequence/empty-name"
-    },
-    {
-      "from": "hola@shell::greet::sequence/empty-name",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 44,
-          "line": 26
-        },
-        "file": "kinds/interfaces/shell.ds",
-        "line": 26
-      },
-      "to": "hola@shell::greet::sequence/empty-name::m0"
-    },
-    {
-      "from": "hola",
-      "kind": "exposes",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 13
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 8
-      },
-      "to": "hola@web"
-    },
-    {
-      "from": "hola@web",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 65,
-          "line": 12
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 12
-      },
-      "to": "hola@web::greet"
-    },
-    {
-      "from": "hola@web::state",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 25
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 18
-      },
-      "to": "hola@web::state::Home"
-    },
-    {
-      "from": "hola@web::state",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 31
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 27
-      },
-      "to": "hola@web::state::Result"
-    },
-    {
-      "from": "hola@web::state",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 36
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 33
-      },
-      "to": "hola@web::state::About"
-    },
-    {
-      "from": "hola",
-      "kind": "contains",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 49
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 46
-      },
-      "to": "hola@web::greet::sequence"
-    },
-    {
-      "from": "hola@web::greet::sequence",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 38,
-          "line": 48
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 48
-      },
-      "to": "hola@web::greet::sequence::m0"
-    },
-    {
-      "from": "hola",
-      "kind": "contains",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 54
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 51
-      },
-      "to": "hola@web::greet::sequence/empty-name"
-    },
-    {
-      "from": "hola@web::greet::sequence/empty-name",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 50,
-          "line": 53
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 53
-      },
-      "to": "hola@web::greet::sequence/empty-name::m0"
-    },
-    {
-      "from": "SREQ-00001-1",
-      "kind": "about",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 7
-        },
-        "file": "kinds/requirements.ds",
-        "line": 4
-      },
-      "to": "hola"
-    },
-    {
-      "from": "SREQ-00002-1",
-      "kind": "about",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 12
-        },
-        "file": "kinds/requirements.ds",
+        "file": "kinds/core/Values.ds",
         "line": 9
       },
-      "to": "hola"
+      "to": "hola@core::Greeting"
     },
     {
-      "from": "SREQ-00003-1",
-      "kind": "about",
+      "from": "hola@core::GreetingCache::keep",
+      "kind": "uses",
       "location": {
-        "column": 3,
+        "column": 14,
         "end": {
-          "column": 4,
-          "line": 17
-        },
-        "file": "kinds/requirements.ds",
-        "line": 14
-      },
-      "to": "hola"
-    },
-    {
-      "from": "CST-00001-1",
-      "kind": "about",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 116,
-          "line": 19
-        },
-        "file": "kinds/requirements.ds",
-        "line": 19
-      },
-      "to": "hola"
-    },
-    {
-      "from": "REQ-00001-1",
-      "kind": "about",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 26
-        },
-        "file": "kinds/requirements.ds",
-        "line": 22
-      },
-      "to": "hola@core"
-    },
-    {
-      "from": "REQ-00002-1",
-      "kind": "about",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 34
-        },
-        "file": "kinds/requirements.ds",
-        "line": 30
-      },
-      "to": "hola@app"
-    },
-    {
-      "from": "REQ-00003-1",
-      "kind": "about",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
+          "column": 32,
           "line": 10
         },
-        "file": "kinds/server/Server.ds",
-        "line": 6
+        "file": "kinds/core/Values.ds",
+        "line": 10
       },
-      "to": "hola@server"
+      "to": "hola@core::Greeting"
+    },
+    {
+      "from": "hola@core::Locale",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 30,
+          "line": 4
+        },
+        "file": "kinds/core/Values.ds",
+        "line": 4
+      },
+      "to": "hola@core::Locale::language"
+    },
+    {
+      "from": "hola@core::Locale",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 28,
+          "line": 5
+        },
+        "file": "kinds/core/Values.ds",
+        "line": 5
+      },
+      "to": "hola@core::Locale::region"
+    },
+    {
+      "from": "hola@core::Style",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 57,
+          "line": 7
+        },
+        "file": "kinds/core/Style.ds",
+        "line": 7
+      },
+      "to": "hola@core::Style::apply"
+    },
+    {
+      "from": "hola@server",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 23
+        },
+        "file": "kinds/server/Server.ds",
+        "line": 20
+      },
+      "to": "hola@server::Response"
     },
     {
       "from": "hola@server",
@@ -6091,6 +6770,76 @@
         "line": 12
       },
       "to": "hola@server::Server"
+    },
+    {
+      "from": "hola@server",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 28
+        },
+        "file": "kinds/server/Server.ds",
+        "line": 25
+      },
+      "to": "hola@server::Server::greet::sequence"
+    },
+    {
+      "from": "hola@server",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 33
+        },
+        "file": "kinds/server/Server.ds",
+        "line": 30
+      },
+      "to": "hola@server::Server::greet::sequence/empty-name"
+    },
+    {
+      "from": "hola@server::Response",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 41,
+          "line": 21
+        },
+        "file": "kinds/server/Server.ds",
+        "line": 21
+      },
+      "to": "hola@server::Response::write"
+    },
+    {
+      "from": "hola@server::Response",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 20,
+          "line": 22
+        },
+        "file": "kinds/server/Server.ds",
+        "line": 22
+      },
+      "to": "hola@server::Response::status"
+    },
+    {
+      "from": "hola@server::Response",
+      "kind": "inherits",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 23
+        },
+        "file": "kinds/server/Server.ds",
+        "line": 20
+      },
+      "to": "hola@core::Channel"
     },
     {
       "from": "hola@server::Server",
@@ -6149,60 +6898,32 @@
       "to": "hola@server::Server::reject"
     },
     {
-      "from": "hola@server",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 23
-        },
-        "file": "kinds/server/Server.ds",
-        "line": 20
-      },
-      "to": "hola@server::Response"
-    },
-    {
-      "from": "hola@server::Response",
-      "kind": "contains",
+      "from": "hola@server::Server",
+      "kind": "satisfies",
       "location": {
         "column": 7,
         "end": {
-          "column": 41,
-          "line": 21
+          "column": 31,
+          "line": 13
         },
         "file": "kinds/server/Server.ds",
-        "line": 21
+        "line": 13
       },
-      "to": "hola@server::Response::write"
+      "to": "REQ-00003-1"
     },
     {
-      "from": "hola@server::Response",
-      "kind": "contains",
+      "from": "hola@server::Server::greet",
+      "kind": "uses",
       "location": {
         "column": 7,
         "end": {
-          "column": 20,
-          "line": 22
+          "column": 51,
+          "line": 16
         },
         "file": "kinds/server/Server.ds",
-        "line": 22
+        "line": 16
       },
-      "to": "hola@server::Response::status"
-    },
-    {
-      "from": "hola@server",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 28
-        },
-        "file": "kinds/server/Server.ds",
-        "line": 25
-      },
-      "to": "hola@server::Server::greet::sequence"
+      "to": "hola@core::Greeting"
     },
     {
       "from": "hola@server::Server::greet::sequence",
@@ -6233,18 +6954,32 @@
       "to": "hola@server::Server::greet::sequence::m1"
     },
     {
-      "from": "hola@server",
-      "kind": "contains",
+      "from": "hola@server::Server::greet::sequence",
+      "kind": "behaviour-of",
       "location": {
         "column": 5,
         "end": {
           "column": 6,
-          "line": 33
+          "line": 28
         },
         "file": "kinds/server/Server.ds",
-        "line": 30
+        "line": 25
       },
-      "to": "hola@server::Server::greet::sequence/empty-name"
+      "to": "hola@server::Server::greet"
+    },
+    {
+      "from": "hola@server::Server::greet::sequence",
+      "kind": "couples-structural",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 28
+        },
+        "file": "kinds/server/Server.ds",
+        "line": 25
+      },
+      "to": "hola@core::Greeter"
     },
     {
       "from": "hola@server::Server::greet::sequence/empty-name",
@@ -6275,445 +7010,146 @@
       "to": "hola@server::Server::greet::sequence/empty-name::m1"
     },
     {
-      "from": "UC-00001-1",
-      "kind": "about",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 17
-        },
-        "file": "kinds/usecases.ds",
-        "line": 9
-      },
-      "to": "hola"
-    },
-    {
-      "from": "UC-00001-1",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 46,
-          "line": 15
-        },
-        "file": "kinds/usecases.ds",
-        "line": 15
-      },
-      "to": "UC-00001-1::default"
-    },
-    {
-      "from": "UC-00001-1",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 92,
-          "line": 16
-        },
-        "file": "kinds/usecases.ds",
-        "line": 16
-      },
-      "to": "UC-00001-1::empty-name"
-    },
-    {
-      "from": "UC-00002-1",
-      "kind": "about",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 24
-        },
-        "file": "kinds/usecases.ds",
-        "line": 20
-      },
-      "to": "hola"
-    },
-    {
-      "from": "VER-00001-1",
-      "kind": "about",
+      "from": "hola@server::Server::greet::sequence/empty-name",
+      "kind": "behaviour-of",
       "location": {
         "column": 5,
         "end": {
           "column": 6,
-          "line": 12
+          "line": 33
         },
-        "file": "kinds/verifications.ds",
-        "line": 5
+        "file": "kinds/server/Server.ds",
+        "line": 30
       },
-      "to": "hola@core"
+      "to": "hola@server::Server::greet"
     },
     {
-      "from": "VER-00002-1",
-      "kind": "about",
+      "from": "hola@server::Server::greet::sequence/empty-name",
+      "kind": "couples-structural",
       "location": {
         "column": 5,
         "end": {
           "column": 6,
-          "line": 22
+          "line": 33
         },
-        "file": "kinds/verifications.ds",
-        "line": 16
+        "file": "kinds/server/Server.ds",
+        "line": 30
       },
-      "to": "hola@app"
+      "to": "hola@core::Greeter"
     },
     {
-      "from": "hola@app::App",
-      "kind": "satisfies",
+      "from": "hola@server::Server::greet::sequence/empty-name::m0",
+      "kind": "calls",
       "location": {
         "column": 7,
         "end": {
-          "column": 31,
-          "line": 7
+          "column": 40,
+          "line": 31
         },
-        "file": "kinds/app/App.ds",
-        "line": 7
+        "file": "kinds/server/Server.ds",
+        "line": 31
       },
-      "to": "REQ-00002-1"
+      "to": "hola@core::Greeter::valid"
     },
     {
-      "from": "hola@app::App::greeter",
+      "from": "hola@server::Server::greet::sequence/empty-name::m1",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 24,
+          "line": 32
+        },
+        "file": "kinds/server/Server.ds",
+        "line": 32
+      },
+      "to": "hola@server::Server::reject"
+    },
+    {
+      "from": "hola@server::Server::greet::sequence::m0",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 40,
+          "line": 26
+        },
+        "file": "kinds/server/Server.ds",
+        "line": 26
+      },
+      "to": "hola@core::Greeter::valid"
+    },
+    {
+      "from": "hola@server::Server::greet::sequence::m1",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 46,
+          "line": 27
+        },
+        "file": "kinds/server/Server.ds",
+        "line": 27
+      },
+      "to": "hola@core::Greeter::greet"
+    },
+    {
+      "from": "hola@server::Server::greet::sequence::m1",
+      "kind": "expands-to",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 46,
+          "line": 27
+        },
+        "file": "kinds/server/Server.ds",
+        "line": 27
+      },
+      "to": "hola@core::Greeter::greet::sequence"
+    },
+    {
+      "from": "hola@server::Server::greeter",
       "kind": "shares",
       "location": {
         "column": 7,
         "end": {
           "column": 38,
-          "line": 8
+          "line": 14
         },
-        "file": "kinds/app/App.ds",
-        "line": 8
+        "file": "kinds/server/Server.ds",
+        "line": 14
       },
       "multiplicity": "1",
       "to": "hola@core::Greeter"
     },
     {
-      "from": "hola@app::App::console",
+      "from": "hola@server::Server::response",
       "kind": "owns",
       "location": {
         "column": 7,
         "end": {
-          "column": 30,
-          "line": 9
+          "column": 32,
+          "line": 15
         },
-        "file": "kinds/app/App.ds",
-        "line": 9
+        "file": "kinds/server/Server.ds",
+        "line": 15
       },
       "multiplicity": "1",
-      "to": "hola@app::Console"
+      "to": "hola@server::Response"
     },
     {
-      "from": "hola@app::App::print",
-      "kind": "uses",
-      "location": {
-        "column": 15,
-        "end": {
-          "column": 39,
-          "line": 11
-        },
-        "file": "kinds/app/App.ds",
-        "line": 11
-      },
-      "to": "hola@core::Greeting"
-    },
-    {
-      "from": "hola@app::Console",
-      "kind": "inherits",
+      "from": "hola@shell",
+      "kind": "contains",
       "location": {
         "column": 5,
         "end": {
           "column": 6,
           "line": 18
         },
-        "file": "kinds/app/App.ds",
-        "line": 15
-      },
-      "to": "hola@core::Channel"
-    },
-    {
-      "from": "hola@app::App::run::sequence",
-      "kind": "behaviour-of",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 25
-        },
-        "file": "kinds/app/App.ds",
-        "line": 20
-      },
-      "to": "hola@app::App::run"
-    },
-    {
-      "from": "hola@app::App::run::sequence/empty-name",
-      "kind": "behaviour-of",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 31
-        },
-        "file": "kinds/app/App.ds",
-        "line": 27
-      },
-      "to": "hola@app::App::run"
-    },
-    {
-      "from": "hola@app::main",
-      "kind": "satisfies",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 31,
-          "line": 6
-        },
-        "file": "kinds/app/main.ds",
-        "line": 6
-      },
-      "to": "REQ-00002-1"
-    },
-    {
-      "from": "hola@app::main::sequence",
-      "kind": "behaviour-of",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 13
-        },
-        "file": "kinds/app/main.ds",
-        "line": 9
-      },
-      "to": "hola@app::main"
-    },
-    {
-      "from": "hola@app::main::sequence",
-      "kind": "uses",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 21,
-          "line": 10
-        },
-        "file": "kinds/app/main.ds",
-        "line": 10
-      },
-      "to": "hola@app::App"
-    },
-    {
-      "from": "hola@app::main::sequence/empty-name",
-      "kind": "behaviour-of",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 19
-        },
-        "file": "kinds/app/main.ds",
-        "line": 15
-      },
-      "to": "hola@app::main"
-    },
-    {
-      "from": "hola@app::main::sequence/empty-name",
-      "kind": "uses",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 21,
-          "line": 16
-        },
-        "file": "kinds/app/main.ds",
-        "line": 16
-      },
-      "to": "hola@app::App"
-    },
-    {
-      "from": "hola@core::Channel::deliver",
-      "kind": "uses",
-      "location": {
-        "column": 17,
-        "end": {
-          "column": 35,
-          "line": 7
-        },
-        "file": "kinds/core/Channel.ds",
-        "line": 7
-      },
-      "to": "hola@core::Greeting"
-    },
-    {
-      "from": "hola@core::Greeter",
-      "kind": "satisfies",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 31,
-          "line": 8
-        },
-        "file": "kinds/core/Greeter.ds",
-        "line": 8
-      },
-      "to": "REQ-00001-1"
-    },
-    {
-      "from": "hola@core::Greeter::style",
-      "kind": "owns",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 26,
-          "line": 9
-        },
-        "file": "kinds/core/Greeter.ds",
-        "line": 9
-      },
-      "multiplicity": "1",
-      "to": "hola@core::Style"
-    },
-    {
-      "from": "hola@core::Greeter::history",
-      "kind": "owns",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 49,
-          "line": 10
-        },
-        "file": "kinds/core/Greeter.ds",
-        "line": 10
-      },
-      "multiplicity": "*",
-      "to": "hola@core::Greeting"
-    },
-    {
-      "from": "hola@core::Greeter::locale",
-      "kind": "refs",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 28,
-          "line": 11
-        },
-        "file": "kinds/core/Greeter.ds",
-        "line": 11
-      },
-      "multiplicity": "1",
-      "to": "hola@core::Locale"
-    },
-    {
-      "from": "hola@core::Greeter::cache",
-      "kind": "shares",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 36,
-          "line": 12
-        },
-        "file": "kinds/core/Greeter.ds",
+        "file": "kinds/interfaces/shell.ds",
         "line": 12
       },
-      "multiplicity": "1",
-      "to": "hola@core::GreetingCache"
-    },
-    {
-      "from": "hola@core::Greeter::greet",
-      "kind": "uses",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 45,
-          "line": 13
-        },
-        "file": "kinds/core/Greeter.ds",
-        "line": 13
-      },
-      "to": "hola@core::Greeting"
-    },
-    {
-      "from": "hola@core::Greeter::greet::sequence",
-      "kind": "behaviour-of",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 21
-        },
-        "file": "kinds/core/Greeter.ds",
-        "line": 18
-      },
-      "to": "hola@core::Greeter::greet"
-    },
-    {
-      "from": "hola@core::Formal",
-      "kind": "inherits",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 12
-        },
-        "file": "kinds/core/Style.ds",
-        "line": 10
-      },
-      "to": "hola@core::Style"
-    },
-    {
-      "from": "hola@core::Casual",
-      "kind": "inherits",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 17
-        },
-        "file": "kinds/core/Style.ds",
-        "line": 14
-      },
-      "to": "hola@core::Style"
-    },
-    {
-      "from": "hola@core::GreetingCache::find",
-      "kind": "uses",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 59,
-          "line": 9
-        },
-        "file": "kinds/core/Values.ds",
-        "line": 9
-      },
-      "to": "hola@core::Greeting"
-    },
-    {
-      "from": "hola@core::GreetingCache::keep",
-      "kind": "uses",
-      "location": {
-        "column": 14,
-        "end": {
-          "column": 32,
-          "line": 10
-        },
-        "file": "kinds/core/Values.ds",
-        "line": 10
-      },
-      "to": "hola@core::Greeting"
-    },
-    {
-      "from": "hola@core::GreetingCache::entries",
-      "kind": "owns",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 59,
-          "line": 11
-        },
-        "file": "kinds/core/Values.ds",
-        "line": 11
-      },
-      "multiplicity": "*",
-      "to": "hola@core::Greeting"
+      "to": "hola@shell::greet"
     },
     {
       "from": "hola@shell",
@@ -6773,6 +7209,20 @@
     },
     {
       "from": "hola@shell::greet::sequence",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 31,
+          "line": 22
+        },
+        "file": "kinds/interfaces/shell.ds",
+        "line": 22
+      },
+      "to": "hola@shell::greet::sequence::m0"
+    },
+    {
+      "from": "hola@shell::greet::sequence",
       "kind": "behaviour-of",
       "location": {
         "column": 3,
@@ -6784,624 +7234,6 @@
         "line": 21
       },
       "to": "hola@shell::greet"
-    },
-    {
-      "from": "hola@shell::greet::sequence/empty-name",
-      "kind": "behaviour-of",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 27
-        },
-        "file": "kinds/interfaces/shell.ds",
-        "line": 25
-      },
-      "to": "hola@shell::greet"
-    },
-    {
-      "from": "hola@web",
-      "kind": "satisfies",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 30,
-          "line": 10
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 10
-      },
-      "to": "SREQ-00002-1"
-    },
-    {
-      "from": "hola@web::greet",
-      "kind": "uses",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 65,
-          "line": 12
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 12
-      },
-      "to": "hola@core::Greeting"
-    },
-    {
-      "from": "hola@web::greet",
-      "kind": "realises",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 65,
-          "line": 12
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 12
-      },
-      "to": "UC-00002-1"
-    },
-    {
-      "from": "hola@web::state",
-      "kind": "behaviour-of",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 43
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 15
-      },
-      "to": "hola@web"
-    },
-    {
-      "from": "hola@web::state::Home",
-      "kind": "satisfies",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 32,
-          "line": 23
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 23
-      },
-      "to": "SREQ-00003-1"
-    },
-    {
-      "from": "hola@web::state::Home",
-      "kind": "constrained-by",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 30,
-          "line": 24
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 24
-      },
-      "to": "CST-00001-1"
-    },
-    {
-      "from": "hola@web::state::Result",
-      "kind": "constrained-by",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 30,
-          "line": 30
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 30
-      },
-      "to": "CST-00001-1"
-    },
-    {
-      "from": "hola@web::greet::sequence",
-      "kind": "behaviour-of",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 49
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 46
-      },
-      "to": "hola@web::greet"
-    },
-    {
-      "from": "hola@web::greet::sequence",
-      "kind": "uses",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 33,
-          "line": 47
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 47
-      },
-      "to": "hola@server::Server"
-    },
-    {
-      "from": "hola@web::greet::sequence/empty-name",
-      "kind": "behaviour-of",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 54
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 51
-      },
-      "to": "hola@web::greet"
-    },
-    {
-      "from": "hola@web::greet::sequence/empty-name",
-      "kind": "uses",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 33,
-          "line": 52
-        },
-        "file": "kinds/interfaces/web.ds",
-        "line": 52
-      },
-      "to": "hola@server::Server"
-    },
-    {
-      "from": "REQ-00001-1",
-      "kind": "refines",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 28,
-          "line": 23
-        },
-        "file": "kinds/requirements.ds",
-        "line": 23
-      },
-      "to": "SREQ-00001-1"
-    },
-    {
-      "from": "REQ-00002-1",
-      "kind": "refines",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 28,
-          "line": 31
-        },
-        "file": "kinds/requirements.ds",
-        "line": 31
-      },
-      "to": "SREQ-00001-1"
-    },
-    {
-      "from": "REQ-00003-1",
-      "kind": "refines",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 28,
-          "line": 7
-        },
-        "file": "kinds/server/Server.ds",
-        "line": 7
-      },
-      "to": "SREQ-00003-1"
-    },
-    {
-      "from": "hola@server::Server",
-      "kind": "satisfies",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 31,
-          "line": 13
-        },
-        "file": "kinds/server/Server.ds",
-        "line": 13
-      },
-      "to": "REQ-00003-1"
-    },
-    {
-      "from": "hola@server::Server::greeter",
-      "kind": "shares",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 38,
-          "line": 14
-        },
-        "file": "kinds/server/Server.ds",
-        "line": 14
-      },
-      "multiplicity": "1",
-      "to": "hola@core::Greeter"
-    },
-    {
-      "from": "hola@server::Server::response",
-      "kind": "owns",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 32,
-          "line": 15
-        },
-        "file": "kinds/server/Server.ds",
-        "line": 15
-      },
-      "multiplicity": "1",
-      "to": "hola@server::Response"
-    },
-    {
-      "from": "hola@server::Server::greet",
-      "kind": "uses",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 51,
-          "line": 16
-        },
-        "file": "kinds/server/Server.ds",
-        "line": 16
-      },
-      "to": "hola@core::Greeting"
-    },
-    {
-      "from": "hola@server::Response",
-      "kind": "inherits",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 23
-        },
-        "file": "kinds/server/Server.ds",
-        "line": 20
-      },
-      "to": "hola@core::Channel"
-    },
-    {
-      "from": "hola@server::Server::greet::sequence",
-      "kind": "behaviour-of",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 28
-        },
-        "file": "kinds/server/Server.ds",
-        "line": 25
-      },
-      "to": "hola@server::Server::greet"
-    },
-    {
-      "from": "hola@server::Server::greet::sequence/empty-name",
-      "kind": "behaviour-of",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 33
-        },
-        "file": "kinds/server/Server.ds",
-        "line": 30
-      },
-      "to": "hola@server::Server::greet"
-    },
-    {
-      "from": "UC-00001-1",
-      "kind": "uses",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 17
-        },
-        "file": "kinds/usecases.ds",
-        "line": 9
-      },
-      "to": "hola@core::Greeting"
-    },
-    {
-      "from": "UC-00001-1",
-      "kind": "satisfies",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 30,
-          "line": 12
-        },
-        "file": "kinds/usecases.ds",
-        "line": 12
-      },
-      "to": "SREQ-00001-1"
-    },
-    {
-      "from": "UC-00001-1",
-      "kind": "satisfies",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 30,
-          "line": 13
-        },
-        "file": "kinds/usecases.ds",
-        "line": 13
-      },
-      "to": "SREQ-00002-1"
-    },
-    {
-      "from": "UC-00002-1",
-      "kind": "uses",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 24
-        },
-        "file": "kinds/usecases.ds",
-        "line": 20
-      },
-      "to": "hola@core::Greeting"
-    },
-    {
-      "from": "UC-00002-1",
-      "kind": "inherits",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 24
-        },
-        "file": "kinds/usecases.ds",
-        "line": 20
-      },
-      "to": "UC-00001-1"
-    },
-    {
-      "from": "UC-00002-1",
-      "kind": "satisfies",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 30,
-          "line": 23
-        },
-        "file": "kinds/usecases.ds",
-        "line": 23
-      },
-      "to": "SREQ-00003-1"
-    },
-    {
-      "from": "VER-00001-1",
-      "kind": "verifies",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 31,
-          "line": 6
-        },
-        "file": "kinds/verifications.ds",
-        "line": 6
-      },
-      "to": "REQ-00001-1"
-    },
-    {
-      "from": "VER-00002-1",
-      "kind": "verifies",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 31,
-          "line": 17
-        },
-        "file": "kinds/verifications.ds",
-        "line": 17
-      },
-      "to": "REQ-00002-1"
-    },
-    {
-      "from": "hola@app::App::run::sequence",
-      "kind": "couples-structural",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 25
-        },
-        "file": "kinds/app/App.ds",
-        "line": 20
-      },
-      "to": "hola@core::Greeter"
-    },
-    {
-      "from": "hola@app::App::run::sequence::m0",
-      "kind": "calls",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 40,
-          "line": 21
-        },
-        "file": "kinds/app/App.ds",
-        "line": 21
-      },
-      "to": "hola@core::Greeter::valid"
-    },
-    {
-      "from": "hola@app::App::run::sequence::m1",
-      "kind": "calls",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 46,
-          "line": 22
-        },
-        "file": "kinds/app/App.ds",
-        "line": 22
-      },
-      "to": "hola@core::Greeter::greet"
-    },
-    {
-      "from": "hola@app::App::run::sequence::m1",
-      "kind": "expands-to",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 46,
-          "line": 22
-        },
-        "file": "kinds/app/App.ds",
-        "line": 22
-      },
-      "to": "hola@core::Greeter::greet::sequence"
-    },
-    {
-      "from": "hola@app::App::run::sequence::m2",
-      "kind": "calls",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 25,
-          "line": 23
-        },
-        "file": "kinds/app/App.ds",
-        "line": 23
-      },
-      "to": "hola@app::App::print"
-    },
-    {
-      "from": "hola@app::App::run::sequence/empty-name",
-      "kind": "couples-structural",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 31
-        },
-        "file": "kinds/app/App.ds",
-        "line": 27
-      },
-      "to": "hola@core::Greeter"
-    },
-    {
-      "from": "hola@app::App::run::sequence/empty-name::m0",
-      "kind": "calls",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 40,
-          "line": 28
-        },
-        "file": "kinds/app/App.ds",
-        "line": 28
-      },
-      "to": "hola@core::Greeter::valid"
-    },
-    {
-      "from": "hola@app::App::run::sequence/empty-name::m1",
-      "kind": "calls",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 22,
-          "line": 29
-        },
-        "file": "kinds/app/App.ds",
-        "line": 29
-      },
-      "to": "hola@app::App::fail"
-    },
-    {
-      "from": "hola@app::main::sequence::m0",
-      "kind": "calls",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 31,
-          "line": 11
-        },
-        "file": "kinds/app/main.ds",
-        "line": 11
-      },
-      "to": "hola@app::App::run"
-    },
-    {
-      "from": "hola@app::main::sequence::m0",
-      "kind": "expands-to",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 31,
-          "line": 11
-        },
-        "file": "kinds/app/main.ds",
-        "line": 11
-      },
-      "to": "hola@app::App::run::sequence"
-    },
-    {
-      "from": "hola@app::main::sequence/empty-name::m0",
-      "kind": "calls",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 44,
-          "line": 17
-        },
-        "file": "kinds/app/main.ds",
-        "line": 17
-      },
-      "to": "hola@app::App::run"
-    },
-    {
-      "from": "hola@app::main::sequence/empty-name::m0",
-      "kind": "expands-to",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 44,
-          "line": 17
-        },
-        "file": "kinds/app/main.ds",
-        "line": 17
-      },
-      "to": "hola@app::App::run::sequence/empty-name"
-    },
-    {
-      "from": "hola@core::Greeter::greet::sequence::m0",
-      "kind": "calls",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 30,
-          "line": 19
-        },
-        "file": "kinds/core/Greeter.ds",
-        "line": 19
-      },
-      "to": "hola@core::Greeter::format"
-    },
-    {
-      "from": "hola@core::Greeter::greet::sequence::m1",
-      "kind": "calls",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 37,
-          "line": 20
-        },
-        "file": "kinds/core/Greeter.ds",
-        "line": 20
-      },
-      "to": "hola@core::Style::apply"
     },
     {
       "from": "hola@shell::greet::sequence",
@@ -7418,32 +7250,32 @@
       "to": "hola@app::main"
     },
     {
-      "from": "hola@shell::greet::sequence::m0",
-      "kind": "calls",
+      "from": "hola@shell::greet::sequence/empty-name",
+      "kind": "contains",
       "location": {
         "column": 5,
         "end": {
-          "column": 31,
-          "line": 22
+          "column": 44,
+          "line": 26
         },
         "file": "kinds/interfaces/shell.ds",
-        "line": 22
+        "line": 26
       },
-      "to": "hola@app::main"
+      "to": "hola@shell::greet::sequence/empty-name::m0"
     },
     {
-      "from": "hola@shell::greet::sequence::m0",
-      "kind": "expands-to",
+      "from": "hola@shell::greet::sequence/empty-name",
+      "kind": "behaviour-of",
       "location": {
-        "column": 5,
+        "column": 3,
         "end": {
-          "column": 31,
-          "line": 22
+          "column": 4,
+          "line": 27
         },
         "file": "kinds/interfaces/shell.ds",
-        "line": 22
+        "line": 25
       },
-      "to": "hola@app::main::sequence"
+      "to": "hola@shell::greet"
     },
     {
       "from": "hola@shell::greet::sequence/empty-name",
@@ -7488,6 +7320,132 @@
       "to": "hola@app::main::sequence/empty-name"
     },
     {
+      "from": "hola@shell::greet::sequence::m0",
+      "kind": "calls",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 31,
+          "line": 22
+        },
+        "file": "kinds/interfaces/shell.ds",
+        "line": 22
+      },
+      "to": "hola@app::main"
+    },
+    {
+      "from": "hola@shell::greet::sequence::m0",
+      "kind": "expands-to",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 31,
+          "line": 22
+        },
+        "file": "kinds/interfaces/shell.ds",
+        "line": 22
+      },
+      "to": "hola@app::main::sequence"
+    },
+    {
+      "from": "hola@web",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 65,
+          "line": 12
+        },
+        "file": "kinds/interfaces/web.ds",
+        "line": 12
+      },
+      "to": "hola@web::greet"
+    },
+    {
+      "from": "hola@web",
+      "kind": "satisfies",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 30,
+          "line": 10
+        },
+        "file": "kinds/interfaces/web.ds",
+        "line": 10
+      },
+      "to": "SREQ-00002-1"
+    },
+    {
+      "from": "hola@web::greet",
+      "kind": "uses",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 65,
+          "line": 12
+        },
+        "file": "kinds/interfaces/web.ds",
+        "line": 12
+      },
+      "to": "hola@core::Greeting"
+    },
+    {
+      "from": "hola@web::greet",
+      "kind": "realises",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 65,
+          "line": 12
+        },
+        "file": "kinds/interfaces/web.ds",
+        "line": 12
+      },
+      "to": "UC-00002-1"
+    },
+    {
+      "from": "hola@web::greet::sequence",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 38,
+          "line": 48
+        },
+        "file": "kinds/interfaces/web.ds",
+        "line": 48
+      },
+      "to": "hola@web::greet::sequence::m0"
+    },
+    {
+      "from": "hola@web::greet::sequence",
+      "kind": "behaviour-of",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 49
+        },
+        "file": "kinds/interfaces/web.ds",
+        "line": 46
+      },
+      "to": "hola@web::greet"
+    },
+    {
+      "from": "hola@web::greet::sequence",
+      "kind": "uses",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 33,
+          "line": 47
+        },
+        "file": "kinds/interfaces/web.ds",
+        "line": 47
+      },
+      "to": "hola@server::Server"
+    },
+    {
       "from": "hola@web::greet::sequence",
       "kind": "couples-transient",
       "location": {
@@ -7502,32 +7460,46 @@
       "to": "hola@server::Server"
     },
     {
-      "from": "hola@web::greet::sequence::m0",
-      "kind": "calls",
+      "from": "hola@web::greet::sequence/empty-name",
+      "kind": "contains",
       "location": {
         "column": 5,
         "end": {
-          "column": 38,
-          "line": 48
+          "column": 50,
+          "line": 53
         },
         "file": "kinds/interfaces/web.ds",
-        "line": 48
+        "line": 53
       },
-      "to": "hola@server::Server::greet"
+      "to": "hola@web::greet::sequence/empty-name::m0"
     },
     {
-      "from": "hola@web::greet::sequence::m0",
-      "kind": "expands-to",
+      "from": "hola@web::greet::sequence/empty-name",
+      "kind": "behaviour-of",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 54
+        },
+        "file": "kinds/interfaces/web.ds",
+        "line": 51
+      },
+      "to": "hola@web::greet"
+    },
+    {
+      "from": "hola@web::greet::sequence/empty-name",
+      "kind": "uses",
       "location": {
         "column": 5,
         "end": {
-          "column": 38,
-          "line": 48
+          "column": 33,
+          "line": 52
         },
         "file": "kinds/interfaces/web.ds",
-        "line": 48
+        "line": 52
       },
-      "to": "hola@server::Server::greet::sequence"
+      "to": "hola@server::Server"
     },
     {
       "from": "hola@web::greet::sequence/empty-name",
@@ -7572,102 +7544,88 @@
       "to": "hola@server::Server::greet::sequence/empty-name"
     },
     {
-      "from": "hola@server::Server::greet::sequence",
-      "kind": "couples-structural",
+      "from": "hola@web::greet::sequence::m0",
+      "kind": "calls",
       "location": {
         "column": 5,
         "end": {
-          "column": 6,
-          "line": 28
+          "column": 38,
+          "line": 48
         },
-        "file": "kinds/server/Server.ds",
-        "line": 25
+        "file": "kinds/interfaces/web.ds",
+        "line": 48
       },
-      "to": "hola@core::Greeter"
+      "to": "hola@server::Server::greet"
     },
     {
-      "from": "hola@server::Server::greet::sequence::m0",
-      "kind": "calls",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 40,
-          "line": 26
-        },
-        "file": "kinds/server/Server.ds",
-        "line": 26
-      },
-      "to": "hola@core::Greeter::valid"
-    },
-    {
-      "from": "hola@server::Server::greet::sequence::m1",
-      "kind": "calls",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 46,
-          "line": 27
-        },
-        "file": "kinds/server/Server.ds",
-        "line": 27
-      },
-      "to": "hola@core::Greeter::greet"
-    },
-    {
-      "from": "hola@server::Server::greet::sequence::m1",
+      "from": "hola@web::greet::sequence::m0",
       "kind": "expands-to",
       "location": {
-        "column": 7,
+        "column": 5,
         "end": {
-          "column": 46,
-          "line": 27
+          "column": 38,
+          "line": 48
         },
-        "file": "kinds/server/Server.ds",
-        "line": 27
+        "file": "kinds/interfaces/web.ds",
+        "line": 48
       },
-      "to": "hola@core::Greeter::greet::sequence"
+      "to": "hola@server::Server::greet::sequence"
     },
     {
-      "from": "hola@server::Server::greet::sequence/empty-name",
-      "kind": "couples-structural",
+      "from": "hola@web::state",
+      "kind": "contains",
       "location": {
         "column": 5,
         "end": {
           "column": 6,
-          "line": 33
+          "line": 25
         },
-        "file": "kinds/server/Server.ds",
-        "line": 30
+        "file": "kinds/interfaces/web.ds",
+        "line": 18
       },
-      "to": "hola@core::Greeter"
+      "to": "hola@web::state::Home"
     },
     {
-      "from": "hola@server::Server::greet::sequence/empty-name::m0",
-      "kind": "calls",
+      "from": "hola@web::state",
+      "kind": "contains",
       "location": {
-        "column": 7,
+        "column": 5,
         "end": {
-          "column": 40,
+          "column": 6,
           "line": 31
         },
-        "file": "kinds/server/Server.ds",
-        "line": 31
+        "file": "kinds/interfaces/web.ds",
+        "line": 27
       },
-      "to": "hola@core::Greeter::valid"
+      "to": "hola@web::state::Result"
     },
     {
-      "from": "hola@server::Server::greet::sequence/empty-name::m1",
-      "kind": "calls",
+      "from": "hola@web::state",
+      "kind": "contains",
       "location": {
-        "column": 7,
+        "column": 5,
         "end": {
-          "column": 24,
-          "line": 32
+          "column": 6,
+          "line": 36
         },
-        "file": "kinds/server/Server.ds",
-        "line": 32
+        "file": "kinds/interfaces/web.ds",
+        "line": 33
       },
-      "to": "hola@server::Server::reject"
+      "to": "hola@web::state::About"
+    },
+    {
+      "from": "hola@web::state",
+      "kind": "behaviour-of",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 43
+        },
+        "file": "kinds/interfaces/web.ds",
+        "line": 15
+      },
+      "to": "hola@web"
     },
     {
       "from": "hola@web::state",
@@ -7696,6 +7654,48 @@
         "line": 39
       },
       "to": "hola@web::greet"
+    },
+    {
+      "from": "hola@web::state::Home",
+      "kind": "satisfies",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 32,
+          "line": 23
+        },
+        "file": "kinds/interfaces/web.ds",
+        "line": 23
+      },
+      "to": "SREQ-00003-1"
+    },
+    {
+      "from": "hola@web::state::Home",
+      "kind": "constrained-by",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 30,
+          "line": 24
+        },
+        "file": "kinds/interfaces/web.ds",
+        "line": 24
+      },
+      "to": "CST-00001-1"
+    },
+    {
+      "from": "hola@web::state::Result",
+      "kind": "constrained-by",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 30,
+          "line": 30
+        },
+        "file": "kinds/interfaces/web.ds",
+        "line": 30
+      },
+      "to": "CST-00001-1"
     }
   ],
   "version": "<version>"
