@@ -523,7 +523,7 @@ module ds {
 
     // a sequence diagram: the lifelines a behaviour stands on and its messages, followed as deep as it says
     class SequenceProjector : IProjector {
-      @requirement REQ-01401-1                 // a story draws its caller only for a message that names none (DDEV-1700)
+      @requirement REQ-01401-2                 // a story draws its caller only for a message that names none (DDEV-1700)
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       + SequenceProjector(model: model::Model, metamodel: model::Metamodel)
