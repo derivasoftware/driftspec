@@ -91,7 +91,8 @@ void FactsExport::fill(const model::Model& model, const std::vector<std::string>
       out_facts.finding(f.code, metamodel_.severityOf(f.severity).name, f.subject, bound, f.message, place(f.location));
     }
   }
-  out_facts.frame(drift::core::facts::Frame{"driftspec", metamodel_.version(), "1", roots});
+  out_facts.frame(drift::core::facts::Frame{"driftspec", metamodel_.version(), "",
+                                            roots});  // the revision is the caller's: ds reads files, not a history
   out_facts.seal();
 }
 

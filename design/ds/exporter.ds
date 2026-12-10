@@ -178,7 +178,7 @@ module ds {
         flags, expectedness and place as fields marked with an @, place cosmetic; the children of a kind kept in
         order come in the order written. Every relation the index holds is a fact with its multiplicity; so is
         every finding and every open item of coverage, binding its subject. The frame names driftspec, its version
-        and the roots read.
+        and the roots read; its revision is left empty, for whoever knows the history the files come from.
       rationale:
         Owner, 2026-12-11 (DS-1035, step 1 of driftcore-delta-roadmap.md): ds is the first tool to fill the core's
         fact base; the proof is that the facts equal what ds export writes over driftspec's own design history.

@@ -85,6 +85,7 @@ TEST_F(TestFactsExport, EveryEntityRelationAndFindingOfTheModelIsAFact) {
   EXPECT_TRUE(unknown);
   EXPECT_EQ(facts.frame().tool, "driftspec");
   EXPECT_EQ(facts.frame().engine, metamodel.version());
+  EXPECT_TRUE(facts.frame().revision.empty());  // ds reads files; the revision is whoever read them from a history
   EXPECT_EQ(facts.frame().roots, std::vector<std::string>{"design"});
 }
 
