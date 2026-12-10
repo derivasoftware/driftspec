@@ -277,10 +277,10 @@ void Model::orderRelations() {
   // drawing and lines in an export. By source; a package or a module reopens in several files, so what leaves it is
   // ordered by where it goes too; any other source is written in one place and keeps the order it states (the steps of
   // a sequence, the members of a class) (DS-349)
-  const auto reopens = [this](const std::string& id) {
-    const Entity* e = find(id);
-    return e && (e->kind == Kind::Package || e->kind == Kind::Module);
-  };
+  std::set<std::string_view> boxes;  // what reopens: read once, not once a comparison
+  for (const auto& pair : entities_)
+    if (pair.second.kind == Kind::Package || pair.second.kind == Kind::Module) boxes.insert(pair.first);
+  const auto reopens = [&boxes](const std::string& id) { return boxes.count(id) > 0; };
   std::stable_sort(relations_.begin(), relations_.end(), [&reopens](const Relation& a, const Relation& b) {
     if (a.from != b.from) return a.from < b.from;
     if (!reopens(a.from)) return false;

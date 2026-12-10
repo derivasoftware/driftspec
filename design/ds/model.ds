@@ -757,7 +757,7 @@ module ds {
         Owner, 2026-12-10 (DS-349): measured on design and a lesson read with their files in reverse, 108 of 237 and 36
         of 92 outputs differed. The linker and the derivations add most relations after binding, in the order of the
         files, and that order fed the drawings' layout and the export. driftcore's delta needs the same model to give
-        the same facts, or every renamed file reads as a change. One-time cost accepted by the Owner: 1,543 outputs.
+        the same facts, or every renamed file reads as a change. One-time cost accepted by the Owner: 1,545 outputs, as the identity gate counts them.
       verification VER-01451-1 {
         status: draft
         title: Integration tests confirm a workspace read with its files in the other order writes the same export and draws the same diagram, and a reopened module is where its language is said
