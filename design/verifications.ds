@@ -427,6 +427,19 @@ package driftspec {
       tests/system/python/test_release.py::TestReleaseVersions::test_the_repository_names_one_version_in_its_manifest_and_pyproject
   }
 
+  verification VER-00972-1 {
+    status: draft
+    @constraint CST-00061-2
+    title: System tests confirm the version check reads the grammar's generated parser as a third place, refuses a parser left behind naming it, and finds the checkout's three places in agreement on every merge request
+    text:
+      DS-1025: a merge bumped grammar/tree-sitter.json and pyproject.toml and left grammar/src/parser.c's patch_version
+      behind, and nothing caught it. The python job runs these tests on every merge request.
+    method: test
+    tests:
+      tests/system/python/test_release.py::TestReleaseVersions::test_a_parser_left_behind_the_manifest_is_refused_naming_it
+      tests/system/python/test_release.py::TestReleaseVersions::test_the_repository_names_one_version_in_its_manifest_pyproject_and_parser
+  }
+
   verification SVER-00026-4 {
     status: draft
     @constraint CST-00010-1

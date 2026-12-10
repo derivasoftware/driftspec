@@ -79,10 +79,15 @@ def _release_versions():
 class TestReleaseVersions:
     """CST-00061-2: release-assets and GitHub's release workflow package a release only when every place names one version (DS-746)."""
 
-    def _release(self, tmp_path, manifest="0.3.0", project="0.3.0", files=("driftspec-0.3.0.tar.gz",
+    def _release(self, tmp_path, manifest="0.3.0", project="0.3.0", parser="0.3.0", files=("driftspec-0.3.0.tar.gz",
                  "driftspec-0.3.0-cp310-abi3-manylinux_2_28_x86_64.whl", "driftspec-playground-0.3.0.tar.gz")):
         (tmp_path / "grammar").mkdir()
         (tmp_path / "grammar/tree-sitter.json").write_text('{"metadata": {"version": "%s"}}' % manifest)
+        (tmp_path / "grammar/src").mkdir()
+        major, minor, patch = parser.split(".")
+        (tmp_path / "grammar/src/parser.c").write_text(
+            "static const TSLanguage language = {\n  .metadata = {\n      .major_version = %s,\n      .minor_version = %s,\n"
+            "      .patch_version = %s,\n  },\n};\n" % (major, minor, patch))
         (tmp_path / "pyproject.toml").write_text('[build-system]\nrequires = []\n\n[project]\nname = "driftspec"\n'
                                                  'version = "%s"\n\n[tool.x]\nversion = "9.9.9"\n' % project)
         (tmp_path / "release").mkdir()
@@ -114,14 +119,27 @@ class TestReleaseVersions:
         self._release(tmp_path)  # writes the manifest and the pyproject, 0.3.0
         rv = _release_versions()
         wrong = rv.disagreements(rv.versions(tmp_path, None, "v0.3.1"))
-        assert wrong == ["the places disagree: grammar/tree-sitter.json 0.3.0; pyproject.toml 0.3.0; tag 0.3.1"]
+        assert wrong == ["the places disagree: grammar/tree-sitter.json 0.3.0; pyproject.toml 0.3.0; "
+                         "grammar/src/parser.c 0.3.0; tag 0.3.1"]
 
     def test_a_tag_that_names_the_version_passes_before_and_after_the_build(self, tmp_path):
         self._release(tmp_path)
         rv = _release_versions()
         assert rv.disagreements(rv.versions(tmp_path, None, "v0.3.0")) == []
         assert rv.disagreements(rv.versions(tmp_path, tmp_path / "release", "v0.3.0")) == []
-        assert rv.versions(tmp_path, None, "v0.3.0").keys() == {"grammar/tree-sitter.json", "pyproject.toml", "tag"}
+        assert rv.versions(tmp_path, None, "v0.3.0").keys() == {"grammar/tree-sitter.json", "pyproject.toml",
+                                                                "grammar/src/parser.c", "tag"}
+
+    def test_a_parser_left_behind_the_manifest_is_refused_naming_it(self, tmp_path):
+        wrong = self._release(tmp_path, parser="0.2.99")  # DS-1025: a bump that forgot grammar/src/parser.c
+        assert len(wrong) == 1
+        assert "grammar/src/parser.c 0.2.99" in wrong[0] and "grammar/tree-sitter.json 0.3.0" in wrong[0]
+
+    def test_the_repository_names_one_version_in_its_manifest_pyproject_and_parser(self):
+        rv = _release_versions()  # every merge request's checkout, so a bump that leaves one place behind fails (DS-1025)
+        said = rv.versions(ROOT, None)
+        assert said["grammar/src/parser.c"], "grammar/src/parser.c names no version"
+        assert rv.disagreements(said) == []
 
     def test_the_repository_names_one_version_in_its_manifest_and_pyproject(self):
         rv = _release_versions()
