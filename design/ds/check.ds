@@ -1817,6 +1817,23 @@ module ds {
       + origin: std::string
     }
 
+    // a message as the failure flow reads it on every pass, read once (DS-885)
+    dataclass FailureStep {
+      @requirement REQ-00111-1
+      + id: std::string
+      + fails: std::string
+      + handled: std::set<std::string>
+      + called: std::string
+    }
+
+    // a behaviour the failure flow passes over: its sequence, its operation, its messages in order (DS-885)
+    dataclass FailureBehaviour {
+      @requirement REQ-00111-1
+      + sequence: std::string
+      + operation: std::string
+      + owns many steps: std::vector<FailureStep>
+    }
+
     class FailureFlow : IStep {           // what failures escape each operation, and the path each comes by (DS-188)
       @requirement REQ-00111-1
       + FailureFlow(context: Context)                 // given what it reads once, when it is made (DS-425)
@@ -1829,7 +1846,8 @@ module ds {
       - originOf(step: std::string, sequence: std::string) -> std::string
       - hasBehaviour(operation: std::string) -> bool
       - callee(message: std::string) -> std::string
-      - pass(out_escapes: std::map<std::string, std::map<std::string, Escape>>) -> bool
+      - behaviours() -> std::vector<FailureBehaviour>    // every behaviour of an operation, read once for all the passes (DS-885)
+      - pass(behaviours: std::vector<FailureBehaviour>, out_escapes: std::map<std::string, std::map<std::string, Escape>>) -> bool
       - write(escapes: std::map<std::string, std::map<std::string, Escape>>) -> void
       - markUnknown() -> void {     // what reaches a call into a spec not read fails with what is not known; linear, nothing when no call is unread
         @requirement REQ-00961-1
@@ -1843,8 +1861,9 @@ module ds {
     // let escape, unless an attempt around the call handles it; then each operation is written.
     sequence FailureFlow::run {
       self -> context_.model() -> model
+      -> behaviours() -> read                // what no pass changes: each message's failure, handlers and callee (DS-885)
       loop until a pass adds nothing {
-        -> pass(escapes) -> changed
+        -> pass(read, escapes) -> changed
       }
       -> write(escapes)
       -> markUnknown()

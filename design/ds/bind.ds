@@ -203,6 +203,7 @@ module ds {
       + bind(file: driftcore@drift@core::parse::ParsedFile) -> void
       - owns notes_: Notes
       + notes() -> Notes
+      + takeNotes() -> Notes                 // handed over when binding is done, moved and not copied (DS-885)
       - owns fields_: FieldBinder
       - owns annotations_: AnnotationBinder
       - owns extensions_: ExtensionBinder

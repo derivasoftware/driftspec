@@ -17,15 +17,15 @@ namespace check {
 void Facts::index() {
   if (read_) throw std::logic_error("the facts are read once: a binding points into them");
   read_ = true;
-  const std::vector<model::Relation> all = model_.index().all();
+  // the relations are walked where the model keeps them, never copied (DS-885, CST-00030-1): each walk below
+  // keeps only what it copies itself
   // what holds what, as the index answers it: every entity and every end a `contains` reaches may have a holder
   const model::Index index = model_.index();
   std::vector<std::pair<std::string, std::string>> parents;   // (what is held, its holder)
   std::vector<std::pair<std::string, std::string>> children;  // (holder, what it holds), in the index's order
-  std::unordered_set<std::string> asked;
+  std::unordered_set<std::string> asked;                      // the ends no entity declares: an entity is asked once, as it is listed
   std::unordered_set<std::string> holders;
   const auto copy = [&](const std::string& id) {
-    if (!asked.insert(id).second) return;
     std::string up = index.parent(id);
     if (up.empty()) return;
     if (holders.insert(up).second)
@@ -33,8 +33,11 @@ void Facts::index() {
     parents.emplace_back(id, std::move(up));
   };
   for (const auto& pair : model_.entities()) copy(pair.first);
-  for (const auto& r : all)
-    if (r.kind == "contains") copy(r.to);
+  index.visitAll([&](const model::Relation& r) {
+    if (r.kind != "contains") return;
+    const model::Entity* listed = model_.find(r.to);  // listed under that very id: asked already (find also reads stems)
+    if ((!listed || listed->id != r.to) && asked.insert(r.to).second) copy(r.to);
+  });
   // Every name once, sorted (CST-00710-1). The model lists its entities by identity already, so they are the names as
   // they come; only a relation's end or a holder no entity declares has them gathered and sorted (REQ-00713-1).
   for (const auto& pair : model_.entities()) names_.push_back(pair.first);
@@ -49,7 +52,7 @@ void Facts::index() {
   const auto meet = [&](const std::string& name) {
     if (!ids.count(name)) undeclared.push_back(name);
   };
-  for (const auto& r : all) meet(r.from), meet(r.to);
+  index.visitAll([&](const model::Relation& r) { meet(r.from), meet(r.to); });
   for (const auto& p : parents) meet(p.first), meet(p.second);
   for (const auto& c : children) meet(c.second);
   if (!undeclared.empty()) {
@@ -74,13 +77,13 @@ void Facts::index() {
   }
   using Ids = drift::core::memory::Column<std::uint32_t>;
   std::vector<std::pair<Ids, Ids>> ends;  // by relation index: the sources and the targets, as stated
-  for (const auto& r : all) {
+  index.visitAll([&](const model::Relation& r) {
     const auto relation = relationIndex_.emplace(r.kind, static_cast<int>(ends.size()));
     if (relation.second) ends.emplace_back();
     auto& of = ends[static_cast<std::size_t>(relation.first->second)];
     of.first.push(ids.at(r.from));
     of.second.push(ids.at(r.to));
-  }
+  });
   relations_.resize(ends.size());
   for (std::size_t r = 0; r < ends.size(); ++r) {
     relations_[r].forward.build(n, ends[r].first, ends[r].second);

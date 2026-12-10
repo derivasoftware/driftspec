@@ -1827,6 +1827,13 @@ module ds {
               tests/integration/drift/ds/check/test_failure_escapes.cpp::TestFailureEscapes.AHandlersOwnFailureIsNotHandledByTheAttemptThatHoldsIt
               tests/integration/drift/ds/check/test_failure_escapes.cpp::TestFailureEscapes.CallsThatCallEachOtherEndWithWhatEitherLetsEscape
           }
+          verification VER-01441-1 {
+            status: draft
+            title: An integration test carries a failure up a chain of 150 calls, 150 passes, within its budget of instructions, each message read once for every pass
+            method: test
+            tests:
+              tests/integration/drift/ds/check/test_failure_escapes.cpp::TestFailureEscapes.AFailureUpAChainOfCallsIsReadOnceForEveryPass
+          }
         }
         requirement REQ-00112-1 {
           tags: language, lld, failure, check

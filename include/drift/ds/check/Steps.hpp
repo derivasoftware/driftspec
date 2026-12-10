@@ -12,6 +12,7 @@
 #include "drift/ds/check/Below.hpp"
 #include "drift/ds/check/Context.hpp"
 #include "drift/ds/check/Crossing.hpp"
+#include "drift/ds/check/FailureBehaviour.hpp"
 #include "drift/ds/check/Resolver.hpp"
 #include "drift/ds/check/Selection.hpp"
 #include "drift/ds/check/Step.hpp"
@@ -315,8 +316,10 @@ class FailureFlow : public IStep {
   std::string callee(const std::string& message) const;
   /// Whether a behaviour's subject is a requirement it tells: a story promises no failure (DDEV-1700).
   bool told(const std::string& subject) const;
+  /// Every behaviour of an operation it reads, with its messages, read once for all the passes (DS-885).
+  std::vector<FailureBehaviour> behaviours() const;
   /// One pass over every operation; whether anything new escaped.
-  bool pass(std::map<std::string, std::map<std::string, Escape>>& out_escapes) const;
+  bool pass(const std::vector<FailureBehaviour>& behaviours, std::map<std::string, std::map<std::string, Escape>>& out_escapes) const;
   void write(const std::map<std::string, std::map<std::string, Escape>>& escapes);
   /// The operations whose behaviour reaches a call into a spec not read, through any call chain (REQ-00961-1): nothing
   /// when no call is unread; else one tree per sequence and a worklist up the callers, linear in the messages.
