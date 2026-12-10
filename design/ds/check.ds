@@ -479,6 +479,13 @@ module ds {
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.EachTupleOfADefinitionIsFoundOnce
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.FindingEachTupleOnceLosesNone
       }
+      verification VER-01440-1 {
+        status: draft
+        title: An integration test decides a definition of 90,000 tuples within its budget of instructions, each answer kept once where it is told apart
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ADefinitionOfManyTuplesKeepsEachAnswerOnceWhereItIsToldApart
+      }
     }
 
     requirement REQ-00726-1 {

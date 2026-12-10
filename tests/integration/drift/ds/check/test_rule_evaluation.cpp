@@ -386,6 +386,7 @@ constexpr std::uint64_t kNeverOverEveryPairBudget = 50'000'000;                 
 constexpr std::uint64_t kSmallBoxBeforeAWideRelationBudget = 170'000'000;       // measured 113.3 million
 constexpr std::uint64_t kDefinitionFromItsCheapestLiteralBudget = 115'000'000;  // measured 74.6 million
 constexpr std::uint64_t kEachTupleOnceBudget = 120'000'000;                     // measured 81.0 million
+constexpr std::uint64_t kManyTuplesBudget = 410'000'000;                        // measured 274.2 million (542.4 before DS-885)
 
 // REQ-00348-1: a never rule ranging over every pair of 600 classes (360,000 bindings) whose claim answers from five
 // inherits facts is answered from its claim's side: decided within its budget of instructions (CST-00001-3), where
@@ -627,6 +628,32 @@ TEST_F(TestRuleEvaluation, EachTupleOfADefinitionIsFoundOnce) {
   if (const std::string why = drift::ds::test::Budget::whyNot(run); !why.empty()) GTEST_SKIP() << why;
   RecordProperty("instructions", std::to_string(run.instructions));
   EXPECT_LT(run.instructions, kEachTupleOnceBudget) << "a definition of 1,200 tuples executed " << run.instructions << " instructions";
+}
+
+// A definition of 90,000 tuples, every pair of 300 classes (REQ-00720-1): each answer is kept where it is told apart
+// and derived from there, with no block made or copied per answer (DS-885); a set of vectors, a copy of each binding and
+// a tuple made for each took about twice the instructions.
+TEST_F(TestRuleEvaluation, ADefinitionOfManyTuplesKeepsEachAnswerOnceWhereItIsToldApart) {
+#ifdef DS_EVIDENCE_BUILD
+  GTEST_SKIP() << "the evidence build counts no budget; cpp-test counts it";
+#endif
+  std::ostringstream ws;
+  ws << "package p {\n  requirement REQ-00001-1: No class shall pair with a tiny one\n  module wide {\n";
+  for (int c = 0; c < 300; ++c) ws << "    class W" << c << " { }\n";
+  ws << "    definition pairs(a, b) {\n      title: a and b are classes of the wide module\n      if a in p@wide, b in p@wide\n    }\n"
+     << "    rule no-pair-is-tiny {\n      title: no class pairs with a tiny one\n      @requirement REQ-00001-1\n"
+     << "      for class c in p\n      never pairs(c, x), x in p@tiny\n    }\n  }\n"
+     << "  module tiny {\n    class T { }\n  }\n}\n";
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  binder.bind(parser.parseText("a.ds", ws.str()));
+  const auto checker = drift::ds::check::CheckerFactory::make(model, metamodel);
+  const drift::ds::test::BudgetCount run = drift::ds::test::Budget::count([&] { checker->run(binder.notes()); });
+  EXPECT_TRUE(messages("E-RULE-BROKEN").empty());
+  EXPECT_LT(run.seconds, drift::ds::test::Budget::kHangSeconds) << "hung: " << run.seconds << " s";
+  if (const std::string why = drift::ds::test::Budget::whyNot(run); !why.empty()) GTEST_SKIP() << why;
+  RecordProperty("instructions", std::to_string(run.instructions));
+  EXPECT_LT(run.instructions, kManyTuplesBudget) << "a definition of 90,000 tuples executed " << run.instructions << " instructions";
 }
 
 // Finding each tuple once loses none (REQ-00720-1): tuples that share one name, one reached in several ways, and one
