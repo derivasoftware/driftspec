@@ -235,7 +235,7 @@ Bound Api::bound(const std::vector<drift::core::parse::ParsedFile>& files, const
     }
     binder.bind(parsed);  // a file that is not UTF-8 has the empty tree: nothing of it is bound
   }
-  return {std::move(model), binder.notes(), std::move(broken)};
+  return {std::move(model), binder.takeNotes(), std::move(broken)};  // the binder ends here: its notes move (DS-885)
 }
 
 model::Model Api::checked(Bound bound, const check::Selection& selection) const {

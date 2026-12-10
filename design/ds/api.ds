@@ -560,7 +560,7 @@ module ds {
         // a file that is not UTF-8 has the empty tree: nothing of it is bound
         -> binder.bind(file)
       }
-      self -> binder.notes() -> notes
+      self -> binder.takeNotes() -> notes   // the binder ends here: its notes move (DS-885)
       return bound
     }
 

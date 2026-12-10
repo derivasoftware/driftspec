@@ -4,6 +4,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "drift/core/parse/Parser.hpp"
@@ -39,6 +40,8 @@ class Binder {
 
   /// What binding leaves for the checker (DS-354): the checker reads this, never the binder.
   const Notes& notes() const { return notes_; }
+  /// The same, handed over when binding is done: the notes are moved out, not copied (DS-885).
+  Notes takeNotes() { return std::move(notes_); }
 
  private:
   model::Model& model_;
