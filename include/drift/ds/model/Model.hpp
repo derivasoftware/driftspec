@@ -268,6 +268,8 @@ class Model {
   /// The findings, and the coverage, in the order of where they are written: by file, then by line, and on one line
   /// by code, then by message (DS-382). Neither depends on the order the steps of the check ran in.
   void sortFindings();
+  /// The relations in an order the files' order does not decide: by what they leave, then as stated (DS-349).
+  void orderRelations();
   /// What the rules and definitions say, by the identity of each.
   const std::map<std::string, Formula>& formulas() const { return formulas_; }
   void state(const std::string& id, const Formula& formula) { formulas_[id] = formula; }

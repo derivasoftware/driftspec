@@ -246,6 +246,7 @@ model::Model Api::checked(Bound bound, const check::Selection& selection) const 
   // DS-411)
   bound.model.withdrawEchoes(bound.broken);
   bound.model.sortFindings();
+  bound.model.orderRelations();  // what the steps related, resolved, derived: in no file's order (DS-349)
   return std::move(bound.model);
 }
 

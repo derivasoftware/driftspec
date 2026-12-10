@@ -573,6 +573,7 @@ module ds {
       -> checker.run(notes)
       -> model.withdrawEchoes(broken)
       -> model.sortFindings()
+      -> model.orderRelations()
       return model
     }
 
