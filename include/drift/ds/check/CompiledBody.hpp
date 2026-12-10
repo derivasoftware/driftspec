@@ -20,8 +20,10 @@ struct CompiledBody {
   /// own (DS-885); null for a variable
   std::vector<std::vector<const std::string*>> constants;
   std::vector<const std::string*> calls;  ///< per literal: the definition a call applies; null for none
-  /// per literal: what the call's definition holds, once the facts hold any; looked up until then, and never again after:
-  /// an extension stays where the facts made it (DS-885)
+  /// per literal: what the call's definition holds, once the facts hold any; looked up until then, and never again after
+  /// (DS-885). A pointer into the Facts the Solver reads: it holds while those Facts live, and the Solver, which keeps
+  /// its compiled bodies, keeps those Facts by reference, so it never outlives them. The Facts keep each extension in a
+  /// std::map node, which an insert never moves, and they never erase one.
   mutable std::vector<const Extension*> extensions;
   std::vector<int> relations;               ///< per literal: the index of the relation it reads; -1 for none (DS-765)
   std::vector<int> kinds;                   ///< per literal: the index of the kind it reads; -1 for none (DS-765)

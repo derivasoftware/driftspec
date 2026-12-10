@@ -1087,7 +1087,7 @@ module ds {
       + slots: std::vector<std::vector<int>>              // per literal and term: its slot, as Variables compiled it
       + constants: std::vector<std::vector<const std::string*>>   // per literal and term, a value's text too (DS-885); null for a variable
       + calls: std::vector<const std::string*>                     // per literal; null for none
-      + extensions: std::vector<const Extension*>                  // per literal: what its call's definition holds, held once the facts hold any (DS-885)
+      + extensions: std::vector<const Extension*>                  // per literal: what its call's definition holds, held once the facts hold any (DS-885); points into the Facts the Solver reads, which outlive it
       + relations: std::vector<int>                                // per literal: its relation's index; -1 for none (DS-765)
       + kinds: std::vector<int>                                    // per literal: its kind's index; -1 for none (DS-765)
       + patterns: std::vector<const std::regex*>                   // per literal: the pattern a match compiled to, looked up once (DS-706)
