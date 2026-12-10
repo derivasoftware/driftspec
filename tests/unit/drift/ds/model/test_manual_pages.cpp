@@ -112,7 +112,7 @@ TEST_F(TestCommandOf, ACommandIsTheRowNamedAndNothingForAnother) {
 }
 
 TEST_F(TestCommandSpec, EveryCommandSaysWhatEachOfItsExitCodesMeans) {
-  for (const char* name : {"check", "export", "render", "query", "manual"}) {
+  for (const char* name : {"check", "export", "delta", "render", "query", "manual"}) {
     const auto* command = manual.commandOf(name);
     ASSERT_NE(command, nullptr) << name;
     ASSERT_GE(command->exits.size(), 2u) << name;
@@ -130,10 +130,10 @@ class TestKindPage : public WithAManual {};
 class TestIndexPage : public WithAManual {};
 class TestGrammarPage : public WithAManual {};
 
-TEST_F(TestBuildCommands, AreTheSixCommandsOfDsInTheOrderTheHelpListsThem) {
+TEST_F(TestBuildCommands, AreTheSevenCommandsOfDsInTheOrderTheHelpListsThem) {
   std::vector<std::string> names;
   for (const auto& c : manual.commands()) names.push_back(c.name);
-  EXPECT_EQ(names, (std::vector<std::string>{"check", "export", "render", "query", "manual", "skill"}));
+  EXPECT_EQ(names, (std::vector<std::string>{"check", "export", "delta", "render", "query", "manual", "skill"}));
 }
 
 TEST_F(TestBuildGuides, AreTheFilesOfDocManualInTheOrderOfTheirNumberEachAsWritten) {

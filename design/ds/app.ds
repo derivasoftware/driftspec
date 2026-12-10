@@ -353,6 +353,20 @@ module ds {
       + run() -> service::Outcome fails std::runtime_error, BadRequest, driftcore@drift@core::emit::NotImplemented
     }
 
+    class DeltaCommand : ICommand {                  // ds delta match: two folders, two versions, the ladder (DS-1037)
+      @requirement REQ-01478-1
+      - refs metamodel_: model::Metamodel
+      - action_: std::string                 // what of the delta: match
+      - before_: std::string                 // the folder of the version before
+      - after_: std::string                  // the folder of the version after
+      - jobs_: std::size_t                   // -j, --jobs: parsed and matched at once; the output is the same
+      + DeltaCommand(metamodel: model::Metamodel)
+      + name() -> std::string
+      + summary() -> std::string
+      + declare(sub: CLI::App) -> void
+      + run() -> service::Outcome fails std::runtime_error, BadRequest, driftcore@drift@core::emit::NotImplemented
+    }
+
     // ds render: UC-00002-2 through see-design for every format, the scene and the page, a diagram's IR, layout and
     // cells, and its drawings in svg and text (DS-474). The door draws nothing of a workspace and holds no model; what
     // it draws itself is a render-IR document someone else produced, which has no workspace and no use case.
