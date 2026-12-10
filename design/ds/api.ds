@@ -212,6 +212,8 @@ module ds {
       - stale_: bool
       - loads_: std::size_t
       - owns model_: model::Model
+      - print_: std::optional<driftcore@drift@core::delta::Print>   // the checked model printed, to diff the next one against (DS-1036)
+      - delta_: std::string                   // what the last reload changed, as JSON, or "null"
       // loaded in the language it is given (DS-341), for every question unless it is loaded to draw one diagram (DS-376)
       // made for an output, the doors' until DS-409: checked at once with what that output reads
       + static madeFor(metamodel: model::Metamodel, files: Files, output: Output, diagram: std::string, jobs: std::size_t, folder: std::string, question: std::string, specs: std::vector<std::string>) -> Workspace {
@@ -222,7 +224,13 @@ module ds {
       }
       // long-lived (DS-408): made over the use cases it serves; it loads what each one it runs needs
       + Workspace(useCases: service::UseCaseFactory)
-      + reload(files: Files) -> void          // loaded again in place, for what it was loaded to give (DS-420)
+      + reload(files: Files, delta: bool) -> void {   // loaded again in place, for what it was loaded to give (DS-420)
+        @requirement REQ-01408-1               // delta: what changed since the model it held, kept in delta()
+      }
+      + delta() -> std::string {
+        @requirement REQ-01408-1
+      }
+      - printed() -> driftcore@drift@core::delta::Print   // the model it holds, written as facts and printed
       + run(name: std::string, request: service::Request, sink: driftcore@drift@core::emit::ISink) -> service::Outcome fails BadRequest, driftcore@drift@core::emit::NotImplemented {
         @requirement REQ-00262-1
       }
@@ -780,6 +788,29 @@ module ds {
     }
   }
 
+  requirement REQ-01408-1 {
+    status: draft
+    @refines REQ-00262-1
+    title: A reload of a workspace made for an output shall give what changed in its model since the model it held, unless it is asked not to
+    text:
+      reload(files, delta) of a workspace made for an output writes the model it checks as facts (driftcore's
+      FactBase, filled by FactsExport), prints them and keeps in delta() the delta from the print of the model it
+      held (driftcore's ModelDelta) as JSON through driftcore's emit: entities added, removed, changed (with the
+      fields that changed) and moved; relations and findings added and removed. It keeps the new print for the next
+      reload and prints the model it held only when no print is kept, so making a workspace prints nothing. With
+      delta false it prints nothing and delta() is "null". Every entity is added when it held no checked model, and
+      a long-lived workspace, which loads when a use case asks, gives "null".
+    rationale: Delta roadmap step 2 (DS-1036, code-f3, 2026-12-10). A caller who reloads learns what its edit changed without exporting twice. Exact against the two-export delta on 333/333 MR deltas of design/; the delta proper costs about half the spike's instructions, and the fill's cost is carded as DS-1056.
+    tags: api, delta
+    verification VER-01408-1 {
+      status: draft
+      title: An integration test reloads a workspace made for an output and finds an added class and its containment, nothing for the same files, and no delta when asked not to or from a long-lived workspace
+      method: test
+      tests:
+        tests/integration/drift/ds/api/test_workspace_use_cases.cpp::TestWorkspaceUseCases.AReloadSaysWhatChangedSinceTheVersionBeforeIt
+    }
+  }
+
   requirement REQ-00262-1 {
     status: approved
     @refines REQ-00107-2
@@ -851,7 +882,8 @@ module ds {
     @requirement REQ-00107-2
     @constraint CST-00009-1
     operation export() -> std::string
-    operation reload(files: Files) -> void     // loaded again in place (DS-420)
+    operation reload(files: Files, delta: bool) -> void     // loaded again in place (DS-420); delta: what changed kept (REQ-01408-1)
+    operation delta() -> std::string           // what the last reload changed, as JSON, or "null"
     operation prepare(name: std::string, request: service::Request) -> void   // a use case's model loaded (DS-459)
     operation run(name: std::string, request: service::Request, sink: driftcore@drift@core::emit::ISink) -> service::Outcome fails BadRequest, driftcore@drift@core::emit::NotImplemented
     operation report() -> std::string fails NotImplemented   // a pair ds does not write reaches the caller as the failure it is (DS-398)
@@ -964,7 +996,13 @@ module ds {
 
   sequence workspace::reload {
     local loaded: api::Workspace
-    -> loaded.reload(files)
+    -> loaded.reload(files, delta)
+  }
+
+  sequence workspace::delta {
+    local loaded: api::Workspace
+    -> loaded.delta() -> json
+    return json
   }
 
   sequence workspace::prepare {

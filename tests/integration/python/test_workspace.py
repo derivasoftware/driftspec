@@ -117,3 +117,22 @@ class TestReload:
         assert [f.code for f in ws.report().findings][:1] == ["E-SYNTAX"]
         ws.reload({"shop.ds": SHOP})
         assert ws._native.report() == driftspec.Workspace({"shop.ds": SHOP})._native.report()
+
+
+class TestWorkspaceReloadDelta:
+    """A reload says what changed in the model since the model it held (REQ-01409-1, DS-1036)."""
+
+    def test_a_reload_returns_what_changed_and_none_when_asked_not_to(self):
+        ws = driftspec.Workspace({"shop.ds": SHOP})
+        grown = SHOP.replace("    class Desk {\n", "    class Till {\n    }\n    class Desk {\n", 1)
+        delta = ws.reload({"shop.ds": grown})
+        assert delta["entities"]["added"] == ["p@m::Till"]
+        assert delta["entities"]["removed"] == [] and delta["entities"]["changed"] == []
+        assert {"count": 1, "derived": False, "from": "p@m", "kind": "contains", "qualifier": "", "to": "p@m::Till"} in delta[
+            "relations"
+        ]["added"]
+        same = ws.reload({"shop.ds": grown})
+        assert all(not same[part][side] for part in same for side in same[part])
+        assert ws.reload({"shop.ds": SHOP}, delta=False) is None
+        # a reload without a delta keeps no print: the next one prints the model it held, and says Till came back
+        assert ws.reload({"shop.ds": grown})["entities"]["added"] == ["p@m::Till"]

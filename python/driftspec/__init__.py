@@ -334,11 +334,19 @@ class Workspace:
         else:
             self._native = _native.Workspace(read(source))
 
-    def reload(self, source: Source | Sequence[str | os.PathLike]) -> None:
+    def reload(self, source: Source | Sequence[str | os.PathLike], delta: bool = True) -> dict | None:
         """Loaded again from the source given, in place (DS-420): a file whose text has not changed is not parsed
         again. What it answered before stays as it was; what it answers after reads the new files. A list of folders
-        is read again as the specs it was made with."""
-        self._native.reload(_read_all([os.fspath(f) for f in source]) if _several(source) else read(source))
+        is read again as the specs it was made with.
+
+        With ``delta`` (the default) it returns what changed in the model since the model it held (REQ-01409-1,
+        DS-1036), by identity key: ``{"entities": {"added", "changed", "moved", "removed"}, "findings": {"added",
+        "removed"}, "relations": {"added", "removed"}}``. A changed entity names the fields that changed; a moved one
+        changed only where it is written. With ``delta=False`` it returns None and computes nothing, as a caller that
+        reads only the report should ask."""
+        files = _read_all([os.fspath(f) for f in source]) if _several(source) else read(source)
+        changed = self._native.reload(files, delta=delta)
+        return None if changed is None else json.loads(changed)
 
     def model(self) -> Model:
         """The whole model, typed: what ds export says."""
