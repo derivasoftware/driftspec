@@ -1327,7 +1327,7 @@ module ds {
             commands/org/project.py had no place in the design, not even in PlantUML.
           verification VER-00981-1 {
             status: draft
-            title: Integration tests confirm a module's variable parses beside its functions, binds as its attribute with type, default and visibility, clashes with a function of its name, and is drawn in one variables box
+            title: Integration tests confirm a module's variable parses beside its functions, binds as its attribute with type, default and visibility, clashes with a function of its name, and is drawn in one variables box, in the class diagram and in the viewer's scene
             method: test
             tests:
               tests/integration/drift/ds/check/test_module_variables.cpp::TestModuleVariables.AVariableIsTheModulesAttribute
@@ -1335,6 +1335,8 @@ module ds {
               tests/integration/drift/ds/check/test_module_variables.cpp::TestModuleVariables.AVariableNamedLikeAFunctionIsADuplicate
               tests/integration/drift/ds/check/test_module_variables.cpp::TestModuleVariables.AClassDiagramDrawsTheVariablesInOneBox
               tests/integration/drift/ds/check/test_module_variables.cpp::TestModuleVariables.AModuleWithNoVariablesDrawsNoSuchBox
+              tests/integration/drift/ds/scene/test_scene_module_variables.cpp::TestSceneModuleVariables.AModuleWithTwoVariablesHasOneVariablesBoxWithTwoRowsAsWritten
+              tests/integration/drift/ds/scene/test_scene_module_variables.cpp::TestSceneModuleVariables.AModuleWithNoVariablesHasNoSuchBox
               tests/integration/python/test_driftspec.py::TestModelReadsTheMetamodel::test_a_modules_variable_stands_in_its_module_and_a_classs_attribute_in_its_class
           }
         }
