@@ -71,3 +71,10 @@ diagram SEQ_Sale {
   include: REQ-00001-1
   close: package
 }
+
+// a story written in a package is scoped by it and told of the requirement all the same: no self (DDEV-1707)
+diagram SEQ_Outside {
+  kind: sequence
+  include: shop@REQ-00002-1::sequence
+  close: package
+}

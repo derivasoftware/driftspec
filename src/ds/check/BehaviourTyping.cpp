@@ -31,9 +31,21 @@ std::vector<drift::core::finding::Finding> BehaviourTyping::run() {
   }
   checkLocals();
   for (const auto& e : context_->notes().events) checkEvent(e);
+  // one pass: the refs, the stories, by requirement and scenario, the first kept when two share an identity (that is
+  // E-DUPLICATE-IDENTITY already), and the other behaviours, which a ref cannot name (DDEV-1707)
   std::vector<const model::Entity*> refs;
-  for (const auto& pair : model_->entities())
-    if (pair.second.kind == model::Kind::Frame && pair.second.field("kind") == "ref") refs.push_back(&pair.second);
+  for (const auto& pair : model_->entities()) {
+    const model::Entity& e = pair.second;
+    if (e.kind == model::Kind::Frame && e.field("kind") == "ref") refs.push_back(&e);
+    if (e.kind != model::Kind::Sequence) continue;
+    for (const auto& r : model_->index().fromOfKind(e.id, "behaviour-of")) {
+      const model::Entity* of = model_->find(r.to);
+      if (of && of->kind == model::Kind::Requirement)
+        stories_.emplace(std::make_pair(of->name, e.field("scenario")), &e);
+      else
+        others_.insert(e.field("subject"));
+    }
+  }
   for (const model::Entity* ref : refs) checkRef(*ref);
   return context_->take();
 }
@@ -42,16 +54,16 @@ void BehaviourTyping::checkRef(const model::Entity& ref) {
   const model::Entity* seq = model_->find(ref.scope);
   if (!seq) return;
   const std::string story = ref.field("story"), scenario = ref.field("story-scenario");
-  // the story it names: a sequence told of that requirement, with that scenario when one is named
-  const model::Entity* told = nullptr;
-  for (const auto& pair : model_->entities()) {
-    const model::Entity& s = pair.second;
-    if (s.kind == model::Kind::Sequence && s.field("subject") == story && s.field("scenario") == scenario) told = &s;
-  }
+  // the story it names: a requirement's sequence with that scenario, when one is named (DDEV-1707)
+  const auto found = stories_.find({story, scenario});
+  const model::Entity* told = found == stories_.end() ? nullptr : found->second;
   const std::string named = story + (scenario.empty() ? "" : " / " + scenario);
-  if (!told) {
-    context_->report(context_->metamodel().finding(model::Code::E_REF_UNKNOWN, seq->name + " refers to " + named + ", a story nobody tells",
-                                                   ref.location, ref.id));
+  const std::string why = told == seq                     ? ", itself: a story does not stand for itself"
+                          : !told && others_.count(story) ? ", which tells no requirement: a ref stands for a requirement's story"
+                                                          : ", a story nobody tells";
+  if (!told || told == seq) {
+    context_->report(
+        context_->metamodel().finding(model::Code::E_REF_UNKNOWN, seq->name + " refers to " + named + why, ref.location, ref.id));
   } else {
     model_->relate({"expands-to", ref.id, told->id, ref.location, ""});
     model_->annotate(ref.id, "expands", told->id);

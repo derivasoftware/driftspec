@@ -88,9 +88,22 @@ TEST_F(TestRefs, AFrameRoundARefHoldsIt) {
 }
 
 TEST_F(TestRefs, AStoryNobodyTellsOrANameTheSequenceDoesNotKnowIsSaid) {
-  EXPECT_EQ(said("E-REF-UNKNOWN"), (std::vector<std::string>{"REQ-00003-1 refers to REQ-00009-1, a story nobody tells",
-                                                             "REQ-00003-1 stands a ref over till, a name it neither knows nor writes"}));
-  EXPECT_EQ(model.findings().size(), 2U);  // the two the corpus marks: a ref's scenario is its story's, not a path of its own
+  const std::vector<std::string> refs = said("E-REF-UNKNOWN");
+  EXPECT_EQ(std::count(refs.begin(), refs.end(), "REQ-00003-1 refers to REQ-00009-1, a story nobody tells"), 1);
+  EXPECT_EQ(std::count(refs.begin(), refs.end(), "REQ-00003-1 stands a ref over till, a name it neither knows nor writes"), 1);
+  EXPECT_EQ(model.findings().size(), 4U);  // the four the corpus marks: a ref's scenario is its story's, not a path of its own
+}
+
+TEST_F(TestRefs, ARefStandsForARequirementsStoryOnlyNotAnotherBehaviourNorItself) {
+  const std::vector<std::string> refs = said("E-REF-UNKNOWN");
+  // take's behaviour has the subject take and no scenario, as the ref writes it: it is still no story (DDEV-1707)
+  EXPECT_EQ(std::count(refs.begin(), refs.end(),
+                       "REQ-00003-1 refers to take, which tells no requirement: a ref stands for a requirement's story"),
+            1);
+  EXPECT_EQ(std::count(refs.begin(), refs.end(), "REQ-00003-1 refers to REQ-00003-1, itself: a story does not stand for itself"), 1);
+  for (const auto& pair : model.entities())
+    if (pair.second.kind == drift::ds::model::Kind::Frame && pair.second.field("story") == "take")
+      for (const auto& r : model.index().from(pair.second.id)) EXPECT_NE(r.kind, "expands-to");
 }
 
 }  // namespace

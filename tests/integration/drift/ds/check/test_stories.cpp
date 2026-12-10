@@ -121,4 +121,13 @@ TEST_F(TestStories, ASequenceDiagramDrawsAStoryFromItsTestBetweenTheBoxesWithNoS
   EXPECT_EQ(lifelines, (std::vector<std::string>{"caller|actor", "test|actor", "sales|package", "warehouse|package"}));
 }
 
+TEST_F(TestStories, AStoryWrittenInAPackageIsDrawnWithNoSelfToo) {
+  const auto ir = nlohmann::json::parse(drift::ds::test::irJson(drift::ds::render::IrExport(model, metamodel), "diagram:SEQ_Outside"));
+  std::vector<std::string> lifelines;
+  for (const auto& n : ir["nodes"])
+    if (n.value("kind", "") == "lifeline") lifelines.push_back(n.value("label", "") + "|" + n.value("classifier", ""));
+  // its id is shop@REQ-00002-1::sequence, the requirement's REQ-00002-1: the subject is the one it is bound to (DDEV-1707)
+  EXPECT_EQ(lifelines, (std::vector<std::string>{"test|actor", "sales|package"}));
+}
+
 }  // namespace

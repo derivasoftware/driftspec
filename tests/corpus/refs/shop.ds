@@ -15,6 +15,10 @@ package shop {
   package warehouse {
     module stock {
       function take(item: str) -> int
+      // an operation's behaviour: a ref does not stand for it, it stands for a requirement's story (DDEV-1707)
+      sequence take {
+        return 0
+      }
     }
   }
 
@@ -43,6 +47,8 @@ package shop {
     test -> sales.desk::sell(item)
     ref REQ-00009-1 over sales                   // ! E-REF-UNKNOWN: a story nobody tells
     ref REQ-00001-1 / quick over sales, till     // ! E-REF-UNKNOWN: till, a name the sequence neither knows nor writes
+    ref take over sales                          // ! E-REF-UNKNOWN: take's behaviour tells no requirement
+    ref REQ-00003-1 over sales                   // ! E-REF-UNKNOWN: a story does not stand for itself
   }
 }
 
