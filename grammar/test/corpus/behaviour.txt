@@ -939,3 +939,37 @@ package shop {
               (argument
                 (name)))))
         (return)))))
+
+=========================================
+behaviour: A ref names another story
+=========================================
+
+package shop {
+  sequence REQ-00002-1 {
+    test -> sales.sell(item)
+    ref REQ-00001-1 / quick over sales, warehouse
+  }
+}
+
+---
+
+(source_file
+  (package
+    (name)
+    (sequence
+      (qualified_name
+        (name))
+      (message
+        (name)
+        (name)
+        (qualified_name
+          (name))
+        (arguments
+          (argument
+            (name))))
+      (ref
+        (qualified_name
+          (name))
+        (name)
+        (name)
+        (name)))))

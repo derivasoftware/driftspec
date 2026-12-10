@@ -119,6 +119,26 @@ void SequenceBinder::bindSteps(const BindContext& ctx, TSNode node, const model:
       // an alt holds its first side as a branch; the else, when written, opens the second
       const std::string inside = TreeReader::is(c, "alt") ? branch(ctx, c, sequenceId, f.id, 0, "branch", "", scenario) : f.id;
       bindSteps(ctx, c, *ctx.find(sequenceId), inside, out_order, out_frames);
+    } else if (TreeReader::is(c, "ref")) {
+      // another story told here, closed: the story it names and the lifelines it stands over, holding no step (DDEV-1701)
+      model::Entity f;
+      f.kind = model::Kind::Frame;
+      f.id = sequenceId + "::f" + std::to_string(out_frames++);
+      f.scope = sequenceId;
+      f.location = loc;
+      f.name = "ref";
+      f.fields["kind"] = "ref";
+      f.fields["story"] = ctx.reader.fieldText(c, Field::story);
+      const std::string scenario = ctx.reader.fieldText(c, Field::scenario);
+      if (!scenario.empty()) f.fields["story-scenario"] = scenario;  // the story's path, not one of this sequence
+      std::vector<std::string> over;
+      for (uint32_t j = 0; j < ts_node_named_child_count(c); ++j) {
+        const char* field = ts_node_field_name_for_named_child(c, j);
+        if (field && std::string(field) == "over") over.push_back(std::string(ctx.reader.textOf(ts_node_named_child(c, j))));
+      }
+      f.fields["over"] = join(over, ", ");
+      ctx.declare(f);
+      ctx.relate({"contains", current.empty() ? sequenceId : current, f.id, loc, ""});
     }
   }
 }

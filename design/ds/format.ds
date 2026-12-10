@@ -243,7 +243,7 @@ module ds {
       + IrDescription(document: driftcore@drift@core::render::IrDocument)
       + name() -> std::string
       - say(out_sink: driftcore@drift@core::emit::ISink) -> void           // structure alone
-      - static node(node: driftcore@drift@core::render::IrNode, out_sink: driftcore@drift@core::emit::ISink) -> void
+      - static node(node: driftcore@drift@core::render::IrNode, out_sink: driftcore@drift@core::emit::ISink) -> void { @requirement REQ-01402-1 }   // with the lifelines a closed frame stands over (DDEV-1701)
       - static edge(edge: driftcore@drift@core::render::IrEdge, out_sink: driftcore@drift@core::emit::ISink) -> void
       - static table(table: driftcore@drift@core::render::IrTable, out_sink: driftcore@drift@core::emit::ISink) -> void
       - static text(name: std::string_view, value: std::string, out_sink: driftcore@drift@core::emit::ISink) -> void      // only when it holds something

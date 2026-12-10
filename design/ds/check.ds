@@ -1483,6 +1483,9 @@ module ds {
         @requirement REQ-00039-1
         @requirement REQ-00040-1
       }
+      - checkRef(ref: model::Entity) -> void {   // the story a ref expands to, and the lifelines it stands over (DDEV-1701)
+        @requirement REQ-01402-1
+      }
     }
 
     class InterfaceContracts : ACheck {    // an interface's operations, its navigation, a machine's reachable states, a method against its operation (DS-382)
@@ -1946,6 +1949,9 @@ module ds {
       -> checkLocals()
       loop each event the notes hold {
         -> checkEvent(event)
+      }
+      loop each ref of the model {
+        -> checkRef(ref)
       }
     }
 

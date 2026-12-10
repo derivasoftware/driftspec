@@ -659,6 +659,55 @@ diagram SEQ_Sale {
 }
 ```
 
+### A ref
+
+A story may stand, closed, for another one: `ref` names the requirement whose story it is, a scenario
+of it if one is meant, and the lifelines it stands over. It holds no step. The diagram draws it as a box
+over those lifelines, on a row of its own between the messages round it, and inside any frame round it.
+Each lifeline it names is a box, a name of the story's context, or a name its messages write, as `test`.
+A story nobody tells, or a name the story neither knows nor writes, is `E-REF-UNKNOWN`.
+
+```ds
+package shop {
+  requirement REQ-00001-1 {
+    title: A sale shall take the item from the warehouse
+  }
+  requirement REQ-00002-1 {
+    title: A sale shall be paid
+  }
+
+  package warehouse {
+    module stock {
+      function take(item: str) -> int
+    }
+  }
+
+  package sales {
+    module desk {
+      function sell(item: str) -> int
+      function pay(amount: int) -> int
+    }
+  }
+
+  sequence REQ-00001-1 {
+    test -> sales.desk::sell(item)
+    sales -> warehouse.stock::take(item)
+  }
+
+  sequence REQ-00002-1 {
+    test -> sales.desk::sell(item)
+    ref REQ-00001-1 over sales, warehouse
+    test -> sales.desk::pay(amount)
+  }
+}
+
+diagram SEQ_Paid {
+  kind: sequence
+  include: REQ-00002-1
+  close: package
+}
+```
+
 ## Outcomes, scenarios, failures and exit codes
 
 The same way through a behaviour has a name in each place that tells it:

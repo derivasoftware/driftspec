@@ -695,6 +695,7 @@ module ds {
         @requirement REQ-00037-1
         @requirement REQ-00110-1
         @requirement REQ-01400-1                 // a group is a frame like the others (DDEV-1697)
+        @requirement REQ-01402-1                 // a ref, a frame that holds no step (DDEV-1701)
       }
       - branch(ctx: BindContext, at: TSNode, sequence: std::string, alt: std::string, side: int, name: std::string, condition: std::string, scenario: std::string) -> std::string {
         @requirement REQ-00037-1

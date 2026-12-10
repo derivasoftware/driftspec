@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "Shared.hpp"
+#include "drift/core/text/Text.hpp"
 #include "drift/ds/check/Evaluator.hpp"
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/model/Metamodel.hpp"
@@ -30,7 +31,62 @@ std::vector<drift::core::finding::Finding> BehaviourTyping::run() {
   }
   checkLocals();
   for (const auto& e : context_->notes().events) checkEvent(e);
+  std::vector<const model::Entity*> refs;
+  for (const auto& pair : model_->entities())
+    if (pair.second.kind == model::Kind::Frame && pair.second.field("kind") == "ref") refs.push_back(&pair.second);
+  for (const model::Entity* ref : refs) checkRef(*ref);
   return context_->take();
+}
+
+void BehaviourTyping::checkRef(const model::Entity& ref) {
+  const model::Entity* seq = model_->find(ref.scope);
+  if (!seq) return;
+  const std::string story = ref.field("story"), scenario = ref.field("story-scenario");
+  // the story it names: a sequence told of that requirement, with that scenario when one is named
+  const model::Entity* told = nullptr;
+  for (const auto& pair : model_->entities()) {
+    const model::Entity& s = pair.second;
+    if (s.kind == model::Kind::Sequence && s.field("subject") == story && s.field("scenario") == scenario) told = &s;
+  }
+  const std::string named = story + (scenario.empty() ? "" : " / " + scenario);
+  if (!told) {
+    context_->report(context_->metamodel().finding(model::Code::E_REF_UNKNOWN, seq->name + " refers to " + named + ", a story nobody tells",
+                                                   ref.location, ref.id));
+  } else {
+    model_->relate({"expands-to", ref.id, told->id, ref.location, ""});
+    model_->annotate(ref.id, "expands", told->id);
+  }
+  // each lifeline it stands over, typed as a sender is: a name of the context or a box, else one the sequence writes
+  const model::Entity* subject = nullptr;
+  const model::Entity* cls = subjectClass(*seq, &subject);
+  if (!subject) return;
+  const bool tells = subject->kind == model::Kind::Requirement;
+  const std::string home = cls ? cls->scope : tells ? seq->scope : subject->scope;
+  std::set<std::string> written;  // the names its messages send from and to
+  for (const auto& m : context_->notes().messages) {
+    if (context_->current(m.sequence) != seq->id) continue;
+    const model::Entity* msg = model_->find(context_->current(m.message));
+    if (msg) written.insert({msg->field("from"), msg->field("to")});
+  }
+  std::vector<std::string> lanes;
+  for (const std::string& name : drift::core::text::splitTrimmed(ref.field("over"), ',')) {
+    std::pair<std::string, std::string> value;
+    bool transient = false;
+    std::string type;
+    if (typeOfName(*seq, cls, *subject, name, &value, &transient)) {
+      type = value.first.empty() ? "" : resolver_->resolveTypeText(value.first, value.second);
+    } else {
+      type = namedEntity(name, home);
+      if (type.empty() && !written.count(name)) {
+        context_->report(context_->metamodel().finding(model::Code::E_REF_UNKNOWN,
+                                                       seq->name + " stands a ref over " + name + ", a name it neither knows nor writes",
+                                                       ref.location, ref.id));
+        continue;
+      }
+    }
+    lanes.push_back(name + "=" + type);
+  }
+  model_->annotate(ref.id, "lanes", drift::core::text::join(lanes, ", "));
 }
 
 const model::Entity* BehaviourTyping::subjectClass(const model::Entity& sequence, const model::Entity** subject) const {

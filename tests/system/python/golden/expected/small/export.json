@@ -1746,10 +1746,24 @@
         "category": "behaviour",
         "fields": [
           {
-            "meaning": "loop, alt, opt, attempt, group, branch for a side of an alt, handler of an attempt",
+            "meaning": "loop, alt, opt, attempt, group, ref, branch for a side of an alt, handler of an attempt",
             "name": "kind",
             "source": "syntax",
             "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the requirement whose story a ref stands for",
+            "name": "story",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the lifelines a ref stands over, by the names the sequence gives them",
+            "name": "over",
+            "source": "syntax",
+            "type": "text",
             "values": []
           },
           {
@@ -1772,11 +1786,32 @@
             "source": "syntax",
             "type": "name",
             "values": []
+          },
+          {
+            "meaning": "the scenario of its story a ref stands for",
+            "name": "story-scenario",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the story a ref stands for",
+            "name": "expands",
+            "source": "derived",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "each lifeline a ref stands over, as name=type; no type when it stands outside",
+            "name": "lanes",
+            "source": "derived",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
         "kind": "frame",
-        "meaning": "a loop, alt, opt, attempt or group around the steps it holds, in the order written; an alt holds its sides as branches, an attempt its handlers",
+        "meaning": "a loop, alt, opt, attempt or group around the steps it holds, in the order written; an alt holds its sides as branches, an attempt its handlers; a ref stands closed for another story, over the lifelines it names",
         "parents": [
           "sequence",
           "frame"
@@ -2685,10 +2720,11 @@
       },
       {
         "from": [
-          "message"
+          "message",
+          "frame"
         ],
         "kind": "expands-to",
-        "meaning": "a message expands to the sequence of what it calls",
+        "meaning": "a message expands to the sequence of what it calls, a ref to the story it names",
         "to": [
           "sequence"
         ]

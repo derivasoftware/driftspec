@@ -115,6 +115,9 @@ class BehaviourTyping : public IStep {
   void rememberResult(const bind::Message& message);
   void checkLocals();
   void checkEvent(const bind::Event& event);
+  /// A ref (DDEV-1701): the story it names, which it expands to, and each lifeline it stands over, typed as a sender is;
+  /// a story nobody tells, or a name its sequence neither types nor writes, is E-REF-UNKNOWN.
+  void checkRef(const model::Entity& ref);
   Context* context_ = nullptr;
   model::Model* model_ = nullptr;
   const Resolver* resolver_ = nullptr;
