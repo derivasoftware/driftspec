@@ -33,6 +33,8 @@ class FactsExport {
   drift::core::facts::FieldClass classOf(model::Kind kind, const std::string& key) const;
   static drift::core::facts::Perspective perspective(model::Category category);
   static std::string place(const drift::core::finding::Location& location);  ///< file:line:column; "" when nowhere
+  /// The same into `out_text`, its buffer reused; false, and empty, when nowhere (DS-1056).
+  static bool place(const drift::core::finding::Location& location, std::string& out_text);
 
   const model::Metamodel& metamodel_;
 };
