@@ -2,11 +2,13 @@
 
 #include <map>
 #include <nlohmann/json.hpp>
+#include <set>
 #include <string>
 
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/parse/Parser.hpp"
 #include "drift/ds/api/Api.hpp"
+#include "drift/ds/check/Selection.hpp"
 #include "drift/ds/export/JsonExport.hpp"
 #include "drift/ds/format/DescriptionFactory.hpp"
 #include "drift/ds/model/Metamodel.hpp"
@@ -52,6 +54,44 @@ TEST_F(TestKindCategories, TheExportAndTheSceneSayEachKindsCategoryAsTheMetamode
   EXPECT_EQ(given.at("operator"), "structure");
   EXPECT_EQ(given.at("outcome"), "artefact");
   EXPECT_EQ(given.at("diagram"), "view");
+}
+
+/// A sequence's messages and frames and a walkthrough's steps are named by their place, so only a sequence and a
+/// diagram keep their children in the order written; every other kind finds its children by name (REQ-01308-1).
+TEST_F(TestKindCategories, OnlyASequenceAndADiagramKeepTheirChildrenInTheOrderWritten) {
+  std::set<std::string> ordered;
+  for (const auto& k : metamodel.kinds()) {
+    EXPECT_EQ(k.ordered, drift::ds::model::Metamodel::keepsOrder(k.kind));
+    if (k.ordered) ordered.insert(metamodel.nameOf(k.kind));
+  }
+  EXPECT_EQ(ordered, (std::set<std::string>{"sequence", "diagram"}));
+}
+
+/// The relations the checker makes are the derived ones: what the linker writes from the files has none of them, and
+/// every kind of relation the rest of the check adds is marked derived, over ds's own design and the state machines
+/// example (REQ-01308-1).
+TEST_F(TestKindCategories, TheRelationsTheCheckerMakesAreMarkedDerived) {
+  std::set<std::string> derived;
+  for (const auto& r : metamodel.relations()) {
+    if (r.derived) derived.insert(r.kind);
+  }
+  EXPECT_EQ(derived, (std::set<std::string>{"calls", "expands-to", "couples-transient", "couples-structural", "sends", "on", "does"}));
+  const drift::ds::api::Api api(metamodel);
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  std::set<std::string> written, made;
+  for (const std::string folder : {std::string(DRIFTSPEC_SOURCE_DIR) + "/design", std::string(DRIFTSPEC_EXAMPLES_DIR) + "/states"}) {
+    const auto files = parser.parseDirectory(folder);
+    const auto linked = api.checked(api.bound(files), drift::ds::check::Selection::of({drift::ds::check::Step::Linker}));
+    for (const auto& r : linked.index().all()) written.insert(r.kind);
+    const auto checked = api.checked(api.bound(files), drift::ds::check::Selection::every());
+    for (const auto& r : checked.index().all()) made.insert(r.kind);
+  }
+  for (const std::string& kind : derived) EXPECT_EQ(written.count(kind), 0u) << kind << " is written by the linker";
+  for (const std::string& kind : made) {
+    if (written.count(kind) == 0) EXPECT_EQ(derived.count(kind), 1u) << kind << " comes with the check";
+  }
+  EXPECT_GT(made.count("calls"), 0u);
+  EXPECT_GT(made.count("on"), 0u);
 }
 
 }  // namespace

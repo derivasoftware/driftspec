@@ -59,6 +59,7 @@ struct KindSpec {
   std::string syntax = {};                  ///< how it is written, for the manual
   std::string example = {};                 ///< a minimal workspace that declares one and checks clean
   Category category = Category::Structure;  ///< what it is part of (DS-427)
+  bool ordered = false;                     ///< its children are kept in the order written, named by their place (DS-1035)
 };
 
 /// An annotation that means something, and the relation it makes; any other @word refers to nothing in particular.
@@ -79,6 +80,7 @@ struct RelationSpec {
   std::vector<Kind> to;    ///< empty: any kind
   /// When set, the only (from, to) pairs it may join: contains is derived from where each kind may be declared.
   std::vector<std::pair<Kind, Kind>> pairs;
+  bool derived = false;  ///< the checker makes it from what is written; no file writes it (DS-1035)
 };
 
 /// The metamodel of DriftSpec, declared once (DS-341): every kind with its fields, flags and parents, every
@@ -137,6 +139,9 @@ class Metamodel {
   const std::string& nameOf(Kind kind) const;
   /// What a kind is part of (DS-427): the one place that says it.
   static Category categoryOf(Kind kind);
+  /// Whether a kind's children are kept in the order written and named by their place, a sequence's messages and
+  /// frames and a walkthrough's steps, rather than found by their names (DS-1035).
+  static bool keepsOrder(Kind kind);
   /// A category as the export, the manual and the scene write it: structure, artefact, behaviour, logic, view.
   static std::string categoryName(Category category);
   /// Whether a kind is an artefact identified by its id with its revision: requirement, verification,
@@ -172,6 +177,8 @@ class Metamodel {
   /// A relation that joins exactly these (from, to) pairs (DS-226): its from and to are the kinds they hold, so a
   /// reader of either end sees them, and nothing crosses them.
   static RelationSpec paired(const std::string& kind, const std::string& meaning, std::vector<std::pair<Kind, Kind>> pairs);
+  /// A relation the checker makes from what is written, marked derived (DS-1035).
+  static RelationSpec made(RelationSpec relation);
   /// Every relation: containment first, derived from the kinds, then the others as declared.
   std::vector<RelationSpec> buildRelations() const;
   /// Whether a kind is among `kinds`; an empty list holds any kind.

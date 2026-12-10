@@ -35,6 +35,28 @@ module ds {
     if b = driftspec@drift@ds::model::Model::tabulate
   }
 
+  requirement REQ-01308-1 {
+    status: draft
+    @refines REQ-00066-2
+    title: The metamodel shall say which kinds keep their children in the order written and which relations the checker makes, so a reader of a change knows what is a place and what is derived
+    text:
+      A sequence keeps its messages and frames, and a diagram its walkthrough's steps, in the order written: each is
+      named by its place (m0, f0, 1), not by a name of its own, so a reader aligns them by order and never by id.
+      Every other kind's children are found by their names. The relations the checker makes from what is written,
+      and no file writes, are derived: calls, expands-to, couples-transient, couples-structural, sends, on and does.
+      The metamodel says both once, KindSpec's ordered and RelationSpec's derived, and every reader takes them there.
+    rationale: Owner, 2026-12-11 (DS-1035, decision 3 of driftcore-delta-roadmap.md): the shape of containment and the derived relations are data the language declares. The POC paired 315 steps wrongly in 39 MRs by their positional ids, and one edited message changes five relations of which only one is written.
+    tags: metamodel, facts, delta
+    verification VER-01308-1 {
+      status: draft
+      title: Integration tests confirm the metamodel keeps the order of a sequence's and a diagram's children only, and marks derived exactly the relations the checker makes
+      method: test
+      tests:
+        tests/integration/drift/ds/model/test_kind_categories.cpp::TestKindCategories.OnlyASequenceAndADiagramKeepTheirChildrenInTheOrderWritten
+        tests/integration/drift/ds/model/test_kind_categories.cpp::TestKindCategories.TheRelationsTheCheckerMakesAreMarkedDerived
+    }
+  }
+
   requirement REQ-00264-1 {
     status: approved
     @refines REQ-00066-2
@@ -680,6 +702,7 @@ module ds {
       + syntax: std::string                  // how it is written (REQ-00079-2)
       + example: std::string                 // a minimal workspace that declares one and checks clean
       + category: Category                   // what it is part of (DS-427)
+      + ordered: bool { @requirement REQ-01308-1 }   // its children kept in the order written, named by their place (DS-1035)
     }
 
     dataclass RelationSpec {                 // one relation and the kinds it may join; no ends is any kind
@@ -689,6 +712,7 @@ module ds {
       + many from: std::vector<Kind>
       + many to: std::vector<Kind>
       + many pairs: std::vector<std::pair<Kind, Kind>>
+      + derived: bool { @requirement REQ-01308-1 }   // the checker makes it from what is written; no file writes it (DS-1035)
     }
 
     // the metamodel's tables (DS-340): the catalogue of finding codes, the annotations that mean something
@@ -976,6 +1000,9 @@ module ds {
       + static categoryOf(kind: Kind) -> Category {                 // the Owner's table, the one place that says it (DS-427)
         @requirement REQ-00264-1
       }
+      + static keepsOrder(kind: Kind) -> bool {                     // a sequence's messages and frames, a walkthrough's steps (DS-1035)
+        @requirement REQ-01308-1
+      }
       + static categoryName(category: Category) -> std::string {    // structure, artefact, behaviour, logic, view
         @requirement REQ-00264-1
       }
@@ -1007,6 +1034,9 @@ module ds {
       - buildIdentityFields() -> std::vector<std::string>            // read from the kinds, each once, in the order declared
       - static rel(kind: std::string, meaning: std::string, from: std::vector<Kind>, to: std::vector<Kind>) -> RelationSpec
       - static paired(kind: std::string, meaning: std::string, pairs: std::vector<std::pair<Kind, Kind>>) -> RelationSpec   // a relation of exact (from, to) pairs (DS-226)
+      - static made(relation: RelationSpec) -> RelationSpec {        // marked derived: the checker makes it (DS-1035)
+        @requirement REQ-01308-1
+      }
       - buildRelations() -> std::vector<RelationSpec>               // containment first, then the others
       - static among(kinds: std::vector<Kind>, kind: Kind) -> bool
       - static matches(name: std::string, key: std::string) -> bool
