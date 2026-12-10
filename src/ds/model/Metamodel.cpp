@@ -98,7 +98,8 @@ Category Metamodel::categoryOf(Kind kind) {
 }
 
 bool Metamodel::keepsOrder(Kind kind) {
-  return kind == Kind::Sequence || kind == Kind::Diagram;  // m0, f0 and 1, 2...: a place, not a name
+  // m0, f0 and 1, 2...: a place, not a name; a frame's messages and frames too, as a sequence's (DS-1058)
+  return kind == Kind::Sequence || kind == Kind::Frame || kind == Kind::Diagram;
 }
 
 std::string Metamodel::categoryName(Category category) {
