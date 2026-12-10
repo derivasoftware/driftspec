@@ -2,19 +2,19 @@
   "edges": [
     {
       "from": "hola@app::App",
-      "kind": "association",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "hola@core"
-    },
-    {
-      "from": "hola@app::App",
       "kind": "composition",
       "refs": {
         "bond": "structural"
       },
       "to": "hola@app::Console"
+    },
+    {
+      "from": "hola@app::App",
+      "kind": "association",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "hola@core"
     },
     {
       "from": "hola@app::App",
@@ -41,6 +41,22 @@
       "to": "hola@app::App"
     },
     {
+      "from": "hola@server",
+      "kind": "association",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "hola@core"
+    },
+    {
+      "from": "hola@server",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "hola@core"
+    },
+    {
       "from": "hola@shell",
       "kind": "dependency",
       "refs": {
@@ -63,22 +79,6 @@
         "bond": "uses"
       },
       "to": "hola@server"
-    },
-    {
-      "from": "hola@server",
-      "kind": "association",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "hola@core"
-    },
-    {
-      "from": "hola@server",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "hola@core"
     },
     {
       "from": "hola@shell",

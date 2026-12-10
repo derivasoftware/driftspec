@@ -18,17 +18,17 @@
     },
     {
       "from": "driftspec@ds@machine::Table",
-      "kind": "composition",
+      "kind": "dependency",
       "refs": {
-        "bond": "structural"
+        "bond": "uses"
       },
       "to": "driftspec@ds@machine::Row"
     },
     {
       "from": "driftspec@ds@machine::Table",
-      "kind": "dependency",
+      "kind": "composition",
       "refs": {
-        "bond": "uses"
+        "bond": "structural"
       },
       "to": "driftspec@ds@machine::Row"
     }

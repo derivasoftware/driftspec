@@ -1,24 +1,6 @@
 {
   "edges": [
     {
-      "from": "driftspec@ds@render::Route",
-      "kind": "composition",
-      "label": "points",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@render::Point"
-    },
-    {
-      "from": "driftspec@ds@render::Placed",
-      "kind": "composition",
-      "label": "rect",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@render::Rect"
-    },
-    {
       "from": "driftspec@ds@render::LayoutResult",
       "kind": "composition",
       "label": "placed",
@@ -35,6 +17,24 @@
         "bond": "structural"
       },
       "to": "driftspec@ds@render::Route"
+    },
+    {
+      "from": "driftspec@ds@render::Placed",
+      "kind": "composition",
+      "label": "rect",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@render::Rect"
+    },
+    {
+      "from": "driftspec@ds@render::Route",
+      "kind": "composition",
+      "label": "points",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@render::Point"
     }
   ],
   "ir": 1,

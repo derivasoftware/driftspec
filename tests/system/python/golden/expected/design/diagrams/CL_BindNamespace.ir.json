@@ -1,114 +1,7 @@
 {
   "edges": [
     {
-      "from": "driftspec@ds@bind::Binder",
-      "kind": "composition",
-      "label": "notes_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::Notes"
-    },
-    {
-      "from": "driftspec@ds@bind::Binder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::Notes"
-    },
-    {
-      "from": "driftspec@ds@bind::Binder",
-      "kind": "composition",
-      "label": "fields_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::FieldBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::Binder",
-      "kind": "composition",
-      "label": "annotations_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::AnnotationBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::Binder",
-      "kind": "composition",
-      "label": "extensions_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::ExtensionBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::Binder",
-      "kind": "composition",
-      "label": "types_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::TypeBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::Binder",
-      "kind": "composition",
-      "label": "signatures_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::SignatureBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::Binder",
-      "kind": "composition",
-      "label": "formulas_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::FormulaBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::Binder",
-      "kind": "composition",
-      "label": "bodies_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::MemberBodyBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::Binder",
-      "kind": "composition",
-      "label": "members_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::MemberBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::Binder",
-      "kind": "composition",
-      "label": "binders_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::INodeBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::Binder",
-      "kind": "composition",
-      "label": "dispatch_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::Dispatch"
-    },
-    {
-      "from": "driftspec@ds@bind::Binder",
+      "from": "driftspec@ds@bind::AnnotationBinder",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
@@ -116,13 +9,71 @@
       "to": "driftspec@ds@bind::BindContext"
     },
     {
-      "from": "driftspec@ds@bind::BindContext",
-      "kind": "aggregation",
-      "label": "notes",
+      "from": "driftspec@ds@bind::ArtefactBinder",
+      "kind": "inheritance",
       "refs": {
         "bond": "structural"
       },
-      "to": "driftspec@ds@bind::Notes"
+      "to": "driftspec@ds@bind::INodeBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::ArtefactBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::FieldBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::ArtefactBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::AnnotationBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::ArtefactBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::ExtensionBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::ArtefactBinder",
+      "kind": "aggregation",
+      "label": "annotations_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::AnnotationBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::ArtefactBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::BindContext"
+    },
+    {
+      "from": "driftspec@ds@bind::ArtefactBinder",
+      "kind": "aggregation",
+      "label": "extensions_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::ExtensionBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::ArtefactBinder",
+      "kind": "aggregation",
+      "label": "fields_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::FieldBinder"
     },
     {
       "from": "driftspec@ds@bind::BindContext",
@@ -139,7 +90,7 @@
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@bind::Reference"
+      "to": "driftspec@ds@bind::Event"
     },
     {
       "from": "driftspec@ds@bind::BindContext",
@@ -151,49 +102,32 @@
     },
     {
       "from": "driftspec@ds@bind::BindContext",
+      "kind": "aggregation",
+      "label": "notes",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::Notes"
+    },
+    {
+      "from": "driftspec@ds@bind::BindContext",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@bind::Event"
-    },
-    {
-      "from": "driftspec@ds@bind::Notes",
-      "kind": "composition",
-      "label": "references",
-      "refs": {
-        "bond": "structural"
-      },
       "to": "driftspec@ds@bind::Reference"
     },
     {
-      "from": "driftspec@ds@bind::Notes",
+      "from": "driftspec@ds@bind::Binder",
       "kind": "composition",
-      "label": "messages",
+      "label": "annotations_",
       "refs": {
         "bond": "structural"
       },
-      "to": "driftspec@ds@bind::Message"
+      "to": "driftspec@ds@bind::AnnotationBinder"
     },
     {
-      "from": "driftspec@ds@bind::Notes",
-      "kind": "composition",
-      "label": "events",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::Event"
-    },
-    {
-      "from": "driftspec@ds@bind::ArtefactBinder",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::INodeBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::ArtefactBinder",
+      "from": "driftspec@ds@bind::Binder",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
@@ -201,8 +135,44 @@
       "to": "driftspec@ds@bind::BindContext"
     },
     {
-      "from": "driftspec@ds@bind::ArtefactBinder",
-      "kind": "aggregation",
+      "from": "driftspec@ds@bind::Binder",
+      "kind": "composition",
+      "label": "binders_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::INodeBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::Binder",
+      "kind": "composition",
+      "label": "bodies_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::MemberBodyBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::Binder",
+      "kind": "composition",
+      "label": "dispatch_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::Dispatch"
+    },
+    {
+      "from": "driftspec@ds@bind::Binder",
+      "kind": "composition",
+      "label": "extensions_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::ExtensionBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::Binder",
+      "kind": "composition",
       "label": "fields_",
       "refs": {
         "bond": "structural"
@@ -210,7 +180,100 @@
       "to": "driftspec@ds@bind::FieldBinder"
     },
     {
-      "from": "driftspec@ds@bind::ArtefactBinder",
+      "from": "driftspec@ds@bind::Binder",
+      "kind": "composition",
+      "label": "formulas_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::FormulaBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::Binder",
+      "kind": "composition",
+      "label": "members_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::MemberBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::Binder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::Notes"
+    },
+    {
+      "from": "driftspec@ds@bind::Binder",
+      "kind": "composition",
+      "label": "notes_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::Notes"
+    },
+    {
+      "from": "driftspec@ds@bind::Binder",
+      "kind": "composition",
+      "label": "signatures_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::SignatureBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::Binder",
+      "kind": "composition",
+      "label": "types_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::TypeBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::ClassBinder",
+      "kind": "inheritance",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::INodeBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::ClassBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::FieldBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::ClassBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::AnnotationBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::ClassBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::ExtensionBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::ClassBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::MemberBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::ClassBinder",
       "kind": "aggregation",
       "label": "annotations_",
       "refs": {
@@ -219,7 +282,15 @@
       "to": "driftspec@ds@bind::AnnotationBinder"
     },
     {
-      "from": "driftspec@ds@bind::ArtefactBinder",
+      "from": "driftspec@ds@bind::ClassBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::BindContext"
+    },
+    {
+      "from": "driftspec@ds@bind::ClassBinder",
       "kind": "aggregation",
       "label": "extensions_",
       "refs": {
@@ -228,69 +299,22 @@
       "to": "driftspec@ds@bind::ExtensionBinder"
     },
     {
-      "from": "driftspec@ds@bind::ArtefactBinder",
-      "kind": "dependency",
+      "from": "driftspec@ds@bind::ClassBinder",
+      "kind": "aggregation",
+      "label": "fields_",
       "refs": {
-        "bond": "uses"
+        "bond": "structural"
       },
       "to": "driftspec@ds@bind::FieldBinder"
     },
     {
-      "from": "driftspec@ds@bind::ArtefactBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::AnnotationBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::ArtefactBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::ExtensionBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::Dispatch",
+      "from": "driftspec@ds@bind::ClassBinder",
       "kind": "aggregation",
-      "label": "bySymbol_",
+      "label": "members_",
       "refs": {
         "bond": "structural"
       },
-      "to": "driftspec@ds@bind::INodeBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::Dispatch",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::INodeBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::Dispatch",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::BindContext"
-    },
-    {
-      "from": "driftspec@ds@bind::INodeBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::BindContext"
-    },
-    {
-      "from": "driftspec@ds@bind::AnnotationBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::BindContext"
+      "to": "driftspec@ds@bind::MemberBinder"
     },
     {
       "from": "driftspec@ds@bind::DiagramBinder",
@@ -299,6 +323,30 @@
         "bond": "structural"
       },
       "to": "driftspec@ds@bind::INodeBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::DiagramBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::FieldBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::DiagramBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::FormulaBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::DiagramBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::BindContext"
     },
     {
       "from": "driftspec@ds@bind::DiagramBinder",
@@ -319,28 +367,29 @@
       "to": "driftspec@ds@bind::FormulaBinder"
     },
     {
-      "from": "driftspec@ds@bind::DiagramBinder",
+      "from": "driftspec@ds@bind::Dispatch",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@bind::FieldBinder"
+      "to": "driftspec@ds@bind::INodeBinder"
     },
     {
-      "from": "driftspec@ds@bind::DiagramBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::FormulaBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::DiagramBinder",
+      "from": "driftspec@ds@bind::Dispatch",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
       },
       "to": "driftspec@ds@bind::BindContext"
+    },
+    {
+      "from": "driftspec@ds@bind::Dispatch",
+      "kind": "aggregation",
+      "label": "bySymbol_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::INodeBinder"
     },
     {
       "from": "driftspec@ds@bind::EnumBinder",
@@ -352,18 +401,18 @@
     },
     {
       "from": "driftspec@ds@bind::EnumBinder",
-      "kind": "aggregation",
-      "label": "annotations_",
+      "kind": "dependency",
       "refs": {
-        "bond": "structural"
+        "bond": "uses"
       },
       "to": "driftspec@ds@bind::AnnotationBinder"
     },
     {
       "from": "driftspec@ds@bind::EnumBinder",
-      "kind": "dependency",
+      "kind": "aggregation",
+      "label": "annotations_",
       "refs": {
-        "bond": "uses"
+        "bond": "structural"
       },
       "to": "driftspec@ds@bind::AnnotationBinder"
     },
@@ -377,18 +426,18 @@
     },
     {
       "from": "driftspec@ds@bind::ExtensionBinder",
-      "kind": "aggregation",
-      "label": "annotations_",
+      "kind": "dependency",
       "refs": {
-        "bond": "structural"
+        "bond": "uses"
       },
       "to": "driftspec@ds@bind::AnnotationBinder"
     },
     {
       "from": "driftspec@ds@bind::ExtensionBinder",
-      "kind": "dependency",
+      "kind": "aggregation",
+      "label": "annotations_",
       "refs": {
-        "bond": "uses"
+        "bond": "structural"
       },
       "to": "driftspec@ds@bind::AnnotationBinder"
     },
@@ -417,6 +466,64 @@
       "to": "driftspec@ds@bind::BindContext"
     },
     {
+      "from": "driftspec@ds@bind::FunctionBinder",
+      "kind": "inheritance",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::INodeBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::FunctionBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::SignatureBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::FunctionBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::MemberBodyBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::FunctionBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::BindContext"
+    },
+    {
+      "from": "driftspec@ds@bind::FunctionBinder",
+      "kind": "aggregation",
+      "label": "bodies_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::MemberBodyBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::FunctionBinder",
+      "kind": "aggregation",
+      "label": "signatures_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::SignatureBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::INodeBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::BindContext"
+    },
+    {
       "from": "driftspec@ds@bind::InterfaceBinder",
       "kind": "inheritance",
       "refs": {
@@ -426,12 +533,27 @@
     },
     {
       "from": "driftspec@ds@bind::InterfaceBinder",
-      "kind": "aggregation",
-      "label": "fields_",
+      "kind": "dependency",
       "refs": {
-        "bond": "structural"
+        "bond": "uses"
       },
       "to": "driftspec@ds@bind::FieldBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::InterfaceBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::AnnotationBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::InterfaceBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::SignatureBinder"
     },
     {
       "from": "driftspec@ds@bind::InterfaceBinder",
@@ -441,6 +563,23 @@
         "bond": "structural"
       },
       "to": "driftspec@ds@bind::AnnotationBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::InterfaceBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::BindContext"
+    },
+    {
+      "from": "driftspec@ds@bind::InterfaceBinder",
+      "kind": "aggregation",
+      "label": "fields_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::FieldBinder"
     },
     {
       "from": "driftspec@ds@bind::InterfaceBinder",
@@ -452,23 +591,15 @@
       "to": "driftspec@ds@bind::SignatureBinder"
     },
     {
-      "from": "driftspec@ds@bind::InterfaceBinder",
+      "from": "driftspec@ds@bind::MemberBinder",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@bind::FieldBinder"
+      "to": "driftspec@ds@bind::TypeBinder"
     },
     {
-      "from": "driftspec@ds@bind::InterfaceBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::AnnotationBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::InterfaceBinder",
+      "from": "driftspec@ds@bind::MemberBinder",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
@@ -476,12 +607,89 @@
       "to": "driftspec@ds@bind::SignatureBinder"
     },
     {
-      "from": "driftspec@ds@bind::InterfaceBinder",
+      "from": "driftspec@ds@bind::MemberBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::MemberBodyBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::MemberBinder",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
       },
       "to": "driftspec@ds@bind::BindContext"
+    },
+    {
+      "from": "driftspec@ds@bind::MemberBinder",
+      "kind": "aggregation",
+      "label": "bodies_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::MemberBodyBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::MemberBinder",
+      "kind": "aggregation",
+      "label": "signatures_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::SignatureBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::MemberBinder",
+      "kind": "aggregation",
+      "label": "types_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::TypeBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::MemberBodyBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::FieldBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::MemberBodyBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::AnnotationBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::MemberBodyBinder",
+      "kind": "aggregation",
+      "label": "annotations_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::AnnotationBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::MemberBodyBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::BindContext"
+    },
+    {
+      "from": "driftspec@ds@bind::MemberBodyBinder",
+      "kind": "aggregation",
+      "label": "fields_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::FieldBinder"
     },
     {
       "from": "driftspec@ds@bind::ModuleBinder",
@@ -493,12 +701,19 @@
     },
     {
       "from": "driftspec@ds@bind::ModuleBinder",
-      "kind": "aggregation",
-      "label": "fields_",
+      "kind": "dependency",
       "refs": {
-        "bond": "structural"
+        "bond": "uses"
       },
       "to": "driftspec@ds@bind::FieldBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::ModuleBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::AnnotationBinder"
     },
     {
       "from": "driftspec@ds@bind::ModuleBinder",
@@ -515,23 +730,43 @@
       "refs": {
         "bond": "uses"
       },
+      "to": "driftspec@ds@bind::BindContext"
+    },
+    {
+      "from": "driftspec@ds@bind::ModuleBinder",
+      "kind": "aggregation",
+      "label": "fields_",
+      "refs": {
+        "bond": "structural"
+      },
       "to": "driftspec@ds@bind::FieldBinder"
     },
     {
-      "from": "driftspec@ds@bind::ModuleBinder",
-      "kind": "dependency",
+      "from": "driftspec@ds@bind::Notes",
+      "kind": "composition",
+      "label": "events",
       "refs": {
-        "bond": "uses"
+        "bond": "structural"
       },
-      "to": "driftspec@ds@bind::AnnotationBinder"
+      "to": "driftspec@ds@bind::Event"
     },
     {
-      "from": "driftspec@ds@bind::ModuleBinder",
-      "kind": "dependency",
+      "from": "driftspec@ds@bind::Notes",
+      "kind": "composition",
+      "label": "messages",
       "refs": {
-        "bond": "uses"
+        "bond": "structural"
       },
-      "to": "driftspec@ds@bind::BindContext"
+      "to": "driftspec@ds@bind::Message"
+    },
+    {
+      "from": "driftspec@ds@bind::Notes",
+      "kind": "composition",
+      "label": "references",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::Reference"
     },
     {
       "from": "driftspec@ds@bind::PackageBinder",
@@ -543,12 +778,19 @@
     },
     {
       "from": "driftspec@ds@bind::PackageBinder",
-      "kind": "aggregation",
-      "label": "fields_",
+      "kind": "dependency",
       "refs": {
-        "bond": "structural"
+        "bond": "uses"
       },
       "to": "driftspec@ds@bind::FieldBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::PackageBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::AnnotationBinder"
     },
     {
       "from": "driftspec@ds@bind::PackageBinder",
@@ -565,23 +807,16 @@
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@bind::FieldBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::PackageBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::AnnotationBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::PackageBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
       "to": "driftspec@ds@bind::BindContext"
+    },
+    {
+      "from": "driftspec@ds@bind::PackageBinder",
+      "kind": "aggregation",
+      "label": "fields_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::FieldBinder"
     },
     {
       "from": "driftspec@ds@bind::RuleBinder",
@@ -593,12 +828,27 @@
     },
     {
       "from": "driftspec@ds@bind::RuleBinder",
-      "kind": "aggregation",
-      "label": "fields_",
+      "kind": "dependency",
       "refs": {
-        "bond": "structural"
+        "bond": "uses"
       },
       "to": "driftspec@ds@bind::FieldBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::RuleBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::AnnotationBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::RuleBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::FormulaBinder"
     },
     {
       "from": "driftspec@ds@bind::RuleBinder",
@@ -608,6 +858,23 @@
         "bond": "structural"
       },
       "to": "driftspec@ds@bind::AnnotationBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::RuleBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::BindContext"
+    },
+    {
+      "from": "driftspec@ds@bind::RuleBinder",
+      "kind": "aggregation",
+      "label": "fields_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::FieldBinder"
     },
     {
       "from": "driftspec@ds@bind::RuleBinder",
@@ -619,7 +886,15 @@
       "to": "driftspec@ds@bind::FormulaBinder"
     },
     {
-      "from": "driftspec@ds@bind::RuleBinder",
+      "from": "driftspec@ds@bind::SequenceBinder",
+      "kind": "inheritance",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::INodeBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::SequenceBinder",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
@@ -627,7 +902,7 @@
       "to": "driftspec@ds@bind::FieldBinder"
     },
     {
-      "from": "driftspec@ds@bind::RuleBinder",
+      "from": "driftspec@ds@bind::SequenceBinder",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
@@ -635,15 +910,24 @@
       "to": "driftspec@ds@bind::AnnotationBinder"
     },
     {
-      "from": "driftspec@ds@bind::RuleBinder",
+      "from": "driftspec@ds@bind::SequenceBinder",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@bind::FormulaBinder"
+      "to": "driftspec@ds@bind::TypeBinder"
     },
     {
-      "from": "driftspec@ds@bind::RuleBinder",
+      "from": "driftspec@ds@bind::SequenceBinder",
+      "kind": "aggregation",
+      "label": "annotations_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::AnnotationBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::SequenceBinder",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
@@ -651,7 +935,16 @@
       "to": "driftspec@ds@bind::BindContext"
     },
     {
-      "from": "driftspec@ds@bind::SignatureBinder",
+      "from": "driftspec@ds@bind::SequenceBinder",
+      "kind": "aggregation",
+      "label": "fields_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::FieldBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::SequenceBinder",
       "kind": "aggregation",
       "label": "types_",
       "refs": {
@@ -674,6 +967,65 @@
         "bond": "uses"
       },
       "to": "driftspec@ds@bind::BindContext"
+    },
+    {
+      "from": "driftspec@ds@bind::SignatureBinder",
+      "kind": "aggregation",
+      "label": "types_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::TypeBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::StateBinder",
+      "kind": "inheritance",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::INodeBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::StateBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::FieldBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::StateBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::AnnotationBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::StateBinder",
+      "kind": "aggregation",
+      "label": "annotations_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::AnnotationBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::StateBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::BindContext"
+    },
+    {
+      "from": "driftspec@ds@bind::StateBinder",
+      "kind": "aggregation",
+      "label": "fields_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@bind::FieldBinder"
     },
     {
       "from": "driftspec@ds@bind::TypeBinder",
@@ -684,7 +1036,7 @@
       "to": "driftspec@ds@bind::BindContext"
     },
     {
-      "from": "driftspec@ds@bind::StateBinder",
+      "from": "driftspec@ds@bind::UseCaseBinder",
       "kind": "inheritance",
       "refs": {
         "bond": "structural"
@@ -692,16 +1044,39 @@
       "to": "driftspec@ds@bind::INodeBinder"
     },
     {
-      "from": "driftspec@ds@bind::StateBinder",
-      "kind": "aggregation",
-      "label": "fields_",
+      "from": "driftspec@ds@bind::UseCaseBinder",
+      "kind": "dependency",
       "refs": {
-        "bond": "structural"
+        "bond": "uses"
       },
       "to": "driftspec@ds@bind::FieldBinder"
     },
     {
-      "from": "driftspec@ds@bind::StateBinder",
+      "from": "driftspec@ds@bind::UseCaseBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::AnnotationBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::UseCaseBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::TypeBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::UseCaseBinder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@bind::SignatureBinder"
+    },
+    {
+      "from": "driftspec@ds@bind::UseCaseBinder",
       "kind": "aggregation",
       "label": "annotations_",
       "refs": {
@@ -710,23 +1085,7 @@
       "to": "driftspec@ds@bind::AnnotationBinder"
     },
     {
-      "from": "driftspec@ds@bind::StateBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::FieldBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::StateBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::AnnotationBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::StateBinder",
+      "from": "driftspec@ds@bind::UseCaseBinder",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
@@ -735,38 +1094,12 @@
     },
     {
       "from": "driftspec@ds@bind::UseCaseBinder",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::INodeBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::UseCaseBinder",
       "kind": "aggregation",
       "label": "fields_",
       "refs": {
         "bond": "structural"
       },
       "to": "driftspec@ds@bind::FieldBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::UseCaseBinder",
-      "kind": "aggregation",
-      "label": "annotations_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::AnnotationBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::UseCaseBinder",
-      "kind": "aggregation",
-      "label": "types_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::TypeBinder"
     },
     {
       "from": "driftspec@ds@bind::UseCaseBinder",
@@ -779,345 +1112,12 @@
     },
     {
       "from": "driftspec@ds@bind::UseCaseBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::FieldBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::UseCaseBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::AnnotationBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::UseCaseBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::TypeBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::UseCaseBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::SignatureBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::UseCaseBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::BindContext"
-    },
-    {
-      "from": "driftspec@ds@bind::ClassBinder",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::INodeBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::ClassBinder",
-      "kind": "aggregation",
-      "label": "fields_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::FieldBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::ClassBinder",
-      "kind": "aggregation",
-      "label": "annotations_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::AnnotationBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::ClassBinder",
-      "kind": "aggregation",
-      "label": "extensions_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::ExtensionBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::ClassBinder",
-      "kind": "aggregation",
-      "label": "members_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::MemberBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::ClassBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::FieldBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::ClassBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::AnnotationBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::ClassBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::ExtensionBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::ClassBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::MemberBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::ClassBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::BindContext"
-    },
-    {
-      "from": "driftspec@ds@bind::FunctionBinder",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::INodeBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::FunctionBinder",
-      "kind": "aggregation",
-      "label": "signatures_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::SignatureBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::FunctionBinder",
-      "kind": "aggregation",
-      "label": "bodies_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::MemberBodyBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::FunctionBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::SignatureBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::FunctionBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::MemberBodyBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::FunctionBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::BindContext"
-    },
-    {
-      "from": "driftspec@ds@bind::MemberBinder",
       "kind": "aggregation",
       "label": "types_",
       "refs": {
         "bond": "structural"
       },
       "to": "driftspec@ds@bind::TypeBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::MemberBinder",
-      "kind": "aggregation",
-      "label": "signatures_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::SignatureBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::MemberBinder",
-      "kind": "aggregation",
-      "label": "bodies_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::MemberBodyBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::MemberBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::TypeBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::MemberBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::SignatureBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::MemberBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::MemberBodyBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::MemberBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::BindContext"
-    },
-    {
-      "from": "driftspec@ds@bind::MemberBodyBinder",
-      "kind": "aggregation",
-      "label": "fields_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::FieldBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::MemberBodyBinder",
-      "kind": "aggregation",
-      "label": "annotations_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::AnnotationBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::MemberBodyBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::FieldBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::MemberBodyBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::AnnotationBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::MemberBodyBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::BindContext"
-    },
-    {
-      "from": "driftspec@ds@bind::SequenceBinder",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::INodeBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::SequenceBinder",
-      "kind": "aggregation",
-      "label": "fields_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::FieldBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::SequenceBinder",
-      "kind": "aggregation",
-      "label": "annotations_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::AnnotationBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::SequenceBinder",
-      "kind": "aggregation",
-      "label": "types_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@bind::TypeBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::SequenceBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::FieldBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::SequenceBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::AnnotationBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::SequenceBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::TypeBinder"
-    },
-    {
-      "from": "driftspec@ds@bind::SequenceBinder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@bind::BindContext"
     }
   ],
   "ir": 1,

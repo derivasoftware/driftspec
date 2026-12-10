@@ -59,6 +59,50 @@ TEST_F(TestModel, ASecondDeclarationIsReportedExceptForReopenableScopes) {
   EXPECT_NE(model.findings().back().message.find("first at a.ds:1"), std::string::npos);
 }
 
+TEST_F(TestModel, AReopenedBoxIsWhereTheDeclarationWithItsFieldsIs) {
+  // DS-349: the box is located where it says something of itself, whichever of its files is read first
+  Entity plain = entity(Kind::Module, "p@m", "p@");
+  Entity said = entity(Kind::Module, "p@m", "p@");
+  said.location = {"b.ds", 2, 3};
+  said.fields["language"] = "python";
+  model.declare(plain);
+  model.relate({"contains", "p", "p@m", plain.location, ""});
+  model.declare(said);
+  EXPECT_EQ(model.find("p@m")->location.file, "b.ds");
+  EXPECT_EQ(model.index().to("p@m").front().location.file, "b.ds");  // what holds it holds it there
+
+  Model other{metamodel};
+  other.declare(said);
+  other.declare(plain);
+  EXPECT_EQ(other.find("p@m")->location.file, "b.ds");
+
+  Model neither{metamodel};  // nothing said in either: the first by path stays
+  Entity second = entity(Kind::Module, "p@m", "p@");
+  second.location = {"b.ds", 1, 1};
+  neither.declare(entity(Kind::Module, "p@m", "p@"));
+  neither.declare(second);
+  EXPECT_EQ(neither.find("p@m")->location.file, "a.ds");
+}
+
+TEST_F(TestModel, RelationsAreOrderedBySourceKeepingWhatOneSourceStates) {
+  // DS-349: the files' order decided a relation's place among another source's; what one source states keeps its order
+  // p@n is a class, written in one place: its order stands; p@m is a module, reopened anywhere: by where it goes
+  model.declare(entity(Kind::Module, "p@m", "p@"));
+  model.declare(entity(Kind::Class, "p@n", "p@"));
+  model.relate({"contains", "p@n", "p@n::z", {"b.ds", 1, 1}, ""});
+  model.relate({"contains", "p@n", "p@n::a", {"b.ds", 2, 1}, ""});
+  model.relate({"contains", "p@m", "p@m::Z", {"c.ds", 1, 1}, ""});
+  model.relate({"contains", "p@m", "p@m::A", {"a.ds", 2, 1}, ""});
+  model.orderRelations();
+  const std::vector<Relation> all = model.index().all();
+  ASSERT_EQ(all.size(), 4u);
+  EXPECT_EQ(all[0].to, "p@m::A");
+  EXPECT_EQ(all[1].to, "p@m::Z");
+  EXPECT_EQ(all[2].to, "p@n::z");
+  EXPECT_EQ(all[3].to, "p@n::a");
+  EXPECT_EQ(model.index().from("p@m").front().to, "p@m::A");  // the index follows the new order
+}
+
 TEST_F(TestModel, ARenameCarriesMembersAndRelations) {
   model.declare(entity(Kind::Sequence, "p@m::run::sequence", "p@m"));
   model.declare(entity(Kind::Message, "p@m::run::sequence::m0", "p@m::run::sequence"));

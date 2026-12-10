@@ -1,22 +1,6 @@
 {
   "edges": [
     {
-      "from": "driftspec@ds@scene::RuleView",
-      "kind": "composition",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@scene::BreachView"
-    },
-    {
-      "from": "driftspec@ds@scene::Requirement",
-      "kind": "composition",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@scene::Outcome"
-    },
-    {
       "from": "driftspec@ds@scene::Behaviour",
       "kind": "composition",
       "refs": {
@@ -25,84 +9,44 @@
       "to": "driftspec@ds@scene::Call"
     },
     {
-      "from": "driftspec@ds@scene::Node",
-      "kind": "composition",
+      "from": "driftspec@ds@scene::BehaviourLayer",
+      "kind": "inheritance",
       "refs": {
         "bond": "structural"
       },
-      "to": "driftspec@ds@scene::Box"
+      "to": "driftspec@ds@scene::ILayer"
     },
     {
-      "from": "driftspec@ds@scene::SceneDocument",
-      "kind": "composition",
+      "from": "driftspec@ds@scene::BehaviourLayer",
+      "kind": "dependency",
       "refs": {
-        "bond": "structural"
+        "bond": "uses"
       },
-      "to": "driftspec@ds@scene::Node"
+      "to": "driftspec@ds@scene::Map"
     },
     {
-      "from": "driftspec@ds@scene::SceneDocument",
-      "kind": "composition",
+      "from": "driftspec@ds@scene::BehaviourLayer",
+      "kind": "dependency",
       "refs": {
-        "bond": "structural"
+        "bond": "uses"
       },
-      "to": "driftspec@ds@scene::Box"
+      "to": "driftspec@ds@scene::SceneDocument"
     },
     {
-      "from": "driftspec@ds@scene::SceneDocument",
-      "kind": "composition",
+      "from": "driftspec@ds@scene::BehaviourLayer",
+      "kind": "aggregation",
       "refs": {
         "bond": "structural"
       },
-      "to": "driftspec@ds@scene::Link"
+      "to": "driftspec@ds@scene::Map"
     },
     {
-      "from": "driftspec@ds@scene::SceneDocument",
-      "kind": "composition",
+      "from": "driftspec@ds@scene::ILayer",
+      "kind": "dependency",
       "refs": {
-        "bond": "structural"
+        "bond": "uses"
       },
-      "to": "driftspec@ds@scene::DiagramView"
-    },
-    {
-      "from": "driftspec@ds@scene::SceneDocument",
-      "kind": "composition",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@scene::Behaviour"
-    },
-    {
-      "from": "driftspec@ds@scene::SceneDocument",
-      "kind": "composition",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@scene::Tour"
-    },
-    {
-      "from": "driftspec@ds@scene::SceneDocument",
-      "kind": "composition",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@scene::Requirement"
-    },
-    {
-      "from": "driftspec@ds@scene::SceneDocument",
-      "kind": "composition",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@scene::Verification"
-    },
-    {
-      "from": "driftspec@ds@scene::SceneDocument",
-      "kind": "composition",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@scene::RuleView"
+      "to": "driftspec@ds@scene::SceneDocument"
     },
     {
       "from": "driftspec@ds@scene::IScene",
@@ -129,124 +73,28 @@
       "to": "driftspec@ds@scene::Node"
     },
     {
-      "from": "driftspec@ds@scene::ILayer",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@scene::SceneDocument"
-    },
-    {
-      "from": "driftspec@ds@scene::layers",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@scene::Map"
-    },
-    {
-      "from": "driftspec@ds@scene::layers",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@scene::ILayer"
-    },
-    {
-      "from": "driftspec@ds@scene::StructureLayer",
-      "kind": "inheritance",
+      "from": "driftspec@ds@scene::Node",
+      "kind": "composition",
       "refs": {
         "bond": "structural"
       },
-      "to": "driftspec@ds@scene::ILayer"
+      "to": "driftspec@ds@scene::Box"
     },
     {
-      "from": "driftspec@ds@scene::StructureLayer",
-      "kind": "aggregation",
+      "from": "driftspec@ds@scene::Requirement",
+      "kind": "composition",
       "refs": {
         "bond": "structural"
       },
-      "to": "driftspec@ds@scene::Map"
+      "to": "driftspec@ds@scene::Outcome"
     },
     {
-      "from": "driftspec@ds@scene::StructureLayer",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@scene::Map"
-    },
-    {
-      "from": "driftspec@ds@scene::StructureLayer",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@scene::SceneDocument"
-    },
-    {
-      "from": "driftspec@ds@scene::BehaviourLayer",
-      "kind": "inheritance",
+      "from": "driftspec@ds@scene::RuleView",
+      "kind": "composition",
       "refs": {
         "bond": "structural"
       },
-      "to": "driftspec@ds@scene::ILayer"
-    },
-    {
-      "from": "driftspec@ds@scene::BehaviourLayer",
-      "kind": "aggregation",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@scene::Map"
-    },
-    {
-      "from": "driftspec@ds@scene::BehaviourLayer",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@scene::Map"
-    },
-    {
-      "from": "driftspec@ds@scene::BehaviourLayer",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@scene::SceneDocument"
-    },
-    {
-      "from": "driftspec@ds@scene::TraceLayer",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@scene::ILayer"
-    },
-    {
-      "from": "driftspec@ds@scene::TraceLayer",
-      "kind": "aggregation",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@scene::Map"
-    },
-    {
-      "from": "driftspec@ds@scene::TraceLayer",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@scene::Map"
-    },
-    {
-      "from": "driftspec@ds@scene::TraceLayer",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@scene::SceneDocument"
+      "to": "driftspec@ds@scene::BreachView"
     },
     {
       "from": "driftspec@ds@scene::RulesLayer",
@@ -255,14 +103,6 @@
         "bond": "structural"
       },
       "to": "driftspec@ds@scene::ILayer"
-    },
-    {
-      "from": "driftspec@ds@scene::RulesLayer",
-      "kind": "aggregation",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@scene::Map"
     },
     {
       "from": "driftspec@ds@scene::RulesLayer",
@@ -279,6 +119,14 @@
         "bond": "uses"
       },
       "to": "driftspec@ds@scene::SceneDocument"
+    },
+    {
+      "from": "driftspec@ds@scene::RulesLayer",
+      "kind": "aggregation",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@scene::Map"
     },
     {
       "from": "driftspec@ds@scene::Scene",
@@ -298,11 +146,19 @@
     },
     {
       "from": "driftspec@ds@scene::Scene",
-      "kind": "composition",
+      "kind": "dependency",
       "refs": {
-        "bond": "structural"
+        "bond": "uses"
       },
-      "to": "driftspec@ds@scene::Map"
+      "to": "driftspec@ds@scene::SceneDocument"
+    },
+    {
+      "from": "driftspec@ds@scene::Scene",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@scene::ILayer"
     },
     {
       "from": "driftspec@ds@scene::Scene",
@@ -314,6 +170,102 @@
     },
     {
       "from": "driftspec@ds@scene::Scene",
+      "kind": "composition",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@scene::Map"
+    },
+    {
+      "from": "driftspec@ds@scene::SceneDocument",
+      "kind": "composition",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@scene::Behaviour"
+    },
+    {
+      "from": "driftspec@ds@scene::SceneDocument",
+      "kind": "composition",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@scene::DiagramView"
+    },
+    {
+      "from": "driftspec@ds@scene::SceneDocument",
+      "kind": "composition",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@scene::Box"
+    },
+    {
+      "from": "driftspec@ds@scene::SceneDocument",
+      "kind": "composition",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@scene::Link"
+    },
+    {
+      "from": "driftspec@ds@scene::SceneDocument",
+      "kind": "composition",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@scene::Node"
+    },
+    {
+      "from": "driftspec@ds@scene::SceneDocument",
+      "kind": "composition",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@scene::Requirement"
+    },
+    {
+      "from": "driftspec@ds@scene::SceneDocument",
+      "kind": "composition",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@scene::RuleView"
+    },
+    {
+      "from": "driftspec@ds@scene::SceneDocument",
+      "kind": "composition",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@scene::Tour"
+    },
+    {
+      "from": "driftspec@ds@scene::SceneDocument",
+      "kind": "composition",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@scene::Verification"
+    },
+    {
+      "from": "driftspec@ds@scene::StructureLayer",
+      "kind": "inheritance",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@scene::ILayer"
+    },
+    {
+      "from": "driftspec@ds@scene::StructureLayer",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@scene::Map"
+    },
+    {
+      "from": "driftspec@ds@scene::StructureLayer",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
@@ -321,7 +273,55 @@
       "to": "driftspec@ds@scene::SceneDocument"
     },
     {
-      "from": "driftspec@ds@scene::Scene",
+      "from": "driftspec@ds@scene::StructureLayer",
+      "kind": "aggregation",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@scene::Map"
+    },
+    {
+      "from": "driftspec@ds@scene::TraceLayer",
+      "kind": "inheritance",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@scene::ILayer"
+    },
+    {
+      "from": "driftspec@ds@scene::TraceLayer",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@scene::Map"
+    },
+    {
+      "from": "driftspec@ds@scene::TraceLayer",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@scene::SceneDocument"
+    },
+    {
+      "from": "driftspec@ds@scene::TraceLayer",
+      "kind": "aggregation",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@scene::Map"
+    },
+    {
+      "from": "driftspec@ds@scene::layers",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@scene::Map"
+    },
+    {
+      "from": "driftspec@ds@scene::layers",
       "kind": "dependency",
       "refs": {
         "bond": "uses"

@@ -2876,40 +2876,12 @@
         "column": 5,
         "end": {
           "column": 6,
-          "line": 8
+          "line": 12
         },
         "file": "small/small.ds",
-        "line": 5
+        "line": 9
       },
-      "to": "p@m::Leaf"
-    },
-    {
-      "from": "p@m::Leaf",
-      "kind": "contains",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 29,
-          "line": 6
-        },
-        "file": "small/small.ds",
-        "line": 6
-      },
-      "to": "p@m::Leaf::work"
-    },
-    {
-      "from": "p@m::Leaf",
-      "kind": "contains",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 23,
-          "line": 7
-        },
-        "file": "small/small.ds",
-        "line": 7
-      },
-      "to": "p@m::Leaf::step"
+      "to": "p@m::A"
     },
     {
       "from": "p@m",
@@ -2918,12 +2890,68 @@
         "column": 5,
         "end": {
           "column": 6,
-          "line": 12
+          "line": 20
         },
         "file": "small/small.ds",
-        "line": 9
+        "line": 18
       },
-      "to": "p@m::A"
+      "to": "p@m::A::run::sequence"
+    },
+    {
+      "from": "p@m",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 17
+        },
+        "file": "small/small.ds",
+        "line": 13
+      },
+      "to": "p@m::B"
+    },
+    {
+      "from": "p@m",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 25
+        },
+        "file": "small/small.ds",
+        "line": 21
+      },
+      "to": "p@m::B::run::sequence"
+    },
+    {
+      "from": "p@m",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 8
+        },
+        "file": "small/small.ds",
+        "line": 5
+      },
+      "to": "p@m::Leaf"
+    },
+    {
+      "from": "p@m",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 33
+        },
+        "file": "small/small.ds",
+        "line": 26
+      },
+      "to": "p@m::Leaf::work::sequence"
     },
     {
       "from": "p@m::A",
@@ -2954,18 +2982,75 @@
       "to": "p@m::A::run"
     },
     {
-      "from": "p@m",
+      "from": "p@m::A::leaf",
+      "kind": "owns",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 19,
+          "line": 10
+        },
+        "file": "small/small.ds",
+        "line": 10
+      },
+      "multiplicity": "1",
+      "to": "p@m::Leaf"
+    },
+    {
+      "from": "p@m::A::run::sequence",
       "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 35,
+          "line": 19
+        },
+        "file": "small/small.ds",
+        "line": 19
+      },
+      "to": "p@m::A::run::sequence::m0"
+    },
+    {
+      "from": "p@m::A::run::sequence",
+      "kind": "behaviour-of",
       "location": {
         "column": 5,
         "end": {
           "column": 6,
-          "line": 17
+          "line": 20
         },
         "file": "small/small.ds",
-        "line": 13
+        "line": 18
       },
-      "to": "p@m::B"
+      "to": "p@m::A::run"
+    },
+    {
+      "from": "p@m::A::run::sequence::m0",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 35,
+          "line": 19
+        },
+        "file": "small/small.ds",
+        "line": 19
+      },
+      "to": "p@m::Leaf::work"
+    },
+    {
+      "from": "p@m::A::run::sequence::m0",
+      "kind": "expands-to",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 35,
+          "line": 19
+        },
+        "file": "small/small.ds",
+        "line": 19
+      },
+      "to": "p@m::Leaf::work::sequence"
     },
     {
       "from": "p@m::B",
@@ -3010,46 +3095,19 @@
       "to": "p@m::B::run"
     },
     {
-      "from": "p@m",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 20
-        },
-        "file": "small/small.ds",
-        "line": 18
-      },
-      "to": "p@m::A::run::sequence"
-    },
-    {
-      "from": "p@m::A::run::sequence",
-      "kind": "contains",
+      "from": "p@m::B::leaf",
+      "kind": "owns",
       "location": {
         "column": 7,
         "end": {
-          "column": 35,
-          "line": 19
+          "column": 19,
+          "line": 14
         },
         "file": "small/small.ds",
-        "line": 19
+        "line": 14
       },
-      "to": "p@m::A::run::sequence::m0"
-    },
-    {
-      "from": "p@m",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 25
-        },
-        "file": "small/small.ds",
-        "line": 21
-      },
-      "to": "p@m::B::run::sequence"
+      "multiplicity": "1",
+      "to": "p@m::Leaf"
     },
     {
       "from": "p@m::B::run::sequence",
@@ -3094,18 +3152,102 @@
       "to": "p@m::B::run::sequence::m2"
     },
     {
-      "from": "p@m",
-      "kind": "contains",
+      "from": "p@m::B::run::sequence",
+      "kind": "behaviour-of",
       "location": {
         "column": 5,
         "end": {
           "column": 6,
-          "line": 33
+          "line": 25
         },
         "file": "small/small.ds",
-        "line": 26
+        "line": 21
+      },
+      "to": "p@m::B::run"
+    },
+    {
+      "from": "p@m::B::run::sequence::m0",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 35,
+          "line": 22
+        },
+        "file": "small/small.ds",
+        "line": 22
+      },
+      "to": "p@m::Leaf::work"
+    },
+    {
+      "from": "p@m::B::run::sequence::m0",
+      "kind": "expands-to",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 35,
+          "line": 22
+        },
+        "file": "small/small.ds",
+        "line": 22
       },
       "to": "p@m::Leaf::work::sequence"
+    },
+    {
+      "from": "p@m::B::run::sequence::m2",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 30,
+          "line": 24
+        },
+        "file": "small/small.ds",
+        "line": 24
+      },
+      "to": "p@m::Leaf::work"
+    },
+    {
+      "from": "p@m::B::run::sequence::m2",
+      "kind": "expands-to",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 30,
+          "line": 24
+        },
+        "file": "small/small.ds",
+        "line": 24
+      },
+      "to": "p@m::Leaf::work::sequence"
+    },
+    {
+      "from": "p@m::Leaf",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 29,
+          "line": 6
+        },
+        "file": "small/small.ds",
+        "line": 6
+      },
+      "to": "p@m::Leaf::work"
+    },
+    {
+      "from": "p@m::Leaf",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 23,
+          "line": 7
+        },
+        "file": "small/small.ds",
+        "line": 7
+      },
+      "to": "p@m::Leaf::step"
     },
     {
       "from": "p@m::Leaf::work::sequence",
@@ -3134,6 +3276,34 @@
         "line": 28
       },
       "to": "p@m::Leaf::work::sequence::f0"
+    },
+    {
+      "from": "p@m::Leaf::work::sequence",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 19,
+          "line": 32
+        },
+        "file": "small/small.ds",
+        "line": 32
+      },
+      "to": "p@m::Leaf::work::sequence::m3"
+    },
+    {
+      "from": "p@m::Leaf::work::sequence",
+      "kind": "behaviour-of",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 33
+        },
+        "file": "small/small.ds",
+        "line": 26
+      },
+      "to": "p@m::Leaf::work"
     },
     {
       "from": "p@m::Leaf::work::sequence::f0",
@@ -3176,176 +3346,6 @@
         "line": 30
       },
       "to": "p@m::Leaf::work::sequence::m2"
-    },
-    {
-      "from": "p@m::Leaf::work::sequence",
-      "kind": "contains",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 19,
-          "line": 32
-        },
-        "file": "small/small.ds",
-        "line": 32
-      },
-      "to": "p@m::Leaf::work::sequence::m3"
-    },
-    {
-      "from": "p@m::A::leaf",
-      "kind": "owns",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 19,
-          "line": 10
-        },
-        "file": "small/small.ds",
-        "line": 10
-      },
-      "multiplicity": "1",
-      "to": "p@m::Leaf"
-    },
-    {
-      "from": "p@m::B::leaf",
-      "kind": "owns",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 19,
-          "line": 14
-        },
-        "file": "small/small.ds",
-        "line": 14
-      },
-      "multiplicity": "1",
-      "to": "p@m::Leaf"
-    },
-    {
-      "from": "p@m::A::run::sequence",
-      "kind": "behaviour-of",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 20
-        },
-        "file": "small/small.ds",
-        "line": 18
-      },
-      "to": "p@m::A::run"
-    },
-    {
-      "from": "p@m::B::run::sequence",
-      "kind": "behaviour-of",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 25
-        },
-        "file": "small/small.ds",
-        "line": 21
-      },
-      "to": "p@m::B::run"
-    },
-    {
-      "from": "p@m::Leaf::work::sequence",
-      "kind": "behaviour-of",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 33
-        },
-        "file": "small/small.ds",
-        "line": 26
-      },
-      "to": "p@m::Leaf::work"
-    },
-    {
-      "from": "p@m::A::run::sequence::m0",
-      "kind": "calls",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 35,
-          "line": 19
-        },
-        "file": "small/small.ds",
-        "line": 19
-      },
-      "to": "p@m::Leaf::work"
-    },
-    {
-      "from": "p@m::A::run::sequence::m0",
-      "kind": "expands-to",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 35,
-          "line": 19
-        },
-        "file": "small/small.ds",
-        "line": 19
-      },
-      "to": "p@m::Leaf::work::sequence"
-    },
-    {
-      "from": "p@m::B::run::sequence::m0",
-      "kind": "calls",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 35,
-          "line": 22
-        },
-        "file": "small/small.ds",
-        "line": 22
-      },
-      "to": "p@m::Leaf::work"
-    },
-    {
-      "from": "p@m::B::run::sequence::m0",
-      "kind": "expands-to",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 35,
-          "line": 22
-        },
-        "file": "small/small.ds",
-        "line": 22
-      },
-      "to": "p@m::Leaf::work::sequence"
-    },
-    {
-      "from": "p@m::B::run::sequence::m2",
-      "kind": "calls",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 30,
-          "line": 24
-        },
-        "file": "small/small.ds",
-        "line": 24
-      },
-      "to": "p@m::Leaf::work"
-    },
-    {
-      "from": "p@m::B::run::sequence::m2",
-      "kind": "expands-to",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 30,
-          "line": 24
-        },
-        "file": "small/small.ds",
-        "line": 24
-      },
-      "to": "p@m::Leaf::work::sequence"
     },
     {
       "from": "p@m::Leaf::work::sequence::m0",

@@ -84,7 +84,20 @@ const Entity& Model::declare(Entity entity) {
   // a package or a module reopens only one of its own kind: a box of another kind of the same name is a second
   // declaration, not more of the first (DS-615, audit SIN-05: a module merged into an interface lost its kind)
   const bool reopenable = (entity.kind == Kind::Package || entity.kind == Kind::Module) && existing.kind == entity.kind;
-  if (!reopenable) reportDuplicate(entity, entity.id, existing);
+  if (!reopenable) {
+    reportDuplicate(entity, entity.id, existing);
+    return existing;
+  }
+  // a box reopened in several files is where the declaration that says something of it is (its fields), else the
+  // first by path: which file is read first no longer decides it on its own (DS-349)
+  if (existing.fields.empty() && !entity.fields.empty()) {
+    existing.location = entity.location;
+    // what holds it holds it where it is: the containment moves with it
+    const auto reaching = indexed_.to.find(existing.id);
+    if (reaching != indexed_.to.end())
+      for (const std::size_t position : reaching->second)
+        if (relations_[position].kind == "contains") relations_[position].location = entity.location;
+  }
   return existing;
 }
 
@@ -257,6 +270,24 @@ void Model::withdrawEchoes(const std::set<std::string>& broken) {
                                           (broken.count(f.location.file) || f.code == "W-REF-UNDECLARED");
                                  }),
                   findings_.end());
+}
+
+void Model::orderRelations() {
+  // the files are read in the order of their paths: a relation's place followed it, so a renamed file moved edges in a
+  // drawing and lines in an export. By source; a package or a module reopens in several files, so what leaves it is
+  // ordered by where it goes too; any other source is written in one place and keeps the order it states (the steps of
+  // a sequence, the members of a class) (DS-349)
+  std::set<std::string_view> boxes;  // what reopens: read once, not once a comparison
+  for (const auto& pair : entities_)
+    if (pair.second.kind == Kind::Package || pair.second.kind == Kind::Module) boxes.insert(pair.first);
+  const auto reopens = [&boxes](const std::string& id) { return boxes.count(id) > 0; };
+  std::stable_sort(relations_.begin(), relations_.end(), [&reopens](const Relation& a, const Relation& b) {
+    if (a.from != b.from) return a.from < b.from;
+    if (!reopens(a.from)) return false;
+    if (a.to != b.to) return a.to < b.to;
+    return a.kind < b.kind;
+  });
+  indexAgain();
 }
 
 void Model::sortFindings() {

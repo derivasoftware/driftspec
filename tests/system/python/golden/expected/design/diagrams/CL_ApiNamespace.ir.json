@@ -1,28 +1,20 @@
 {
   "edges": [
     {
-      "from": "driftspec@ds@api::Workspace",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@api::Output"
-    },
-    {
-      "from": "driftspec@ds@api::Api",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@api::Output"
-    },
-    {
       "from": "driftspec@ds@api::Api",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
       },
       "to": "driftspec@ds@api::Workspace"
+    },
+    {
+      "from": "driftspec@ds@api::Api",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@api::Output"
     },
     {
       "from": "driftspec@ds@api::Browser",
@@ -31,6 +23,14 @@
         "bond": "uses"
       },
       "to": "driftspec@ds@api::Workspace"
+    },
+    {
+      "from": "driftspec@ds@api::Workspace",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@api::Output"
     }
   ],
   "ir": 1,

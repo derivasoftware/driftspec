@@ -1,6 +1,249 @@
 {
   "edges": [
     {
+      "from": "driftspec@ds@check::ACheck",
+      "kind": "inheritance",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::IStep"
+    },
+    {
+      "from": "driftspec@ds@check::ACheck",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Context"
+    },
+    {
+      "from": "driftspec@ds@check::BehaviourTyping",
+      "kind": "inheritance",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::IStep"
+    },
+    {
+      "from": "driftspec@ds@check::BehaviourTyping",
+      "kind": "aggregation",
+      "label": "context_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Context"
+    },
+    {
+      "from": "driftspec@ds@check::BehaviourTyping",
+      "kind": "aggregation",
+      "label": "resolver_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Resolver"
+    },
+    {
+      "from": "driftspec@ds@check::BehaviourTyping",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Context"
+    },
+    {
+      "from": "driftspec@ds@check::CallOrder",
+      "kind": "inheritance",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::ACheck"
+    },
+    {
+      "from": "driftspec@ds@check::CallOrder",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Context"
+    },
+    {
+      "from": "driftspec@ds@check::Checker",
+      "kind": "inheritance",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::IChecker"
+    },
+    {
+      "from": "driftspec@ds@check::Checker",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::IStep"
+    },
+    {
+      "from": "driftspec@ds@check::Checker",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Resolver"
+    },
+    {
+      "from": "driftspec@ds@check::Checker",
+      "kind": "composition",
+      "label": "resolver_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Resolver"
+    },
+    {
+      "from": "driftspec@ds@check::Checker",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Context"
+    },
+    {
+      "from": "driftspec@ds@check::Checker",
+      "kind": "aggregation",
+      "label": "steps_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::IStep"
+    },
+    {
+      "from": "driftspec@ds@check::Context",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Resolver"
+    },
+    {
+      "from": "driftspec@ds@check::Context",
+      "kind": "aggregation",
+      "label": "resolver_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Resolver"
+    },
+    {
+      "from": "driftspec@ds@check::ContractCheck",
+      "kind": "inheritance",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::ACheck"
+    },
+    {
+      "from": "driftspec@ds@check::ContractCheck",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Context"
+    },
+    {
+      "from": "driftspec@ds@check::ContractCheck",
+      "kind": "aggregation",
+      "label": "context_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Context"
+    },
+    {
+      "from": "driftspec@ds@check::ContractCheck",
+      "kind": "aggregation",
+      "label": "resolver_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Resolver"
+    },
+    {
+      "from": "driftspec@ds@check::DependencyCheck",
+      "kind": "inheritance",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::ACheck"
+    },
+    {
+      "from": "driftspec@ds@check::DependencyCheck",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Context"
+    },
+    {
+      "from": "driftspec@ds@check::DependencyCheck",
+      "kind": "aggregation",
+      "label": "context_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Context"
+    },
+    {
+      "from": "driftspec@ds@check::DependencyCheck",
+      "kind": "aggregation",
+      "label": "resolver_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Resolver"
+    },
+    {
+      "from": "driftspec@ds@check::Derivation",
+      "kind": "inheritance",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::IStep"
+    },
+    {
+      "from": "driftspec@ds@check::Derivation",
+      "kind": "aggregation",
+      "label": "context_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Context"
+    },
+    {
+      "from": "driftspec@ds@check::Derivation",
+      "kind": "aggregation",
+      "label": "resolver_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Resolver"
+    },
+    {
+      "from": "driftspec@ds@check::Derivation",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Context"
+    },
+    {
+      "from": "driftspec@ds@check::Evaluator",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Resolver"
+    },
+    {
       "from": "driftspec@ds@check::Evaluator",
       "kind": "composition",
       "label": "facts_",
@@ -8,24 +251,6 @@
         "bond": "structural"
       },
       "to": "driftspec@ds@check::Facts"
-    },
-    {
-      "from": "driftspec@ds@check::Evaluator",
-      "kind": "composition",
-      "label": "validator_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::RuleValidator"
-    },
-    {
-      "from": "driftspec@ds@check::Evaluator",
-      "kind": "composition",
-      "label": "strata_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Strata"
     },
     {
       "from": "driftspec@ds@check::Evaluator",
@@ -39,6 +264,24 @@
     {
       "from": "driftspec@ds@check::Evaluator",
       "kind": "composition",
+      "label": "strata_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Strata"
+    },
+    {
+      "from": "driftspec@ds@check::Evaluator",
+      "kind": "composition",
+      "label": "validator_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::RuleValidator"
+    },
+    {
+      "from": "driftspec@ds@check::Evaluator",
+      "kind": "composition",
       "label": "variables_",
       "refs": {
         "bond": "structural"
@@ -46,88 +289,28 @@
       "to": "driftspec@ds@check::Variables"
     },
     {
-      "from": "driftspec@ds@check::Evaluator",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Resolver"
-    },
-    {
-      "from": "driftspec@ds@check::RuleValidator",
-      "kind": "aggregation",
-      "label": "resolver_",
+      "from": "driftspec@ds@check::FailureFlow",
+      "kind": "inheritance",
       "refs": {
         "bond": "structural"
       },
-      "to": "driftspec@ds@check::Resolver"
+      "to": "driftspec@ds@check::IStep"
     },
     {
-      "from": "driftspec@ds@check::RuleValidator",
-      "kind": "aggregation",
-      "label": "facts_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Facts"
-    },
-    {
-      "from": "driftspec@ds@check::RuleValidator",
+      "from": "driftspec@ds@check::FailureFlow",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@check::Resolver"
+      "to": "driftspec@ds@check::Escape"
     },
     {
-      "from": "driftspec@ds@check::RuleValidator",
+      "from": "driftspec@ds@check::FailureFlow",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@check::Facts"
-    },
-    {
-      "from": "driftspec@ds@check::Strata",
-      "kind": "aggregation",
-      "label": "facts_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Facts"
-    },
-    {
-      "from": "driftspec@ds@check::Strata",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Facts"
-    },
-    {
-      "from": "driftspec@ds@check::Solver",
-      "kind": "aggregation",
-      "label": "facts_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Facts"
-    },
-    {
-      "from": "driftspec@ds@check::Solver",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Facts"
-    },
-    {
-      "from": "driftspec@ds@check::Solver",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Variables"
+      "to": "driftspec@ds@check::Context"
     },
     {
       "from": "driftspec@ds@check::IStep",
@@ -138,15 +321,15 @@
       "to": "driftspec@ds@check::Context"
     },
     {
-      "from": "driftspec@ds@check::ACheck",
+      "from": "driftspec@ds@check::LevelCoherence",
       "kind": "inheritance",
       "refs": {
         "bond": "structural"
       },
-      "to": "driftspec@ds@check::IStep"
+      "to": "driftspec@ds@check::ACheck"
     },
     {
-      "from": "driftspec@ds@check::ACheck",
+      "from": "driftspec@ds@check::LevelCoherence",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
@@ -154,33 +337,25 @@
       "to": "driftspec@ds@check::Context"
     },
     {
-      "from": "driftspec@ds@check::Context",
-      "kind": "aggregation",
-      "label": "resolver_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Resolver"
-    },
-    {
-      "from": "driftspec@ds@check::Context",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Resolver"
-    },
-    {
-      "from": "driftspec@ds@check::Checker",
+      "from": "driftspec@ds@check::Linker",
       "kind": "inheritance",
       "refs": {
         "bond": "structural"
       },
-      "to": "driftspec@ds@check::IChecker"
+      "to": "driftspec@ds@check::IStep"
     },
     {
-      "from": "driftspec@ds@check::Checker",
-      "kind": "composition",
+      "from": "driftspec@ds@check::Linker",
+      "kind": "aggregation",
+      "label": "context_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Context"
+    },
+    {
+      "from": "driftspec@ds@check::Linker",
+      "kind": "aggregation",
       "label": "resolver_",
       "refs": {
         "bond": "structural"
@@ -188,27 +363,187 @@
       "to": "driftspec@ds@check::Resolver"
     },
     {
-      "from": "driftspec@ds@check::Checker",
-      "kind": "aggregation",
-      "label": "steps_",
+      "from": "driftspec@ds@check::Linker",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Context"
+    },
+    {
+      "from": "driftspec@ds@check::RuleCheck",
+      "kind": "inheritance",
       "refs": {
         "bond": "structural"
       },
       "to": "driftspec@ds@check::IStep"
     },
     {
-      "from": "driftspec@ds@check::Checker",
+      "from": "driftspec@ds@check::RuleCheck",
+      "kind": "aggregation",
+      "label": "context_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Context"
+    },
+    {
+      "from": "driftspec@ds@check::RuleCheck",
+      "kind": "aggregation",
+      "label": "resolver_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Resolver"
+    },
+    {
+      "from": "driftspec@ds@check::RuleCheck",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
       },
-      "to": "driftspec@ds@check::IStep"
+      "to": "driftspec@ds@check::Context"
     },
     {
-      "from": "driftspec@ds@check::Checker",
+      "from": "driftspec@ds@check::RuleValidator",
       "kind": "dependency",
       "refs": {
         "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Resolver"
+    },
+    {
+      "from": "driftspec@ds@check::RuleValidator",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Facts"
+    },
+    {
+      "from": "driftspec@ds@check::RuleValidator",
+      "kind": "aggregation",
+      "label": "facts_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Facts"
+    },
+    {
+      "from": "driftspec@ds@check::RuleValidator",
+      "kind": "aggregation",
+      "label": "resolver_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Resolver"
+    },
+    {
+      "from": "driftspec@ds@check::Selection",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Step"
+    },
+    {
+      "from": "driftspec@ds@check::Selection",
+      "kind": "association",
+      "label": "steps_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Step"
+    },
+    {
+      "from": "driftspec@ds@check::Solver",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Facts"
+    },
+    {
+      "from": "driftspec@ds@check::Solver",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Variables"
+    },
+    {
+      "from": "driftspec@ds@check::Solver",
+      "kind": "aggregation",
+      "label": "facts_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Facts"
+    },
+    {
+      "from": "driftspec@ds@check::StateRules",
+      "kind": "inheritance",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::ACheck"
+    },
+    {
+      "from": "driftspec@ds@check::StateRules",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Context"
+    },
+    {
+      "from": "driftspec@ds@check::Strata",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Facts"
+    },
+    {
+      "from": "driftspec@ds@check::Strata",
+      "kind": "aggregation",
+      "label": "facts_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Facts"
+    },
+    {
+      "from": "driftspec@ds@check::StructureCheck",
+      "kind": "inheritance",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::ACheck"
+    },
+    {
+      "from": "driftspec@ds@check::StructureCheck",
+      "kind": "dependency",
+      "refs": {
+        "bond": "uses"
+      },
+      "to": "driftspec@ds@check::Context"
+    },
+    {
+      "from": "driftspec@ds@check::StructureCheck",
+      "kind": "aggregation",
+      "label": "context_",
+      "refs": {
+        "bond": "structural"
+      },
+      "to": "driftspec@ds@check::Context"
+    },
+    {
+      "from": "driftspec@ds@check::StructureCheck",
+      "kind": "aggregation",
+      "label": "resolver_",
+      "refs": {
+        "bond": "structural"
       },
       "to": "driftspec@ds@check::Resolver"
     },
@@ -227,341 +562,6 @@
         "bond": "uses"
       },
       "to": "driftspec@ds@check::IStep"
-    },
-    {
-      "from": "driftspec@ds@check::Selection",
-      "kind": "association",
-      "label": "steps_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Step"
-    },
-    {
-      "from": "driftspec@ds@check::Selection",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Step"
-    },
-    {
-      "from": "driftspec@ds@check::Linker",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::IStep"
-    },
-    {
-      "from": "driftspec@ds@check::Linker",
-      "kind": "aggregation",
-      "label": "context_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Context"
-    },
-    {
-      "from": "driftspec@ds@check::Linker",
-      "kind": "aggregation",
-      "label": "resolver_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Resolver"
-    },
-    {
-      "from": "driftspec@ds@check::Linker",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Context"
-    },
-    {
-      "from": "driftspec@ds@check::BehaviourTyping",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::IStep"
-    },
-    {
-      "from": "driftspec@ds@check::BehaviourTyping",
-      "kind": "aggregation",
-      "label": "context_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Context"
-    },
-    {
-      "from": "driftspec@ds@check::BehaviourTyping",
-      "kind": "aggregation",
-      "label": "resolver_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Resolver"
-    },
-    {
-      "from": "driftspec@ds@check::BehaviourTyping",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Context"
-    },
-    {
-      "from": "driftspec@ds@check::ContractCheck",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::ACheck"
-    },
-    {
-      "from": "driftspec@ds@check::ContractCheck",
-      "kind": "aggregation",
-      "label": "context_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Context"
-    },
-    {
-      "from": "driftspec@ds@check::ContractCheck",
-      "kind": "aggregation",
-      "label": "resolver_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Resolver"
-    },
-    {
-      "from": "driftspec@ds@check::ContractCheck",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Context"
-    },
-    {
-      "from": "driftspec@ds@check::Derivation",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::IStep"
-    },
-    {
-      "from": "driftspec@ds@check::Derivation",
-      "kind": "aggregation",
-      "label": "context_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Context"
-    },
-    {
-      "from": "driftspec@ds@check::Derivation",
-      "kind": "aggregation",
-      "label": "resolver_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Resolver"
-    },
-    {
-      "from": "driftspec@ds@check::Derivation",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Context"
-    },
-    {
-      "from": "driftspec@ds@check::StructureCheck",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::ACheck"
-    },
-    {
-      "from": "driftspec@ds@check::StructureCheck",
-      "kind": "aggregation",
-      "label": "context_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Context"
-    },
-    {
-      "from": "driftspec@ds@check::StructureCheck",
-      "kind": "aggregation",
-      "label": "resolver_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Resolver"
-    },
-    {
-      "from": "driftspec@ds@check::StructureCheck",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Context"
-    },
-    {
-      "from": "driftspec@ds@check::LevelCoherence",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::ACheck"
-    },
-    {
-      "from": "driftspec@ds@check::LevelCoherence",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Context"
-    },
-    {
-      "from": "driftspec@ds@check::StateRules",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::ACheck"
-    },
-    {
-      "from": "driftspec@ds@check::StateRules",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Context"
-    },
-    {
-      "from": "driftspec@ds@check::CallOrder",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::ACheck"
-    },
-    {
-      "from": "driftspec@ds@check::CallOrder",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Context"
-    },
-    {
-      "from": "driftspec@ds@check::DependencyCheck",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::ACheck"
-    },
-    {
-      "from": "driftspec@ds@check::DependencyCheck",
-      "kind": "aggregation",
-      "label": "context_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Context"
-    },
-    {
-      "from": "driftspec@ds@check::DependencyCheck",
-      "kind": "aggregation",
-      "label": "resolver_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Resolver"
-    },
-    {
-      "from": "driftspec@ds@check::DependencyCheck",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Context"
-    },
-    {
-      "from": "driftspec@ds@check::RuleCheck",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::IStep"
-    },
-    {
-      "from": "driftspec@ds@check::RuleCheck",
-      "kind": "aggregation",
-      "label": "context_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Context"
-    },
-    {
-      "from": "driftspec@ds@check::RuleCheck",
-      "kind": "aggregation",
-      "label": "resolver_",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::Resolver"
-    },
-    {
-      "from": "driftspec@ds@check::RuleCheck",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Context"
-    },
-    {
-      "from": "driftspec@ds@check::FailureFlow",
-      "kind": "inheritance",
-      "refs": {
-        "bond": "structural"
-      },
-      "to": "driftspec@ds@check::IStep"
-    },
-    {
-      "from": "driftspec@ds@check::FailureFlow",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Context"
-    },
-    {
-      "from": "driftspec@ds@check::FailureFlow",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Escape"
-    },
-    {
-      "from": "driftspec@ds@check::Checker",
-      "kind": "dependency",
-      "refs": {
-        "bond": "uses"
-      },
-      "to": "driftspec@ds@check::Context"
     }
   ],
   "ir": 1,

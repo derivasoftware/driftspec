@@ -29,6 +29,7 @@ module ds {
     if b = driftspec@drift@ds::model::Model::cover
     if b = driftspec@drift@ds::model::Model::withdrawEchoes
     if b = driftspec@drift@ds::model::Model::sortFindings
+    if b = driftspec@drift@ds::model::Model::orderRelations
     if b = driftspec@drift@ds::model::Model::state
     if b = driftspec@drift@ds::model::Model::breach
     if b = driftspec@drift@ds::model::Model::speak
@@ -738,6 +739,33 @@ module ds {
         tests:
           tests/integration/drift/ds/check/test_finding_order.cpp::TestFindingOrder.TheFindingsAndTheCoverageOfADesignAreInTheOrderOfWhereAndWhat
           tests/integration/drift/ds/check/test_finding_order.cpp::TestFindingOrder.TheOrderTheyWereReportedInLeavesNoTrace
+      }
+    }
+
+    requirement REQ-01450-1 {
+      tags: architecture, model
+      status: draft
+      @refines REQ-00001-1
+      title: The same model shall give the same outputs whatever order its files are read in
+      text:
+        Once checked, the model keeps its relations by what they leave; what leaves a package or a module, which reopen
+        in any file, also by where it goes; what leaves anything else keeps the order its one declaration states (the
+        members of a class, the steps of a sequence). A package or a module reopened in several files is where the
+        declaration that writes its fields is, else where the first file by path declares it. The drawings, the export
+        and the answers read the model in that order, so renaming a file changes no output but the name it carries.
+      rationale:
+        Owner, 2026-12-10 (DS-349): measured on design and a lesson read with their files in reverse, 108 of 237 and 36
+        of 92 outputs differed. The linker and the derivations add most relations after binding, in the order of the
+        files, and that order fed the drawings' layout and the export. driftcore's delta needs the same model to give
+        the same facts, or every renamed file reads as a change. One-time cost accepted by the Owner: 1,545 outputs, as the identity gate counts them.
+      verification VER-01451-1 {
+        status: draft
+        title: Integration tests confirm a workspace read with its files in the other order writes the same export and draws the same diagram, and a reopened module is where its language is said
+        method: test
+        tests:
+          tests/integration/drift/ds/api/test_read_order.cpp::TestReadOrder.TheSameModelWritesTheSameExportWhateverOrderItsFilesAreReadIn
+          tests/integration/drift/ds/api/test_read_order.cpp::TestReadOrder.TheSameModelDrawsTheSameDiagramWhateverOrderItsFilesAreReadIn
+          tests/integration/drift/ds/api/test_read_order.cpp::TestReadOrder.AReopenedModuleIsWhereItsLanguageIsSaid
       }
     }
 
@@ -1820,6 +1848,9 @@ module ds {
       + sortFindings() -> void {              // findings and coverage by file, line, code and message: no order of the steps (DS-382)
         @requirement REQ-00193-1
       }
+      + orderRelations() -> void {            // by what they leave; a package's or module's by where they go too: no order of the files (DS-349)
+        @requirement REQ-01450-1
+      }
       + formulas() -> std::map<std::string, Formula> {
         @requirement REQ-00095-2
       }
@@ -1864,6 +1895,9 @@ module ds {
           return existing
         }
         alt a package or a module, opened again / reopened {
+          opt what is kept writes no field and this declaration does / says-more {
+            // it is found where this declaration is, and what holds it holds it there (DS-349)
+          }
         } else / duplicate {
           -> reportDuplicate(entity, entity.id, existing)
         }
@@ -1921,6 +1955,12 @@ module ds {
 
     sequence Model::sortFindings {
       // the findings, then the coverage: by file, then by line, and on one line by code, then by message (DS-382)
+    }
+
+    sequence Model::orderRelations {
+      // by what they leave, as stated; what leaves a package or a module, which reopen in any file, by where it goes
+      // and its kind too (DS-349)
+      -> indexAgain()
     }
 
     sequence Model::tabulate {
