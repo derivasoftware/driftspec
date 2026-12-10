@@ -293,6 +293,23 @@ struct Escape {
   std::string origin;
 };
 
+/// A message of a behaviour as the failure flow reads it on every pass: what it fails with, what the attempts around
+/// it handle, and the operation it calls; none of it changes from one pass to the next, so it is read once (DS-885).
+struct FailureStep {
+  std::string id;
+  std::string fails;
+  std::set<std::string> handled;
+  std::string called;
+};
+
+/// A behaviour the failure flow passes over: its sequence, the operation it is of, and its messages in the order
+/// written (DS-885).
+struct FailureBehaviour {
+  std::string sequence;
+  std::string operation;
+  std::vector<FailureStep> steps;
+};
+
 /// What failures escape each operation, and the path each comes by (DS-188): computed from where a
 /// failure starts (fail) and where it is handled (attempt ... on), up through the calls, until nothing
 /// changes; written on the operation as derived fields, escapes and escape.<failure>.
@@ -315,8 +332,10 @@ class FailureFlow : public IStep {
   std::string callee(const std::string& message) const;
   /// Whether a behaviour's subject is a requirement it tells: a story promises no failure (DDEV-1700).
   bool told(const std::string& subject) const;
+  /// Every behaviour of an operation it reads, with its messages, read once for all the passes (DS-885).
+  std::vector<FailureBehaviour> behaviours() const;
   /// One pass over every operation; whether anything new escaped.
-  bool pass(std::map<std::string, std::map<std::string, Escape>>& out_escapes) const;
+  bool pass(const std::vector<FailureBehaviour>& behaviours, std::map<std::string, std::map<std::string, Escape>>& out_escapes) const;
   void write(const std::map<std::string, std::map<std::string, Escape>>& escapes);
   /// The operations whose behaviour reaches a call into a spec not read, through any call chain (REQ-00961-1): nothing
   /// when no call is unread; else one tree per sequence and a worklist up the callers, linear in the messages.

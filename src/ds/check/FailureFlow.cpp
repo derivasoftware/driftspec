@@ -28,7 +28,8 @@ bool FailureFlow::told(const std::string& subject) const {
 
 std::vector<drift::core::finding::Finding> FailureFlow::run() {
   std::map<std::string, std::map<std::string, Escape>> escapes;  // operation -> failure -> how it escapes
-  while (pass(escapes)) {
+  const std::vector<FailureBehaviour> read = behaviours();       // what no pass changes, read once (DS-885)
+  while (pass(read, escapes)) {
   }
   write(escapes);
   markUnknown();
@@ -104,7 +105,28 @@ std::string FailureFlow::callee(const std::string& message) const {
   return calls.empty() ? "" : calls.front().to;
 }
 
-bool FailureFlow::pass(std::map<std::string, std::map<std::string, Escape>>& out_escapes) const {
+std::vector<FailureBehaviour> FailureFlow::behaviours() const {
+  std::vector<FailureBehaviour> out;
+  for (const auto& pair : model_->entities()) {
+    const model::Entity& seq = pair.second;
+    if (seq.kind != model::Kind::Sequence || seq.expected) continue;
+    std::string operation;
+    for (const auto& r : model_->index().fromOfKind(seq.id, "behaviour-of")) operation = r.to;
+    if (operation.empty() || told(operation)) continue;
+    FailureBehaviour behaviour{seq.id, operation, {}};
+    const model::SequenceTree tree(*model_, seq.id);
+    for (const auto& id : tree.messages()) {
+      const model::Entity* m = model_->find(id);
+      if (!m) continue;
+      behaviour.steps.push_back(FailureStep{id, m->field("fails"), handledAround(id), callee(id)});
+    }
+    out.push_back(std::move(behaviour));
+  }
+  return out;
+}
+
+bool FailureFlow::pass(const std::vector<FailureBehaviour>& behaviours,
+                       std::map<std::string, std::map<std::string, Escape>>& out_escapes) const {
   bool changed = false;
   for (const auto& pair : model_->entities()) {  // what has no behaviour fails as its signature says (DS-189)
     const model::Entity& op = pair.second;
@@ -116,24 +138,17 @@ bool FailureFlow::pass(std::map<std::string, std::map<std::string, Escape>>& out
       changed = true;
     }
   }
-  for (const auto& pair : model_->entities()) {
-    const model::Entity& seq = pair.second;
-    if (seq.kind != model::Kind::Sequence || seq.expected) continue;
-    std::string operation;
-    for (const auto& r : model_->index().fromOfKind(seq.id, "behaviour-of")) operation = r.to;
-    if (operation.empty() || told(operation)) continue;
+  for (const FailureBehaviour& behaviour : behaviours) {
+    const std::string& operation = behaviour.operation;
     auto& own = out_escapes[operation];
-    const model::SequenceTree tree(*model_, seq.id);  // kept: its messages are read while it lives
-    for (const auto& id : tree.messages()) {
-      const model::Entity* m = model_->find(id);
-      if (!m) continue;
-      const std::set<std::string> handled = handledAround(id);
-      const std::string fails = m->field("fails");
+    for (const FailureStep& step : behaviour.steps) {
+      const std::set<std::string>& handled = step.handled;
+      const std::string& fails = step.fails;
       if (!fails.empty() && !handled.count(fails) && !own.count(fails)) {  // it starts here
-        own[fails] = Escape{{operation}, originOf(id, seq.id)};
+        own[fails] = Escape{{operation}, originOf(step.id, behaviour.sequence)};
         changed = true;
       }
-      const std::string called = callee(id);
+      const std::string& called = step.called;
       if (called.empty() || called == operation) continue;
       const auto below = out_escapes.find(called);
       if (below == out_escapes.end()) continue;
