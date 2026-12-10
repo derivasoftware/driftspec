@@ -65,6 +65,7 @@ std::vector<KindSpec> Metamodel::describe(std::vector<KindSpec> kinds) const {  
     k.syntax = syntaxOf(k.kind);
     k.example = exampleOf(k.kind);
     k.category = categoryOf(k.kind);
+    k.ordered = keepsOrder(k.kind);
   }
   return kinds;
 }
@@ -94,6 +95,10 @@ Category Metamodel::categoryOf(Kind kind) {
     default:  // package, module, interface, operation, class, enum, function, method, attribute, operator
       return Category::Structure;
   }
+}
+
+bool Metamodel::keepsOrder(Kind kind) {
+  return kind == Kind::Sequence || kind == Kind::Diagram;  // m0, f0 and 1, 2...: a place, not a name
 }
 
 std::string Metamodel::categoryName(Category category) {
@@ -299,6 +304,11 @@ RelationSpec Metamodel::rel(const std::string& kind, const std::string& meaning,
   return {kind, meaning, std::move(from), std::move(to), {}};
 }
 
+RelationSpec Metamodel::made(RelationSpec relation) {
+  relation.derived = true;
+  return relation;
+}
+
 RelationSpec Metamodel::paired(const std::string& kind, const std::string& meaning, std::vector<std::pair<Kind, Kind>> pairs) {
   std::vector<Kind> from, to;
   for (const auto& [f, t] : pairs) {
@@ -338,14 +348,16 @@ std::vector<RelationSpec> Metamodel::buildRelations() const {
       // a sequence is the behaviour of any of these; a state machine of a class, or of an interface (its navigation) (DS-226)
       paired("behaviour-of", "a sequence or a state machine is the behaviour of its subject",
              {{S, Cl}, {S, F}, {S, Me}, {S, Op}, {S, I}, {S, P}, {S, M}, {S, Uc}, {S, Rq}, {St, Cl}, {St, I}}),
-      rel("calls", "a message calls an operation", {Ms}, {F, Me, Op}),
-      rel("expands-to", "a message expands to the sequence of what it calls, a ref to the story it names", {Ms, Kind::Frame}, {S}),
-      rel("couples-transient", "a behaviour touches a type for the length of a call", {S}, {Cl, E, F, I}),
-      rel("couples-structural", "a behaviour reaches a type through an attribute", {S}, {Cl, E, I}),  // an interface held by refs (DS-209)
-      rel("on", "a transition fires on an operation", {St}, {Me, Op}),
-      rel("does", "a transition runs an operation", {St}, {Me, Op}),
+      made(rel("calls", "a message calls an operation", {Ms}, {F, Me, Op})),
+      made(rel("expands-to", "a message expands to the sequence of what it calls, a ref to the story it names", {Ms, Kind::Frame}, {S})),
+      made(rel("couples-transient", "a behaviour touches a type for the length of a call", {S}, {Cl, E, F, I})),
+      made(rel("couples-structural", "a behaviour reaches a type through an attribute", {S},
+               {Cl, E, I})),  // an interface held by refs (DS-209)
+      made(rel("on", "a transition fires on an operation", {St}, {Me, Op})),
+      made(rel("does", "a transition runs an operation", {St}, {Me, Op})),
       rel("consumes", "a box depends on an interface another box offers (@consumes)", {P, M, Cl}, {I}),
-      rel("sends", "in a scenario written between them, one participant sends a message to another", {P, M, I, Cl}, {P, M, I, Cl, E, F}),
+      made(rel("sends", "in a scenario written between them, one participant sends a message to another", {P, M, I, Cl},
+               {P, M, I, Cl, E, F})),
       rel("refers", "an annotation the language gives no meaning to", {}, {}),
       // what a walkthrough's step shows and lights (DS-468): its own meanings, not one relation with a field
       rel("shows", "a step of a walkthrough shows a diagram", {Kind::Step}, {Kind::Diagram}),

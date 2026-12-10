@@ -162,6 +162,41 @@ module ds {
       never f in driftspec@drift@ds::exporter
     }
 
+    requirement REQ-01307-1 {
+      status: draft
+      @refines SREQ-00006-1
+      title: The exporter shall write the checked model into a driftcore fact base, every entity, relation, finding and open item of coverage, each word with what its metamodel says of it
+      text:
+        The facts hold what the JSON export holds, in the shape every drift tool fills and driftcore's delta reads.
+        Each kind is declared with the perspective its category gives (structure and artefacts static, behaviour
+        dynamic, logic logic, views view) and, for a sequence and a diagram, children kept in the order written,
+        since their messages, frames and steps are named by their place. Each relation is declared with whether the
+        checker makes it (calls, expands-to, couples-transient, couples-structural, sends, on, does) or a file
+        writes it. Each field of a kind is declared with the class its metamodel gives: derived when the checker
+        computes it, prose when it is text, semantic otherwise, and semantic for one the binder sets that no kind
+        declares. Every entity is a fact by its id, of its kind, inside its scope, with its fields and its own name,
+        flags, expectedness and place as fields marked with an @, place cosmetic; the children of a kind kept in
+        order come in the order written. Every relation the index holds is a fact with its multiplicity; so is
+        every finding and every open item of coverage, binding its subject. The frame names driftspec, its version
+        and the roots read; its revision is left empty, for whoever knows the history the files come from.
+      rationale:
+        Owner, 2026-12-11 (DS-1035, step 1 of driftcore-delta-roadmap.md): ds is the first tool to fill the core's
+        fact base; the proof is that the facts equal what ds export writes over driftspec's own design history.
+        Decision 3: the marks are data the metamodel declares (REQ-01308-1) and are read here.
+      tags: export, facts, delta
+    }
+
+    verification VER-01307-1 {
+      status: draft
+      @requirement REQ-01307-1
+      title: Integration tests confirm a checked design's entities, relations, findings and coverage are facts, a sequence's twelve messages in the order written, and the perspectives, ordered kinds, derived relations and field classes as the metamodel says
+      method: test
+      tests:
+        tests/integration/drift/ds/exporter/test_facts_export.cpp::TestFactsExport.EveryEntityRelationAndFindingOfTheModelIsAFact
+        tests/integration/drift/ds/exporter/test_facts_export.cpp::TestFactsExport.ASequencesMessagesComeInTheOrderWritten
+        tests/integration/drift/ds/exporter/test_facts_export.cpp::TestFactsExport.TheMetamodelSaysWhatIsDerivedOrderedAndProse
+    }
+
     rule the-exporter-reads-the-model {
       title: no behaviour of the exporter calls what changes the model, so the exporter reads the model and leaves it as it is
       @requirement REQ-00183-1
@@ -197,6 +232,19 @@ module ds {
       - static walkthroughs(walks: std::vector<model::Walkthrough>, out_sink: driftcore@drift@core::emit::ISink) -> void   // by identity (DS-471)
     }
 
+    // The checked model as facts for driftcore's delta and every reader of a model (DS-1035).
+    class FactsExport {
+      @requirement REQ-00183-1
+      @requirement REQ-01307-1
+      - refs metamodel_: model::Metamodel     // what each kind, relation and field is
+      + FactsExport(metamodel: model::Metamodel)
+      + fill(model: model::Model, roots: std::vector<std::string>, out_facts: driftcore@drift@core::facts::FactBase) -> void
+      - declare(out_facts: driftcore@drift@core::facts::FactBase) -> void   // every kind, relation and field the metamodel names
+      - classOf(kind: model::Kind, key: std::string) -> driftcore@drift@core::facts::FieldClass
+      - static perspective(category: model::Category) -> driftcore@drift@core::facts::Perspective
+      - static place(location: driftcore@drift@core::finding::Location) -> std::string   // file:line:column; "" when nowhere
+    }
+
     // The document is written into the sink lent, field after field in byte order; nothing comes back:
     // the one who lent the sink takes the document (DS-397).
     sequence JsonExport::render {
@@ -219,4 +267,42 @@ module ds {
     }
   }
 }
+}
+
+// What the exporter uses of driftcore's facts module (DS-1035), as driftcore's own design states it.
+package driftcore {
+  package drift {
+    module core {
+      module facts {
+        enum Perspective {
+          Static, Dynamic, Logic, View
+        }
+        enum Containment {
+          Keyed, Ordered
+        }
+        enum FieldClass {
+          Semantic, Prose, Cosmetic, Derived
+        }
+        dataclass Frame {
+          + tool: std::string
+          + engine: std::string
+          + revision: std::string
+          + roots: std::vector<std::string>
+        }
+        class FactBase {
+          + static none() -> std::uint32_t
+          + kind(name: std::string_view, perspective: Perspective, children: Containment) -> std::uint32_t fails InvalidArgument
+          + relationKind(name: std::string_view, derived: bool) -> std::uint32_t fails InvalidArgument
+          + field(kind: std::string_view, name: std::string_view, fieldClass: FieldClass) -> std::uint32_t fails InvalidArgument
+          + entity(key: std::string_view, kind: std::string_view, parent: std::string_view) -> std::uint32_t fails InvalidArgument
+          + value(key: std::string_view, field: std::string_view, text: std::string_view) -> void fails InvalidArgument
+          + relation(kind: std::string_view, from: std::string_view, to: std::string_view, qualifier: std::string_view) -> std::uint32_t fails InvalidArgument
+          + finding(code: std::string_view, severity: std::string_view, subject: std::string_view, bound: std::vector<std::string_view>, message: std::string_view, place: std::string_view) -> std::uint32_t
+          + frame(frame: Frame) -> void
+          + seal() -> void
+          + relationKindNamed(name: std::string_view) -> std::uint32_t
+        }
+      }
+    }
+  }
 }

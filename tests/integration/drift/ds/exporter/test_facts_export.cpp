@@ -1,0 +1,127 @@
+#include <gtest/gtest.h>
+
+#include <string>
+#include <vector>
+
+#include "drift/core/facts/FactBase.hpp"
+#include "drift/core/parse/Parser.hpp"
+#include "drift/ds/bind/Binder.hpp"
+#include "drift/ds/check/Checker.hpp"
+#include "drift/ds/export/FactsExport.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/model/Model.hpp"
+#include "drift/ds/parse/DriftSpecLanguage.hpp"
+
+namespace {
+
+using drift::core::facts::Containment;
+using drift::core::facts::FactBase;
+using drift::core::facts::FieldClass;
+using drift::core::facts::Perspective;
+
+/// A checked design written into a fact base (REQ-01307-1): a class with members and a requirement it satisfies, an
+/// approved requirement nothing realises, an annotation the language does not know, and a sequence of twelve messages,
+/// whose ids m0 to m11 do not sort as written.
+class TestFactsExport : public ::testing::Test {
+ protected:
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+  FactBase facts;
+
+  void SetUp() override {
+    std::string calls;
+    for (int i = 0; i < 12; ++i) calls += "        -> add(" + std::to_string(i) + ")\n";
+    drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+    drift::ds::bind::Binder binder(model, metamodel);
+    const auto file = parser.parseText("shop.ds",
+                                       "package shop {\n  module store {\n"
+                                       "    requirement REQ-00001-1 {\n      title: The cart shall total its lines\n    }\n"
+                                       "    requirement REQ-00002-1 {\n      status: approved\n"
+                                       "      title: The cart shall keep its owner\n    }\n"
+                                       "    class Cart {\n      @requirement REQ-00001-1\n"
+                                       "      - lines: Line\n      - owner: Customer\n"
+                                       "      + total() -> int\n      + add(x: int) -> int\n    }\n"
+                                       "    class Line {\n      @bogus Cart\n    }\n"
+                                       "    sequence Cart::total {\n" +
+                                           calls + "    }\n  }\n}\n");
+    ASSERT_FALSE(file.hasSyntaxErrors) << file.errorDetail;
+    binder.bind(file);
+    drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+    drift::ds::exporter::FactsExport(metamodel).fill(model, {"design"}, facts);
+  }
+};
+
+/// Every entity of the model is a fact by its id, of its kind, inside its scope, with its name and every field it
+/// carries; every relation the index holds is one; so is every finding and every open item of coverage, binding its
+/// subject; the frame names ds and its version (REQ-01307-1).
+TEST_F(TestFactsExport, EveryEntityRelationAndFindingOfTheModelIsAFact) {
+  ASSERT_TRUE(facts.sealed());
+  EXPECT_EQ(facts.entities(), model.entities().size());
+  for (const auto& [id, e] : model.entities()) {
+    const std::uint32_t at = facts.entityOf(id);
+    ASSERT_NE(at, FactBase::none()) << id;
+    EXPECT_EQ(facts.kindName(facts.kindOf(at)), metamodel.nameOf(e.kind)) << id;
+    EXPECT_EQ(facts.parentKey(at), e.scope) << id;
+    EXPECT_EQ(facts.valueOf(at, "@name"), std::string_view(e.name)) << id;
+    for (const auto& [key, value] : e.fields) EXPECT_EQ(facts.valueOf(at, key), std::string_view(value)) << id << " " << key;
+  }
+  EXPECT_EQ(facts.relations(), model.index().all().size());
+  const std::uint32_t satisfies = facts.relationKindNamed("satisfies");
+  ASSERT_EQ(facts.outgoing(satisfies, "shop@store::Cart").size(), 1u);
+  EXPECT_EQ(facts.to(*facts.outgoing(satisfies, "shop@store::Cart").begin()), "REQ-00001-1");
+  EXPECT_EQ(facts.findings(), model.findings().size() + model.coverage().size());
+  bool unrealised = false;
+  bool unknown = false;
+  for (std::uint32_t f = 0; f < facts.findings(); ++f) {
+    if (facts.subject(f).empty()) {
+      EXPECT_TRUE(facts.boundKeys(f).empty());  // the annotation's finding is about no entity
+      unknown = unknown || facts.code(f) == "W-ANNOTATION-UNKNOWN";
+      continue;
+    }
+    EXPECT_EQ(facts.boundKeys(f), std::vector<std::string_view>{facts.subject(f)});
+    unrealised = unrealised || (facts.code(f) == "W-REQ-UNREALISED" && facts.subject(f) == "REQ-00002-1");
+  }
+  EXPECT_TRUE(unrealised);
+  EXPECT_TRUE(unknown);
+  EXPECT_EQ(facts.frame().tool, "driftspec");
+  EXPECT_EQ(facts.frame().engine, metamodel.version());
+  EXPECT_TRUE(facts.frame().revision.empty());  // ds reads files; the revision is whoever read them from a history
+  EXPECT_EQ(facts.frame().roots, std::vector<std::string>{"design"});
+}
+
+/// A sequence keeps its children in the order written: m0 to m11 as the messages are written, where their ids sort m0,
+/// m1, m10, m11, m2 (REQ-01307-1).
+TEST_F(TestFactsExport, ASequencesMessagesComeInTheOrderWritten) {
+  const std::uint32_t sequence = facts.entityOf("shop@store::Cart::total::sequence");
+  ASSERT_NE(sequence, FactBase::none());
+  EXPECT_EQ(facts.childrenOf(facts.kindOf(sequence)), Containment::Ordered);
+  std::vector<std::string> messages;
+  for (const std::uint32_t c : facts.children(sequence)) {
+    if (facts.kindName(facts.kindOf(c)) == "message") messages.emplace_back(facts.key(c));
+  }
+  ASSERT_EQ(messages.size(), 12u);
+  for (int i = 0; i < 12; ++i) EXPECT_EQ(messages[i], "shop@store::Cart::total::sequence::m" + std::to_string(i));
+}
+
+/// What the metamodel says of each word reaches the facts: a class is static and keyed, a sequence dynamic and
+/// ordered; calls is made by the checker and satisfies is written; a message's type is derived, an attribute's is
+/// written; a title is prose and the place an entity is written cosmetic (REQ-01307-1).
+TEST_F(TestFactsExport, TheMetamodelSaysWhatIsDerivedOrderedAndProse) {
+  const std::uint32_t cls = facts.kindNamed("class");
+  EXPECT_EQ(facts.perspectiveOf(cls), Perspective::Static);
+  EXPECT_EQ(facts.childrenOf(cls), Containment::Keyed);
+  EXPECT_EQ(facts.perspectiveOf(facts.kindNamed("sequence")), Perspective::Dynamic);
+  EXPECT_EQ(facts.perspectiveOf(facts.kindNamed("rule")), Perspective::Logic);
+  EXPECT_EQ(facts.perspectiveOf(facts.kindNamed("diagram")), Perspective::View);
+  EXPECT_EQ(facts.childrenOf(facts.kindNamed("diagram")), Containment::Ordered);
+  EXPECT_TRUE(facts.derived(facts.relationKindNamed("calls")));
+  EXPECT_FALSE(facts.derived(facts.relationKindNamed("satisfies")));
+  EXPECT_EQ(facts.classOf(facts.fieldNamed("message", "type")), FieldClass::Derived);
+  EXPECT_EQ(facts.classOf(facts.fieldNamed("attribute", "type")), FieldClass::Semantic);
+  EXPECT_EQ(facts.classOf(facts.fieldNamed("requirement", "title")), FieldClass::Prose);
+  EXPECT_EQ(facts.classOf(facts.fieldNamed("class", "@location")), FieldClass::Cosmetic);
+  const std::uint32_t calls = facts.relationKindNamed("calls");
+  EXPECT_EQ(facts.incoming(calls, "shop@store::Cart::add").size(), 12u);
+}
+
+}  // namespace
