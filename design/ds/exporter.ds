@@ -61,6 +61,31 @@ module ds {
         tests/integration/drift/ds/exporter/test_export_of_a_design.cpp::TestExportOfADesign.AClauseIsPlacedWhereDsPlacesItsFindingAboutIt
     }
 
+    requirement REQ-01425-1 {
+      status: draft
+      @refines SREQ-00006-1
+      title: The exporter shall write each parameter of a callable and of a template as a record with its name, its type and its default, beside the parameters' text
+      text:
+        A function's, a method's, an operation's, an operator's, a use case's and a template's parameters come out as
+        param_records among the entity's fields: one record per parameter, in the order written, each with its name,
+        its type when one is written and its default when it has one, the fields in byte order. The params text stays
+        as it is. An entity with no parameter has no param_records.
+      rationale:
+        DS-1053, for DS-953 C4 (driftdomain's E-MSG-ARITY). The text leaves the default out, so a reader of the export
+        cannot tell which parameters a call may leave out, which ds counts (Entity::required). The records are the
+        binder's Param as ds holds it, so no reader parses the text again; the text stays for those that read it.
+      tags: export, json
+    }
+
+    verification VER-01425-1 {
+      status: draft
+      @requirement REQ-01425-1
+      title: An integration test confirms each parameter of a function, an operation and a template comes out as a record with its name, type and default, beside the unchanged params text
+      method: test
+      tests:
+        tests/integration/drift/ds/exporter/test_export_of_a_design.cpp::TestExportOfADesign.EachParameterIsARecordWithItsNameTypeAndDefault
+    }
+
     requirement REQ-00068-1 {
       status: approved
       @refines SREQ-00006-1
@@ -150,6 +175,7 @@ module ds {
       @requirement REQ-00005-1
       @requirement REQ-00068-1
       @requirement REQ-00968-1
+      @requirement REQ-01425-1
       - refs metamodel_: model::Metamodel     // the language it writes in: the kinds by name, and itself (DS-341)
       + JsonExport(metamodel: model::Metamodel)
       // written into the sink it is lent, indented or compact as the sink writes, each record's fields in byte order (DS-397)
@@ -158,6 +184,7 @@ module ds {
       + relations(relations: std::vector<model::Relation>, out_sink: driftcore@drift@core::emit::ISink) -> void
       - static location(l: driftcore@drift@core::finding::Location, out_sink: driftcore@drift@core::emit::ISink) -> void
       - static relation(r: model::Relation, out_sink: driftcore@drift@core::emit::ISink) -> void
+      - static paramRecords(params: std::vector<model::Param>, out_sink: driftcore@drift@core::emit::ISink) -> void   // beside the params text (DS-1053)
       - static machineTransitions(transitions: std::vector<model::WrittenTransition>, out_sink: driftcore@drift@core::emit::ISink) -> void   // as records (DS-384)
       - static machineRules(rules: std::vector<model::WrittenRule>, out_sink: driftcore@drift@core::emit::ISink) -> void
       - static clauses(formula: model::Formula, out_sink: driftcore@drift@core::emit::ISink) -> void   // one record per clause line (DS-1019)

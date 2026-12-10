@@ -44,12 +44,15 @@ void JsonExport::entity(const model::Entity& e, const model::Model& model, drift
   if ((e.kind == model::Kind::Rule || e.kind == model::Kind::Definition) && formula != model.formulas().end())
     clauses(formula->second, out_sink);
   out_sink.field("expected").boolean(e.expected).field("fields").beginRecord();
-  // a std::map, in byte order; a machine's rules and transitions, records, take their places among them (DS-384)
+  // a std::map, in byte order; a machine's rules and transitions, records, take their places among them (DS-384), and
+  // so do a callable's or a template's parameters, beside the params text the binder writes (DS-1053)
   const auto records = [&](const std::string& name) {
+    if (name == "param_records") paramRecords(e.params, out_sink);
     if (name == "rules") machineRules(e.rules, out_sink);
     if (name == "transitions") machineTransitions(e.transitions, out_sink);
   };
   std::vector<std::string> structured;
+  if (!e.params.empty()) structured.push_back("param_records");
   if (!e.rules.empty()) structured.push_back("rules");
   if (!e.transitions.empty()) structured.push_back("transitions");
   std::size_t next = 0;
@@ -63,6 +66,19 @@ void JsonExport::entity(const model::Entity& e, const model::Model& model, drift
   out_sink.field("id").value(e.id).field("kind").value(metamodel_.nameOf(e.kind)).field("location");
   location(e.location, out_sink);
   out_sink.field("name").value(e.name).field("scope").value(e.scope).endRecord();
+}
+
+// each parameter as the binder read it: its name, its type when written, and its default when it has one (DS-1053)
+void JsonExport::paramRecords(const std::vector<model::Param>& params, drift::core::emit::ISink& out_sink) {
+  out_sink.field("param_records").beginList();
+  for (const model::Param& p : params) {
+    out_sink.beginRecord();
+    if (!p.defaultValue.empty()) out_sink.field("default").value(p.defaultValue);
+    out_sink.field("name").value(p.name);
+    if (!p.type.empty()) out_sink.field("type").value(p.type);
+    out_sink.endRecord();
+  }
+  out_sink.endList();
 }
 
 void JsonExport::machineTransitions(const std::vector<model::WrittenTransition>& transitions, drift::core::emit::ISink& out_sink) {

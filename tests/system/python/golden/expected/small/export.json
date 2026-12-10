@@ -444,6 +444,12 @@
     {
       "expected": false,
       "fields": {
+        "param_records": [
+          {
+            "name": "n",
+            "type": "int"
+          }
+        ],
         "params": "n: int",
         "returns": "bool",
         "visibility": "+"

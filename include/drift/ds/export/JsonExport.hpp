@@ -33,6 +33,9 @@ class JsonExport {
   static void location(const drift::core::finding::Location& l, drift::core::emit::ISink& out_sink);
   /// One relation: its kind, ends, location and multiplicity when set.
   static void relation(const model::Relation& r, drift::core::emit::ISink& out_sink);
+  /// A callable's or a template's parameters as records, param_records beside the params text: name, type and default,
+  /// each field in byte order, what is not written left out (DS-1053).
+  static void paramRecords(const std::vector<model::Param>& params, drift::core::emit::ISink& out_sink);
   /// A machine's transitions and rules as records, each field in byte order, what is not written left out (DS-384).
   static void machineTransitions(const std::vector<model::WrittenTransition>& transitions, drift::core::emit::ISink& out_sink);
   static void machineRules(const std::vector<model::WrittenRule>& rules, drift::core::emit::ISink& out_sink);
