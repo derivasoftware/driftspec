@@ -299,6 +299,8 @@ class Model {
   Entity& held(const std::string& id);
   /// E-DUPLICATE-IDENTITY: `entity` would take `id`, which `first` already holds.
   void reportDuplicate(const Entity& entity, const std::string& id, const Entity& first);
+  /// "a package", "an interface": the word with its article, for a message.
+  static std::string articled(const std::string& word);
   /// The relations as the model keeps them: read through index(), the one way in for a reader.
   const std::vector<Relation>& relations() const { return relations_; }
   /// An entity enters what is indexed, or leaves it.

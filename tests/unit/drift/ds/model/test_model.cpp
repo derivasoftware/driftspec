@@ -318,4 +318,16 @@ TEST(TestSequenceMeaning, ASequenceSaysItIsTheBehaviourOfEverySubjectItMayHave) 
   EXPECT_EQ(subjects, 9);  // and a requirement, whose story it tells (DDEV-1700)
 }
 
+/// A name declared again as another kind says what the first was, with its article: "as an interface", "as a class"
+/// (DS-615), so the message reads whatever the kind's first letter.
+TEST_F(TestModel, ADuplicateOfAnotherKindSaysWhatTheFirstWasWithItsArticle) {
+  model.declare(entity(Kind::Interface, "p@m::A", "p@m"));
+  model.declare(entity(Kind::Class, "p@m::A", "p@m"));
+  model.declare(entity(Kind::Class, "p@m::B", "p@m"));
+  model.declare(entity(Kind::Enum, "p@m::B", "p@m"));
+  ASSERT_EQ(findings("E-DUPLICATE-IDENTITY"), 2);
+  EXPECT_NE(model.findings()[0].message.find(", as an interface)"), std::string::npos) << model.findings()[0].message;
+  EXPECT_NE(model.findings()[1].message.find(", as a class)"), std::string::npos) << model.findings()[1].message;
+}
+
 }  // namespace
