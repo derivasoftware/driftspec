@@ -2,9 +2,11 @@
 
 #include "drift/core/emit/NotImplemented.hpp"
 #include "drift/core/emit/SinkFactory.hpp"
+#include "drift/core/facts/FactBase.hpp"
 #include "drift/core/parse/Parser.hpp"
 #include "drift/ds/api/Api.hpp"
 #include "drift/ds/check/Report.hpp"
+#include "drift/ds/export/FactsExport.hpp"
 #include "drift/ds/export/JsonExport.hpp"
 #include "drift/ds/format/DescriptionFactory.hpp"
 #include "drift/ds/model/Identity.hpp"
@@ -28,14 +30,21 @@ Workspace Workspace::madeFor(const model::Metamodel& metamodel, const Files& fil
   made.question_ = question;
   made.specs_ = specs;
   made.given_ = true;
-  made.reload(files);
+  made.reload(files, false);  // a door asks no delta: the first reload asked one prints this model then
   return made;
 }
 
 Workspace::Workspace(const service::UseCaseFactory& useCases)
     : useCases_(useCases), metamodel_(useCases.metamodel()), output_(Output::Model), model_(useCases.metamodel()) {}
 
-void Workspace::reload(const Files& files) {
+void Workspace::reload(const Files& files, bool delta) {
+  // the model held before, printed now unless its print is kept: none before the first check (DS-1036)
+  std::optional<drift::core::delta::Print> was;
+  if (delta && print_)
+    was = std::move(print_);
+  else if (delta && given_ && loads_ > 0)
+    was = printed();
+  print_.reset(), delta_ = "null";
   parse(files);
   stale_ = true;
   if (!given_) return;  // loaded when a use case asks, for what it needs (DS-408)
@@ -46,6 +55,24 @@ void Workspace::reload(const Files& files) {
   model_ = api.checked(std::move(bound), selection_);
   stale_ = false;
   ++loads_;
+  if (!delta) return;
+  drift::core::delta::Print now = printed();
+  if (!was) {  // nothing checked before: everything is added
+    drift::core::facts::FactBase none;
+    none.seal();
+    was.emplace(none);
+  }
+  const auto sink = drift::core::emit::SinkFactory::json(false);
+  drift::core::delta::Print::diff(*was, now).emit(*sink);
+  sink->described("model delta");
+  delta_ = sink->result();
+  print_ = std::move(now);
+}
+
+drift::core::delta::Print Workspace::printed() const {
+  drift::core::facts::FactBase facts;
+  exporter::FactsExport(metamodel_).fill(model_, specs_, facts);
+  return drift::core::delta::Print(facts);
 }
 
 void Workspace::parse(const Files& files) {

@@ -158,7 +158,8 @@ PyObject* page(PyObject*, PyObject* args) {
 struct Turns {
   /// `specs`: the folders the files were read from, each a spec, the reader's own first (REQ-00909-1); none for one.
   Turns(const drift::ds::api::Files& files, const std::vector<std::string>& specs)
-      : workspace(drift::ds::api::Workspace::madeFor(kMetamodel, files, drift::ds::api::Output::Model, "", 1, "", "", specs)) {}
+      : workspace(drift::ds::api::Workspace::madeFor(kMetamodel, files, drift::ds::api::Output::Model, "", 1, "", "", specs)) {
+  }  // printed now, so each reload gives what changed (DS-1036)
   drift::ds::api::Workspace workspace;
   std::recursive_mutex turn;
   bool describing = false;  ///< a use case is reading the model: nothing may load it again (read and written in turn)
@@ -448,16 +449,20 @@ PyObject* workspaceRun(PyObject* self, PyObject* args) {
 }
 
 // reload(files): the workspace loaded again from the files given, in place (DS-420)
-PyObject* workspaceReload(PyObject* self, PyObject* args) {
+PyObject* workspaceReload(PyObject* self, PyObject* args, PyObject* kwargs) {
+  static const char* names[] = {"files", "delta", nullptr};
   PyObject* dict = nullptr;
+  int delta = 1;
   drift::ds::api::Files files;
-  if (!PyArg_ParseTuple(args, "O", &dict) || !filesOf(dict, &files)) return nullptr;
+  if (!PyArg_ParseTupleAndKeywords(args, kwargs, "O|p", const_cast<char**>(names), &dict, &delta) || !filesOf(dict, &files)) return nullptr;
   std::string failure;
+  std::string changed;  // what the reload changed, read inside the turn that made it
   Turns& turns = turnsOf(self);
   Py_BEGIN_ALLOW_THREADS try {
     const std::lock_guard<std::recursive_mutex> turn(turns.turn);
     if (turns.describing) throw std::runtime_error(kDescribing);
-    turns.workspace.reload(files);
+    turns.workspace.reload(files, delta != 0);
+    changed = turns.workspace.delta();
   } catch (const std::exception& e) {
     failure = e.what();
   } catch (...) {
@@ -467,7 +472,8 @@ PyObject* workspaceReload(PyObject* self, PyObject* args) {
     PyErr_SetString(PyExc_RuntimeError, failure.c_str());
     return nullptr;
   }
-  Py_RETURN_NONE;
+  if (changed == "null") Py_RETURN_NONE;
+  return PyUnicode_FromStringAndSize(changed.data(), static_cast<Py_ssize_t>(changed.size()));
 }
 
 PyObject* workspacePage(PyObject* self, PyObject* args) {
@@ -498,7 +504,10 @@ PyMethodDef kWorkspaceMethods[] = {
     {"shows", ask1<&drift::ds::api::Workspace::shows>, METH_VARARGS, "shows(diagram) -> str: what a diagram takes"},
     {"render", ask3<&drift::ds::api::Workspace::render>, METH_VARARGS, "render(diagram, format, width) -> str: '' when none"},
     {"page", workspacePage, METH_VARARGS, "page(title, focus) -> str: the viewer, framed on the identities given"},
-    {"reload", workspaceReload, METH_VARARGS, "reload(files) -> None: loaded again from the files given, in place"},
+    {"reload", reinterpret_cast<PyCFunction>(reinterpret_cast<void (*)()>(workspaceReload)), METH_VARARGS | METH_KEYWORDS,
+     "reload(files, delta=True) -> str | None: loaded again from the files given, in place; with delta, what changed in "
+     "the model since the model it held, as JSON (entities added, changed, moved and removed; relations and findings "
+     "added and removed); without it, None, and nothing is computed"},
     {"run", workspaceRun, METH_VARARGS,
      "run(name, request) -> (outcome, object, message): a use case, described as Python objects, and what its outcome says"},
     {nullptr, nullptr, 0, nullptr}};

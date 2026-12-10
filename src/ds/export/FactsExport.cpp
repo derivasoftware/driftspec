@@ -64,20 +64,27 @@ void FactsExport::fill(const model::Model& model, const std::vector<std::string>
   std::vector<const model::Entity*> entities;
   for (const auto& pair : model.entities()) entities.push_back(&pair.second);
   std::stable_sort(entities.begin(), entities.end(), [](const model::Entity* a, const model::Entity* b) {
-    return std::make_tuple(a->location.file.empty(), a->location.file, a->location.line, a->location.column) <
-           std::make_tuple(b->location.file.empty(), b->location.file, b->location.line, b->location.column);
+    // compared in place: a tuple of copies would copy each file name on every comparison
+    const bool aNowhere = a->location.file.empty(), bNowhere = b->location.file.empty();
+    return std::tie(aNowhere, a->location.file, a->location.line, a->location.column) <
+           std::tie(bNowhere, b->location.file, b->location.line, b->location.column);
   });
   for (const model::Entity* e : entities) {
     const std::string& kind = metamodel_.nameOf(e->kind);
-    out_facts.entity(e->id, kind, e->scope);
-    out_facts.value(e->id, "@name", e->name);
-    if (!e->flags.empty()) out_facts.value(e->id, "@flags", drift::core::text::join(e->flags, ","));
-    if (e->expected) out_facts.value(e->id, "@expected", "true");
+    // by rows: the entity's and its kind's once, each field's by name within its kind, no key looked up again
+    const std::uint32_t row = out_facts.entity(e->id, kind, e->scope);
+    const std::uint32_t kindRow = out_facts.kindOf(row);
+    const auto put = [&](std::string_view field, std::string_view text) { out_facts.value(row, out_facts.fieldOf(kindRow, field), text); };
+    put("@name", e->name);
+    if (!e->flags.empty()) put("@flags", drift::core::text::join(e->flags, ","));
+    if (e->expected) put("@expected", "true");
     const std::string at = place(e->location);
-    if (!at.empty()) out_facts.value(e->id, "@location", at);
+    if (!at.empty()) put("@location", at);
     for (const auto& [key, value] : e->fields) {
-      out_facts.field(kind, key, classOf(e->kind, key));  // the same again for one declared above
-      out_facts.value(e->id, key, value);
+      std::uint32_t field = out_facts.fieldOf(kindRow, key);
+      if (field == FactBase::none())
+        field = out_facts.field(kind, key, classOf(e->kind, key));  // one the binder sets that the metamodel does not declare
+      out_facts.value(row, field, value);
     }
   }
   for (const model::Relation& r : model.index().all()) {

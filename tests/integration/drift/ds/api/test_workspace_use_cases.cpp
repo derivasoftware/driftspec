@@ -96,4 +96,30 @@ TEST_F(TestWorkspaceUseCases, AWorkspaceMadeForAnOutputChecksAtOnceAsBefore) {
   EXPECT_EQ(workspace.loads(), 1u);  // already checked with every step
 }
 
+/// A workspace made for an output says at each reload what changed in the model since the version before it, as JSON
+/// (REQ-01408-1, DS-1036): an added class and its containment; nothing when the files are the same; "null" when it is
+/// asked for no delta, and from a long-lived workspace, which loads only when a use case asks.
+TEST_F(TestWorkspaceUseCases, AReloadSaysWhatChangedSinceTheVersionBeforeIt) {
+  const drift::ds::api::Files files = filesOf("small");
+  drift::ds::api::Workspace workspace = drift::ds::api::Workspace::madeFor(metamodel, files);
+  drift::ds::api::Files grown = files;
+  for (auto& [path, text] : grown) {
+    const std::size_t at = text.find("    class A {\n");
+    if (at != std::string::npos) text.insert(at, "    class C {\n    }\n");
+  }
+  workspace.reload(grown);
+  const std::string delta = workspace.delta();
+  EXPECT_NE(delta.find("\"entities\":{\"added\":[\"p@m::C\"],\"changed\":[]"), std::string::npos) << delta;
+  EXPECT_NE(delta.find("\"from\":\"p@m\",\"kind\":\"contains\",\"qualifier\":\"\",\"to\":\"p@m::C\""), std::string::npos) << delta;
+  workspace.reload(grown);
+  EXPECT_EQ(workspace.delta(),
+            "{\"entities\":{\"added\":[],\"changed\":[],\"moved\":[],\"removed\":[]},\"findings\":{\"added\":[],"
+            "\"removed\":[]},\"relations\":{\"added\":[],\"removed\":[]}}");
+  workspace.reload(files, false);
+  EXPECT_EQ(workspace.delta(), "null");
+  drift::ds::api::Workspace longLived(useCases);
+  longLived.reload(files);
+  EXPECT_EQ(longLived.delta(), "null");
+}
+
 }  // namespace

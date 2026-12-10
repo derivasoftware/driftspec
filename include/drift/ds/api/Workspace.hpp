@@ -3,9 +3,11 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
+#include "drift/core/delta/Print.hpp"
 #include "drift/core/emit/Sink.hpp"
 #include "drift/core/exec/ExecutorFactory.hpp"
 #include "drift/core/exec/IExecutor.hpp"
@@ -55,7 +57,14 @@ class Workspace {
   /// The workspace loaded again from the files given, for what it was loaded to give, without being made anew (DS-420):
   /// a file whose text is the one it holds is not parsed again; the model is bound and checked again whole. What a
   /// caller asked before is a copy and stays as it was.
-  void reload(const Files& files);
+  /// With `delta` (the default), delta() is what changed in the model it checks since the model it held before
+  /// (REQ-01408-1, DS-1036): both written as facts and printed, the new print kept for the next reload, the one before
+  /// taken when none is kept. Without it, nothing is printed and delta() is "null": a caller that never asks pays
+  /// nothing. A workspace that checks only when a use case asks has no model at its reload and gives "null".
+  void reload(const Files& files, bool delta = true);
+  /// What the last reload changed, as JSON through driftcore's emit (drift::core::delta::ModelDelta); "null" when it
+  /// printed nothing.
+  const std::string& delta() const { return delta_; }
   /// Run the use case of that name over the design it holds (DS-408), describing into the sink it is lent: the model is
   /// bound once per reload and checked with every step the use cases asked of it so far (a load cannot take more steps
   /// once checked, so one that needs more is bound again from the parsed files, never parsed again).
@@ -108,6 +117,8 @@ class Workspace {
  private:
   /// The files given parsed, each one the workspace holds with the same text kept as it was parsed (DS-420).
   void parse(const Files& files);
+  /// The model it holds, written as facts and printed (DS-1036).
+  drift::core::delta::Print printed() const;
   /// The files it holds, as parsed, in the order of their paths.
   std::vector<drift::core::parse::ParsedFile> files() const;
   /// Texts as a JSON list; one text as a JSON string; relations as the export writes them.
@@ -135,6 +146,8 @@ class Workspace {
   bool stale_ = true;  ///< the files changed since its model was checked, or it was never checked
   std::size_t loads_ = 0;
   model::Model model_;
+  std::optional<drift::core::delta::Print> print_;  ///< the model as the last reload printed it (DS-1036)
+  std::string delta_ = "null";
 };
 
 /// How an identity is written (model/Identity), asked from another language rather than copied
