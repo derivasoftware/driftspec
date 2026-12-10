@@ -1993,7 +1993,9 @@ module ds {
             nobody, or self, is E-STORY-NO-SENDER. Its names resolve where it is written, and its locals
             are typed by the workspace's names. A message to a box binds to what a path inside the box
             names: a function of a module in it, or a method of a class in it, as
-            warehouse.stock::Shelf::count(); bound, the call is checked against it like any other. A
+            warehouse.stock::Shelf::count(); bound, the call is checked against it like any other. Only
+            a story reaches inside a box so: a use case's scenario at the boxes still reaches only what
+            a box offers. A
             story promises no failure and names no scenario of an operation: what its calls fail with
             escapes no operation of it. Its evidence is the requirement's verifications, which it does
             not repeat. A requirement declared outside the design, as argos's are, named by
@@ -2012,6 +2014,7 @@ module ds {
               tests/integration/drift/ds/check/test_stories.cpp::TestStories.AStoryIsTheBehaviourOfTheRequirementItTells
               tests/integration/drift/ds/check/test_stories.cpp::TestStories.EachCallOfAStoryIsBoundToTheFunctionOrMethodAPathInsideABoxNames
               tests/integration/drift/ds/check/test_stories.cpp::TestStories.AStoryOfARequirementDeclaredOutsideTheDesignIsBoundAndCheckedToo
+              tests/integration/drift/ds/check/test_stories.cpp::TestStories.AUseCaseAtTheBoxesReachesOnlyWhatABoxOffersNotAPathInsideIt
               tests/integration/drift/ds/check/test_stories.cpp::TestStories.EachCallOfAStoryIsCheckedAgainstWhatItCrosses
               tests/integration/drift/ds/check/test_stories.cpp::TestStories.AMessageOfAStoryThatNamesNoSenderIsAnError
               tests/integration/drift/ds/check/test_stories.cpp::TestStories.AStoryPromisesNoFailureOfItsOwn

@@ -250,7 +250,9 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
   const model::Entity* op =
       resolver_->member(typeId, message.op, message.argc);  // its own, or inherited; of its overloads, the one it can call
   const bool aBox = type->kind == model::Kind::Package || type->kind == model::Kind::Module;
-  if (aBox) op = offered(*type, message.op);  // a message to a box goes down to the operation the box offers under that name
+  // a message to a box goes down to the operation the box offers under that name; a story's, to what a path inside it
+  // names too
+  if (aBox) op = offered(*type, message.op, told);
   if (!op && aBox) {
     // and when it offers none the message is a label: the level below is not written yet, which is coverage, no finding
     context_->report(context_->metamodel().finding(
@@ -386,12 +388,13 @@ void BehaviourTyping::unresolvedQualified(const model::Entity& seq, const bind::
                                                  message.location, seq.id));
 }
 
-const model::Entity* BehaviourTyping::offered(const model::Entity& box, const std::string& op) const {
-  // a path inside the box reaches what it names there: a function of a module in it, or a method of a class in it
-  // (DDEV-1700, Owner 2026-12-09: a story told at the boxes calls what the code calls)
-  if (op.find("::") != std::string::npos) {
-    const model::Entity* inside = model_->find(box.id + (box.kind == model::Kind::Package ? "@" : "::") + op);
-    if (inside && !inside->expected && (inside->kind == model::Kind::Function || inside->kind == model::Kind::Method)) return inside;
+const model::Entity* BehaviourTyping::offered(const model::Entity& box, const std::string& op, bool inside) const {
+  // a story's path inside the box reaches what it names there: a function of a module in it, or a method of a class in
+  // it (DDEV-1700, Owner 2026-12-09: a story told at the boxes calls what the code calls). Any other scenario at the
+  // boxes, a use case's, still reaches only what the box offers
+  if (inside && op.find("::") != std::string::npos) {
+    const model::Entity* named = model_->find(box.id + (box.kind == model::Kind::Package ? "@" : "::") + op);
+    if (named && !named->expected && (named->kind == model::Kind::Function || named->kind == model::Kind::Method)) return named;
   }
   // a module offers its functions; a package, the operations of its interfaces: one of that name, or none
   if (box.kind == model::Kind::Module) {

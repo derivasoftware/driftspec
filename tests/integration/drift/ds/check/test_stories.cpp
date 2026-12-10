@@ -85,6 +85,18 @@ TEST_F(TestStories, AStoryOfARequirementDeclaredOutsideTheDesignIsBoundAndChecke
   EXPECT_TRUE(bound);
 }
 
+TEST_F(TestStories, AUseCaseAtTheBoxesReachesOnlyWhatABoxOffersNotAPathInsideIt) {
+  bool bound = false, seen = false;
+  for (const auto& pair : model.entities()) {
+    const drift::ds::model::Entity& m = pair.second;
+    if (m.kind != drift::ds::model::Kind::Message || m.id.rfind("UC-00001-1::sequence", 0) != 0) continue;
+    seen = true;
+    for (const auto& r : model.index().from(m.id)) bound = bound || r.kind == "calls";
+  }
+  EXPECT_TRUE(seen);
+  EXPECT_FALSE(bound);  // the same message bound in a story (EachCallOfAStoryIsBoundToTheFunctionOrMethodAPathInsideABoxNames)
+}
+
 TEST_F(TestStories, EachCallOfAStoryIsCheckedAgainstWhatItCrosses) {
   EXPECT_EQ(said("E-MSG-ARITY"), (std::vector<std::string>{"shop@warehouse@stock::take takes 1 parameter, 2 given"}));
 }

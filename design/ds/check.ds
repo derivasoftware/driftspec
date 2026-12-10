@@ -1460,7 +1460,7 @@ module ds {
         @requirement REQ-01401-1               // a story has no self: a message names who sends it (DDEV-1700)
       }
       // the operation a box offers under a name: a function of a module, an operation of one interface of a package
-      - offered(box: model::Entity, op: std::string) -> model::Entity {
+      - offered(box: model::Entity, op: std::string, inside: bool) -> model::Entity {
         @requirement REQ-00135-1
         @requirement REQ-01401-1               // or what a path inside the box names: a function or a method (DDEV-1700)
       }

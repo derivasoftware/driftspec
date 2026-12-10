@@ -35,6 +35,16 @@ package shop {
     }
   }
 
+  usecase UC-00001-1 sell(item: str) -> int {
+    title: Sell an item
+    outcome default: the item is sold
+  }
+
+  // a use case's scenario at the boxes reaches only what a box offers: a path inside it is a story's alone
+  sequence UC-00001-1 {
+    test -> sales.desk::sell(item)               // ? W-MESSAGE-NO-OPERATION: not bound, a label
+  }
+
   sequence REQ-00001-1 {
     local shelf: shop@warehouse@stock::Shelf
     test -> sales.desk::sell(item)
