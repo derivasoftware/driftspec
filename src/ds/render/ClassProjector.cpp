@@ -4,11 +4,11 @@
 #include <map>
 #include <set>
 #include <string>
-#include <tuple>
 #include <utility>
 #include <vector>
 
 #include "drift/core/text/Text.hpp"
+#include "drift/ds/model/ModuleVariables.hpp"
 #include "drift/ds/query/ClassBoxes.hpp"
 #include "drift/ds/query/Filter.hpp"
 
@@ -64,13 +64,10 @@ drift::core::render::IrDocument ClassProjector::project(const model::Entity& ent
     placed.insert(id);
     // a module's variables are its attributes: one box in it, named after it, listing them as a class does (DS-26)
     if (m.kind != model::Kind::Module || hidden("fields")) continue;
-    std::vector<const model::Entity*> variables;
-    for (const auto& member : model_.index().members(id))
-      if (const model::Entity* v = model_.find(member); v && v->kind == model::Kind::Attribute) variables.push_back(v);
+    std::vector<const model::Entity*> members;
+    for (const auto& member : model_.index().members(id)) members.push_back(model_.find(member));
+    const std::vector<const model::Entity*> variables = model::ModuleVariables::of(members);  // as written (DS-983)
     if (variables.empty()) continue;
-    std::sort(variables.begin(), variables.end(), [](const model::Entity* a, const model::Entity* b) {
-      return std::tie(a->location.file, a->location.line) < std::tie(b->location.file, b->location.line);  // as written
-    });
     drift::core::render::IrNode box;
     box.id = id + "#variables";
     box.kind = "box";

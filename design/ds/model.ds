@@ -446,6 +446,11 @@ module ds {
       - static startsName(c: char) -> bool
     }
 
+    class ModuleVariables {        // a module's variables, its attributes as written: both drawings list them from here (DS-983)
+      @requirement REQ-00981-1
+      + static of(members: std::vector<const Entity*>) -> std::vector<const Entity*>
+    }
+
     class Spelling {               // how two names are spelled, one against the other (DS-831)
       @requirement REQ-00084-1
       + static oneEditApart(a: std::string, b: std::string) -> bool

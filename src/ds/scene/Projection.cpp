@@ -1,12 +1,11 @@
 #include "drift/ds/scene/Projection.hpp"
 
 #include <algorithm>
-#include <iterator>
 #include <set>
-#include <tuple>
 #include <unordered_map>
 
 #include "drift/core/text/Text.hpp"
+#include "drift/ds/model/ModuleVariables.hpp"
 #include "drift/ds/model/WrittenType.hpp"
 
 namespace drift {
@@ -66,9 +65,8 @@ drift::core::layout::Frame Projection::module(const model::Entity& e, const std:
     if (aFn != bFn) return bFn;
     return a->name.size() > b->name.size();
   });
-  std::vector<const model::Entity*> variables;  // a module's variables are its attributes: one box in it (DS-26)
-  std::copy_if(kids.begin(), kids.end(), std::back_inserter(variables),
-               [](const model::Entity* k) { return k->kind == model::Kind::Attribute; });
+  // a module's variables are its attributes, as written: one box in it (DS-26), listed as the class diagram lists them
+  const std::vector<const model::Entity*> variables = model::ModuleVariables::of(kids);  // (DS-983)
   if (!variables.empty()) units.push_back(this->variables(e, variables, e.id));
   for (const model::Entity* k : kids) {
     if (k->kind == model::Kind::Module) boxes.push_back(module(*k, e.id));
@@ -191,11 +189,8 @@ drift::core::layout::Frame Projection::unit(const model::Entity& e, const std::s
 drift::core::layout::Frame Projection::variables(const model::Entity& e, std::vector<const model::Entity*> rows,
                                                  const std::string& parent) {
   // the box of a module's variables: named after it, «variables», each one a row as a class's attribute is, in the
-  // order they are written, by file and then line (DS-26)
+  // order ModuleVariables gives them, as written (DS-26, DS-983)
   const std::string id = e.id + "#variables";
-  std::stable_sort(rows.begin(), rows.end(), [](const model::Entity* a, const model::Entity* b) {
-    return std::tie(a->location.file, a->location.line) < std::tie(b->location.file, b->location.line);
-  });
   std::vector<std::string> labels;
   double widest = static_cast<double>(drift::core::text::characters(e.name)) * 1.6 + 14;
   for (const model::Entity* m : rows) {
