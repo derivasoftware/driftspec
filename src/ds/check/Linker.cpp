@@ -28,24 +28,35 @@ std::vector<drift::core::finding::Finding> Linker::run() {
   defineLoneExtensions();
   // a name read out of a type, a base or a bound relates only to what the design declares; any other name is
   // text, with no expected node and no finding: allow incompleteness, say incoherence (DS-18)
-  for (const auto& r : context_->notes().references) {
-    // resolved once: until resolveReference declares an expected node, nothing here changes what a name resolves to,
-    // and a reference was resolved three times (DS-686)
-    const model::NameForm form = model::NameForm::of(r.target);  // read once for every question below (DS-734)
-    std::string resolved = resolver_->resolve(r.target, r.scope, form);
-    if (r.reversed) {  // @class X::Box for Box<1>
-      const std::string written = templateNamed(resolved.empty() ? r.target : resolved);
-      if (!written.empty()) resolved = written;
+  // what a behaviour is of that nothing declares waits for the end: by then every other reference has declared what it
+  // expects, so a story's requirement cited by an @requirement is that requirement, whichever file is read first, and
+  // not a class its story expects; one that resolves keeps its place (DDEV-1707)
+  std::vector<const bind::Reference*> every, waiting;
+  for (const auto& r : context_->notes().references) every.push_back(&r);
+  for (const bool last : {false, true})
+    for (const bind::Reference* at : last ? waiting : every) {
+      const bind::Reference& r = *at;
+      // resolved once: until resolveReference declares an expected node, nothing here changes what a name resolves to,
+      // and a reference was resolved three times (DS-686)
+      const model::NameForm form = model::NameForm::of(r.target);  // read once for every question below (DS-734)
+      std::string resolved = resolver_->resolve(r.target, r.scope, form);
+      if (r.reversed) {  // @class X::Box for Box<1>
+        const std::string written = templateNamed(resolved.empty() ? r.target : resolved);
+        if (!written.empty()) resolved = written;
+      }
+      // a name in a spec that was not read relates nothing and is said nowhere (REQ-00908-1)
+      if (resolved.empty() && model_->specs().namesUnread(r.target)) continue;
+      if (!last && resolved.empty() && r.relation == "behaviour-of") {
+        waiting.push_back(&r);
+        continue;
+      }
+      if (reportAmbiguous(r, resolved, form)) continue;
+      if (r.soft) {
+        const model::Entity* e = resolved.empty() ? nullptr : model_->find(resolved);
+        if (!e || e->expected) continue;
+      }
+      resolveReference(r, resolved);
     }
-    // a name in a spec that was not read relates nothing and is said nowhere (REQ-00908-1)
-    if (resolved.empty() && model_->specs().namesUnread(r.target)) continue;
-    if (reportAmbiguous(r, resolved, form)) continue;
-    if (r.soft) {
-      const model::Entity* e = resolved.empty() ? nullptr : model_->find(resolved);
-      if (!e || e->expected) continue;
-    }
-    resolveReference(r, resolved);
-  }
   unifyBehaviours();
   for (const auto& r : context_->notes().references) checkTemplateBound(r);
   return context_->take();
@@ -169,10 +180,13 @@ void Linker::resolveReference(const bind::Reference& reference, const std::strin
   if (target.empty()) {
     // nobody declares it: an EXPECTED node, reported once (R6)
     model::Entity expected;
-    expected.kind = reference.expectedKind;
+    // what a behaviour is of, named by an artefact's id, is a requirement: no class, method or function has a name of
+    // that shape, and a story is told of a requirement, declared here or in argos (DDEV-1707)
+    const bool story = reference.relation == "behaviour-of" && model::ArtefactName::matches(reference.target);
+    expected.kind = story ? model::Kind::Requirement : reference.expectedKind;
     expected.name = reference.target;
     expected.scope = reference.scope;
-    const bool artefact = metamodel_->isArtefact(reference.expectedKind);
+    const bool artefact = metamodel_->isArtefact(expected.kind);
     const std::string pkg = model::Scope(reference.scope).package().text();  // the innermost package
     if (artefact) {
       // the artefact as the link names it, revision kept (an unpinned link stopped above): a requirement another
@@ -196,10 +210,10 @@ void Linker::resolveReference(const bind::Reference& reference, const std::strin
       // what a behaviour is of may be a class, a method or a function: not called a class when nothing has the name
       // (DS-859, LANG-06)
       const std::string message =
-          reference.relation == "behaviour-of"
+          reference.relation == "behaviour-of" && !story
               ? name + ", which " + reference.from +
                     " is the behaviour of, is declared nowhere in the workspace: no class, method or function has that name"
-              : metamodel_->nameOf(expected.kind) + " " + name + " is referenced by " + reference.from +
+              : metamodel_->nameOf(expected.kind) + " " + (story ? reference.target : name) + " is referenced by " + reference.from +
                     " but declared nowhere in the workspace";
       const std::string near = nearestDeclared(reference, expected);
       context_->report(context_->metamodel().finding(model::Code::W_REF_UNDECLARED,

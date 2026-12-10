@@ -123,6 +123,9 @@ class BehaviourTyping : public IStep {
   const Resolver* resolver_ = nullptr;
   std::map<std::string, std::map<std::string, std::pair<std::string, std::string>>> results_;  ///< per behaviour, the results so far
   std::map<std::string, std::vector<std::string>> boxesByName_;  ///< packages and modules by their own name (DS-998)
+  std::map<std::pair<std::string, std::string>, const model::Entity*>
+      stories_;                   ///< the stories told, by requirement and scenario (DDEV-1707)
+  std::set<std::string> others_;  ///< the behaviours told of anything but a requirement, by the subject they write (DDEV-1707)
   bool boxesIndexed_ = false;
 };
 

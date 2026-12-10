@@ -109,7 +109,7 @@ TEST_F(TestStories, AMessageOfAStoryThatNamesNoSenderIsAnError) {
 TEST_F(TestStories, AStoryPromisesNoFailureOfItsOwn) {
   EXPECT_EQ(model.find("REQ-00001-1")->field("escapes"), "");  // SoldOut, which take fails with, escapes no operation
   EXPECT_TRUE(said("W-FIELD-UNKNOWN").empty());
-  EXPECT_EQ(model.findings().size(), 3U);  // the three the corpus marks, and no failure or scenario of an operation
+  EXPECT_EQ(model.findings().size(), 4U);  // the four the corpus marks, and no failure or scenario of an operation
 }
 
 TEST_F(TestStories, ASequenceDiagramDrawsAStoryFromItsTestBetweenTheBoxesWithNoSelf) {
@@ -119,6 +119,60 @@ TEST_F(TestStories, ASequenceDiagramDrawsAStoryFromItsTestBetweenTheBoxesWithNoS
     if (n.value("kind", "") == "lifeline") lifelines.push_back(n.value("label", "") + "|" + n.value("classifier", ""));
   // the test stands outside; the caller a sender-less message falls back to is drawn only for it
   EXPECT_EQ(lifelines, (std::vector<std::string>{"caller|actor", "test|actor", "sales|package", "warehouse|package"}));
+}
+
+TEST_F(TestStories, AMessageOfAStoryToNoBoxIsAnErrorEvenWhenItsRequirementIsDeclaredOutside) {
+  ASSERT_TRUE(model.find("REQ-00002-1")->expected);  // declared only by @requirement, as argos's are: nothing to call on it
+  const auto said_ = said("E-STORY-NO-RECEIVER");
+  ASSERT_EQ(said_.size(), 1U);
+  EXPECT_NE(said_[0].find("desk::sell to no box"), std::string::npos);
+  for (const auto& pair : model.entities()) {  // and it binds to nothing: no call, no participant it was typed as
+    const drift::ds::model::Entity& m = pair.second;
+    if (m.kind != drift::ds::model::Kind::Message || m.id.find("REQ-00002-1::sequence/nobox") == std::string::npos) continue;
+    EXPECT_EQ(m.field("type"), "");
+    for (const auto& r : model.index().from(m.id)) EXPECT_NE(r.kind, "calls");
+  }
+}
+
+TEST_F(TestStories, AStoryWrittenInAPackageIsDrawnWithNoSelfToo) {
+  const auto ir = nlohmann::json::parse(drift::ds::test::irJson(drift::ds::render::IrExport(model, metamodel), "diagram:SEQ_Outside"));
+  std::vector<std::string> lifelines;
+  for (const auto& n : ir["nodes"])
+    if (n.value("kind", "") == "lifeline") lifelines.push_back(n.value("label", "") + "|" + n.value("classifier", ""));
+  // its id is shop@REQ-00002-1::sequence, the requirement's REQ-00002-1: the subject is the one it is bound to (DDEV-1707)
+  EXPECT_EQ(lifelines, (std::vector<std::string>{"test|actor", "sales|package"}));
+}
+
+/// A story read before the only file citing its requirement (DDEV-1707), over tests/corpus/storyorder.
+class TestStoryOrder : public ::testing::Test {
+ protected:
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+
+  void SetUp() override {
+    drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+    drift::ds::bind::Binder binder(model, metamodel);
+    for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_CORPUS_DIR) + "/storyorder")) {
+      ASSERT_FALSE(f.hasSyntaxErrors) << f.path << ": " << f.errorDetail;
+      binder.bind(f);
+    }
+    drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  }
+};
+
+TEST_F(TestStoryOrder, AStoryReadBeforeItsRequirementIsCitedTellsThatRequirementAndNoClass) {
+  for (const auto& pair : model.entities()) EXPECT_NE(pair.second.kind, drift::ds::model::Kind::Class) << pair.first;
+  for (const char* req : {"REQ-00001-1", "SREQ-00001-1"}) {  // cited after it, or nowhere
+    const drift::ds::model::Entity* r = model.find(req);
+    ASSERT_NE(r, nullptr) << req;
+    EXPECT_EQ(r->kind, drift::ds::model::Kind::Requirement) << req;
+  }
+  bool satisfied = false;
+  for (const auto& r : model.index().from("shop@desk")) satisfied = satisfied || (r.kind == "satisfies" && r.to == "REQ-00001-1");
+  EXPECT_TRUE(satisfied);
+  std::size_t calls = 0;  // and each story's call binds
+  for (const auto& rel : model.index().ofKind("calls")) calls += rel.to == "shop@desk::sell";
+  EXPECT_EQ(calls, 2U);
 }
 
 }  // namespace

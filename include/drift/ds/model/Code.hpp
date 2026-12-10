@@ -91,17 +91,18 @@ enum class Code : std::size_t {
   W_USECASE_UNREALISED,
   E_RULE_PATTERN,
   E_RULE_RESERVED,
-  W_REQ_UNREALISED,           ///< an approved requirement that nothing satisfies (DS-429)
-  W_CST_NO_VERIFICATION,      ///< an approved constraint that nothing verifies (DS-430)
-  W_WALK_UNDECLARED,          ///< a walkthrough's step names a diagram or an entity nothing declares (DS-469)
-  W_WALK_NOT_SHOWN,           ///< a step lights what the diagram it shows does not draw (DS-469)
-  W_WALK_AT,                  ///< a step's callout points at what the step does not light (DS-469)
-  W_WALK_EMPTY,               ///< a walkthrough with no step, or a step that shows nothing or says nothing (DS-469)
-  W_OUTCOME_FAILURE_UNKNOWN,  ///< an outcome is the end of a failure named nowhere (DS-467)
-  W_OUTCOME_FAILURE_TWICE,    ///< two outcomes of one use case are the end of the same failure (DS-467)
-  E_STORY_NO_SENDER,          ///< a message of a requirement's story names no sender: a story has no self (DDEV-1700)
-  E_REF_UNKNOWN,              ///< a ref names a story nobody tells, or stands over a name its sequence does not know (DDEV-1701)
-  last_ = E_REF_UNKNOWN       ///< the last code, as driftcore's catalogue checks one row per code (DS-604)
+  W_REQ_UNREALISED,            ///< an approved requirement that nothing satisfies (DS-429)
+  W_CST_NO_VERIFICATION,       ///< an approved constraint that nothing verifies (DS-430)
+  W_WALK_UNDECLARED,           ///< a walkthrough's step names a diagram or an entity nothing declares (DS-469)
+  W_WALK_NOT_SHOWN,            ///< a step lights what the diagram it shows does not draw (DS-469)
+  W_WALK_AT,                   ///< a step's callout points at what the step does not light (DS-469)
+  W_WALK_EMPTY,                ///< a walkthrough with no step, or a step that shows nothing or says nothing (DS-469)
+  W_OUTCOME_FAILURE_UNKNOWN,   ///< an outcome is the end of a failure named nowhere (DS-467)
+  W_OUTCOME_FAILURE_TWICE,     ///< two outcomes of one use case are the end of the same failure (DS-467)
+  E_STORY_NO_SENDER,           ///< a message of a requirement's story names no sender: a story has no self (DDEV-1700)
+  E_REF_UNKNOWN,               ///< a ref names a story nobody tells, or stands over a name its sequence does not know (DDEV-1701)
+  E_STORY_NO_RECEIVER,         ///< a message of a requirement's story names no box it reaches: a story has no self to call (DDEV-1707)
+  last_ = E_STORY_NO_RECEIVER  ///< the last code, as driftcore's catalogue checks one row per code (DS-604)
 };
 
 }  // namespace model

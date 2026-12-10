@@ -302,6 +302,11 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
        "A ref names a story nobody tells, or stands over a name its sequence does not know: it cannot be drawn.",
        "Name a requirement whose story is written, with a scenario it has, and stand over boxes the sequence names, or "
        "its senders."},
+      {Code::E_STORY_NO_RECEIVER, "E-STORY-NO-RECEIVER", Severity::error,
+       "A message of a requirement's story names no box it reaches, or names self: a story is told from outside, and has no "
+       "self to call.",
+       "Write the box before the path, box.path::fn(...): a module m of the package is m.fn(...), a class C in it "
+       "m.C::method(...)."},
   };
   // a finding is made by its slot: a row out of the order of Code, or a Code with no row, would give another code
   for (std::size_t i = 0; i < out.size(); ++i)

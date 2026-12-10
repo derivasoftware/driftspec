@@ -1,0 +1,11 @@
+// A story read before the only file that cites its requirement (DDEV-1707): its subject is that requirement all the
+// same, not a class its story expects, and the requirement's @requirement satisfies the requirement. A story of a
+// requirement nothing cites tells a requirement too: no class, method or function has an artefact's id for a name.
+package shop {
+  sequence REQ-00001-1 / quick {
+    test -> desk.sell(item)
+  }
+  sequence SREQ-00001-1 {                // ! W-REF-UNDECLARED: a requirement nothing declares or cites
+    test -> desk.sell(item)
+  }
+}

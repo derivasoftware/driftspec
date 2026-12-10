@@ -64,10 +64,21 @@ package shop {
   sequence REQ-00002-1 {
     test -> sales.desk::sell(item)
   }
+  // a message that names no box is no call of the requirement's, declared outside or not: it reaches nothing (DDEV-1707)
+  sequence REQ-00002-1 / nobox {
+    test -> desk::sell(item)                     // ! E-STORY-NO-RECEIVER: a story has no self to call
+  }
 }
 
 diagram SEQ_Sale {
   kind: sequence
   include: REQ-00001-1
+  close: package
+}
+
+// a story written in a package is scoped by it and told of the requirement all the same: no self (DDEV-1707)
+diagram SEQ_Outside {
+  kind: sequence
+  include: shop@REQ-00002-1::sequence
   close: package
 }

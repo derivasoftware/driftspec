@@ -1,0 +1,7 @@
+// the code, in a file read after the stories: the only place REQ-00001-1 is cited (DDEV-1707)
+package shop {
+  module desk {
+    function sell(item: str) -> int
+      @requirement REQ-00001-1          // ! W-REF-UNDECLARED: declared in argos, as iris's are
+  }
+}
