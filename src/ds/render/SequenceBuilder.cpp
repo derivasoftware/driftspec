@@ -160,8 +160,18 @@ std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& s
     int side;  // the empty branch, or -1 for a whole frame
   };
   std::vector<Empty> empty;
+  // a ref stands closed on a row of its own (DDEV-1701); a frame that holds one is not empty
+  auto isRef = [&](const std::string& f) { return model_.find(f)->field("kind") == "ref"; };
+  std::vector<std::string> refs;
+  std::set<std::string> holdsRef;
+  for (const auto& f : tree.frames()) {
+    if (!isRef(f)) continue;
+    refs.push_back(f);
+    for (std::string up = tree.frameOf(f); !up.empty(); up = tree.frameOf(up)) holdsRef.insert(up);
+  }
   if (whole) {
     for (const auto& f : tree.frames()) {
+      if (isRef(f) || holdsRef.count(f)) continue;
       const int last = static_cast<int>(tree.sides(f).size()) - 1;
       if (tree.first(f).empty()) {
         empty.push_back({f, tree.at(f), -1});
@@ -192,9 +202,48 @@ std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& s
       ++order;
     }
   };
+  // on a path, a ref is drawn when every frame round it is drawn or entered by a step the path takes
+  std::set<std::string> entered;
+  for (const query::Taken& taken : steps)
+    for (std::string f = tree.frameOf(taken.message); !f.empty(); f = tree.frameOf(f)) entered.insert(f);
+  size_t nextRef = 0;
+  std::vector<drift::core::render::IrNode> closedRefs;
+  auto flushRefs = [&](int before) {
+    for (; nextRef < refs.size() && tree.at(refs[nextRef]) <= before; ++nextRef) {
+      const model::Entity* ref = model_.find(refs[nextRef]);
+      bool onPath = true;
+      for (std::string f = tree.frameOf(ref->id); !f.empty() && !whole; f = tree.frameOf(f))
+        onPath = onPath && (drawn(f) || entered.count(f));
+      if (!onPath) continue;
+      drift::core::render::IrNode closed;
+      closed.id = ref->id;
+      closed.kind = "frame";
+      closed.classifier = "ref";
+      closed.label = ref->field("story") + (ref->field("story-scenario").empty() ? "" : " / " + ref->field("story-scenario"));
+      for (const std::string& lane : drift::core::text::splitTrimmed(ref->field("lanes"), ',')) {
+        const auto eq = lane.find('=');
+        const std::string name = lane.substr(0, eq), type = eq == std::string::npos ? "" : lane.substr(eq + 1);
+        // a name nobody designs stands outside, keyed as its messages key it, so it is the same lifeline
+        closed.over.push_back(type.empty() ? lifeline(seq.id + "::" + name, name, "actor") : lineOf(type, name, seq.id));
+      }
+      if (closed.over.empty()) continue;  // over nothing known: E-REF-UNKNOWN says so
+      if (!ref->field("expands").empty()) closed.refs["expands"] = ref->field("expands");
+      closed.refs["location"] = ref->location.file + ":" + std::to_string(ref->location.line);
+      for (std::string f = tree.frameOf(ref->id); !f.empty(); f = tree.frameOf(f)) {
+        if (!drawn(f)) continue;
+        if (!firstOrder.count(f)) firstOrder[f] = order;
+        opens[f].emplace(tree.sideOf(f, ref->id), order);
+        lastOrder[f] = order;
+      }
+      closed.span = {order, order};
+      ++order;
+      closedRefs.push_back(closed);  // after the frames round it: of two frames on the same rows, the later is inside
+    }
+  };
   for (const query::Taken& taken : steps) {
     const model::Entity* m = model_.find(taken.message);
     flushEmpty(tree.orderOf(m->id));
+    flushRefs(tree.orderOf(m->id));
     if (m->field("return") == "true") {
       // a return inside a frame ends that branch early: it is drawn, so the frame is never empty
       std::string frame = tree.frameOf(m->id);
@@ -329,6 +378,7 @@ std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& s
       if (drawn(f)) lastOrder[f] = order - 1;  // after any expansion
   }
   flushEmpty(std::numeric_limits<int>::max());
+  flushRefs(std::numeric_limits<int>::max());
   for (const auto& f : firstOrder) {
     const model::Entity* fe = model_.find(f.first);
     drift::core::render::IrNode frame;
@@ -363,6 +413,7 @@ std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& s
     frame.dividers = dividers;
     nodes.push_back(frame);
   }
+  nodes.insert(nodes.end(), closedRefs.begin(), closedRefs.end());
   // only a body that drew something is "above": one whose steps all stay inside a box drew nothing to point back at
   expanded_[key] = order > start;
   stack.erase(key);  // by the key it was inserted with: one left behind made the subject's answer drawn twice (DS-895)

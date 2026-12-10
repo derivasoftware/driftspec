@@ -100,7 +100,8 @@ enum class Code : std::size_t {
   W_OUTCOME_FAILURE_UNKNOWN,  ///< an outcome is the end of a failure named nowhere (DS-467)
   W_OUTCOME_FAILURE_TWICE,    ///< two outcomes of one use case are the end of the same failure (DS-467)
   E_STORY_NO_SENDER,          ///< a message of a requirement's story names no sender: a story has no self (DDEV-1700)
-  last_ = E_STORY_NO_SENDER   ///< the last code, as driftcore's catalogue checks one row per code (DS-604)
+  E_REF_UNKNOWN,              ///< a ref names a story nobody tells, or stands over a name its sequence does not know (DDEV-1701)
+  last_ = E_REF_UNKNOWN       ///< the last code, as driftcore's catalogue checks one row per code (DS-604)
 };
 
 }  // namespace model

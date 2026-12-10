@@ -210,11 +210,16 @@ std::vector<KindSpec> Metamodel::build() {
                {Kind::Sequence, Kind::Frame}});
   k.push_back({Kind::Frame,
                "a loop, alt, opt, attempt or group around the steps it holds, in the order written; an alt holds its sides as "
-               "branches, an attempt its handlers",
-               {syntax("kind", FieldType::Name, "loop, alt, opt, attempt, group, branch for a side of an alt, handler of an attempt"),
+               "branches, an attempt its handlers; a ref stands closed for another story, over the lifelines it names",
+               {syntax("kind", FieldType::Name, "loop, alt, opt, attempt, group, ref, branch for a side of an alt, handler of an attempt"),
+                syntax("story", FieldType::Name, "the requirement whose story a ref stands for"),
+                syntax("over", FieldType::Text, "the lifelines a ref stands over, by the names the sequence gives them"),
                 syntax("condition", FieldType::Text, "its guard, as prose"),
                 syntax("failure", FieldType::Name, "the failure a handler handles: on <Failure>"),
-                syntax("scenario", FieldType::Name, "the scenario a loop, an opt or a branch names")},
+                syntax("scenario", FieldType::Name, "the scenario a loop, an opt or a branch names"),
+                syntax("story-scenario", FieldType::Name, "the scenario of its story a ref stands for"),
+                holdingIdentity(derived("expands", FieldType::Name, "the story a ref stands for")),
+                derived("lanes", FieldType::Text, "each lifeline a ref stands over, as name=type; no type when it stands outside")},
                {},
                {Kind::Sequence, Kind::Frame}});
   k.push_back(
@@ -334,7 +339,7 @@ std::vector<RelationSpec> Metamodel::buildRelations() const {
       paired("behaviour-of", "a sequence or a state machine is the behaviour of its subject",
              {{S, Cl}, {S, F}, {S, Me}, {S, Op}, {S, I}, {S, P}, {S, M}, {S, Uc}, {S, Rq}, {St, Cl}, {St, I}}),
       rel("calls", "a message calls an operation", {Ms}, {F, Me, Op}),
-      rel("expands-to", "a message expands to the sequence of what it calls", {Ms}, {S}),
+      rel("expands-to", "a message expands to the sequence of what it calls, a ref to the story it names", {Ms, Kind::Frame}, {S}),
       rel("couples-transient", "a behaviour touches a type for the length of a call", {S}, {Cl, E, F, I}),
       rel("couples-structural", "a behaviour reaches a type through an attribute", {S}, {Cl, E, I}),  // an interface held by refs (DS-209)
       rel("on", "a transition fires on an operation", {St}, {Me, Op}),

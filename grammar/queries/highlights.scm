@@ -4,7 +4,7 @@
 
 [ "package" "module" "requirement" "constraint" "verification" "interface" "view" "operation"
   "class" "dataclass" "enum" "function" "operator" "sequence" "state" "diagram" "participant" "local" "initial" "final" "on" "return"
-  "loop" "alt" "opt" "else" "fail" "attempt" "fails" "group" ] @keyword
+  "loop" "alt" "opt" "else" "fail" "attempt" "fails" "group" "ref" "over" ] @keyword
 
 (method_modifier) @keyword.modifier
 (ownership) @keyword.modifier

@@ -1,0 +1,53 @@
+// A ref (DDEV-1701): a story told here closed, by the requirement whose story it is, standing over the lifelines it
+// names. It holds no step, stands on a row of its own between the messages round it, and is drawn as a box over those
+// lifelines. A story nobody tells, or a name the sequence neither knows nor writes, is E-REF-UNKNOWN.
+package shop {
+  requirement REQ-00001-1 {
+    title: A sale shall take the item from the warehouse
+  }
+  requirement REQ-00002-1 {
+    title: A sale shall be paid
+  }
+  requirement REQ-00003-1 {
+    title: A return shall be refunded
+  }
+
+  package warehouse {
+    module stock {
+      function take(item: str) -> int
+    }
+  }
+
+  package sales {
+    module desk {
+      function sell(item: str) -> int
+      function pay(amount: int) -> int
+    }
+  }
+
+  sequence REQ-00001-1 / quick {
+    test -> sales.desk::sell(item)
+    sales -> warehouse.stock::take(item)
+  }
+
+  sequence REQ-00002-1 {
+    test -> sales.desk::sell(item)
+    ref REQ-00001-1 / quick over sales, warehouse
+    opt a receipt is asked for {
+      ref REQ-00001-1 / quick over test, sales
+    }
+    test -> sales.desk::pay(amount)
+  }
+
+  sequence REQ-00003-1 {
+    test -> sales.desk::sell(item)
+    ref REQ-00009-1 over sales                   // ! E-REF-UNKNOWN: a story nobody tells
+    ref REQ-00001-1 / quick over sales, till     // ! E-REF-UNKNOWN: till, a name the sequence neither knows nor writes
+  }
+}
+
+diagram SEQ_Paid {
+  kind: sequence
+  include: REQ-00002-1
+  close: package
+}

@@ -41,6 +41,7 @@ void IrDescription::node(const drift::core::render::IrNode& n, drift::core::emit
   out_sink.field("id").value(n.id);
   out_sink.field("kind").value(n.kind);
   out_sink.field("label").value(n.label);  // said even when empty: a start dot has no text (DS-442)
+  texts("over", n.over, out_sink);         // the lifelines a closed frame stands over (DDEV-1701)
   text("parent", n.parent, out_sink);
   text("part", n.part, out_sink);
   refs(n.refs, out_sink);

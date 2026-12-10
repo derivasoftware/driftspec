@@ -2021,6 +2021,34 @@ module ds {
               tests/integration/drift/ds/check/test_stories.cpp::TestStories.ASequenceDiagramDrawsAStoryFromItsTestBetweenTheBoxesWithNoSelf
           }
         }
+        requirement REQ-01402-1 {
+          tags: language, lld, sequence, levels
+          status: draft
+          title: A ref shall stand closed for another requirement's story, over the lifelines it names, on a row of its own
+          text:
+            `ref REQ-00001-1 / quick over sales, warehouse` is a step of a sequence that tells, closed,
+            the story of another requirement, or one of its scenarios; it holds no step and expands to
+            that story. Each lifeline it stands over is typed as a sender is: a name of the context, a
+            box, or a name the sequence's messages write. A sequence diagram draws it as a box over
+            those lifelines, from the leftmost to the rightmost, on a row of its own between the
+            messages round it, inside any frame round it. A story nobody tells, or a name the sequence
+            neither knows nor writes, is E-REF-UNKNOWN. A ref's scenario is its story's, not a path of
+            the sequence it stands in.
+          rationale:
+            DDEV-1701, the ref of DDEV-1689's story form (Owner, 2026-12-09): iris's 135 pages hold 96
+            refs, all closed, over named lanes. driftcore 0.2.47 (DS-1024, REQ-01326-1) draws a frame
+            over named lifelines on a row of its own; driftspec pins it.
+          verification VER-01402-1 {
+            title: Integration tests confirm a ref expands to the story it names, stands on a row of its own over the lifelines it names, is held by a frame round it, and says a story or name nobody knows
+            status: draft
+            method: test
+            tests:
+              tests/integration/drift/ds/check/test_refs.cpp::TestRefs.ARefIsAFrameThatExpandsToTheStoryItNames
+              tests/integration/drift/ds/check/test_refs.cpp::TestRefs.ARefStandsOnARowOfItsOwnOverTheLifelinesItNames
+              tests/integration/drift/ds/check/test_refs.cpp::TestRefs.AFrameRoundARefHoldsIt
+              tests/integration/drift/ds/check/test_refs.cpp::TestRefs.AStoryNobodyTellsOrANameTheSequenceDoesNotKnowIsSaid
+          }
+        }
         requirement REQ-00108-1 {
           tags: language, lld, sequence
           status: approved

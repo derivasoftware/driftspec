@@ -72,6 +72,10 @@
             "named": true
           },
           {
+            "type": "ref",
+            "named": true
+          },
+          {
             "type": "return",
             "named": true
           }
@@ -138,6 +142,10 @@
         },
         {
           "type": "participant",
+          "named": true
+        },
+        {
+          "type": "ref",
           "named": true
         },
         {
@@ -331,6 +339,10 @@
         },
         {
           "type": "participant",
+          "named": true
+        },
+        {
+          "type": "ref",
           "named": true
         },
         {
@@ -1021,6 +1033,10 @@
           "named": true
         },
         {
+          "type": "ref",
+          "named": true
+        },
+        {
           "type": "return",
           "named": true
         }
@@ -1346,6 +1362,10 @@
           "named": true
         },
         {
+          "type": "ref",
+          "named": true
+        },
+        {
           "type": "return",
           "named": true
         }
@@ -1439,6 +1459,10 @@
         },
         {
           "type": "participant",
+          "named": true
+        },
+        {
+          "type": "ref",
           "named": true
         },
         {
@@ -1693,6 +1717,10 @@
         },
         {
           "type": "participant",
+          "named": true
+        },
+        {
+          "type": "ref",
           "named": true
         },
         {
@@ -2226,6 +2254,10 @@
           "named": true
         },
         {
+          "type": "ref",
+          "named": true
+        },
+        {
           "type": "return",
           "named": true
         }
@@ -2566,6 +2598,42 @@
     }
   },
   {
+    "type": "ref",
+    "named": true,
+    "fields": {
+      "over": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "name",
+            "named": true
+          }
+        ]
+      },
+      "scenario": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "name",
+            "named": true
+          }
+        ]
+      },
+      "story": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "qualified_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "relation_atom",
     "named": true,
     "fields": {
@@ -2872,6 +2940,10 @@
         },
         {
           "type": "participant",
+          "named": true
+        },
+        {
+          "type": "ref",
           "named": true
         },
         {
@@ -3589,6 +3661,10 @@
     "named": false
   },
   {
+    "type": "over",
+    "named": false
+  },
+  {
     "type": "owns",
     "named": false
   },
@@ -3602,6 +3678,10 @@
   },
   {
     "type": "participant",
+    "named": false
+  },
+  {
+    "type": "ref",
     "named": false
   },
   {
