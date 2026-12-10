@@ -1847,6 +1847,7 @@ module ds {
       - static behaviour(kind: Kind) -> bool
       - held(id: std::string) -> Entity      // the entity kept under an identity, to change; a defect of ds when none is
       - reportDuplicate(entity: Entity, id: std::string, first: Entity) -> void   // E-DUPLICATE-IDENTITY, said once for declare and rename
+      - static articled(word: std::string) -> std::string   // "a package", "an interface": the word with its article
     }
 
     // An identity not held: the map keeps a copy of the entity and that copy comes back.

@@ -10,12 +10,10 @@ namespace drift {
 namespace ds {
 namespace theme {
 
-namespace {
-
 using drift::core::theme::Token;
 
 // ---- the values: each drawing token, light and dark (DS-393), the ones a drawing takes from the playground set below
-std::vector<Token> drawingTokens() {
+std::vector<Token> DrawingPalette::drawingTokens() {
   return {
       {"text", "#1e293b", "#e2e8f0"},
       {"muted", "#64748b", "#94a3b8"},
@@ -68,7 +66,7 @@ std::vector<Token> drawingTokens() {
 }
 
 // ---- each page's tokens, light and dark: the viewer's set below from the playground's
-std::map<std::string, std::vector<Token>> pageTokens() {
+std::map<std::string, std::vector<Token>> DrawingPalette::pageTokens() {
   return {
       {"viewer",
        {
@@ -239,7 +237,7 @@ std::map<std::string, std::vector<Token>> pageTokens() {
 }
 
 /// a colour `share` of the way from `under` to `over`, as CSS's color-mix(in srgb, over share%, under) gives it
-std::string mixed(const std::string& over, const std::string& under, double share) {
+std::string DrawingPalette::mixed(const std::string& over, const std::string& under, double share) {
   const auto rgb = [](const std::string& hex) {
     const std::uint32_t v = static_cast<std::uint32_t>(std::stoul(hex.substr(1), nullptr, 16));
     return std::vector<double>{double(v >> 16 & 0xff), double(v >> 8 & 0xff), double(v & 0xff)};
@@ -253,8 +251,8 @@ std::string mixed(const std::string& over, const std::string& under, double shar
 
 // a drawing looks as the playground draws it (DS-490): each of its tokens is the playground's colour its own rules gave
 // that token, so the playground's palette is the one source of both and a drawing carries the look on any page
-void drawnAsThePlayground(std::vector<Token>& tokens_, const std::map<std::string, std::vector<Token>>& pages_) {
-  const std::vector<Token>& p = pages_.at("playground");
+void DrawingPalette::drawnAsThePlayground(std::vector<Token>& out_tokens, const std::map<std::string, std::vector<Token>>& pages) {
+  const std::vector<Token>& p = pages.at("playground");
   const auto of = [&p](const std::string& name) -> const Token& {
     for (const auto& t : p)
       if (t.name == name) return t;
@@ -294,14 +292,14 @@ void drawnAsThePlayground(std::vector<Token>& tokens_, const std::map<std::strin
       {"line-verification", "c-seq"},
   };
   for (const auto& a : as)
-    for (auto& t : tokens_)
+    for (auto& t : out_tokens)
       if (t.name == a.first) {
         const Token& from = of(a.second);
         t.light = from.light;
         t.dark = from.dark;
       }
   // a container: the panel 45% over the background, as the playground mixes it
-  for (auto& t : tokens_)
+  for (auto& t : out_tokens)
     if (t.name == "container-fill") {
       t.light = mixed(of("panel").light, of("bg").light, .45);
       t.dark = mixed(of("panel").dark, of("bg").dark, .45);
@@ -310,8 +308,8 @@ void drawnAsThePlayground(std::vector<Token>& tokens_, const std::map<std::strin
 
 // the viewer looks as the playground (DS-495): each of its tokens is the playground's colour for the same role, a
 // container's and a soft tint mixed from it as the playground mixes them, so one palette dresses both pages
-void viewedAsThePlayground(std::map<std::string, std::vector<Token>>& pages_) {
-  const std::vector<Token>& p = pages_.at("playground");
+void DrawingPalette::viewedAsThePlayground(std::map<std::string, std::vector<Token>>& out_pages) {
+  const std::vector<Token>& p = out_pages.at("playground");
   const auto of = [&p](const std::string& name) -> const Token& {
     for (const auto& t : p)
       if (t.name == name) return t;
@@ -359,13 +357,15 @@ void viewedAsThePlayground(std::map<std::string, std::vector<Token>>& pages_) {
       {"s-pn", of("s-pn")},
       {"you", of("brand")},
   };
-  for (auto& t : pages_.at("viewer"))
+  for (auto& t : out_pages.at("viewer"))
     for (const auto& a : as)
       if (t.name == a.first) {
         t.light = a.second.light;
         t.dark = a.second.dark;
       }
 }
+
+namespace {
 
 // ---- where each value goes, page by page: the stylesheets driftcore's theme fills with the values above
 // The stylesheet of plantuml-render's engine (shared.ts STYLE): one theming contract. Where each value goes; the values

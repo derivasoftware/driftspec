@@ -282,6 +282,10 @@ class Derivation : public IStep {
  private:
   void fillLanguages();  // what each package and module is written in, held down by containment (DS-86)
   void classify();
+  /// The languages a design names often: the five argos reads first, then the others (DS-584).
+  static const std::vector<std::string>& wellKnownLanguages();
+  /// Whether a name is one lowercase word: letters, then letters, digits or + # . _ - (c++, objective-c, python3).
+  static bool wellFormedLanguage(const std::string& name);
   Context* context_ = nullptr;
   model::Model* model_ = nullptr;
   const Resolver* resolver_ = nullptr;

@@ -1667,6 +1667,8 @@ module ds {
       + static unknownLanguage(name: std::string) -> std::string {   // DS-584
         @requirement REQ-00084-1
       }
+      - static wellKnownLanguages() -> std::vector<std::string>     // the five argos reads first, then the others (DS-584)
+      - static wellFormedLanguage(name: std::string) -> bool        // one lowercase word: c++, objective-c, python3
     }
 
     // W-REQ-NO-VERIFICATION and W-VER-NO-TEST, generated from the driftspec domain's artefacts module (DS-965):

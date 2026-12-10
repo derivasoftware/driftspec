@@ -17,12 +17,10 @@ namespace drift {
 namespace ds {
 namespace check {
 
-namespace {
-
 // languages a design names often: the five argos reads first, then the others. A name one letter off one of them is
 // taken for a misspelling of it; any other well-formed name is a language ds does not read yet, which is no finding
 // (DS-584)
-const std::vector<std::string>& wellKnownLanguages() {
+const std::vector<std::string>& Derivation::wellKnownLanguages() {
   static const std::vector<std::string> kNames{"cpp",     "c",      "python",  "typescript", "lua",    "javascript", "go",     "rust",
                                                "java",    "kotlin", "swift",   "csharp",     "erlang", "elixir",     "prolog", "haskell",
                                                "ocaml",   "scala",  "ruby",    "perl",       "php",    "fortran",    "cobol",  "ada",
@@ -32,15 +30,13 @@ const std::vector<std::string>& wellKnownLanguages() {
 }
 
 // a language's name is one lowercase word: letters, then letters, digits or + # . _ - (c++, objective-c, python3)
-bool wellFormedLanguage(const std::string& name) {
+bool Derivation::wellFormedLanguage(const std::string& name) {
   if (name.empty() || !std::islower(static_cast<unsigned char>(name.front()))) return false;
   return std::all_of(name.begin(), name.end(), [](char ch) {
     const auto c = static_cast<unsigned char>(ch);
     return std::islower(c) || std::isdigit(c) || ch == '+' || ch == '#' || ch == '.' || ch == '_' || ch == '-';
   });
 }
-
-}  // namespace
 
 std::string Derivation::unknownLanguage(const std::string& name) {
   if (!wellFormedLanguage(name)) return "which is no language's name: write it as one lowercase word, such as go, erlang or c++";

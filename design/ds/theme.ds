@@ -113,6 +113,11 @@ module ds {
       + DrawingPalette()
       + const palette() -> drift::core::theme::Palette
       - static made() -> drift::core::theme::Palette
+      - static drawingTokens() -> std::vector<driftcore@drift@core::theme::Token>                    // each drawing token, light and dark (DS-393)
+      - static pageTokens() -> std::map<std::string, std::vector<driftcore@drift@core::theme::Token>> // each page's tokens
+      - static mixed(over: std::string, under: std::string, share: double) -> std::string   // CSS's color-mix(in srgb, over share%, under)
+      - static drawnAsThePlayground(out_tokens: std::vector<driftcore@drift@core::theme::Token>, pages: std::map<std::string, std::vector<driftcore@drift@core::theme::Token>>) -> void   // DS-490
+      - static viewedAsThePlayground(out_pages: std::map<std::string, std::vector<driftcore@drift@core::theme::Token>>) -> void   // DS-495
     }
 
   }

@@ -88,12 +88,9 @@ const Entity& Model::declare(Entity entity) {
   return existing;
 }
 
-namespace {
-// "a package", "an interface": the word with its article, for a message
-std::string articled(const std::string& word) {
+std::string Model::articled(const std::string& word) {
   return (word.empty() || std::string("aeiou").find(word[0]) == std::string::npos ? "a " : "an ") + word;
 }
-}  // namespace
 
 void Model::reportDuplicate(const Entity& entity, const std::string& id, const Entity& first) {
   report(metamodel_->finding(Code::E_DUPLICATE_IDENTITY,
