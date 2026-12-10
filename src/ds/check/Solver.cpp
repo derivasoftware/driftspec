@@ -55,7 +55,7 @@ std::string Solver::asCompared(const std::string& field) {
 }
 
 const std::string* Solver::value(const model::Term& term, int slot, const std::string* constant, const Bindings& bindings) const {
-  if (term.value) return text(term.text);
+  if (term.value) return constant ? constant : text(term.text);  // compiled once, as a constant is (DS-885)
   if (term.variable) {
     if (slot < 0 || !bindings[slot]) return nullptr;
     if (term.field.empty() && term.property.empty()) return bindings[slot];
@@ -100,16 +100,14 @@ std::vector<Bindings> Solver::solve(const std::string& owner, const std::vector<
   return out;
 }
 
-std::vector<Bindings> Solver::solveDistinct(const std::string& owner, const std::vector<model::Literal>& body, const Variables& variables,
-                                            const std::vector<int>& slots, const FreshRows* fresh) const {
-  std::vector<Bindings> out;
-  DistinctAnswers distinct(slots);
+void Solver::solveDistinct(const std::string& owner, const std::vector<model::Literal>& body, const Variables& variables,
+                           DistinctAnswers& out_answers, const FreshRows* fresh) const {
+  std::vector<Bindings> none;  // a distinct solve keeps its answers where it tells them apart: nothing is copied (DS-885)
   facts_.reading();
   std::vector<bool> done(body.size(), false);
   Bindings work(variables.size(), nullptr);
-  solveFrom(owner, body, compiled(owner, body, variables), done, work, false, true, &distinct, fresh, out);
+  solveFrom(owner, body, compiled(owner, body, variables), done, work, false, true, &out_answers, fresh, none);
   facts_.done();
-  return out;
 }
 
 const CompiledBody& Solver::compiled(const std::string& owner, const std::vector<model::Literal>& body, const Variables& variables) const {
@@ -124,12 +122,15 @@ const CompiledBody& Solver::compiled(const std::string& owner, const std::vector
       const std::string* constant = nullptr;
       if (!t.variable && !t.value) {
         constant = facts_.constantOf(owner, t.text);
-        if (!constant) constant = text("");
+        if (!constant) constant = empty_;
+      } else if (t.value) {
+        constant = text(t.text);  // a value, kept once among the solver's texts: value() reads it without a lookup (DS-885)
       }
       constants.push_back(constant);
     }
     c.constants.push_back(std::move(constants));
     c.calls.push_back(l.form == Form::Call ? facts_.constantOf(owner, "call:" + l.name) : nullptr);
+    c.extensions.push_back(nullptr);
     c.relations.push_back(l.form == Form::Relation ? facts_.relationIndex(l.name) : -1);
     c.kinds.push_back(l.form == Form::Kind ? facts_.kindIndex(l.name) : -1);
     // the pattern looked up once, as the constants are: the facts learn every pattern before the first solve (DS-706)
@@ -175,8 +176,12 @@ bool Solver::solveFrom(const std::string& owner, const std::vector<model::Litera
     }
   }
   if (best < 0) {
-    if (std::find(done.begin(), done.end(), false) == done.end() && (!distinct || distinct->keep(bindings)))
-      out_answers.push_back(bindings);
+    if (std::find(done.begin(), done.end(), false) == done.end()) {
+      if (distinct)
+        distinct->keep(bindings);  // kept where it is told apart, read from there (DS-885)
+      else
+        out_answers.push_back(bindings);
+    }
     return !(first && !out_answers.empty());
   }
   done[best] = true;
@@ -227,20 +232,31 @@ std::size_t Solver::extent(const model::Literal& l, const CompiledBody& compiled
     case Form::Call: {
       if (all) return 0;
       if (known > 0) return kLookup;
-      const Extension* ext = facts_.derived(compiled.calls[at] ? *compiled.calls[at] : std::string());
+      const Extension* ext = extensionOf(compiled, at);
       return ext ? ext->size() : 0;
     }
     case Form::In:
       if (all) return 0;
       if (!l.terms.empty() && slots[0] >= 0 && bindings[slots[0]]) return 8;                // what holds a: as deep as the boxes go
       if (l.terms.size() > 1 && l.terms[1].field.empty() && l.terms[1].property.empty()) {  // everything a box holds, counted
-        const std::string* box = l.terms[1].variable ? (slots[1] >= 0 ? bindings[slots[1]] : nullptr) : compiled.constants[at][1];
+        const std::string* box = l.terms[1].variable ? (slots[1] >= 0 ? bindings[slots[1]] : nullptr)
+                                 : l.terms[1].value  ? nullptr  // a value is no box, though compiled as a constant (DS-885)
+                                                     : compiled.constants[at][1];
         if (box) return facts_.heldCount(box);
       }
       return kUncounted;
     default:
       return kUncounted;
   }
+}
+
+const Extension* Solver::extensionOf(const CompiledBody& compiled, std::size_t at) const {
+  const Extension*& held = compiled.extensions[at];
+  if (!held) {                       // nothing derived for it yet, or not asked: looked up by name until the facts hold some
+    static const std::string kNone;  // a call to no definition asks for "", as a name: never a copy of one (DS-706)
+    held = facts_.derived(compiled.calls[at] ? *compiled.calls[at] : kNone);
+  }
+  return held;
 }
 
 bool Solver::unify(const model::Term& term, int slot, const std::string* constant, const std::string* entity,
@@ -275,7 +291,7 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
     for (int i = 0; i < n; ++i) bindings[touched[i]] = nullptr;
     return go;
   };
-  const std::string* empty = text("");
+  const std::string* empty = empty_;
   const std::string* a = l.terms.empty() ? nullptr : value(l.terms[0], slots[0], constants[0], bindings);
   const std::string* z = l.terms.size() > 1 ? value(l.terms[1], slots[1], constants[1], bindings) : nullptr;
   const bool hasA = a != nullptr;
@@ -364,9 +380,7 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
       break;
     }
     case Form::Call: {
-      const std::string* definition = compiled.calls[at];  // resolved once (DS-507)
-      static const std::string kNone;                      // a call to no definition asks for "", as a name: never a copy of one (DS-706)
-      const Extension* ext = facts_.derived(definition ? *definition : kNone);
+      const Extension* ext = extensionOf(compiled, at);  // the definition resolved once (DS-507), its extension held (DS-885)
       if (!ext) break;
       // what the bindings already fix is tested before anything is copied, and a fixed first argument visits only
       // the tuples that begin with it: they lie together in the ordered extension, in the order a full pass meets

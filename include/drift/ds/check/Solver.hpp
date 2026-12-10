@@ -28,7 +28,7 @@ namespace check {
 /// and never a string.
 class Solver {
  public:
-  explicit Solver(const Facts& facts) : facts_(facts) {}
+  explicit Solver(const Facts& facts) : facts_(facts), empty_(text("")) {}
 
   /// Every answer of `body` that extends `bindings`, bindings of `variables`; `first` stops at the first one.
   /// `selective` breaks a tie between literals equally bound by the fewest facts each could answer from (DS-707): the
@@ -39,9 +39,9 @@ class Solver {
   /// One answer of `body` for each binding of `slots`, solved selectively: every other way to a binding of them already
   /// answered is left where it is met (REQ-00720-1).
   /// With `fresh`, one of its calls reads only those tuples, and is answered first (REQ-00755-1).
-  std::vector<std::vector<const std::string*>> solveDistinct(const std::string& owner, const std::vector<model::Literal>& body,
-                                                             const Variables& variables, const std::vector<int>& slots,
-                                                             const FreshRows* fresh = nullptr) const;
+  /// The answers are kept in `out_answers`, told apart by its slots, in the order they are found (DS-885).
+  void solveDistinct(const std::string& owner, const std::vector<model::Literal>& body, const Variables& variables,
+                     DistinctAnswers& out_answers, const FreshRows* fresh = nullptr) const;
   /// Whether a literal tests what is bound and binds nothing: a comparison (!=, <, <=, >, >=), a match against a pattern
   /// or a member's flag (DS-403); it tests only what positive literals bind.
   static bool compares(model::LiteralForm form);
@@ -80,6 +80,8 @@ class Solver {
   /// as compiled.
   const std::string* value(const model::Term& term, int slot, const std::string* constant,
                            const std::vector<const std::string*>& bindings) const;
+  /// What the call at `at` applies holds, null while nothing is derived for it: held once found (DS-885).
+  const Extension* extensionOf(const CompiledBody& compiled, std::size_t at) const;
   bool unify(const model::Term& term, int slot, const std::string* constant, const std::string* entity,
              std::vector<const std::string*>& out_bindings) const;
   /// A text the solver computes or reads from outside the facts, kept once among its own texts.
@@ -91,6 +93,7 @@ class Solver {
 
   const Facts& facts_;
   mutable std::unordered_set<std::string> texts_;  ///< what the solver binds from outside the facts: an element never moves
+  const std::string* empty_;                       ///< the empty text among them, looked up once (DS-885)
   mutable std::unordered_map<const void*, CompiledBody> compiled_;  ///< each body compiled, by its address alone, never read through
   mutable std::size_t steps_ = 0;                                   ///< counted, never read by a solve
 };
