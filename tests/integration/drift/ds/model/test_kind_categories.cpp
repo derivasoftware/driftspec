@@ -56,20 +56,21 @@ TEST_F(TestKindCategories, TheExportAndTheSceneSayEachKindsCategoryAsTheMetamode
   EXPECT_EQ(given.at("diagram"), "view");
 }
 
-/// A sequence's messages and frames and a walkthrough's steps are named by their place, so only a sequence and a
-/// diagram keep their children in the order written; every other kind finds its children by name (REQ-01308-1).
-TEST_F(TestKindCategories, OnlyASequenceAndADiagramKeepTheirChildrenInTheOrderWritten) {
+/// A sequence's and a frame's messages and frames and a walkthrough's steps are named by their place, so only a
+/// sequence, a frame and a diagram keep their children in the order written; every other kind finds its children by
+/// name (REQ-01308-2, DS-1058).
+TEST_F(TestKindCategories, OnlyASequenceAFrameAndADiagramKeepTheirChildrenInTheOrderWritten) {
   std::set<std::string> ordered;
   for (const auto& k : metamodel.kinds()) {
     EXPECT_EQ(k.ordered, drift::ds::model::Metamodel::keepsOrder(k.kind));
     if (k.ordered) ordered.insert(metamodel.nameOf(k.kind));
   }
-  EXPECT_EQ(ordered, (std::set<std::string>{"sequence", "diagram"}));
+  EXPECT_EQ(ordered, (std::set<std::string>{"sequence", "frame", "diagram"}));
 }
 
 /// The relations the checker makes are the derived ones: what the linker writes from the files has none of them, and
 /// every kind of relation the rest of the check adds is marked derived, over ds's own design and the state machines
-/// example (REQ-01308-1).
+/// example (REQ-01308-2).
 TEST_F(TestKindCategories, TheRelationsTheCheckerMakesAreMarkedDerived) {
   std::set<std::string> derived;
   for (const auto& r : metamodel.relations()) {

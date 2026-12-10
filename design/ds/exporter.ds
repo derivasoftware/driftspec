@@ -182,7 +182,7 @@ module ds {
       rationale:
         Owner, 2026-12-11 (DS-1035, step 1 of driftcore-delta-roadmap.md): ds is the first tool to fill the core's
         fact base; the proof is that the facts equal what ds export writes over driftspec's own design history.
-        Decision 3: the marks are data the metamodel declares (REQ-01308-1) and are read here.
+        Decision 3: the marks are data the metamodel declares (REQ-01308-2) and are read here.
       tags: export, facts, delta
     }
 
