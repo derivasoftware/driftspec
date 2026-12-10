@@ -58,6 +58,37 @@ module ds {
       tests/integration/drift/ds/api/test_workspace_jobs.cpp::TestWorkspaceJobs.AWorkspaceOfAnyJobsGivesWhatOneJobGives
   }
 
+  // ---- delta match: two versions of a design, which element is which (DS-1037) ----------------------------------
+  requirement REQ-01478-1 {
+    status: draft
+    @refines SREQ-00006-1
+    title: ds delta match shall read two folders as two versions of one design and say which element of the one before is which of the one after, each pair with what found it, the same at any number of jobs
+    text:
+      ds delta match <before> <after> reads each folder as a workspace, checks it whole, writes both models as facts
+      and matches them with driftcore's ladder and ds's hints (REQ-01477-1). It writes the correspondence as indented
+      JSON: the pairs in order, each with its level, rule, evidence and whether it waits for a person, then the
+      elements of each version left unpaired. With -j it parses and matches that many at once and writes the same.
+      A path that holds no workspace is no-workspace (exit 2). ds reads folders only: the caller hands the versions,
+      a git worktree or an archive of each (decision 4).
+    rationale:
+      Owner, 2026-12-11 (DS-1037, step 3 of driftcore-delta-roadmap.md): the ladder's numbers are proved through ds's
+      own facts, end to end, over driftspec's merged MRs; the command is how a person or a script asks for them.
+    tags: delta, cli
+  }
+
+  verification VER-01478-1 {
+    status: draft
+    @requirement REQ-01478-1
+    title: A system test runs ds delta match on two versions of a design and reads the revised requirement, the renamed class and the realigned steps paired, the same at one and eight jobs, and no-workspace for a path without one; an integration test asks a workspace the same
+    method: test
+    tests:
+      tests/system/ds/test_delta_cli.cpp::TestDeltaCli
+      tests/integration/drift/ds/api/test_workspace_delta_match.cpp::TestWorkspaceDeltaMatch.PairsTheRenamedClassWithItsMembers
+      tests/integration/drift/ds/api/test_workspace_delta_match.cpp::TestWorkspaceDeltaMatch.PairsARevisedRequirementByItsLineage
+      tests/integration/drift/ds/api/test_workspace_delta_match.cpp::TestWorkspaceDeltaMatch.LeavesTheStepPutInFrontUnpaired
+      tests/integration/drift/ds/api/test_workspace_delta_match.cpp::TestWorkspaceDeltaMatch.MatchesTheSameAtOneAndEightJobs
+  }
+
   requirement REQ-00729-1 {
     status: approved
     @refines REQ-00107-2
@@ -229,6 +260,9 @@ module ds {
       }
       + delta() -> std::string {
         @requirement REQ-01408-1
+      }
+      + matchedFrom(before: Workspace) -> std::string {   // which entity of another version is which of this one (DS-1037)
+        @requirement REQ-01478-1
       }
       - printed() -> driftcore@drift@core::delta::Print   // the model it holds, written as facts and printed
       + run(name: std::string, request: service::Request, sink: driftcore@drift@core::emit::ISink) -> service::Outcome fails BadRequest, driftcore@drift@core::emit::NotImplemented {

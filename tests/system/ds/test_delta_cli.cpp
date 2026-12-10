@@ -1,0 +1,71 @@
+// ds delta match (REQ-01478-1), run as a user runs it: two folders, two versions of one design, the correspondence as
+// JSON, the same at one and eight jobs; a path without a workspace is no-workspace.
+#include <gtest/gtest.h>
+
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <string>
+
+namespace {
+
+/// What ds writes on stdout, and how it ended: through the system's own shell, sh or cmd (DS-915).
+std::string ds(const std::string& args) {
+  std::string out;
+#ifdef _WIN32
+  const std::string command = std::string(DRIFTSPEC_DS_BIN) + " " + args + " 2>NUL";
+  if (FILE* p = ::_popen(command.c_str(), "rb")) {
+    char buffer[4096];
+    size_t n;
+    while ((n = fread(buffer, 1, sizeof buffer, p)) > 0) out.append(buffer, n);
+    out += "exit " + std::to_string(::_pclose(p)) + "\n";
+  }
+#else
+  const std::string command = std::string(DRIFTSPEC_DS_BIN) + " " + args + " 2>/dev/null; echo \"exit $?\"";
+  if (FILE* p = ::popen(command.c_str(), "r")) {
+    char buffer[4096];
+    size_t n;
+    while ((n = fread(buffer, 1, sizeof buffer, p)) > 0) out.append(buffer, n);
+    ::pclose(p);
+  }
+#endif
+  return out;
+}
+
+/// Two folders under the system's temporary one: shop with Cart, then shop with Cart renamed Basket.
+class TestDeltaCli : public ::testing::Test {
+ protected:
+  std::filesystem::path root;
+
+  void write(const std::string& version, const std::string& cart) {
+    std::filesystem::create_directories(root / version);
+    std::ofstream(root / version / "shop.ds") << "package shop {\n  module store {\n    class " << cart
+                                              << " {\n      - lines: int\n      - owner: int\n      + total() -> int\n    }\n  }\n}\n";
+  }
+
+  void SetUp() override {
+    root = std::filesystem::temp_directory_path() /
+           ("ds-delta-cli-" + std::string(::testing::UnitTest::GetInstance()->current_test_info()->name()));
+    std::filesystem::remove_all(root);
+    write("before", "Cart");
+    write("after", "Basket");
+  }
+  void TearDown() override { std::filesystem::remove_all(root); }
+};
+
+TEST_F(TestDeltaCli, MatchesTwoVersionsAndSaysWhatFoundEachPair) {
+  const std::string args = "delta match " + (root / "before").string() + " " + (root / "after").string();
+  const std::string one = ds(args);
+  EXPECT_NE(one.find("\"before\": \"shop@store::Cart\""), std::string::npos) << one;
+  EXPECT_NE(one.find("\"after\": \"shop@store::Basket\""), std::string::npos) << one;
+  EXPECT_NE(one.find("\"rule\": \"neighbours\""), std::string::npos) << one;
+  EXPECT_NE(one.find("exit 0"), std::string::npos) << one;
+  EXPECT_EQ(ds(args + " -j8"), one);
+}
+
+TEST_F(TestDeltaCli, APathWithoutAWorkspaceIsNoWorkspace) {
+  EXPECT_NE(ds("delta match " + (root / "nowhere").string() + " " + (root / "after").string()).find("exit 2"), std::string::npos);
+  EXPECT_NE(ds("delta compare " + (root / "before").string() + " " + (root / "after").string()).find("exit 2"), std::string::npos);
+}
+
+}  // namespace

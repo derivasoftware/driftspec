@@ -50,7 +50,8 @@ class Commands : public ::testing::Test {
 class TestCommandFactory : public Commands {};
 
 TEST_F(TestCommandFactory, TheFactoryNamesEveryVerbInTheOrderOfTheHelpAndAnyOtherIsNotImplemented) {
-  EXPECT_EQ(drift::ds::app::CommandFactory::names(), (std::vector<std::string>{"check", "export", "render", "query", "manual", "skill"}));
+  EXPECT_EQ(drift::ds::app::CommandFactory::names(),
+            (std::vector<std::string>{"check", "export", "delta", "render", "query", "manual", "skill"}));
   for (const auto& name : drift::ds::app::CommandFactory::names()) {
     EXPECT_EQ(factory.of(name)->name(), name);
     EXPECT_FALSE(factory.of(name)->summary().empty()) << name;
