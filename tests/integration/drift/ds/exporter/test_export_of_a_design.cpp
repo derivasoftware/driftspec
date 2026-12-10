@@ -186,3 +186,35 @@ TEST_F(TestExportOfADesign, AClauseIsPlacedWhereDsPlacesItsFindingAboutIt) {
   EXPECT_EQ(part["line"], (*finding)["location"]["line"]);
   EXPECT_EQ(part["column"], (*finding)["location"]["column"]);
 }
+
+/// A callable's and a template's parameters as the binder read them, param_records beside the params text
+/// (REQ-01425-1): the default a call may leave out is there, though the text leaves it out; nothing not written is.
+TEST_F(TestExportOfADesign, EachParameterIsARecordWithItsNameTypeAndDefault) {
+  const char* design =
+      "package p {\n"
+      "  module m {\n"
+      "    class Box<T> {\n"
+      "      + put(item: T, times: int = 1) -> void\n"
+      "    }\n"
+      "    function pad(a: int, b: int = 0) -> int {\n"
+      "    }\n"
+      "    function none() -> int {\n"
+      "    }\n"
+      "  }\n"
+      "}\n";
+  const auto doc = nlohmann::json::parse(drift::ds::api::Api(metamodel).exportModel({{"a.ds", design}}));
+  const nlohmann::json* pad = byId(doc["entities"], "p@m::pad");
+  ASSERT_NE(pad, nullptr);
+  EXPECT_EQ((*pad)["fields"]["params"], "a: int, b: int");  // the text, as before
+  EXPECT_EQ((*pad)["fields"]["param_records"],
+            nlohmann::json::parse(R"([{"name": "a", "type": "int"}, {"default": "0", "name": "b", "type": "int"}])"));
+  const nlohmann::json* put = byId(doc["entities"], "p@m::Box<1>::put");
+  ASSERT_NE(put, nullptr);
+  EXPECT_EQ((*put)["fields"]["param_records"][1], nlohmann::json::parse(R"({"default": "1", "name": "times", "type": "int"})"));
+  const nlohmann::json* box = byId(doc["entities"], "p@m::Box<1>");  // a template is named by its arity
+  ASSERT_NE(box, nullptr);
+  EXPECT_EQ((*box)["fields"]["param_records"], nlohmann::json::parse(R"([{"name": "T"}])"));  // a template's, no bound
+  const nlohmann::json* none = byId(doc["entities"], "p@m::none");
+  ASSERT_NE(none, nullptr);
+  EXPECT_FALSE((*none)["fields"].contains("param_records"));
+}
