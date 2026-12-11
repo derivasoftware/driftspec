@@ -8,6 +8,7 @@
 #include <memory>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "drift/ds/check/ArtefactChecks.hpp"
@@ -15,16 +16,18 @@
 #include "drift/ds/check/DiagramChecks.hpp"
 #include "drift/ds/check/RuleChecks.hpp"
 #include "drift/ds/check/Steps.hpp"
+#include "drift/ds/check/StructureChecks.hpp"
 #include "drift/ds/check/WalkthroughChecks.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 
 namespace {
 
-/// Each generated class, by the step that runs it, with what it needs.
-const std::map<std::string, std::vector<std::string>>& hosted() {
-  static const std::map<std::string, std::vector<std::string>> out{
+/// Each generated class, by the step that runs it, with what it needs; a step may run several.
+const std::vector<std::pair<std::string, std::vector<std::string>>>& hosted() {
+  static const std::vector<std::pair<std::string, std::vector<std::string>>> out{
       {"structure", drift::ds::check::ArtefactChecks::needs()},        // StructureCheck::checkArtefacts (DS-965)
+      {"structure", drift::ds::check::StructureChecks::needs()},       // StructureCheck::check (DS-596)
       {"rules", drift::ds::check::RuleChecks::needs()},                // RuleCheck::checkRules (DS-1087)
       {"diagrams", drift::ds::check::DiagramChecks::needs()},          // DiagramCheck::check (DS-596)
       {"walkthroughs", drift::ds::check::WalkthroughChecks::needs()},  // WalkthroughCheck::check (DS-596)

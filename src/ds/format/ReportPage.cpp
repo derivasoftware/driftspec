@@ -7,6 +7,9 @@
 #include <string>
 #include <vector>
 
+#include "drift/ds/format/RequirementOrder.hpp"
+#include "drift/ds/format/RequirementRows.hpp"
+
 namespace drift {
 namespace ds {
 namespace format {
@@ -95,28 +98,8 @@ std::string ReportPage::unrepeated(const std::string& drawing, std::set<std::str
 }
 
 // a requirement is shown where a diagram shows a node answering to it: a member row counts for the box that holds it
-std::map<std::string, std::set<std::string>> ReportPage::shownIn(const scene::SceneDocument& document) {
-  std::map<std::string, const scene::Node*> nodes;
-  for (const auto& n : document.nodes) nodes[n.id] = &n;
-  const auto box = [&nodes](std::string id) {
-    for (auto at = nodes.find(id); at != nodes.end() && at->second->kind == "row"; at = nodes.find(id)) id = at->second->parent;
-    return id;
-  };
-  std::map<std::string, std::set<std::string>> out;
-  for (const auto& d : document.diagrams) {
-    const std::set<std::string> drawn(d.nodes.begin(), d.nodes.end());
-    for (const auto& r : document.requirements)
-      for (const auto& n : r.nodes)
-        if (drawn.count(n) || drawn.count(box(n))) {
-          out[r.id].insert(d.name);
-          break;
-        }
-  }
-  return out;
-}
-
 std::string ReportPage::requirement(const scene::SceneDocument& document, const scene::Requirement& r,
-                                    const std::map<std::string, std::set<std::string>>& shown, int depth) {
+                                    const std::map<std::string, std::set<std::string>>& shown) {
   std::string h = "<article id=\"" + anchor("r-", r.id) + "\"><h3><span class=\"id\">" + escape(r.id) + "</span>";
   if (!r.status.empty()) h += "<span class=\"st st-" + escape(r.status) + "\">" + escape(r.status) + "</span>";
   h += "<span>" + escape(r.title) + "</span></h3>";
@@ -157,11 +140,28 @@ std::string ReportPage::requirement(const scene::SceneDocument& document, const 
     facts += "<dt>Shown in</dt><dd>" + list + "</dd>";
   }
   if (!facts.empty()) h += "<dl>" + facts + "</dl>";
-  std::string children;
-  for (const auto& c : document.requirements)
-    if (c.parent == r.id) children += requirement(document, c, shown, depth + 1);
-  if (!children.empty()) h += "<div class=\"children\">" + children + "</div>";
-  return h + "</article>";
+  return h;
+}
+
+std::string ReportPage::requirements(const scene::SceneDocument& document, const std::map<std::string, std::set<std::string>>& shown) {
+  std::vector<RequirementEntry> entries;
+  for (const auto& r : document.requirements) entries.push_back({r.id, r.kind, r.parent});
+  std::string h;
+  std::vector<bool> open;  // the articles not yet closed, outermost first: whether each has opened its children
+  const auto close = [&h, &open](std::size_t depth) {
+    for (; open.size() > depth; open.pop_back()) h += open.back() ? "</div></article>" : "</article>";
+  };
+  for (const RequirementPlace& place : RequirementOrder::of(entries)) {
+    close(static_cast<std::size_t>(place.depth));
+    if (!open.empty() && !open.back()) {
+      h += "<div class=\"children\">";
+      open.back() = true;
+    }
+    h += requirement(document, document.requirements[place.at], shown);
+    open.push_back(false);
+  }
+  close(0);
+  return h;
 }
 
 std::string ReportPage::figure(const scene::DiagramView& d, const std::string& drawing, const std::set<std::string>& shows) {
@@ -178,8 +178,8 @@ std::string ReportPage::figure(const scene::DiagramView& d, const std::string& d
 std::string ReportPage::write(const scene::SceneDocument& document, const drift::core::format::FormatOptions& options,
                               drift::core::emit::ISink&) const {
   const std::string title = options.title.empty() ? "Report" : options.title;
-  const auto shown = shownIn(document);
-  std::map<std::string, std::set<std::string>> shows;  // by diagram, the requirements it shows
+  const auto shown = RequirementRows::shownIn(document);  // the one rule a selection is read by (DS-195)
+  std::map<std::string, std::set<std::string>> shows;     // by diagram, the requirements it shows
   for (const auto& [r, diagrams] : shown)
     for (const auto& d : diagrams) shows[d].insert(r);
 
@@ -199,17 +199,8 @@ std::string ReportPage::write(const scene::SceneDocument& document, const drift:
   h += "<header><h1>" + escape(title) + "</h1><p class=\"meta\">" + counts +
        "</p><nav><a href=\"#requirements\">Requirements</a><a href=\"#diagrams\">Diagrams</a></nav></header><main>";
 
-  // use cases first, then the requirements and constraints at the top of their trees, each with what refines it inside
-  // a requirement whose parent the scene does not carry stands at the top of its own tree: every one is written once
-  std::set<std::string> known;
-  for (const auto& r : document.requirements) known.insert(r.id);
-  h += "<section id=\"requirements\"><h2>Requirements</h2>";
-  for (const char* kind : {"usecase", "requirement", "constraint"})
-    for (const auto& r : document.requirements)
-      if (r.kind == kind && (r.parent.empty() || !known.count(r.parent))) h += requirement(document, r, shown, 0);
-  for (const auto& r : document.requirements)  // a kind the three do not name, at the end
-    if (r.kind != "usecase" && r.kind != "requirement" && r.kind != "constraint" && (r.parent.empty() || !known.count(r.parent)))
-      h += requirement(document, r, shown, 0);
+  // use cases first, then the requirements and constraints, each with what refines it inside (RequirementOrder)
+  h += "<section id=\"requirements\"><h2>Requirements</h2>" + requirements(document, shown);
   // every diagram render draws, by name; its kind and what it shows as the scene gives them, when it gives them
   std::map<std::string, const scene::DiagramView*> views;
   for (const auto& d : document.diagrams) views[d.name] = &d;

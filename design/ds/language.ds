@@ -2873,6 +2873,101 @@ module ds {
       }
     }
 
+    requirement REQ-01512-1 {
+      tags: render, requirements, tables
+      status: draft
+      @refines SREQ-00005-1
+      title: ds render shall select the requirements a diagram shows, or every one, and list each as a row with what it refines, realises it and verifies it
+      text:
+        With a diagram, ds render -f csv and -f md select the use cases, requirements and constraints the diagram shows,
+        by the rule the report reads them with (REQ-00971-1): one of the nodes answering to it drawn, a member counting
+        for its box; any kind of diagram selects so, a requirement diagram most of all. Without one, every one of the
+        workspace. Each is a row, in the report's order (use cases, requirements, constraints, each at the top of its tree
+        followed by what refines it): its id, kind, title, status, the one it refines, the identities answering to it
+        and the verifications proving it. A diagram the workspace does not draw is no-diagram (exit 1), nothing written.
+      rationale:
+        DS-195 (code-f3, 2026-12-11): the first of the documents, cheap, and it settles how a selection is listed; one
+        rule with the report, so a table and the report never disagree on what a diagram shows.
+
+      verification VER-01512-1 {
+        title: Integration tests select by a diagram what it shows through a member of its box, every one in the report's order without one, nothing for an unknown diagram, and through ds render a requirement diagram's rows of hola
+        status: draft
+        method: test
+        tests:
+          tests/integration/drift/ds/format/test_requirement_tables.cpp::TestRequirementTables.ADiagramSelectsWhatItShowsInTheReportsOrderAndEachRowSaysWhatRealisesAndVerifiesIt
+          tests/integration/drift/ds/app/test_render_tables.cpp::TestRenderTables.ARequirementDiagramSelectsItsRequirementsAsCsvAndAsAMarkdownTable
+      }
+    }
+
+    requirement REQ-01513-1 {
+      tags: render, requirements, tables, csv
+      status: draft
+      @refines SREQ-00005-1
+      title: ds render -f csv shall write the rows of a selection as CSV, as RFC 4180 writes it
+      text:
+        A header (id, kind, title, status, refines, realised by, verified by), then one record per row (REQ-01512-1),
+        each line ended by CRLF; a field holding a comma, a quote or a line break is quoted and its quotes doubled; a list
+        of identities is one field, joined by "; ".
+      rationale:
+        DS-195: CSV is what a spreadsheet or a tracker imports; RFC 4180 is the form they read.
+
+      verification VER-01513-1 {
+        title: An integration test writes a selection as CSV and reads the header, CRLF line ends, a title with a comma, quotes and a line break quoted, and identities joined in one field
+        status: draft
+        method: test
+        tests:
+          tests/integration/drift/ds/format/test_requirement_tables.cpp::TestRequirementTables.TheCsvIsAHeaderAndOneRecordPerRowAsRfc4180QuotesThem
+      }
+    }
+
+    requirement REQ-01514-1 {
+      tags: render, requirements, tables, markdown
+      status: draft
+      @refines SREQ-00005-1
+      title: ds render -f md shall write the rows of a selection as a Markdown table
+      text:
+        A GitHub-flavoured Markdown table: the header row (the CSV's columns), its delimiter row, then one row per row of
+        the selection (REQ-01512-1); a | inside a cell is escaped as \|, a line break written as <br>; a list of
+        identities is one cell, joined by "; ".
+      rationale:
+        DS-195: a table pasted into a README, an MR or a wiki page as it is.
+
+      verification VER-01514-1 {
+        title: An integration test writes a selection as a Markdown table and reads the header and delimiter rows, a bar escaped and a line break as <br> in a cell
+        status: draft
+        method: test
+        tests:
+          tests/integration/drift/ds/format/test_requirement_tables.cpp::TestRequirementTables.TheMarkdownTableEscapesABarAndALineBreakInACell
+      }
+    }
+
+    requirement REQ-01550-1 {
+      tags: render, requirements, tables, playground
+      status: draft
+      @refines SREQ-00005-1
+      title: ds shall list use cases, requirements and constraints in one order wherever it lists them, each after the one it sits under
+      text:
+        The report, the CSV and Markdown tables and the playground's table of requirements list them in one order: use
+        cases, then requirements, then constraints, then a kind the three do not name, each at the top of its tree
+        followed by what sits under it, depth first, siblings in the order they are given, each once. A top has no
+        parent, or one the list does not carry. Each comes with its depth, and the playground's table indents by it. The
+        playground's table receives its rows already so ordered from the engine and paints them as given; what each
+        sits under there is what it refines, and for a use case what it satisfies, as the table has always shown it.
+      rationale:
+        DS-270 (code-f3, 2026-12-11, option C): the page rebuilt the tree and an order of its own in the browser, and
+        the report and the tables each walked their own; one function, two callers, the page keeping the rules and use
+        cases that keep a requirement (lesson 14) which the scene's rows do not carry.
+
+      verification VER-01550-1 {
+        title: Integration tests receive the playground's rows of the golden workspaces each after the one it sits under one deeper, the tops use cases first, and write the report's requirements each once in its tree with every article closed
+        status: draft
+        method: test
+        tests:
+          tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.PlayDesignListsTheRequirementsInTheReportsOrderEachWithItsDepth
+          tests/integration/drift/ds/format/test_report_page.cpp::TestReportPage.EveryRequirementIsWrittenOnceInItsTreeUseCasesFirstAndOneWhoseParentIsMissingAtTheTop
+      }
+    }
+
     // ======================= artefacts ====================================
     requirement REQ-00042-1 {
       tags: language, artefacts

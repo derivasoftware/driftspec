@@ -77,6 +77,8 @@ TEST_F(TestReportPage, EveryRequirementIsWrittenOnceInItsTreeUseCasesFirstAndOne
   const std::size_t top = h.find("id=\"r-SREQ-00001-1\""), child = h.find("id=\"r-REQ-00001-1\"");
   EXPECT_LT(top, child);
   EXPECT_NE(h.substr(top, child - top).find("class=\"children\""), std::string::npos);  // nested in what it refines
+  EXPECT_EQ(count(h, "<article "), count(h, "</article>"));                             // each closed, its children inside (DS-270)
+  EXPECT_EQ(count(h, "<div class=\"children\">"), count(h, "</div></article>"));
 }
 
 TEST_F(TestReportPage, ARequirementSaysWhatVerifiesItAndLinksTheDiagramsThatShowItAMemberCountingForItsBox) {
