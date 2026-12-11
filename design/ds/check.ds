@@ -1833,6 +1833,8 @@ module ds {
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       + static needs() -> std::vector<std::string>
       - static diagramDepth(context: Context, d: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      // neighbours: as ds reads a number, digits that fit an int, with no * of its own (DS-337, DS-362, DS-1107)
+      - static diagramNeighbours(context: Context, d: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
     }
 
     // W-WALK-EMPTY, generated from the driftspec domain's views module (DS-596, DS-1096), run by WalkthroughCheck

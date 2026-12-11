@@ -105,14 +105,7 @@ void DiagramCheck::checkDiagrams() {
                                         pair.second.name + " takes the cut of " + lender + ", a diagram the workspace declares nowhere",
                                         pair.second.location, pair.second.id));
     }
-    // a number field too large for an int is no number either, and a finding where it used to abort (DS-337);
-    // neighbours: is read as depth: is, with no * of its own (DS-362); depth: is DiagramChecks' (DS-596)
-    const auto written = pair.second.fields.find("neighbours");
-    int read = 0;
-    if (written != pair.second.fields.end() && !pair.second.number("neighbours", read))
-      found_.push_back(context_->metamodel().finding(model::Code::W_DIAGRAM_NEIGHBOURS,
-                                                     pair.second.name + " asks for neighbours '" + written->second + "': a number of steps",
-                                                     pair.second.location, pair.second.id));
+    // depth: and neighbours: are DiagramChecks', generated (DS-596, DS-1107)
   }
 }
 
