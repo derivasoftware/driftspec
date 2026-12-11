@@ -56,4 +56,16 @@ TEST_F(TestExportMetamodel, EachFieldSaysItsTypeAndWhoSetsIt) {
   FAIL() << "no requirement in the metamodel";
 }
 
+/// DS-1094: the metamodel says which relations ds makes from what is written (derived) and which kinds know their
+/// children by their place (ordered), as its facts declare them; contains is written, by nesting.
+TEST_F(TestExportMetamodel, SaysWhichRelationsDsMakesAndWhichKindsKeepTheirChildrensOrder) {
+  std::set<std::string> derived, written, ordered;
+  for (const auto& r : doc["metamodel"]["relations"]) (r["derived"].get<bool>() ? derived : written).insert(r["kind"].get<std::string>());
+  for (const auto& k : doc["metamodel"]["kinds"])
+    if (k["ordered"].get<bool>()) ordered.insert(k["kind"].get<std::string>());
+  EXPECT_EQ(derived, (std::set<std::string>{"calls", "couples-structural", "couples-transient", "does", "expands-to", "on", "sends"}));
+  EXPECT_TRUE(written.count("contains"));
+  EXPECT_EQ(ordered, (std::set<std::string>{"diagram", "frame", "sequence"}));
+}
+
 }  // namespace

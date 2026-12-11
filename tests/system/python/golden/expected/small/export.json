@@ -715,6 +715,7 @@
         "flags": [],
         "kind": "package",
         "meaning": "a box of the system: organisation above the code; packages nest and reopen",
+        "ordered": false,
         "parents": [
           "package"
         ],
@@ -741,6 +742,7 @@
         "flags": [],
         "kind": "module",
         "meaning": "a namespace of the code inside a package; modules nest and reopen",
+        "ordered": false,
         "parents": [
           "package",
           "module"
@@ -809,6 +811,7 @@
         ],
         "kind": "requirement",
         "meaning": "what the system or a module promises",
+        "ordered": false,
         "parents": [
           "package",
           "module",
@@ -934,6 +937,7 @@
         ],
         "kind": "verification",
         "meaning": "how a requirement or a constraint is proved",
+        "ordered": false,
         "parents": [
           "package",
           "module",
@@ -1010,6 +1014,7 @@
         ],
         "kind": "constraint",
         "meaning": "a requirement every instance of what it binds obeys",
+        "ordered": false,
         "parents": [
           "package",
           "module",
@@ -1110,6 +1115,7 @@
         "flags": [],
         "kind": "usecase",
         "meaning": "a contract an interface operation realises: what goes in, what comes out, the outcomes it ends in",
+        "ordered": false,
         "parents": [
           "package",
           "module"
@@ -1144,6 +1150,7 @@
         "flags": [],
         "kind": "outcome",
         "meaning": "one way a use case ends: default when it goes well, a named scenario when it does not",
+        "ordered": false,
         "parents": [
           "usecase"
         ],
@@ -1184,6 +1191,7 @@
         "flags": [],
         "kind": "interface",
         "meaning": "an external interface of a process or a library",
+        "ordered": false,
         "parents": [
           "package",
           "module"
@@ -1260,6 +1268,7 @@
         "flags": [],
         "kind": "operation",
         "meaning": "an operation an interface offers",
+        "ordered": false,
         "parents": [
           "interface"
         ],
@@ -1279,6 +1288,7 @@
         "flags": [],
         "kind": "view",
         "meaning": "a state of an interface's navigation",
+        "ordered": false,
         "parents": [
           "state"
         ],
@@ -1343,6 +1353,7 @@
         ],
         "kind": "class",
         "meaning": "a class or a dataclass",
+        "ordered": false,
         "parents": [
           "module"
         ],
@@ -1369,6 +1380,7 @@
         "flags": [],
         "kind": "enum",
         "meaning": "a closed set of values",
+        "ordered": false,
         "parents": [
           "module"
         ],
@@ -1437,6 +1449,7 @@
         "flags": [],
         "kind": "function",
         "meaning": "a free function of a module",
+        "ordered": false,
         "parents": [
           "module"
         ],
@@ -1511,6 +1524,7 @@
         ],
         "kind": "method",
         "meaning": "an operation of a class",
+        "ordered": false,
         "parents": [
           "class"
         ],
@@ -1550,6 +1564,7 @@
         ],
         "kind": "attribute",
         "meaning": "a field of a class, or a variable of a module (DS-26)",
+        "ordered": false,
         "parents": [
           "class",
           "module"
@@ -1584,6 +1599,7 @@
         "flags": [],
         "kind": "operator",
         "meaning": "an operator of a class",
+        "ordered": false,
         "parents": [
           "class"
         ],
@@ -1617,6 +1633,7 @@
         "flags": [],
         "kind": "sequence",
         "meaning": "the behaviour of a class, a method, a function, an interface, an operation, a package, a module, a use case or the requirement whose story it tells, as messages in order",
+        "ordered": true,
         "parents": [
           "package",
           "module"
@@ -1742,6 +1759,7 @@
         "flags": [],
         "kind": "message",
         "meaning": "one step of a sequence: a call, a return or a fail",
+        "ordered": false,
         "parents": [
           "sequence",
           "frame"
@@ -1818,6 +1836,7 @@
         "flags": [],
         "kind": "frame",
         "meaning": "a loop, alt, opt, attempt or group around the steps it holds, in the order written; an alt holds its sides as branches, an attempt its handlers; a ref stands closed for another story, over the lifelines it names",
+        "ordered": true,
         "parents": [
           "sequence",
           "frame"
@@ -1859,6 +1878,7 @@
         "flags": [],
         "kind": "state",
         "meaning": "the state machine of a class or the navigation of an interface",
+        "ordered": false,
         "parents": [
           "package",
           "module"
@@ -2003,6 +2023,7 @@
         "flags": [],
         "kind": "diagram",
         "meaning": "a view asked of the model",
+        "ordered": true,
         "parents": [],
         "top": true
       },
@@ -2062,6 +2083,7 @@
         "flags": [],
         "kind": "rule",
         "meaning": "a design statement that makes a requirement real: what it speaks about, which of them, what holds or must never happen",
+        "ordered": false,
         "parents": [
           "package",
           "module",
@@ -2108,6 +2130,7 @@
         "flags": [],
         "kind": "definition",
         "meaning": "a relation derived from others: its parameters, and each case in which it holds for them",
+        "ordered": false,
         "parents": [
           "package",
           "module",
@@ -2164,6 +2187,7 @@
         "flags": [],
         "kind": "step",
         "meaning": "one step of a walkthrough: the diagram it shows, what it lights and the sentence it says",
+        "ordered": false,
         "parents": [
           "diagram"
         ],
@@ -2172,6 +2196,7 @@
     ],
     "relations": [
       {
+        "derived": false,
         "from": [
           "package",
           "module",
@@ -2439,6 +2464,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "package",
           "module"
@@ -2450,6 +2476,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "package",
           "module",
@@ -2475,6 +2502,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "package",
           "module",
@@ -2500,6 +2528,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "requirement"
         ],
@@ -2510,6 +2539,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "verification"
         ],
@@ -2521,6 +2551,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "requirement",
           "verification",
@@ -2532,6 +2563,7 @@
         "to": []
       },
       {
+        "derived": false,
         "from": [
           "class",
           "operation"
@@ -2554,6 +2586,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "sequence"
         ],
@@ -2564,6 +2597,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "class",
           "usecase"
@@ -2586,6 +2620,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "class"
         ],
@@ -2596,6 +2631,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "attribute"
         ],
@@ -2607,6 +2643,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "attribute"
         ],
@@ -2619,6 +2656,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "attribute"
         ],
@@ -2630,6 +2668,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "function",
           "method",
@@ -2648,6 +2687,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "sequence",
           "state"
@@ -2713,6 +2753,7 @@
         ]
       },
       {
+        "derived": true,
         "from": [
           "message"
         ],
@@ -2725,6 +2766,7 @@
         ]
       },
       {
+        "derived": true,
         "from": [
           "message",
           "frame"
@@ -2736,6 +2778,7 @@
         ]
       },
       {
+        "derived": true,
         "from": [
           "sequence"
         ],
@@ -2749,6 +2792,7 @@
         ]
       },
       {
+        "derived": true,
         "from": [
           "sequence"
         ],
@@ -2761,6 +2805,7 @@
         ]
       },
       {
+        "derived": true,
         "from": [
           "state"
         ],
@@ -2772,6 +2817,7 @@
         ]
       },
       {
+        "derived": true,
         "from": [
           "state"
         ],
@@ -2783,6 +2829,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "package",
           "module",
@@ -2795,6 +2842,7 @@
         ]
       },
       {
+        "derived": true,
         "from": [
           "package",
           "module",
@@ -2813,12 +2861,14 @@
         ]
       },
       {
+        "derived": false,
         "from": [],
         "kind": "refers",
         "meaning": "an annotation the language gives no meaning to",
         "to": []
       },
       {
+        "derived": false,
         "from": [
           "step"
         ],
@@ -2829,6 +2879,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "step"
         ],
@@ -2837,6 +2888,7 @@
         "to": []
       },
       {
+        "derived": false,
         "from": [
           "step"
         ],
@@ -2845,6 +2897,7 @@
         "to": []
       },
       {
+        "derived": false,
         "from": [
           "step"
         ],
