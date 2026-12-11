@@ -85,7 +85,7 @@ module ds {
       text:
         DS-596, DS-1087. Each generated class says in needs() the steps that make the relations and the fields its
         checks read (driftdomain's REQ-01435-1). It runs inside one step of ds's check, its host: ArtefactChecks in
-        StructureCheck, StructureChecks in StructureCheck, UseCaseChecks in UseCaseContracts, RuleChecks in RuleCheck, DiagramChecks in DiagramCheck, WalkthroughChecks in WalkthroughCheck. Every step it needs is the host itself or one the host needs, at any
+        StructureCheck, StructureChecks in StructureCheck, UseCaseChecks in UseCaseContracts, LanguageChecks in Derivation, RuleChecks in RuleCheck, DiagramChecks in DiagramCheck, WalkthroughChecks in WalkthroughCheck. Every step it needs is the host itself or one the host needs, at any
         depth, so StepFactory, which brings for a step chosen every step it needs, never runs it without what it
         reads, and the order the steps run in never changes what it finds. A class whose needs its host does not
         bring runs in another host, or its host's needs are changed in a merge request that says so.
@@ -1697,11 +1697,6 @@ module ds {
       - fillLanguages() -> void {
         @requirement REQ-00084-1
       }
-      + static unknownLanguage(name: std::string) -> std::string {   // DS-584
-        @requirement REQ-00084-1
-      }
-      - static wellKnownLanguages() -> std::vector<std::string>     // the five argos reads first, then the others (DS-584)
-      - static wellFormedLanguage(name: std::string) -> bool        // one lowercase word: c++, objective-c, python3
     }
 
     // W-REQ-NO-VERIFICATION and W-VER-NO-TEST, generated from the driftspec domain's artefacts module (DS-965):
@@ -1721,6 +1716,20 @@ module ds {
       - static inheritanceCycle(context: Context, index: model::Index, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
         @requirement REQ-00118-1     // a use case's (DS-596)
       }
+    }
+
+    // W-LANGUAGE-UNKNOWN, generated from the driftspec domain's structure module (DS-596), run by Derivation before
+    // its fill-down: what a box writes is judged, never what it holds from a container
+    class LanguageChecks {
+      @requirement REQ-00084-1
+      @requirement REQ-01436-1
+      @constraint CST-00943-1
+      + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      + static needs() -> std::vector<std::string>
+      - static languageUnknown(context: Context, b: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static parts(t: std::string_view, sep: std::string_view) -> std::set<std::string>
+      - static first(xs: std::set<std::string>, absent: bool) -> std::string
+      - static stem(t: std::string) -> std::string
     }
 
     // W-USECASE-UNREALISED, generated from the driftspec domain's artefacts module (DS-596), run by UseCaseContracts

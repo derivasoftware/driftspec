@@ -26,5 +26,8 @@ What `tools/identity.py` compares beyond the repository's workspaces:
 - `probe-arity/`: each way a call's count is said (DS-596, DS-1104): one parameter, many, none; a range when some
   have a default, below, inside and above it; a free function; a static method on its class; a member through a base;
   and an attribute named as if called, through a participant, on self and on the class (W-MSG-UNDECLARED, no calls).
+- `probe-language/`: what the generated W-LANGUAGE-UNKNOWN reads (DS-596): a well-known name, a version after it, a
+  misspelling, a name too short to be one, a name no language has, two at once, one said twice, a trailing comma, and
+  boxes that hold their container's language, which are not judged.
 - `gen_synth.py`: writes the large workspace of each run (3,200 classes, a sparse taxonomy, deterministic), so no
   copy of it is kept (DS-361's generator).
