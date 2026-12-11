@@ -12,9 +12,9 @@
 namespace {
 
 /// One requirement refined by another, the child selected alone: it is still found under its parent.
-drift::ds::scene::SceneDocument twoRequirements() {
-  drift::ds::scene::SceneDocument document;
-  drift::ds::scene::Requirement top, child;
+drift::core::scene::SceneDocument twoRequirements() {
+  drift::core::scene::SceneDocument document;
+  drift::core::scene::Requirement top, child;
   top.id = "SREQ-00001-1";
   top.kind = "requirement";
   top.title = "a, b";
@@ -35,9 +35,9 @@ TEST(TestRequirementRows, AChildSelectedWithoutItsParentIsStillReachedUnderIt) {
 }
 
 TEST(TestRequirementRows, AChainOfRefinesUnderATopListsEachOnceInItsOrder) {
-  drift::ds::scene::SceneDocument document = twoRequirements();
+  drift::core::scene::SceneDocument document = twoRequirements();
   document.requirements[1].parent = "REQ-00001-1";  // SREQ refines REQ: a chain, not a cycle (one parent each)
-  drift::ds::scene::Requirement top;
+  drift::core::scene::Requirement top;
   top.id = "SREQ-00009-1";
   top.kind = "requirement";
   document.requirements.push_back(top);

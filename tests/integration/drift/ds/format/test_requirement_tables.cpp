@@ -17,10 +17,10 @@ namespace {
 /// whose parent the scene does not carry.
 class TestRequirementTables : public ::testing::Test {
  protected:
-  drift::ds::scene::SceneDocument document;
+  drift::core::scene::SceneDocument document;
 
   void SetUp() override {
-    drift::ds::scene::Node box, row, other;
+    drift::core::scene::Node box, row, other;
     box.id = "p@m::C";
     box.kind = "unit";
     row.id = "p@m::C::run";
@@ -29,7 +29,7 @@ class TestRequirementTables : public ::testing::Test {
     other.id = "p@m::D";
     other.kind = "unit";
     document.nodes = {box, row, other};
-    drift::ds::scene::Requirement uc, top, child, orphan;
+    drift::core::scene::Requirement uc, top, child, orphan;
     uc.id = "UC-00001-1";
     uc.kind = "usecase";
     uc.title = "Run it";
@@ -48,7 +48,7 @@ class TestRequirementTables : public ::testing::Test {
     orphan.title = "It refines what the scene does not carry";
     orphan.parent = "REQ-09999-1";
     document.requirements = {child, orphan, top, uc};
-    drift::ds::scene::Verification v, w;
+    drift::core::scene::Verification v, w;
     v.id = "VER-00001-1";
     v.requirements = {"REQ-00001-1"};
     w.id = "VER-00002-1";
