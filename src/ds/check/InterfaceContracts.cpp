@@ -107,11 +107,7 @@ void InterfaceContracts::checkInterfaces() {
 // signature: two written facts that must agree (DS-215). What the class does not declare is no finding.
 void InterfaceContracts::checkRealisations() {
   // a type as the idea it commits to: no qualifiers and no spaces; the rest is the code's text (DS-18)
-  const auto idea = [](const std::string& text) {
-    std::string out = model::WrittenType(text).unqualified();
-    out.erase(std::remove_if(out.begin(), out.end(), [](unsigned char c) { return std::isspace(c) != 0; }), out.end());
-    return out;
-  };
+  const auto idea = [](const std::string& text) { return model::WrittenType(text).idea(); };
   const auto signature = [&idea](const model::Entity& e) {
     std::string out = "(";
     for (size_t i = 0; i < e.params.size(); ++i) out += (i ? ", " : "") + idea(e.params[i].type);

@@ -24,4 +24,15 @@ TEST(TestWrittenType, OnlyAWholeNameQualifiesNeverAPartOfALongerWord) {
   EXPECT_EQ(unqualified("Map<K, V>::iterator"), "Map<K, V>::iterator");  // > is no name
 }
 
+/// The idea a contract compares (DS-1105): the type unqualified and with no space, one function both checks call.
+TEST(TestWrittenType, TheIdeaOfATypeIsItUnqualifiedWithNoSpace) {
+  const auto idea = [](const std::string& text) { return drift::ds::model::WrittenType(text).idea(); };
+  EXPECT_EQ(idea("std::map<std::string, ds::model::Entity*>"), "map<string,Entity*>");
+  EXPECT_EQ(idea("map<string,Entity*>"), "map<string,Entity*>");
+  EXPECT_EQ(idea("std::vector<std::string>"), "vector<string>");
+  EXPECT_NE(idea("std::vector<std::string>"), idea("std::set<std::string>"));
+  EXPECT_EQ(idea("long long"), "longlong");
+  EXPECT_EQ(idea(""), "");
+}
+
 }  // namespace

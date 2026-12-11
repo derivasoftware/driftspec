@@ -91,7 +91,7 @@ TEST_F(TestFormatPrinciples, AWriterThatReadsTheModelIsTold) {
                "      + read(model: model::Model) -> void\n"}});
   EXPECT_TRUE(has(rules, readsNoModel));
   const std::vector<std::string> shared =
-      broken({{"ds/format.ds", "          class Packing {", "            - owns page_: driftspec@drift@ds::format::ReportPage\n"}});
+      broken({{"driftcore:ds/format.ds", "      class Packing {", "        - owns page_: driftspec@drift@ds::format::ReportPage\n"}});
   EXPECT_TRUE(has(shared, commonAlone));
 }
 

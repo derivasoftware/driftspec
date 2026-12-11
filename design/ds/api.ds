@@ -720,6 +720,7 @@ module ds {
   requirement REQ-00085-2 {
     status: approved
     @refines SREQ-00015-1
+    @method driftcore@drift@core::parse::Parser::expectedAt
     title: The engine shall take a workspace as text, the buffers an editor holds included, and give back the JSON of the command line
     text:
       A workspace is a map from each file's path to its text, saved or not. check gives
@@ -836,10 +837,12 @@ module ds {
     tags: api, delta
     verification VER-01482-1 {
       status: draft
-      title: Integration tests confirm a finding only a later engine reports is put down to the engine with no key, and a finding an edit brings to a reloaded workspace is put down to the facts it binds
+      title: Integration tests confirm a finding only a later engine reports is put down to the engine with no key, and a finding an edit brings to a reloaded workspace is put down to the facts it binds, and an ambiguous name or call changes for a cause its candidates give
       method: test
       tests:
         tests/integration/drift/ds/exporter/test_finding_causes.cpp::TestFindingCauses.AFindingOnlyAnotherEngineReportsIsPutDownToTheEngine
+        tests/integration/drift/ds/exporter/test_finding_causes.cpp::TestFindingCauses.AnAmbiguousNameChangesForTheCandidateItReads
+        tests/integration/drift/ds/exporter/test_finding_causes.cpp::TestFindingCauses.AnAmbiguousCallChangesForTheOverloadItReads
         tests/integration/python/test_workspace.py::TestWorkspaceReloadDelta::test_a_finding_an_edit_brings_is_put_down_to_the_facts_it_binds
     }
   }
@@ -1176,25 +1179,4 @@ module ds {
   }
 
 }
-}
-
-// The part of driftcore's exec (drift::core::exec) that driftspec names: the executor a workspace parses its files
-// through, and the factory that makes it. The design of exec is driftcore's; check_core_surface keeps these names in it.
-package driftcore {
-  package drift {
-    module core {
-      module exec {
-        class IExecutor {
-          + abstract forEach(n: std::size_t, unit: IUnit) -> void
-          + abstract jobs() -> std::size_t
-        }
-        class IUnit {
-          + abstract run(i: std::size_t, worker: std::size_t) -> void
-        }
-        class ExecutorFactory {
-          + static of(jobs: std::size_t) -> std::unique_ptr<IExecutor>
-        }
-      }
-    }
-  }
 }
