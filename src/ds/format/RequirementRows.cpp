@@ -41,7 +41,8 @@ std::optional<std::vector<std::string>> RequirementRows::selected(const scene::S
 }
 
 void RequirementRows::walk(const scene::SceneDocument& document, const scene::Requirement& r, const std::set<std::string>& ids,
-                           std::vector<RequirementRow>& out_rows) {
+                           std::set<std::string>& out_walked, std::vector<RequirementRow>& out_rows) {
+  if (!out_walked.insert(r.id).second) return;  // a cycle of refines a design may write: each is listed once
   if (ids.count(r.id)) {
     RequirementRow row{r.id, r.kind, r.title, r.status, r.parent, {}, {}};
     for (const auto& n : r.nodes) row.realisedBy.push_back(n.substr(n.find_last_of('@') + 1));
@@ -50,7 +51,7 @@ void RequirementRows::walk(const scene::SceneDocument& document, const scene::Re
     out_rows.push_back(std::move(row));
   }
   for (const auto& c : document.requirements)  // what refines it, whether it is selected or not
-    if (c.parent == r.id) walk(document, c, ids, out_rows);
+    if (c.parent == r.id) walk(document, c, ids, out_walked, out_rows);
 }
 
 std::vector<RequirementRow> RequirementRows::of(const scene::SceneDocument& document, const std::vector<std::string>& ids) {
@@ -61,11 +62,12 @@ std::vector<RequirementRow> RequirementRows::of(const scene::SceneDocument& docu
   // tree; a requirement whose parent the scene does not carry stands at the top of its own, so each is listed once
   const auto top = [&known](const scene::Requirement& r) { return r.parent.empty() || !known.count(r.parent); };
   std::vector<RequirementRow> out;
+  std::set<std::string> walked;
   for (const char* kind : {"usecase", "requirement", "constraint"})
     for (const auto& r : document.requirements)
-      if (r.kind == kind && top(r)) walk(document, r, wanted, out);
+      if (r.kind == kind && top(r)) walk(document, r, wanted, walked, out);
   for (const auto& r : document.requirements)
-    if (r.kind != "usecase" && r.kind != "requirement" && r.kind != "constraint" && top(r)) walk(document, r, wanted, out);
+    if (r.kind != "usecase" && r.kind != "requirement" && r.kind != "constraint" && top(r)) walk(document, r, wanted, walked, out);
   return out;
 }
 

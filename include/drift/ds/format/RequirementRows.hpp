@@ -28,8 +28,9 @@ class RequirementRows {
   static std::vector<RequirementRow> of(const scene::SceneDocument& document, const std::vector<std::string>& ids);
 
  private:
+  /// `r` and what refines it, depth first, each once: `out_walked` ends a cycle of refines.
   static void walk(const scene::SceneDocument& document, const scene::Requirement& r, const std::set<std::string>& ids,
-                   std::vector<RequirementRow>& out_rows);
+                   std::set<std::string>& out_walked, std::vector<RequirementRow>& out_rows);
 };
 
 }  // namespace format

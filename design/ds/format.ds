@@ -358,7 +358,7 @@ module ds {
       + static shownIn(document: scene::SceneDocument) -> std::map<std::string, std::set<std::string>>   // a member counts for its box
       + static selected(document: scene::SceneDocument, diagram: std::string) -> std::optional<std::vector<std::string>>   // nothing: no such diagram
       + static of(document: scene::SceneDocument, ids: std::vector<std::string>) -> std::vector<RequirementRow>   // the report's order
-      - static walk(document: scene::SceneDocument, r: scene::Requirement, ids: std::set<std::string>, out_rows: std::vector<RequirementRow>) -> void
+      - static walk(document: scene::SceneDocument, r: scene::Requirement, ids: std::set<std::string>, out_walked: std::set<std::string>, out_rows: std::vector<RequirementRow>) -> void   // each once: a cycle of refines ends
     }
 
     // ds render -f csv (DS-195): the rows of a selection as RFC 4180 writes them; the selection is options.focus
