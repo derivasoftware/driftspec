@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -134,6 +135,114 @@ TEST_F(TestMetamodelConformance, AFieldItsKindDoesNotDeclareIsReportedAndADeclar
   }
   ASSERT_EQ(unknown.size(), 1u);
   EXPECT_NE(unknown[0].find("'priority'"), std::string::npos);
+}
+
+/// Any entity or member opens a body with notes (REQ-00032-2, DS-255): every kind declares note, so no note is W-FIELD-UNKNOWN.
+TEST_F(TestMetamodelConformance, EveryKindDeclaresANote) {
+  const drift::ds::model::Metamodel metamodel;
+  for (const auto& k : metamodel.kinds()) EXPECT_NE(metamodel.fieldOf(k.kind, "note"), nullptr) << metamodel.nameOf(k.kind);
+}
+
+/// A note written in the body of each kind that has one is kept on its entity and reported nowhere: a frame's and an
+/// enum's too, which were dropped and refused (REQ-00032-2, DS-255).
+TEST_F(TestMetamodelConformance, ANoteWrittenInTheBodyOfEveryKindIsKeptAndNotReported) {
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  binder.bind(parser.parseText("a.ds",
+                               "package shop {\n"
+                               "  note: a package note\n"
+                               "  requirement REQ-00001-1 {\n"
+                               "    title: Carts add\n"
+                               "    note: a requirement note\n"
+                               "    verification VER-00001-1 {\n"
+                               "      title: tests add\n"
+                               "      method: test\n"
+                               "      note: a verification note\n"
+                               "    }\n"
+                               "  }\n"
+                               "  constraint CST-00001-1 {\n"
+                               "    title: fast\n"
+                               "    note: a constraint note\n"
+                               "  }\n"
+                               "  usecase UC-00001-1 buy(x: int) -> int {\n"
+                               "    title: buy\n"
+                               "    note: a usecase note\n"
+                               "    outcome bought: the cart is bought\n"
+                               "  }\n"
+                               "  interface Api {\n"
+                               "    kind: cli\n"
+                               "    note: an interface note\n"
+                               "    operation run(x: int) -> int {\n"
+                               "      note: an operation note\n"
+                               "    }\n"
+                               "  }\n"
+                               "  module store {\n"
+                               "    note: a module note\n"
+                               "    enum Color {\n"
+                               "      note: an enum note\n"
+                               "      red, green\n"
+                               "    }\n"
+                               "    + function total() -> int {\n"
+                               "      note: a function note\n"
+                               "    }\n"
+                               "    + limit: int {\n"
+                               "      note: a module variable note\n"
+                               "    }\n"
+                               "    class Cart <<==>> {\n"
+                               "      note: a class note\n"
+                               "      + add(x: int) -> void {\n"
+                               "        note: a method note\n"
+                               "      }\n"
+                               "      + size: int {\n"
+                               "        note: an attribute note\n"
+                               "      }\n"
+                               "      operator ==(o: Cart) -> bool {\n"
+                               "        note: an operator note\n"
+                               "      }\n"
+                               "      rule small {\n"
+                               "        title: a cart is small\n"
+                               "        for class c\n"
+                               "        holds c.name != \"\"\n"
+                               "        note: a rule note\n"
+                               "      }\n"
+                               "      definition big(c, x) {\n"
+                               "        title: big\n"
+                               "        if c calls x\n"
+                               "        note: a definition note\n"
+                               "      }\n"
+                               "    }\n"
+                               "    state Cart {\n"
+                               "      note: a state note\n"
+                               "      initial Empty\n"
+                               "      Empty -> Full on add\n"
+                               "    }\n"
+                               "    sequence Cart::add {\n"
+                               "      note: a sequence note\n"
+                               "      self -> self.size()\n"
+                               "      loop each {\n"
+                               "        note: a frame note\n"
+                               "        self -> self.size()\n"
+                               "      }\n"
+                               "    }\n"
+                               "  }\n"
+                               "}\n"
+                               "diagram CL_Shop {\n"
+                               "  kind: class\n"
+                               "  include: shop@*\n"
+                               "  note: a diagram note\n"
+                               "}\n"));
+  drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  for (const auto& f : model.findings()) ADD_FAILURE() << f.code << " " << f.message;
+  std::set<std::string> noted;
+  for (const auto& [id, e] : model.entities())
+    if (!e.field("note").empty()) noted.insert(metamodel.nameOf(e.kind));
+  const std::set<std::string> every = {"package", "requirement", "verification", "constraint", "usecase", "interface", "operation",
+                                       "module",  "enum",        "function",     "attribute",  "class",   "method",    "operator",
+                                       "rule",    "definition",  "state",        "sequence",   "frame",   "diagram"};
+  EXPECT_EQ(noted, every);
+  EXPECT_EQ(model.find("shop@store::Color")->field("note"), "an enum note");
 }
 
 /// show:, hide: and an interface's kind: are closed too (DS-435): each name of a list is taken or said, once, and a
