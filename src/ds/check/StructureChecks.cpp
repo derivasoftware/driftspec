@@ -8,6 +8,7 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 
 #include "drift/ds/model/Metamodel.hpp"
@@ -19,11 +20,20 @@ namespace check {
 void StructureChecks::run(const Context& context, std::vector<drift::core::finding::Finding>& out) {
   const model::Model& model = context.model();
   const model::Index index = model.index();
+  static const std::string kContains("contains");
+  std::unordered_map<std::string_view, std::vector<const model::Entity*>> methods_held;  // made once: each holder's
+  index.visitOfKind(kContains, [&model, &methods_held](const model::Relation& relation) {
+    const model::Entity* member = model.find(relation.to);
+    if (member != nullptr && (member->kind == model::Kind::Method)) methods_held[relation.from].push_back(member);
+  });
   inheritanceCycle(context, index, out);
   for (const auto& entry : model.entities()) {
     const model::Entity& e = entry.second;
     if (e.expected) continue;
     switch (e.kind) {
+      case model::Kind::Class:
+        dataclassAbstract(context, methods_held, e, out);
+        break;
       default:
         break;
     }
@@ -77,6 +87,26 @@ void StructureChecks::inheritanceCycle(const Context& context, const model::Inde
   };
   for (const auto& start : next)
     if (!done.count(start.first)) walk(start.first);
+}
+
+// E-DATACLASS-ABSTRACT
+void StructureChecks::dataclassAbstract(const Context& context,
+                                        const std::unordered_map<std::string_view, std::vector<const model::Entity*>>& methods_held,
+                                        const model::Entity& c, std::vector<drift::core::finding::Finding>& out) {
+  static const std::string kAbstract("abstract");
+  static const std::string kDataclass("dataclass");
+  if (!(c.has(kDataclass))) return;
+  const auto held = methods_held.find(c.id);
+  if (held == methods_held.end()) return;  // it holds none
+  for (const model::Entity* found : held->second) {
+    const model::Entity& m = *found;
+    if (m.has(kAbstract)) {
+      const auto& member = m.name;
+      out.push_back(context.metamodel().finding(model::Code::E_DATACLASS_ABSTRACT,
+                                                c.id + " is a dataclass: a value type has no abstract methods (" + member + ")", m.location,
+                                                c.id));
+    }
+  }
 }
 
 }  // namespace check

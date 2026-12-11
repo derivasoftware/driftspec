@@ -47,6 +47,13 @@ TEST(TestStructureChecks, AClassWithNoCycleIsNoFinding) {
   EXPECT_TRUE(said("package p {\n  module m {\n    class A : B {\n    }\n    class B {\n    }\n  }\n}\n").empty());
 }
 
+TEST(TestStructureChecks, ADataclassWithAnAbstractMethodIsSaidAndAClassWithOneIsNot) {
+  // E-DATACLASS-ABSTRACT, said while binding before (DS-596): a value type has no abstract methods
+  EXPECT_EQ(said("package p {\n  module m {\n    dataclass Value {\n      + abstract size() -> int\n      + kept() -> int\n    }\n"
+                 "    class Shape {\n      + abstract area() -> float\n    }\n  }\n}\n"),
+            (std::vector<std::string>{"p@m::Value is a dataclass: a value type has no abstract methods (size)"}));
+}
+
 TEST(TestStructureChecks, ItNeedsTheLinkerThatRelatesABaseItResolves) {
   EXPECT_EQ(drift::ds::check::StructureChecks::needs(), (std::vector<std::string>{"linker"}));
 }

@@ -32,5 +32,9 @@ What `tools/identity.py` compares beyond the repository's workspaces:
 - `probe-language/`: what the generated W-LANGUAGE-UNKNOWN reads (DS-596): a well-known name, a version after it, a
   misspelling, a name too short to be one, a name no language has, two at once, one said twice, a trailing comma, and
   boxes that hold their container's language, which are not judged.
+- `probe-bind/`: what the generated E-DATACLASS-ABSTRACT and W-PARENT-IGNORED read, said while binding before (DS-596):
+  a dataclass with an abstract method, one concrete, a class with an abstract method; a parent: field on a requirement,
+  a verification and a constraint, a nested requirement; and a class and a requirement diagram over them, drawn with the
+  steps a drawing selects.
 - `gen_synth.py`: writes the large workspace of each run (3,200 classes, a sparse taxonomy, deterministic), so no
   copy of it is kept (DS-361's generator).

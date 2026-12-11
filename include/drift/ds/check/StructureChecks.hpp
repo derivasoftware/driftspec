@@ -4,6 +4,7 @@
 
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
@@ -26,6 +27,10 @@ class StructureChecks {
  private:
   /// E-INHERITANCE-CYCLE: the cycles of inherits, as ds's walk finds them (DS-1051)
   static void inheritanceCycle(const Context& context, const model::Index& index, std::vector<drift::core::finding::Finding>& out);
+  /// E-DATACLASS-ABSTRACT
+  static void dataclassAbstract(const Context& context,
+                                const std::unordered_map<std::string_view, std::vector<const model::Entity*>>& methods_held,
+                                const model::Entity& c, std::vector<drift::core::finding::Finding>& out);
 };
 
 }  // namespace check

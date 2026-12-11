@@ -26,7 +26,7 @@ class Regenerate:
     # each generation: what it is generated with (the module, the class and the codes; the MR that changes them says so
     # here) and the files of ds's tree it keeps (a module's tables only where ds reads them)
     GENERATIONS = (
-        (["--only", "artefacts", "--class", "ArtefactChecks", "--codes", "W-REQ-NO-VERIFICATION,W-VER-NO-TEST,E-REFINES-CYCLE,E-INHERITANCE-CYCLE"],  # cycles: DS-596
+        (["--only", "artefacts", "--class", "ArtefactChecks", "--codes", "W-REQ-NO-VERIFICATION,W-VER-NO-TEST,E-REFINES-CYCLE,E-INHERITANCE-CYCLE,W-PARENT-IGNORED"],  # cycles, bind-time: DS-596
          ("src/ds/model/MetamodelArtefacts.cpp", "include/drift/ds/check/ArtefactChecks.hpp", "src/ds/check/ArtefactChecks.cpp")),
         (["--only", "logic", "--class", "RuleChecks", "--codes", "W-DEFINITION-NO-CASE,W-RULE-NO-CLAIM"],  # DS-1087, DS-1088
          ("include/drift/ds/check/RuleChecks.hpp", "src/ds/check/RuleChecks.cpp")),
@@ -40,7 +40,7 @@ class Regenerate:
          ("include/drift/ds/check/BehaviourChecks.hpp", "src/ds/check/BehaviourChecks.cpp")),
         (["--only", "structure", "--class", "LanguageChecks", "--codes", "W-LANGUAGE-UNKNOWN"],  # DS-596
          ("include/drift/ds/check/LanguageChecks.hpp", "src/ds/check/LanguageChecks.cpp")),
-        (["--only", "structure", "--class", "StructureChecks", "--codes", "E-INHERITANCE-CYCLE"],  # DS-596
+        (["--only", "structure", "--class", "StructureChecks", "--codes", "E-INHERITANCE-CYCLE,E-DATACLASS-ABSTRACT"],  # DS-596
          ("include/drift/ds/check/StructureChecks.hpp", "src/ds/check/StructureChecks.cpp")),
     )
     FILES = tuple(f for _, files in GENERATIONS for f in files)

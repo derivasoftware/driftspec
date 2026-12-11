@@ -33,6 +33,12 @@ class ArtefactChecks {
   static void refinesCycle(const Context& context, const model::Index& index, std::vector<drift::core::finding::Finding>& out);
   /// E-INHERITANCE-CYCLE: the cycles of inherits, as ds's walk finds them (DS-1051)
   static void inheritanceCycle(const Context& context, const model::Index& index, std::vector<drift::core::finding::Finding>& out);
+  /// W-PARENT-IGNORED
+  static void parentIgnored1(const Context& context, const model::Entity& r, std::vector<drift::core::finding::Finding>& out);
+  /// W-PARENT-IGNORED
+  static void parentIgnored2(const Context& context, const model::Entity& v, std::vector<drift::core::finding::Finding>& out);
+  /// W-PARENT-IGNORED
+  static void parentIgnored3(const Context& context, const model::Entity& c, std::vector<drift::core::finding::Finding>& out);
 };
 
 }  // namespace check
