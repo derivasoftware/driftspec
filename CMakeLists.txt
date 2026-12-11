@@ -389,8 +389,12 @@ if(DS_PYTHON)
     get_filename_component(prueba_src "${PRUEBA_INCLUDE_DIR}/../.." ABSOLUTE)
     string(APPEND driftspec_PYTHONPATH ":${prueba_src}")
   endif()
-  set_tests_properties(python PROPERTIES ENVIRONMENT
-                                         "PYTHONPATH=${driftspec_PYTHONPATH}")
+  # DS: the ds binary the system tests run (the manual's and the README's
+  # commands, the goldens); without it they skip (DS-349: the manual chapter
+  # fell behind the model's relation order and no run noticed)
+  set_tests_properties(
+    python PROPERTIES ENVIRONMENT
+                      "PYTHONPATH=${driftspec_PYTHONPATH};DS=$<TARGET_FILE:ds>")
 endif()
 
 # the engine's one call for a page as a shared library, for the playground's

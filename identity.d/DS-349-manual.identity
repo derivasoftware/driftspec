@@ -1,0 +1,4 @@
+manual using  # the chapter shows Book's incoming relations in the model's order since DS-349: uses borrow, uses find, owns shelf
+manual using --json  # the same page, as JSON (DS-349)
+manual skill  # the skill carries the using chapter, with the same three lines reordered (DS-349)
+manual skill --json  # the same skill, as JSON (DS-349)

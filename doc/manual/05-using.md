@@ -297,9 +297,9 @@ contains  lib@books::Book::title  ->
 contains  lib@books::Book::lend  ->
 contains  lib@books::Book::giveBack  ->
 behaviour-of  lib@books::Book::state  <-
-owns  lib@books::Library::shelf  <-
-uses  lib@books::Library::find  <-
 uses  lib@books::Library::borrow  <-
+uses  lib@books::Library::find  <-
+owns  lib@books::Library::shelf  <-
 $ ds query library artefacts lib@books::Library
 satisfies  REQ-00001-1
 verified-by  VER-00001-1  REQ-00001-1
