@@ -40,6 +40,9 @@ class Variables {
   /// The slots of a body: one of the formula's, compiled when the variables were made; any other the first time it
   /// is asked.
   const Slots& slotsOf(const std::vector<model::Literal>& body) const;
+  /// Whether two bodies are written alike: what compiling reads of them, literal by literal and term by term; where a
+  /// literal was written is not read (DS-1116).
+  static bool same(const std::vector<model::Literal>& a, const std::vector<model::Literal>& b);
 
  private:
   void collect(const std::vector<model::Literal>& body);
@@ -47,9 +50,9 @@ class Variables {
   Slots compile(const std::vector<model::Literal>& body) const;
 
   std::vector<std::string> names_;  ///< sorted, each once
-  /// The compiled bodies, by the body's address alone, never read through: the formula's bodies do not move while it
-  /// is evaluated
-  mutable std::unordered_map<const void*, Slots> bodies_;
+  /// The compiled bodies by the body's address, each kept with the body it was compiled from: a body freed leaves its
+  /// address to the next, and another body written there is compiled again in its place (DS-1116)
+  mutable std::unordered_map<const void*, std::pair<std::vector<model::Literal>, Slots>> bodies_;
 };
 
 }  // namespace check

@@ -20,7 +20,7 @@ Variables::Variables(const model::Formula& formula) {
   std::sort(names_.begin(), names_.end());
   names_.erase(std::unique(names_.begin(), names_.end()), names_.end());
   // every body of the formula compiled once, now its names are known (DS-507)
-  const auto keep = [this](const std::vector<model::Literal>& body) { bodies_.emplace(&body, compile(body)); };
+  const auto keep = [this](const std::vector<model::Literal>& body) { bodies_.emplace(&body, std::make_pair(body, compile(body))); };
   keep(formula.where);
   for (const auto& c : formula.claims) keep(c);
   for (const auto& c : formula.cases) keep(c);
@@ -41,8 +41,23 @@ Variables::Slots Variables::compile(const std::vector<model::Literal>& body) con
 
 const Variables::Slots& Variables::slotsOf(const std::vector<model::Literal>& body) const {
   const auto it = bodies_.find(&body);
-  if (it != bodies_.end()) return it->second;
-  return bodies_.emplace(&body, compile(body)).first->second;
+  if (it != bodies_.end() && same(it->second.first, body)) return it->second.second;
+  return bodies_.insert_or_assign(&body, std::make_pair(body, compile(body))).first->second.second;
+}
+
+bool Variables::same(const std::vector<model::Literal>& a, const std::vector<model::Literal>& b) {
+  if (a.size() != b.size()) return false;
+  for (std::size_t i = 0; i < a.size(); ++i) {
+    const model::Literal& x = a[i];
+    const model::Literal& y = b[i];
+    if (x.form != y.form || x.negated != y.negated || x.name != y.name || x.terms.size() != y.terms.size()) return false;
+    for (std::size_t k = 0; k < x.terms.size(); ++k) {
+      const model::Term& s = x.terms[k];
+      const model::Term& t = y.terms[k];
+      if (s.kind != t.kind || s.text != t.text || s.field != t.field || s.property != t.property) return false;
+    }
+  }
+  return true;
 }
 
 void Variables::collect(const std::vector<model::Literal>& body) {

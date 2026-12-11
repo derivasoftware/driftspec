@@ -94,8 +94,9 @@ class Solver {
   const Facts& facts_;
   mutable std::unordered_set<std::string> texts_;  ///< what the solver binds from outside the facts: an element never moves
   const std::string* empty_;                       ///< the empty text among them, looked up once (DS-885)
-  mutable std::unordered_map<const void*, CompiledBody> compiled_;  ///< each body compiled, by its address alone, never read through
-  mutable std::size_t steps_ = 0;                                   ///< counted, never read by a solve
+  mutable std::unordered_map<const void*, CompiledBody>
+      compiled_;                   ///< each body compiled, by its address, kept with what it was compiled from
+  mutable std::size_t steps_ = 0;  ///< counted, never read by a solve
 };
 
 }  // namespace check

@@ -1668,7 +1668,7 @@ module ds {
       @requirement REQ-00362-1
       @constraint CST-00020-1
       - byId_: std::unordered_map<std::string_view, Entity*>
-      - source_: std::uintptr_t   // the address of the map it was built from: a tag compared, never followed
+      - source_: std::uintptr_t   // the address of the map it was built from: a tag compared, never followed; a lookup copied or moved is not built (DS-1116)
       + find(entities: std::map<std::string, Entity>, id: std::string_view) -> Entity
       + entered(entities: std::map<std::string, Entity>, key: std::string, entity: Entity) -> void
       + forget() -> void
