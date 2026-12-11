@@ -19,6 +19,9 @@ What `tools/identity.py` compares beyond the repository's workspaces:
   constraint, use case, interface, operation, module, enum, function, module variable, class, method, attribute,
   operator, rule, definition, state, sequence, a loop in it, diagram. The corpus had none, so nothing compared how a
   note is kept, exported and asked for; a frame's was dropped and an enum's did not parse.
+- `probe-walk-table/`: walkthrough steps on tables (DS-921): a row of a written table lit by its requirement, a row of
+  a machine's table by its operation, and a step that lights what no row stands for. No workspace of the corpus had a
+  step on a table, so nothing compared how a table's rows carry their identity into its drawing.
 - `probe-usecases/`: what the generated W-USECASE-UNREALISED reads (DS-596): a use case an operation realises, one
   realised only two specialisations down, a chain nothing realises, a cycle of two with one realised, a base nobody
   declares (expected), an operation realising a use case nobody declares. Its findings are coverage: `ds query

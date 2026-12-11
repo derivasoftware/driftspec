@@ -213,6 +213,8 @@ class WalkthroughCheck : public ACheck {
   void checkStep(const model::Entity& step);
   /// Whether `id`, or a box that holds it, is among what a diagram draws.
   bool drawn(const std::string& id, const std::set<std::string>& shown) const;
+  /// What a table's rows stand for (DS-921): a written table's, each its first for's entity; a machine's, its operations.
+  std::set<std::string> rowsOf(const model::Entity& table) const;
   void report(model::Code code, const model::Entity& step, const std::string& message);
   const Context* context_ = nullptr;
   const model::Model* model_ = nullptr;

@@ -2689,6 +2689,33 @@ module ds {
       }
     }
 
+    requirement REQ-01572-1 {
+      tags: language, walkthrough, table, check, render
+      status: draft
+      @refines REQ-00241-1
+      title: A walkthrough step shall light a row of a table diagram by naming what the row stands for
+      text:
+        A row of a table stands for one thing: a written table's row, the entity its first for binds; a state machine's
+        table's row, the operation its event names. A step that shows the table and focuses or highlights that thing
+        lights the row, and its at: points the callout at it: the table draws it, so the check tells no
+        W-WALK-NOT-SHOWN, and its drawing carries the identity on the row, which the player lights. What no row stands
+        for is still not drawn by the table. A cell of a table is not yet named by a step: its written form is the
+        Owner's.
+      rationale:
+        DS-921: a walkthrough step points at a row or a cell of a table and comments it. Before, a step could show a
+        table but light nothing on it: every name gave W-WALK-NOT-SHOWN, and the drawing carried no identity.
+      verification VER-01573-1 {
+        status: draft
+        title: Integration tests confirm a step that lights a row of a written table or a machine's table by what it stands for is told nothing and one that lights what no row stands for is told, and that each row of both tables carries its identity into the drawing
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_walkthrough_table.cpp::TestWalkthroughTable.AStepThatLightsARowOfATableByWhatItStandsForIsToldNothing
+          tests/integration/drift/ds/check/test_walkthrough_table.cpp::TestWalkthroughTable.AStepThatLightsWhatNoRowStandsForIsTold
+          tests/integration/drift/ds/render/test_table_view.cpp::TestTableView.EachRowOfAMachinesTableCarriesTheOperationItsEventNames
+          tests/integration/drift/ds/render/test_table_view.cpp::TestTableView.EachRowOfAWrittenTableCarriesTheEntityItsFirstForBinds
+      }
+    }
+
     requirement REQ-00242-1 {
       tags: language, walkthrough, check
       status: approved

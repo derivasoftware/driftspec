@@ -412,6 +412,9 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
     }
     table.rows.push_back(cells);
     table.kinds.push_back(kinds);
+    // the row stands for what its first for binds: a walkthrough's step lights it by that identity (DS-921)
+    const int first = formula.ranges.empty() ? -1 : variables.slotOf(formula.ranges.front().variable);
+    table.ids.push_back(first >= 0 && subject[first] ? *subject[first] : std::string());
   }
   model_.tabulate(id, table);
 }

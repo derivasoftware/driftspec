@@ -156,6 +156,35 @@ TEST_F(TestTableView, ATableWrittenWithRowsAndColumnsAnswersEachCell) {
   EXPECT_EQ(drafts["rows"][0]["label"], "REQ-00002-1");
 }
 
+/// Each row of a machine's table carries the operation its event names (DS-921): a page that lights the operation lights
+/// the row.
+TEST_F(TestTableView, EachRowOfAMachinesTableCarriesTheOperationItsEventNames) {
+  ASSERT_EQ(ir["table"]["rows"].size(), 3u);
+  EXPECT_EQ(ir["table"]["rows"][0]["id"], "shop@order::Order::pay");
+  EXPECT_EQ(ir["table"]["rows"][1]["id"], "shop@order::Order::ship");
+  EXPECT_EQ(ir["table"]["rows"][2]["id"], "shop@order::Order::cancel");
+  const std::string svg = drift::core::render::Svg(theme(), look().notation()).render(drift::core::render::IrDocument::parse(json), 0);
+  EXPECT_NE(svg.find("data-id=\"shop@order::Order::pay\""), std::string::npos) << "the drawing carries it";
+}
+
+/// Each row of a written table carries what its first for binds (DS-921); a row that binds nothing carries nothing.
+TEST_F(TestTableView, EachRowOfAWrittenTableCarriesTheEntityItsFirstForBinds) {
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::model::Model other{metamodel};
+  drift::ds::bind::Binder binder(other, metamodel);
+  binder.bind(
+      parser.parseText("a.ds",
+                       "package p {\n"
+                       "  requirement REQ-00001-1 {\n    title: The thing shall count\n    status: approved\n  }\n"
+                       "  requirement REQ-00002-1 {\n    title: The thing shall rest\n    status: draft\n  }\n}\n"
+                       "diagram TB {\n  kind: table\n  for requirement r in p\n  column requirement: r.id\n  column says: r.title\n}\n"));
+  drift::ds::check::CheckerFactory::make(other, metamodel)->run(binder.notes());
+  const auto t = nlohmann::json::parse(drift::ds::test::irJson(drift::ds::render::IrExport(other, metamodel), "diagram:TB"))["table"];
+  ASSERT_EQ(t["rows"].size(), 2u);
+  EXPECT_EQ(t["rows"][0]["id"], "REQ-00001-1");
+  EXPECT_EQ(t["rows"][1]["id"], "REQ-00002-1");
+}
+
 /// A where that asks a field of the row to equal a text (DS-940): the rows that read so, and none when nothing does,
 /// over the whole model and inside a box, read from the evaluation's index over that field.
 TEST_F(TestTableView, AWhereThatAsksAFieldToEqualATextKeepsTheRowsThatReadSoOverTheWholeModel) {

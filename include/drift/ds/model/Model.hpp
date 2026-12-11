@@ -189,6 +189,7 @@ struct Tabulated {
   std::vector<std::string> columns;
   std::vector<std::vector<std::string>> rows;
   std::vector<std::vector<std::string>> kinds;  ///< how each cell reads: "" plain, "against" a no, "none" empty
+  std::vector<std::string> ids;                 ///< what each row stands for: its first for's entity (DS-921)
 };
 
 /// One clause line of a rule or a definition as written (DS-1019): its key (for, where, holds, never, if), where the

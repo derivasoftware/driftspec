@@ -54,13 +54,13 @@ wkStyle.textContent=`
 #wk-ptr.on{opacity:1}
 #wk-ptr line{stroke:var(--coach);stroke-width:1.5}
 #wk-ptr circle{fill:var(--coach)}
-#wk-stage.focusing .pr-box,#wk-stage.focusing .pr-lifeline,#wk-stage.focusing .pr-msg-group,#wk-stage.focusing .pr-edge-group{transition:opacity .25s ease;opacity:.22}
+#wk-stage.focusing .pr-box,#wk-stage.focusing .pr-row,#wk-stage.focusing .pr-lifeline,#wk-stage.focusing .pr-msg-group,#wk-stage.focusing .pr-edge-group{transition:opacity .25s ease;opacity:.22}
 #wk-stage.focusing .g-on{opacity:1!important}
 #wk-stage .pr-edge-group.quiet.g-on{display:inline}
-#wk-stage .g-focus>rect,#wk-stage .g-focus .pr-lifeline-head rect{stroke:var(--coach)!important;stroke-width:2.5px!important}
+#wk-stage .g-focus>rect,#wk-stage .g-focus .pr-lifeline-head rect,#wk-stage .pr-row.g-focus .pr-cell rect{stroke:var(--coach)!important;stroke-width:2.5px!important}
 #wk-stage .pr-msg-group.g-focus path:not(.pr-edge-hit),#wk-stage .pr-msg-group.g-focus line,#wk-stage .pr-edge-group.g-focus path:not(.pr-edge-hit){stroke:var(--coach)!important}
 #wk-stage .pr-msg-group.g-focus text{fill:var(--coach)!important;font-weight:600}
-#wk-stage .g-hl>rect,#wk-stage .g-hl .pr-lifeline-head rect{stroke:var(--warn)!important;stroke-width:2px!important;stroke-dasharray:4 3}
+#wk-stage .g-hl>rect,#wk-stage .g-hl .pr-lifeline-head rect,#wk-stage .pr-row.g-hl .pr-cell rect{stroke:var(--warn)!important;stroke-width:2px!important;stroke-dasharray:4 3}
 #wk-stage .pr-msg-group.g-hl path:not(.pr-edge-hit),#wk-stage .pr-msg-group.g-hl line{stroke:var(--warn)!important}
 #wk-stage .pr-msg-group.g-hl text{fill:var(--warn)!important;font-weight:600}
 #wk-coach{position:relative;z-index:70;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px var(--shadow-pop);font:13px/1.5 var(--sans)}

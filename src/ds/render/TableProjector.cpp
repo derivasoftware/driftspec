@@ -23,7 +23,7 @@ drift::core::render::IrDocument TableProjector::project(const model::Entity& dia
     const model::Tabulated& t = written->second;
     drift::core::render::IrTable table{t.columns[0], std::vector<std::string>(t.columns.begin() + 1, t.columns.end()), {}};
     for (std::size_t r = 0; r < t.rows.size(); ++r) {
-      drift::core::render::IrRow row{t.rows[r][0], "", {}};
+      drift::core::render::IrRow row{t.rows[r][0], "", {}, r < t.ids.size() ? t.ids[r] : std::string()};
       for (std::size_t c = 1; c < t.rows[r].size(); ++c)
         row.cells.push_back({t.rows[r][c], t.kinds[r][c].empty() ? "jump" : t.kinds[r][c], ""});
       table.rows.push_back(row);
@@ -47,7 +47,8 @@ drift::core::render::IrDocument TableProjector::project(const model::Entity& dia
         else
           cells.push_back({cell.to, "jump", row.event + " takes " + state + " to " + cell.to});
       }
-      drawn.rows.push_back({row.event, row.callers.empty() ? "" : row.event + " is called in " + listed(row.callers), cells});
+      drawn.rows.push_back(
+          {row.event, row.callers.empty() ? "" : row.event + " is called in " + listed(row.callers), cells, row.operation});
     }
     out.table = drawn;
     break;  // one machine is one table
