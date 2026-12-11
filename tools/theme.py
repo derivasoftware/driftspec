@@ -9,6 +9,10 @@ the theme's writer for that page writes (ds_theme <page>). The values live once,
     python3 tools/theme.py --ds-theme build/ds_theme --viewer-dir <driftcore>/viewer --write    # rewrite every region from the theme
 
 The viewer's files are driftcore's (DS-1071/DS-1072): --viewer-dir names them, DRIFTCORE_VIEWER_DIR in the build.
+--check may read the copy the build fetched (DRIFTCORE_VIEWER_DIR). --write rewrites the viewer's regions in
+the folder it is given, so point it at a driftcore checkout and send that half as a driftcore change: written
+into the fetched copy, it is lost at the next fetch. (Until the palette moves into driftcore, a colour of the
+viewer changes in two repositories.)
 """
 from __future__ import annotations
 
