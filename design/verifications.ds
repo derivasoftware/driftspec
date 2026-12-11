@@ -296,6 +296,18 @@ package driftspec {
       tests/system/ds/test_qualification.cpp::TestQualification.AnIdentityTheModelDoesNotDeclareIsAnError
   }
 
+  verification SVER-01561-1 {
+    status: draft
+    @requirement SREQ-01560-1
+    title: System tests confirm the manual's syntax page is what the grammar makes, gives each of its rules one production, is what ds manual syntax prints, and is listed in the index and pointed at by the skill
+    method: test
+    tests:
+      tests/system/python/test_syntax_page.py::test_the_syntax_page_is_what_the_grammar_makes
+      tests/system/python/test_syntax_page.py::test_every_rule_of_the_grammar_is_one_production_of_the_page
+      tests/system/python/test_syntax_page.py::test_ds_manual_syntax_prints_the_page_and_the_index_lists_it
+      tests/system/python/test_syntax_page.py::test_the_skill_points_at_the_syntax
+  }
+
   verification SVER-00018-1 {
     status: approved
     @requirement SREQ-00014-1

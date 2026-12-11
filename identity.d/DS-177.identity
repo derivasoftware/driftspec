@@ -1,0 +1,4 @@
+manual  # the manual gains its syntax page, made from the grammar, listed in the index (SREQ-01560-1, DS-177)
+manual --json  # the manual gains its syntax page, made from the grammar, listed in the index (SREQ-01560-1, DS-177)
+manual using  # the using guide points at ds manual syntax, the whole syntax made from the grammar (SREQ-01560-1, DS-177)
+manual using --json  # the using guide points at ds manual syntax, the whole syntax made from the grammar (SREQ-01560-1, DS-177)
