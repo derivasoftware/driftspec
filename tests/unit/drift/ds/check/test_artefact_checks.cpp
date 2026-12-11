@@ -90,6 +90,20 @@ TEST(TestArtefactChecks, AVerificationByTestThatNamesNoTestsIsFoundAndOneByRevie
   EXPECT_EQ(codes.size(), 2U);
 }
 
+TEST(TestArtefactChecks, AParentFieldOnARequirementAVerificationOrAConstraintIsSaidAndNestingIsNot) {
+  // W-PARENT-IGNORED, said while binding before (DS-596): nesting or @refines gives the parent, never a field
+  const auto codes = found(
+      "package p {\n  requirement REQ-00001-1 {\n    title: The top\n"
+      "    requirement REQ-00002-1 {\n      title: Nested\n    }\n  }\n"
+      "  requirement REQ-00003-1 {\n    title: A field\n    parent: REQ-00001-1\n  }\n"
+      "  verification VER-00001-1 {\n    title: A field\n    method: inspection\n    parent: REQ-00001-1\n  }\n"
+      "  constraint CST-00001-1 {\n    title: A field\n    parent: REQ-00001-1\n  }\n}\n");
+  std::set<std::string> parented;
+  for (const auto& [code, subject] : codes)
+    if (code == "W-PARENT-IGNORED") parented.insert(subject);
+  EXPECT_EQ(parented, (std::set<std::string>{"REQ-00003-1", "VER-00001-1", "CST-00001-1"}));
+}
+
 TEST(TestArtefactChecks, RequirementsThatRefineEachOtherAndUseCasesThatSpecialiseEachOtherAreACycle) {
   // DS-596: E-REFINES-CYCLE and E-INHERITANCE-CYCLE of use cases, generated; a self-refines is no edge
   EXPECT_EQ(cycles("package p {\n"

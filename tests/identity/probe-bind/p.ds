@@ -1,0 +1,46 @@
+// DS-596: what the generated E-DATACLASS-ABSTRACT and W-PARENT-IGNORED read, so identity covers what ds said while
+// binding: a dataclass with an abstract method (an operator takes no modifier), one with a concrete method, a class (not a
+// dataclass) with an abstract method; a parent: field on a requirement, a verification and a constraint, and a
+// requirement nested in its parent, which carries none; and a class and a requirement diagram over them, drawn with
+// the steps a drawing selects
+package pb {
+  requirement REQ-62001-1 {
+    title: The probe shall hold artefacts
+    requirement REQ-62002-1 {
+      title: A nested requirement carries no parent
+    }
+  }
+  requirement REQ-62003-1 {
+    title: A requirement with a parent field
+    parent: REQ-62001-1
+  }
+  verification VER-62001-1 {
+    title: A verification with a parent field
+    method: inspection
+    parent: REQ-62001-1
+  }
+  constraint CST-62001-1 {
+    title: A constraint with a parent field
+    parent: REQ-62001-1
+  }
+  module m {
+    dataclass Value {
+      + abstract size() -> int
+      + kept() -> int
+    }
+    dataclass Other {
+      + count() -> int
+    }
+    class Shape {
+      + abstract area() -> float
+    }
+  }
+}
+diagram REQ_Probe {
+  kind: requirement
+  include: pb@*
+}
+diagram CL_Probe {
+  kind: class
+  include: pb@m::*
+}

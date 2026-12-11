@@ -33,9 +33,14 @@ void ArtefactChecks::run(const Context& context, std::vector<drift::core::findin
     switch (e.kind) {
       case model::Kind::Requirement:
         reqNoVerification(context, verifies_to, e, out);
+        parentIgnored1(context, e, out);
         break;
       case model::Kind::Verification:
         verNoTest(context, e, out);
+        parentIgnored2(context, e, out);
+        break;
+      case model::Kind::Constraint:
+        parentIgnored3(context, e, out);
         break;
       default:
         break;
@@ -165,6 +170,33 @@ void ArtefactChecks::inheritanceCycle(const Context& context, const model::Index
   };
   for (const auto& start : next)
     if (!done.count(start.first)) walk(start.first);
+}
+
+// W-PARENT-IGNORED
+void ArtefactChecks::parentIgnored1(const Context& context, const model::Entity& r, std::vector<drift::core::finding::Finding>& out) {
+  static const std::string kParent("parent");
+  if (r.fields.find(kParent) != r.fields.end())
+    out.push_back(context.metamodel().finding(model::Code::W_PARENT_IGNORED,
+                                              r.id + " carries a parent: field; nest it in its parent or write @refines <id-revision>",
+                                              r.location, r.id));
+}
+
+// W-PARENT-IGNORED
+void ArtefactChecks::parentIgnored2(const Context& context, const model::Entity& v, std::vector<drift::core::finding::Finding>& out) {
+  static const std::string kParent("parent");
+  if (v.fields.count(kParent) != 0 && context.metamodel().fieldOf(v.kind, kParent) == nullptr)
+    out.push_back(context.metamodel().finding(model::Code::W_PARENT_IGNORED,
+                                              v.id + " carries a parent: field; nest it in its parent or write @refines <id-revision>",
+                                              v.location, v.id));
+}
+
+// W-PARENT-IGNORED
+void ArtefactChecks::parentIgnored3(const Context& context, const model::Entity& c, std::vector<drift::core::finding::Finding>& out) {
+  static const std::string kParent("parent");
+  if (c.fields.count(kParent) != 0 && context.metamodel().fieldOf(c.kind, kParent) == nullptr)
+    out.push_back(context.metamodel().finding(model::Code::W_PARENT_IGNORED,
+                                              c.id + " carries a parent: field; nest it in its parent or write @refines <id-revision>",
+                                              c.location, c.id));
 }
 
 }  // namespace check

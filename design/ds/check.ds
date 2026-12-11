@@ -1718,6 +1718,16 @@ module ds {
       - static inheritanceCycle(context: Context, index: model::Index, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
         @requirement REQ-00118-1     // a use case's (DS-596)
       }
+      // W-PARENT-IGNORED of a requirement, a verification, a constraint: said while binding before (DS-596)
+      - static parentIgnored1(context: Context, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
+        @requirement REQ-00044-1
+      }
+      - static parentIgnored2(context: Context, v: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
+        @requirement REQ-00044-1
+      }
+      - static parentIgnored3(context: Context, c: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
+        @requirement REQ-00044-1
+      }
     }
 
     // E-MSG-ARITY, generated from the driftspec domain's behaviour module (DS-596), run at the end of BehaviourTyping
@@ -1756,7 +1766,7 @@ module ds {
       - static usecaseUnrealised(context: Context, realises_to: std::unordered_set<std::string_view>, specialised_by_reaching: std::unordered_set<std::string_view>, u: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
     }
 
-    // E-INHERITANCE-CYCLE of classes, generated from the driftspec domain's structure module (DS-596), run by
+    // E-INHERITANCE-CYCLE of classes and E-DATACLASS-ABSTRACT, generated from the driftspec domain's structure module (DS-596), run by
     // StructureCheck; a requirement's and a use case's cycles are ArtefactChecks'
     class StructureChecks {
       @requirement REQ-00118-1
@@ -1765,6 +1775,10 @@ module ds {
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       + static needs() -> std::vector<std::string>
       - static inheritanceCycle(context: Context, index: model::Index, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      // E-DATACLASS-ABSTRACT: said while binding before (DS-596)
+      - static dataclassAbstract(context: Context, methods_held: std::unordered_map<std::string_view, std::vector<const model::Entity*>>, c: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
+        @requirement REQ-00025-1
+      }
     }
 
     // W-DEFINITION-NO-CASE and W-RULE-NO-CLAIM, generated from the driftspec domain's logic module (DS-596, DS-1087,

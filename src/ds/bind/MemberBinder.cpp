@@ -47,11 +47,7 @@ void MemberBinder::bind(TSNode m, const BindContext& ctx, const model::Entity& c
     for (TSNode mod : ctx.reader.childrenNamed(m, Field::modifier)) member.flags.push_back(ctx.reader.textOf(mod));
     if (TreeReader::is(m, "method") && member.name == cls.name) member.flags.push_back("constructor");
     if (TreeReader::is(m, "method") && member.name == "~" + cls.name) member.flags.push_back("destructor");  // DS-143
-    if (cls.has("dataclass") && member.has("abstract")) {
-      ctx.report(ctx.metamodel.finding(model::Code::E_DATACLASS_ABSTRACT,
-                                       cls.id + " is a dataclass: a value type has no abstract methods (" + member.name + ")", loc,
-                                       cls.id));
-    }
+    // an abstract method of a dataclass is E-DATACLASS-ABSTRACT, generated from the driftspec domain (StructureChecks, DS-596)
     std::vector<std::string> own = params;  // a templated method's own parameters are no entities either (DS-18)
     for (const std::string& t : TypeBinder::params(ctx.reader, ctx.reader.child(m, Field::params))) own.push_back(t);
     if (own.size() > params.size())

@@ -56,11 +56,8 @@ void ArtefactBinder::bind(TSNode node, const BindContext& ctx) const {
       ctx.relate({relation, e.id, owner, loc, ""});
     }
   }
-  if (e.fields.count("parent")) {
-    // one representation per concept: nesting or @refines, never a field
-    ctx.report(ctx.metamodel.finding(model::Code::W_PARENT_IGNORED,
-                                     e.id + " carries a parent: field; nest it in its parent or write @refines <id-revision>", loc, e.id));
-  }
+  // a parent: field is kept as written: one representation per concept, nesting or @refines, and the field is
+  // W-PARENT-IGNORED, generated from the driftspec domain (ArtefactChecks, DS-596)
   annotations_.bind(node, ctx, e.id, scope);
   ctx.within(scope, e.id).children(node);  // nested verifications and constraints
 }
