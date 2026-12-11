@@ -180,53 +180,6 @@ function(ds_embedded_pieces text out)
       PARENT_SCOPE)
 endfunction()
 
-# the viewer page ships inside ds: viewer/scene.html becomes the template of
-# format::ViewerPage, a string the scene fills (ds render -f html)
-file(READ ${CMAKE_SOURCE_DIR}/viewer/scene.html DS_VIEWER_HTML)
-ds_embedded_pieces("${DS_VIEWER_HTML}" DS_VIEWER_PIECES)
-file(
-  WRITE ${CMAKE_BINARY_DIR}/generated/ViewerPage.cpp.in
-  "#include <string>\n\n#include \"drift/ds/format/ViewerPage.hpp\"\n\nnamespace drift {\nnamespace ds {\nnamespace format {\nconst std::string& ViewerPage::viewerTemplate() {\n  static const char* const pieces[] = {\n${DS_VIEWER_PIECES}  };\n  static const std::string whole = [] {\n    std::string out;\n    for (const char* piece : pieces) out += piece;\n    return out;\n  }();\n  return whole;\n}\n}  // namespace format\n}  // namespace ds\n}  // namespace drift\n"
-)
-configure_file(${CMAKE_BINARY_DIR}/generated/ViewerPage.cpp.in
-               ${CMAKE_BINARY_DIR}/generated/ViewerPage.cpp COPYONLY)
-set_property(
-  DIRECTORY
-  APPEND
-  PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/viewer/scene.html)
-# the walkthroughs' mode of the viewer (DS-470): viewer/walkplayer.js, the
-# player the playground shares (DS-696), then viewer/walk.js, the viewer's glue,
-# ship inside ds too, and go into a page only when its workspace writes a
-# walkthrough
-file(READ ${CMAKE_SOURCE_DIR}/viewer/walkplayer.js DS_WALK_PLAYER_JS)
-file(READ ${CMAKE_SOURCE_DIR}/viewer/walk.js DS_WALK_GLUE_JS)
-set(DS_WALK_JS "${DS_WALK_PLAYER_JS}${DS_WALK_GLUE_JS}")
-ds_embedded_pieces("${DS_WALK_JS}" DS_WALK_PIECES)
-file(
-  WRITE ${CMAKE_BINARY_DIR}/generated/ViewerWalk.cpp.in
-  "#include <string>\n\n#include \"drift/ds/format/ViewerPage.hpp\"\n\nnamespace drift {\nnamespace ds {\nnamespace format {\nconst std::string& ViewerPage::walkTemplate() {\n  static const char* const pieces[] = {\n${DS_WALK_PIECES}  };\n  static const std::string whole = [] {\n    std::string out;\n    for (const char* piece : pieces) out += piece;\n    return out;\n  }();\n  return whole;\n}\n}  // namespace format\n}  // namespace ds\n}  // namespace drift\n"
-)
-configure_file(${CMAKE_BINARY_DIR}/generated/ViewerWalk.cpp.in
-               ${CMAKE_BINARY_DIR}/generated/ViewerWalk.cpp COPYONLY)
-set_property(
-  DIRECTORY
-  APPEND
-  PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/viewer/walk.js
-           ${CMAKE_SOURCE_DIR}/viewer/walkplayer.js)
-# a drawing at rest and lit (DS-491): viewer/drawings.js ships inside ds too,
-# beside the walkthroughs' mode, and the playground copies the same file
-file(READ ${CMAKE_SOURCE_DIR}/viewer/drawings.js DS_DRAWINGS_JS)
-ds_embedded_pieces("${DS_DRAWINGS_JS}" DS_DRAWINGS_PIECES)
-file(
-  WRITE ${CMAKE_BINARY_DIR}/generated/ViewerDrawings.cpp.in
-  "#include <string>\n\n#include \"drift/ds/format/ViewerPage.hpp\"\n\nnamespace drift {\nnamespace ds {\nnamespace format {\nconst std::string& ViewerPage::drawingsTemplate() {\n  static const char* const pieces[] = {\n${DS_DRAWINGS_PIECES}  };\n  static const std::string whole = [] {\n    std::string out;\n    for (const char* piece : pieces) out += piece;\n    return out;\n  }();\n  return whole;\n}\n}  // namespace format\n}  // namespace ds\n}  // namespace drift\n"
-)
-configure_file(${CMAKE_BINARY_DIR}/generated/ViewerDrawings.cpp.in
-               ${CMAKE_BINARY_DIR}/generated/ViewerDrawings.cpp COPYONLY)
-set_property(
-  DIRECTORY
-  APPEND
-  PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/viewer/drawings.js)
 # the guides of the manual ship inside ds too (DS-272): each
 # doc/manual/NN-topic.md becomes a page ds manual <topic> prints and the site
 # draws; one source for both. They are the Manual's (DS-342): the file written
@@ -271,11 +224,7 @@ set_property(
   PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/pyproject.toml)
 add_library(
   driftspec STATIC
-  ${driftspec_SOURCES}
-  ${CMAKE_BINARY_DIR}/generated/ViewerPage.cpp
-  ${CMAKE_BINARY_DIR}/generated/ViewerWalk.cpp
-  ${CMAKE_BINARY_DIR}/generated/ViewerDrawings.cpp
-  ${CMAKE_BINARY_DIR}/generated/ManualGuides.cpp
+  ${driftspec_SOURCES} ${CMAKE_BINARY_DIR}/generated/ManualGuides.cpp
   ${CMAKE_BINARY_DIR}/generated/Version.cpp)
 target_include_directories(driftspec PUBLIC include)
 target_link_libraries(
@@ -476,7 +425,9 @@ function(driftspec_test target)
             DRIFTSPEC_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
             # the design of the driftcore this build fetched, read beside ds's
             # own (DS-975)
-            DRIFTCORE_DESIGN_DIR="${driftcore_SOURCE_DIR}/design")
+            DRIFTCORE_DESIGN_DIR="${driftcore_SOURCE_DIR}/design"
+            # driftcore's viewer files, the page ds writes (DS-1072)
+            DRIFTCORE_VIEWER_DIR="${DRIFTCORE_VIEWER_DIR}")
   # argos-test-gtest's evidence build (-O0, instrumented): a test that times the
   # product skips there, in a unit or integration program too (DS-480, DS-890)
   if(ARGOS_EVIDENCE)
@@ -562,7 +513,7 @@ if(DS_NODE)
     viewer_tours
     PROPERTIES
       ENVIRONMENT
-      "DS=$<TARGET_FILE:ds>;VIEWER=${CMAKE_SOURCE_DIR}/viewer/scene.html;ROOT=${CMAKE_SOURCE_DIR}"
+      "DS=$<TARGET_FILE:ds>;VIEWER=${DRIFTCORE_VIEWER_DIR}/scene.html;VIEWER_DIR=${DRIFTCORE_VIEWER_DIR};ROOT=${CMAKE_SOURCE_DIR}"
   )
 else()
   # no node: the test fails rather than vanish, so a runner without it is
@@ -576,7 +527,7 @@ if(DS_THEME_PYTHON3)
   add_test(
     NAME theme_pages
     COMMAND ${DS_THEME_PYTHON3} ${CMAKE_SOURCE_DIR}/tools/theme.py --ds-theme
-            $<TARGET_FILE:ds_theme> --check
+            $<TARGET_FILE:ds_theme> --viewer-dir ${DRIFTCORE_VIEWER_DIR} --check
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 else()
   add_test(NAME theme_pages COMMAND ${CMAKE_COMMAND} -E false)

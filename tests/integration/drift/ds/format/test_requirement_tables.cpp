@@ -8,7 +8,7 @@
 #include "drift/core/format/Format.hpp"
 #include "drift/ds/format/FormatFactory.hpp"
 #include "drift/ds/format/RequirementRows.hpp"
-#include "drift/ds/scene/Document.hpp"
+#include "drift/core/scene/SceneDocument.hpp"
 
 namespace {
 

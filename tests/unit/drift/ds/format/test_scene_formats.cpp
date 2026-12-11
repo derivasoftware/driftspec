@@ -4,18 +4,19 @@
 #include <string>
 
 #include "drift/core/emit/JsonSink.hpp"
+#include "drift/core/viewer/ViewerPage.hpp"
 #include "drift/ds/format/DescriptionFactory.hpp"
 #include "drift/ds/format/FormatFactory.hpp"
-#include "drift/ds/format/ViewerPage.hpp"
+#include "drift/ds/scene/ModelIdentities.hpp"
 #include "drift/ds/scene/Scene.hpp"
 
 namespace {
 
 /// Every output of ds is a document (DS-126): the scene is described once, into whichever sink it is lent, and
 /// its page is a writer found by name (DS-398); neither needs a model.
-drift::ds::scene::SceneDocument small() {
-  drift::ds::scene::SceneDocument doc;
-  drift::ds::scene::Node n;
+drift::core::scene::SceneDocument small() {
+  drift::core::scene::SceneDocument doc;
+  drift::core::scene::Node n;
   n.id = "p";
   n.kind = "package";
   n.label = "p";
@@ -38,7 +39,7 @@ TEST(TestFormatFactory, TheWriterOfTheSceneIsFoundByItsName) {
 
 TEST(TestSceneFormats, TheSceneDescribesItselfIntoTheSinkItIsLentWithoutAModel) {
   drift::core::emit::JsonSink compact(false, true), indented(true, true);
-  const drift::ds::scene::SceneDocument scene = small();
+  const drift::core::scene::SceneDocument scene = small();
   const auto description = drift::ds::format::DescriptionFactory::scene(scene);
   description->describe(compact);
   const auto written = nlohmann::json::parse(compact.result());
@@ -52,11 +53,11 @@ TEST(TestSceneFormats, ThePageIsAnIframeCarryingItWholeWhenAskedToEmbed) {
   drift::core::format::FormatOptions options;
   options.title = "p";
   drift::core::emit::JsonSink sink(false, true);
-  const std::string page = drift::ds::format::ViewerPage().write(small(), options, sink);
+  const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared()).write(small(), options, sink);
   EXPECT_EQ(page.rfind("<!doctype html>", 0) == 0 || page.find("<html") != std::string::npos, true);
   options.embed = true;
   options.height = 300;
-  const std::string frame = drift::ds::format::ViewerPage().write(small(), options, sink);
+  const std::string frame = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared()).write(small(), options, sink);
   EXPECT_EQ(frame.rfind("<iframe", 0), 0u);
   EXPECT_NE(frame.find("height:300px"), std::string::npos);
   EXPECT_NE(frame.find("srcdoc=\""), std::string::npos);

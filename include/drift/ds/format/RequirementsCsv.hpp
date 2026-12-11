@@ -6,7 +6,7 @@
 
 #include "drift/core/emit/Sink.hpp"
 #include "drift/core/format/Format.hpp"
-#include "drift/ds/scene/Document.hpp"
+#include "drift/core/scene/SceneDocument.hpp"
 
 namespace drift {
 namespace ds {
@@ -15,10 +15,10 @@ namespace format {
 /// The requirements of a selection as CSV (DS-195, ds render -f csv): a header, then one record per row RequirementRows
 /// gives, as RFC 4180 writes them: comma-separated, each line ended by CRLF, a field holding a comma, a quote or a line
 /// break quoted, its quotes doubled. A list of identities is one field, joined by "; ". The selection is options.focus.
-class RequirementsCsv : public drift::core::format::IFormat<scene::SceneDocument> {
+class RequirementsCsv : public drift::core::format::IFormat<drift::core::scene::SceneDocument> {
  public:
   std::string name() const override;
-  std::string write(const scene::SceneDocument& document, const drift::core::format::FormatOptions& options,
+  std::string write(const drift::core::scene::SceneDocument& document, const drift::core::format::FormatOptions& options,
                     drift::core::emit::ISink& out_sink) const override;
 
  private:

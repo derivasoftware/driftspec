@@ -5,14 +5,15 @@
 
 #include "drift/core/emit/JsonSink.hpp"
 #include "drift/core/parse/Parser.hpp"
+#include "drift/core/viewer/ViewerPage.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/format/DescriptionFactory.hpp"
-#include "drift/ds/format/ViewerPage.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
+#include "drift/ds/scene/ModelIdentities.hpp"
 #include "drift/ds/scene/Scene.hpp"
 
 namespace {
@@ -23,7 +24,7 @@ class TestSceneRules : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
-  drift::ds::scene::SceneDocument doc;
+  drift::core::scene::SceneDocument doc;
 
   void SetUp() override {
     drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
@@ -72,7 +73,7 @@ class TestSceneRules : public ::testing::Test {
     doc = drift::ds::scene::Scene(model, metamodel).build();
   }
 
-  const drift::ds::scene::RuleView& rule(const std::string& id) const {
+  const drift::core::scene::RuleView& rule(const std::string& id) const {
     for (const auto& r : doc.rules)
       if (r.id == id) return r;
     throw std::runtime_error("no rule " + id);
@@ -109,7 +110,7 @@ TEST_F(TestSceneRules, WhatBreaksARuleIsPlacedOnTheMapWithTheAnswerThatBreaksIt)
 
 TEST_F(TestSceneRules, TheDocumentCarriesTheRulesAndThePageItsThreePerspectives) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
-  const drift::ds::scene::SceneDocument document = drift::ds::scene::Scene(model, metamodel).build();
+  const drift::core::scene::SceneDocument document = drift::ds::scene::Scene(model, metamodel).build();
   drift::ds::format::DescriptionFactory::scene(document)->describe(sink);
   const std::string json = sink.result();
   EXPECT_NE(
@@ -117,7 +118,8 @@ TEST_F(TestSceneRules, TheDocumentCarriesTheRulesAndThePageItsThreePerspectives)
           "\"rule\":[\"id\",\"kind\",\"name\",\"title\",\"scope\",\"lines\",\"requirements\",\"breaches\",\"file\",\"line\",\"covers\"]"),
       std::string::npos);
   EXPECT_NE(json.find("\"breach\":[\"node\",\"to\",\"bindings\",\"witness\",\"file\",\"line\"]"), std::string::npos);
-  const std::string page = drift::ds::format::ViewerPage().write(drift::ds::scene::Scene(model, metamodel).build(), {"rules"}, sink);
+  const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())
+                               .write(drift::ds::scene::Scene(model, metamodel).build(), {"rules"}, sink);
   for (const char* p : {"data-p=\"structure\"", "data-p=\"behaviour\"", "data-p=\"logic\""})
     EXPECT_NE(page.find(p), std::string::npos) << p;
   const auto at = page.find("const VIEWER='") + std::string("const VIEWER='").size();
@@ -140,12 +142,12 @@ TEST_F(TestSceneRules, ARuleSpeaksOfEveryBoxItsRangesCover) {
 /// of it, a cross on the one it breaks (REQ-00969-1).
 TEST_F(TestSceneRules, TheLogicPerspectiveListsOnEachBoxTheRulesThatSpeakOfIt) {
   drift::core::emit::JsonSink sink(false, true);
-  const drift::ds::scene::SceneDocument document = drift::ds::scene::Scene(model, metamodel).build();
+  const drift::core::scene::SceneDocument document = drift::ds::scene::Scene(model, metamodel).build();
   drift::ds::format::DescriptionFactory::scene(document)->describe(sink);
   const std::string json = sink.result();
   EXPECT_NE(json.find("\"blind\""), std::string::npos);
   EXPECT_NE(json.find("\"covers\"]"), std::string::npos);
-  const std::string page = drift::ds::format::ViewerPage().write(document, {"rules"}, sink);
+  const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared()).write(document, {"rules"}, sink);
   const auto v = page.find("const VIEWER='") + std::string("const VIEWER='").size();
   const std::string viewer = drift::core::format::common::Packing::unpack(page.substr(v, page.find('\'', v) - v));
   for (const char* part : {"covers:(x.covers||[]).map(id)", "const speaks=new Map()", "on.covers.forEach("})

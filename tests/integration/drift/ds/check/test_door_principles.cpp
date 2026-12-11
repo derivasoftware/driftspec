@@ -56,7 +56,7 @@ TEST_F(TestDoorPrinciples, ADoorThatExportsTheIrAsksTheQueryOrNamesAWriterIsTold
   EXPECT_TRUE(has(asked, knowNoModel));
   EXPECT_TRUE(has(asked, throughWorkspace));
   const std::vector<std::string> page =
-      broken({{"ds/app.ds", "    sequence RenderCommand::run {", "      local page: format::ViewerPage\n"}});
+      broken({{"ds/app.ds", "    sequence RenderCommand::run {", "      local page: format::ReportPage\n"}});
   EXPECT_TRUE(has(page, knowNoModel));
   const std::vector<std::string> factory =
       broken({{"ds/app.ds", "    sequence ManualCommand::run {", "      -> format::FormatFactory::scene() -> writers\n"}});

@@ -32,7 +32,7 @@ TEST_F(TestFormatPrinciples, TheDesignOfDsKeepsTheRulesOfFormat) {
 
 TEST_F(TestFormatPrinciples, ADescriptionThatNamesTheJsonSinkIsTold) {
   const std::vector<std::string> rules =
-      broken({{"ds/format.ds", "    class SceneDescription : driftcore@drift@core::format::ADescription {",
+      broken({{"ds/format.ds", "    class ReportDescription : driftcore@drift@core::format::ADescription {",
                "      + dump(out_sink: driftcore@drift@core::emit::JsonSink) -> void\n"}});
   EXPECT_TRUE(has(rules, noTechnology));
 }
@@ -57,16 +57,16 @@ TEST_F(TestFormatPrinciples, ADoorThatNamesADescriptionIsTold) {
 TEST_F(TestFormatPrinciples, AnotherFactoryThatNamesADescriptionIsTold) {
   // every factory is exempt from the convention of the families by its name (DS-451); a description has one factory
   const std::vector<std::string> rules =
-      broken({{"ds/query.ds", "    sequence QueryFactory::of {", "      local described: format::SceneDescription\n"}});
+      broken({{"ds/query.ds", "    sequence QueryFactory::of {", "      local described: format::ReportDescription\n"}});
   EXPECT_TRUE(has(rules, descriptionsByFactory));
   EXPECT_FALSE(has(rules, "driftspec@drift@ds::families-are-reached-through-their-interface"));
 }
 
 TEST_F(TestFormatPrinciples, AClassThatNamesAWriterIsTold) {
-  const std::vector<std::string> api = broken({{"ds/api.ds", "    class Workspace {", "      - owns page_: format::ViewerPage\n"}});
+  const std::vector<std::string> api = broken({{"ds/api.ds", "    class Workspace {", "      - owns page_: format::ReportPage\n"}});
   EXPECT_TRUE(has(api, writersByFactory));
   const std::vector<std::string> app =
-      broken({{"ds/app.ds", "    sequence RenderCommand::run {", "      local page: format::ViewerPage\n"}});
+      broken({{"ds/app.ds", "    sequence RenderCommand::run {", "      local page: format::ReportPage\n"}});
   EXPECT_TRUE(has(app, writersByFactory));
   EXPECT_FALSE(has(app, descriptionsByFactory));
 }
@@ -87,11 +87,11 @@ TEST_F(TestFormatPrinciples, ADescriptionThatUsesAnotherIsTold) {
 
 TEST_F(TestFormatPrinciples, AWriterThatReadsTheModelIsTold) {
   const std::vector<std::string> rules =
-      broken({{"ds/format.ds", "    class ViewerPage : driftcore@drift@core::format::IFormat<scene::SceneDocument> {",
+      broken({{"ds/format.ds", "    class ReportPage : driftcore@drift@core::format::IFormat<driftcore@drift@core::scene::SceneDocument> {",
                "      + read(model: model::Model) -> void\n"}});
   EXPECT_TRUE(has(rules, readsNoModel));
   const std::vector<std::string> shared =
-      broken({{"ds/format.ds", "          class Packing {", "            - owns page_: driftspec@drift@ds::format::ViewerPage\n"}});
+      broken({{"ds/format.ds", "          class Packing {", "            - owns page_: driftspec@drift@ds::format::ReportPage\n"}});
   EXPECT_TRUE(has(shared, commonAlone));
 }
 
