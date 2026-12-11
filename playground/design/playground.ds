@@ -319,8 +319,10 @@ package driftspec@playground {
       + line: int
       + endLine: int
     }
+    // a row of the requirements table, in the report's order as the engine gives it (DS-270)
     dataclass Artefact {
       + id: std::string
+      + depth: int                                   // how deep under what it refines, or for a use case what it satisfies
       + title: std::string
       + keptBy: std::vector<std::string>
       + provedBy: std::vector<std::string>
@@ -413,6 +415,7 @@ package driftspec@playground {
       + reveal(entity: std::string) -> void
     }
     class Table {
+      @requirement REQ-01550-1
       - refs editor: Editor
       + paint(rows: std::vector<engine::Artefact>) -> void
     }

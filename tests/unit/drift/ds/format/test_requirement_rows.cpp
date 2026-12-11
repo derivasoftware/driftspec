@@ -34,16 +34,19 @@ TEST(TestRequirementRows, AChildSelectedWithoutItsParentIsStillReachedUnderIt) {
   EXPECT_TRUE(drift::ds::format::RequirementRows::of(twoRequirements(), {}).empty());
 }
 
-TEST(TestRequirementRows, ACycleOfRefinesListsEachOnce) {
+TEST(TestRequirementRows, AChainOfRefinesUnderATopListsEachOnceInItsOrder) {
   drift::ds::scene::SceneDocument document = twoRequirements();
-  document.requirements[1].parent = "REQ-00001-1";  // SREQ refines REQ, which refines SREQ: no top at all
+  document.requirements[1].parent = "REQ-00001-1";  // SREQ refines REQ: a chain, not a cycle (one parent each)
   drift::ds::scene::Requirement top;
   top.id = "SREQ-00009-1";
   top.kind = "requirement";
   document.requirements.push_back(top);
   document.requirements[0].parent = "SREQ-00009-1";  // REQ refines a top one, and SREQ refines REQ
   const auto rows = drift::ds::format::RequirementRows::of(document, {"SREQ-00009-1", "REQ-00001-1", "SREQ-00001-1"});
-  EXPECT_EQ(rows.size(), 3u);
+  ASSERT_EQ(rows.size(), 3u);
+  EXPECT_EQ(rows[0].id, "SREQ-00009-1");
+  EXPECT_EQ(rows[1].id, "REQ-00001-1");
+  EXPECT_EQ(rows[2].id, "SREQ-00001-1");
 }
 
 TEST(TestRequirementsCsv, IsNamedCsvAndQuotesAFieldWithAComma) {

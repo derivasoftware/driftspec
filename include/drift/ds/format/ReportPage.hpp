@@ -26,9 +26,11 @@ class ReportPage : public drift::core::format::IFormat<scene::SceneDocument> {
                     drift::core::emit::ISink& out_sink) const override;
 
  private:
-  /// One requirement as an article, with the ones that refine it inside, in the order of their identities.
+  /// One requirement as an article, left open: the ones under it go inside before it closes (DS-270).
   static std::string requirement(const scene::SceneDocument& document, const scene::Requirement& r,
-                                 const std::map<std::string, std::set<std::string>>& shown, int depth);
+                                 const std::map<std::string, std::set<std::string>>& shown);
+  /// Every requirement, constraint and use case in the report's order (RequirementOrder), each inside the one it refines.
+  static std::string requirements(const scene::SceneDocument& document, const std::map<std::string, std::set<std::string>>& shown);
   /// One diagram as a figure: its drawing and the requirements it shows.
   static std::string figure(const scene::DiagramView& d, const std::string& drawing, const std::set<std::string>& shows);
   /// The page's own layout, over the viewer's colours and fonts: the look it is handed stays the viewer's.

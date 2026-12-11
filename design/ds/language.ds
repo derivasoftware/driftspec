@@ -2941,6 +2941,33 @@ module ds {
       }
     }
 
+    requirement REQ-01550-1 {
+      tags: render, requirements, tables, playground
+      status: draft
+      @refines SREQ-00005-1
+      title: ds shall list use cases, requirements and constraints in one order wherever it lists them, each after the one it sits under
+      text:
+        The report, the CSV and Markdown tables and the playground's table of requirements list them in one order: use
+        cases, then requirements, then constraints, then a kind the three do not name, each at the top of its tree
+        followed by what sits under it, depth first, siblings in the order they are given, each once. A top has no
+        parent, or one the list does not carry. Each comes with its depth, and the playground's table indents by it. The
+        playground's table receives its rows already so ordered from the engine and paints them as given; what each
+        sits under there is what it refines, and for a use case what it satisfies, as the table has always shown it.
+      rationale:
+        DS-270 (code-f3, 2026-12-11, option C): the page rebuilt the tree and an order of its own in the browser, and
+        the report and the tables each walked their own; one function, two callers, the page keeping the rules and use
+        cases that keep a requirement (lesson 14) which the scene's rows do not carry.
+
+      verification VER-01550-1 {
+        title: Integration tests receive the playground's rows of the golden workspaces each after the one it sits under one deeper, the tops use cases first, and write the report's requirements each once in its tree with every article closed
+        status: draft
+        method: test
+        tests:
+          tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.PlayDesignListsTheRequirementsInTheReportsOrderEachWithItsDepth
+          tests/integration/drift/ds/format/test_report_page.cpp::TestReportPage.EveryRequirementIsWrittenOnceInItsTreeUseCasesFirstAndOneWhoseParentIsMissingAtTheTop
+      }
+    }
+
     // ======================= artefacts ====================================
     requirement REQ-00042-1 {
       tags: language, artefacts

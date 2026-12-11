@@ -1982,29 +1982,15 @@ function paintTable(rows) {
   const key = JSON.stringify(rows);
   if (p.svg === key) return;
   p.svg = key;
-  const byId = new Map(rows.map((r) => [r.id, r]));
-  const order = { requirement: 0, usecase: 1, constraint: 2 };
-  const sorted = (list) => list.sort((a, b) => (order[a.kind] - order[b.kind]) || a.id.localeCompare(b.id));
-  const kids = new Map();
-  for (const r of rows) {
-    const parent = byId.has(r.parent) ? r.parent : "";
-    if (!kids.has(parent)) kids.set(parent, []);
-    kids.get(parent).push(r);
-  }
   const short = (id) => id.split(/::|@/).pop();
   const link = (id) => `<a data-go="${escapeHtml(id)}" title="${escapeHtml(id)}">${escapeHtml(short(id))}</a>`;
-  const lines = [];
-  const walk = (parent, depth) => {
-    for (const r of sorted(kids.get(parent) || [])) {
-      const kept = r.keptBy.length ? r.keptBy.map(link).join("") : `<span class="${r.kind === "constraint" ? "none" : "missing"}">none</span>`;
-      const proved = r.provedBy.length ? r.provedBy.map(link).join("") : `<span class="none">none</span>`;
-      lines.push(`<tr><td class="rid" data-go="${escapeHtml(r.id)}" style="padding-left:${8 + depth * 16}px"><span class="shape k-${r.kind}"></span>${escapeHtml(r.id)}</td>
+  const lines = rows.map((r) => {  // in the engine's order, the report's, each indented under the one it sits under (DS-270)
+    const kept = r.keptBy.length ? r.keptBy.map(link).join("") : `<span class="${r.kind === "constraint" ? "none" : "missing"}">none</span>`;
+    const proved = r.provedBy.length ? r.provedBy.map(link).join("") : `<span class="none">none</span>`;
+    return `<tr><td class="rid" data-go="${escapeHtml(r.id)}" style="padding-left:${8 + r.depth * 16}px"><span class="shape k-${r.kind}"></span>${escapeHtml(r.id)}</td>
         <td>${escapeHtml(r.title)}</td><td class="status ${escapeHtml(r.status)}">${escapeHtml(r.status || "")}</td>
-        <td class="level">${escapeHtml(r.level || "")}</td><td class="links">${kept}</td><td class="links">${proved}</td></tr>`);
-      walk(r.id, depth + 1);
-    }
-  };
-  walk("", 0);
+        <td class="level">${escapeHtml(r.level || "")}</td><td class="links">${kept}</td><td class="links">${proved}</td></tr>`;
+  });
   p.body.innerHTML = `<table class="reqtable"><thead><tr>${ui("cols").map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${lines.join("")}</tbody></table>`;
   for (const el of p.body.querySelectorAll("[data-go]")) el.addEventListener("click", () => reveal(el.dataset.go));
 }
