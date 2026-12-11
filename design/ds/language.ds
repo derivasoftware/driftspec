@@ -781,9 +781,9 @@ module ds {
           rationale:
             The use case is what makes "from which interfaces, and how does it end" checkable:
             on ds's own design these checks caught the outcomes the command line changed.
-          verification VER-00091-1 {
-            title: Integration tests confirm each way an operation can break its use case is a finding, and keeping the contract is none
-            status: approved
+          verification VER-00091-2 {
+            title: Integration tests confirm each way an operation can break its use case is a finding, its whole written type compared and not the name after its last qualifier, and keeping the contract is none
+            status: draft
             method: test
             tests:
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AnOperationThatHandlesEveryOutcomeKeepsTheContract
@@ -792,6 +792,8 @@ module ds {
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AScenarioNoOutcomeNamesIsReported
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AScenarioOfABranchThatNoOutcomeNamesIsReportedOnce
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AUseCaseNothingRealisesAndAnUnknownOneAreReported
+              tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AnOperationThatTakesAnotherContainerOfTheSameTypeBreaksTheContract
+              tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AnOperationThatWritesTheSameTypeWithoutItsQualifiersKeepsTheContract
           }
         }
       }
