@@ -74,12 +74,14 @@ bool Linker::reportAmbiguous(const bind::Reference& reference, const std::string
   std::string names;
   for (const auto& c : candidates) names += (names.empty() ? "" : ", ") + c;
   const bool overloads = candidates.front().back() == ')';  // operations of one name, not classes (DS-455)
-  context_->report(context_->metamodel().finding(
+  drift::core::finding::Finding finding = context_->metamodel().finding(
       model::Code::W_NAME_AMBIGUOUS,
       "'" + written + "' in " + reference.from + " names " + std::to_string(candidates.size()) +
           (overloads ? " operations of that name: " + names + "; it relates nothing until its parameter types are written"
                      : " classes of its package: " + names + "; it relates nothing until it is qualified"),
-      reference.location, reference.from));
+      reference.location, reference.from);
+  finding.bound = candidates;  // what it reads besides where it is written: a change to one explains it (DS-1068)
+  context_->report(finding);
   return true;
 }
 

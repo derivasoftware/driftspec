@@ -23,6 +23,7 @@ module ds {
         tests/integration/drift/ds/check/test_behaviour.cpp::TestBehaviour.TheOracleFindings
         tests/integration/drift/ds/check/test_artefacts.cpp::TestArtefacts.TheOracleFindingsAndNothingElse
     }
+    @class driftcore@drift@core::parse::Parser
     title: The language shall specify a software design as text: its high-level design, its low-level design, the artefacts about it and the views of it
     rationale:
       One text, one meaning, for the whole of a design: what the tool loads,
@@ -781,9 +782,9 @@ module ds {
           rationale:
             The use case is what makes "from which interfaces, and how does it end" checkable:
             on ds's own design these checks caught the outcomes the command line changed.
-          verification VER-00091-1 {
-            title: Integration tests confirm each way an operation can break its use case is a finding, and keeping the contract is none
-            status: approved
+          verification VER-00091-2 {
+            title: Integration tests confirm each way an operation can break its use case is a finding, its whole written type compared and not the name after its last qualifier, and keeping the contract is none
+            status: draft
             method: test
             tests:
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AnOperationThatHandlesEveryOutcomeKeepsTheContract
@@ -792,6 +793,8 @@ module ds {
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AScenarioNoOutcomeNamesIsReported
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AScenarioOfABranchThatNoOutcomeNamesIsReportedOnce
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AUseCaseNothingRealisesAndAnUnknownOneAreReported
+              tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AnOperationThatTakesAnotherContainerOfTheSameTypeBreaksTheContract
+              tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AnOperationThatWritesTheSameTypeWithoutItsQualifiersKeepsTheContract
           }
         }
       }
@@ -1086,6 +1089,9 @@ module ds {
         requirement REQ-00028-2 {
           tags: language, lld, class
           status: approved
+          @function driftcore@drift@core::text::join
+          @function driftcore@drift@core::text::splitTrimmed
+          @function driftcore@drift@core::text::trimWhitespace
           title: Ownership and multiplicity shall be written on the attribute, and every name of its type that the design declares shall be related; parameters and returns shall give use
           text:
             owns (default), refs, shares; many is *, optional 0..1, neither 1.
@@ -3766,6 +3772,9 @@ module ds {
       requirement REQ-00251-1 {
         tags: language, diagrams, state
         status: approved
+        @class driftcore@drift@core::layout::CurvedRouter
+        @class driftcore@drift@core::layout::Positioner
+        @class driftcore@drift@core::layout::Route
         title: A state diagram shall draw its transitions as smooth curves, a transition back to the same state as a loop beside it
         text:
           Every render-IR document says the kind of its diagram, and the drawing routes by it: a state diagram's

@@ -31,14 +31,14 @@ TEST_F(TestParseTextPrinciples, TheDesignOfDsKeepsTheRulesOfParseAndText) {
 
 TEST_F(TestParseTextPrinciples, AClassOfParseThatKnowsTheModelIsTold) {
   const std::vector<std::string> rules =
-      broken({{"ds/parse.ds", "        class TreeReader {", "          - refs model_: driftspec@drift@ds::model::Model\n"}});
+      broken({{"driftcore:ds/parse.ds", "    class TreeReader {", "      - refs model_: driftspec@drift@ds::model::Model\n"}});
   EXPECT_TRUE(has(rules, noModel));
   EXPECT_FALSE(has(rules, parseClasses));
 }
 
 TEST_F(TestParseTextPrinciples, AFunctionOfParseIsTold) {
   const std::vector<std::string> rules =
-      broken({{"ds/parse.ds", "      module parse {", "        function loose(text: std::string) -> std::string\n"}});
+      broken({{"driftcore:ds/parse.ds", "  module parse {", "    function loose(text: std::string) -> std::string\n"}});
   EXPECT_TRUE(has(rules, parseClasses));
   EXPECT_FALSE(has(rules, noModel));
 }
@@ -60,14 +60,14 @@ TEST_F(TestParseTextPrinciples, AFunctionOfDriftSpecsOwnParseIsTold) {
 
 TEST_F(TestParseTextPrinciples, AFunctionOfTextThatKnowsTheModelIsTold) {
   const std::vector<std::string> rules = broken(
-      {{"ds/text.ds", "      module text {", "        function describe(model: driftspec@drift@ds::model::Model) -> std::string\n"}});
+      {{"driftcore:ds/text.ds", "  module text {", "    function describe(model: driftspec@drift@ds::model::Model) -> std::string\n"}});
   EXPECT_TRUE(has(rules, textAlone));
   EXPECT_FALSE(has(rules, textStateless));
 }
 
 TEST_F(TestParseTextPrinciples, StateInTextIsTold) {
-  const std::vector<std::string> rules = broken(
-      {{"ds/text.ds", "      module text {", "        dataclass LastSplit {\n          + items: std::vector<std::string>\n        }\n"}});
+  const std::vector<std::string> rules =
+      broken({{"driftcore:ds/text.ds", "  module text {", "    dataclass LastSplit {\n      + items: std::vector<std::string>\n    }\n"}});
   EXPECT_TRUE(has(rules, textStateless));
   EXPECT_FALSE(has(rules, textAlone));
 }

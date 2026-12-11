@@ -26,7 +26,7 @@ class DesignRules {
  public:
   /// A line to write into one file of ds's design, after the line that starts with `after`.
   struct Edit {
-    std::string file;   ///< the file's path under design/, as ds/bind.ds
+    std::string file;   ///< the file's path under design/, as ds/bind.ds; driftcore:ds/emit.ds is one of driftcore's (DS-949)
     std::string after;  ///< the start of the line it goes after; it must occur once
     std::string line;   ///< what is written, ending in a newline
   };
@@ -36,22 +36,13 @@ class DesignRules {
   static std::vector<std::string> broken(const std::vector<Edit>& edits, const drift::ds::check::Selection& steps = rulesOnly()) {
     const drift::ds::model::Metamodel metamodel;
     std::vector<drift::core::parse::ParsedFile> files;
-    for (auto file : design()) {
-      for (const Edit& edit : edits) {
-        const std::string suffix = "/design/" + edit.file;
-        std::string path = file.path;  // driftcore names a file as the system writes paths: '\\' on Windows (DS-915)
-        std::replace(path.begin(), path.end(), '\\', '/');
-        if (path.size() < suffix.size() || path.compare(path.size() - suffix.size(), suffix.size(), suffix) != 0) continue;
-        const std::size_t at = file.text.find("\n" + edit.after);
-        EXPECT_NE(at, std::string::npos) << edit.after;
-        EXPECT_EQ(file.text.find("\n" + edit.after, at + 1), std::string::npos) << edit.after << " occurs twice";
-        const std::size_t end = file.text.find('\n', at + 1) + 1;
-        file = parser().parseText(file.path, file.text.substr(0, end) + edit.line + file.text.substr(end));
-      }
-      files.push_back(std::move(file));
-    }
-    // driftcore's design beside ds's, two specs (DS-975): the rules ds's design writes about driftcore are decided
-    files.insert(files.end(), beside().begin(), beside().end());
+    // ds's design, then driftcore's beside it, two specs (DS-975): the rules ds's design writes about driftcore are
+    // decided by driftcore's own design, and since driftspec's copies of it went (DS-949) an edit reaches it there
+    std::vector<int> applied(edits.size(), 0);
+    edited(design(), "", edits, applied, files);
+    edited(beside(), "driftcore:", edits, applied, files);
+    for (std::size_t i = 0; i < edits.size(); ++i)  // an edit whose file is in neither spec is said, not skipped
+      EXPECT_EQ(applied[i], 1) << edits[i].file << " is no file of the design: " << edits[i].after;
     const drift::ds::api::Api api(metamodel);
     const drift::ds::model::Model model =
         api.checked(api.bound(files, {std::string(DRIFTSPEC_SOURCE_DIR) + "/design", std::string(DRIFTCORE_DESIGN_DIR)}), steps);
@@ -71,6 +62,28 @@ class DesignRules {
   static drift::ds::check::Selection rulesOnly() { return drift::ds::check::Selection::of({drift::ds::check::Step::Rules}); }
 
  private:
+  /// `from` with the edits that name one of its files, `spec` before the path, appended to `out`; `applied` counts
+  /// each edit's uses.
+  static void edited(const std::vector<drift::core::parse::ParsedFile>& from, const std::string& spec, const std::vector<Edit>& edits,
+                     std::vector<int>& applied, std::vector<drift::core::parse::ParsedFile>& out) {
+    for (auto file : from) {
+      for (std::size_t i = 0; i < edits.size(); ++i) {
+        const Edit& edit = edits[i];
+        if (edit.file.compare(0, spec.size(), spec) != 0 || (spec.empty() && edit.file.find(':') != std::string::npos)) continue;
+        const std::string suffix = "/design/" + edit.file.substr(spec.size());
+        std::string path = file.path;  // driftcore names a file as the system writes paths: '\\' on Windows (DS-915)
+        std::replace(path.begin(), path.end(), '\\', '/');
+        if (path.size() < suffix.size() || path.compare(path.size() - suffix.size(), suffix.size(), suffix) != 0) continue;
+        const std::size_t at = file.text.find("\n" + edit.after);
+        EXPECT_NE(at, std::string::npos) << edit.after;
+        EXPECT_EQ(file.text.find("\n" + edit.after, at + 1), std::string::npos) << edit.after << " occurs twice";
+        const std::size_t end = file.text.find('\n', at + 1) + 1;
+        ++applied[i];
+        file = parser().parseText(file.path, file.text.substr(0, end) + edit.line + file.text.substr(end));
+      }
+      out.push_back(std::move(file));
+    }
+  }
   static drift::core::parse::Parser& parser() {
     static drift::core::parse::Parser p{drift::ds::parse::DriftSpecLanguage::language()};
     return p;
