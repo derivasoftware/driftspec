@@ -2959,17 +2959,12 @@ module ds {
         cases that keep a requirement (lesson 14) which the scene's rows do not carry.
 
       verification VER-01550-1 {
-        title: Unit tests order the kinds, place what refines after its parent one deeper, make a top of a missing parent and list an identity once, integration tests close every article of the report, and system tests receive every playground workspace's rows in that order
+        title: Integration tests receive the playground's rows of the golden workspaces each after the one it sits under one deeper, the tops use cases first, and write the report's requirements each once in its tree with every article closed
         status: draft
         method: test
         tests:
-          tests/unit/drift/ds/format/test_requirement_order.cpp::TestRequirementOrder.UseCasesThenRequirementsThenConstraintsThenOtherKinds
-          tests/unit/drift/ds/format/test_requirement_order.cpp::TestRequirementOrder.WhatRefinesFollowsItsParentOneDeeperSiblingsInTheOrderGiven
-          tests/unit/drift/ds/format/test_requirement_order.cpp::TestRequirementOrder.AParentTheEntriesDoNotCarryMakesATop
-          tests/unit/drift/ds/format/test_requirement_order.cpp::TestRequirementOrder.AnIdentityGivenTwiceIsListedOnceWhereItIsFirstReached
-          tests/unit/drift/ds/format/test_requirement_order.cpp::TestRequirementOrder.ACycleWithNoTopIsNotReached
+          tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.PlayDesignListsTheRequirementsInTheReportsOrderEachWithItsDepth
           tests/integration/drift/ds/format/test_report_page.cpp::TestReportPage.EveryRequirementIsWrittenOnceInItsTreeUseCasesFirstAndOneWhoseParentIsMissingAtTheTop
-          tests/system/python/test_playground.py::TestPlayground::test_every_workspace_receives_its_requirements_in_the_reports_order
       }
     }
 
