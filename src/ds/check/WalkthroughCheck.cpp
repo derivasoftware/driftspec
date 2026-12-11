@@ -5,6 +5,7 @@
 
 #include "Shared.hpp"
 #include "drift/ds/check/Steps.hpp"
+#include "drift/ds/check/WalkthroughChecks.hpp"
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
@@ -26,17 +27,9 @@ WalkthroughCheck::WalkthroughCheck(const Context& context)
 
 std::vector<drift::core::finding::Finding> WalkthroughCheck::check() {
   found_.clear();
-  for (const auto& pair : model_->entities()) {
-    const model::Entity& e = pair.second;
-    if (e.kind == model::Kind::Diagram && e.field("kind") == "walkthrough") {
-      bool any = false;
-      for (const auto& r : model_->index().fromOfKind(e.id, "contains")) any = any || model_->find(r.to);
-      if (!any)
-        found_.push_back(
-            metamodel_->finding(model::Code::W_WALK_EMPTY, e.id + " has no step: write step <title> { ... }", e.location, e.id));
-    }
-    if (e.kind == model::Kind::Step) checkStep(e);
-  }
+  WalkthroughChecks::run(*context_, found_);  // W-WALK-EMPTY: generated from the driftspec domain (DS-596, DS-1096)
+  for (const auto& pair : model_->entities())
+    if (pair.second.kind == model::Kind::Step) checkStep(pair.second);
   std::vector<drift::core::finding::Finding> out;
   out.swap(found_);
   return out;
@@ -63,8 +56,6 @@ bool WalkthroughCheck::drawn(const std::string& id, const std::set<std::string>&
 
 void WalkthroughCheck::checkStep(const model::Entity& step) {
   const std::string show = step.field("show");
-  if (show.empty()) report(model::Code::W_WALK_EMPTY, step, "shows no diagram: write show: <diagram>");
-  if (step.field("text").empty()) report(model::Code::W_WALK_EMPTY, step, "says nothing: write text: <a sentence>");
   const model::Entity* diagram = show.empty() ? nullptr : model_->find(model::Identity::ofDiagram(show).text());
   if (!show.empty() && !diagram) report(model::Code::W_WALK_UNDECLARED, step, "shows " + show + ", which is no diagram of the workspace");
   // the scenario of the behaviour the shown diagram draws

@@ -10,6 +10,6 @@ What `tools/identity.py` compares beyond the repository's workspaces:
 - `probe-walk-depth/`: the diagrams and walkthroughs the generated W-DIAGRAM-DEPTH and W-WALK-EMPTY read (DS-596): depths
   at the int's bound and past it, with leading zeros, a sign and a word; a walkthrough with its steps, one with none,
   steps that show or say nothing. The corpus had no walkthrough, so a generated check that said every walkthrough
-  had no step (DS-1096) passed the gate.
+  had no step (DS-1096) passed the gate. ds runs the generated W-WALK-EMPTY since DS-1096's fix.
 - `gen_synth.py`: writes the large workspace of each run (3,200 classes, a sparse taxonomy, deterministic), so no
   copy of it is kept (DS-361's generator).

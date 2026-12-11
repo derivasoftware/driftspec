@@ -32,6 +32,8 @@ class Regenerate:
          ("include/drift/ds/check/RuleChecks.hpp", "src/ds/check/RuleChecks.cpp")),
         (["--only", "views", "--class", "DiagramChecks", "--codes", "W-DIAGRAM-DEPTH"],  # DS-596
          ("include/drift/ds/check/DiagramChecks.hpp", "src/ds/check/DiagramChecks.cpp")),
+        (["--only", "views", "--class", "WalkthroughChecks", "--codes", "W-WALK-EMPTY"],  # DS-596, DS-1096
+         ("include/drift/ds/check/WalkthroughChecks.hpp", "src/ds/check/WalkthroughChecks.cpp")),
     )
     FILES = tuple(f for _, files in GENERATIONS for f in files)
 
