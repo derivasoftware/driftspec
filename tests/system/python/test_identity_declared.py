@@ -10,9 +10,13 @@ import sys
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
+# Its process pool hands each unit by the module's name. A forked worker finds the module this process registered; a
+# worker started afresh (forkserver, Python 3.14's default, or spawn) imports it by that name on the path this process
+# hands it, where tests/identity/ is a folder of the same name: tools/ goes first so the name finds the tool (DS-1124).
+sys.path.insert(0, str(ROOT / "tools"))
 spec = importlib.util.spec_from_file_location("identity", ROOT / "tools" / "identity.py")
 identity = importlib.util.module_from_spec(spec)
-sys.modules["identity"] = identity  # its process pool hands its units by the module's name
+sys.modules["identity"] = identity
 spec.loader.exec_module(identity)
 
 WORKSPACE = "examples/hola"
