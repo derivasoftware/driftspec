@@ -12,6 +12,7 @@
 
 #include "drift/ds/check/ArtefactChecks.hpp"
 #include "drift/ds/check/Context.hpp"
+#include "drift/ds/check/DiagramChecks.hpp"
 #include "drift/ds/check/RuleChecks.hpp"
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/model/Metamodel.hpp"
@@ -24,6 +25,7 @@ const std::map<std::string, std::vector<std::string>>& hosted() {
   static const std::map<std::string, std::vector<std::string>> out{
       {"structure", drift::ds::check::ArtefactChecks::needs()},  // StructureCheck::checkArtefacts (DS-965)
       {"rules", drift::ds::check::RuleChecks::needs()},          // RuleCheck::checkRules (DS-1087)
+      {"diagrams", drift::ds::check::DiagramChecks::needs()},    // DiagramCheck::check (DS-596)
   };
   return out;
 }
