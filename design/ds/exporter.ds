@@ -266,6 +266,9 @@ module ds {
       - refs metamodel_: model::Metamodel     // what each kind, relation and field is
       + FactsExport(metamodel: model::Metamodel)
       + fill(model: model::Model, roots: std::vector<std::string>, out_facts: driftcore@drift@core::facts::FactBase) -> void
+      + fill(model: model::Model, roots: std::vector<std::string>, out_facts: driftcore@drift@core::facts::FactBase, engine: std::string) -> void {
+        @requirement REQ-01482-1               // the frame names the engine that checked it (DS-1040)
+      }
       - declare(out_facts: driftcore@drift@core::facts::FactBase) -> void   // every kind, relation and field the metamodel names
       - classOf(kind: model::Kind, key: std::string) -> driftcore@drift@core::facts::FieldClass
       - static perspective(category: model::Category) -> driftcore@drift@core::facts::Perspective

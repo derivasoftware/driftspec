@@ -58,7 +58,7 @@ class Workspace {
   /// a file whose text is the one it holds is not parsed again; the model is bound and checked again whole. What a
   /// caller asked before is a copy and stays as it was.
   /// With `delta` (the default), delta() is what changed in the model it checks since the model it held before
-  /// (REQ-01408-1, DS-1036): both written as facts and printed, the new print kept for the next reload, the one before
+  /// (REQ-01408-2, DS-1036): both written as facts and printed, the new print kept for the next reload, the one before
   /// taken when none is kept. Without it, nothing is printed and delta() is "null": a caller that never asks pays
   /// nothing. A workspace that checks only when a use case asks has no model at its reload and gives "null".
   void reload(const Files& files, bool delta = true);

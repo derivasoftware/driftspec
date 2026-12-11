@@ -1709,7 +1709,8 @@ module ds {
       - static verNoTest(context: Context, v: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
     }
 
-    // W-DEFINITION-NO-CASE, generated from the driftspec domain's logic module (DS-596, DS-1087), run by RuleCheck
+    // W-DEFINITION-NO-CASE and W-RULE-NO-CLAIM, generated from the driftspec domain's logic module (DS-596, DS-1087,
+    // DS-1088), run by RuleCheck
     class RuleChecks {
       @requirement REQ-00095-2
       @requirement REQ-01436-1
@@ -1718,6 +1719,9 @@ module ds {
       + static needs() -> std::vector<std::string>
       - static definitionNoCase1(context: Context, d: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static definitionNoCase2(context: Context, d: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static ruleNoClaim1(context: Context, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static ruleNoClaim2(context: Context, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static piecesOutsideQuotes(t: std::string_view, sep: std::string_view) -> std::size_t
     }
 
     class StructureCheck : ACheck {        // ownership, artefacts, extensions and fields

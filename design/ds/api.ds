@@ -290,10 +290,10 @@ module ds {
       // long-lived (DS-408): made over the use cases it serves; it loads what each one it runs needs
       + Workspace(useCases: service::UseCaseFactory)
       + reload(files: Files, delta: bool) -> void {   // loaded again in place, for what it was loaded to give (DS-420)
-        @requirement REQ-01408-1               // delta: what changed since the model it held, kept in delta()
+        @requirement REQ-01408-2               // delta: what changed since the model it held, kept in delta()
       }
       + delta() -> std::string {
-        @requirement REQ-01408-1
+        @requirement REQ-01408-2
       }
       + matchedFrom(before: Workspace) -> std::string {   // which entity of another version is which of this one (DS-1037)
         @requirement REQ-01478-1
@@ -885,7 +885,30 @@ module ds {
     }
   }
 
-  requirement REQ-01408-1 {
+  requirement REQ-01482-1 {
+    status: draft
+    @refines REQ-01408-2
+    title: The delta a reload gives shall say for each finding that appears, goes or changes whether the written facts it binds or the engine that checked them caused it
+    text:
+      Each finding of a reload's delta carries driftcore's cause (driftcore REQ-01480-2): facts, with the keys of
+      the fact delta it binds; engine, when the frames of the two versions name another engine; both; or
+      unexplained. ds frames the facts it fills with its tool and version, so a model checked by another engine is
+      told apart; FactsExport's fill takes the engine to name when a caller holds a model another engine checked. A
+      finding is its code, subject and bound keys (driftcore REQ-01481-1): one reworded or regraded is in the delta's
+      changed findings, with what it said before. The Python face's reload returns them in its dict.
+    rationale: Delta roadmap step 6 (DS-1040, code-f3, 2026-12-11). Over driftspec's history, every finding that appears or goes is put down to the facts it binds; three reworded ones at MR 235 name entities they do not bind and stay unexplained until findings bind the keys they read (DS-1068). The engine cause is shown in-process, by one design checked by two engines, the earlier without one check (code-f3's choice (1)).
+    tags: api, delta
+    verification VER-01482-1 {
+      status: draft
+      title: Integration tests confirm a finding only a later engine reports is put down to the engine with no key, and a finding an edit brings to a reloaded workspace is put down to the facts it binds
+      method: test
+      tests:
+        tests/integration/drift/ds/exporter/test_finding_causes.cpp::TestFindingCauses.AFindingOnlyAnotherEngineReportsIsPutDownToTheEngine
+        tests/integration/python/test_workspace.py::TestWorkspaceReloadDelta::test_a_finding_an_edit_brings_is_put_down_to_the_facts_it_binds
+    }
+  }
+
+  requirement REQ-01408-2 {
     status: draft
     @refines REQ-00262-1
     title: A reload of a workspace made for an output shall give what changed in its model since the model it held, unless it is asked not to
@@ -893,13 +916,14 @@ module ds {
       reload(files, delta) of a workspace made for an output writes the model it checks as facts (driftcore's
       FactBase, filled by FactsExport), prints them and keeps in delta() the delta from the print of the model it
       held (driftcore's ModelDelta) as JSON through driftcore's emit: entities added, removed, changed (with the
-      fields that changed) and moved; relations and findings added and removed. It keeps the new print for the next
+      fields that changed) and moved; relations added and removed; findings added, removed and changed, each with
+      its cause and the keys it binds that changed (REQ-01482-1). It keeps the new print for the next
       reload and prints the model it held only when no print is kept, so making a workspace prints nothing. With
       delta false it prints nothing and delta() is "null". Every entity is added when it held no checked model, and
       a long-lived workspace, which loads when a use case asks, gives "null".
-    rationale: Delta roadmap step 2 (DS-1036, code-f3, 2026-12-10). A caller who reloads learns what its edit changed without exporting twice. Exact against the two-export delta on 333/333 MR deltas of design/; the delta proper costs about half the spike's instructions, and the fill's cost is carded as DS-1056.
+    rationale: Delta roadmap step 2 (DS-1036, code-f3, 2026-12-10); -2 for step 6's findings (DS-1040). A caller who reloads learns what its edit changed without exporting twice. Exact against the two-export delta on 333/333 MR deltas of design/; the delta proper costs about half the spike's instructions, and the fill's cost is carded as DS-1056.
     tags: api, delta
-    verification VER-01408-1 {
+    verification VER-01408-2 {
       status: draft
       title: An integration test reloads a workspace made for an output and finds an added class and its containment, nothing for the same files, and no delta when asked not to or from a long-lived workspace
       method: test
@@ -979,7 +1003,7 @@ module ds {
     @requirement REQ-00107-2
     @constraint CST-00009-1
     operation export() -> std::string
-    operation reload(files: Files, delta: bool) -> void     // loaded again in place (DS-420); delta: what changed kept (REQ-01408-1)
+    operation reload(files: Files, delta: bool) -> void     // loaded again in place (DS-420); delta: what changed kept (REQ-01408-2)
     operation delta() -> std::string           // what the last reload changed, as JSON, or "null"
     operation prepare(name: std::string, request: service::Request) -> void   // a use case's model loaded (DS-459)
     operation run(name: std::string, request: service::Request, sink: driftcore@drift@core::emit::ISink) -> service::Outcome fails BadRequest, driftcore@drift@core::emit::NotImplemented
