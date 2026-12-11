@@ -434,6 +434,7 @@ module ds {
       @interface play-design
       @requirement REQ-00261-1
       @requirement REQ-00830-1
+      @requirement REQ-01550-1
       - refs metamodel_: model::Metamodel
       - owns look_: render::Look
       + PlayDesign(metamodel: model::Metamodel)
@@ -441,7 +442,7 @@ module ds {
       + needs(bound: model::Model, request: Request) -> check::Selection
       + run(model: model::Model, request: Request, sink: driftcore@drift@core::emit::ISink) -> Outcome fails BadRequest, driftcore@drift@core::emit::NotImplemented
       - manual(topic: std::string, sink: driftcore@drift@core::emit::ISink) -> void
-      - artefacts(model: model::Model, sink: driftcore@drift@core::emit::ISink) -> void
+      - artefacts(model: model::Model, sink: driftcore@drift@core::emit::ISink) -> void   // the requirements table's rows, in format::RequirementOrder's order with their depth (DS-270)
       - diagrams(model: model::Model, width: int, sink: driftcore@drift@core::emit::ISink) -> void
       - walkthroughs(model: model::Model, sink: driftcore@drift@core::emit::ISink) -> void {   // each step as the viewer's player plays it (DS-696)
         @requirement REQ-00347-1
