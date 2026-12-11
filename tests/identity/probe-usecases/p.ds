@@ -1,0 +1,39 @@
+// DS-596: what the generated W-USECASE-UNREALISED reads, so identity covers what decides "realised": an operation
+// realises a use case, or one that specialises it at any depth; a chain none realises; a cycle of two with one
+// realised; a base nobody declares (expected); an operation that realises a use case nobody declares
+package pu {
+  usecase UC-61001-1 {
+    title: Realised directly
+  }
+  usecase UC-61002-1 {
+    title: Realised only two specialisations down
+  }
+  usecase UC-61003-1 : UC-61002-1 {
+    title: Between
+  }
+  usecase UC-61004-1 : UC-61003-1 {
+    title: The one realised
+  }
+  usecase UC-61005-1 {
+    title: A chain nothing realises
+  }
+  usecase UC-61006-1 : UC-61005-1 {
+    title: Its specialisation, unrealised too
+  }
+  usecase UC-61007-1 : UC-61008-1 {
+    title: A cycle, realised
+  }
+  usecase UC-61008-1 : UC-61007-1 {
+    title: A cycle, realised through the other
+  }
+  usecase UC-61009-1 : UC-69999-1 {
+    title: A base nobody declares
+  }
+  interface shell {
+    kind: cli
+    operation one() -> none : UC-61001-1
+    operation four() -> none : UC-61004-1
+    operation seven() -> none : UC-61007-1
+    operation ghost() -> none : UC-69998-1
+  }
+}

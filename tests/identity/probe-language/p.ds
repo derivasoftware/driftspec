@@ -1,0 +1,37 @@
+// DS-596: what the generated W-LANGUAGE-UNKNOWN reads, so identity covers each way a box says its language: a
+// well-known name, a version after it, a misspelling, a name too short to be one, a name no language has, two at
+// once, one said twice, a trailing comma; and the boxes that hold a container's language, which are not judged
+package pl {
+  language: cobl
+  module held {
+    module deeper {
+    }
+  }
+  module known {
+    language: python
+  }
+  module versioned {
+    language: python3
+  }
+  module misspelt {
+    language: pyhton
+  }
+  module short {
+    language: gp
+  }
+  module shouting {
+    language: Go
+  }
+  module two {
+    language: go, rust
+  }
+  module twice {
+    language: go, go
+  }
+  module comma {
+    language: go,
+  }
+  module unknown {
+    language: brainfuck
+  }
+}

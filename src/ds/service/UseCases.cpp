@@ -42,7 +42,7 @@ Outcome CheckDesign::run(const model::Model& model, const Request& request, drif
 
 // ---- UC-00002-2 ------------------------------------------------------------------------------------------------
 
-scene::SceneDocument SeeDesign::viewer(const model::Model& model) const { return scene::Scene(model, metamodel_).build(); }
+drift::core::scene::SceneDocument SeeDesign::viewer(const model::Model& model) const { return scene::Scene(model, metamodel_).build(); }
 
 std::optional<drift::core::render::IrDocument> SeeDesign::diagram(const model::Model& model, const std::string& name) const {
   return render::IrExport(model, metamodel_).document(model::Identity::ofDiagram(name).text());
@@ -102,7 +102,7 @@ Outcome SeeDesign::run(const model::Model& model, const Request& request, drift:
   const std::vector<std::string> there = formats();
   if (std::find(there.begin(), there.end(), format) == there.end()) throw drift::core::emit::NotImplemented("diagram", format, there);
   if (format == "json") {
-    const scene::SceneDocument document = viewer(model);
+    const drift::core::scene::SceneDocument document = viewer(model);
     format::DescriptionFactory::scene(document)->describe(sink);
     return {"default"};
   }
@@ -133,7 +133,7 @@ Outcome SeeDesign::report(const model::Model& model, const Request& request, dri
 // one; the writer is handed them as the identities its options focus on
 Outcome SeeDesign::table(const model::Model& model, const std::string& format, const Request& request,
                          drift::core::emit::ISink& sink) const {
-  const scene::SceneDocument document = viewer(model);
+  const drift::core::scene::SceneDocument document = viewer(model);
   const std::string diagram = request.getOr("diagram", "");
   const auto selected = format::RequirementRows::selected(document, diagram);
   if (!selected) return {"no-diagram", "no diagram named " + diagram};
@@ -162,7 +162,7 @@ Outcome SeeDesign::page(const model::Model& model, const Request& request, drift
   options.height = request.number("height", "640");
   // a page whose scene has a walkthrough carries every diagram drawn as render draws it in svg, the cards its steps
   // show (DS-470); any other page is written as it was
-  const scene::SceneDocument document = viewer(model);
+  const drift::core::scene::SceneDocument document = viewer(model);
   if (!document.walkthroughs.empty()) options.drawings = render::Drawings::of(model, metamodel_, look_, request.getOr("workspace", ""));
   // the page is the scene in JSON inside its template: the scene and the focus travel compact inside it, written into
   // a sink of their own; the page, written whole, is handed to the sink lent

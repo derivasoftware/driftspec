@@ -7,7 +7,7 @@ with twenty-five guided lessons (SREQ-00019-1, DS-201) and, after them, whole ex
 opens it, and so does any link that names something of it (`?example=`, `?play=`, `?walk=`,
 `?select=`, a line). A diagram of `kind: tour` is played step by step in its pane: the message in
 the sequence, and the two boxes it joins (DS-245); `?play=<diagram>` in the address starts one. A
-`kind: walkthrough` is played with the viewer's own player (`viewer/walkplayer.js`, DS-696): its pane
+`kind: walkthrough` is played with the viewer's own player (`viewer/walkplayer.js` in driftcore, DS-696, DS-1072): its pane
 holds the button that starts it, and `?walk=<walkthrough>&step=<n>` opens it at a step.
 
 | Path | What it is |

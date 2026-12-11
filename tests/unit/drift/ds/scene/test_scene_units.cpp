@@ -3,6 +3,7 @@
 #include <string>
 
 #include "drift/core/parse/Parser.hpp"
+#include "drift/core/scene/Map.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
 #include "drift/ds/check/Steps.hpp"
@@ -11,7 +12,7 @@
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
 #include "drift/ds/scene/Layers.hpp"
 #include "drift/ds/scene/Layout.hpp"
-#include "drift/ds/scene/Map.hpp"
+#include "drift/ds/scene/ModelIdentities.hpp"
 
 namespace {
 
@@ -21,7 +22,7 @@ class SceneOf : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
-  drift::ds::scene::SceneDocument placed;
+  drift::core::scene::SceneDocument placed;
 
   void SetUp() override {
     drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
@@ -62,7 +63,7 @@ class SceneOf : public ::testing::Test {
 class TestLayout : public SceneOf {};
 
 TEST_F(TestLayout, EveryBoxIsPlacedInsideItsParentAndTheSameModelPlacesTheSameWay) {
-  std::map<std::string, drift::ds::scene::Node> by;
+  std::map<std::string, drift::core::scene::Node> by;
   for (const auto& n : placed.nodes) by[n.id] = n;
   ASSERT_TRUE(by.count("p@m::A") && by.count("p@m"));
   EXPECT_EQ(by["p@m::A"].parent, "p@m");
@@ -77,8 +78,8 @@ TEST_F(TestLayout, EveryBoxIsPlacedInsideItsParentAndTheSameModelPlacesTheSameWa
 class TestStructureLayer : public SceneOf {};
 
 TEST_F(TestStructureLayer, ItAddsTheLinksBetweenBoxesAndNoBehaviour) {
-  drift::ds::scene::SceneDocument doc = placed;
-  const drift::ds::scene::Map map(doc.nodes);
+  drift::core::scene::SceneDocument doc = placed;
+  const drift::core::scene::Map map(doc.nodes, drift::ds::scene::ModelIdentities::shared());
   drift::ds::scene::StructureLayer(model, metamodel, map).decorate(doc);
   EXPECT_FALSE(doc.links.empty());  // A holds B
   EXPECT_TRUE(doc.behaviours.empty());
@@ -87,8 +88,8 @@ TEST_F(TestStructureLayer, ItAddsTheLinksBetweenBoxesAndNoBehaviour) {
 class TestBehaviourLayer : public SceneOf {};
 
 TEST_F(TestBehaviourLayer, ItAddsEachPublicBehaviourOnceAndNoLink) {
-  drift::ds::scene::SceneDocument doc = placed;
-  const drift::ds::scene::Map map(doc.nodes);
+  drift::core::scene::SceneDocument doc = placed;
+  const drift::core::scene::Map map(doc.nodes, drift::ds::scene::ModelIdentities::shared());
   drift::ds::scene::BehaviourLayer(model, map).decorate(doc);
   ASSERT_EQ(doc.behaviours.size(), 1u);
   EXPECT_EQ(doc.behaviours[0].subject, "p@m::A::run");
@@ -98,8 +99,8 @@ TEST_F(TestBehaviourLayer, ItAddsEachPublicBehaviourOnceAndNoLink) {
 class TestTraceLayer : public SceneOf {};
 
 TEST_F(TestTraceLayer, ItAddsTheRequirementsAndWhatVerifiesThem) {
-  drift::ds::scene::SceneDocument doc = placed;
-  const drift::ds::scene::Map map(doc.nodes);
+  drift::core::scene::SceneDocument doc = placed;
+  const drift::core::scene::Map map(doc.nodes, drift::ds::scene::ModelIdentities::shared());
   drift::ds::scene::TraceLayer(model, map).decorate(doc);
   ASSERT_EQ(doc.requirements.size(), 1u);
   EXPECT_EQ(doc.requirements[0].id, "REQ-00001-1");
@@ -110,8 +111,8 @@ TEST_F(TestTraceLayer, ItAddsTheRequirementsAndWhatVerifiesThem) {
 class TestRulesLayer : public SceneOf {};
 
 TEST_F(TestRulesLayer, ItAddsEachRuleWhereItIsWritten) {
-  drift::ds::scene::SceneDocument doc = placed;
-  const drift::ds::scene::Map map(doc.nodes);
+  drift::core::scene::SceneDocument doc = placed;
+  const drift::core::scene::Map map(doc.nodes, drift::ds::scene::ModelIdentities::shared());
   drift::ds::scene::RulesLayer(model, metamodel, map).decorate(doc);
   ASSERT_EQ(doc.rules.size(), 1u);
   EXPECT_EQ(doc.rules[0].title, "A never draws");

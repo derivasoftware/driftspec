@@ -158,9 +158,11 @@ module ds {
     dataclass Row {
       @requirement REQ-00147-2
       @requirement REQ-00148-2
+      @requirement REQ-01572-1
       + event: std::string
       + callers: std::vector<std::string>
       + owns many cells: std::vector<Cell>
+      + operation: std::string                  // the operation the event names, when the subject declares it (DS-921)
     }
 
     // a machine as a table: its events down, its states across, and over it what the behaviours do

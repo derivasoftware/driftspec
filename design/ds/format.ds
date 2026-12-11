@@ -123,6 +123,7 @@ module ds {
   }
 
   module format {
+
     // ---- the principles, as rules ----------------------------------------------------------
     rule formats-read-no-model {
       title: a description or a writer writes the document it is given; nothing of format reads the model
@@ -184,31 +185,14 @@ module ds {
       never f in driftspec@drift@ds::format
     }
 
-    // ---- what is written: each document described once, knowing no technology ----------------
-    // the scene, for the viewer: every record an array whose columns fields names, a node, a behaviour or a link named
-    // by its index; ds render -f json, and the scene inside the viewer's page
-    class SceneDescription : driftcore@drift@core::format::ADescription {
-      @requirement REQ-00106-4
-      - refs document_: scene::SceneDocument
-      - owns nodeAt_: std::map<std::string, int>
-      - owns behaviourAt_: std::map<std::string, int>
-      - owns requirementAt_: std::map<std::string, int>
-      - owns landing_: scene::Map                    // where a link's sequence lands: the behaviour it is
-      + SceneDescription(document: scene::SceneDocument)
-      + name() -> std::string
-      - say(out_sink: driftcore@drift@core::emit::ISink) -> void           // structure alone
-      - node(id: std::string) -> int
-      - requirement(id: std::string) -> int
-      - behaviourOf(sequence: std::string) -> int
-      - static box(b: driftcore@drift@core::layout::Box, out_sink: driftcore@drift@core::emit::ISink) -> void
-      - static texts(texts: std::vector<std::string>, out_sink: driftcore@drift@core::emit::ISink) -> void
-      - static pairs(pairs: std::vector<std::pair<std::string, std::string>>, out_sink: driftcore@drift@core::emit::ISink) -> void
-    }
-
     // a check's report, in both halves (DS-399): as structure one record of its findings and counts, the one shape
+
     // every program reads (ds check --json, the api, and the browser's answer, which carries it as one of its
+
     // fields); as presentation what ds check prints, a table of the findings, then the counts as a paragraph and,
+
     // when coverage is open, where it is listed as another
+
     class ReportDescription : driftcore@drift@core::format::ADescription {
       @requirement SREQ-00002-1
       @requirement REQ-00106-4
@@ -225,8 +209,11 @@ module ds {
     }
 
     // a query's answers, in both halves (DS-399): as structure ds query --json, a list of records of the same three
+
     // fields and a relation's ends (DS-445); as presentation what ds query prints, a table of the kind, the identity
+
     // and the detail when there is one
+
     class AnswersDescription : driftcore@drift@core::format::ADescription {
       @requirement REQ-00106-4
       - refs answers_: std::vector<query::Answer>
@@ -236,7 +223,9 @@ module ds {
     }
 
     // a diagram's render-IR (DS-418): the document IrExport made, written once, every record's keys in byte order, so it
+
     // streams into any sink with nothing kept back; a key is written when it says something
+
     class IrDescription : driftcore@drift@core::format::ADescription {
       @requirement REQ-00106-4
       - refs document_: driftcore@drift@core::render::IrDocument
@@ -252,6 +241,7 @@ module ds {
     }
 
     // ds render -f layout: where each node and route goes, in cells, for hosts that draw themselves
+
     class LayoutDescription : driftcore@drift@core::format::ADescription {
       @requirement REQ-00106-4
       - refs document_: driftcore@drift@core::render::IrDocument   // the diagram as a document (DS-458): no text read back
@@ -265,6 +255,7 @@ module ds {
     }
 
     // ds render -f cells: the terminal's coloured cells
+
     class CellsDescription : driftcore@drift@core::format::ADescription {
       @requirement REQ-00106-4
       - refs document_: driftcore@drift@core::render::IrDocument
@@ -276,11 +267,14 @@ module ds {
     }
 
     // THE DOCUMENT AXIS: the one place that names the descriptions, one maker per document. A door asks it for the
+
     // description, asks emit's SinkFactory for the sink and pairs them; a description refers to the document it is
+
     // given, which outlives it
+
     class DescriptionFactory {
       @requirement REQ-00106-4
-      + static scene(document: scene::SceneDocument) -> std::unique_ptr<driftcore@drift@core::format::ADescription>
+      + static scene(document: driftcore@drift@core::scene::SceneDocument) -> std::unique_ptr<driftcore@drift@core::format::ADescription>
       + static report(report: check::Report, workspace: std::string) -> std::unique_ptr<driftcore@drift@core::format::ADescription>   // the workspace as the door was given it; "" by default, for a door that has none
       + static answers(answers: std::vector<query::Answer>) -> std::unique_ptr<driftcore@drift@core::format::ADescription>
       + static ir(document: driftcore@drift@core::render::IrDocument) -> std::unique_ptr<driftcore@drift@core::format::ADescription>   // a diagram's render-IR (DS-418)
@@ -289,52 +283,41 @@ module ds {
     }
 
     // ---- what is no description yet: writers found by name ----------------------------------
+
     // ---- what the writers share: knows no description or writer, never reads the model -------
+
     // the one place that names the writers, keyed by name; each goes when its document is described and its
+
     // technology is a sink, as the answers and the report as text went (DS-399) and the drawings when see-design drew
+
     // them (DS-474)
+
     class FormatFactory {
       @requirement REQ-00106-4
-      + static scene() -> std::map<std::string, std::unique_ptr<driftcore@drift@core::format::IFormat<scene::SceneDocument>>>   // html
-    }
-
-    // ds render -f html: the viewer as one page, or that page as an iframe when options.embed asks. It is no
-    // technology: it is the scene in JSON inside its template
-    class ViewerPage : driftcore@drift@core::format::IFormat<scene::SceneDocument> {
-      @requirement REQ-00070-1
-      @requirement REQ-00071-2
-      @requirement REQ-00077-1
-      @requirement REQ-00092-3
-      + name() -> std::string
-      + write(document: scene::SceneDocument, options: driftcore@drift@core::format::FormatOptions, out_sink: driftcore@drift@core::emit::ISink) -> std::string
-      @requirement REQ-00244-1
-      // viewer/scene.html compiled in, with the places the scene fills; its map draws at rest what the reader turned on (DS-504)
-      + static viewerTemplate() -> std::string {
-        @requirement REQ-00335-1
-      }
-      // viewer/walk.js compiled in: only a page with a walkthrough carries it; its drawings as the playground's (DS-493)
-      + static walkTemplate() -> std::string {
-        @requirement REQ-00334-1
-      }
-      @requirement REQ-00320-1
-      + static drawingsTemplate() -> std::string  // viewer/drawings.js compiled in (DS-491), carried beside the walkthroughs' mode
-      // the scene described and the identities it opens framed on, written one after the other into the compact sink lent
-      - static page(document: scene::SceneDocument, title: std::string, css: std::string, focus: std::vector<std::string>, drawings: std::map<std::string, std::string>, out_sink: driftcore@drift@core::emit::ISink) -> std::string {
-        @requirement REQ-00075-5                 // the page carries its scene and the viewer packed by driftcore's Packing (DS-648)
-      }
-      - static frame(page: std::string, title: std::string, height: int) -> std::string
+      @requirement REQ-00070-1   // the page ds writes is driftcore's viewer (DS-1072)
+      @requirement REQ-00071-2   // the page ds writes is driftcore's viewer (DS-1072)
+      @requirement REQ-00075-5   // the page ds writes is driftcore's viewer (DS-1072)
+      @requirement REQ-00077-1   // the page ds writes is driftcore's viewer (DS-1072)
+      @requirement REQ-00092-3   // the page ds writes is driftcore's viewer (DS-1072)
+      @requirement REQ-00244-1   // the page ds writes is driftcore's viewer (DS-1072)
+      @requirement REQ-00320-1   // the page ds writes is driftcore's viewer (DS-1072)
+      @requirement REQ-00334-1   // the page ds writes is driftcore's viewer (DS-1072)
+      @requirement REQ-00335-1   // the page ds writes is driftcore's viewer (DS-1072)
+      + static scene() -> std::map<std::string, std::unique_ptr<driftcore@drift@core::format::IFormat<driftcore@drift@core::scene::SceneDocument>>>   // html
     }
 
     // ds render -f report (DS-197): every requirement as a tree and every diagram drawn, one page that reads top to
+
     // bottom and prints, in the look it is handed
-    class ReportPage : driftcore@drift@core::format::IFormat<scene::SceneDocument> {
+
+    class ReportPage : driftcore@drift@core::format::IFormat<driftcore@drift@core::scene::SceneDocument> {
       @requirement REQ-00971-1
       + name() -> std::string
-      + write(document: scene::SceneDocument, options: driftcore@drift@core::format::FormatOptions, out_sink: driftcore@drift@core::emit::ISink) -> std::string
+      + write(document: driftcore@drift@core::scene::SceneDocument, options: driftcore@drift@core::format::FormatOptions, out_sink: driftcore@drift@core::emit::ISink) -> std::string
       @requirement REQ-01550-1
-      - static requirement(document: scene::SceneDocument, r: scene::Requirement, shown: std::map<std::string, std::set<std::string>>) -> std::string   // left open: what sits under it goes inside
-      - static requirements(document: scene::SceneDocument, shown: std::map<std::string, std::set<std::string>>) -> std::string   // in RequirementOrder's order, each inside the one it refines
-      - static figure(d: scene::DiagramView, drawing: std::string, shows: std::set<std::string>) -> std::string
+      - static requirement(document: driftcore@drift@core::scene::SceneDocument, r: driftcore@drift@core::scene::Requirement, shown: std::map<std::string, std::set<std::string>>) -> std::string   // left open: what sits under it goes inside
+      - static requirements(document: driftcore@drift@core::scene::SceneDocument, shown: std::map<std::string, std::set<std::string>>) -> std::string   // in RequirementOrder's order, each inside the one it refines
+      - static figure(d: driftcore@drift@core::scene::DiagramView, drawing: std::string, shows: std::set<std::string>) -> std::string
       - static layout() -> std::string   // its own layout over the viewer's colours and fonts
       - static escape(text: std::string) -> std::string
       - static anchor(prefix: std::string, id: std::string) -> std::string   // each identity its own
@@ -358,9 +341,9 @@ module ds {
       @requirement REQ-01512-1
       @requirement REQ-01550-1
       @requirement REQ-00971-1
-      + static shownIn(document: scene::SceneDocument) -> std::map<std::string, std::set<std::string>>   // a member counts for its box
-      + static selected(document: scene::SceneDocument, diagram: std::string) -> std::optional<std::vector<std::string>>   // nothing: no such diagram
-      + static of(document: scene::SceneDocument, ids: std::vector<std::string>) -> std::vector<RequirementRow>   // the report's order
+      + static shownIn(document: driftcore@drift@core::scene::SceneDocument) -> std::map<std::string, std::set<std::string>>   // a member counts for its box
+      + static selected(document: driftcore@drift@core::scene::SceneDocument, diagram: std::string) -> std::optional<std::vector<std::string>>   // nothing: no such diagram
+      + static of(document: driftcore@drift@core::scene::SceneDocument, ids: std::vector<std::string>) -> std::vector<RequirementRow>   // the report's order
     }
 
     // what the report's order reads of a use case, requirement or constraint (DS-270)
@@ -386,26 +369,27 @@ module ds {
     }
 
     // ds render -f csv (DS-195): the rows of a selection as RFC 4180 writes them; the selection is options.focus
-    class RequirementsCsv : driftcore@drift@core::format::IFormat<scene::SceneDocument> {
+    class RequirementsCsv : driftcore@drift@core::format::IFormat<driftcore@drift@core::scene::SceneDocument> {
       @requirement REQ-01513-1
       + name() -> std::string
-      + write(document: scene::SceneDocument, options: driftcore@drift@core::format::FormatOptions, out_sink: driftcore@drift@core::emit::ISink) -> std::string
+      + write(document: driftcore@drift@core::scene::SceneDocument, options: driftcore@drift@core::format::FormatOptions, out_sink: driftcore@drift@core::emit::ISink) -> std::string
       - static field(text: std::string) -> std::string
       - static joined(ids: std::vector<std::string>) -> std::string
     }
 
     // ds render -f md (DS-195): the rows of a selection as a Markdown table; the selection is options.focus
-    class RequirementsTable : driftcore@drift@core::format::IFormat<scene::SceneDocument> {
+    class RequirementsTable : driftcore@drift@core::format::IFormat<driftcore@drift@core::scene::SceneDocument> {
       @requirement REQ-01514-1
       + name() -> std::string
-      + write(document: scene::SceneDocument, options: driftcore@drift@core::format::FormatOptions, out_sink: driftcore@drift@core::emit::ISink) -> std::string
+      + write(document: driftcore@drift@core::scene::SceneDocument, options: driftcore@drift@core::format::FormatOptions, out_sink: driftcore@drift@core::emit::ISink) -> std::string
       - static field(text: std::string) -> std::string
       - static joined(ids: std::vector<std::string>) -> std::string
     }
 
     // ---- what each factory makes (DS-451: a factory names its products) -----------------------
+
     sequence DescriptionFactory::scene {
-      local description: SceneDescription
+      local description: driftcore@drift@core::viewer::SceneDescription   // driftcore's (DS-1072), lent ds's identities
       return description
     }
 
@@ -435,33 +419,13 @@ module ds {
     }
 
     sequence FormatFactory::scene {
-      local page: ViewerPage
+      local page: driftcore@drift@core::viewer::ViewerPage   // driftcore's (DS-1072), lent ds's identities
       local report: ReportPage
       local csv: RequirementsCsv
       local table: RequirementsTable
       return writers
     }
 
-    // the scene described into the sink lent and taken as one document, then the focus; the page is the viewer with
-    // both inside
-    sequence ViewerPage::page {
-      -> DescriptionFactory::scene(document) -> description
-      -> description.describe(out_sink)
-      -> out_sink.result() -> json
-      -> driftcore@drift@core::format::common::Packing::pack(json) -> packed
-      -> viewerTemplate() -> page
-      -> out_sink.result() -> framed
-      return page
-    }
-
-    sequence ViewerPage::write {
-      -> page(document, title, css, focus, drawings, out_sink) -> written
-      opt embedded / framed {
-        -> frame(written, title, height) -> iframe
-        return iframe
-      }
-      return written
-    }
   }
 }
 }
@@ -509,6 +473,25 @@ package driftcore {
             + static pack(text: std::string) -> std::string
             + static unpack(packed: std::string) -> std::string   // empty when it holds no pack
           }
+        }
+      }
+    }
+  }
+}
+
+// ---- what ds uses of driftcore's viewer (DS-1071, DS-1072): the page every tool's scene is written as -----------
+package driftcore {
+  package drift {
+    module core {
+      module viewer {
+        class SceneDescription : format::ADescription {
+          + SceneDescription(document: driftcore@drift@core::scene::SceneDocument, identities: scene::IIdentities)
+          + name() -> std::string
+        }
+        class ViewerPage : format::IFormat<driftcore@drift@core::scene::SceneDocument> {
+          + ViewerPage(identities: scene::IIdentities)
+          + name() -> std::string
+          + write(document: driftcore@drift@core::scene::SceneDocument, options: format::FormatOptions, out_sink: emit::ISink) -> std::string
         }
       }
     }

@@ -24,6 +24,7 @@ struct Row {
   std::string event;
   std::vector<std::string> callers;
   std::vector<Cell> cells;
+  std::string operation;  ///< the identity of the operation the event names, when the subject declares it (DS-921)
 };
 
 /// A machine as a table (DS-251): its events down, its states across, and in each cell where the event takes

@@ -1,0 +1,33 @@
+// what W-OPERATION-NO-BEHAVIOUR reads (DS-1110): an operation with its default sequence, one with only a scenario
+// written apart, one with a default and a scenario, one with a scenario field, one with nothing, and an overload whose other overload has a sequence
+package p {
+  interface shop {
+    kind: cli
+    operation sell(item: int) -> int
+    operation refund(item: int) -> int
+    operation both(item: int) -> int
+    operation field(item: int) -> int
+    operation bare(item: int) -> int
+    operation pick(item: int) -> int
+    operation pick(item: int, many: int) -> int
+  }
+  sequence shop::sell {
+    -> log(item)
+  }
+  sequence shop::refund / out-of-stock {
+    -> log(item)
+  }
+  sequence shop::both {
+    -> log(item)
+  }
+  sequence shop::both / empty {
+    -> log(item)
+  }
+  sequence shop::pick(int, int) {
+    -> log(item)
+  }
+  sequence shop::field {
+    scenario: late
+    -> log(item)
+  }
+}

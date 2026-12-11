@@ -16,8 +16,8 @@
 
 namespace {
 
-/// The diagrams DiagramChecks::run says W-DIAGRAM-DEPTH of, over a workspace written here.
-std::set<std::string> said(const std::string& text) {
+/// The diagrams DiagramChecks::run says `code` of, over a workspace written here.
+std::set<std::string> said(const std::string& text, const std::string& code = "W-DIAGRAM-DEPTH") {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
@@ -30,7 +30,7 @@ std::set<std::string> said(const std::string& text) {
   drift::ds::check::DiagramChecks::run(context, out);
   std::set<std::string> subjects;
   for (const auto& f : out)
-    if (f.code == "W-DIAGRAM-DEPTH") subjects.insert(f.subject);
+    if (f.code == code) subjects.insert(f.subject);
   return subjects;
 }
 
@@ -44,6 +44,18 @@ TEST(TestDiagramChecks, ADepthIsStarOrDigitsThatFitAnInt) {
   const auto subjects = said(diagram("D_star", "*") + diagram("D_lead", "007") + diagram("D_max", "2147483647") +
                              diagram("D_over", "2147483648") + diagram("D_word", "lots"));
   EXPECT_EQ(subjects, (std::set<std::string>{"diagram:D_over", "diagram:D_word"}));
+}
+
+TEST(TestDiagramChecks, NeighboursAreDigitsThatFitAnIntWithNoStar) {
+  // DS-1107, the diagrams of tests/identity/probe-neighbours
+  const auto near = [](const std::string& name, const std::string& n) {
+    return "diagram " + name + " {\n  kind: class\n  include: p@m::*\n  neighbours: " + n + "\n}\n";
+  };
+  const auto subjects = said(near("N_fits", "2") + near("N_zeros", "0002") + near("N_max", "2147483647") + near("N_past", "2147483648") +
+                                 near("N_word", "two") + near("N_negative", "-1") + near("N_star", "*") + near("N_fraction", "1.5"),
+                             "W-DIAGRAM-NEIGHBOURS");
+  EXPECT_EQ(subjects,
+            (std::set<std::string>{"diagram:N_past", "diagram:N_word", "diagram:N_negative", "diagram:N_star", "diagram:N_fraction"}));
 }
 
 TEST(TestDiagramChecks, ADiagramWithNoDepthIsNoFinding) { EXPECT_TRUE(said("diagram D {\n  kind: class\n  include: p@m::*\n}\n").empty()); }

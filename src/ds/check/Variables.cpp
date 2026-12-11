@@ -33,7 +33,7 @@ Variables::Slots Variables::compile(const std::vector<model::Literal>& body) con
   for (const auto& l : body) {
     std::vector<int> slots;
     slots.reserve(l.terms.size());
-    for (const auto& t : l.terms) slots.push_back(t.variable ? slotOf(t.text) : -1);
+    for (const auto& t : l.terms) slots.push_back(t.kind == model::TermKind::Variable ? slotOf(t.text) : -1);
     out.push_back(std::move(slots));
   }
   return out;
@@ -48,7 +48,7 @@ const Variables::Slots& Variables::slotsOf(const std::vector<model::Literal>& bo
 void Variables::collect(const std::vector<model::Literal>& body) {
   for (const auto& l : body)
     for (const auto& t : l.terms)
-      if (t.variable) names_.push_back(t.text);
+      if (t.kind == model::TermKind::Variable) names_.push_back(t.text);
 }
 
 bool Variables::before(const std::vector<const std::string*>& a, const std::vector<const std::string*>& b) const {

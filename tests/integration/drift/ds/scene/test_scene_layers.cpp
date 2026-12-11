@@ -4,12 +4,13 @@
 
 #include "drift/core/emit/JsonSink.hpp"
 #include "drift/core/parse/Parser.hpp"
+#include "drift/core/scene/Map.hpp"
 #include "drift/ds/api/Api.hpp"
 #include "drift/ds/format/DescriptionFactory.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
 #include "drift/ds/scene/Layers.hpp"
-#include "drift/ds/scene/Map.hpp"
+#include "drift/ds/scene/ModelIdentities.hpp"
 #include "drift/ds/scene/Scene.hpp"
 
 namespace {
@@ -32,8 +33,8 @@ class TestSceneLayersOfADesign : public ::testing::Test {
 };
 
 TEST_F(TestSceneLayersOfADesign, EveryIdentityOfTheDesignLandsOnItselfOrTheNearestBoxThatHoldsIt) {
-  const drift::ds::scene::SceneDocument doc = drift::ds::scene::Scene(model, metamodel).build();
-  const drift::ds::scene::Map map(doc.nodes);
+  const drift::core::scene::SceneDocument doc = drift::ds::scene::Scene(model, metamodel).build();
+  const drift::core::scene::Map map(doc.nodes, drift::ds::scene::ModelIdentities::shared());
   EXPECT_EQ(map.land("p@m::A"), "p@m::A");
   EXPECT_EQ(map.land("p@m::A::run"), "p@m::A::run");
   EXPECT_EQ(map.land("p@m::A::run::sequence::m0"), "p@m::A::run");  // a message: the member whose behaviour writes it
@@ -47,8 +48,8 @@ TEST_F(TestSceneLayersOfADesign, EveryIdentityOfTheDesignLandsOnItselfOrTheNeare
 }
 
 TEST_F(TestSceneLayersOfADesign, TheLayersComeInOrderAndEachAddsItsOwnPartOfTheDesign) {
-  const drift::ds::scene::SceneDocument doc = drift::ds::scene::Scene(model, metamodel).build();
-  const drift::ds::scene::Map map(doc.nodes);
+  const drift::core::scene::SceneDocument doc = drift::ds::scene::Scene(model, metamodel).build();
+  const drift::core::scene::Map map(doc.nodes, drift::ds::scene::ModelIdentities::shared());
   const auto all = drift::ds::scene::LayerFactory::of(model, metamodel, map);
   ASSERT_EQ(all.size(), 5u);
   EXPECT_NE(dynamic_cast<drift::ds::scene::StructureLayer*>(all[0].get()), nullptr);
@@ -64,7 +65,7 @@ TEST_F(TestSceneLayersOfADesign, TheLayersComeInOrderAndEachAddsItsOwnPartOfTheD
 TEST_F(TestSceneLayersOfADesign, TheSceneBuildsTheSameDocumentEveryTime) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const drift::ds::scene::Scene scene(model, metamodel);
-  const auto described = [&sink](const drift::ds::scene::SceneDocument& d) {  // the scene's description in the sink (DS-398)
+  const auto described = [&sink](const drift::core::scene::SceneDocument& d) {  // the scene's description in the sink (DS-398)
     drift::ds::format::DescriptionFactory::scene(d)->describe(sink);
     return sink.result();
   };

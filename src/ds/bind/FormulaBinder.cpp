@@ -18,16 +18,17 @@ using parse::Field;
 
 model::Term FormulaBinder::termOf(const drift::core::parse::TreeReader& reader, TSNode node) {
   const std::string text = reader.textOf(node);
-  if (TreeReader::is(node, "field_term")) return {reader.fieldText(node, Field::of), true, false, reader.fieldText(node, Field::field)};
+  if (TreeReader::is(node, "field_term"))
+    return {reader.fieldText(node, Field::of), model::TermKind::Variable, reader.fieldText(node, Field::field)};
   // name(x), id(x), kind(x): what the entity bound to x is (DS-403)
   if (TreeReader::is(node, "property_term"))
-    return {reader.fieldText(node, Field::of), true, false, "", reader.fieldText(node, Field::property)};
+    return {reader.fieldText(node, Field::of), model::TermKind::Variable, "", reader.fieldText(node, Field::property)};
   // true and false are constants (DS-617): the word a field holds, as a text compares, so `c.flaky = true` reads
   // `flaky: true`; before, a bare true was a variable and bound to anything
-  if (TreeReader::is(node, "boolean")) return {"\"" + text + "\"", false, true};
-  if (!TreeReader::is(node, "qualified_name")) return {text, false, true};  // a number or a string: a value
+  if (TreeReader::is(node, "boolean")) return {"\"" + text + "\"", model::TermKind::Value};
+  if (!TreeReader::is(node, "qualified_name")) return {text, model::TermKind::Value};  // a number or a string: a value
   // a bare name is a variable; an entity is always written qualified (the form decides, nothing is guessed)
-  return {text, !model::Identity(text).isQualified(), false};
+  return {text, model::Identity(text).isQualified() ? model::TermKind::Entity : model::TermKind::Variable};
 }
 
 std::string FormulaBinder::clauseText(const drift::core::parse::TreeReader& reader, TSNode clause) {
@@ -126,9 +127,11 @@ void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out
       const bool ranged =
           std::any_of(formula.ranges.begin(), formula.ranges.end(), [&](const model::Range& r) { return r.variable == read; });
       const bool said = std::any_of(where.begin(), where.end(), [&](const model::Literal& l) {
-        return std::any_of(l.terms.begin(), l.terms.end(), [&](const model::Term& t) { return t.variable && t.text == read; });
+        return std::any_of(l.terms.begin(), l.terms.end(),
+                           [&](const model::Term& t) { return t.kind == model::TermKind::Variable && t.text == read; });
       });
-      if (afterColumn && !ranged && said && (formula.columns.back().form == "field" || formula.columns.back().form == "property"))
+      if (afterColumn && !ranged && said &&
+          (formula.columns.back().form == model::ColumnForm::Field || formula.columns.back().form == model::ColumnForm::Property))
         formula.columns.back().body = where;
       else
         formula.filter.insert(formula.filter.end(), where.begin(), where.end());
@@ -144,19 +147,19 @@ void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out
       column.name = ctx.reader.fieldText(c, Field::name);
       column.location = ctx.locationOf(c);
       if (TreeReader::is(what, "column_field")) {
-        column.form = "field";
+        column.form = model::ColumnForm::Field;
         column.variable = ctx.reader.fieldText(what, Field::of);
         column.field = ctx.reader.fieldText(what, Field::field);
       } else if (TreeReader::is(what, "property_term")) {  // kind(r), id(r), name(r): the terms a rule reads (DS-437)
-        column.form = "property";
+        column.form = model::ColumnForm::Property;
         column.variable = ctx.reader.fieldText(what, Field::of);
         column.property = ctx.reader.fieldText(what, Field::property);
       } else if (TreeReader::is(what, "column_related")) {
-        column.form = "related";
+        column.form = model::ColumnForm::Related;
         column.variable = ctx.reader.fieldText(what, Field::show);
         column.body = literals(what);
       } else {
-        column.form = "holds";
+        column.form = model::ColumnForm::Holds;
         column.body = literals(what);
       }
       formula.columns.push_back(column);
@@ -172,7 +175,8 @@ void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out
   // a filter that uses a variable a column's where says needs that where with it: the rows are filtered by both
   const auto uses = [](const std::vector<model::Literal>& body, const std::string& variable) {
     return std::any_of(body.begin(), body.end(), [&](const model::Literal& l) {
-      return std::any_of(l.terms.begin(), l.terms.end(), [&](const model::Term& t) { return t.variable && t.text == variable; });
+      return std::any_of(l.terms.begin(), l.terms.end(),
+                         [&](const model::Term& t) { return t.kind == model::TermKind::Variable && t.text == variable; });
     });
   };
   const auto ranged = [&](const std::string& variable) {
@@ -181,7 +185,8 @@ void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out
   // columns whose wheres wait for each other's variable are solved together, as a filter
   std::vector<model::Column*> waiting;
   for (auto& column : formula.columns)
-    if (!column.body.empty() && (column.form == "field" || column.form == "property")) waiting.push_back(&column);
+    if (!column.body.empty() && (column.form == model::ColumnForm::Field || column.form == model::ColumnForm::Property))
+      waiting.push_back(&column);
   for (bool found = true; found;) {
     const auto ready = std::find_if(waiting.begin(), waiting.end(), [&](const model::Column* column) {
       return std::none_of(waiting.begin(), waiting.end(),
@@ -197,10 +202,11 @@ void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out
   for (bool changed = true; changed;) {
     changed = false;
     for (auto& column : formula.columns) {
-      if (column.form != "field" && column.form != "property") continue;
+      if (column.form != model::ColumnForm::Field && column.form != model::ColumnForm::Property) continue;
       bool shared = false;
       for (const auto& l : column.body)
-        for (const auto& t : l.terms) shared = shared || (t.variable && !ranged(t.text) && uses(formula.filter, t.text));
+        for (const auto& t : l.terms)
+          shared = shared || (t.kind == model::TermKind::Variable && !ranged(t.text) && uses(formula.filter, t.text));
       if (!shared) continue;
       formula.filter.insert(formula.filter.end(), column.body.begin(), column.body.end());
       column.body.clear();

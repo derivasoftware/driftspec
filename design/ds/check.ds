@@ -85,7 +85,7 @@ module ds {
       text:
         DS-596, DS-1087. Each generated class says in needs() the steps that make the relations and the fields its
         checks read (driftdomain's REQ-01435-1). It runs inside one step of ds's check, its host: ArtefactChecks in
-        StructureCheck, StructureChecks in StructureCheck, RuleChecks in RuleCheck, DiagramChecks in DiagramCheck, WalkthroughChecks in WalkthroughCheck. Every step it needs is the host itself or one the host needs, at any
+        StructureCheck, StructureChecks in StructureCheck, FieldChecks in StructureCheck, UseCaseChecks in UseCaseContracts, LanguageChecks in Derivation, BehaviourChecks in BehaviourTyping, RuleChecks in RuleCheck, DiagramChecks in DiagramCheck, WalkthroughChecks in WalkthroughCheck. Every step it needs is the host itself or one the host needs, at any
         depth, so StepFactory, which brings for a step chosen every step it needs, never runs it without what it
         reads, and the order the steps run in never changes what it finds. A class whose needs its host does not
         bring runs in another host, or its host's needs are changed in a merge request that says so.
@@ -101,6 +101,7 @@ module ds {
       tests:
         tests/integration/drift/ds/check/test_generated_hosts.cpp::TestGeneratedHosts.EachGeneratedClassNeedsOnlyItsHostAndTheStepsItsHostBrings
         tests/integration/drift/ds/check/test_generated_hosts.cpp::TestGeneratedHosts.ANeedTheHostDoesNotBringIsSaidAndOneItBringsAtAnyDepthIsNot
+        tests/integration/drift/ds/check/test_generated_hosts.cpp::TestGeneratedHosts.EveryFieldAStepWritesIsOneItsKindDeclares
     }
 
     requirement REQ-00195-2 {
@@ -1470,6 +1471,14 @@ module ds {
       - reportOverloads(seq: model::Entity, typeId: std::string, message: bind::Message) -> bool {
         @requirement REQ-00253-1
       }
+      // a message that names a member which is no function, method or operation (an attribute) calls nothing: the
+      // metamodel relates calls to those three alone; W-MSG-UNDECLARED, saying what the member is (DS-1104)
+      - callable(e: model::Entity) -> bool {
+        @requirement REQ-00037-1
+      }
+      - reportNotCallable(seq: model::Entity, member: model::Entity, typeId: std::string, message: bind::Message) -> bool {
+        @requirement REQ-00037-1
+      }
       - expand(msg: model::Entity, op: model::Entity, message: bind::Message) -> void {
         @requirement REQ-00038-2
       }
@@ -1616,6 +1625,7 @@ module ds {
     // diagram's own filter's, asked through IFilter; each finding's subject is the step (DS-426)
     class WalkthroughCheck : ACheck {
       @requirement REQ-00242-1
+      @requirement REQ-01572-1
       + WalkthroughCheck(context: Context)                 // given what it reads once, when it is made (DS-425)
       - refs context_: Context
       - refs model_: model::Model
@@ -1627,6 +1637,7 @@ module ds {
       - check() -> std::vector<driftcore@drift@core::finding::Finding>
       - checkStep(step: model::Entity) -> void
       - drawn(id: std::string, shown: std::set<std::string>) -> bool    // a box taken, or a member in the box taken
+      - rowsOf(table: model::Entity) -> std::set<std::string>          // what a table's rows stand for (DS-921)
       - report(code: model::Code, step: model::Entity, message: std::string) -> void
     }
 
@@ -1689,11 +1700,6 @@ module ds {
       - fillLanguages() -> void {
         @requirement REQ-00084-1
       }
-      + static unknownLanguage(name: std::string) -> std::string {   // DS-584
-        @requirement REQ-00084-1
-      }
-      - static wellKnownLanguages() -> std::vector<std::string>     // the five argos reads first, then the others (DS-584)
-      - static wellFormedLanguage(name: std::string) -> bool        // one lowercase word: c++, objective-c, python3
     }
 
     // W-REQ-NO-VERIFICATION and W-VER-NO-TEST, generated from the driftspec domain's artefacts module (DS-965):
@@ -1707,15 +1713,86 @@ module ds {
       }
       - static reqNoVerification(context: Context, verifies_to: std::unordered_set<std::string_view>, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static verNoTest(context: Context, v: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      // an approved constraint no verification verifies and no rule of one claim governs (DS-110, DS-430, DS-1108)
+      - static cstNoVerification(context: Context, governs_one: std::unordered_set<std::string_view>, verifies_to: std::unordered_set<std::string_view>, c: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static piecesOutsideQuotes(t: std::string_view, sep: std::string_view) -> std::size_t   // a rule's claims, counted as W-RULE-NO-CLAIM counts them (DS-1088)
       - static refinesCycle(context: Context, index: model::Index, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
         @requirement REQ-00118-1     // a requirement's refines that come back to it (DS-596)
       }
       - static inheritanceCycle(context: Context, index: model::Index, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
         @requirement REQ-00118-1     // a use case's (DS-596)
       }
+      // W-PARENT-IGNORED of a requirement, a verification, a constraint: said while binding before (DS-596)
+      - static parentIgnored1(context: Context, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
+        @requirement REQ-00044-1
+      }
+      - static parentIgnored2(context: Context, v: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
+        @requirement REQ-00044-1
+      }
+      - static parentIgnored3(context: Context, c: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
+        @requirement REQ-00044-1
+      }
     }
 
-    // E-INHERITANCE-CYCLE of classes, generated from the driftspec domain's structure module (DS-596), run by
+    // E-MSG-ARITY, generated from the driftspec domain's behaviour module (DS-596), run at the end of BehaviourTyping
+    // over the calls it related: exactly the count, or a range when some parameters have a default
+    class BehaviourChecks {
+      @requirement REQ-00037-1
+      @requirement REQ-01436-1
+      @constraint CST-00943-1
+      + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      + static needs() -> std::vector<std::string>
+      - static msgArity1(context: Context, calls_held: std::unordered_map<std::string_view, std::vector<const model::Entity*>>, m: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static msgArity2(context: Context, calls_held: std::unordered_map<std::string_view, std::vector<const model::Entity*>>, m: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+    }
+
+    // W-LANGUAGE-UNKNOWN, generated from the driftspec domain's structure module (DS-596), run by Derivation before
+    // its fill-down: what a box writes is judged, never what it holds from a container
+    class LanguageChecks {
+      @requirement REQ-00084-1
+      @requirement REQ-01436-1
+      @constraint CST-00943-1
+      + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      + static needs() -> std::vector<std::string>
+      - static languageUnknown(context: Context, b: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static parts(t: std::string_view, sep: std::string_view) -> std::set<std::string>
+      - static first(xs: std::set<std::string>, absent: bool) -> std::string
+      - static stem(t: std::string) -> std::string
+    }
+
+    // W-USECASE-UNREALISED, generated from the driftspec domain's artefacts module (DS-596), run by UseCaseContracts
+    class UseCaseChecks {
+      @requirement REQ-00082-2
+      @requirement REQ-01436-1
+      @constraint CST-00943-1
+      + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      + static needs() -> std::vector<std::string>
+      - static usecaseUnrealised(context: Context, realises_to: std::unordered_set<std::string_view>, specialised_by_reaching: std::unordered_set<std::string_view>, u: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+    }
+
+    // W-FIELD-UNKNOWN, generated from the driftspec domain's checks over every module's kinds (--only all: DS-596, DS-1106), run by
+    // StructureCheck beside its W-FIELD-VALUE (checkFields), the one code of the two the domain does not hold
+    class FieldChecks {
+      @requirement REQ-00067-1
+      @requirement REQ-01436-1
+      @constraint CST-00943-1
+      + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      + static needs() -> std::vector<std::string>
+      - static fieldUnknown1(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldUnknown2(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldUnknown3(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldUnknown4(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldUnknown5(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldUnknown6(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldUnknown7(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldUnknown8(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldUnknown9(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldUnknown10(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldUnknown11(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldUnknown12(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+    }
+
+    // E-INHERITANCE-CYCLE of classes, E-DATACLASS-ABSTRACT and W-OPERATION-NO-BEHAVIOUR, generated from the driftspec domain's structure module (DS-596, DS-1110), run by
     // StructureCheck; a requirement's and a use case's cycles are ArtefactChecks'
     class StructureChecks {
       @requirement REQ-00118-1
@@ -1724,9 +1801,17 @@ module ds {
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       + static needs() -> std::vector<std::string>
       - static inheritanceCycle(context: Context, index: model::Index, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      // E-DATACLASS-ABSTRACT: said while binding before (DS-596)
+      - static dataclassAbstract(context: Context, methods_held: std::unordered_map<std::string_view, std::vector<const model::Entity*>>, c: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
+        @requirement REQ-00025-1
+      }
+      // W-OPERATION-NO-BEHAVIOUR: an operation handled by a sequence not written apart as a scenario (DS-1110)
+      - static operationNoBehaviour(context: Context, behaviour_one: std::unordered_set<std::string_view>, o: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
+        @requirement REQ-00060-1
+      }
     }
 
-    // W-DEFINITION-NO-CASE and W-RULE-NO-CLAIM, generated from the driftspec domain's logic module (DS-596, DS-1087,
+    // W-DEFINITION-NO-CASE, W-RULE-NO-CLAIM and W-RULE-NO-REQUIREMENT, generated from the driftspec domain's logic module (DS-596, DS-1087,
     // DS-1088), run by RuleCheck
     class RuleChecks {
       @requirement REQ-00095-2
@@ -1738,6 +1823,9 @@ module ds {
       - static definitionNoCase2(context: Context, d: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static ruleNoClaim1(context: Context, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static ruleNoClaim2(context: Context, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static ruleNoRequirement(context: Context, constrained_by_from: std::unordered_set<std::string_view>, satisfies_from: std::unordered_set<std::string_view>, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
+        @requirement REQ-00124-3     // what a rule answers to (DS-596)
+      }
       - static piecesOutsideQuotes(t: std::string_view, sep: std::string_view) -> std::size_t
     }
 
@@ -1749,6 +1837,8 @@ module ds {
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       + static needs() -> std::vector<std::string>
       - static diagramDepth(context: Context, d: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      // neighbours: as ds reads a number, digits that fit an int, with no * of its own (DS-337, DS-362, DS-1107)
+      - static diagramNeighbours(context: Context, d: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
     }
 
     // W-WALK-EMPTY, generated from the driftspec domain's views module (DS-596, DS-1096), run by WalkthroughCheck
@@ -1801,7 +1891,6 @@ module ds {
         @constraint CST-00003-2
       }
       - checkFields() -> void {
-        @requirement REQ-00067-1
         @requirement REQ-00115-2
       }
     }

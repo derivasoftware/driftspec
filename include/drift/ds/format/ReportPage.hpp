@@ -8,7 +8,7 @@
 
 #include "drift/core/emit/Sink.hpp"
 #include "drift/core/format/Format.hpp"
-#include "drift/ds/scene/Document.hpp"
+#include "drift/core/scene/SceneDocument.hpp"
 
 namespace drift {
 namespace ds {
@@ -19,20 +19,21 @@ namespace format {
 /// diagrams that show it, then every diagram drawn, each with the requirements it shows. It is written from the scene
 /// and the drawings render makes (options.drawings, every diagram in svg); options.css carries the look, the viewer's
 /// stylesheet first. FormatFactory names it.
-class ReportPage : public drift::core::format::IFormat<scene::SceneDocument> {
+class ReportPage : public drift::core::format::IFormat<drift::core::scene::SceneDocument> {
  public:
   std::string name() const override;
-  std::string write(const scene::SceneDocument& document, const drift::core::format::FormatOptions& options,
+  std::string write(const drift::core::scene::SceneDocument& document, const drift::core::format::FormatOptions& options,
                     drift::core::emit::ISink& out_sink) const override;
 
  private:
   /// One requirement as an article, left open: the ones under it go inside before it closes (DS-270).
-  static std::string requirement(const scene::SceneDocument& document, const scene::Requirement& r,
+  static std::string requirement(const drift::core::scene::SceneDocument& document, const drift::core::scene::Requirement& r,
                                  const std::map<std::string, std::set<std::string>>& shown);
   /// Every requirement, constraint and use case in the report's order (RequirementOrder), each inside the one it refines.
-  static std::string requirements(const scene::SceneDocument& document, const std::map<std::string, std::set<std::string>>& shown);
+  static std::string requirements(const drift::core::scene::SceneDocument& document,
+                                  const std::map<std::string, std::set<std::string>>& shown);
   /// One diagram as a figure: its drawing and the requirements it shows.
-  static std::string figure(const scene::DiagramView& d, const std::string& drawing, const std::set<std::string>& shows);
+  static std::string figure(const drift::core::scene::DiagramView& d, const std::string& drawing, const std::set<std::string>& shows);
   /// The page's own layout, over the viewer's colours and fonts: the look it is handed stays the viewer's.
   static const std::string& layout();
   /// Text as HTML holds it.

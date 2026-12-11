@@ -26,16 +26,24 @@ class Regenerate:
     # each generation: what it is generated with (the module, the class and the codes; the MR that changes them says so
     # here) and the files of ds's tree it keeps (a module's tables only where ds reads them)
     GENERATIONS = (
-        (["--only", "artefacts", "--class", "ArtefactChecks", "--codes", "W-REQ-NO-VERIFICATION,W-VER-NO-TEST,E-REFINES-CYCLE,E-INHERITANCE-CYCLE"],  # cycles: DS-596
+        (["--only", "artefacts", "--class", "ArtefactChecks", "--codes", "W-REQ-NO-VERIFICATION,W-VER-NO-TEST,E-REFINES-CYCLE,E-INHERITANCE-CYCLE,W-PARENT-IGNORED,W-CST-NO-VERIFICATION"],  # cycles, bind-time: DS-596; DS-1108
          ("src/ds/model/MetamodelArtefacts.cpp", "include/drift/ds/check/ArtefactChecks.hpp", "src/ds/check/ArtefactChecks.cpp")),
-        (["--only", "logic", "--class", "RuleChecks", "--codes", "W-DEFINITION-NO-CASE,W-RULE-NO-CLAIM"],  # DS-1087, DS-1088
+        (["--only", "logic", "--class", "RuleChecks", "--codes", "W-DEFINITION-NO-CASE,W-RULE-NO-CLAIM,W-RULE-NO-REQUIREMENT"],  # DS-1087, DS-1088
          ("include/drift/ds/check/RuleChecks.hpp", "src/ds/check/RuleChecks.cpp")),
-        (["--only", "views", "--class", "DiagramChecks", "--codes", "W-DIAGRAM-DEPTH"],  # DS-596
+        (["--only", "views", "--class", "DiagramChecks", "--codes", "W-DIAGRAM-DEPTH,W-DIAGRAM-NEIGHBOURS"],  # DS-596, DS-1107
          ("include/drift/ds/check/DiagramChecks.hpp", "src/ds/check/DiagramChecks.cpp")),
         (["--only", "views", "--class", "WalkthroughChecks", "--codes", "W-WALK-EMPTY"],  # DS-596, DS-1096
          ("include/drift/ds/check/WalkthroughChecks.hpp", "src/ds/check/WalkthroughChecks.cpp")),
-        (["--only", "structure", "--class", "StructureChecks", "--codes", "E-INHERITANCE-CYCLE"],  # DS-596
+        (["--only", "artefacts", "--class", "UseCaseChecks", "--codes", "W-USECASE-UNREALISED"],  # DS-596
+         ("include/drift/ds/check/UseCaseChecks.hpp", "src/ds/check/UseCaseChecks.cpp")),
+        (["--only", "behaviour", "--class", "BehaviourChecks", "--codes", "E-MSG-ARITY"],  # DS-596
+         ("include/drift/ds/check/BehaviourChecks.hpp", "src/ds/check/BehaviourChecks.cpp")),
+        (["--only", "structure", "--class", "LanguageChecks", "--codes", "W-LANGUAGE-UNKNOWN"],  # DS-596
+         ("include/drift/ds/check/LanguageChecks.hpp", "src/ds/check/LanguageChecks.cpp")),
+        (["--only", "structure", "--class", "StructureChecks", "--codes", "E-INHERITANCE-CYCLE,E-DATACLASS-ABSTRACT,W-OPERATION-NO-BEHAVIOUR"],  # DS-596, DS-1110
          ("include/drift/ds/check/StructureChecks.hpp", "src/ds/check/StructureChecks.cpp")),
+        (["--only", "all", "--class", "FieldChecks", "--codes", "W-FIELD-UNKNOWN"],  # DS-596, DS-1106: every module's kinds
+         ("include/drift/ds/check/FieldChecks.hpp", "src/ds/check/FieldChecks.cpp")),
     )
     FILES = tuple(f for _, files in GENERATIONS for f in files)
 

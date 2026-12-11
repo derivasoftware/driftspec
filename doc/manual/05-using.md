@@ -368,6 +368,8 @@ The language is a tree-sitter grammar (`grammar/`), with its queries for highlig
 folding (`grammar/queries/`). An editor with tree-sitter, such as Neovim, loads it as any other language, and the
 playground colours its editor with the same grammar, compiled to WebAssembly.
 
+What that grammar accepts, all of it, rule by rule: `ds manual syntax`, made from the grammar itself.
+
 ## From Python
 
 `driftspec` is the engine as a Python package, in the same process (`import driftspec`).

@@ -45,6 +45,7 @@ package shop {
       + size: int {
         note: an attribute note
       }
+      + count() -> int
       operator ==(o: Cart) -> bool {
         note: an operator note
       }
@@ -67,10 +68,10 @@ package shop {
     }
     sequence Cart::add {
       note: a sequence note
-      self -> self.size()
+      self -> self.count()
       loop each {
         note: a frame note
-        self -> self.size()
+        self -> self.count()
       }
     }
   }

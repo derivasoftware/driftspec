@@ -9,14 +9,15 @@
 #include "drift/core/emit/JsonSink.hpp"
 #include "drift/core/parse/Parser.hpp"
 #include "drift/core/theme/Theme.hpp"
+#include "drift/core/viewer/ViewerPage.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
 #include "drift/ds/check/Steps.hpp"
-#include "drift/ds/format/ViewerPage.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
 #include "drift/ds/render/Look.hpp"
+#include "drift/ds/scene/ModelIdentities.hpp"
 #include "drift/ds/scene/Scene.hpp"
 
 namespace {
@@ -27,8 +28,8 @@ class TestSceneOfTheDesign : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
-  std::vector<drift::ds::scene::Node> nodes;
-  std::map<std::string, const drift::ds::scene::Node*> byId;
+  std::vector<drift::core::scene::Node> nodes;
+  std::map<std::string, const drift::core::scene::Node*> byId;
 
   void SetUp() override {
     drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
@@ -48,12 +49,12 @@ class TestSceneOfTheDesign : public ::testing::Test {
   }
 
   void nestsAndKeepsApart(bool lean) {
-    std::map<std::string, std::vector<const drift::ds::scene::Node*>> siblings;
+    std::map<std::string, std::vector<const drift::core::scene::Node*>> siblings;
     for (const auto& n : nodes) {
       if (lean && !n.lean) continue;
       const drift::core::layout::Box& box = lean ? n.leanBox : n.full;
       if (!n.parent.empty() && n.kind != "interface") {  // an interface sits on its package's border, as a port
-        const drift::ds::scene::Node* p = byId.at(n.parent);
+        const drift::core::scene::Node* p = byId.at(n.parent);
         EXPECT_TRUE(inside(box, lean ? p->leanBox : p->full)) << n.id << (lean ? " (lean)" : "");
       }
       siblings[n.parent].push_back(&n);
@@ -96,7 +97,8 @@ TEST_F(TestSceneOfTheDesign, EveryClassFunctionAndMemberOfTheModelHasAPlace) {
 
 TEST_F(TestSceneOfTheDesign, ThePageOfTheDesignCarriesEveryNodeAndNothingClosesItsScript) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
-  const std::string page = drift::ds::format::ViewerPage().write(drift::ds::scene::Scene(model, metamodel).build(), {"design"}, sink);
+  const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())
+                               .write(drift::ds::scene::Scene(model, metamodel).build(), {"design"}, sink);
   const std::string scene = packedIn(page);
   for (const auto& n : nodes) EXPECT_NE(scene.find("\"" + n.id + "\""), std::string::npos) << n.id;
   EXPECT_EQ(page.find("</script>"), page.rfind("</script>"));  // the scene inside never ends the viewer's script
@@ -107,9 +109,10 @@ TEST_F(TestSceneOfTheDesign, ThePageOfTheDesignCarriesEveryNodeAndNothingClosesI
 
 TEST_F(TestSceneOfTheDesign, TheDesignEmbedsAsOneFrameCarryingTheWholePage) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
-  const std::string page = drift::ds::format::ViewerPage().write(drift::ds::scene::Scene(model, metamodel).build(), {"design"}, sink);
-  const std::string frame =
-      drift::ds::format::ViewerPage().write(drift::ds::scene::Scene(model, metamodel).build(), {"design", "", {}, true, 500}, sink);
+  const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())
+                               .write(drift::ds::scene::Scene(model, metamodel).build(), {"design"}, sink);
+  const std::string frame = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())
+                                .write(drift::ds::scene::Scene(model, metamodel).build(), {"design", "", {}, true, 500}, sink);
   EXPECT_EQ(frame.rfind("<iframe ", 0), 0u);
   EXPECT_NE(frame.find("height:500px"), std::string::npos);
   EXPECT_EQ(frame.find('<', 1), frame.rfind("</iframe>"));  // the page travels escaped: no tag of it opens inside the host
@@ -121,7 +124,8 @@ TEST_F(TestSceneOfTheDesign, TheDesignEmbedsAsOneFrameCarryingTheWholePage) {
 
 TEST_F(TestSceneOfTheDesign, AnEmbeddingPageSteersTheViewerAndHearsTheReader) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
-  const std::string page = drift::ds::format::ViewerPage().write(drift::ds::scene::Scene(model, metamodel).build(), {"design"}, sink);
+  const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())
+                               .write(drift::ds::scene::Scene(model, metamodel).build(), {"design"}, sink);
   const auto at = page.find("const VIEWER='") + std::string("const VIEWER='").size();
   const std::string viewer = drift::core::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at));
   EXPECT_NE(viewer.find("window.DS_VIEW="), std::string::npos);
@@ -138,8 +142,9 @@ TEST_F(TestSceneOfTheDesign, AnEmbeddingPageSteersTheViewerAndHearsTheReader) {
 
 TEST_F(TestSceneOfTheDesign, AReadersStylesheetLandsAfterTheViewersAndCannotCloseIt) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
-  const std::string page = drift::ds::format::ViewerPage().write(
-      drift::ds::scene::Scene(model, metamodel).build(), {"design", ":root{--k-class:#e06c75}</style><script>bad()</script>"}, sink);
+  const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())
+                               .write(drift::ds::scene::Scene(model, metamodel).build(),
+                                      {"design", ":root{--k-class:#e06c75}</style><script>bad()</script>"}, sink);
   const auto theme = page.find("--k-class:#e06c75");
   ASSERT_NE(theme, std::string::npos);
   // the viewer's own styles travel packed and go in before the theme, which wins

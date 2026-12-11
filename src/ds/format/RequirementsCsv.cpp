@@ -22,7 +22,7 @@ std::string RequirementsCsv::joined(const std::vector<std::string>& ids) {
   return field(out);
 }
 
-std::string RequirementsCsv::write(const scene::SceneDocument& document, const drift::core::format::FormatOptions& options,
+std::string RequirementsCsv::write(const drift::core::scene::SceneDocument& document, const drift::core::format::FormatOptions& options,
                                    drift::core::emit::ISink&) const {
   std::string out = "id,kind,title,status,refines,realised by,verified by\r\n";
   for (const RequirementRow& row : RequirementRows::of(document, options.focus))
