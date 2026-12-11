@@ -2862,7 +2862,50 @@
         "ordered": false,
         "parents": [
           "package",
-          "module"
+          "module",
+          "deployment"
+        ],
+        "top": false
+      },
+      {
+        "category": "structure",
+        "fields": [
+          {
+            "meaning": "library (linked into another deployment), executable (run as a process) or bundle (shipped as one thing that holds other deployments)",
+            "name": "kind",
+            "source": "written",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "its version, when written",
+            "name": "version",
+            "source": "written",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "what it is",
+            "name": "title",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "deployment",
+        "meaning": "what is built and shipped: a library, an executable or a bundle; it nests modules and deployments, and holds one declared elsewhere with @contains",
+        "ordered": false,
+        "parents": [
+          "package",
+          "deployment"
         ],
         "top": false
       },
@@ -4450,6 +4493,7 @@
         "from": [
           "package",
           "module",
+          "deployment",
           "requirement",
           "class",
           "method",
@@ -4477,6 +4521,18 @@
           [
             "module",
             "module"
+          ],
+          [
+            "deployment",
+            "module"
+          ],
+          [
+            "package",
+            "deployment"
+          ],
+          [
+            "deployment",
+            "deployment"
           ],
           [
             "package",
@@ -4690,6 +4746,7 @@
         "to": [
           "package",
           "module",
+          "deployment",
           "requirement",
           "verification",
           "constraint",

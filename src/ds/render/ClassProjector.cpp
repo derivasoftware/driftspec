@@ -11,6 +11,7 @@
 #include "drift/ds/model/ModuleVariables.hpp"
 #include "drift/ds/query/ClassBoxes.hpp"
 #include "drift/ds/query/Filter.hpp"
+#include "drift/ds/render/DeploymentView.hpp"
 
 namespace drift {
 namespace ds {
@@ -20,6 +21,9 @@ using drift::core::text::splitTrimmed;
 
 drift::core::render::IrDocument ClassProjector::project(const model::Entity& entity) const {
   const model::Entity* diagram = &entity;
+  // a diagram that includes deployments alone draws them and what they hold (DS-950)
+  const DeploymentView deployments(model_);
+  if (const std::vector<std::string> named = deployments.deploymentsOf(entity); !named.empty()) return deployments.project(named);
   // `show` adds optional detail (ownership, multiplicity, operators, notes, derived-stereotypes);
   // `hide` removes compartments (fields, methods). Nothing written = members only.
   const std::vector<std::string> showList = splitTrimmed(diagram->field("show"), ',');

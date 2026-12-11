@@ -140,7 +140,21 @@ std::vector<KindSpec> Metamodel::build() {
                {},
                {P},
                true});
-  k.push_back({M, "a namespace of the code inside a package; modules nest and reopen", {kVisibility, kLanguage}, {}, {P, M}});
+  // a deployment nests modules as a package does, and they are its own; one it captures with @contains is not (DS-950)
+  k.push_back(
+      {M, "a namespace of the code inside a package; modules nest and reopen", {kVisibility, kLanguage}, {}, {P, M, Kind::Deployment}});
+  // what is built and shipped (DS-894 D1, DS-950): one keyword, its kind a value it draws and no rule reads; a version only
+  // when written, which the release tooling may write and argos compares with the build, never ds
+  k.push_back(
+      {Kind::Deployment,
+       "what is built and shipped: a library, an executable or a bundle; it nests modules and deployments, and holds one "
+       "declared elsewhere with @contains",
+       {writtenField("kind", FieldType::Name,
+                     "library (linked into another deployment), executable (run as a process) or bundle (shipped as one "
+                     "thing that holds other deployments)"),
+        writtenField("version", FieldType::Name, "its version, when written"), writtenField("title", FieldType::Text, "what it is")},
+       {},
+       {P, Kind::Deployment}});
   appendArtefacts(k);  // requirement, verification, constraint, use case, outcome: generated from the driftspec domain (DS-965)
   k.push_back(
       {Kind::Interface,
@@ -475,6 +489,8 @@ std::vector<std::string> Metamodel::buildNames() {
         return "definition";
       case Kind::Step:
         return "step";
+      case Kind::Deployment:
+        return "deployment";
     }
     return "?";
   };
@@ -545,6 +561,9 @@ std::vector<AnnotationSpec> Metamodel::buildKnownAnnotations() {
       {"@interface", "realises", "the class carries out the interface", "", Kind::Interface},
       {"@consumes", "consumes", "the package, module or class depends on an interface another box offers", "", Kind::Interface},
       {"@verification", "exercised-by", "the sequence is run by the verification", "", Kind::Verification},
+      // a capture (DS-894 C1, DS-950): the box keeps its one home, where it is declared, and is held here too
+      {"@contains", "contains", "the deployment holds a module or a deployment declared elsewhere, which keeps its home there", "",
+       Kind::Module},
   };
 }
 

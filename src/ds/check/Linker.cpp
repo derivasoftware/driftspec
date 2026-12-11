@@ -33,6 +33,8 @@ std::vector<drift::core::finding::Finding> Linker::run() {
   // not a class its story expects; one that resolves keeps its place (DDEV-1707)
   std::vector<const bind::Reference*> every, waiting;
   for (const auto& r : context_->notes().references) every.push_back(&r);
+  // the captures first (@contains, DS-950): a path written through one resolves once it is known, whatever the order read
+  std::stable_partition(every.begin(), every.end(), [](const bind::Reference* r) { return r->relation == "contains"; });
   for (const bool last : {false, true})
     for (const bind::Reference* at : last ? waiting : every) {
       const bind::Reference& r = *at;
@@ -240,11 +242,26 @@ void Linker::resolveReference(const bind::Reference& reference, const std::strin
     }
   }
   if (!kindAllowed(reference, target)) return;
+  if (reference.relation == "contains") {  // @contains: a deployment holds what is declared elsewhere (DS-950)
+    const model::Entity* container = model_->find(reference.from);
+    if (container && container->kind != model::Kind::Deployment) {
+      // a package or a module that captures is not decided (DS-894 slice 5, DS-950 Q5): said with the code a
+      // relation between kinds the language does not join takes, and related to nothing
+      context_->report(context_->metamodel().finding(model::Code::E_RELATION_KIND,
+                                                     reference.from + " is a " + metamodel_->nameOf(container->kind) +
+                                                         ": only a deployment holds with @contains what is declared " + "elsewhere; nest " +
+                                                         reference.target + " in it, or capture it in a deployment",
+                                                     reference.location, reference.from));
+      return;
+    }
+  }
   if (reference.reversed) {  // @class X in a requirement: the entity named is the relation's start (REQ-00960-1)
     model_->relate({reference.relation, target, reference.from, reference.location, reference.multiplicity});
     return;
   }
-  model_->relate({reference.relation, reference.from, target, reference.location, reference.multiplicity});
+  model::Relation made{reference.relation, reference.from, target, reference.location, reference.multiplicity};
+  made.capture = reference.relation == "contains";  // only @contains refers by contains: nesting relates in the binder (DS-950)
+  model_->relate(std::move(made));
   const std::string& r = reference.relation;
   if (r == "uses" || r == "owns" || r == "refs" || r == "shares" || r == "inherits" || r == "bounded-by") {
     context_->checkVisibility(reference.from, target, reference.location);

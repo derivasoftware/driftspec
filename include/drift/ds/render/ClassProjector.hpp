@@ -16,6 +16,9 @@ class ClassProjector : public IProjector {
  public:
   ClassProjector(const model::Model& model, const model::Metamodel& metamodel) : model_(model), metamodel_(metamodel) {}
   drift::core::render::IrDocument project(const model::Entity& diagram) const override;
+  /// The edge a relation is drawn as, its kind kept ("" for one a class diagram does not draw); a deployment
+  /// diagram draws the same (DS-950).
+  static std::string edgeKind(const std::string& relation);
 
  private:
   /// The boxes lifted onto a cut written: what it closes stands for what it holds (DS-229).
@@ -28,7 +31,6 @@ class ClassProjector : public IProjector {
   /// What a box is drawn as, the word its badge is read from: the same for a box of its own and for a row of the
   /// closed box that holds it (DS-244).
   static std::string classifierOf(const model::Entity& e);
-  static std::string edgeKind(const std::string& relation);
 
   const model::Model& model_;
   const model::Metamodel& metamodel_;

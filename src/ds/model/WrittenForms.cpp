@@ -100,6 +100,12 @@ std::map<Kind, std::pair<std::string, std::string>> Metamodel::writtenForms() {
       {Kind::Module,
        {"[-] module <name> { ... }\nlanguage: <language>     only when it differs from the box around it",
         "package shop {\n  language: cpp\n  module store {\n    module pricing { }\n  }\n  module web {\n    language: python\n  }\n}\n"}},
+      {Kind::Deployment,
+       {"deployment <name> {\n  kind: library | executable | bundle\n  version: <version>     only when written\n  @contains <module or "
+        "deployment>   one declared elsewhere, held here too; it keeps its home where it is declared\n  module <name> { ... }   "
+        "or a deployment: nested, its home is here\n}",
+        "package shop {\n  module store { }\n  deployment server {\n    kind: executable\n    @contains shop@store\n    module main { }\n"
+        "  }\n}\n"}},
       {Kind::Requirement,
        {"requirement <ID> {\n  title: <one sentence: The <subject> shall <verb> <object>>\n  status: draft | approved | obsolete\n  text:\n"
         "    <what it says, indented>\n}\nrequirement <ID>: <title>             the one-line form\nnested in a requirement, it refines "

@@ -22,8 +22,8 @@ PAGE = ROOT / "doc/manual/07-syntax.md"
 WIDTH = 110
 
 SECTIONS = [
-    ("A file, its packages and modules", "What a file holds at the top, and what a package and a module take.",
-     ["source_file", "package", "_package_item", "module", "_module_item"]),
+    ("A file, its packages and modules", "What a file holds at the top, and what a package, a module and a deployment take.",
+     ["source_file", "package", "_package_item", "module", "deployment", "_module_item"]),
     ("Artefacts", "Requirements, verifications, constraints and use cases, with their outcomes.",
      ["requirement", "verification", "constraint", "usecase", "outcome"]),
     ("Interfaces", "An external interface and its operations.", ["interface", "operation"]),

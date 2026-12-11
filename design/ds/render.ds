@@ -301,6 +301,7 @@ module ds {
       if c = driftspec@drift@ds::render::ProjectorFactory
       if c inherits driftspec@drift@ds::render::IProjector
       if c = driftspec@drift@ds::render::SequenceBuilder
+      if c = driftspec@drift@ds::render::DeploymentView
     }
 
     rule render-operations-belong-to-classes {
@@ -466,7 +467,21 @@ module ds {
       - static displayName(e: model::Entity) -> std::string            // a template with its params
       - static memberLine(m: model::Entity) -> std::string
       - static classifierOf(e: model::Entity) -> std::string           // what a box is drawn as (DS-244)
-      - static edgeKind(relation: std::string) -> std::string
+      + static edgeKind(relation: std::string) -> std::string          // a deployment diagram draws each relation as this does (DS-950)
+    }
+
+    // a class diagram whose includes all name deployments: each drawn as a container, a module drawn in every deployment
+    // that holds it, the relations lifted onto the modules with their kinds kept (DS-894 slice 4, §2.1; DS-950)
+    class DeploymentView {
+      - refs model_: model::Model
+      - copies_: std::map<std::string, std::vector<std::string>>   // each module drawn, and the nodes that draw it
+      - topOf_: std::map<std::string, std::string>                 // each module's node, and the outermost deployment over it
+      + DeploymentView(model: model::Model)
+      + deploymentsOf(diagram: model::Entity) -> std::vector<std::string>
+      + project(deployments: std::vector<std::string>) -> driftcore@drift@core::render::IrDocument
+      - place(deployment: std::string, node: std::string, parent: std::string, top: std::string, visiting: std::set<std::string>, out: driftcore@drift@core::render::IrDocument) -> void
+      - moduleOf(id: std::string) -> std::string
+      - ends(a: std::string, b: std::string) -> std::pair<std::string, std::string>
     }
 
     sequence ClassProjector::project {

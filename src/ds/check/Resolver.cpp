@@ -45,7 +45,7 @@ std::string Resolver::resolve(const std::string& name, const std::string& scope,
     const std::string_view bare(name.data(), form.stem);
     if (model_.find(bare)) return std::string(bare);
   }
-  if (form.absolute) return "";  // absolute, and nobody declares it
+  if (form.absolute) return model_.index().throughCapture(name);  // absolute: a path through a capture, or nothing (DS-950)
   // a bare name was walked already, every candidate but the name itself, which was tried just above: walked again it
   // finds nothing, so only a qualified name or an artefact walks here (DS-506)
   if (!walkedFirst) {

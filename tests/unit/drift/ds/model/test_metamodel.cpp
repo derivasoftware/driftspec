@@ -13,10 +13,11 @@ namespace {
 
 using drift::ds::model::Kind;
 
-const Kind kAllKinds[] = {Kind::Package,   Kind::Module,     Kind::Requirement, Kind::Verification, Kind::Interface,  Kind::Operation,
-                          Kind::View,      Kind::Constraint, Kind::Class,       Kind::Enum,         Kind::Function,   Kind::Method,
-                          Kind::Attribute, Kind::Operator,   Kind::Sequence,    Kind::Message,      Kind::Frame,      Kind::State,
-                          Kind::Diagram,   Kind::UseCase,    Kind::Outcome,     Kind::Rule,         Kind::Definition, Kind::Step};
+const Kind kAllKinds[] = {Kind::Package,   Kind::Module, Kind::Requirement, Kind::Verification, Kind::Interface,
+                          Kind::Operation, Kind::View,   Kind::Constraint,  Kind::Class,        Kind::Enum,
+                          Kind::Function,  Kind::Method, Kind::Attribute,   Kind::Operator,     Kind::Sequence,
+                          Kind::Message,   Kind::Frame,  Kind::State,       Kind::Diagram,      Kind::UseCase,
+                          Kind::Outcome,   Kind::Rule,   Kind::Definition,  Kind::Step,         Kind::Deployment};
 
 /// One metamodel, made for each test as the engine makes one where it starts (DS-341).
 class Metamodelled : public ::testing::Test {
@@ -40,7 +41,8 @@ TEST_F(TestKindSpec, EachKindIsPartOfTheCategoryTheOwnerGaveIt) {
       {"attribute", "structure"}, {"operator", "structure"}, {"requirement", "artefact"}, {"verification", "artefact"},
       {"constraint", "artefact"}, {"usecase", "artefact"},   {"outcome", "artefact"},     {"sequence", "behaviour"},
       {"message", "behaviour"},   {"frame", "behaviour"},    {"view", "behaviour"},       {"rule", "logic"},
-      {"definition", "logic"},    {"state", "logic"},        {"diagram", "view"},         {"step", "view"}};
+      {"definition", "logic"},    {"state", "logic"},        {"diagram", "view"},         {"step", "view"},
+      {"deployment", "structure"}};  // what is built and shipped holds structure (DS-950; the Owner's call, Q5)
   ASSERT_EQ(metamodel.kinds().size(), owner.size());
   for (const auto& k : metamodel.kinds()) {
     const std::string name = metamodel.nameOf(k.kind);
