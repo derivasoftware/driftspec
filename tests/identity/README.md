@@ -38,5 +38,7 @@ What `tools/identity.py` compares beyond the repository's workspaces:
   steps a drawing selects.
 - `probe-rules/`: what the generated W-RULE-NO-REQUIREMENT reads (DS-596): a rule that answers to a requirement, to a
   constraint, to both, to one nobody declares, and to nothing. Its finding is coverage: `ds query <workspace> coverage`.
+- `probe-fields/`: a field no kind declares on every kind with a body (DS-596, DS-1106), what the generated W-FIELD-UNKNOWN
+  reads, and a closed field with a value it does not take (W-FIELD-VALUE, hand-written beside it).
 - `gen_synth.py`: writes the large workspace of each run (3,200 classes, a sparse taxonomy, deterministic), so no
   copy of it is kept (DS-361's generator).
