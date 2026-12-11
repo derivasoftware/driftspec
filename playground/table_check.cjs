@@ -3,7 +3,9 @@
 // CI, like first_visit_check.cjs: it needs Playwright (npm i -D playwright, or NODE_PATH at a folder that has it).
 //  1. a header sorts by its column, up, then down, then back to the engine's order with its tree;
 //  2. a column's text keeps the rows whose column holds it, and status picks one of its values; the two together;
-//  3. what is sorted and filtered stays when the page paints the table again.
+//  3. what is sorted and filtered stays when the page paints the table again;
+//  4. status sorts in its lifecycle, a column keeps its width when its arrow shows, an empty cell is found as none, and
+//     while a filter keeps some rows the pane says how many of all.
 const { chromium } = require("playwright");
 const [SITE, OUT] = process.argv.slice(2);
 const ok = (c, what) => { console.log(`${c ? "ok  " : "FAIL"} ${what}`); if (!c) process.exitCode = 1; };
@@ -22,13 +24,18 @@ const ok = (c, what) => { console.log(`${c ? "ok  " : "FAIL"} ${what}`); if (!c)
   await p.screenshot({ path: OUT + "/0-engine-order.png" });
   ok(engine.length > 5 && engine.some((r) => r.indent > 8), `the engine's order with its tree: ${engine.length} rows`);
 
-  // 1. sort by status, up, down, back
+  // 1. sort by status, up, down, back: in its lifecycle, draft before approved
+  const widths = () => p.evaluate(() => [...document.querySelectorAll(".reqtable thead tr:first-child th")].map((th) => Math.round(th.getBoundingClientRect().width)));
+  const life = (s) => ["draft", "approved", "obsolete"].indexOf(s);
+  const before = await widths();
   await header(3); const up = await rows();
-  ok(up.every((r, i) => i === 0 || up[i - 1].status.localeCompare(r.status) <= 0) && (await mark(3)) === "▲", "status sorts up, marked ▲");
+  ok(up.every((r, i) => i === 0 || life(up[i - 1].status) <= life(r.status)) && up[0].status === "draft" && (await mark(3)) === "▲", "status sorts up in its lifecycle, draft first, marked ▲");
+  const after = await widths();
+  ok(JSON.stringify(after) === JSON.stringify(before), `the columns keep their widths when the arrow shows ${JSON.stringify(before)} ${JSON.stringify(after)}`);
   ok(up.every((r) => r.indent === 8), "a sorted table is flat");
   await p.screenshot({ path: OUT + "/1-sorted-by-status.png" });
   await header(3); const down = await rows();
-  ok(down.every((r, i) => i === 0 || down[i - 1].status.localeCompare(r.status) >= 0) && (await mark(3)) === "▼", "then down, marked ▼");
+  ok(down.every((r, i) => i === 0 || life(down[i - 1].status) >= life(r.status)) && (await mark(3)) === "▼", "then down, marked ▼");
   await header(3); const back = await rows();
   ok(JSON.stringify(back) === JSON.stringify(engine) && (await mark(3)) === "", "then back to the engine's order, unmarked");
   await header(1); await header(2); const byTitle = await rows();
@@ -43,6 +50,8 @@ const ok = (c, what) => { console.log(`${c ? "ok  " : "FAIL"} ${what}`); if (!c)
   await p.selectOption('.reqtable .filters select[data-col="2"]', "draft");
   const both = await rows();
   ok(both.length > 0 && both.every((r) => /loan/i.test(r.title) && r.status === "draft"), `and status draft: ${both.length} rows`);
+  const count = () => p.evaluate(() => document.querySelector(".reqtable").closest(".pane").querySelector("h3 .count").textContent);
+  ok((await count()) === `${both.length} of ${engine.length}`, `the pane says how many of all: "${await count()}"`);
   await p.screenshot({ path: OUT + "/2-filtered.png" });
 
   // 3. painted again (the language changes, and back): the sort and the filters stay
@@ -53,6 +62,13 @@ const ok = (c, what) => { console.log(`${c ? "ok  " : "FAIL"} ${what}`); if (!c)
   const again = await rows();
   ok(kept.title === "loan" && kept.status === "draft" && kept.mark === "0" && JSON.stringify(again.map((r) => r.id)) === JSON.stringify(both.map((r) => r.id).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))),
      `painted again, the filters and the sort stay ${JSON.stringify(kept)}`);
+  // 4. an empty cell is found as none; the count goes when no filter keeps
+  await p.fill('.reqtable .filters input[data-col="1"]', ""); await p.selectOption('.reqtable .filters select[data-col="2"]', "");
+  await header(1);
+  ok((await count()) === "", "with no filter the pane says no count");
+  await p.fill('.reqtable .filters input[data-col="5"]', "none");
+  const unproved = await p.evaluate(() => [...document.querySelectorAll(".reqtable tbody tr")].map((tr) => tr.cells[5].textContent.trim()));
+  ok(unproved.length > 0 && unproved.every((c) => c === "none"), `proved by none: ${unproved.length} rows, each none`);
   ok(errs.length === 0, `no page errors ${JSON.stringify(errs)}`);
   await ctx.close();
 } finally { await b.close(); } })();
