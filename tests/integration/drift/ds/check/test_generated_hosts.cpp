@@ -12,9 +12,9 @@
 #include <vector>
 
 #include "drift/ds/check/ArtefactChecks.hpp"
+#include "drift/ds/check/BehaviourChecks.hpp"
 #include "drift/ds/check/Context.hpp"
 #include "drift/ds/check/DiagramChecks.hpp"
-#include "drift/ds/check/BehaviourChecks.hpp"
 #include "drift/ds/check/LanguageChecks.hpp"
 #include "drift/ds/check/RuleChecks.hpp"
 #include "drift/ds/check/Steps.hpp"
