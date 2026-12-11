@@ -85,7 +85,7 @@ module ds {
       text:
         DS-596, DS-1087. Each generated class says in needs() the steps that make the relations and the fields its
         checks read (driftdomain's REQ-01435-1). It runs inside one step of ds's check, its host: ArtefactChecks in
-        StructureCheck, RuleChecks in RuleCheck, DiagramChecks in DiagramCheck. Every step it needs is the host itself or one the host needs, at any
+        StructureCheck, RuleChecks in RuleCheck, DiagramChecks in DiagramCheck, WalkthroughChecks in WalkthroughCheck. Every step it needs is the host itself or one the host needs, at any
         depth, so StepFactory, which brings for a step chosen every step it needs, never runs it without what it
         reads, and the order the steps run in never changes what it finds. A class whose needs its host does not
         bring runs in another host, or its host's needs are changed in a merge request that says so.
@@ -1732,6 +1732,20 @@ module ds {
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       + static needs() -> std::vector<std::string>
       - static diagramDepth(context: Context, d: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+    }
+
+    // W-WALK-EMPTY, generated from the driftspec domain's views module (DS-596, DS-1096), run by WalkthroughCheck
+    class WalkthroughChecks {
+      @requirement REQ-00242-1
+      @requirement REQ-01436-1
+      @constraint CST-00943-1
+      + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      + static needs() -> std::vector<std::string>
+      - static walkEmpty1(context: Context, steps_held: std::unordered_map<std::string_view, std::vector<const model::Entity*>>, d: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static walkEmpty2(context: Context, s: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static walkEmpty3(context: Context, s: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static walkEmpty4(context: Context, s: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static walkEmpty5(context: Context, s: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
     }
 
     class StructureCheck : ACheck {        // ownership, artefacts, extensions and fields
