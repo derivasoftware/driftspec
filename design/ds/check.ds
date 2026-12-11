@@ -1781,7 +1781,7 @@ module ds {
       }
     }
 
-    // W-DEFINITION-NO-CASE and W-RULE-NO-CLAIM, generated from the driftspec domain's logic module (DS-596, DS-1087,
+    // W-DEFINITION-NO-CASE, W-RULE-NO-CLAIM and W-RULE-NO-REQUIREMENT, generated from the driftspec domain's logic module (DS-596, DS-1087,
     // DS-1088), run by RuleCheck
     class RuleChecks {
       @requirement REQ-00095-2
@@ -1793,6 +1793,9 @@ module ds {
       - static definitionNoCase2(context: Context, d: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static ruleNoClaim1(context: Context, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static ruleNoClaim2(context: Context, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static ruleNoRequirement(context: Context, constrained_by_from: std::unordered_set<std::string_view>, satisfies_from: std::unordered_set<std::string_view>, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
+        @requirement REQ-00124-3     // what a rule answers to (DS-596)
+      }
       - static piecesOutsideQuotes(t: std::string_view, sep: std::string_view) -> std::size_t
     }
 

@@ -28,7 +28,7 @@ class Regenerate:
     GENERATIONS = (
         (["--only", "artefacts", "--class", "ArtefactChecks", "--codes", "W-REQ-NO-VERIFICATION,W-VER-NO-TEST,E-REFINES-CYCLE,E-INHERITANCE-CYCLE,W-PARENT-IGNORED"],  # cycles, bind-time: DS-596
          ("src/ds/model/MetamodelArtefacts.cpp", "include/drift/ds/check/ArtefactChecks.hpp", "src/ds/check/ArtefactChecks.cpp")),
-        (["--only", "logic", "--class", "RuleChecks", "--codes", "W-DEFINITION-NO-CASE,W-RULE-NO-CLAIM"],  # DS-1087, DS-1088
+        (["--only", "logic", "--class", "RuleChecks", "--codes", "W-DEFINITION-NO-CASE,W-RULE-NO-CLAIM,W-RULE-NO-REQUIREMENT"],  # DS-1087, DS-1088
          ("include/drift/ds/check/RuleChecks.hpp", "src/ds/check/RuleChecks.cpp")),
         (["--only", "views", "--class", "DiagramChecks", "--codes", "W-DIAGRAM-DEPTH"],  # DS-596
          ("include/drift/ds/check/DiagramChecks.hpp", "src/ds/check/DiagramChecks.cpp")),

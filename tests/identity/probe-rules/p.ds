@@ -1,0 +1,45 @@
+// DS-596: what the generated W-RULE-NO-REQUIREMENT reads, so identity covers what a rule answers to: a requirement,
+// a constraint, both, one nobody declares, and nothing
+package pr {
+  requirement REQ-63001-1 {
+    title: The probe shall hold rules
+  }
+  constraint CST-63001-1 {
+    title: Names are short
+  }
+  module m {
+    class Item {
+      + name: std::string
+      rule named {
+        title: an item has a name
+        @requirement REQ-63001-1
+        for class c
+        holds c.name != ""
+      }
+      rule short {
+        title: a name is short
+        @constraint CST-63001-1
+        for class c
+        holds c.name != ""
+      }
+      rule both {
+        title: both
+        @requirement REQ-63001-1
+        @constraint CST-63001-1
+        for class c
+        holds c.name != ""
+      }
+      rule ghost {
+        title: answers to one nobody declares
+        @requirement REQ-69999-1
+        for class c
+        holds c.name != ""
+      }
+      rule alone {
+        title: answers to nothing
+        for class c
+        holds c.name != ""
+      }
+    }
+  }
+}
