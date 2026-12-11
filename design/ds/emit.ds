@@ -5,8 +5,8 @@
 // its technology writes, skips the other and knows no document; a document knows no technology. Whoever asks for an
 // output (the command line, the api) asks SinkFactory for the sink of the technology, lends it to the description and
 // takes the result. What driftspec promises of its outputs stays here, as its requirements and the rules its own
-// modules keep; below them, the part of driftcore's emit that driftspec uses, which driftcore's tools/check_core_surface.py keeps
-// equal to driftcore's design.
+// modules keep; emit's own design is driftcore's, read beside this one (ds check design --with <driftcore>/design), and
+// each requirement names the types of it that satisfy it (DS-949).
 
 package driftspec@drift {
 module ds {
@@ -15,6 +15,12 @@ module ds {
     tags: architecture, emit, format
     status: approved
     @refines REQ-00106-4
+    @class driftcore@drift@core::emit::ISink
+    @class driftcore@drift@core::emit::JsonSink
+    @class driftcore@drift@core::emit::NotImplemented
+    @class driftcore@drift@core::emit::TextSink
+    @class driftcore@drift@core::format::ADescription
+    @module driftcore@drift@core::emit
     title: A sink of emit shall write the half of a description its technology writes, structure or presentation, skip the other, and fail NotImplemented naming the document when it accepted nothing of it
     text:
       A description says its document once in two halves, its structure and its presentation, and never asks the
@@ -48,6 +54,7 @@ module ds {
     tags: architecture, emit, render
     status: approved
     @refines REQ-00106-4
+    @module driftcore@drift@core::emit
     title: A sink of emit shall write a text already written in its technology as it is, once per document, and a sink whose technology the text is not in shall fail NotImplemented
     text:
       A drawing in svg or in text and the viewer's page are written by what draws them, not described: they
@@ -83,6 +90,9 @@ module ds {
     tags: architecture, emit, format
     status: approved
     @refines REQ-00106-4
+    @class driftcore@drift@core::emit::NotImplemented
+    @class driftcore@drift@core::emit::SinkFactory
+    @module driftcore@drift@core::emit
     title: A sink of emit shall be made only by emit's SinkFactory, by the name of its technology, for the doors that ask for an output, and every other module shall reach it through its interface
     text:
       The command line and the api are the doors: each asks SinkFactory for the sink of the technology asked for,
@@ -115,6 +125,7 @@ module ds {
     tags: architecture, emit
     status: approved
     @refines REQ-00106-4
+    @module driftcore@drift@core::emit
     title: driftcore's emit, as driftspec uses it, shall depend on nothing of driftspec
     text:
       A sink takes names, texts, numbers and truth values, paragraphs and the cells of tables, and gives text. It
@@ -164,110 +175,4 @@ module ds {
     never m in c, s behaviour-of m, a in s, b in s, a != b, verbatim-call(a), verbatim-call(b)
   }
 }
-}
-
-// The part of driftcore's emit (drift::core::emit, DS-502) that driftspec names: its types, their public operations
-// and the failures they say, as a consumer may know them; no sequence, no rule and nothing private (DS-601). The
-// design of emit itself is driftcore's; driftcore's tools/check_core_surface.py keeps every name here in it at the pinned version.
-package driftcore {
-  package drift {
-    module core {
-      module emit {
-        @requirement REQ-00300-1
-        @requirement REQ-00202-3
-        @requirement REQ-00203-3
-        @requirement REQ-00204-1
-
-        class ISink {
-          @requirement REQ-00106-4
-          @requirement REQ-00204-1
-          + ~ISink()
-          // the structure
-          + abstract beginRecord() -> ISink                   // a record opens where the sink stands
-          + abstract endRecord() -> ISink
-          + abstract field(name: std::string_view) -> ISink   // the next field of the open record; its value follows
-          + abstract beginList() -> ISink
-          + abstract endList() -> ISink
-          + abstract value(text: std::string_view) -> ISink
-          + abstract integer(value: std::int64_t) -> ISink
-          + abstract number(value: double) -> ISink
-          + abstract boolean(value: bool) -> ISink
-          + abstract null() -> ISink
-          // the presentation
-          + abstract paragraph(text: std::string_view) -> ISink
-          + abstract table(columns: std::vector<std::string_view>) -> ISink   // its rows follow, then endTable
-          + abstract row(cells: std::vector<std::string_view>) -> ISink       // the cells in the order of the columns, ending at the last it has
-          + abstract endTable() -> ISink
-          // a text already written in the sink's technology, written as it is, once per document (DS-474): a drawing in svg
-          // or text, the viewer's page. A sink whose technology it is not in fails NotImplemented, a second one logic_error.
-          // A BRIDGE: when a figure is described as marks (DS-463) the drawings become descriptions and it goes
-          + abstract verbatim(text: std::string_view) -> ISink fails NotImplemented, std::logic_error
-          // the description of the document named ends: a sink that accepted nothing of its half since its last result fails
-          + abstract described(document: std::string_view) -> ISink fails NotImplemented
-          + abstract result() -> std::string                  // the document written, handed over; the sink is empty after
-        }
-
-        class JsonSink : ISink {
-          @requirement REQ-00106-4
-          @requirement REQ-00204-1
-          + JsonSink(pretty: bool, checked: bool)
-          + beginRecord() -> ISink
-          + endRecord() -> ISink
-          + field(name: std::string_view) -> ISink
-          + beginList() -> ISink
-          + endList() -> ISink
-          + value(text: std::string_view) -> ISink
-          + integer(value: std::int64_t) -> ISink
-          + number(value: double) -> ISink                    // the shortest digits that read back (std::to_chars), in nlohmann's layout
-          + boolean(value: bool) -> ISink
-          + null() -> ISink
-          + paragraph(text: std::string_view) -> ISink        // skipped, as the rest of the presentation
-          + table(columns: std::vector<std::string_view>) -> ISink
-          + row(cells: std::vector<std::string_view>) -> ISink
-          + endTable() -> ISink
-          + verbatim(text: std::string_view) -> ISink fails NotImplemented        // an svg or a text drawing is no JSON: said, not skipped
-          + described(document: std::string_view) -> ISink fails NotImplemented   // when nothing is written: JSON writes a byte for all it accepts
-          + result() -> std::string
-        }
-
-        class TextSink : ISink {
-          @requirement REQ-00204-1
-          + beginRecord() -> ISink                            // skipped, as the rest of the structure
-          + endRecord() -> ISink
-          + field(name: std::string_view) -> ISink
-          + beginList() -> ISink
-          + endList() -> ISink
-          + value(text: std::string_view) -> ISink
-          + integer(value: std::int64_t) -> ISink
-          + number(value: double) -> ISink
-          + boolean(value: bool) -> ISink
-          + null() -> ISink
-          + paragraph(text: std::string_view) -> ISink
-          + table(columns: std::vector<std::string_view>) -> ISink   // the columns name the cells; a terminal shows no header
-          + row(cells: std::vector<std::string_view>) -> ISink
-          + endTable() -> ISink
-          + verbatim(text: std::string_view) -> ISink fails std::logic_error       // as it is, no line break added; a second one is refused
-          + described(document: std::string_view) -> ISink fails NotImplemented   // a table with no rows was accepted
-          + result() -> std::string
-        }
-
-        class NotImplemented : std::logic_error {
-          @requirement REQ-00202-3
-          @requirement REQ-00204-1
-          @requirement REQ-00106-4
-          + NotImplemented(document: std::string, technology: std::string, there: std::vector<std::string>)
-          + document() -> std::string
-          + technology() -> std::string
-        }
-
-        class SinkFactory {
-          @requirement REQ-00202-3
-          + static of(technology: std::string, pretty: bool) -> std::unique_ptr<ISink> fails NotImplemented   // json, text
-          + static json(pretty: bool) -> std::unique_ptr<ISink>   // the technology of the engine's answers: indented by two spaces when pretty, else compact
-          + static text() -> std::unique_ptr<ISink>               // text for a terminal: the report and the answers as ds prints them
-          + static names() -> std::vector<std::string>            // the technologies there are, for a message
-        }
-      }
-    }
-  }
 }

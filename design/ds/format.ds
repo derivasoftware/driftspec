@@ -14,6 +14,12 @@ module ds {
   requirement REQ-00106-4 {
     status: approved
     @refines SREQ-00013-1
+    @class driftcore@drift@core::emit::ISink
+    @class driftcore@drift@core::emit::JsonSink
+    @class driftcore@drift@core::emit::NotImplemented
+    @class driftcore@drift@core::format::ADescription
+    @class driftcore@drift@core::format::FormatOptions
+    @class driftcore@drift@core::format::IFormat
     title: Each document ds writes shall be described once into the sink of the technology asked for, or written by a writer found by name, none of which reads the model, and a pair ds does not write shall fail NotImplemented
     text:
       What is written and how it is written are two axes. A document (the scene, a check's report, a
@@ -428,72 +434,4 @@ module ds {
 
   }
 }
-}
-
-// The part of driftcore's format (drift::core::format, DS-648) that driftspec names: what a document describes itself
-// into and what a writer is given, as a consumer may know them; no sequence, no rule and nothing private. driftspec's
-// documents above derive from ADescription and its writers from IFormat. The design of format itself is driftcore's;
-// driftcore's tools/check_core_surface.py keeps every name here in it.
-package driftcore {
-  package drift {
-    module core {
-      module format {
-        // THE EXTENSION POINT of the documents: a document describes itself into the sink it is lent, in both halves
-        class ADescription {
-          @requirement REQ-00106-4
-          @requirement REQ-00204-1
-          + ~ADescription()
-          + describe(out_sink: emit::ISink) -> void fails NotImplemented   // said, then the sink is told the document ended
-          + abstract name() -> std::string                                 // the document's
-        }
-
-        // what a writer is given besides its document: how a page is titled, styled, framed and embedded
-        dataclass FormatOptions {
-          @requirement REQ-00106-4
-          + title: std::string
-          + css: std::string
-          + focus: std::vector<std::string>
-          + embed: bool
-          + height: int
-          + drawings: std::map<std::string, std::string>   // the cards a page carries, by name (DS-470)
-        }
-
-        // THE EXTENSION POINT of the writers: IFormat<D>, D the document a writer writes
-        class IFormat<D> {
-          @requirement REQ-00106-4
-          + ~IFormat()
-          + abstract name() -> std::string
-          + abstract write(document: D, options: FormatOptions, out_sink: emit::ISink) -> std::string
-        }
-
-        module common {
-          // text deflated (zlib) and written in base64: how a document travels inside a page
-          class Packing {
-            @requirement REQ-00075-5
-            + static pack(text: std::string) -> std::string
-            + static unpack(packed: std::string) -> std::string   // empty when it holds no pack
-          }
-        }
-      }
-    }
-  }
-}
-
-// ---- what ds uses of driftcore's viewer (DS-1071, DS-1072): the page every tool's scene is written as -----------
-package driftcore {
-  package drift {
-    module core {
-      module viewer {
-        class SceneDescription : format::ADescription {
-          + SceneDescription(document: driftcore@drift@core::scene::SceneDocument, identities: scene::IIdentities)
-          + name() -> std::string
-        }
-        class ViewerPage : format::IFormat<driftcore@drift@core::scene::SceneDocument> {
-          + ViewerPage(identities: scene::IIdentities)
-          + name() -> std::string
-          + write(document: driftcore@drift@core::scene::SceneDocument, options: format::FormatOptions, out_sink: emit::ISink) -> std::string
-        }
-      }
-    }
-  }
 }
