@@ -27,6 +27,10 @@ class FactsExport {
   /// children of an ordered kind in the order written; every relation the index holds; every finding and every open
   /// item of coverage, each binding its subject.
   void fill(const model::Model& model, const std::vector<std::string>& roots, drift::core::facts::FactBase& out_facts) const;
+  /// The same, the frame naming `engine` as the engine that checked it instead of this metamodel's version (DS-1040):
+  /// for a caller holding a model another engine checked, as a test of the findings delta's engine cause does.
+  void fill(const model::Model& model, const std::vector<std::string>& roots, drift::core::facts::FactBase& out_facts,
+            const std::string& engine) const;
 
  private:
   void declare(drift::core::facts::FactBase& out_facts) const;  ///< every kind, relation and field the metamodel names

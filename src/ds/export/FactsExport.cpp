@@ -74,6 +74,11 @@ void FactsExport::declare(FactBase& out_facts) const {
 }
 
 void FactsExport::fill(const model::Model& model, const std::vector<std::string>& roots, FactBase& out_facts) const {
+  fill(model, roots, out_facts, metamodel_.version());
+}
+
+void FactsExport::fill(const model::Model& model, const std::vector<std::string>& roots, FactBase& out_facts,
+                       const std::string& engine) const {
   declare(out_facts);
   // the order written, so an ordered kind's children come in it: by file and place, what was never written last. Each
   // file is ranked once, so a comparison is three integers, not a file name (DS-1056)
@@ -155,8 +160,8 @@ void FactsExport::fill(const model::Model& model, const std::vector<std::string>
       out_facts.finding(f.code, metamodel_.severityOf(f.severity).name, f.subject, bound, f.message, place(f.location));
     }
   }
-  out_facts.frame(drift::core::facts::Frame{"driftspec", metamodel_.version(), "",
-                                            roots});  // the revision is the caller's: ds reads files, not a history
+  out_facts.frame(
+      drift::core::facts::Frame{"driftspec", engine, "", roots});  // the revision is the caller's: ds reads files, not a history
   out_facts.seal();
 }
 

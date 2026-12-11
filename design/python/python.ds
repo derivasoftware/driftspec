@@ -125,18 +125,18 @@ package driftspec@driftspec {
       tests/integration/python/test_workspace_threads.py::TestWorkspaceThreads::test_a_thread_that_waits_its_turn_keeps_no_other_from_running
   }
 
-  requirement REQ-01409-1 {
+  requirement REQ-01409-2 {
     status: draft
     @refines REQ-00086-1
     title: The Python face's reload shall return what changed in the model as a dict, or None when it is asked for no delta
     text:
-      driftspec.Workspace.reload(source, delta=True) returns the engine's delta of that reload (REQ-01408-1) parsed
+      driftspec.Workspace.reload(source, delta=True) returns the engine's delta of that reload (REQ-01408-2) parsed
       from its JSON: entities, relations and findings, each with what was added and removed, entities also changed
-      and moved. With delta=False it returns None and the engine prints nothing. A caller that reads only the report,
+      and moved, findings also changed, each finding with its cause and keys (REQ-01482-1). With delta=False it returns None and the engine prints nothing. A caller that reads only the report,
       as the language server does, asks no delta.
-    rationale: Delta roadmap step 2 (DS-1036, code-f3, 2026-12-10): the delta reaches the Python callers that reload.
+    rationale: Delta roadmap step 2 (DS-1036, code-f3, 2026-12-10); -2 for step 6's findings (DS-1040): the delta reaches the Python callers that reload.
     tags: python, delta
-    verification VER-01409-1 {
+    verification VER-01409-2 {
       status: draft
       title: An integration test reloads a Python workspace and finds an added class and its containment, nothing for the same files, None with delta=False, and the class again after a reload without a delta
       method: test
@@ -855,8 +855,8 @@ package driftspec@driftspec {
       + Workspace(files: std::map<std::string, std::string>, specs: std::vector<std::string>) {   // specs: the folders, each a spec (REQ-00909-1)
         @requirement REQ-00909-1
       }
-      + reload(files: std::map<std::string, std::string>, delta: bool) -> std::string {  // loaded again in place (DS-420); what changed, or None (REQ-01409-1)
-        @requirement REQ-01409-1
+      + reload(files: std::map<std::string, std::string>, delta: bool) -> std::string {  // loaded again in place (DS-420); what changed, or None (REQ-01409-2)
+        @requirement REQ-01409-2
       }
       + export() -> std::string
       + report() -> std::string
@@ -1198,7 +1198,7 @@ package driftspec@driftspec {
       @requirement REQ-00909-1                 // made from a folder, a mapping of texts, or a list of folders read as as many specs
       - owns _native: _native.Workspace
       + reload(source: Source | Sequence[str | os.PathLike], delta: bool) -> dict | None {   // loaded again in place: a file whose text has not changed is not parsed again (DS-420)
-        @requirement REQ-01409-1               // what changed since the model it held, or None with delta=False
+        @requirement REQ-01409-2               // what changed since the model it held, or None with delta=False
       }
       + model() -> Model
       + report() -> Report
