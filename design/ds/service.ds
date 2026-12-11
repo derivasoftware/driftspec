@@ -83,7 +83,7 @@ module ds {
   interface see-design {
     kind: library
     transport: in process, linked
-    operation viewer(model: model::Model) -> scene::SceneDocument : UC-00002-2 {
+    operation viewer(model: model::Model) -> driftcore@drift@core::scene::SceneDocument : UC-00002-2 {
       @requirement REQ-00261-1
     }
   }
@@ -379,7 +379,7 @@ module ds {
       - refs metamodel_: model::Metamodel
       - owns look_: render::Look                       // the style and notation its drawings are measured and drawn in (DS-393, DS-647)
       + SeeDesign(metamodel: model::Metamodel)
-      + viewer(model: model::Model) -> scene::SceneDocument
+      + viewer(model: model::Model) -> driftcore@drift@core::scene::SceneDocument
       + diagram(model: model::Model, name: std::string) -> std::optional<driftcore@drift@core::render::IrDocument>   // the IR as a value; none when no such diagram (DS-418)
       + unread(model: model::Model, name: std::string, workspace: std::string) -> std::string   // what it reads that did not read whole (DS-433); "" when it read whole
       + name() -> std::string
@@ -508,7 +508,7 @@ module ds {
     // written into a sink of their own, and the page, written whole, is handed to the sink lent as it is
     sequence SeeDesign::page {
       local query: query::IQuery
-      local html: driftcore@drift@core::format::IFormat<scene::SceneDocument>   // the page FormatFactory finds by name
+      local html: driftcore@drift@core::format::IFormat<driftcore@drift@core::scene::SceneDocument>   // the page FormatFactory finds by name
       -> request.lines(focus) -> framed
       opt framed on a diagram / framed {
         -> query::QueryFactory::of(model, metamodel_) -> query

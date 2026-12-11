@@ -8,13 +8,14 @@
 
 #include "drift/core/emit/JsonSink.hpp"
 #include "drift/core/parse/Parser.hpp"
+#include "drift/core/viewer/ViewerPage.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
 #include "drift/ds/check/Steps.hpp"
-#include "drift/ds/format/ViewerPage.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
+#include "drift/ds/scene/ModelIdentities.hpp"
 #include "drift/ds/scene/Scene.hpp"
 
 namespace {
@@ -26,8 +27,8 @@ class TestSceneOfTheTaxonomy : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
-  drift::ds::scene::SceneDocument doc;
-  std::map<std::string, const drift::ds::scene::Node*> byId;
+  drift::core::scene::SceneDocument doc;
+  std::map<std::string, const drift::core::scene::Node*> byId;
   std::map<std::string, size_t> order;
 
   void SetUp() override {
@@ -42,7 +43,7 @@ class TestSceneOfTheTaxonomy : public ::testing::Test {
     }
   }
 
-  const drift::ds::scene::Node& at(const std::string& id) const {
+  const drift::core::scene::Node& at(const std::string& id) const {
     const auto it = byId.find(id);
     if (it == byId.end()) throw std::runtime_error("no node " + id);
     return *it->second;
@@ -109,7 +110,8 @@ TEST_F(TestSceneOfTheTaxonomy, AHeaderThatNamesABaseInAnotherModuleIsWideEnoughF
 
 TEST_F(TestSceneOfTheTaxonomy, TheViewerLightsRelationsUpAndDocksItsPanels) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
-  const std::string page = drift::ds::format::ViewerPage().write(drift::ds::scene::Scene(model, metamodel).build(), {"hola"}, sink);
+  const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())
+                               .write(drift::ds::scene::Scene(model, metamodel).build(), {"hola"}, sink);
   // only inheritance is a family of lines; the rest of the relations light up in their colour
   const auto at = page.find("const VIEWER='") + std::string("const VIEWER='").size();
   const std::string code =

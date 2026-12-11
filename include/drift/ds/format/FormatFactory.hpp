@@ -6,7 +6,7 @@
 #include <string>
 
 #include "drift/core/format/Format.hpp"
-#include "drift/ds/scene/Document.hpp"
+#include "drift/core/scene/SceneDocument.hpp"
 
 namespace drift {
 namespace ds {
@@ -19,7 +19,7 @@ namespace format {
 class FormatFactory {
  public:
   /// html: the viewer as one page, the scene inside.
-  static std::map<std::string, std::unique_ptr<drift::core::format::IFormat<scene::SceneDocument>>> scene();
+  static std::map<std::string, std::unique_ptr<drift::core::format::IFormat<drift::core::scene::SceneDocument>>> scene();
 };
 
 }  // namespace format

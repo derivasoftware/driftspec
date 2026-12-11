@@ -51,7 +51,7 @@ class TestScenePlacement : public ::testing::Test {
 };
 
 TEST_F(TestScenePlacement, EveryBoxOfTheSceneIsWhereThePackingEnginePlacesTheProjectionsFrames) {
-  const drift::ds::scene::SceneDocument doc = drift::ds::scene::Layout(model, metamodel).place();
+  const drift::core::scene::SceneDocument doc = drift::ds::scene::Layout(model, metamodel).place();
   const drift::ds::scene::Projection full(model, metamodel, false);
   drift::core::layout::Graph graph;
   graph.root = &full.root();

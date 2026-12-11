@@ -4,10 +4,10 @@
 #include <memory>
 #include <vector>
 
+#include "drift/core/scene/Map.hpp"
+#include "drift/core/scene/SceneDocument.hpp"
 #include "drift/ds/model/Model.hpp"
-#include "drift/ds/scene/Document.hpp"
 #include "drift/ds/scene/Layers.hpp"
-#include "drift/ds/scene/Map.hpp"
 
 namespace drift {
 namespace ds {
@@ -18,7 +18,7 @@ namespace scene {
 class IScene {
  public:
   virtual ~IScene() = default;
-  virtual SceneDocument build() const = 0;
+  virtual drift::core::scene::SceneDocument build() const = 0;
 };
 
 /// The scene of a model (DS-126): placed once, the map built once from what was placed, and the
@@ -29,11 +29,11 @@ class Scene : public IScene {
  public:
   /// The scene of `model`, written in `metamodel`, which names the kinds it draws (DS-351).
   Scene(const model::Model& model, const model::Metamodel& metamodel);
-  SceneDocument build() const override;
+  drift::core::scene::SceneDocument build() const override;
 
  private:
-  SceneDocument base_;
-  Map map_;
+  drift::core::scene::SceneDocument base_;
+  drift::core::scene::Map map_;
   std::vector<std::unique_ptr<ILayer>> layers_;
 };
 

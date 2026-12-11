@@ -10,10 +10,10 @@ namespace drift {
 namespace ds {
 namespace scene {
 
-BehaviourLayer::BehaviourLayer(const model::Model& model, const Map& map) : model_(model), map_(map) {}
+BehaviourLayer::BehaviourLayer(const model::Model& model, const drift::core::scene::Map& map) : model_(model), map_(map) {}
 
 // every public behaviour, each written once, and the tours that replay them
-void BehaviourLayer::decorate(SceneDocument& out_document) {
+void BehaviourLayer::decorate(drift::core::scene::SceneDocument& out_document) {
   index_.clear();  // each build writes its behaviours anew
   calls_.clear();
   for (const auto& r : model_.index().ofKind("calls")) calls_[r.from] = r.to;
@@ -21,7 +21,7 @@ void BehaviourLayer::decorate(SceneDocument& out_document) {
 }
 
 // the tours a viewer offers: every public behaviour along each of its scenarios
-void BehaviourLayer::tours(SceneDocument& out_document) {
+void BehaviourLayer::tours(drift::core::scene::SceneDocument& out_document) {
   const auto visible = [](const model::Entity* e) { return e && e->field("visibility") != "-"; };
   for (const auto& pair : model_.entities()) {
     const model::Entity& seq = pair.second;
@@ -61,18 +61,18 @@ void BehaviourLayer::tours(SceneDocument& out_document) {
 
 // Writes each behaviour once: a sequence along a scenario, its calls in order, each call naming
 // the behaviour it goes on into (found or written the first time it is reached).
-int BehaviourLayer::behaviourOf(const std::string& sequence, const std::string& scenario, SceneDocument& out_document) {
+int BehaviourLayer::behaviourOf(const std::string& sequence, const std::string& scenario, drift::core::scene::SceneDocument& out_document) {
   const auto key = std::make_pair(sequence, scenario);
   const auto found = index_.find(key);
   if (found != index_.end()) return found->second;
   const int at = static_cast<int>(out_document.behaviours.size());
   index_[key] = at;  // before its calls: a behaviour that reaches itself names itself
-  Behaviour b;
+  drift::core::scene::Behaviour b;
   b.subject = map_.land(model::Identity(sequence).subject().text());
   b.scenario = scenario.empty() ? model::Identity(sequence).scenario() : scenario;
   b.id = b.subject + (b.scenario.empty() ? "" : " / " + b.scenario);
   out_document.behaviours.push_back(b);
-  std::vector<Call> found_calls;
+  std::vector<drift::core::scene::Call> found_calls;
   for (const query::Taken& t : query::Walker(model_).steps(sequence, scenario)) {  // where each call goes on: DS-130
     const model::Entity* m = model_.find(t.message);
     const auto call = calls_.find(m->id);
@@ -82,7 +82,8 @@ int BehaviourLayer::behaviourOf(const std::string& sequence, const std::string& 
     std::string args;
     for (const auto& a : m->args) args += (args.empty() ? "" : ", ") + a;
     const std::string op = m->field("op");
-    Call c{callee, op.substr(op.rfind("::") == std::string::npos ? 0 : op.rfind("::") + 2) + "(" + args + ")", -1, m->field("result")};
+    drift::core::scene::Call c{callee, op.substr(op.rfind("::") == std::string::npos ? 0 : op.rfind("::") + 2) + "(" + args + ")", -1,
+                               m->field("result")};
     // a scenario written apart is a sequence of its own; one written as a branch is a path through the base
     if (!t.next.empty()) c.expands = behaviourOf(t.next, t.nextPath, out_document);
     found_calls.push_back(c);
