@@ -163,6 +163,19 @@ package driftspec {
       tests/system/ds/test_delta_cli.cpp::TestDeltaCli.APathWithoutAWorkspaceIsNoWorkspace
   }
 
+  verification SVER-01499-1 {
+    status: draft
+    @requirement SREQ-00006-1
+    title: System tests confirm the metamodel ds exports marks the relations ds makes and the kinds that keep their children's order as driftdomain records them
+    text:
+      Run as CI's golden job runs it: ds export's metamodel, its derived relations and ordered kinds, against
+      driftdomain's recording of them at the revision ds's generated files pin; skipped before driftdomain 0.1.78,
+      which first holds the recording.
+    method: test
+    tests:
+      tests/system/python/test_marks_parity.py::test_ds_marks_equal_driftdomains_recording
+  }
+
   verification SVER-00008-1 {
     status: approved
     @requirement SREQ-00008-1
