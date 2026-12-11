@@ -1293,6 +1293,7 @@ module ds {
       + renamed() -> std::map<std::string, std::string>
       + reported() -> std::set<std::string>
       + report(finding: driftcore@drift@core::finding::Finding) -> void
+      + report(finding: driftcore@drift@core::finding::Finding, reads: std::vector<std::string>) -> void   // binds the declared ones, subject and repeats out (DS-1121)
       + take() -> std::vector<driftcore@drift@core::finding::Finding>
       + checkVisibility(from: std::string, target: std::string, location: driftcore@drift@core::finding::Location) -> void {
         @requirement REQ-00063-1
