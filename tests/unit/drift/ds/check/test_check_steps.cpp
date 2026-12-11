@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <set>
@@ -82,11 +83,17 @@ TEST(TestDerivation, AnyLanguageMayBeSaidAndOnlyANameThatLooksLikeNoneIsAFinding
   EXPECT_TRUE(has(codesOf("package shop {\n  language: cobl\n}\n", "derivation"), "W-LANGUAGE-UNKNOWN"));
   EXPECT_FALSE(has(codesOf("package shop {\n  language: cobol\n}\n", "derivation"), "W-LANGUAGE-UNKNOWN"));
   EXPECT_FALSE(has(codesOf("package shop {\n  language: cpp\n}\n", "derivation"), "W-LANGUAGE-UNKNOWN"));
-  // the rule itself (DS-584): any well-formed name, a version after it; a short name a letter off is another language
+  // the rule itself (DS-584), now generated (LanguageChecks, DS-596): any well-formed name, a version after it; a short
+  // name a letter off is another language
+  const auto judged = [](const std::string& said) {
+    return has(codesOf("package shop {\n  language: " + said + "\n}\n", "derivation"), "W-LANGUAGE-UNKNOWN");
+  };
   for (const char* said : {"go", "erlang", "prolog", "c++", "objective-c", "python3", "cpp17", "d", "r", "elm", "brainfuck"})
-    EXPECT_EQ(drift::ds::check::Derivation::unknownLanguage(said), "") << said;
-  for (const char* said : {"pyhton", "typescipt", "jvaa", "rustt", "Python", "visual basic", "3d", ""})
-    EXPECT_NE(drift::ds::check::Derivation::unknownLanguage(said), "") << said;
+    EXPECT_FALSE(judged(said)) << said;
+  for (const char* said : {"pyhton", "typescipt", "jvaa", "rustt", "Python", "3d", "go, rust"}) EXPECT_TRUE(judged(said)) << said;
+  // a box that holds its container's language is not judged: the package's misspelling is said once
+  const auto held = codesOf("package shop {\n  language: cobl\n  module till {\n  }\n}\n", "derivation");
+  EXPECT_EQ(std::count(held.begin(), held.end(), "W-LANGUAGE-UNKNOWN"), 1);
 }
 
 TEST(TestBehaviourTyping, AMessageGivenMoreArgumentsThanItsOperationTakesIsAnError) {
