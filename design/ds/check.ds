@@ -1792,7 +1792,7 @@ module ds {
       - static fieldUnknown12(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
     }
 
-    // E-INHERITANCE-CYCLE of classes and E-DATACLASS-ABSTRACT, generated from the driftspec domain's structure module (DS-596), run by
+    // E-INHERITANCE-CYCLE of classes, E-DATACLASS-ABSTRACT and W-OPERATION-NO-BEHAVIOUR, generated from the driftspec domain's structure module (DS-596, DS-1110), run by
     // StructureCheck; a requirement's and a use case's cycles are ArtefactChecks'
     class StructureChecks {
       @requirement REQ-00118-1
@@ -1804,6 +1804,10 @@ module ds {
       // E-DATACLASS-ABSTRACT: said while binding before (DS-596)
       - static dataclassAbstract(context: Context, methods_held: std::unordered_map<std::string_view, std::vector<const model::Entity*>>, c: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
         @requirement REQ-00025-1
+      }
+      // W-OPERATION-NO-BEHAVIOUR: an operation handled by a sequence not written apart as a scenario (DS-1110)
+      - static operationNoBehaviour(context: Context, behaviour_one: std::unordered_set<std::string_view>, o: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
+        @requirement REQ-00060-1
       }
     }
 
