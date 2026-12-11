@@ -36,6 +36,8 @@ class Regenerate:
          ("include/drift/ds/check/WalkthroughChecks.hpp", "src/ds/check/WalkthroughChecks.cpp")),
         (["--only", "artefacts", "--class", "UseCaseChecks", "--codes", "W-USECASE-UNREALISED"],  # DS-596
          ("include/drift/ds/check/UseCaseChecks.hpp", "src/ds/check/UseCaseChecks.cpp")),
+        (["--only", "behaviour", "--class", "BehaviourChecks", "--codes", "E-MSG-ARITY"],  # DS-596
+         ("include/drift/ds/check/BehaviourChecks.hpp", "src/ds/check/BehaviourChecks.cpp")),
         (["--only", "structure", "--class", "LanguageChecks", "--codes", "W-LANGUAGE-UNKNOWN"],  # DS-596
          ("include/drift/ds/check/LanguageChecks.hpp", "src/ds/check/LanguageChecks.cpp")),
         (["--only", "structure", "--class", "StructureChecks", "--codes", "E-INHERITANCE-CYCLE"],  # DS-596

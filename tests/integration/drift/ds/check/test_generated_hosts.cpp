@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "drift/ds/check/ArtefactChecks.hpp"
+#include "drift/ds/check/BehaviourChecks.hpp"
 #include "drift/ds/check/Context.hpp"
 #include "drift/ds/check/DiagramChecks.hpp"
 #include "drift/ds/check/LanguageChecks.hpp"
@@ -32,6 +33,7 @@ const std::vector<std::pair<std::string, std::vector<std::string>>>& hosted() {
       {"structure", drift::ds::check::StructureChecks::needs()},       // StructureCheck::check (DS-596)
       {"usecases", drift::ds::check::UseCaseChecks::needs()},          // UseCaseContracts::checkUseCases (DS-596)
       {"derivation", drift::ds::check::LanguageChecks::needs()},       // Derivation::run, before fillLanguages (DS-596)
+      {"behaviour", drift::ds::check::BehaviourChecks::needs()},       // BehaviourTyping::run, at its end (DS-596)
       {"rules", drift::ds::check::RuleChecks::needs()},                // RuleCheck::checkRules (DS-1087)
       {"diagrams", drift::ds::check::DiagramChecks::needs()},          // DiagramCheck::check (DS-596)
       {"walkthroughs", drift::ds::check::WalkthroughChecks::needs()},  // WalkthroughCheck::check (DS-596)

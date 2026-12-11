@@ -8,6 +8,7 @@
 
 #include "Shared.hpp"
 #include "drift/core/text/Text.hpp"
+#include "drift/ds/check/BehaviourChecks.hpp"
 #include "drift/ds/check/Evaluator.hpp"
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/model/Metamodel.hpp"
@@ -47,6 +48,10 @@ std::vector<drift::core::finding::Finding> BehaviourTyping::run() {
     }
   }
   for (const model::Entity* ref : refs) checkRef(*ref);
+  // E-MSG-ARITY, generated from the driftspec domain (DS-596): over the calls this step related
+  std::vector<drift::core::finding::Finding> arity;
+  BehaviourChecks::run(*context_, arity);
+  for (const auto& f : arity) context_->report(f);
   return context_->take();
 }
 
@@ -167,19 +172,9 @@ void BehaviourTyping::call(const model::Entity& msg, const model::Entity& op, co
   model_->relate({"calls", msg.id, op.id, message.location, ""});
   // seen from who sends it: the sender written, or the behaviour itself (DS-232)
   context_->checkVisibility(msg.field("from-type").empty() ? msg.scope : msg.field("from-type"), op.id, message.location);
-  // a parameter written with a default may be left out: a call passes at least the others and at most all (DS-333)
-  const int most = static_cast<int>(op.params.size());
-  const int least = op.required();
-  const bool taken = op.takes(message.argc);
-  if (!taken) {
-    // the subject is the operation: the sentence is about what it takes, not about the behaviour that calls it (DS-478)
-    const std::string expected = least == most ? std::to_string(most) : std::to_string(least) + " to " + std::to_string(most);
-    context_->report(context_->metamodel().finding(
-        model::Code::E_MSG_ARITY,
-        op.id + " takes " + expected + " parameter" + (most == 1 ? "" : "s") + ", " + std::to_string(message.argc) + " given",
-        message.location, op.id));
-  }
-  if (taken) checkArguments(msg, op, message);
+  // a parameter written with a default may be left out (DS-333): a call that passes another count is E-MSG-ARITY,
+  // generated (BehaviourChecks, run at the end of this step); its arguments are checked only when the count fits
+  if (op.takes(message.argc)) checkArguments(msg, op, message);
   const auto returns = op.fields.find("returns");
   if (returns != op.fields.end()) {
     model_->annotate(msg.id, "result_type", returns->second);

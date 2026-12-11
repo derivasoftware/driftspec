@@ -19,7 +19,8 @@ walkthroughs and steps that say nothing (`include/drift/ds/check/WalkthroughChec
 for requirements and use cases, `include/drift/ds/check/StructureChecks.hpp`, `src/ds/check/StructureChecks.cpp`
 for classes, DS-596), and the use cases nothing realises (`include/drift/ds/check/UseCaseChecks.hpp`,
 `src/ds/check/UseCaseChecks.cpp`, DS-596), and the language a box writes (`include/drift/ds/check/LanguageChecks.hpp`,
-`src/ds/check/LanguageChecks.cpp`, DS-596, judged in Derivation before the fill-down). Each generated class runs inside a
+`src/ds/check/LanguageChecks.cpp`, DS-596, judged in Derivation before the fill-down), and the count a call passes
+(`include/drift/ds/check/BehaviourChecks.hpp`, `src/ds/check/BehaviourChecks.cpp`, DS-596, run at the end of BehaviourTyping). Each generated class runs inside a
 step of the check, its host, and says in `needs()` the steps that make what it reads: the host must bring them
 (`TestGeneratedHosts`). `tools/regenerate.py` lists each generation with its module, class and codes. The file is
 checked in, so a build of ds needs neither the generator nor the domain.
