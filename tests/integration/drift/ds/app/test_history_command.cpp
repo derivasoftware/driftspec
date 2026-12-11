@@ -68,6 +68,8 @@ TEST_F(TestHistoryCommand, ReadsAGitLineAsStepsWithTicksAndOneRenamedBox) {
   ASSERT_EQ(ran.code, 0) << ran.err;
   const auto doc = nlohmann::json::parse(ran.out);
   ASSERT_EQ(doc["ticks"].size(), 2u);
+  EXPECT_NE(ran.err.find("left out"), std::string::npos) << ran.err;  // the version that does not read is named
+  EXPECT_NE(ran.err.find("half a file: it does not read"), std::string::npos) << ran.err;
   EXPECT_EQ(doc["ticks"][0]["title"], "the shop");
   EXPECT_EQ(doc["ticks"][1]["title"], "Cart is a basket");
   EXPECT_EQ(doc["ticks"][1]["author"], "ds");
@@ -90,6 +92,25 @@ TEST_F(TestHistoryCommand, WritesTheLastVersionsPageWithTheLives) {
   const std::string html((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
   EXPECT_NE(html.find("const LIVES='"), std::string::npos);
   EXPECT_NE(html.find("<title>design · history"), std::string::npos);
+}
+
+/// What git holds is read, not what it would export: a .gitattributes that keeps .ds files out of an archive hides
+/// nothing, and a file whose name is longer than a tar header holds is read whole.
+TEST_F(TestHistoryCommand, ReadsWhatGitHoldsNotWhatItWouldExport) {
+  std::ofstream(root / ".gitattributes", std::ios::binary) << "*.ds export-ignore\n";
+  std::ofstream(root / "design" / (std::string(120, 'w') + ".ds"), std::ios::binary)
+      << "package far {\n  module away {\n    class Long {\n      + go() -> int\n    }\n  }\n}\n";
+  commit(design("Basket"), "a long name");  // shop.ds whole again, so the version reads
+  const Ran ran = run({"ds", "history", (root / "design").string(), "-f", "json"});
+  ASSERT_EQ(ran.code, 0) << ran.err;
+  const auto doc = nlohmann::json::parse(ran.out);
+  bool found = false, basket = false;
+  for (const auto& box : doc["lives"]["boxes"]) {
+    found = found || box["key"] == "far@away::Long";
+    basket = basket || box["key"] == "shop@store::Basket";
+  }
+  EXPECT_TRUE(found) << ran.out;
+  EXPECT_TRUE(basket) << ran.out;
 }
 
 /// A workspace outside any git work tree has no history to read: no-history, exit 1.

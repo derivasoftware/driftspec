@@ -1,5 +1,7 @@
 #include "drift/ds/app/Commands.hpp"
 
+#include <iostream>
+
 #include "drift/ds/api/History.hpp"
 #include "drift/ds/app/GitVersions.hpp"
 #include "drift/ds/app/Revision.hpp"
@@ -142,8 +144,12 @@ service::Outcome HistoryCommand::run() const {
     return {"bad-usage", e.what()};
   }
   api::History history(metamodel_, jobs_);
-  for (const Revision& revision : line)
-    history.add(revision.id, revision.title, revision.author, revision.date, git.filesAt(revision.id), {workspace_});
+  for (const Revision& revision : line) {
+    const std::string skipped =
+        history.add(revision.id, revision.title, revision.author, revision.date, git.filesAt(revision.id), {workspace_});
+    if (!skipped.empty() && skipped != "it equals the version before")  // a version that adds nothing is no news
+      std::cerr << "left out " << revision.id.substr(0, 10) << " " << revision.title << ": " << skipped << "\n";
+  }
   if (history.steps() == 0) return {"no-history", "no version of " + workspace_ + " in that range reads"};
   if (format_ == "json") {
     const Output output(output_);

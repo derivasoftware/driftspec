@@ -2,9 +2,12 @@
 
 #include <cstdio>
 #include <filesystem>
+#include <fstream>
+#include <functional>
 #include <memory>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
 #ifdef _WIN32
 #define DS_POPEN _popen
@@ -69,23 +72,47 @@ std::vector<Revision> GitVersions::line(const std::string& from, const std::stri
 api::Files GitVersions::filesAt(const std::string& revision) const {
   if (!why_.empty()) throw std::invalid_argument(why_);
   checked(revision);
-  std::string tar;
-  if (!run("git -C " + quoted(root_) + " archive --format=tar " + quoted(revision) + (prefix_.empty() ? "" : " " + quoted(prefix_)), tar))
+  // the tree as git holds it, not as git archive exports it: export-ignore and export-subst do not apply here.
+  // ls-tree -z: "<mode> <type> <object>\t<path>\0" for every file under the folder, every path whole
+  std::string tree;
+  if (!run("git -C " + quoted(root_) + " ls-tree -r -z --full-tree " + quoted(revision) + " -- " + quoted(prefix_.empty() ? "." : prefix_),
+           tree))
     throw std::invalid_argument("git cannot read " + revision);
-  // a tar: 512-byte headers, each followed by its content padded to 512; ustar names a long path in its prefix field
+  std::vector<std::pair<std::string, std::string>> blobs;  // object, path under the folder
+  for (size_t start = 0; start < tree.size();) {
+    size_t end = tree.find('\0', start);
+    if (end == std::string::npos) end = tree.size();
+    const std::string row = tree.substr(start, end - start);
+    start = end + 1;
+    const size_t tab = row.find('\t'), first = row.find(' '), second = row.find(' ', first + 1);
+    if (tab == std::string::npos || second == std::string::npos || row.compare(first + 1, second - first - 1, "blob") != 0) continue;
+    const std::string path = row.substr(tab + 1);
+    if (path.size() > 3 && path.compare(path.size() - 3, 3, ".ds") == 0 && path.compare(0, prefix_.size(), prefix_) == 0)
+      blobs.emplace_back(row.substr(second + 1, tab - second - 1), path.substr(prefix_.size()));
+  }
   api::Files out;
-  for (size_t at = 0; at + 512 <= tar.size();) {
-    const char* header = tar.data() + at;
-    if (header[0] == 0) break;
-    std::string name(header, strnlen(header, 100));
-    const std::string longer(header + 345, strnlen(header + 345, 155));
-    if (!longer.empty()) name = longer + "/" + name;
-    const size_t size = std::stoul(std::string(header + 124, 12), nullptr, 8);
-    const char type = header[156];
-    if ((type == '0' || type == 0) && name.size() > 3 && name.compare(name.size() - 3, 3, ".ds") == 0 &&
-        name.compare(0, prefix_.size(), prefix_) == 0)
-      out.emplace((std::filesystem::path(folder_) / name.substr(prefix_.size())).generic_string(), tar.substr(at + 512, size));
-    at += 512 + (size + 511) / 512 * 512;
+  if (blobs.empty()) return out;
+  // every file's content in one git: cat-file --batch reads the objects named on its input, one per line, and writes
+  // each as "<object> blob <size>\n<content>\n", in the order asked
+  const std::filesystem::path asked =
+      std::filesystem::temp_directory_path() / ("ds-history-" + std::to_string(std::hash<std::string>{}(root_ + revision)) + ".txt");
+  {
+    std::ofstream list(asked, std::ios::binary | std::ios::trunc);
+    for (const auto& blob : blobs) list << blob.first << "\n";
+  }
+  std::string batch;
+  const bool read = run("git -C " + quoted(root_) + " cat-file --batch < " + quoted(asked.string()), batch);
+  std::error_code ignored;
+  std::filesystem::remove(asked, ignored);
+  if (!read) throw std::invalid_argument("git cannot read the files of " + revision);
+  size_t at = 0;
+  for (const auto& blob : blobs) {
+    const size_t line = batch.find('\n', at);
+    if (line == std::string::npos) throw std::invalid_argument("git wrote less than it was asked for at " + revision);
+    const std::string header = batch.substr(at, line - at);
+    const size_t size = std::stoul(header.substr(header.rfind(' ') + 1));
+    out.emplace((std::filesystem::path(folder_) / blob.second).generic_string(), batch.substr(line + 1, size));
+    at = line + 1 + size + 1;
   }
   return out;
 }
@@ -101,7 +128,10 @@ bool GitVersions::run(const std::string& command, std::string& out_text) {
 
 std::string GitVersions::quoted(const std::string& text) {
 #ifdef _WIN32
-  return "\"" + text + "\"";
+  // cmd hands the line to git, whose C runtime reads \" as a quote inside a quoted word
+  std::string out = "\"";
+  for (const char c : text) out += c == '"' ? std::string("\\\"") : std::string(1, c);
+  return out + "\"";
 #else
   std::string out = "'";
   for (const char c : text) out += c == '\'' ? std::string("'\\''") : std::string(1, c);

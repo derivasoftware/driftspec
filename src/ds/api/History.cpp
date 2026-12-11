@@ -1,6 +1,7 @@
 #include "drift/ds/api/History.hpp"
 
 #include <map>
+#include <set>
 #include <utility>
 
 #include "drift/core/delta/Lives.hpp"
@@ -22,20 +23,20 @@ History::History(const model::Metamodel& metamodel, std::size_t jobs)
       ladder_(*executor_, hints_->asked()),
       timeline_(ladder_) {}
 
-bool History::add(const std::string& revision, const std::string& title, const std::string& author, const std::string& date,
-                  const Files& files, const std::vector<std::string>& specs) {
-  if (files.empty()) return false;
+std::string History::add(const std::string& revision, const std::string& title, const std::string& author, const std::string& date,
+                         const Files& files, const std::vector<std::string>& specs) {
+  if (files.empty()) return "it holds no .ds file";
   const Workspace workspace =
       Workspace::madeFor(metamodel_, files, Output::Model, "", jobs_, specs.empty() ? "" : specs.front(), "", specs);
   for (const auto& finding : workspace.model().findings())
-    if (finding.code == "E-SYNTAX") return false;  // a version that does not read is left out
+    if (finding.code == "E-SYNTAX") return "it does not read: " + finding.message;  // left out
   hints_->add(workspace.model());
   drift::core::facts::FactBase facts;
   exporter::FactsExport(metamodel_).fill(workspace.model(), specs, facts);
-  if (!timeline_.append(revision, std::move(facts))) return false;
+  if (!timeline_.append(revision, std::move(facts))) return "it equals the version before";
   ticks_.push_back({revision, title, author, date});
   last_ = files;
-  return true;
+  return "";
 }
 
 std::string History::lives() const {
@@ -70,9 +71,16 @@ std::string History::json() const {
   return sink.result();
 }
 
-const std::vector<std::string>& History::boxKinds() {
-  static const std::vector<std::string> kinds = {"package", "module", "class", "enum", "interface", "dataclass"};
-  return kinds;
+std::vector<std::string> History::boxKinds() const {
+  // a box, as the metamodel says: a kind of the structure another kind of the structure may be declared inside (an
+  // enum's values are a field of it, so an enum is a member of its module, as a function is)
+  std::set<model::Kind> holders;
+  for (const model::KindSpec& spec : metamodel_.kinds())
+    if (spec.category == model::Category::Structure) holders.insert(spec.parents.begin(), spec.parents.end());
+  std::vector<std::string> out;
+  for (const model::KindSpec& spec : metamodel_.kinds())
+    if (spec.category == model::Category::Structure && holders.count(spec.kind)) out.push_back(metamodel_.nameOf(spec.kind));
+  return out;
 }
 
 }  // namespace api

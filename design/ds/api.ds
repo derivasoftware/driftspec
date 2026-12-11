@@ -68,8 +68,8 @@ module ds {
       each commit of the first-parent line that touched the folder, oldest first (from <from>, itself the first, to
       <to>, HEAD by default), as the folder's .ds files named as on the disk. Each version is checked as a workspace,
       written as facts and appended to driftcore's timeline, matched with the one before by the ladder and ds's hints;
-      a version that does not read is left out, one equal to the last adds no step. ds's box kinds are package,
-      module, class, enum, interface and dataclass. -f html (the default) writes the last version's page as ds render
+      a version that does not read is left out and named on stderr, one equal to the last adds no step. Its boxes are
+      the metamodel's kinds of the structure another kind of the structure may be declared inside. -f html (the default) writes the last version's page as ds render
       does, carrying the boxes' lives (the global map and the replay, REQ-01318-1, REQ-01319-1); -f json writes one
       record: lives (driftcore's Lives) and ticks, one per step, each its revision, title, author, date and what the
       step did to the boxes, counted. A path with no workspace is no-workspace (exit 2); a folder outside a git work
@@ -78,7 +78,7 @@ module ds {
     rationale:
       Owner via code-f3, 2026-12-11 (DS-1082, slice 4 of step 9 in driftcore-delta-roadmap.md): the replay sketch's
       film and map, from ds, on any workspace's own history, in one walk. Written once for both steps 8 and 9: the
-      strip of DS-1081 consumes its ticks. Git is read by the git on the PATH, read-only (decision 4 still open).
+      strip of DS-1081 consumes its ticks. Git is read by the git on the PATH, read-only (decision 4: the caller hands file sets).
     tags: delta, cli, history
   }
 
@@ -90,6 +90,7 @@ module ds {
     tests:
       tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.ReadsAGitLineAsStepsWithTicksAndOneRenamedBox
       tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.WritesTheLastVersionsPageWithTheLives
+      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.ReadsWhatGitHoldsNotWhatItWouldExport
       tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.AFolderOutsideGitHasNoHistory
   }
 
@@ -354,12 +355,12 @@ module ds {
       - many ticks_: std::vector<Tick>
       - last_: Files
       + History(metamodel: model::Metamodel, jobs: std::size_t)
-      + add(revision: std::string, title: std::string, author: std::string, date: std::string, files: Files, specs: std::vector<std::string>) -> bool   // false: it does not read, or equals the last
+      + add(revision: std::string, title: std::string, author: std::string, date: std::string, files: Files, specs: std::vector<std::string>) -> std::string   // why it adds no step: it holds no .ds file, does not read, or equals the last; "" when it does
       + steps() -> std::uint32_t
       + last() -> Files
       + lives() -> std::string                   // driftcore's Lives as JSON, ds's box kinds
       + json() -> std::string                    // lives, and ticks: one per step
-      + static boxKinds() -> std::vector<std::string>
+      + boxKinds() -> std::vector<std::string>   // from the metamodel: the kinds that may hold the structure
     }
 
     // one step of a design's history as a strip shows it (DS-1082)

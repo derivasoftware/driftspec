@@ -112,6 +112,7 @@ ds render library CL_Library -f svg      # one diagram drawn: svg, or text for a
 ds render library -f report -o r.html    # the report: every requirement and every diagram, one page
 ds query library coverage                # ask the model: what is still open, and more (below)
 ds export library                        # the model as JSON, for another tool
+ds history library -o history.html       # its versions from git: the last one's page, every box ever, replayed
 ds manual                                # this manual; ds manual <chapter>, <kind> or <CODE> for one page
 ds skill print                           # this guide and the commands as a skill for an agent (below)
 ```

@@ -41,6 +41,13 @@ std::vector<CommandSpec> Manual::buildCommands() {
        "two versions of a design compared: which element of the one before is which of the one after, each pair with what found "
        "it (JSON)",
        {{0, "matched, even with findings"}, {2, "bad usage, or no workspace at a path"}}},
+      {"history",
+       "ds history <workspace> [<from>..<to>] [-f html|json] [-o file] [-j N]",
+       "a design's versions read from git along its first-parent line: the last one's page with every box it ever held and "
+       "its steps replayed (html, the default), or the boxes' lives and one tick per step (json)",
+       {{0, "read; a version that does not read is left out and named on stderr"},
+        {1, "the workspace is not in a git work tree, or no version in the range reads"},
+        {2, "bad usage (a range git does not know), or no workspace at the path"}}},
       {"render",
        "ds render <workspace|ir.json> [diagram] [--with workspace]... [-f html|json|svg|text|cells|ir|layout] [-w N] [-o file] [--embed "
        "[--height N]] [--css "

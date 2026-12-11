@@ -29,10 +29,10 @@ class History {
  public:
   explicit History(const model::Metamodel& metamodel, std::size_t jobs = 1);
 
-  /// The next version, its files read from `specs`, the folders they come from, its own first; false when it does not
-  /// read or equals the last.
-  bool add(const std::string& revision, const std::string& title, const std::string& author, const std::string& date, const Files& files,
-           const std::vector<std::string>& specs);
+  /// The next version, its files read from `specs`, the folders they come from, its own first; why it adds no step, "" when it
+  /// does: it holds no .ds file, does not read, or equals the last.
+  std::string add(const std::string& revision, const std::string& title, const std::string& author, const std::string& date,
+                  const Files& files, const std::vector<std::string>& specs);
   std::uint32_t steps() const noexcept { return timeline_.steps(); }
   /// The last version added that read; empty before one did.
   const Files& last() const noexcept { return last_; }
@@ -40,8 +40,8 @@ class History {
   std::string lives() const;
   /// The whole as one JSON record: lives, and ticks (revision, title, author, date, counts), one per step.
   std::string json() const;
-  /// The kinds ds draws as boxes.
-  static const std::vector<std::string>& boxKinds();
+  /// The kinds ds draws as boxes: those of the structure another kind of the structure may be declared inside.
+  std::vector<std::string> boxKinds() const;
 
  private:
   const model::Metamodel& metamodel_;
