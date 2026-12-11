@@ -1,5 +1,5 @@
-# DS-1086: an edge between containers jogs in the gap between its ends where it passes the fewest boxes (driftcore
-# REQ-01502-1), over DS-352's drawings: every drawing with such an edge is drawn again; nothing but drawings changes.
+# DS-1086: an edge between containers jogs in the gap between its ends where it passes the fewest boxes, unless
+# that lays a leg along another edge's (driftcore REQ-01502-1), over DS-352's drawings; nothing but drawings changes.
 
 generated/sparse-3200 CL_All -f svg  # drawn with an edge between containers jogging where it passes fewer boxes
 generated/sparse-3200 CL_All -f text  # drawn with an edge between containers jogging where it passes fewer boxes
@@ -170,7 +170,6 @@ playground/lessons/13-failures CL_Shop -f text -w 60  # drawn with an edge betwe
 playground/lessons/13-failures CL_Shop -f cells -w 60  # drawn with an edge between containers jogging where it passes fewer boxes
 playground/lessons/13-failures CL_Shop -f layout -w 60  # an edge between containers jogs in another gap: routes move
 playground/lessons/13-failures CL_Shop from its IR -f cells -w 40  # drawn with an edge between containers jogging where it passes fewer boxes
-playground/lessons/13-failures HLD_Store -f svg -w 480  # drawn with an edge between containers jogging where it passes fewer boxes
 playground/lessons/13-failures HLD_Store -f text -w 60  # drawn with an edge between containers jogging where it passes fewer boxes
 playground/lessons/13-failures HLD_Store -f cells -w 60  # drawn with an edge between containers jogging where it passes fewer boxes
 playground/lessons/13-failures HLD_Store -f layout -w 60  # an edge between containers jogs in another gap: routes move
@@ -179,7 +178,6 @@ playground/lessons/14-rules CL_Shop -f text -w 60  # drawn with an edge between 
 playground/lessons/14-rules CL_Shop -f cells -w 60  # drawn with an edge between containers jogging where it passes fewer boxes
 playground/lessons/14-rules CL_Shop -f layout -w 60  # an edge between containers jogs in another gap: routes move
 playground/lessons/14-rules CL_Shop from its IR -f cells -w 40  # drawn with an edge between containers jogging where it passes fewer boxes
-playground/lessons/14-rules HLD_Store -f svg -w 480  # drawn with an edge between containers jogging where it passes fewer boxes
 playground/lessons/14-rules HLD_Store -f text -w 60  # drawn with an edge between containers jogging where it passes fewer boxes
 playground/lessons/14-rules HLD_Store -f cells -w 60  # drawn with an edge between containers jogging where it passes fewer boxes
 playground/lessons/14-rules HLD_Store -f layout -w 60  # an edge between containers jogs in another gap: routes move
@@ -373,18 +371,11 @@ tests/corpus/cut HLD_Lost from its IR -f text  # drawn with an edge between cont
 tests/corpus/cut HLD_Lost from its IR -f cells  # drawn with an edge between containers jogging where it passes fewer boxes
 tests/corpus/cut HLD_Lost from its IR -f layout  # an edge between containers jogs in another gap: routes move
 tests/corpus/static CL_Package_ds -f svg  # drawn with an edge between containers jogging where it passes fewer boxes
-tests/corpus/static CL_Package_ds -f text  # drawn with an edge between containers jogging where it passes fewer boxes
-tests/corpus/static CL_Package_ds -f cells  # drawn with an edge between containers jogging where it passes fewer boxes
-tests/corpus/static CL_Package_ds -f layout  # an edge between containers jogs in another gap: routes move
 tests/corpus/static CL_Package_ds -f svg -w 480  # drawn with an edge between containers jogging where it passes fewer boxes
 tests/corpus/static CL_Package_ds -f text -w 60  # drawn with an edge between containers jogging where it passes fewer boxes
 tests/corpus/static CL_Package_ds -f cells -w 60  # drawn with an edge between containers jogging where it passes fewer boxes
 tests/corpus/static CL_Package_ds -f layout -w 60  # an edge between containers jogs in another gap: routes move
-tests/corpus/static CL_Package_ds -f layout -o  # an edge between containers jogs in another gap: routes move
 tests/corpus/static CL_Package_ds from its IR -f svg  # drawn with an edge between containers jogging where it passes fewer boxes
-tests/corpus/static CL_Package_ds from its IR -f text  # drawn with an edge between containers jogging where it passes fewer boxes
-tests/corpus/static CL_Package_ds from its IR -f cells  # drawn with an edge between containers jogging where it passes fewer boxes
-tests/corpus/static CL_Package_ds from its IR -f layout  # an edge between containers jogs in another gap: routes move
 tests/corpus/static CL_Package_ds from its IR -f cells -w 40  # drawn with an edge between containers jogging where it passes fewer boxes
 tests/corpus/visibility HLD_Store -f svg -w 480  # drawn with an edge between containers jogging where it passes fewer boxes
 tests/corpus/visibility HLD_Store -f text -w 60  # drawn with an edge between containers jogging where it passes fewer boxes
