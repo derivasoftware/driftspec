@@ -110,6 +110,7 @@ ds check library                         # the findings, then the counts of the 
 ds render library -o library.html        # the whole design in the viewer, one HTML file
 ds render library CL_Library -f svg      # one diagram drawn: svg, or text for a terminal
 ds render library -f report -o r.html    # the report: every requirement and every diagram, one page
+ds render library CL_Library -f csv      # the requirements a diagram shows, as CSV; -f md for a Markdown table
 ds query library coverage                # ask the model: what is still open, and more (below)
 ds export library                        # the model as JSON, for another tool
 ds manual                                # this manual; ds manual <chapter>, <kind> or <CODE> for one page

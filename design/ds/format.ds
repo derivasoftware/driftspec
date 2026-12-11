@@ -331,13 +331,52 @@ module ds {
       @requirement REQ-00971-1
       + name() -> std::string
       + write(document: scene::SceneDocument, options: driftcore@drift@core::format::FormatOptions, out_sink: driftcore@drift@core::emit::ISink) -> std::string
-      - static shownIn(document: scene::SceneDocument) -> std::map<std::string, std::set<std::string>>   // a member counts for its box
       - static requirement(document: scene::SceneDocument, r: scene::Requirement, shown: std::map<std::string, std::set<std::string>>, depth: int) -> std::string
       - static figure(d: scene::DiagramView, drawing: std::string, shows: std::set<std::string>) -> std::string
       - static layout() -> std::string   // its own layout over the viewer's colours and fonts
       - static escape(text: std::string) -> std::string
       - static anchor(prefix: std::string, id: std::string) -> std::string   // each identity its own
       - static unrepeated(drawing: std::string, seen: std::set<std::string>) -> std::string   // each stylesheet once
+    }
+
+    // one requirement, constraint or use case as a table lists it (DS-195)
+    dataclass RequirementRow {
+      @requirement REQ-01512-1
+      + id: std::string
+      + kind: std::string
+      + title: std::string
+      + status: std::string
+      + refines: std::string
+      + many realisedBy: std::vector<std::string>
+      + many verifiedBy: std::vector<std::string>
+    }
+
+    // the requirements of a selection as rows (DS-195): what a diagram shows, by the one rule the report reads it with
+    class RequirementRows {
+      @requirement REQ-01512-1
+      @requirement REQ-00971-1
+      + static shownIn(document: scene::SceneDocument) -> std::map<std::string, std::set<std::string>>   // a member counts for its box
+      + static selected(document: scene::SceneDocument, diagram: std::string) -> std::optional<std::vector<std::string>>   // nothing: no such diagram
+      + static of(document: scene::SceneDocument, ids: std::vector<std::string>) -> std::vector<RequirementRow>   // the report's order
+      - static walk(document: scene::SceneDocument, r: scene::Requirement, ids: std::set<std::string>, out_rows: std::vector<RequirementRow>) -> void
+    }
+
+    // ds render -f csv (DS-195): the rows of a selection as RFC 4180 writes them; the selection is options.focus
+    class RequirementsCsv : driftcore@drift@core::format::IFormat<scene::SceneDocument> {
+      @requirement REQ-01513-1
+      + name() -> std::string
+      + write(document: scene::SceneDocument, options: driftcore@drift@core::format::FormatOptions, out_sink: driftcore@drift@core::emit::ISink) -> std::string
+      - static field(text: std::string) -> std::string
+      - static joined(ids: std::vector<std::string>) -> std::string
+    }
+
+    // ds render -f md (DS-195): the rows of a selection as a Markdown table; the selection is options.focus
+    class RequirementsTable : driftcore@drift@core::format::IFormat<scene::SceneDocument> {
+      @requirement REQ-01514-1
+      + name() -> std::string
+      + write(document: scene::SceneDocument, options: driftcore@drift@core::format::FormatOptions, out_sink: driftcore@drift@core::emit::ISink) -> std::string
+      - static field(text: std::string) -> std::string
+      - static joined(ids: std::vector<std::string>) -> std::string
     }
 
     // ---- what each factory makes (DS-451: a factory names its products) -----------------------
@@ -373,6 +412,9 @@ module ds {
 
     sequence FormatFactory::scene {
       local page: ViewerPage
+      local report: ReportPage
+      local csv: RequirementsCsv
+      local table: RequirementsTable
       return writers
     }
 

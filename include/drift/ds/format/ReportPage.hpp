@@ -26,8 +26,6 @@ class ReportPage : public drift::core::format::IFormat<scene::SceneDocument> {
                     drift::core::emit::ISink& out_sink) const override;
 
  private:
-  /// For each requirement, the diagrams that show one of the nodes answering to it, a member counting for its box.
-  static std::map<std::string, std::set<std::string>> shownIn(const scene::SceneDocument& document);
   /// One requirement as an article, with the ones that refine it inside, in the order of their identities.
   static std::string requirement(const scene::SceneDocument& document, const scene::Requirement& r,
                                  const std::map<std::string, std::set<std::string>>& shown, int depth);
