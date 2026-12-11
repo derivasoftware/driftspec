@@ -218,10 +218,10 @@ module ds {
     verification VER-01477-1 {
       status: draft
       @requirement REQ-01477-1
-      title: Unit tests confirm the hints name a key as its entity was declared, give an artefact written with a revision its name without it, and relate a kind to itself, a function to a method and a package to a module
+      title: An integration test checks two versions of a design written in ds and confirms the hints learnt from both name each version's class as it was declared, give both revisions of a requirement one lineage and the class none, and relate each kind to itself
       method: test
       tests:
-        tests/unit/drift/ds/exporter/test_match_hints.cpp::TestMatchHints
+        tests/integration/drift/ds/exporter/test_match_hints_of_two_versions.cpp::TestMatchHintsOfTwoVersions.NamesTheClassOfEachVersionAndGivesBothRevisionsOneLineage
     }
 
     rule the-exporter-reads-the-model {
