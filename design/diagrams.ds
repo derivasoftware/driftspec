@@ -116,10 +116,10 @@ diagram where-the-look-comes-from {               // the theme's tokens, and the
 
 diagram how-the-viewer-gets-its-scene {           // the model made into the scene the viewer reads, layer by layer
   kind: class
-  include: driftspec@drift@ds::scene::Scene, driftspec@drift@ds::scene::SceneDocument, driftspec@drift@ds::scene::LayerFactory
+  include: driftspec@drift@ds::scene::Scene, driftcore@drift@core::scene::SceneDocument, driftspec@drift@ds::scene::LayerFactory
   include: driftspec@drift@ds::scene::ILayer, driftspec@drift@ds::scene::StructureLayer, driftspec@drift@ds::scene::BehaviourLayer
   include: driftspec@drift@ds::scene::RulesLayer, driftspec@drift@ds::scene::TraceLayer, driftspec@drift@ds::scene::WalkthroughLayer
-  include: driftspec@drift@ds::exporter::JsonExport, driftspec@drift@ds::format::ViewerPage
+  include: driftspec@drift@ds::exporter::JsonExport, driftcore@drift@core::viewer::ViewerPage
   hide: fields, methods
 }
 
@@ -134,7 +134,7 @@ diagram how-output-is-written {                   // a document described into a
   include: driftcore@drift@core::emit::ISink, driftcore@drift@core::emit::JsonSink, driftcore@drift@core::emit::TextSink
   include: driftcore@drift@core::emit::SinkFactory, driftcore@drift@core::emit::NotImplemented, driftspec@drift@ds::format::FormatFactory
   include: driftspec@drift@ds::format::DescriptionFactory, driftcore@drift@core::format::ADescription, driftspec@drift@ds::format::ReportDescription
-  include: driftspec@drift@ds::format::SceneDescription, driftcore@drift@core::format::FormatOptions, driftspec@driftspec@_native::PySink
+  include: driftcore@drift@core::viewer::SceneDescription, driftcore@drift@core::format::FormatOptions, driftspec@driftspec@_native::PySink
   hide: fields, methods
 }
 

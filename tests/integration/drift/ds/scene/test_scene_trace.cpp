@@ -7,13 +7,14 @@
 
 #include "drift/core/emit/JsonSink.hpp"
 #include "drift/core/parse/Parser.hpp"
+#include "drift/core/viewer/ViewerPage.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
 #include "drift/ds/check/Steps.hpp"
-#include "drift/ds/format/ViewerPage.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
+#include "drift/ds/scene/ModelIdentities.hpp"
 #include "drift/ds/scene/Scene.hpp"
 
 namespace {
@@ -24,7 +25,7 @@ class TestSceneTrace : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
-  drift::ds::scene::SceneDocument doc;
+  drift::core::scene::SceneDocument doc;
 
   void SetUp() override {
     drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
@@ -34,13 +35,13 @@ class TestSceneTrace : public ::testing::Test {
     doc = drift::ds::scene::Scene(model, metamodel).build();
   }
 
-  const drift::ds::scene::Requirement& requirement(const std::string& id) const {
+  const drift::core::scene::Requirement& requirement(const std::string& id) const {
     for (const auto& r : doc.requirements)
       if (r.id == id) return r;
     throw std::runtime_error("no requirement " + id);
   }
 
-  const drift::ds::scene::Verification& verification(const std::string& id) const {
+  const drift::core::scene::Verification& verification(const std::string& id) const {
     for (const auto& v : doc.verifications)
       if (v.id == id) return v;
     throw std::runtime_error("no verification " + id);
@@ -95,7 +96,8 @@ TEST_F(TestSceneTrace, AUseCaseIsListedWithItsContractItsOutcomesAndWhatRealises
 
 TEST_F(TestSceneTrace, ThePageListsTheRequirementsInTheBottomPanel) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
-  const std::string page = drift::ds::format::ViewerPage().write(drift::ds::scene::Scene(model, metamodel).build(), {"hola"}, sink);
+  const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())
+                               .write(drift::ds::scene::Scene(model, metamodel).build(), {"hola"}, sink);
   EXPECT_NE(page.find("data-tab=\"reqs\""), std::string::npos);  // a tab beside the tours
   const std::string scene = packedIn(page);
   EXPECT_NE(scene.find("\"requirement\":[\"id\",\"kind\",\"title\",\"status\",\"text\",\"parent\",\"scope\",\"nodes\",\"signature\","

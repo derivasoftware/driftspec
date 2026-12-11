@@ -42,7 +42,7 @@ class TestScenePageOfACalledBehaviour : public ::testing::Test {
     binder.bind(parser.parseText("p.ds", design(callers, steps)));
     drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
     drift::core::emit::JsonSink sink(false, true);
-    const drift::ds::scene::SceneDocument scene = drift::ds::scene::Scene(model, metamodel).build();
+    const drift::core::scene::SceneDocument scene = drift::ds::scene::Scene(model, metamodel).build();
     drift::ds::format::DescriptionFactory::scene(scene)->describe(sink);  // the scene's description, as the page carries it (DS-398)
     return sink.result().size();
   }
