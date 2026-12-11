@@ -1,0 +1,98 @@
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <string>
+#include <vector>
+
+#include "drift/core/parse/Parser.hpp"
+#include "drift/ds/api/Api.hpp"
+#include "drift/ds/check/Selection.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/model/Model.hpp"
+#include "drift/ds/parse/DriftSpecLanguage.hpp"
+
+namespace {
+
+/// One row: a design (a folder under the source tree, or a text), a code it is checked to, and one entity the
+/// finding's message names besides its subject, which the finding must bind (DS-1121, REQ-01482-1); "" when what it
+/// names is only expected, declared outside the design, and it must bind nothing.
+struct Row {
+  std::string folder;  ///< under the source tree; "" when the design is `text`
+  std::string text;
+  std::string code;
+  std::string bound;  ///< "" for nothing
+};
+
+/// The findings a design is checked to, by every step, as an export checks it, its coverage too: both are written to
+/// the facts.
+std::vector<drift::core::finding::Finding> checked(const drift::ds::model::Metamodel& metamodel, const Row& row) {
+  const drift::ds::api::Api api(metamodel);
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  const std::vector<drift::core::parse::ParsedFile> files =
+      row.folder.empty() ? std::vector<drift::core::parse::ParsedFile>{parser.parseText("m.ds", row.text)}
+                         : parser.parseDirectory(std::string(DRIFTSPEC_SOURCE_DIR) + "/" + row.folder);
+  const drift::ds::model::Model model = api.checked(api.bound(files), drift::ds::check::Selection::every());
+  std::vector<drift::core::finding::Finding> out = model.findings();
+  out.insert(out.end(), model.coverage().begin(), model.coverage().end());
+  return out;
+}
+
+/// Each finding of `row.code`, said with its subject and what it binds, to read on a failure.
+std::string listed(const std::vector<drift::core::finding::Finding>& findings, const std::string& code) {
+  std::string out;
+  for (const auto& f : findings) {
+    if (f.code != code) continue;
+    out += f.subject + " binds";
+    for (const auto& b : f.bound) out += " " + b;
+    out += " | " + f.message + "\n";
+  }
+  return out;
+}
+
+/// Each row's code is reported, some finding of it binds the entity the row names, and none binds its own subject.
+void bindsWhatItNames(const std::vector<Row>& rows) {
+  const drift::ds::model::Metamodel metamodel;
+  for (const Row& row : rows) {
+    const auto findings = checked(metamodel, row);
+    bool reported = false, bound = false;
+    for (const auto& f : findings) {
+      if (f.code != row.code) continue;
+      reported = true;
+      bound = bound || (row.bound.empty() ? f.bound.empty() : std::find(f.bound.begin(), f.bound.end(), row.bound) != f.bound.end());
+      EXPECT_EQ(std::find(f.bound.begin(), f.bound.end(), f.subject), f.bound.end()) << row.code << ": binds its subject";
+    }
+    EXPECT_TRUE(reported) << row.code << " in " << row.folder << " is not reported";
+    EXPECT_TRUE(bound) << row.code << " in " << row.folder << " binds no " << (row.bound.empty() ? "nothing" : row.bound) << ":\n"
+                       << listed(findings, row.code);
+  }
+}
+
+/// A message's findings bind the boxes, operations and types they name besides the sequence they are about: the
+/// type that does not declare a call, the operation called on its class, the box a story or a use case sends to,
+/// the class a state's event is not an operation of, and the declared types of an argument or a return that do not
+/// meet; what is declared outside the design binds nothing (DS-1121, family 1).
+TEST(TestFindingsBindWhatTheyName, AMessagesFindingsBindWhatTheyName) {
+  bindsWhatItNames({
+      {"tests/corpus/values", "", "W-MSG-UNDECLARED", "shop@store::Item"},
+      {"tests/corpus/overloads", "", "W-MSG-UNDECLARED", "shop@catalogue"},
+      {"tests/corpus/levels", "", "W-MSG-UNDECLARED", "shop@shell"},
+      {"tests/corpus/levels", "", "W-MESSAGE-NO-OPERATION", "shop@sales"},
+      {"",
+       "package p {\n  module m {\n    class Board {\n      + key(a: int) -> int\n    }\n"
+       "    function caller() -> int\n    sequence caller {\n      -> Board::key(1)\n    }\n  }\n}\n",
+       "W-MSG-NOT-STATIC", "p@m::Board::key"},
+      {"",
+       "package app {\n  module tasks {\n    module rows {\n      function gather(x: int) -> int\n    }\n  }\n"
+       "  module commands {\n    module inspect {\n      function listing(x: int) -> int\n"
+       "      sequence listing {\n        -> rows::gather(x)\n      }\n    }\n  }\n}\n",
+       "W-MSG-UNRESOLVED", "app@tasks::rows"},
+      {"tests/corpus/stories", "", "E-STORY-NO-SENDER", "REQ-00001-1"},
+      {"tests/corpus/stories", "", "E-STORY-NO-RECEIVER", ""},  // its requirement is declared in argos: expected
+      {"tests/corpus/behaviour", "", "W-ACTION-UNDECLARED", "ds@ds::Checker"},
+      {"tests/corpus/diag", "", "W-EVENT-UNDECLARED", "ds@lsp::LspClient"},
+      {"tests/corpus/values", "", "W-ARG-TYPE", "shop@store::Price"},
+      {"tests/corpus/scenarios", "", "W-RETURN-TYPE", "bank@core::Vault"},
+  });
+}
+
+}  // namespace

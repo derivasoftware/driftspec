@@ -47,6 +47,10 @@ class Context {
   const std::set<std::string>& reported() const { return reported_; }
   /// A finding of the step that is running; take() hands them back when it ends.
   void report(const drift::core::finding::Finding& finding) { found_.push_back(finding); }
+  /// A finding that reads entities besides its subject (DS-1121): it binds those of `reads` the model declares, the
+  /// subject and repeats left out, so a change to any of them explains a change to it (REQ-01482-1). A name that
+  /// resolves to nothing, or to what is only expected, binds nothing.
+  void report(drift::core::finding::Finding finding, const std::vector<std::string>& reads);
   std::vector<drift::core::finding::Finding> take();
   /// A reach from `from` down to `target` that crosses something private (W-NOT-VISIBLE).
   void checkVisibility(const std::string& from, const std::string& target, const drift::core::finding::Location& location);
