@@ -144,6 +144,25 @@ bool BehaviourTyping::reportOverloads(const model::Entity& seq, const std::strin
   return true;
 }
 
+// what a message may call: what the metamodel's calls joins a message to (a function, a method, an operation) (DS-1104)
+bool BehaviourTyping::callable(const model::Entity& e) const {
+  const model::Metamodel& metamodel = context_->metamodel();
+  const model::RelationSpec* calls = metamodel.relationOf("calls");
+  return calls != nullptr && metamodel.joins(*calls, model::Kind::Message, e.kind);
+}
+
+bool BehaviourTyping::reportNotCallable(const model::Entity& seq, const model::Entity& member, const std::string& typeId,
+                                        const bind::Message& message) {
+  if (callable(member)) return false;
+  const std::string& kind = context_->metamodel().nameOf(member.kind);
+  const bool vowel = !kind.empty() && std::string("aeiou").find(kind.front()) != std::string::npos;
+  context_->report(context_->metamodel().finding(
+      model::Code::W_MSG_UNDECLARED,
+      seq.name + " calls " + member.id + ", which is " + (vowel ? "an " : "a ") + kind + " of " + typeId + ", not an operation",
+      message.location, seq.id));
+  return true;
+}
+
 void BehaviourTyping::call(const model::Entity& msg, const model::Entity& op, const bind::Message& message) {
   model_->relate({"calls", msg.id, op.id, message.location, ""});
   // seen from who sends it: the sender written, or the behaviour itself (DS-232)
@@ -267,7 +286,9 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
   typeSender(*seq, cls, *subject, *msg, home);
   // a call with no target from a function, or one the class does not declare, is a function of the
   // module, resolved outward like any name: a free function calls its neighbours (2026-10-26)
-  if (!box && message.to == "self" && (function || !resolver_->member(cls->id, message.op))) {
+  const bool self = !box && message.to == "self";
+  const model::Entity* own = self && !function ? resolver_->member(cls->id, message.op) : nullptr;
+  if (self && (function || !own || !callable(*own))) {
     const std::string id = resolver_->resolve(message.op, home);
     const model::Entity* target = id.empty() ? nullptr : model_->find(id);
     if (!target && callOverloaded(*seq, *msg, message, home)) return;
@@ -337,6 +358,7 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
         seq->name + " sends " + message.op + " to " + typeId + ", which offers no operation of that name", message.location, seq->id));
     return;
   }
+  if (op && !aBox && reportNotCallable(*seq, *op, typeId, message)) return;
   if (!op && reportOverloads(*seq, typeId, message)) return;
   if (!op) {
     context_->report(context_->metamodel().finding(model::Code::W_MSG_UNDECLARED,
@@ -502,6 +524,7 @@ bool BehaviourTyping::callStatic(const model::Entity& seq, const model::Entity& 
   if (!type || type->kind != model::Kind::Class) return false;
   const model::Entity* op = resolver_->member(typeId, message.op.substr(at + 2), message.argc);
   if (!op) return reportOverloads(seq, typeId, message);  // two it could be a call of: said, and handled
+  if (reportNotCallable(seq, *op, typeId, message)) return true;
   model_->annotate(msg.id, "type", typeId);
   couple(seq, *type, true);  // the class is reached for one call, like a local
   if (!op->has("static")) {

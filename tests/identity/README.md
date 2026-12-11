@@ -23,5 +23,8 @@ What `tools/identity.py` compares beyond the repository's workspaces:
   realised only two specialisations down, a chain nothing realises, a cycle of two with one realised, a base nobody
   declares (expected), an operation realising a use case nobody declares. Its findings are coverage: `ds query
   <workspace> coverage` lists them.
+- `probe-arity/`: each way a call's count is said (DS-596, DS-1104): one parameter, many, none; a range when some
+  have a default, below, inside and above it; a free function; a static method on its class; a member through a base;
+  and an attribute named as if called, through a participant, on self and on the class (W-MSG-UNDECLARED, no calls).
 - `gen_synth.py`: writes the large workspace of each run (3,200 classes, a sparse taxonomy, deterministic), so no
   copy of it is kept (DS-361's generator).
