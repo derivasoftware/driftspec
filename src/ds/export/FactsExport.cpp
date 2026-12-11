@@ -155,8 +155,11 @@ void FactsExport::fill(const model::Model& model, const std::vector<std::string>
   });
   for (const auto* list : {&model.findings(), &model.coverage()}) {
     for (const drift::core::finding::Finding& f : *list) {
+      // its subject, then the other entities it reads (DS-1068), each once: a change to any explains it
       std::vector<std::string_view> bound;
       if (!f.subject.empty()) bound.push_back(f.subject);
+      for (const auto& key : f.bound)
+        if (std::find(bound.begin(), bound.end(), key) == bound.end()) bound.push_back(key);
       out_facts.finding(f.code, metamodel_.severityOf(f.severity).name, f.subject, bound, f.message, place(f.location));
     }
   }

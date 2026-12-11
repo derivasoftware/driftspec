@@ -837,10 +837,12 @@ module ds {
     tags: api, delta
     verification VER-01482-1 {
       status: draft
-      title: Integration tests confirm a finding only a later engine reports is put down to the engine with no key, and a finding an edit brings to a reloaded workspace is put down to the facts it binds
+      title: Integration tests confirm a finding only a later engine reports is put down to the engine with no key, and a finding an edit brings to a reloaded workspace is put down to the facts it binds, and an ambiguous name or call changes for a cause its candidates give
       method: test
       tests:
         tests/integration/drift/ds/exporter/test_finding_causes.cpp::TestFindingCauses.AFindingOnlyAnotherEngineReportsIsPutDownToTheEngine
+        tests/integration/drift/ds/exporter/test_finding_causes.cpp::TestFindingCauses.AnAmbiguousNameChangesForTheCandidateItReads
+        tests/integration/drift/ds/exporter/test_finding_causes.cpp::TestFindingCauses.AnAmbiguousCallChangesForTheOverloadItReads
         tests/integration/python/test_workspace.py::TestWorkspaceReloadDelta::test_a_finding_an_edit_brings_is_put_down_to_the_facts_it_binds
     }
   }
