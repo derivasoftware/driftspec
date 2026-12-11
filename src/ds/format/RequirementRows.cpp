@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include "drift/ds/format/RequirementOrder.hpp"
+
 namespace drift {
 namespace ds {
 namespace format {
@@ -40,34 +42,20 @@ std::optional<std::vector<std::string>> RequirementRows::selected(const scene::S
   return out;
 }
 
-void RequirementRows::walk(const scene::SceneDocument& document, const scene::Requirement& r, const std::set<std::string>& ids,
-                           std::set<std::string>& out_walked, std::vector<RequirementRow>& out_rows) {
-  if (!out_walked.insert(r.id).second) return;  // a cycle of refines a design may write: each is listed once
-  if (ids.count(r.id)) {
+std::vector<RequirementRow> RequirementRows::of(const scene::SceneDocument& document, const std::vector<std::string>& ids) {
+  const std::set<std::string> wanted(ids.begin(), ids.end());
+  std::vector<RequirementEntry> entries;
+  for (const auto& r : document.requirements) entries.push_back({r.id, r.kind, r.parent});
+  std::vector<RequirementRow> out;
+  for (const RequirementPlace& place : RequirementOrder::of(entries)) {  // the report's order, a child reached under its parent
+    const scene::Requirement& r = document.requirements[place.at];
+    if (!wanted.count(r.id)) continue;
     RequirementRow row{r.id, r.kind, r.title, r.status, r.parent, {}, {}};
     for (const auto& n : r.nodes) row.realisedBy.push_back(n.substr(n.find_last_of('@') + 1));
     for (const auto& v : document.verifications)
       if (std::find(v.requirements.begin(), v.requirements.end(), r.id) != v.requirements.end()) row.verifiedBy.push_back(v.id);
-    out_rows.push_back(std::move(row));
+    out.push_back(std::move(row));
   }
-  for (const auto& c : document.requirements)  // what refines it, whether it is selected or not
-    if (c.parent == r.id) walk(document, c, ids, out_walked, out_rows);
-}
-
-std::vector<RequirementRow> RequirementRows::of(const scene::SceneDocument& document, const std::vector<std::string>& ids) {
-  const std::set<std::string> wanted(ids.begin(), ids.end());
-  std::set<std::string> known;
-  for (const auto& r : document.requirements) known.insert(r.id);
-  // the report's order: use cases, requirements, constraints, then a kind the three do not name, each at the top of its
-  // tree; a requirement whose parent the scene does not carry stands at the top of its own, so each is listed once
-  const auto top = [&known](const scene::Requirement& r) { return r.parent.empty() || !known.count(r.parent); };
-  std::vector<RequirementRow> out;
-  std::set<std::string> walked;
-  for (const char* kind : {"usecase", "requirement", "constraint"})
-    for (const auto& r : document.requirements)
-      if (r.kind == kind && top(r)) walk(document, r, wanted, walked, out);
-  for (const auto& r : document.requirements)
-    if (r.kind != "usecase" && r.kind != "requirement" && r.kind != "constraint" && top(r)) walk(document, r, wanted, walked, out);
   return out;
 }
 

@@ -26,11 +26,6 @@ class RequirementRows {
   static std::optional<std::vector<std::string>> selected(const scene::SceneDocument& document, const std::string& diagram);
   /// The rows of the requirements `ids` names, in the report's order.
   static std::vector<RequirementRow> of(const scene::SceneDocument& document, const std::vector<std::string>& ids);
-
- private:
-  /// `r` and what refines it, depth first, each once: `out_walked` ends a cycle of refines.
-  static void walk(const scene::SceneDocument& document, const scene::Requirement& r, const std::set<std::string>& ids,
-                   std::set<std::string>& out_walked, std::vector<RequirementRow>& out_rows);
 };
 
 }  // namespace format

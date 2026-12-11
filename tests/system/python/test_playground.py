@@ -58,6 +58,30 @@ class TestPlayground:
         kept = {a["id"]: a["keptBy"] for a in out["artefacts"] if a["kind"] == "requirement"}
         assert kept == {"REQ-00001-1": ["shop@store::Cart::total"], "REQ-00002-1": ["shop@store::Cart::checkout"]}
 
+    def test_every_workspace_receives_its_requirements_in_the_reports_order(self) -> None:
+        # the table's rows come ordered from the engine (DS-270, REQ-01550-1): each after the one it sits under, one
+        # deeper; the tops use cases first, then requirements, then constraints; every one written once
+        replay = _replay()
+        spec = importlib.util.spec_from_file_location("build", ROOT / "playground" / "build.py")
+        build = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(build)
+        rank = {"usecase": 0, "requirement": 1, "constraint": 2}
+        listed = 0
+        for example in build.examples() + build.showcases():
+            rows = replay.engine(example["files"])["artefacts"]
+            ids = [r["id"] for r in rows]
+            assert len(ids) == len(set(ids)), example["id"]
+            depth, last_top = {}, -1
+            for r in rows:
+                if r["depth"] == 0:
+                    assert rank.get(r["kind"], 3) >= last_top, (example["id"], r["id"])
+                    last_top = rank.get(r["kind"], 3)
+                else:
+                    assert depth.get(r["parent"]) == r["depth"] - 1, (example["id"], r["id"])
+                depth[r["id"]] = r["depth"]
+            listed += len(rows)
+        assert listed > 400  # the tour and driftspec's own design among them
+
     def test_every_lesson_speaks_english_and_spanish(self) -> None:
         import json
 
