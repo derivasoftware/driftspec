@@ -339,10 +339,11 @@ class Workspace:
         again. What it answered before stays as it was; what it answers after reads the new files. A list of folders
         is read again as the specs it was made with.
 
-        With ``delta`` (the default) it returns what changed in the model since the model it held (REQ-01409-1,
+        With ``delta`` (the default) it returns what changed in the model since the model it held (REQ-01409-2,
         DS-1036), by identity key: ``{"entities": {"added", "changed", "moved", "removed"}, "findings": {"added",
-        "removed"}, "relations": {"added", "removed"}}``. A changed entity names the fields that changed; a moved one
-        changed only where it is written. With ``delta=False`` it returns None and computes nothing, as a caller that
+        "changed", "removed"}, "relations": {"added", "removed"}}``. A changed entity names the fields that changed; a moved one
+        changed only where it is written. Each finding carries its cause (facts, engine, both or unexplained) and the
+        keys it binds that changed; a changed one, what it said before (REQ-01482-1). With ``delta=False`` it returns None and computes nothing, as a caller that
         reads only the report should ask."""
         files = _read_all([os.fspath(f) for f in source]) if _several(source) else read(source)
         changed = self._native.reload(files, delta=delta)
