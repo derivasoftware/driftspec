@@ -26,8 +26,8 @@ class MatchHints : public drift::core::delta::IMatchHints {
   bool related(std::string_view kindBefore, std::string_view kindAfter) const override;
 
  private:
-  std::map<std::string, std::string, std::less<>> names_;     ///< by entity id: the name it was declared with
-  std::map<std::string, std::string, std::less<>> lineages_;  ///< by entity id: its artefact name, revision dropped
+  std::map<std::string, std::string> names_;     ///< by entity id: the name it was declared with
+  std::map<std::string, std::string> lineages_;  ///< by entity id: its artefact name, revision dropped
 };
 
 }  // namespace exporter

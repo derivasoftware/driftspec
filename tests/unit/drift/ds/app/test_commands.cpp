@@ -80,6 +80,26 @@ TEST_F(TestExportCommand, TheModelIsWrittenAsJsonAndAPathThatHoldsNoDesignIsNoWo
   EXPECT_EQ(run({"export", hola + "/no-such-thing"}).outcome.name, "no-workspace");
 }
 
+class TestDeltaCommand : public Commands {};
+
+/// A version matched against itself pairs every element with itself, by its key or, a step, by its place, and leaves
+/// none unpaired; a path that holds no
+/// design is no-workspace, and so is the other side's (REQ-01478-1).
+TEST_F(TestDeltaCommand, AVersionMatchedAgainstItselfPairsEveryElementWithItselfAndAPathWithoutADesignIsNoWorkspace) {
+  const Ended matched = run({"delta", "match", hola, hola});
+  EXPECT_EQ(matched.outcome.name, "default");
+  const auto doc = nlohmann::json::parse(matched.out);
+  ASSERT_FALSE(doc["pairs"].empty());
+  for (const auto& p : doc["pairs"]) {
+    EXPECT_EQ(p["before"], p["after"]);
+    EXPECT_TRUE(p["rule"] == "key" || p["rule"] == "aligned") << p["rule"];
+  }
+  EXPECT_TRUE(doc["unpaired"]["before"].empty());
+  EXPECT_TRUE(doc["unpaired"]["after"].empty());
+  EXPECT_EQ(run({"delta", "match", hola + "/no-such-thing", hola}).outcome.name, "no-workspace");
+  EXPECT_EQ(run({"delta", "match", hola, hola + "/no-such-thing"}).outcome.name, "no-workspace");
+}
+
 class TestRenderCommand : public Commands {};
 
 TEST_F(TestRenderCommand, ADiagramIsDrawnAndOneTheWorkspaceLacksIsNoDiagram) {
