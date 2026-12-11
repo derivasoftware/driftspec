@@ -8,6 +8,7 @@
 #include "drift/core/parse/Parser.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/ArtefactChecks.hpp"
+#include "drift/ds/check/Checker.hpp"
 #include "drift/ds/check/Context.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
@@ -30,6 +31,23 @@ std::set<std::pair<std::string, std::string>> found(const std::string& text) {
   std::set<std::pair<std::string, std::string>> codes;
   for (const auto& f : out) codes.insert({f.code, f.subject});
   return codes;
+}
+
+/// The cycles ArtefactChecks::run says, in order, over a workspace checked here, so each base and refines is linked.
+std::vector<std::string> cycles(const std::string& text) {
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  binder.bind(parser.parseText("a.ds", text));
+  drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  const drift::ds::check::Context context(model, metamodel);
+  std::vector<drift::core::finding::Finding> out;
+  drift::ds::check::ArtefactChecks::run(context, out);
+  std::vector<std::string> said;
+  for (const auto& f : out)
+    if (f.code == "E-REFINES-CYCLE" || f.code == "E-INHERITANCE-CYCLE") said.push_back(f.code + " " + f.message);
+  return said;
 }
 
 const char* const kShop =
@@ -70,4 +88,17 @@ TEST(TestArtefactChecks, AVerificationByTestThatNamesNoTestsIsFoundAndOneByRevie
   EXPECT_TRUE(codes.count({"W-VER-NO-TEST", "VER-00002-1"}));
   EXPECT_FALSE(codes.count({"W-VER-NO-TEST", "VER-00003-1"}));
   EXPECT_EQ(codes.size(), 2U);
+}
+
+TEST(TestArtefactChecks, RequirementsThatRefineEachOtherAndUseCasesThatSpecialiseEachOtherAreACycle) {
+  // DS-596: E-REFINES-CYCLE and E-INHERITANCE-CYCLE of use cases, generated; a self-refines is no edge
+  EXPECT_EQ(cycles("package p {\n"
+                   "  requirement REQ-00001-1 {\n    title: One\n    @refines REQ-00002-1\n  }\n"
+                   "  requirement REQ-00002-1 {\n    title: Two\n    @refines REQ-00001-1\n  }\n"
+                   "  requirement REQ-00003-1 {\n    title: Three\n    @refines REQ-00003-1\n  }\n"
+                   "  usecase UC-00001-1 : UC-00002-1 {\n    title: Buy\n  }\n"
+                   "  usecase UC-00002-1 : UC-00001-1 {\n    title: Buy again\n  }\n"
+                   "}\n"),
+            (std::vector<std::string>{"E-REFINES-CYCLE a cycle: REQ-00001-1 refines REQ-00002-1 refines REQ-00001-1",
+                                      "E-INHERITANCE-CYCLE a cycle: UC-00001-1 derives from UC-00002-1 derives from UC-00001-1"}));
 }
