@@ -1483,9 +1483,11 @@ module ds {
 
     dataclass Tabulated {                    // a table as the model answers it: the headings and, per row, a cell under each
       @requirement REQ-00154-1
+      @requirement REQ-01572-1
       + columns: std::vector<std::string>
       + rows: std::vector<std::vector<std::string>>
       + kinds: std::vector<std::vector<std::string>>
+      + ids: std::vector<std::string>           // what each row stands for: its first for's entity (DS-921)
     }
 
     dataclass Formula {                      // what a rule, a definition or a table says, read from its syntax

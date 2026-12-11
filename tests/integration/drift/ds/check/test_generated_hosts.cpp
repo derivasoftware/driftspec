@@ -74,7 +74,7 @@ TEST_F(TestGeneratedHosts, EachGeneratedClassNeedsOnlyItsHostAndTheStepsItsHostB
 }
 
 TEST_F(TestGeneratedHosts, ANeedTheHostDoesNotBringIsSaidAndOneItBringsAtAnyDepthIsNot) {
-  // walkthroughs bring the linker alone; rules bring behaviour, and the linker through it as well
-  EXPECT_EQ(missing(steps, "walkthroughs", {"behaviour", "linker"}), std::set<std::string>{"behaviour"});
+  // the linker brings itself alone; rules bring behaviour, and the linker through it as well
+  EXPECT_EQ(missing(steps, "linker", {"behaviour", "linker"}), std::set<std::string>{"behaviour"});
   EXPECT_TRUE(missing(steps, "rules", {"behaviour", "derivation", "linker", "rules"}).empty());
 }
