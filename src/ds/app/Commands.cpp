@@ -145,10 +145,13 @@ service::Outcome HistoryCommand::run() const {
   }
   api::History history(metamodel_, jobs_);
   for (const Revision& revision : line) {
-    const std::string skipped =
+    const api::LeftOut left =
         history.add(revision.id, revision.title, revision.author, revision.date, git.filesAt(revision.id), {workspace_});
-    if (!skipped.empty() && skipped != "it equals the version before")  // a version that adds nothing is no news
-      std::cerr << "left out " << revision.id.substr(0, 10) << " " << revision.title << ": " << skipped << "\n";
+    // a version that changes nothing in the design is no news; one that holds none or does not read is named
+    if (left == api::LeftOut::NoFiles)
+      std::cerr << "left out " << revision.id.substr(0, 10) << " " << revision.title << ": it holds no .ds file\n";
+    if (left == api::LeftOut::Unread)
+      std::cerr << "left out " << revision.id.substr(0, 10) << " " << revision.title << ": it does not read: " << history.why() << "\n";
   }
   if (history.steps() == 0) return {"no-history", "no version of " + workspace_ + " in that range reads"};
   if (format_ == "json") {

@@ -23,20 +23,24 @@ History::History(const model::Metamodel& metamodel, std::size_t jobs)
       ladder_(*executor_, hints_->asked()),
       timeline_(ladder_) {}
 
-std::string History::add(const std::string& revision, const std::string& title, const std::string& author, const std::string& date,
-                         const Files& files, const std::vector<std::string>& specs) {
-  if (files.empty()) return "it holds no .ds file";
+LeftOut History::add(const std::string& revision, const std::string& title, const std::string& author, const std::string& date,
+                     const Files& files, const std::vector<std::string>& specs) {
+  why_.clear();
+  if (files.empty()) return LeftOut::NoFiles;
   const Workspace workspace =
       Workspace::madeFor(metamodel_, files, Output::Model, "", jobs_, specs.empty() ? "" : specs.front(), "", specs);
   for (const auto& finding : workspace.model().findings())
-    if (finding.code == "E-SYNTAX") return "it does not read: " + finding.message;  // left out
+    if (finding.code == "E-SYNTAX") {
+      why_ = finding.message;
+      return LeftOut::Unread;
+    }
   hints_->add(workspace.model());
   drift::core::facts::FactBase facts;
   exporter::FactsExport(metamodel_).fill(workspace.model(), specs, facts);
-  if (!timeline_.append(revision, std::move(facts))) return "it equals the version before";
+  if (!timeline_.append(revision, std::move(facts))) return LeftOut::Same;
   ticks_.push_back({revision, title, author, date});
   last_ = files;
-  return "";
+  return LeftOut::No;
 }
 
 std::string History::lives() const {
@@ -72,14 +76,15 @@ std::string History::json() const {
 }
 
 std::vector<std::string> History::boxKinds() const {
-  // a box, as the metamodel says: a kind of the structure another kind of the structure may be declared inside (an
-  // enum's values are a field of it, so an enum is a member of its module, as a function is)
+  // a box: a kind of the structure another kind of the structure may be declared inside, as the metamodel says, and
+  // the enum, which holds its values as a field but the viewer draws as a card, as it draws a class
   std::set<model::Kind> holders;
   for (const model::KindSpec& spec : metamodel_.kinds())
     if (spec.category == model::Category::Structure) holders.insert(spec.parents.begin(), spec.parents.end());
   std::vector<std::string> out;
   for (const model::KindSpec& spec : metamodel_.kinds())
-    if (spec.category == model::Category::Structure && holders.count(spec.kind)) out.push_back(metamodel_.nameOf(spec.kind));
+    if (spec.category == model::Category::Structure && (holders.count(spec.kind) || spec.kind == model::Kind::Enum))
+      out.push_back(metamodel_.nameOf(spec.kind));
   return out;
 }
 

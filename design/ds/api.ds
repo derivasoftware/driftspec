@@ -69,7 +69,8 @@ module ds {
       <to>, HEAD by default), as the folder's .ds files named as on the disk. Each version is checked as a workspace,
       written as facts and appended to driftcore's timeline, matched with the one before by the ladder and ds's hints;
       a version that does not read is left out and named on stderr, one equal to the last adds no step. Its boxes are
-      the metamodel's kinds of the structure another kind of the structure may be declared inside. -f html (the default) writes the last version's page as ds render
+      the metamodel's kinds of the structure another kind of the structure may be declared inside, and the enum, which
+      holds its values as a field but is a card in the viewer. -f html (the default) writes the last version's page as ds render
       does, carrying the boxes' lives (the global map and the replay, REQ-01318-1, REQ-01319-1); -f json writes one
       record: lives (driftcore's Lives) and ticks, one per step, each its revision, title, author, date and what the
       step did to the boxes, counted. A path with no workspace is no-workspace (exit 2); a folder outside a git work
@@ -354,13 +355,21 @@ module ds {
       - timeline_: driftcore@drift@core::delta::Timeline
       - many ticks_: std::vector<Tick>
       - last_: Files
+      - why_: std::string
       + History(metamodel: model::Metamodel, jobs: std::size_t)
-      + add(revision: std::string, title: std::string, author: std::string, date: std::string, files: Files, specs: std::vector<std::string>) -> std::string   // why it adds no step: it holds no .ds file, does not read, or equals the last; "" when it does
+      + add(revision: std::string, title: std::string, author: std::string, date: std::string, files: Files, specs: std::vector<std::string>) -> LeftOut   // No when it adds a step
       + steps() -> std::uint32_t
       + last() -> Files
+      + why() -> std::string                     // why the last version handed did not read
       + lives() -> std::string                   // driftcore's Lives as JSON, ds's box kinds
       + json() -> std::string                    // lives, and ticks: one per step
-      + boxKinds() -> std::vector<std::string>   // from the metamodel: the kinds that may hold the structure
+      + boxKinds() -> std::vector<std::string>   // the metamodel's holders of the structure, and the enum
+    }
+
+    // why a version a history is handed adds no step (DS-1082)
+    enum LeftOut {
+      @requirement REQ-01510-1
+      No, NoFiles, Unread, Same
     }
 
     // one step of a design's history as a strip shows it (DS-1082)

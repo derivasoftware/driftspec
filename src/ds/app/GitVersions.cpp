@@ -10,11 +10,15 @@
 #include <vector>
 
 #ifdef _WIN32
+#include <process.h>
+#define DS_GETPID _getpid
 #define DS_POPEN _popen
 #define DS_PCLOSE _pclose
 #define DS_QUIET " 2>NUL"
 #define DS_READ "rb"
 #else
+#include <unistd.h>
+#define DS_GETPID getpid
 #define DS_QUIET " 2>/dev/null"
 #define DS_READ "r"
 #define DS_POPEN popen
@@ -86,6 +90,7 @@ api::Files GitVersions::filesAt(const std::string& revision) const {
     start = end + 1;
     const size_t tab = row.find('\t'), first = row.find(' '), second = row.find(' ', first + 1);
     if (tab == std::string::npos || second == std::string::npos || row.compare(first + 1, second - first - 1, "blob") != 0) continue;
+    if (row.compare(0, first, "120000") == 0) continue;  // a symbolic link: its blob is the path it points to, not a file
     const std::string path = row.substr(tab + 1);
     if (path.size() > 3 && path.compare(path.size() - 3, 3, ".ds") == 0 && path.compare(0, prefix_.size(), prefix_) == 0)
       blobs.emplace_back(row.substr(second + 1, tab - second - 1), path.substr(prefix_.size()));
@@ -95,7 +100,8 @@ api::Files GitVersions::filesAt(const std::string& revision) const {
   // every file's content in one git: cat-file --batch reads the objects named on its input, one per line, and writes
   // each as "<object> blob <size>\n<content>\n", in the order asked
   const std::filesystem::path asked =
-      std::filesystem::temp_directory_path() / ("ds-history-" + std::to_string(std::hash<std::string>{}(root_ + revision)) + ".txt");
+      std::filesystem::temp_directory_path() /
+      ("ds-history-" + std::to_string(DS_GETPID()) + "-" + std::to_string(std::hash<std::string>{}(root_ + revision)) + ".txt");
   {
     std::ofstream list(asked, std::ios::binary | std::ios::trunc);
     for (const auto& blob : blobs) list << blob.first << "\n";

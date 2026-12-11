@@ -10,6 +10,7 @@
 #include "drift/core/delta/Ladder.hpp"
 #include "drift/core/delta/Timeline.hpp"
 #include "drift/core/exec/IExecutor.hpp"
+#include "drift/ds/api/LeftOut.hpp"
 #include "drift/ds/api/Tick.hpp"
 #include "drift/ds/api/Workspace.hpp"
 #include "drift/ds/export/ILearntHints.hpp"
@@ -29,18 +30,21 @@ class History {
  public:
   explicit History(const model::Metamodel& metamodel, std::size_t jobs = 1);
 
-  /// The next version, its files read from `specs`, the folders they come from, its own first; why it adds no step, "" when it
-  /// does: it holds no .ds file, does not read, or equals the last.
-  std::string add(const std::string& revision, const std::string& title, const std::string& author, const std::string& date,
-                  const Files& files, const std::vector<std::string>& specs);
+  /// The next version, its files read from `specs`, the folders they come from, its own first; whether it is left out:
+  /// it holds no .ds file, does not read (why() says how), or equals the last. No when it adds a step.
+  LeftOut add(const std::string& revision, const std::string& title, const std::string& author, const std::string& date, const Files& files,
+              const std::vector<std::string>& specs);
   std::uint32_t steps() const noexcept { return timeline_.steps(); }
   /// The last version added that read; empty before one did.
   const Files& last() const noexcept { return last_; }
+  /// Why the last version handed did not read: its first syntax finding; "" when it read.
+  const std::string& why() const noexcept { return why_; }
   /// The boxes' lives as JSON (driftcore's Lives::write).
   std::string lives() const;
   /// The whole as one JSON record: lives, and ticks (revision, title, author, date, counts), one per step.
   std::string json() const;
-  /// The kinds ds draws as boxes: those of the structure another kind of the structure may be declared inside.
+  /// The kinds ds draws as boxes: those of the structure another kind of the structure may be declared inside, and the
+  /// enum, a card in the viewer.
   std::vector<std::string> boxKinds() const;
 
  private:
@@ -52,6 +56,7 @@ class History {
   drift::core::delta::Timeline timeline_;
   std::vector<Tick> ticks_;
   Files last_;
+  std::string why_;
 };
 
 }  // namespace api
