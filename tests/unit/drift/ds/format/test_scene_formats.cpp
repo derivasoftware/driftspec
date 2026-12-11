@@ -28,10 +28,12 @@ drift::ds::scene::SceneDocument small() {
 
 TEST(TestFormatFactory, TheWriterOfTheSceneIsFoundByItsName) {
   const auto formats = drift::ds::format::FormatFactory::scene();
-  ASSERT_EQ(formats.size(), 2u);
+  ASSERT_EQ(formats.size(), 4u);
   for (const auto& f : formats) EXPECT_EQ(f.first, f.second->name());
   EXPECT_TRUE(formats.count("html"));
   EXPECT_TRUE(formats.count("report"));  // DS-197
+  EXPECT_TRUE(formats.count("csv"));     // DS-195
+  EXPECT_TRUE(formats.count("md"));
 }
 
 TEST(TestSceneFormats, TheSceneDescribesItselfIntoTheSinkItIsLentWithoutAModel) {

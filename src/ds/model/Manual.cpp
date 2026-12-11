@@ -42,11 +42,12 @@ std::vector<CommandSpec> Manual::buildCommands() {
        "it (JSON)",
        {{0, "matched, even with findings"}, {2, "bad usage, or no workspace at a path"}}},
       {"render",
-       "ds render <workspace|ir.json> [diagram] [--with workspace]... [-f html|json|svg|text|cells|ir|layout] [-w N] [-o file] [--embed "
+       "ds render <workspace|ir.json> [diagram] [--with workspace]... [-f html|json|csv|md|svg|text|cells|ir|layout] [-w N] [-o file] "
+       "[--embed "
        "[--height N]] [--css "
        "file] [-j N]",
-       "the whole model in the viewer (html, the default), its scene (json), or one diagram drawn (svg, text, cells) or as its data "
-       "(ir, layout)",
+       "the whole model in the viewer (html, the default), its scene (json), the requirements a diagram shows or all as CSV or a "
+       "Markdown table (csv, md), or one diagram drawn (svg, text, cells) or as its data (ir, layout)",
        {{0, "drawn"},
         {1, "no such diagram, or a file of the workspace does not read whole: a drawing is not made of what did not parse"},
         {2, "bad usage (a format that needs a diagram without one), or nothing to read at the path"}}},
