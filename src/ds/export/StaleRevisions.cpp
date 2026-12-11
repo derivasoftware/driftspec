@@ -47,7 +47,8 @@ std::vector<drift::core::finding::Finding> StaleRevisions::of(const model::Metam
     const std::string revision = next(is->name);
     out.push_back(metamodel.finding(model::Code::W_REVISION_STALE,
                                     is->name + " was approved and its " + list + " changed under the same revision; write it as " +
-                                        (revision.empty() ? "a new revision" : revision),
+                                        (revision.empty() ? "a new revision" : revision) + " and remove " + is->name +
+                                        " in the same commit",
                                     is->location, id));
   }
   return out;

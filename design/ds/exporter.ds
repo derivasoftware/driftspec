@@ -233,7 +233,8 @@ module ds {
         and how it is proved: every field it writes but its status, tags and owner (title, text, rationale, a
         verification's method and tests, a constraint's bok, a use case's signature), and its refines and verifies
         links. An artefact approved in the version before whose claim changed, its identity kept, is W-REVISION-STALE
-        at its place in the version after, naming what changed and the revision to write (REQ-00001-1: REQ-00001-2). A
+        at its place in the version after, naming what changed and the revision to write (REQ-00001-1: REQ-00001-2), which
+        replaces it in the same commit (CST-00022-2). A
         link removed and the same link to its target's next revision added, as the ladder paired the two revisions,
         followed its target and is no change. A status, tags or owner alone, and any change of a draft, are never stale.
       rationale:

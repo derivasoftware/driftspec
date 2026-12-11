@@ -96,7 +96,7 @@ module ds {
     text:
       ds delta changes <before> <after> reads each folder as a workspace, checks it whole, writes both models as facts,
       pairs them with driftcore's ladder and ds's hints (REQ-01478-1), and takes the delta between them through the
-      pairs. It writes indented JSON: "changes", driftcore's DeltaOverlay of the two (one mark per element: added,
+      pairs. It writes indented JSON: "changes", driftcore's DeltaOverlay of the two, told that ds writes an entity's name in @name (one mark per element: added,
       changed with its content fields, moved, renamed, revised, merged or removed; the relations added and removed; the
       findings that appeared, went or changed, each with its cause; the two ticks named by the folders), and
       "findings", W-REVISION-STALE as the export writes findings (REQ-01542-1). With -j it parses and matches that many

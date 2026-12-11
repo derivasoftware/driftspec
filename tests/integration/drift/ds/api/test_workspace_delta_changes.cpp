@@ -59,6 +59,7 @@ TEST_F(TestWorkspaceDeltaChanges, MarksEachEntityOnceWithWhatHappenedToIt) {
   ASSERT_TRUE(m.count("shop@store::Basket")) << doc.dump(1);
   EXPECT_EQ(m.at("shop@store::Basket")["mark"], "renamed");
   EXPECT_EQ(m.at("shop@store::Basket")["was"], nlohmann::json::array({"shop@store::Cart"}));
+  EXPECT_EQ(m.at("shop@store::Basket")["fields"], nlohmann::json::array()) << "its name is the rename, not a changed field";
   ASSERT_TRUE(m.count("shop@store::Till"));
   EXPECT_EQ(m.at("shop@store::Till")["mark"], "added");
   ASSERT_TRUE(m.count("REQ-00001-1"));  // an artefact's key is its id
@@ -79,7 +80,7 @@ TEST_F(TestWorkspaceDeltaChanges, FindsTheApprovedArtefactChangedUnderItsRevisio
   ASSERT_EQ(doc["findings"].size(), 1U) << doc["findings"].dump(1);
   EXPECT_EQ(doc["findings"][0]["code"], "W-REVISION-STALE");
   EXPECT_NE(doc["findings"][0]["message"].get<std::string>().find("REQ-00001-1"), std::string::npos);
-  EXPECT_NE(doc["findings"][0]["message"].get<std::string>().find("write it as REQ-00001-2"), std::string::npos);
+  EXPECT_NE(doc["findings"][0]["message"].get<std::string>().find("write it as REQ-00001-2 and remove REQ-00001-1"), std::string::npos);
 }
 
 }  // namespace

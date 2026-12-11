@@ -102,7 +102,8 @@ std::string Workspace::changesFrom(const Workspace& before, const std::string& b
   from.revision = beforeName;
   drift::core::delta::Tick to;
   to.revision = afterName;
-  const auto overlay = drift::core::viewer::DeltaOverlay::of(was, now, delta, &pairs, std::move(from), std::move(to));
+  // "@name": the field ds's FactsExport writes an entity's name in, never one of a rename's changed fields
+  const auto overlay = drift::core::viewer::DeltaOverlay::of(was, now, delta, &pairs, std::move(from), std::move(to), "@name");
   const auto sink = drift::core::emit::SinkFactory::json(true);  // indented, as ds delta match prints the pairs
   sink->beginRecord();
   sink->field("changes");
