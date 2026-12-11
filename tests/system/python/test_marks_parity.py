@@ -37,7 +37,8 @@ def pinned() -> tuple[tuple[int, ...], str]:
 
 
 def recorded(fleet_git: str, revision: str) -> dict | None:
-    """driftdomain's recording at `revision`, fetched as one shallow commit; None when that commit has none."""
+    """driftdomain's recording at `revision`, fetched as one shallow commit; None when that commit has none. A revision
+    driftdomain does not have fails: an unknown pin must not pass for one that predates the recording."""
     with tempfile.TemporaryDirectory() as tmp:
         git = ["git", "-C", tmp]
         subprocess.run(git[:1] + ["init", "-q", tmp], check=True)
@@ -47,6 +48,8 @@ def recorded(fleet_git: str, revision: str) -> dict | None:
         if fetched.returncode != 0:
             subprocess.run(git + ["fetch", "-q", "--filter=blob:none", f"{fleet_git}/driftdomain.git", "main"],
                            check=True, capture_output=True, text=True)
+            known = subprocess.run(git + ["cat-file", "-e", f"{revision}^{{commit}}"], capture_output=True)
+            assert known.returncode == 0, f"driftdomain has no commit {revision}, the one ds's generated files name"
             commit = revision
         else:
             commit = "FETCH_HEAD"
