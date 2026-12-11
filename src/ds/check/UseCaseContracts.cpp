@@ -10,6 +10,7 @@
 #include "Shared.hpp"
 #include "drift/ds/check/Evaluator.hpp"
 #include "drift/ds/check/Steps.hpp"
+#include "drift/ds/check/UseCaseChecks.hpp"
 #include "drift/ds/machine/Machine.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
@@ -108,7 +109,6 @@ void UseCaseContracts::checkUseCases() {
           own->location, pair.first));
     }
   }
-  std::set<std::string> realised;
   // every frame by the subject of the sequence it lies in, and every scenario written apart by its behaviour: one walk
   // of the model, not two per realising operation (DS-927); the model's order is identity order, kept in each list
   std::map<std::string, std::vector<const model::Entity*>> framesOf;
@@ -124,7 +124,6 @@ void UseCaseContracts::checkUseCases() {
     }
   }
   for (const auto& pair : realisedBy) {
-    for (const auto& uc : chain(pair.first)) realised.insert(uc);
     const model::Entity* promised = contract(pair.first);
     const std::set<std::string> ends = outcomes(pair.first);
     for (const model::Relation& r : pair.second) {
@@ -169,13 +168,7 @@ void UseCaseContracts::checkUseCases() {
       }
     }
   }
-  for (const auto& pair : model_->entities()) {
-    const model::Entity& e = pair.second;
-    if (e.kind != model::Kind::UseCase || e.expected || realised.count(e.id)) continue;
-    found_.push_back(context_->metamodel().finding(model::Code::W_USECASE_UNREALISED,
-                                                   e.id + " is realised by no interface operation, nor is any use case that specialises it",
-                                                   e.location, e.id));
-  }
+  UseCaseChecks::run(*context_, found_);  // W-USECASE-UNREALISED: generated from the driftspec domain (DS-596)
 }
 
 }  // namespace check

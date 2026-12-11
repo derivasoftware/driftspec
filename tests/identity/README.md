@@ -19,5 +19,9 @@ What `tools/identity.py` compares beyond the repository's workspaces:
   constraint, use case, interface, operation, module, enum, function, module variable, class, method, attribute,
   operator, rule, definition, state, sequence, a loop in it, diagram. The corpus had none, so nothing compared how a
   note is kept, exported and asked for; a frame's was dropped and an enum's did not parse.
+- `probe-usecases/`: what the generated W-USECASE-UNREALISED reads (DS-596): a use case an operation realises, one
+  realised only two specialisations down, a chain nothing realises, a cycle of two with one realised, a base nobody
+  declares (expected), an operation realising a use case nobody declares. Its findings are coverage: `ds query
+  <workspace> coverage` lists them.
 - `gen_synth.py`: writes the large workspace of each run (3,200 classes, a sparse taxonomy, deterministic), so no
   copy of it is kept (DS-361's generator).
