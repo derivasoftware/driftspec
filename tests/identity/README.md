@@ -40,6 +40,8 @@ What `tools/identity.py` compares beyond the repository's workspaces:
   constraint, to both, to one nobody declares, and to nothing. Its finding is coverage: `ds query <workspace> coverage`.
 - `probe-fields/`: a field no kind declares on every kind with a body (DS-596, DS-1106), what the generated W-FIELD-UNKNOWN
   reads, and a closed field with a value it does not take (W-FIELD-VALUE, hand-written beside it).
+- `probe-op/`: what the generated W-OPERATION-NO-BEHAVIOUR reads (DS-1110): an operation with its default sequence, with
+  only a scenario written apart (by its path or a scenario: field), with both, with nothing, and two overloads.
 - `probe-neighbours/`: what the generated W-DIAGRAM-NEIGHBOURS reads (DS-1107): neighbours: within an int, with leading
   zeros, one past the bound, a word, a negative, a star and a fraction.
 - `probe-cst/`: what the generated W-CST-NO-VERIFICATION reads (DS-1108): a constraint verified, checked by a rule of one

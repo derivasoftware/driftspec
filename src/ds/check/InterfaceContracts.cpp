@@ -75,11 +75,8 @@ void InterfaceContracts::checkInterfaces() {
       if (subject && subject->kind == model::Kind::Class) checkStates(e);
     }
     if (e.kind != model::Kind::Operation) continue;
+    // W-OPERATION-NO-BEHAVIOUR is StructureChecks', generated (DS-1110)
     const std::string behaviour = model::Identity(e.id).sequence().text();
-    if (!model_->find(behaviour)) {
-      found_.push_back(context_->metamodel().finding(model::Code::W_OPERATION_NO_BEHAVIOUR,
-                                                     e.id + " has no sequence that says how it is handled", e.location, e.id));
-    }
     for (const auto& field : e.fields) {
       if (field.first.rfind("exit ", 0) != 0) continue;
       const std::string code = field.first.substr(5);
