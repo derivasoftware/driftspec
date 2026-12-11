@@ -30,7 +30,7 @@ class Regenerate:
          ("src/ds/model/MetamodelArtefacts.cpp", "include/drift/ds/check/ArtefactChecks.hpp", "src/ds/check/ArtefactChecks.cpp")),
         (["--only", "logic", "--class", "RuleChecks", "--codes", "W-DEFINITION-NO-CASE,W-RULE-NO-CLAIM,W-RULE-NO-REQUIREMENT"],  # DS-1087, DS-1088
          ("include/drift/ds/check/RuleChecks.hpp", "src/ds/check/RuleChecks.cpp")),
-        (["--only", "views", "--class", "DiagramChecks", "--codes", "W-DIAGRAM-DEPTH"],  # DS-596
+        (["--only", "views", "--class", "DiagramChecks", "--codes", "W-DIAGRAM-DEPTH,W-DIAGRAM-NEIGHBOURS"],  # DS-596, DS-1107
          ("include/drift/ds/check/DiagramChecks.hpp", "src/ds/check/DiagramChecks.cpp")),
         (["--only", "views", "--class", "WalkthroughChecks", "--codes", "W-WALK-EMPTY"],  # DS-596, DS-1096
          ("include/drift/ds/check/WalkthroughChecks.hpp", "src/ds/check/WalkthroughChecks.cpp")),

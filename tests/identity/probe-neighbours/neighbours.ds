@@ -1,0 +1,48 @@
+// what W-DIAGRAM-NEIGHBOURS reads (DS-1107): neighbours: as ds reads a number, digits that fit an int; a word, a
+// negative, a star, a fraction, digits past 2147483647, and leading zeros
+package p {
+  module m {
+    class A {
+    }
+  }
+}
+diagram CL_Fits {
+  kind: class
+  include: p@*
+  neighbours: 2
+}
+diagram CL_Zeros {
+  kind: class
+  include: p@*
+  neighbours: 0002
+}
+diagram CL_Max {
+  kind: class
+  include: p@*
+  neighbours: 2147483647
+}
+diagram CL_Past {
+  kind: class
+  include: p@*
+  neighbours: 2147483648
+}
+diagram CL_Word {
+  kind: class
+  include: p@*
+  neighbours: two
+}
+diagram CL_Negative {
+  kind: class
+  include: p@*
+  neighbours: -1
+}
+diagram CL_Star {
+  kind: class
+  include: p@*
+  neighbours: *
+}
+diagram CL_Fraction {
+  kind: class
+  include: p@*
+  neighbours: 1.5
+}
