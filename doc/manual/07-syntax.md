@@ -17,7 +17,6 @@ How to read it (W3C EBNF):
 
 Two tokens are read by the scanner, not by a production:
 
-
 - `block_text`: the lines after `key:` on its own line, indented deeper than the key: a field's longer value.
 - `type`: a type as the code writes it: brackets <> [] () nest; at the top level it ends at , ) ] > = { } a newline, a lone `:`, `->`, `<<`, `//` or the word `fails`.
 

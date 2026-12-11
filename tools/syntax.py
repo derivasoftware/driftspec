@@ -82,9 +82,6 @@ How to read it (W3C EBNF):
 - Between any two tokens there may be spaces, tabs, newlines and `// comments`: none of them is shown.
 - A word in quotes is a keyword only where a production writes it: elsewhere it is an ordinary name
   (`+ abstract: bool` is an attribute called `abstract`, BOK-00004-1).
-
-Two tokens are read by the scanner, not by a production:
-
 """
 
 
@@ -159,8 +156,10 @@ def page(grammar: dict) -> str:
     unsaid = [e for e in externals if e not in EXTERNAL]
     if unsaid:
         raise SystemExit(f"tools/syntax.py: say in words what the scanner's token reads: {unsaid}")
-    out = [HEAD]
-    out += [f"- `{e}`: {EXTERNAL[e]}." for e in externals if EXTERNAL[e]]
+    said = [e for e in externals if EXTERNAL[e]]
+    words = {1: "One token is", 2: "Two tokens are", 3: "Three tokens are"}.get(len(said), f"{len(said)} tokens are")
+    out = [HEAD, f"{words} read by the scanner, not by a production:\n"]
+    out += [f"- `{e}`: {EXTERNAL[e]}." for e in said]
     for title, what, names in SECTIONS:
         out.append(f"\n## {title}\n\n{what}\n\n```\n" + "\n".join(production(r, rules[r]) for r in names) + "\n```")
     return "\n".join(out) + "\n"
