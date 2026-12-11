@@ -307,6 +307,12 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
        "self to call.",
        "Write the box before the path, box.path::fn(...): a module m of the package is m.fn(...), a class C in it "
        "m.C::method(...)."},
+      {Code::W_REVISION_STALE, "W-REVISION-STALE", Severity::warning,
+       "ds delta changes: an artefact approved in the version before says something else in the version after under the "
+       "same revision: its title, text, rationale, a verification's method or tests, a constraint's bok, a use case's "
+       "signature, or its refines and verifies links. A link that follows its target to the target's next revision is "
+       "no change; a draft, and a status alone, never are.",
+       "Write it as the next revision, <ID>-(N+1), for the Owner to approve, and keep the approved one as it was."},
   };
   // a finding is made by its slot: a row out of the order of Code, or a Code with no row, would give another code
   for (std::size_t i = 0; i < out.size(); ++i)

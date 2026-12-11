@@ -49,10 +49,11 @@ class ExportCommand : public ICommand {
   std::size_t jobs_ = 1;           ///< -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
 };
 
-/// ds delta match <before> <after> (DS-1037, REQ-01478-1): two folders read as two versions of one design, each checked
-/// whole, and which entity of the first is which of the second, as driftcore's ladder pairs them with ds's hints: the
-/// correspondence as indented JSON, each pair with what found it. ds reads folders only; the caller hands the versions
-/// (a git worktree or archive), as the Owner decided for every drift tool (decision 4).
+/// ds delta match|changes <before> <after> (DS-1037, REQ-01478-1; DS-1099, REQ-01540-1): two folders read as two versions
+/// of one design, each checked whole. match: which entity of the first is which of the second, as driftcore's ladder
+/// pairs them with ds's hints, each pair with what found it. changes: what changed from the first to the second, read
+/// through those pairs, with W-REVISION-STALE on an approved artefact changed under its revision. Indented JSON. ds reads folders only; the
+/// caller hands the versions (a git worktree or archive), as the Owner decided for every drift tool (decision 4).
 class DeltaCommand : public ICommand {
  public:
   explicit DeltaCommand(const model::Metamodel& metamodel) : metamodel_(metamodel) {}
@@ -63,7 +64,7 @@ class DeltaCommand : public ICommand {
 
  private:
   const model::Metamodel& metamodel_;
-  std::string action_;    ///< what of the delta: match
+  std::string action_;    ///< what of the delta: match or changes
   std::string before_;    ///< the folder of the version before
   std::string after_;     ///< the folder of the version after
   std::size_t jobs_ = 1;  ///< -j, --jobs: files parsed and entities matched at once; the output is the same

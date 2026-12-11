@@ -88,6 +88,36 @@ module ds {
       tests/integration/drift/ds/api/test_workspace_delta_match.cpp::TestWorkspaceDeltaMatch.MatchesTheSameAtOneAndEightJobs
   }
 
+  // ---- delta changes: two versions of a design, what changed between them (DS-1099) -----------------------------
+  requirement REQ-01540-1 {
+    status: draft
+    @refines SREQ-00006-1
+    title: ds delta changes shall read two folders as two versions of one design and say what changed from the one to the other, one mark per element read through the ladder's pairs, with the relations and findings that changed and W-REVISION-STALE on an approved artefact changed under its revision
+    text:
+      ds delta changes <before> <after> reads each folder as a workspace, checks it whole, writes both models as facts,
+      pairs them with driftcore's ladder and ds's hints (REQ-01478-1), and takes the delta between them through the
+      pairs. It writes indented JSON: "changes", driftcore's DeltaOverlay of the two (one mark per element: added,
+      changed with its content fields, moved, renamed, revised, merged or removed; the relations added and removed; the
+      findings that appeared, went or changed, each with its cause; the two ticks named by the folders), and
+      "findings", W-REVISION-STALE as the export writes findings (REQ-01542-1). With -j it parses and matches that many
+      at once and writes the same. A path that holds no workspace is no-workspace (exit 2). ds reads folders only: the
+      caller hands the versions (decision 4).
+    rationale:
+      DS-1099, from the triage of DS-276: ds delta match says which element became which, never what changed; the
+      delta existed only at a reload, one version after the next. The overlay is DS-1081's, reused as it is,
+      so the command and the viewer's delta mode read one record.
+    tags: delta, cli
+  }
+
+  verification VER-01541-1 {
+    status: draft
+    @requirement REQ-01540-1
+    title: Integration tests ask a workspace what changed from another version and read the renamed class as one mark with what it was, the added class, the reworded requirement with its field, the revised one as one mark with what it was, and the two ticks named by the versions
+    method: test
+    tests:
+      tests/integration/drift/ds/api/test_workspace_delta_changes.cpp::TestWorkspaceDeltaChanges.MarksEachEntityOnceWithWhatHappenedToIt
+  }
+
   requirement REQ-00729-1 {
     status: approved
     @refines REQ-00107-2
@@ -262,6 +292,9 @@ module ds {
       }
       + matchedFrom(before: Workspace) -> std::string {   // which entity of another version is which of this one (DS-1037)
         @requirement REQ-01478-1
+      }
+      + changesFrom(before: Workspace, beforeName: std::string, afterName: std::string) -> std::string {   // what changed from another version to this one (DS-1099)
+        @requirement REQ-01540-1
       }
       - printed() -> driftcore@drift@core::delta::Print   // the model it holds, written as facts and printed
       + run(name: std::string, request: service::Request, sink: driftcore@drift@core::emit::ISink) -> service::Outcome fails BadRequest, driftcore@drift@core::emit::NotImplemented {

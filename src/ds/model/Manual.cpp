@@ -37,9 +37,10 @@ std::vector<CommandSpec> Manual::buildCommands() {
        "the model as JSON: entities, relations, findings and its metamodel",
        {{0, "the model, even with findings"}, {2, "bad usage, or no workspace at the path"}}},
       {"delta",
-       "ds delta match <before> <after> [-j N]",
-       "two versions of a design compared: which element of the one before is which of the one after, each pair with what found "
-       "it (JSON)",
+       "ds delta match|changes <before> <after> [-j N]",
+       "two versions of a design compared: match, which element of the one before is which of the one after, each pair with what "
+       "found it; changes, what changed between them read through those pairs, and W-REVISION-STALE on an approved artefact "
+       "changed under its revision (JSON)",
        {{0, "matched, even with findings"}, {2, "bad usage, or no workspace at a path"}}},
       {"render",
        "ds render <workspace|ir.json> [diagram] [--with workspace]... [-f html|json|svg|text|cells|ir|layout] [-w N] [-o file] [--embed "

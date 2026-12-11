@@ -5,11 +5,13 @@
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/facts/FactBase.hpp"
 #include "drift/core/parse/Parser.hpp"
+#include "drift/core/viewer/DeltaOverlay.hpp"
 #include "drift/ds/api/Api.hpp"
 #include "drift/ds/check/Report.hpp"
 #include "drift/ds/export/FactsExport.hpp"
 #include "drift/ds/export/JsonExport.hpp"
 #include "drift/ds/export/MatchHints.hpp"
+#include "drift/ds/export/StaleRevisions.hpp"
 #include "drift/ds/format/DescriptionFactory.hpp"
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/SequenceTree.hpp"
@@ -82,6 +84,33 @@ std::string Workspace::matchedFrom(const Workspace& before) const {
   const auto sink = drift::core::emit::SinkFactory::json(true);  // indented, as ds export prints the model
   drift::core::delta::Ladder(*executor_, hints).match(was, now).emit(*sink);
   sink->described("correspondence");
+  return sink->result();
+}
+
+std::string Workspace::changesFrom(const Workspace& before, const std::string& beforeName, const std::string& afterName) const {
+  drift::core::facts::FactBase was;
+  drift::core::facts::FactBase now;
+  exporter::FactsExport(before.metamodel_).fill(before.model_, before.specs_, was);
+  exporter::FactsExport(metamodel_).fill(model_, specs_, now);
+  exporter::MatchHints hints;
+  hints.add(before.model_);
+  hints.add(model_);
+  const drift::core::delta::Correspondence pairs = drift::core::delta::Ladder(*executor_, hints).match(was, now);
+  const drift::core::delta::ModelDelta delta =
+      drift::core::delta::Print::diff(drift::core::delta::Print(was), drift::core::delta::Print(now), pairs);
+  drift::core::delta::Tick from;
+  from.revision = beforeName;
+  drift::core::delta::Tick to;
+  to.revision = afterName;
+  const auto overlay = drift::core::viewer::DeltaOverlay::of(was, now, delta, &pairs, std::move(from), std::move(to));
+  const auto sink = drift::core::emit::SinkFactory::json(true);  // indented, as ds delta match prints the pairs
+  sink->beginRecord();
+  sink->field("changes");
+  overlay.emit(*sink);
+  sink->field("findings");
+  exporter::JsonExport(metamodel_).findings(exporter::StaleRevisions::of(metamodel_, before.model_, model_, delta, pairs), *sink);
+  sink->endRecord();
+  sink->described("model changes");
   return sink->result();
 }
 

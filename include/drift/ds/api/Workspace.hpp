@@ -69,6 +69,13 @@ class Workspace {
   /// REQ-01478-1): driftcore's ladder over both models written as facts, with ds's hints, through the executor its
   /// files are parsed with; the correspondence as indented JSON through emit, each pair with what found it.
   std::string matchedFrom(const Workspace& before) const;
+  /// What changed from `before`, another version of the design checked as this one is, to this one (DS-1099,
+  /// REQ-01540-1), as indented JSON through emit: "changes", driftcore's DeltaOverlay of the two models written as facts,
+  /// read through the ladder's pairs with ds's hints (one mark per entity: added, changed with its fields, moved,
+  /// renamed, revised, merged or removed; the relations added and removed; the findings that appeared, went or changed,
+  /// each with its cause), its two ticks naming `beforeName` and `afterName`; and "findings", W-REVISION-STALE on each
+  /// approved artefact whose claim changed under its revision (REQ-01542-1).
+  std::string changesFrom(const Workspace& before, const std::string& beforeName, const std::string& afterName) const;
   /// Run the use case of that name over the design it holds (DS-408), describing into the sink it is lent: the model is
   /// bound once per reload and checked with every step the use cases asked of it so far (a load cannot take more steps
   /// once checked, so one that needs more is bound again from the parsed files, never parsed again).

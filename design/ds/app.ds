@@ -353,10 +353,11 @@ module ds {
       + run() -> service::Outcome fails std::runtime_error, BadRequest, driftcore@drift@core::emit::NotImplemented
     }
 
-    class DeltaCommand : ICommand {                  // ds delta match: two folders, two versions, the ladder (DS-1037)
+    class DeltaCommand : ICommand {                  // ds delta match|changes: two folders, two versions, the ladder (DS-1037, DS-1099)
       @requirement REQ-01478-1
+      @requirement REQ-01540-1
       - refs metamodel_: model::Metamodel
-      - action_: std::string                 // what of the delta: match
+      - action_: std::string                 // what of the delta: match or changes
       - before_: std::string                 // the folder of the version before
       - after_: std::string                  // the folder of the version after
       - jobs_: std::size_t                   // -j, --jobs: parsed and matched at once; the output is the same
