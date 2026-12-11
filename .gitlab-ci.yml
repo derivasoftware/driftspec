@@ -100,6 +100,12 @@ cpp-test:
     DS_JSON_CHECK: "1"
     # how many test programs run at once (DS-871): one after another, they took 63 s of the job's 83 s
     TEST_JOBS: "2"
+    # then each test program in 50 fresh processes, each in a shuffled order of its own (ci-templates'
+    # .cpp-shuffle-tests, DS-1116): an order-dependent defect like driftdomain's DS-1113 passes the written order; 50
+    # seeds caught that one in 20 of 20 runs. The eight programs over a second a pass (budget's counts among them) run
+    # in the written order only: the other 30 take about 1.9 s a pass, about 50 s for 50 seeds two at a time.
+    SHUFFLE_SEEDS: "50"
+    SHUFFLE_SKIP: "^test_(integration_drift_ds_(api|check|check_budget|emit|exporter|model|scene|service)|jobs_cli|qualification)$"
   # ci-templates' script with its one loop run TEST_JOBS at a time (DS-871). test_integration_drift_ds_check is split
   # in two halves (gtest's own sharding): it took 29 s alone, each of about 100 tests checking the whole design again.
   # Each program writes its own log; they are printed in order after, and the job fails if any failed.
@@ -110,7 +116,7 @@ cpp-test:
     - cmake --build "$BUILD_DIR" --parallel "${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}"
     - |
       set -euo pipefail
-      runs="$BUILD_DIR/test-runs.txt" failed="$BUILD_DIR/test-failed.txt"
+      runs="$BUILD_DIR/test-runs.txt" failed="$BUILD_DIR/tests-failed.txt"
       : > "$runs"; : > "$failed"
       for test_bin in "$BUILD_DIR"/test_*; do
         [ -x "$test_bin" ] && [ -f "$test_bin" ] || continue
@@ -128,7 +134,8 @@ cpp-test:
       export -f run; export BUILD_DIR FAILED="$failed"
       xargs -P "$TEST_JOBS" -L 1 bash -c 'run "$@"' _ < "$runs"
       while read -r test_bin index total; do cat "$BUILD_DIR/$(basename "$test_bin")-$index.log"; done < "$runs"
-      [ ! -s "$failed" ] || { echo "failed:"; cat "$failed"; exit 1; }
+    # the shuffled runs, then what failed in either, listed, and the job failed (DS-1116)
+    - !reference [.cpp-shuffle-tests, script]
   artifacts:
     when: always
     paths:
