@@ -175,13 +175,22 @@ std::vector<Answer> Query::diagrams() const {
   return out;
 }
 
+std::string Query::titleAndNote(const model::Entity& entity) {
+  // what an entity is, in its title, and the note kept with it, marked, so neither is read for the other (REQ-00003-2)
+  const auto title = entity.fields.find("title");
+  const auto note = entity.fields.find("note");
+  std::string detail = title != entity.fields.end() ? title->second : "";
+  if (note != entity.fields.end() && !note->second.empty()) detail += (detail.empty() ? "" : " \u00b7 ") + std::string("note: ") + note->second;
+  return detail;
+}
+
 std::vector<Answer> Query::entities(const std::string& asked) const {
   if (endsWith(asked, "*")) {  // written as a diagram's include writes it: what it takes at any depth (DS-444)
     const Pattern pattern(model_, asked);
     std::vector<Answer> out;
     for (const auto& p : model_.entities())
       if (!p.second.expected && pattern.takes(p.second))
-        out.push_back(entityAnswer(p.second, p.second.fields.count("title") ? p.second.fields.at("title") : ""));
+        out.push_back(entityAnswer(p.second, titleAndNote(p.second)));
     if (out.empty()) return {{"error", asked, "nothing in the model falls under the pattern"}};
     return out;
   }
@@ -191,7 +200,7 @@ std::vector<Answer> Query::entities(const std::string& asked) const {
   std::vector<Answer> out;
   for (const auto& p : model_.entities()) {
     if (p.second.scope != scope || p.second.expected) continue;
-    out.push_back(entityAnswer(p.second, p.second.fields.count("title") ? p.second.fields.at("title") : ""));
+    out.push_back(entityAnswer(p.second, titleAndNote(p.second)));
   }
   return out;
 }
