@@ -457,6 +457,32 @@ diagram MAP_inih {
 drawn, because it is nobody else's. `examples/inih` is a whole library written this way, and
 `examples/c-inih` reads the same library with every procedural drawing, its module map first.
 
+## A note on anything
+
+A `// comment` is for whoever reads the file, and the model does not keep it. A remark the
+model should keep goes in a `note:`, which the body of any entity or member takes: a package,
+a class, a method, an attribute, an enum, a sequence, a loop inside it, a requirement.
+
+```ds
+package shop {
+  module store {
+    enum Size {
+      note: the sizes the warehouse stocks
+      small, large
+    }
+    class Cart {
+      note: one per session; never shared between sessions
+      + add(item: std::string) -> void {
+        note: a second add of the same item raises its count
+      }
+    }
+  }
+}
+```
+
+`ds query <workspace> entities shop@store` shows each note after the entity's title, marked
+`note:`, and `ds export` writes it with the entity's other fields.
+
 ## A name nobody declares
 
 You design what you want to say, and nothing else. A name the design does not declare, in a type,

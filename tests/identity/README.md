@@ -15,5 +15,9 @@ What `tools/identity.py` compares beyond the repository's workspaces:
   cycle through REQ and SREQ, use cases, a cycle entered from outside it at a node not its first by id (rotation), one
   set of ids with many cycles (said once per set), cycles that share an edge, a self-refines (no edge), a use case's
   base nobody declares (expected, no edge). audit had one of each.
+- `probe-notes/`: a `note:` in the body of every kind that has one (DS-255): package, requirement, verification,
+  constraint, use case, interface, operation, module, enum, function, module variable, class, method, attribute,
+  operator, rule, definition, state, sequence, a loop in it, diagram. The corpus had none, so nothing compared how a
+  note is kept, exported and asked for; a frame's was dropped and an enum's did not parse.
 - `gen_synth.py`: writes the large workspace of each run (3,200 classes, a sparse taxonomy, deterministic), so no
   copy of it is kept (DS-361's generator).

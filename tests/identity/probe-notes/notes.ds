@@ -1,0 +1,82 @@
+package shop {
+  note: a package note
+  requirement REQ-00001-1 {
+    title: Carts add
+    note: a requirement note
+    verification VER-00001-1 {
+      title: tests add
+      method: test
+      note: a verification note
+    }
+  }
+  constraint CST-00001-1 {
+    title: fast
+    note: a constraint note
+  }
+  usecase UC-00001-1 buy(x: int) -> int {
+    title: buy
+    note: a usecase note
+    outcome bought: the cart is bought
+  }
+  interface Api {
+    kind: cli
+    note: an interface note
+    operation run(x: int) -> int {
+      note: an operation note
+    }
+  }
+  module store {
+    note: a module note
+    enum Color {
+      note: an enum note
+      red, green
+    }
+    + function total() -> int {
+      note: a function note
+    }
+    + limit: int {
+      note: a module variable note
+    }
+    class Cart <<==>> {
+      note: a class note
+      + add(x: int) -> void {
+        note: a method note
+      }
+      + size: int {
+        note: an attribute note
+      }
+      operator ==(o: Cart) -> bool {
+        note: an operator note
+      }
+      rule small {
+        title: a cart is small
+        for class c
+        holds c.name != ""
+        note: a rule note
+      }
+      definition big(c, x) {
+        title: big
+        if c calls x
+        note: a definition note
+      }
+    }
+    state Cart {
+      note: a state note
+      initial Empty
+      Empty -> Full on add
+    }
+    sequence Cart::add {
+      note: a sequence note
+      self -> self.size()
+      loop each {
+        note: a frame note
+        self -> self.size()
+      }
+    }
+  }
+}
+diagram CL_Shop {
+  kind: class
+  include: shop@*
+  note: a diagram note
+}

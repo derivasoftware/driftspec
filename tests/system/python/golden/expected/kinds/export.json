@@ -2813,6 +2813,13 @@
             "source": "written",
             "type": "name",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
@@ -2839,6 +2846,13 @@
             "name": "language",
             "source": "written",
             "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
             "values": []
           }
         ],
@@ -2906,6 +2920,13 @@
             "name": "parent",
             "source": "written",
             "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
             "values": []
           }
         ],
@@ -3033,6 +3054,13 @@
             "source": "written",
             "type": "text",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [
@@ -3109,6 +3137,13 @@
             "name": "bok",
             "source": "written",
             "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
             "values": []
           }
         ],
@@ -3213,6 +3248,13 @@
             "source": "derived",
             "type": "text",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
@@ -3247,6 +3289,13 @@
             "name": "fails",
             "source": "syntax",
             "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
             "values": []
           }
         ],
@@ -3286,6 +3335,13 @@
           {
             "meaning": "how it is serialised",
             "name": "encoding",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
             "source": "written",
             "type": "text",
             "values": []
@@ -3366,6 +3422,13 @@
             "source": "written",
             "type": "name",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
@@ -3383,6 +3446,13 @@
           {
             "meaning": "what it shows",
             "name": "text",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
             "source": "written",
             "type": "text",
             "values": []
@@ -3477,6 +3547,13 @@
             "name": "values",
             "source": "syntax",
             "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
             "values": []
           }
         ],
@@ -3656,6 +3733,13 @@
             "source": "syntax",
             "type": "text",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [
@@ -3697,6 +3781,13 @@
             "source": "syntax",
             "type": "type",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
@@ -3730,6 +3821,13 @@
             "name": "local.*",
             "source": "syntax",
             "type": "type",
+            "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
             "values": []
           }
         ],
@@ -3857,6 +3955,13 @@
             "source": "derived",
             "type": "names",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
@@ -3934,6 +4039,13 @@
             "source": "derived",
             "type": "text",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
@@ -3975,6 +4087,13 @@
             "name": "rules",
             "source": "syntax",
             "type": "records",
+            "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
             "values": []
           }
         ],
@@ -4121,6 +4240,13 @@
             "source": "syntax",
             "type": "text",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
@@ -4181,6 +4307,13 @@
             "source": "written",
             "type": "text",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
@@ -4225,6 +4358,13 @@
           {
             "meaning": "why it is so",
             "name": "rationale",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
             "source": "written",
             "type": "text",
             "values": []
@@ -4282,6 +4422,13 @@
           {
             "meaning": "what it says, a sentence or two",
             "name": "text",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
             "source": "written",
             "type": "text",
             "values": []
