@@ -197,6 +197,33 @@ module ds {
         tests/integration/drift/ds/exporter/test_facts_export.cpp::TestFactsExport.TheMetamodelSaysWhatIsDerivedOrderedAndProse
     }
 
+    requirement REQ-01477-1 {
+      status: draft
+      @refines SREQ-00006-1
+      title: The exporter shall tell driftcore's ladder what only ds knows of two versions of a design: each entity's declared name, an artefact's lineage across revisions, and the kinds an element may move between
+      text:
+        Learnt from the models the two versions were checked into, one object answers for both. A key's name is the
+        name its entity was declared with, and a key neither version holds is its own name. An entity whose name is an
+        artefact's written with a revision has as its lineage its id with that name written without the revision, so
+        every revision of one artefact in one place shares it (REQ-00004-2 and REQ-00004-1 are REQ-00004); any other
+        entity has none. A kind is related to itself, a function to a method and a package to a module, either way, and
+        to nothing else.
+      rationale:
+        Owner, 2026-12-11 (DS-1037, step 3 of driftcore-delta-roadmap.md §2): the core's ladder names no kind and no
+        language; a tool supplies the words it alone knows. ds already writes an artefact's revision as part of its
+        name (ArtefactName), and its language lets a free function become a method and a package a module.
+      tags: export, delta
+    }
+
+    verification VER-01477-1 {
+      status: draft
+      @requirement REQ-01477-1
+      title: An integration test checks two versions of a design written in ds and confirms the hints learnt from both name each version's class as it was declared, give both revisions of a requirement one lineage and the class none, and relate each kind to itself
+      method: test
+      tests:
+        tests/integration/drift/ds/exporter/test_match_hints_of_two_versions.cpp::TestMatchHintsOfTwoVersions.NamesTheClassOfEachVersionAndGivesBothRevisionsOneLineage
+    }
+
     rule the-exporter-reads-the-model {
       title: no behaviour of the exporter calls what changes the model, so the exporter reads the model and leaves it as it is
       @requirement REQ-00183-1
@@ -244,6 +271,17 @@ module ds {
       - static perspective(category: model::Category) -> driftcore@drift@core::facts::Perspective
       - static place(location: driftcore@drift@core::finding::Location) -> std::string   // file:line:column; "" when nowhere
       - static place(location: driftcore@drift@core::finding::Location, out_text: std::string) -> bool   // the same into a buffer reused; false when nowhere (DS-1056)
+    }
+
+    // What only ds knows when driftcore's ladder matches two versions (DS-1037), learnt from their models.
+    class MatchHints : driftcore@drift@core::delta::IMatchHints {
+      @requirement REQ-01477-1
+      - names_: std::map<std::string, std::string>      // by entity id: the name it was declared with
+      - lineages_: std::map<std::string, std::string>   // by entity id: its artefact name, revision dropped
+      + add(model: model::Model) -> void
+      + name(key: std::string_view, kind: std::string_view) -> std::string
+      + lineage(key: std::string_view, kind: std::string_view) -> std::string
+      + related(kindBefore: std::string_view, kindAfter: std::string_view) -> bool
     }
 
     // The document is written into the sink lent, field after field in byte order; nothing comes back:

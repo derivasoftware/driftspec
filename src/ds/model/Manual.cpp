@@ -36,6 +36,11 @@ std::vector<CommandSpec> Manual::buildCommands() {
        "ds export <workspace> [--with workspace]... [-j N]",
        "the model as JSON: entities, relations, findings and its metamodel",
        {{0, "the model, even with findings"}, {2, "bad usage, or no workspace at the path"}}},
+      {"delta",
+       "ds delta match <before> <after> [-j N]",
+       "two versions of a design compared: which element of the one before is which of the one after, each pair with what found "
+       "it (JSON)",
+       {{0, "matched, even with findings"}, {2, "bad usage, or no workspace at a path"}}},
       {"render",
        "ds render <workspace|ir.json> [diagram] [--with workspace]... [-f html|json|svg|text|cells|ir|layout] [-w N] [-o file] [--embed "
        "[--height N]] [--css "

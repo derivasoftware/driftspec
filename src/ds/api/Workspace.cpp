@@ -1,5 +1,6 @@
 #include "drift/ds/api/Workspace.hpp"
 
+#include "drift/core/delta/Ladder.hpp"
 #include "drift/core/emit/NotImplemented.hpp"
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/facts/FactBase.hpp"
@@ -8,6 +9,7 @@
 #include "drift/ds/check/Report.hpp"
 #include "drift/ds/export/FactsExport.hpp"
 #include "drift/ds/export/JsonExport.hpp"
+#include "drift/ds/export/MatchHints.hpp"
 #include "drift/ds/format/DescriptionFactory.hpp"
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/SequenceTree.hpp"
@@ -67,6 +69,20 @@ void Workspace::reload(const Files& files, bool delta) {
   sink->described("model delta");
   delta_ = sink->result();
   print_ = std::move(now);
+}
+
+std::string Workspace::matchedFrom(const Workspace& before) const {
+  drift::core::facts::FactBase was;
+  drift::core::facts::FactBase now;
+  exporter::FactsExport(before.metamodel_).fill(before.model_, before.specs_, was);
+  exporter::FactsExport(metamodel_).fill(model_, specs_, now);
+  exporter::MatchHints hints;
+  hints.add(before.model_);
+  hints.add(model_);
+  const auto sink = drift::core::emit::SinkFactory::json(true);  // indented, as ds export prints the model
+  drift::core::delta::Ladder(*executor_, hints).match(was, now).emit(*sink);
+  sink->described("correspondence");
+  return sink->result();
 }
 
 drift::core::delta::Print Workspace::printed() const {

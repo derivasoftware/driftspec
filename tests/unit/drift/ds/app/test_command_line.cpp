@@ -38,7 +38,7 @@ TEST_F(TestCommandLine, AWrongCommandLineIsBadUsageAndHelpAndTheVersionAreNot) {
   EXPECT_EQ(run({"ds", "no-such-command"}).code, 2);
   const Ran help = run({"ds", "--help"});
   EXPECT_EQ(help.code, 0);
-  for (const std::string verb : {"check", "export", "render", "query", "manual"})  // every verb, in the order of the factory
+  for (const std::string verb : {"check", "export", "delta", "render", "query", "manual"})  // every verb, in the order of the factory
     EXPECT_NE(help.out.find("  " + verb), std::string::npos) << verb;
   EXPECT_NE(run({"ds", "query", "--help"}).out.find("Exit codes:"), std::string::npos);  // each says its exit codes
   EXPECT_EQ(run({"ds", "--version"}).out, "ds " + drift::ds::model::Metamodel().version() + "\n");

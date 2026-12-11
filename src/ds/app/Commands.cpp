@@ -74,6 +74,34 @@ service::Outcome ExportCommand::run() const {
   return outcome;
 }
 
+// ---- delta match (DS-1037) -----------------------------------------------------------------------------------
+
+std::string DeltaCommand::summary() const { return "compare two versions of a design: which element of one is which of the other"; }
+
+void DeltaCommand::declare(CLI::App& sub) {
+  sub.add_option("action", action_, "match: pair each element of the version before with the one it became")
+      ->required()
+      ->check(CLI::IsMember({"match"}));
+  sub.add_option("before", before_, "the folder of the version before")->required();
+  sub.add_option("after", after_, "the folder of the version after")->required();
+  sub.add_option("-j,--jobs", jobs_,
+                 "parse and match this many at once (default 1, at most the machine's hardware threads); the output is the same")
+      ->check(Jobs::validator());
+}
+
+service::Outcome DeltaCommand::run() const {
+  const std::vector<std::string> was = Disk::specsOf(before_, {});
+  const std::vector<std::string> now = Disk::specsOf(after_, {});
+  for (const auto* specs : {&was, &now}) {
+    const std::string why = Disk::whyNotWorkspaces(*specs);
+    if (!why.empty()) return {"no-workspace", why};
+  }
+  const api::Workspace before = api::Workspace::madeFor(metamodel_, Disk::filesOf(was), api::Output::Model, "", jobs_, "", "", was);
+  const api::Workspace after = api::Workspace::madeFor(metamodel_, Disk::filesOf(now), api::Output::Model, "", jobs_, "", "", now);
+  Output().write(after.matchedFrom(before), "\n");
+  return {"default"};
+}
+
 // ---- render (UC-00002-2) ---------------------------------------------------------------------------------------
 
 std::string RenderCommand::summary() const { return "look at the design: the whole model in the viewer, or one diagram drawn"; }

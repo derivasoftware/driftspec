@@ -65,6 +65,10 @@ class Workspace {
   /// What the last reload changed, as JSON through driftcore's emit (drift::core::delta::ModelDelta); "null" when it
   /// printed nothing.
   const std::string& delta() const { return delta_; }
+  /// Which entity of `before`, another version of the design checked as this one is, is which of this one (DS-1037,
+  /// REQ-01478-1): driftcore's ladder over both models written as facts, with ds's hints, through the executor its
+  /// files are parsed with; the correspondence as indented JSON through emit, each pair with what found it.
+  std::string matchedFrom(const Workspace& before) const;
   /// Run the use case of that name over the design it holds (DS-408), describing into the sink it is lent: the model is
   /// bound once per reload and checked with every step the use cases asked of it so far (a load cannot take more steps
   /// once checked, so one that needs more is bound again from the parsed files, never parsed again).
