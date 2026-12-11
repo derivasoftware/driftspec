@@ -17,8 +17,6 @@
 #include "drift/ds/check/Report.hpp"
 #include "drift/ds/query/Query.hpp"
 #include "drift/ds/render/Look.hpp"
-#include "drift/ds/scene/Document.hpp"
-#include "drift/ds/scene/Map.hpp"
 
 namespace drift {
 namespace ds {
@@ -26,34 +24,6 @@ namespace format {
 
 /// Each description refers to the document it is given, which outlives it: DescriptionFactory makes them, and
 /// nobody else names one (DS-398).
-
-/// The scene, for the viewer (ds render -f json, and the scene inside the viewer's page): every record an array
-/// whose columns "fields" names, and a node, a behaviour or a link named by its index, so the document says how
-/// to read itself. The keys of the one record with keys, the document itself, are written in byte order.
-class SceneDescription : public drift::core::format::ADescription {
- public:
-  explicit SceneDescription(const scene::SceneDocument& document);
-  std::string name() const override;
-
- private:
-  void say(drift::core::emit::ISink& out_sink) const override;
-  /// The index of a node, of a requirement; -1 when there is none.
-  int node(const std::string& id) const;
-  int requirement(const std::string& id) const;
-  /// The index of the behaviour a sequence is (X::sequence or X::sequence/scenario), landed where the map
-  /// says; -1 when none.
-  int behaviourOf(const std::string& sequence) const;
-  /// A box as its four whole numbers: x, y, w, h.
-  static void box(const drift::core::layout::Box& b, drift::core::emit::ISink& out_sink);
-  static void texts(const std::vector<std::string>& texts, drift::core::emit::ISink& out_sink);
-  static void pairs(const std::vector<std::pair<std::string, std::string>>& pairs, drift::core::emit::ISink& out_sink);
-
-  const scene::SceneDocument& document_;
-  std::map<std::string, int> nodeAt_;         ///< each node's index
-  std::map<std::string, int> behaviourAt_;    ///< "subject / scenario" -> its index
-  std::map<std::string, int> requirementAt_;  ///< each requirement's index
-  scene::Map landing_;                        ///< where a link's sequence lands: the behaviour it is
-};
 
 /// A check's report, said once in both halves (DS-399). As structure, one record of its findings and counts, the
 /// one shape every program reads (ds check --json, the api, and the browser's answer, which carries it as one of

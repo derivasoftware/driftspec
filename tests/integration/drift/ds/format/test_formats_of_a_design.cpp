@@ -62,7 +62,7 @@ class TestFormatsOfADesign : public ::testing::Test {
 class TestSceneFormatsOfADesign : public TestFormatsOfADesign {};
 
 TEST_F(TestSceneFormatsOfADesign, EachFormatFoundByItsNameWritesTheSceneOfTheDesign) {
-  const drift::ds::scene::SceneDocument scene = drift::ds::scene::Scene(model, metamodel).build();
+  const drift::core::scene::SceneDocument scene = drift::ds::scene::Scene(model, metamodel).build();
   const auto sink = drift::core::emit::SinkFactory::of("json", false);  // the technology found by its name (DS-398)
   drift::ds::format::DescriptionFactory::scene(scene)->describe(*sink);
   const std::string written = sink->result();

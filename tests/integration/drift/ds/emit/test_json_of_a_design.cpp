@@ -83,7 +83,7 @@ TEST_F(TestJsonOfADesign, EveryWriterLentACheckedSinkWritesWhatNlohmannWrote) {
       drift::core::emit::JsonSink sink(pretty, true);
       exporter.render(model, sink);
       asNlohmannWrites(sink.result(), pretty, loaded.name + " export");
-      const drift::ds::scene::SceneDocument scene = drift::ds::scene::Scene(model, metamodel()).build();
+      const drift::core::scene::SceneDocument scene = drift::ds::scene::Scene(model, metamodel()).build();
       drift::ds::format::DescriptionFactory::scene(scene)->describe(sink);
       asNlohmannWrites(sink.result(), pretty, loaded.name + " scene");
       const drift::ds::check::Report report = drift::ds::check::Report::of(model, metamodel());

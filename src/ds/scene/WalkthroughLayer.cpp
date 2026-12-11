@@ -9,13 +9,13 @@ namespace drift {
 namespace ds {
 namespace scene {
 
-WalkthroughLayer::WalkthroughLayer(const model::Model& model, const Map& /*map*/) : model_(model) {}
+WalkthroughLayer::WalkthroughLayer(const model::Model& model, const drift::core::scene::Map& /*map*/) : model_(model) {}
 
-void WalkthroughLayer::decorate(SceneDocument& out_document) {
+void WalkthroughLayer::decorate(drift::core::scene::SceneDocument& out_document) {
   for (const auto& w : model::Walkthroughs::of(model_)) {
-    WalkView view{w.name, w.title, {}};
+    drift::core::scene::WalkView view{w.name, w.title, {}};
     for (const auto& s : w.steps) {
-      WalkStepView step;
+      drift::core::scene::WalkStepView step;
       step.title = s.title;
       step.diagram = s.diagram.empty() ? s.show : model::Identity(s.diagram).diagramName();
       // a step that shows a sequence replays its behaviour, along the scenario it names

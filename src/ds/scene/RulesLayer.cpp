@@ -8,7 +8,7 @@ namespace drift {
 namespace ds {
 namespace scene {
 
-RulesLayer::RulesLayer(const model::Model& model, const model::Metamodel& metamodel, const Map& map)
+RulesLayer::RulesLayer(const model::Model& model, const model::Metamodel& metamodel, const drift::core::scene::Map& map)
     : model_(model), metamodel_(metamodel), map_(map) {}
 
 // The rules and the definitions, each placed in the node it is written in, with what breaks it placed on
@@ -23,11 +23,11 @@ std::string RulesLayer::place(std::string id) const {
   }
 }
 
-void RulesLayer::decorate(SceneDocument& out_document) {
+void RulesLayer::decorate(drift::core::scene::SceneDocument& out_document) {
   for (const auto& pair : model_.entities()) {
     const model::Entity& e = pair.second;
     if (e.expected || (e.kind != model::Kind::Rule && e.kind != model::Kind::Definition)) continue;
-    RuleView r;
+    drift::core::scene::RuleView r;
     r.id = e.id;
     r.kind = metamodel_.nameOf(e.kind);
     r.name = e.name;
@@ -44,7 +44,7 @@ void RulesLayer::decorate(SceneDocument& out_document) {
     const auto broken = model_.breaches().find(e.id);
     if (broken != model_.breaches().end())
       for (const auto& b : broken->second) {
-        BreachView v;
+        drift::core::scene::BreachView v;
         v.node = b.bindings.empty() ? r.scope : place(b.bindings.front().second);
         for (const auto& w : b.witness)
           if (v.to.empty() && model_.find(w.second)) v.to = place(w.second);

@@ -28,7 +28,7 @@ class TestSceneOrderOfModules : public ::testing::Test {
     drift::ds::bind::Binder binder(model, metamodel);
     binder.bind(parser.parseText("order.ds", text));
     drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
-    const drift::ds::scene::SceneDocument doc = drift::ds::scene::Scene(model, metamodel).build();
+    const drift::core::scene::SceneDocument doc = drift::ds::scene::Scene(model, metamodel).build();
     std::vector<std::string> out;
     for (const auto& n : doc.nodes)
       if (n.parent == "p" && n.kind == "module") out.push_back(n.id);
