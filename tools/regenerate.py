@@ -28,7 +28,7 @@ class Regenerate:
     GENERATIONS = (
         (["--only", "artefacts", "--class", "ArtefactChecks", "--codes", "W-REQ-NO-VERIFICATION,W-VER-NO-TEST"],
          ("src/ds/model/MetamodelArtefacts.cpp", "include/drift/ds/check/ArtefactChecks.hpp", "src/ds/check/ArtefactChecks.cpp")),
-        (["--only", "logic", "--class", "RuleChecks", "--codes", "W-DEFINITION-NO-CASE"],  # DS-1087
+        (["--only", "logic", "--class", "RuleChecks", "--codes", "W-DEFINITION-NO-CASE,W-RULE-NO-CLAIM"],  # DS-1087, DS-1088
          ("include/drift/ds/check/RuleChecks.hpp", "src/ds/check/RuleChecks.cpp")),
     )
     FILES = tuple(f for _, files in GENERATIONS for f in files)

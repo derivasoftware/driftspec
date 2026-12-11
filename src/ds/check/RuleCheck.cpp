@@ -41,23 +41,12 @@ void RuleCheck::checkRules() {
   for (const auto& r : model_->index().ofKind("constrained-by")) linked.insert(r.from);
   for (const auto& pair : model_->entities()) {
     const model::Entity& e = pair.second;
-    if (e.expected) continue;
-    if (e.kind == model::Kind::Rule) {
-      if (!linked.count(e.id))
-        context_->report(context_->metamodel().finding(
-            model::Code::W_RULE_NO_REQUIREMENT,
-            e.id + " answers to no requirement or constraint: write @requirement <ID> or @constraint <ID>", e.location, e.id));
-      const auto f = model_->formulas().find(e.id);
-      const std::size_t claims = f == model_->formulas().end() ? 0 : f->second.claims.size();
-      if (claims != 1)
-        context_->report(context_->metamodel().finding(model::Code::W_RULE_NO_CLAIM,
-                                                       e.id + (claims ? " says more than one claim: write one holds or one never"
-                                                                      : " says neither what holds nor what must never happen"),
-                                                       e.location, e.id));
-    }
+    if (e.expected || e.kind != model::Kind::Rule || linked.count(e.id)) continue;
+    context_->report(context_->metamodel().finding(
+        model::Code::W_RULE_NO_REQUIREMENT, e.id + " answers to no requirement or constraint: write @requirement <ID> or @constraint <ID>",
+        e.location, e.id));
   }
-  // W-DEFINITION-NO-CASE: generated from the driftspec domain (DS-596, DS-1087); W-RULE-NO-CLAIM stays here until the
-  // domain counts claims as ds does (DS-1088)
+  // W-DEFINITION-NO-CASE and W-RULE-NO-CLAIM: generated from the driftspec domain (DS-596; DS-1087, DS-1088)
   std::vector<drift::core::finding::Finding> generated;
   RuleChecks::run(*context_, generated);
   for (auto& f : generated) context_->report(std::move(f));
