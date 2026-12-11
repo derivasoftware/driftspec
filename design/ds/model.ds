@@ -101,6 +101,7 @@ module ds {
       tags: findings, model
       status: approved
       @refines SREQ-00002-1
+      @class driftcore@drift@core::finding::Finding
       title: A finding about an entity shall name it by identity as its subject, and a finding about a file or a word shall name none
       text:
         Each finding carries a subject: the identity of the entity it is about, so a door attaches it to that entity by
@@ -319,6 +320,8 @@ module ds {
     requirement REQ-00001-1 {
       status: approved
       @refines SREQ-00001-1
+      @class driftcore@drift@core::finding::Finding
+      @class driftcore@drift@core::finding::Location
       title: The model shall hold one entity per identity, letting a declaration take the place of the expected node that preceded it
       text:
         Declaring an identity the model does not hold adds it. Declaring one
@@ -775,6 +778,8 @@ module ds {
       tags: architecture, model, findings
       status: approved
       @refines REQ-00079-2
+      @class driftcore@drift@core::finding::Catalogue
+      @class driftcore@drift@core::finding::CodeRow
       title: Every finding shall be made from its code by the metamodel, which reads its printed code and its severity from the catalogue
       text:
         A finding is made by Metamodel::finding from a Code, the message and where it is: the catalogue's row for
@@ -799,6 +804,9 @@ module ds {
       tags: architecture, model, findings
       status: approved
       @refines REQ-00079-2
+      @class driftcore@drift@core::finding::SeverityId
+      @class driftcore@drift@core::finding::SeverityRow
+      @class driftcore@drift@core::finding::SeverityTable
       title: What a severity means shall be a row of the metamodel's severity table, which every reader asks
       text:
         driftcore@drift@core::finding::SeverityId is a value, and its row says its printed name, whether a finding of it fails the check, whether it
@@ -1118,6 +1126,8 @@ module ds {
     requirement REQ-00079-2 {
       status: approved
       @refines SREQ-00014-1
+      @class driftcore@drift@core::finding::Catalogue
+      @class driftcore@drift@core::finding::CodeRow
       title: The metamodel shall describe how each kind is written with a minimal example that checks clean, the catalogue of finding codes and the annotations, and the manual shall present them with the commands
       text:
         Every kind of the metamodel says how it is written and gives an
@@ -2160,40 +2170,4 @@ module ds {
     }
   }
 }
-}
-
-// The part of driftcore's memory (drift::core::memory) that driftspec names: the table that keeps each name once
-// (DS-764). The design of memory is driftcore's; check_core_surface keeps these names in it.
-package driftcore {
-  package drift {
-    module core {
-      module memory {
-        class Strings {
-          + intern(text: std::string_view) -> NameId
-          + find(text: std::string_view) -> NameId
-          + view(id: NameId) -> std::string_view
-        }
-      }
-      // what Specs takes of driftcore's workspace (DS-1005): the roots, the file's root, the folder rule (DS-1012) and
-      // the one root-prefix splitter
-      module workspace {
-        dataclass Root {
-          + name: std::string
-          + folder: std::string
-        }
-        class Workspace {
-          + Workspace(roots: std::vector<Root>) fails InvalidArgument
-          + static normalFolder(folder: std::string) -> std::filesystem::path
-          + rootOf(path: std::string) -> std::optional<std::size_t>
-        }
-        dataclass Qualified {
-          + root: std::string
-          + local: std::string
-        }
-        class QualifiedNames {
-          + static split(written: std::string) -> Qualified
-        }
-      }
-    }
-  }
 }

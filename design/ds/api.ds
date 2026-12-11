@@ -720,6 +720,7 @@ module ds {
   requirement REQ-00085-2 {
     status: approved
     @refines SREQ-00015-1
+    @method driftcore@drift@core::parse::Parser::expectedAt
     title: The engine shall take a workspace as text, the buffers an editor holds included, and give back the JSON of the command line
     text:
       A workspace is a map from each file's path to its text, saved or not. check gives
@@ -1176,25 +1177,4 @@ module ds {
   }
 
 }
-}
-
-// The part of driftcore's exec (drift::core::exec) that driftspec names: the executor a workspace parses its files
-// through, and the factory that makes it. The design of exec is driftcore's; check_core_surface keeps these names in it.
-package driftcore {
-  package drift {
-    module core {
-      module exec {
-        class IExecutor {
-          + abstract forEach(n: std::size_t, unit: IUnit) -> void
-          + abstract jobs() -> std::size_t
-        }
-        class IUnit {
-          + abstract run(i: std::size_t, worker: std::size_t) -> void
-        }
-        class ExecutorFactory {
-          + static of(jobs: std::size_t) -> std::unique_ptr<IExecutor>
-        }
-      }
-    }
-  }
 }

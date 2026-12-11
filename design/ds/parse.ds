@@ -13,6 +13,12 @@ module ds {
   requirement REQ-00008-2 {
     status: approved
     @refines SREQ-00001-1
+    @class driftcore@drift@core::parse::Language
+    @class driftcore@drift@core::parse::ParsedFile
+    @class driftcore@drift@core::parse::Parser
+    @class driftcore@drift@core::parse::Span
+    @class driftcore@drift@core::parse::TreeReader
+    @module driftcore@drift@core::parse
     title: The parser shall read every .ds file under a directory into a tree, in any order, marking the files that do not parse or are not UTF-8
     text:
       A directory is walked recursively; every .ds file is read whole and
@@ -40,6 +46,8 @@ module ds {
     tags: text, encoding
     status: approved
     @refines REQ-00008-2
+    @class driftcore@drift@core::text::Utf8
+    @method driftcore@drift@core::parse::Parser::parseText
     title: driftcore's text, as the parser uses it, shall find the first byte of a text that is not part of a well-formed UTF-8 character
     text:
       UTF-8 as the Unicode standard writes it (table 3-7): ASCII and every well-formed character of two, three
@@ -62,6 +70,8 @@ module ds {
   requirement REQ-00080-1 {
     status: approved
     @refines SREQ-00002-1
+    @class driftcore@drift@core::parse::ParsedFile
+    @method driftcore@drift@core::parse::Parser::expectedAt
     title: The parser shall say where a syntax error sits and what the grammar takes there
     text:
       The detail of a syntax error names the declaration it is in (in a
@@ -114,6 +124,7 @@ module ds {
     tags: architecture, parse
     status: approved
     @refines REQ-00008-2
+    @module driftcore@drift@core::parse
     title: The parser shall read the syntax of a file and know nothing of the model
     text:
       Parsing reads text into a tree, says where a syntax error is and what the grammar takes there, and reads a
@@ -137,6 +148,7 @@ module ds {
     tags: architecture, parse
     status: approved
     @refines REQ-00008-2
+    @module driftcore@drift@core::parse
     title: Every operation of parse shall be a member of the class whose responsibility it is
     text:
       Reading a text into a tree is the Parser's, finding and describing the first syntax error is the
@@ -240,6 +252,7 @@ module ds {
         status: approved
         category: language
         bok: BOK-00004-1
+        @class driftcore@drift@core::parse::Parser
         title: Every file shall be braces that enclose one thing per line, // always a comment, a field value to the end of its line, multiline text by indentation
         rationale: R7: one shape for every construct, readable without a parser in the head.
       }
@@ -261,88 +274,4 @@ module ds {
   }
 
 }
-}
-
-// The part of driftcore's parse (drift::core::parse) that driftspec names: its types, their public
-// operations, its functions and the failures they say, as a consumer may know them; no sequence, no rule and
-// nothing private. The design of parse itself is driftcore's; driftcore's tools/check_core_surface.py keeps every name
-// here in it.
-package driftcore {
-  package drift {
-    module core {
-      module parse {
-        @requirement REQ-00008-2
-        @requirement REQ-00176-1                 // parse reads syntax and knows no model (DS-374)
-        @requirement REQ-00177-1                 // every operation of parse is a member of a class (DS-374)
-
-        dataclass ParsedFile {                   // one file read: its path, text, tree and whether it parsed
-          @requirement REQ-00008-2
-          @requirement REQ-00080-1
-          + path: std::string
-          + text: std::string
-          + owns tree: std::shared_ptr<TSTree>
-          + hasSyntaxErrors: bool
-          + hasEncodingError: bool               // a byte that is not part of a UTF-8 character: read no further (DS-411)
-          + errorLine: int                       // where it stops parsing, or its first byte that is not UTF-8
-          + errorColumn: int                     // counted in bytes, from 1
-          + errorDetail: std::string             // where it sits and what the grammar takes there (REQ-00080-1), or the byte
-          + shares language: std::shared_ptr<const Language>   // the language it was read in: DriftSpec's (DS-649)
-        }
-
-        // a language the core reads, handed to it by the tool: driftspec hands DriftSpec (parse::DriftSpecLanguage)
-        dataclass Language {
-          @requirement REQ-00008-2
-          + grammar: TSLanguage
-          + extension: std::string
-          + fields: std::vector<std::string>
-          + places: std::vector<std::pair<std::string, std::string>>
-          + elsewhere: std::string
-          + symbolWords: std::optional<std::vector<std::pair<std::string, std::string>>>   // DriftSpec hands + - #, "@annotation" and "key: value" (DS-652, DS-614)
-        }
-
-        class Parser {                           // the tree-sitter parser with the language it is handed
-          @requirement REQ-00008-2
-          @requirement REQ-00012-1
-          @constraint CST-00007-1
-          + Parser(language: std::shared_ptr<const Language>)
-          + language() -> TSLanguage             // the grammar it reads with; a parsed file carries it in its tree (DS-374)
-          + parseAll(texts: std::vector<std::pair<std::string, std::string>>) -> std::vector<ParsedFile>   // a workspace's files in one call, in one thread (driftcore REQ-00400-1)
-          + parseAll(texts: std::vector<std::pair<std::string, std::string>>, executor: driftcore@drift@core::exec::IExecutor) -> std::vector<ParsedFile>   // through an executor of N jobs, the same files (driftcore REQ-00520-1)
-          + parseText(path: std::string, text: std::string) -> ParsedFile {   // a text that is not UTF-8 is read no further (DS-411)
-            @requirement REQ-00201-2                 // where the text stops being UTF-8, asked of driftcore's text (DS-602)
-            @requirement REQ-00178-2                 // text is used here and uses nothing of driftspec
-            @requirement REQ-00179-2                 // text answers from what it is given
-          }
-          + parseFile(path: std::string) -> ParsedFile
-          + parseDirectory(directory: std::string) -> std::vector<ParsedFile>
-          + expectedAt(text: std::string, line: int, column: int) -> std::vector<std::string> {
-            @requirement REQ-00085-2                 // what the grammar takes at a place: what an editor completes with
-            @requirement REQ-00080-1                 // and what a syntax error says the place takes
-          }
-        }
-
-        dataclass Span {                         // where a node is written in its file: lines and columns from 1, its end included
-          @requirement REQ-00008-2
-          + line: int
-          + column: int
-          + endLine: int
-          + endColumn: int
-        }
-
-        class TreeReader {                       // the syntax tree of one parsed file, read; it knows no model (DS-354)
-          @requirement REQ-00008-2
-          + TreeReader(file: ParsedFile)
-          + static is(node: TSNode, type: char) -> bool
-          + child<Field>(node: TSNode, field: Field) -> TSNode           // Field: driftspec's parse::Field
-          + childrenNamed<Field>(node: TSNode, field: Field) -> std::vector<TSNode>
-          + fieldText<Field>(node: TSNode, field: Field) -> std::string
-          + textOf(node: TSNode) -> std::string
-          + static spanOf(node: TSNode) -> Span
-          + root() -> TSNode
-          + file() -> ParsedFile
-          + language() -> TSLanguage                  // the grammar the file was parsed with, as its tree carries it (DS-374)
-        }
-      }
-    }
-  }
 }

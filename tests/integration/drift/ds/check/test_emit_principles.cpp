@@ -69,7 +69,7 @@ TEST_F(TestEmitPrinciples, ADoorThatBuildsTheJsonSinkIsTold) {
 
 TEST_F(TestEmitPrinciples, ASinkThatKnowsTheModelIsTold) {
   const std::vector<std::string> rules =
-      broken({{"ds/emit.ds", "        class JsonSink : ISink {", "          - refs model_: driftspec@drift@ds::model::Model\n"}});
+      broken({{"driftcore:ds/emit.ds", "    class JsonSink : ISink {", "      - refs model_: driftspec@drift@ds::model::Model\n"}});
   EXPECT_TRUE(has(rules, emitAlone));
   EXPECT_FALSE(has(rules, throughInterface));
 }
