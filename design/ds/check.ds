@@ -1713,6 +1713,9 @@ module ds {
       }
       - static reqNoVerification(context: Context, verifies_to: std::unordered_set<std::string_view>, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static verNoTest(context: Context, v: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      // an approved constraint no verification verifies and no rule of one claim governs (DS-110, DS-430, DS-1108)
+      - static cstNoVerification(context: Context, governs_one: std::unordered_set<std::string_view>, verifies_to: std::unordered_set<std::string_view>, c: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static piecesOutsideQuotes(t: std::string_view, sep: std::string_view) -> std::size_t   // a rule's claims, counted as W-RULE-NO-CLAIM counts them (DS-1088)
       - static refinesCycle(context: Context, index: model::Index, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
         @requirement REQ-00118-1     // a requirement's refines that come back to it (DS-596)
       }

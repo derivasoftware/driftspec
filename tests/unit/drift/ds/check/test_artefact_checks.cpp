@@ -50,6 +50,25 @@ std::vector<std::string> cycles(const std::string& text) {
   return said;
 }
 
+/// The subjects of `code` ArtefactChecks::run says over a workspace checked here, so each annotation is linked.
+std::set<std::string> linkedSubjects(const std::string& text, const std::string& code) {
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  const auto file = parser.parseText("a.ds", text);
+  EXPECT_FALSE(file.hasSyntaxErrors) << file.errorDetail;
+  binder.bind(file);
+  drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  const drift::ds::check::Context context(model, metamodel);
+  std::vector<drift::core::finding::Finding> out;
+  drift::ds::check::ArtefactChecks::run(context, out);
+  std::set<std::string> said;
+  for (const auto& f : out)
+    if (f.code == code) said.insert(f.subject);
+  return said;
+}
+
 const char* const kShop =
     "package shop {\n"
     "  requirement REQ-00001-1 {\n"
@@ -81,6 +100,70 @@ TEST(TestArtefactChecks, AnApprovedRequirementNothingVerifiesIsFoundAndAVerified
   EXPECT_TRUE(codes.count({"W-REQ-NO-VERIFICATION", "REQ-00001-1"}));
   EXPECT_FALSE(codes.count({"W-REQ-NO-VERIFICATION", "REQ-00002-1"}));  // VER-00002-1 verifies it
   EXPECT_FALSE(codes.count({"W-REQ-NO-VERIFICATION", "REQ-00003-1"}));  // a draft owes nothing yet
+}
+
+TEST(TestArtefactChecks, AnApprovedConstraintNoVerificationAndNoRuleOfOneClaimChecksIsFound) {
+  // DS-1108, the constraints of tests/identity/probe-cst: a verification checks one, a rule of one holds or one never
+  // checks one, a draft owes nothing; a rule of two claims or none, a class writing holds:, and nothing check none
+  const auto unchecked = linkedSubjects(R"(package p {
+  constraint CST-00001-1 {
+    status: approved
+  }
+  verification VER-00001-1 {
+    method: review
+    @constraint CST-00001-1
+  }
+  constraint CST-00002-1 {
+    status: approved
+  }
+  constraint CST-00003-1 {
+    status: approved
+  }
+  constraint CST-00004-1 {
+    status: approved
+  }
+  constraint CST-00005-1 {
+    status: approved
+  }
+  constraint CST-00006-1 {
+    status: draft
+  }
+  constraint CST-00007-1 {
+    status: approved
+  }
+  constraint CST-00008-1 {
+    status: approved
+  }
+  module m {
+    class Box {
+      @constraint CST-00005-1
+      holds: c.name != ""
+      rule one {
+        @constraint CST-00002-1
+        for class c
+        holds c.name != ""
+      }
+      rule two {
+        @constraint CST-00003-1
+        for class c
+        holds c.name != ""
+        holds c.name != "x"
+      }
+      rule none {
+        @constraint CST-00004-1
+        for class c
+      }
+      rule nev {
+        @constraint CST-00008-1
+        for class c
+        never c.name = ""
+      }
+    }
+  }
+}
+)",
+                                        "W-CST-NO-VERIFICATION");
+  EXPECT_EQ(unchecked, (std::set<std::string>{"CST-00003-1", "CST-00004-1", "CST-00005-1", "CST-00007-1"}));
 }
 
 TEST(TestArtefactChecks, AVerificationByTestThatNamesNoTestsIsFoundAndOneByReviewIsNot) {

@@ -26,7 +26,7 @@ class Regenerate:
     # each generation: what it is generated with (the module, the class and the codes; the MR that changes them says so
     # here) and the files of ds's tree it keeps (a module's tables only where ds reads them)
     GENERATIONS = (
-        (["--only", "artefacts", "--class", "ArtefactChecks", "--codes", "W-REQ-NO-VERIFICATION,W-VER-NO-TEST,E-REFINES-CYCLE,E-INHERITANCE-CYCLE,W-PARENT-IGNORED"],  # cycles, bind-time: DS-596
+        (["--only", "artefacts", "--class", "ArtefactChecks", "--codes", "W-REQ-NO-VERIFICATION,W-VER-NO-TEST,E-REFINES-CYCLE,E-INHERITANCE-CYCLE,W-PARENT-IGNORED,W-CST-NO-VERIFICATION"],  # cycles, bind-time: DS-596; DS-1108
          ("src/ds/model/MetamodelArtefacts.cpp", "include/drift/ds/check/ArtefactChecks.hpp", "src/ds/check/ArtefactChecks.cpp")),
         (["--only", "logic", "--class", "RuleChecks", "--codes", "W-DEFINITION-NO-CASE,W-RULE-NO-CLAIM,W-RULE-NO-REQUIREMENT"],  # DS-1087, DS-1088
          ("include/drift/ds/check/RuleChecks.hpp", "src/ds/check/RuleChecks.cpp")),
