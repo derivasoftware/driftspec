@@ -112,9 +112,16 @@ TEST_F(TestWorkspaceUseCases, AReloadSaysWhatChangedSinceTheVersionBeforeIt) {
   EXPECT_NE(delta.find("\"entities\":{\"added\":[\"p@m::C\"],\"changed\":[]"), std::string::npos) << delta;
   EXPECT_NE(delta.find("\"from\":\"p@m\",\"kind\":\"contains\",\"qualifier\":\"\",\"to\":\"p@m::C\""), std::string::npos) << delta;
   workspace.reload(grown);
-  EXPECT_EQ(workspace.delta(),
-            "{\"entities\":{\"added\":[],\"changed\":[],\"moved\":[],\"removed\":[]},\"findings\":{\"added\":[],"
-            "\"removed\":[]},\"relations\":{\"added\":[],\"removed\":[]}}");
+  // nothing changed, in either of driftcore's delta shapes: the pin's, and main's since DS-1040, whose findings say
+  // which changed too; CI builds both (cpp-pinned at the pin, cpp-test at main) until the pin moves
+  const std::string same = workspace.delta();
+  EXPECT_TRUE(same ==
+                  "{\"entities\":{\"added\":[],\"changed\":[],\"moved\":[],\"removed\":[]},\"findings\":{\"added\":[],"
+                  "\"removed\":[]},\"relations\":{\"added\":[],\"removed\":[]}}" ||
+              same ==
+                  "{\"entities\":{\"added\":[],\"changed\":[],\"moved\":[],\"removed\":[]},\"findings\":{\"added\":[],"
+                  "\"changed\":[],\"removed\":[]},\"relations\":{\"added\":[],\"removed\":[]}}")
+      << same;
   workspace.reload(files, false);
   EXPECT_EQ(workspace.delta(), "null");
   drift::ds::api::Workspace longLived(useCases);
