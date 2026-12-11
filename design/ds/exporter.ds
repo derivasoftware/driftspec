@@ -398,6 +398,9 @@ package driftcore {
         class ModelDelta {
           + emit(sink: driftcore@drift@core::emit::ISink) -> void
         }
+        class Correspondence {   // which entity of one version is which of the next, as the ladder pairs them (DS-1099)
+          + followed(before: std::string_view) -> std::optional<std::string_view>
+        }
       }
     }
   }
