@@ -1,5 +1,3 @@
-#include <algorithm>
-#include <cctype>
 #include <functional>
 #include <map>
 #include <regex>
@@ -94,13 +92,9 @@ void UseCaseContracts::checkUseCases() {
     }
     return nullptr;
   };
-  // a type as the idea it commits to, as W-INTERFACE-SIGNATURE reads it: the whole written type without its qualifiers
-  // and its spaces, never the name after its last :: (DS-1105: vector<string> and set<string> both read "string>")
-  const auto idea = [](const std::string& text) {
-    std::string out = model::WrittenType(text).unqualified();
-    out.erase(std::remove_if(out.begin(), out.end(), [](unsigned char c) { return std::isspace(c) != 0; }), out.end());
-    return out;
-  };
+  // a type as the idea it commits to, as W-INTERFACE-SIGNATURE reads it: the whole written type, never the name after
+  // its last :: (DS-1105: vector<string> and set<string> both read "string>")
+  const auto idea = [](const std::string& text) { return model::WrittenType(text).idea(); };
   const auto signature = [&idea](const model::Entity& e) {
     std::string out = "(";
     for (size_t i = 0; i < e.params.size(); ++i) out += (i ? ", " : "") + idea(e.params[i].type);

@@ -466,6 +466,7 @@ module ds {
       - text_: std::string
       + WrittenType(text: std::string)
       + unqualified() -> std::string            // std::vector<model::Entity> is vector<Entity>
+      + idea() -> std::string                   // unqualified and with no space: what a contract compares (DS-1105)
       - static inWord(c: char) -> bool
       - static startsName(c: char) -> bool
     }
