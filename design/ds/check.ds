@@ -2391,17 +2391,3 @@ module ds {
   }
 }
 }
-
-// The part of driftcore's memory (drift::core::memory) that driftspec names: the rules' facts keep a relation as a Csr
-// and a kind as a Bitset over ids, built from Columns. The design of memory is driftcore's; check_core_surface keeps
-// these names in it.
-package driftcore {
-  package drift {
-    module core {
-      module memory {
-        class Csr
-        class Bitset
-      }
-    }
-  }
-}

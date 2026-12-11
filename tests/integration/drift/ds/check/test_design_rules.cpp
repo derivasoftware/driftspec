@@ -48,8 +48,8 @@ TEST_F(TestDesignRules, TheRuleCheckAloneFindsWhatEveryStepFindsInABrokenEmitter
 
 /// driftspec's design is read with driftcore's beside it (DS-975): a rule ds's design writes about driftcore is decided
 /// by what driftcore's own design states. driftcore declares its memory's Arena, Region and Block, which depend on each
-/// other; driftspec's copy of driftcore's memory holds none of them (Strings, Csr and Bitset, none depending on
-/// another), so with driftcore not read the rule would find nothing.
+/// other; driftspec's design declares nothing of driftcore's memory since its copy went (DS-949), so with driftcore
+/// not read the rule would find nothing.
 TEST_F(TestDesignRules, ARuleAboutDriftcoreIsDecidedByWhatDriftcoresOwnDesignStates) {
   const auto broken = DesignRules::broken({{"ds/emit.ds", "module ds {",
                                             "  rule test-memory-keeps-to-itself {\n"
