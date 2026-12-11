@@ -10,6 +10,7 @@
 #include "drift/ds/check/ArtefactChecks.hpp"
 #include "drift/ds/check/Evaluator.hpp"
 #include "drift/ds/check/Steps.hpp"
+#include "drift/ds/check/StructureChecks.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 
@@ -30,8 +31,9 @@ StructureCheck::StructureCheck(const Context& context)
 std::vector<drift::core::finding::Finding> StructureCheck::check() {
   found_.clear();
   checkOwnershipCycles();
-  checkCycles("refines", model::Code::E_REFINES_CYCLE, "refines");
-  checkCycles("inherits", model::Code::E_INHERITANCE_CYCLE, "derives from");
+  // E-REFINES-CYCLE and E-INHERITANCE-CYCLE: generated from the driftspec domain (DS-596): a class's here, a
+  // requirement's and a use case's in ArtefactChecks (checkArtefacts)
+  StructureChecks::run(*context_, found_);
   checkRefinesUpward();
   checkSatisfiesHome();
   checkArtefacts();
@@ -85,40 +87,6 @@ void StructureCheck::checkOwnershipCycles() {
   for (const auto& pair : owns) {
     if (!done.count(pair.first)) walk(pair.first);
   }
-}
-
-// A requirement that refines itself through others, a class that derives from itself: a chain of the relation
-// that comes back to where it starts is a contradiction between written things (DS-214). Reported once per cycle.
-void StructureCheck::checkCycles(const std::string& relation, model::Code code, const std::string& verb) {
-  std::map<std::string, std::vector<std::pair<std::string, drift::core::finding::Location>>> next;
-  for (const auto& r : model_->index().ofKind(relation)) {
-    const model::Entity* to = model_->find(r.to);
-    if (!to || to->expected || r.from == r.to) continue;
-    next[r.from].push_back({r.to, r.location});
-  }
-  std::set<std::string> reported, done, onPath;
-  std::vector<std::string> path;
-  std::function<void(const std::string&)> walk = [&](const std::string& node) {
-    path.push_back(node);
-    onPath.insert(node);
-    for (const auto& edge : next[node]) {
-      if (onPath.count(edge.first)) {
-        std::vector<std::string> cycle(std::find(path.begin(), path.end(), edge.first), path.end());
-        std::vector<std::string> key = cycle;
-        std::sort(key.begin(), key.end());
-        if (reported.insert(join(key, "|")).second)
-          found_.push_back(context_->metamodel().finding(code, "a cycle: " + join(cycle, " " + verb + " ") + " " + verb + " " + edge.first,
-                                                         edge.second, cycle.front()));  // the subject: where the sentence starts the cycle
-      } else if (!done.count(edge.first)) {
-        walk(edge.first);
-      }
-    }
-    onPath.erase(node);
-    path.pop_back();
-    done.insert(node);
-  };
-  for (const auto& pair : next)
-    if (!done.count(pair.first)) walk(pair.first);
 }
 
 // A requirement refines one written further down the containment axis: the box of the refined requirement lies
