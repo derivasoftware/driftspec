@@ -17,7 +17,8 @@ depth a diagram asks for (`include/drift/ds/check/DiagramChecks.hpp`, `src/ds/ch
 walkthroughs and steps that say nothing (`include/drift/ds/check/WalkthroughChecks.hpp`,
 `src/ds/check/WalkthroughChecks.cpp`, DS-596, DS-1096), and the cycles of refines and inherits (in ArtefactChecks
 for requirements and use cases, `include/drift/ds/check/StructureChecks.hpp`, `src/ds/check/StructureChecks.cpp`
-for classes, DS-596). Each generated class runs inside a
+for classes, DS-596), and the use cases nothing realises (`include/drift/ds/check/UseCaseChecks.hpp`,
+`src/ds/check/UseCaseChecks.cpp`, DS-596). Each generated class runs inside a
 step of the check, its host, and says in `needs()` the steps that make what it reads: the host must bring them
 (`TestGeneratedHosts`). `tools/regenerate.py` lists each generation with its module, class and codes. The file is
 checked in, so a build of ds needs neither the generator nor the domain.
