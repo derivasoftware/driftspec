@@ -180,7 +180,8 @@ std::string Query::titleAndNote(const model::Entity& entity) {
   const auto title = entity.fields.find("title");
   const auto note = entity.fields.find("note");
   std::string detail = title != entity.fields.end() ? title->second : "";
-  if (note != entity.fields.end() && !note->second.empty()) detail += (detail.empty() ? "" : " \u00b7 ") + std::string("note: ") + note->second;
+  if (note != entity.fields.end() && !note->second.empty())
+    detail += (detail.empty() ? "" : " \u00b7 ") + std::string("note: ") + note->second;
   return detail;
 }
 
@@ -189,8 +190,7 @@ std::vector<Answer> Query::entities(const std::string& asked) const {
     const Pattern pattern(model_, asked);
     std::vector<Answer> out;
     for (const auto& p : model_.entities())
-      if (!p.second.expected && pattern.takes(p.second))
-        out.push_back(entityAnswer(p.second, titleAndNote(p.second)));
+      if (!p.second.expected && pattern.takes(p.second)) out.push_back(entityAnswer(p.second, titleAndNote(p.second)));
     if (out.empty()) return {{"error", asked, "nothing in the model falls under the pattern"}};
     return out;
   }

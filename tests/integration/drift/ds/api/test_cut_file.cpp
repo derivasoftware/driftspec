@@ -34,8 +34,8 @@ TEST_F(TestCutFile, ALostBraceIsReportedAtTheBlockItLeavesOpen) {
 // ERROR and left nothing of it in the model. It is one error now, on its line, and what is around it is read. (A field
 // in an enum was the first example; an enum's body takes fields since DS-255, a note among them.)
 TEST_F(TestCutFile, OneWrongLineInABlockLeavesWhatIsAroundIt) {
-  for (const std::string& wrong :
-       {std::string("    enum E {\n      + size: int\n      a, b\n    }\n"), std::string("    class E {\n      margin() -> int\n    }\n")}) {
+  for (const std::string& wrong : {std::string("    enum E {\n      + size: int\n      a, b\n    }\n"),
+                                   std::string("    class E {\n      margin() -> int\n    }\n")}) {
     const std::string text = "package p {\n  module m {\n" + wrong + "    class B { }\n  }\n}\n";
     const auto all = findings({{"a.ds", text}});
     ASSERT_EQ(all.size(), 1u) << wrong;
