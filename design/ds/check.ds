@@ -78,6 +78,31 @@ module ds {
       }
     }
 
+    requirement REQ-01436-1 {
+      status: draft
+      @refines REQ-00194-2
+      title: A class of checks generated from a driftdomain domain shall run inside a step of the check that brings every step its needs() names, so a selection of the steps that runs it runs what its checks read
+      text:
+        DS-596, DS-1087. Each generated class says in needs() the steps that make the relations and the fields its
+        checks read (driftdomain's REQ-01435-1). It runs inside one step of ds's check, its host: ArtefactChecks in
+        StructureCheck, RuleChecks in RuleCheck. Every step it needs is the host itself or one the host needs, at any
+        depth, so StepFactory, which brings for a step chosen every step it needs, never runs it without what it
+        reads, and the order the steps run in never changes what it finds. A class whose needs its host does not
+        bring runs in another host, or its host's needs are changed in a merge request that says so.
+      rationale: The generated checks replace ds's hand-written ones family by family (DS-596); each must find what the one it replaces found, under every selection of the steps.
+      tags: generated-code, driftdomain, check
+    }
+
+    verification VER-01436-1 {
+      status: draft
+      @requirement REQ-01436-1
+      title: Integration tests confirm each generated class of ds's tree needs only its host and the steps its host brings, and that a need a host does not bring is said
+      method: test
+      tests:
+        tests/integration/drift/ds/check/test_generated_hosts.cpp::TestGeneratedHosts.EachGeneratedClassNeedsOnlyItsHostAndTheStepsItsHostBrings
+        tests/integration/drift/ds/check/test_generated_hosts.cpp::TestGeneratedHosts.ANeedTheHostDoesNotBringIsSaidAndOneItBringsAtAnyDepthIsNot
+    }
+
     requirement REQ-00195-2 {
       tags: architecture, check
       status: approved
@@ -1677,8 +1702,22 @@ module ds {
       @requirement REQ-00124-3
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      + static needs() -> std::vector<std::string> {   // the steps that make what it reads (DS-1087)
+        @requirement REQ-01436-1
+      }
       - static reqNoVerification(context: Context, verifies_to: std::unordered_set<std::string_view>, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static verNoTest(context: Context, v: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+    }
+
+    // W-DEFINITION-NO-CASE, generated from the driftspec domain's logic module (DS-596, DS-1087), run by RuleCheck
+    class RuleChecks {
+      @requirement REQ-00095-2
+      @requirement REQ-01436-1
+      @constraint CST-00943-1
+      + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      + static needs() -> std::vector<std::string>
+      - static definitionNoCase1(context: Context, d: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static definitionNoCase2(context: Context, d: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
     }
 
     class StructureCheck : ACheck {        // ownership, artefacts, extensions and fields

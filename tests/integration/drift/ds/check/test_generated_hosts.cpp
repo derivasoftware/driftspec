@@ -1,0 +1,69 @@
+// The checks generated from the driftspec domain run inside a step of ds's check, their host (DS-596). Each generated
+// class says, in needs(), the steps that make what its checks read (driftdomain's REQ-01435-1): those must be the host
+// itself or steps the host brings, so a selection of steps that runs the host runs what they read, and no selection
+// changes what the generated checks find.
+#include <gtest/gtest.h>
+
+#include <map>
+#include <memory>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "drift/ds/check/ArtefactChecks.hpp"
+#include "drift/ds/check/Context.hpp"
+#include "drift/ds/check/RuleChecks.hpp"
+#include "drift/ds/check/Steps.hpp"
+#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/model/Model.hpp"
+
+namespace {
+
+/// Each generated class, by the step that runs it, with what it needs.
+const std::map<std::string, std::vector<std::string>>& hosted() {
+  static const std::map<std::string, std::vector<std::string>> out{
+      {"structure", drift::ds::check::ArtefactChecks::needs()},  // StructureCheck::checkArtefacts (DS-965)
+      {"rules", drift::ds::check::RuleChecks::needs()},          // RuleCheck::checkRules (DS-1087)
+  };
+  return out;
+}
+
+/// What a class run by `host` needs that the host does not bring: the host and every step it needs, at any depth.
+std::set<std::string> missing(const std::map<std::string, std::unique_ptr<drift::ds::check::IStep>>& steps, const std::string& host,
+                              const std::vector<std::string>& needs) {
+  std::set<std::string> brought{host};
+  std::vector<std::string> todo{host};
+  while (!todo.empty()) {
+    const std::string step = todo.back();
+    todo.pop_back();
+    for (const auto& need : steps.at(step)->needs())
+      if (brought.insert(need).second) todo.push_back(need);
+  }
+  std::set<std::string> out;
+  for (const auto& need : needs)
+    if (!brought.count(need)) out.insert(need);
+  return out;
+}
+
+class TestGeneratedHosts : public ::testing::Test {
+ protected:
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+  drift::ds::check::Context context{model, metamodel};
+  const std::map<std::string, std::unique_ptr<drift::ds::check::IStep>> steps = drift::ds::check::StepFactory::of(context);
+};
+
+}  // namespace
+
+TEST_F(TestGeneratedHosts, EachGeneratedClassNeedsOnlyItsHostAndTheStepsItsHostBrings) {
+  for (const auto& [host, needs] : hosted()) {
+    ASSERT_TRUE(steps.count(host)) << host << " is no step of ds's check";
+    EXPECT_TRUE(missing(steps, host, needs).empty()) << "a class run by " << host << " needs a step it does not bring";
+  }
+}
+
+TEST_F(TestGeneratedHosts, ANeedTheHostDoesNotBringIsSaidAndOneItBringsAtAnyDepthIsNot) {
+  // walkthroughs bring the linker alone; rules bring behaviour, and the linker through it as well
+  EXPECT_EQ(missing(steps, "walkthroughs", {"behaviour", "linker"}), std::set<std::string>{"behaviour"});
+  EXPECT_TRUE(missing(steps, "rules", {"behaviour", "derivation", "linker", "rules"}).empty());
+}
