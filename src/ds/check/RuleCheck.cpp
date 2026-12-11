@@ -8,6 +8,7 @@
 
 #include "Shared.hpp"
 #include "drift/ds/check/Evaluator.hpp"
+#include "drift/ds/check/RuleChecks.hpp"
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
@@ -38,10 +39,6 @@ void RuleCheck::checkRules() {
   std::set<std::string> linked;
   for (const auto& r : model_->index().ofKind("satisfies")) linked.insert(r.from);
   for (const auto& r : model_->index().ofKind("constrained-by")) linked.insert(r.from);
-  const auto said = [](const model::Entity& e, const char* key) {
-    const auto it = e.fields.find(key);
-    return it != e.fields.end() && !it->second.empty();
-  };
   for (const auto& pair : model_->entities()) {
     const model::Entity& e = pair.second;
     if (e.expected) continue;
@@ -57,11 +54,13 @@ void RuleCheck::checkRules() {
                                                        e.id + (claims ? " says more than one claim: write one holds or one never"
                                                                       : " says neither what holds nor what must never happen"),
                                                        e.location, e.id));
-    } else if (e.kind == model::Kind::Definition && !said(e, "if")) {
-      context_->report(context_->metamodel().finding(model::Code::W_DEFINITION_NO_CASE,
-                                                     e.id + " says no case in which it holds: write if <literals>", e.location, e.id));
     }
   }
+  // W-DEFINITION-NO-CASE: generated from the driftspec domain (DS-596, DS-1087); W-RULE-NO-CLAIM stays here until the
+  // domain counts claims as ds does (DS-1088)
+  std::vector<drift::core::finding::Finding> generated;
+  RuleChecks::run(*context_, generated);
+  for (auto& f : generated) context_->report(std::move(f));
   for (const auto& f : Evaluator(*model_, *metamodel_, *resolver_).run()) context_->report(f);
 }
 
