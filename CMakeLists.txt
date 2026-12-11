@@ -140,7 +140,7 @@ endif()
 # through it.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  e2b289b6da85f6b76e2525d207800ce2f0270526)
+  91a8fbaa900db18988d9394d459663a89f43e84e)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
