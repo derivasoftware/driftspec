@@ -1171,13 +1171,18 @@ module ds {
           rationale:
             R8, R12, R13. Owner, 2026-11-07 (DS-94): the bracket contracts ([requires: ...]) are gone; what
             a member requires of its calls is a rule in its body, one syntax for one thing.
-          verification VER-00025-2 {
+          verification VER-00025-3 {
             title: Integration tests confirm any entity or member opens a body with fields, notes and annotations, and no prose contract is kept
-            status: approved
+            status: draft
+            text:
+              Revision 3 (DS-255): every kind declares note, and a note written in the body of each kind that has
+              one is kept on its entity and reported nowhere; a frame's was dropped and an enum's did not parse.
             method: test
             tests:
               tests/integration/drift/ds/check/test_static.cpp::TestStatic.NotesLiveInMemberBodies
               tests/integration/drift/ds/check/test_rules.cpp::TestRules.ABracketContractDoesNotParse
+              tests/integration/drift/ds/check/test_conformance.cpp::TestMetamodelConformance.EveryKindDeclaresANote
+              tests/integration/drift/ds/check/test_conformance.cpp::TestMetamodelConformance.ANoteWrittenInTheBodyOfEveryKindIsKeptAndNotReported
           }
         }
         requirement REQ-00785-1 {

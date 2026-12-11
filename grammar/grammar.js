@@ -207,7 +207,7 @@ module.exports = grammar({
     guard_body: $ => /[^\]\n]+/,
 
     // an enum is annotated like a class (@requirement before its values), decided 2026-10-26
-    enum: $ => seq(optional(field('visibility', $.visibility)), 'enum', field('name', $.name), '{', repeat($.annotation), optional(seq($.enum_value, repeat(seq(',', $.enum_value)), optional(','))), '}'),
+    enum: $ => seq(optional(field('visibility', $.visibility)), 'enum', field('name', $.name), '{', repeat(choice($.field, $.annotation)), optional(seq($.enum_value, repeat(seq(',', $.enum_value)), optional(','))), '}'),
     enum_value: $ => seq(field('name', $.name), optional(seq('=', field('value', $.number)))),
 
     // ---- white box: dynamic (block 3) --------------------------------------
