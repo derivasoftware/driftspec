@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "drift/core/delta/Side.hpp"
 #include "drift/ds/export/MatchHints.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
@@ -66,6 +67,34 @@ TEST_F(TestMatchHints, RelatesTheKindsDsLetsAnElementMoveBetween) {
   EXPECT_TRUE(hints.related("module", "package"));
   EXPECT_FALSE(hints.related("class", "interface"));
   EXPECT_FALSE(hints.related("function", "class"));
+}
+
+/// Each version names its own keys; a third version added drops the first, the one after becoming the one before
+/// (DS-1089).
+TEST_F(TestMatchHints, HoldsTwoVersionsAndAThirdDropsTheFirst) {
+  using drift::core::delta::Side;
+  EXPECT_EQ(hints.name(Side::Before, "p@m::Cart", "class"), "Cart");
+  EXPECT_EQ(hints.name(Side::After, "p@m::Cart", "class"), "p@m::Cart");
+  drift::ds::model::Model third{metamodel};
+  third.declare(entity(drift::ds::model::Kind::Class, "p@m", "Till"));
+  hints.add(third);
+  EXPECT_EQ(hints.name("p@m::Cart", "class"), "p@m::Cart");
+  EXPECT_EQ(hints.name(Side::Before, "p@m::REQ-00004-2", "requirement"), "REQ-00004-2");
+  EXPECT_EQ(hints.name(Side::After, "p@m::Till", "class"), "Till");
+}
+
+/// A class derives from what it inherits, through any number of inherits in the version after, and a cycle ends.
+TEST_F(TestMatchHints, AClassDerivesFromWhatItInheritsFollowedUp) {
+  drift::ds::model::Model derived{metamodel};
+  for (const char* name : {"A", "B", "C", "D"}) derived.declare(entity(drift::ds::model::Kind::Class, "p@m", name));
+  derived.relate({"inherits", "p@m::A", "p@m::B", {}, ""});
+  derived.relate({"inherits", "p@m::B", "p@m::C", {}, ""});
+  derived.relate({"inherits", "p@m::C", "p@m::A", {}, ""});  // a cycle a design may write
+  hints.add(derived);
+  EXPECT_TRUE(hints.inheritsFrom("p@m::A", "p@m::B"));
+  EXPECT_TRUE(hints.inheritsFrom("p@m::A", "p@m::C"));
+  EXPECT_FALSE(hints.inheritsFrom("p@m::A", "p@m::D"));
+  EXPECT_FALSE(hints.inheritsFrom("p@m::D", "p@m::A"));
 }
 
 }  // namespace
