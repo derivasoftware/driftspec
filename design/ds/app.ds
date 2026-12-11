@@ -367,6 +367,21 @@ module ds {
       + run() -> service::Outcome fails std::runtime_error, BadRequest, driftcore@drift@core::emit::NotImplemented
     }
 
+    class HistoryCommand : ICommand {                // ds history: a workspace's versions from git, written once (DS-1082)
+      @requirement REQ-01510-1
+      - refs metamodel_: model::Metamodel
+      - workspace_: std::string
+      - range_: std::string                  // <from>..<to>, <from>.. or <to>; "" for the whole line to HEAD
+      - format_: std::string                 // html or json
+      - output_: std::string
+      - jobs_: std::size_t                   // -j, --jobs: parsed and matched at once; the output is the same
+      + HistoryCommand(metamodel: model::Metamodel)
+      + name() -> std::string
+      + summary() -> std::string
+      + declare(sub: CLI::App) -> void
+      + run() -> service::Outcome fails std::runtime_error, BadRequest, driftcore@drift@core::emit::NotImplemented
+    }
+
     // ds render: UC-00002-2 through see-design for every format, the scene and the page, a diagram's IR, layout and
     // cells, and its drawings in svg and text (DS-474). The door draws nothing of a workspace and holds no model; what
     // it draws itself is a render-IR document someone else produced, which has no workspace and no use case.
@@ -449,6 +464,31 @@ module ds {
       @requirement REQ-00205-1
       + static why(written: std::string) -> std::string
       + static validator() -> CLI::Validator
+    }
+
+    // a workspace's versions as git holds them, read-only through the git on the PATH (DS-1082)
+    class GitVersions {
+      @requirement REQ-01510-1
+      - folder_: std::string                 // as it was given
+      - root_: std::string                   // the work tree's top
+      - prefix_: std::string                 // the folder under the top, with a trailing '/'
+      - why_: std::string
+      + GitVersions(folder: std::string)
+      + why() -> std::string                 // "" when its versions can be read
+      + line(from: std::string, to: std::string) -> std::vector<Revision> fails std::invalid_argument   // first-parent, oldest first
+      + filesAt(revision: std::string) -> api::Files fails std::invalid_argument
+      - static run(command: std::string, out_text: std::string) -> bool
+      - static quoted(text: std::string) -> std::string
+      - static checked(revision: std::string) -> void fails std::invalid_argument
+    }
+
+    // one commit of a workspace's history as git names it (DS-1082)
+    dataclass Revision {
+      @requirement REQ-01510-1
+      + id: std::string
+      + title: std::string
+      + author: std::string
+      + date: std::string
     }
 
     class Disk {

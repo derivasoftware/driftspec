@@ -366,6 +366,7 @@ add_library(
   src/ds/app/CommandLine.cpp
   src/ds/app/Commands.cpp
   src/ds/app/Disk.cpp
+  src/ds/app/GitVersions.cpp
   src/ds/app/Jobs.cpp
   src/ds/app/Output.cpp)
 target_link_libraries(

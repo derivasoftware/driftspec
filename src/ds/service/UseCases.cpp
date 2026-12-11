@@ -142,6 +142,7 @@ Outcome SeeDesign::page(const model::Model& model, const Request& request, drift
   options.focus = focus;
   options.embed = request.flag("embed");
   options.height = request.number("height", "640");
+  options.lives = request.getOr("lives", "");  // a history's box lives: the page carries the global map and the replay (DS-1082)
   // a page whose scene has a walkthrough carries every diagram drawn as render draws it in svg, the cards its steps
   // show (DS-470); any other page is written as it was
   const drift::core::scene::SceneDocument document = viewer(model);
