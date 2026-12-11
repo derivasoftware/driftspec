@@ -1470,6 +1470,14 @@ module ds {
       - reportOverloads(seq: model::Entity, typeId: std::string, message: bind::Message) -> bool {
         @requirement REQ-00253-1
       }
+      // a message that names a member which is no function, method or operation (an attribute) calls nothing: the
+      // metamodel relates calls to those three alone; W-MSG-UNDECLARED, saying what the member is (DS-1104)
+      - static callable(e: model::Entity) -> bool {
+        @requirement REQ-00037-1
+      }
+      - reportNotCallable(seq: model::Entity, member: model::Entity, typeId: std::string, message: bind::Message) -> bool {
+        @requirement REQ-00037-1
+      }
       - expand(msg: model::Entity, op: model::Entity, message: bind::Message) -> void {
         @requirement REQ-00038-2
       }

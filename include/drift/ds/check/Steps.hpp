@@ -82,6 +82,8 @@ class BehaviourTyping : public IStep {
   void call(const model::Entity& msg, const model::Entity& op, const bind::Message& message);
   /// A call two overloads of its name could be a call of, by its arguments (DS-455): W-NAME-AMBIGUOUS, and true.
   bool reportOverloads(const model::Entity& seq, const std::string& typeId, const bind::Message& message);
+  static bool callable(const model::Entity& e);
+  bool reportNotCallable(const model::Entity& seq, const model::Entity& member, const std::string& typeId, const bind::Message& message);
   void expand(const model::Entity& msg, const model::Entity& op, const bind::Message& message);
   void checkReturn(const bind::Message& message);
   void checkMessage(const bind::Message& message);
