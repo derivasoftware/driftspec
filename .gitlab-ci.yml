@@ -322,6 +322,10 @@ regenerate:
         - src/ds/check/ArtefactChecks.cpp
         - include/drift/ds/check/RuleChecks.hpp
         - src/ds/check/RuleChecks.cpp
+        - include/drift/ds/check/DiagramChecks.hpp
+        - src/ds/check/DiagramChecks.cpp
+        - include/drift/ds/check/WalkthroughChecks.hpp
+        - src/ds/check/WalkthroughChecks.cpp
         - tools/regenerate.py
         - tests/integration/python/test_regenerate.py
         - .clang-format  # the style the files are formatted in
@@ -414,8 +418,9 @@ golden:
   script:
     - python3 -m venv .golden && . .golden/bin/activate
     - pip install -q pytest
-    - DS="$CI_PROJECT_DIR/build-ci/ds" python -m pytest -q -p no:cacheprovider tests/system/python/test_golden.py
-      --junitxml=golden.junit.xml
+    # with ds's metamodel marks against driftdomain's recording of them, at the pinned revision (DS-1098)
+    - DS="$CI_PROJECT_DIR/build-ci/ds" python -m pytest -q -p no:cacheprovider -rs tests/system/python/test_golden.py
+      tests/system/python/test_marks_parity.py --junitxml=golden.junit.xml
   artifacts:
     when: always
     reports:

@@ -112,6 +112,16 @@ module ds {
         tests/integration/drift/ds/exporter/test_export_metamodel.cpp::TestExportMetamodel.EachFieldSaysItsTypeAndWhoSetsIt
     }
 
+    verification VER-01498-1 {
+      status: draft
+      @requirement REQ-00068-1
+      title: An integration test confirms the metamodel of ds's own design says which relations ds makes and which kinds keep their children's order
+      text: DS-1094 (the Owner's decision 3, 2026-12-11): each relation carries derived, the seven ds makes from what is written (calls, couples-structural, couples-transient, does, expands-to, on, sends) and not contains, which nesting writes; each kind carries ordered, true for diagram, frame and sequence.
+      method: test
+      tests:
+        tests/integration/drift/ds/exporter/test_export_metamodel.cpp::TestExportMetamodel.SaysWhichRelationsDsMakesAndWhichKindsKeepTheirChildrensOrder
+    }
+
     // ---- what the exporter is, as requirements and the rules that hold them (DS-367) -----------------------
     requirement REQ-00182-1 {
       tags: architecture, export
