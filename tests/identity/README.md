@@ -11,5 +11,9 @@ What `tools/identity.py` compares beyond the repository's workspaces:
   at the int's bound and past it, with leading zeros, a sign and a word; a walkthrough with its steps, one with none,
   steps that show or say nothing. The corpus had no walkthrough, so a generated check that said every walkthrough
   had no step (DS-1096) passed the gate. ds runs the generated W-WALK-EMPTY since DS-1096's fix.
+- `probe-cycles/`: the refines and inherits the generated E-REFINES-CYCLE and E-INHERITANCE-CYCLE walk (DS-596): a
+  cycle through REQ and SREQ, use cases, a cycle entered from outside it at a node not its first by id (rotation), one
+  set of ids with many cycles (said once per set), cycles that share an edge, a self-refines (no edge), a use case's
+  base nobody declares (expected, no edge). audit had one of each.
 - `gen_synth.py`: writes the large workspace of each run (3,200 classes, a sparse taxonomy, deterministic), so no
   copy of it is kept (DS-361's generator).

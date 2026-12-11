@@ -85,7 +85,7 @@ module ds {
       text:
         DS-596, DS-1087. Each generated class says in needs() the steps that make the relations and the fields its
         checks read (driftdomain's REQ-01435-1). It runs inside one step of ds's check, its host: ArtefactChecks in
-        StructureCheck, RuleChecks in RuleCheck, DiagramChecks in DiagramCheck, WalkthroughChecks in WalkthroughCheck. Every step it needs is the host itself or one the host needs, at any
+        StructureCheck, StructureChecks in StructureCheck, RuleChecks in RuleCheck, DiagramChecks in DiagramCheck, WalkthroughChecks in WalkthroughCheck. Every step it needs is the host itself or one the host needs, at any
         depth, so StepFactory, which brings for a step chosen every step it needs, never runs it without what it
         reads, and the order the steps run in never changes what it finds. A class whose needs its host does not
         bring runs in another host, or its host's needs are changed in a merge request that says so.
@@ -1707,6 +1707,23 @@ module ds {
       }
       - static reqNoVerification(context: Context, verifies_to: std::unordered_set<std::string_view>, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static verNoTest(context: Context, v: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static refinesCycle(context: Context, index: model::Index, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
+        @requirement REQ-00118-1     // a requirement's refines that come back to it (DS-596)
+      }
+      - static inheritanceCycle(context: Context, index: model::Index, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
+        @requirement REQ-00118-1     // a use case's (DS-596)
+      }
+    }
+
+    // E-INHERITANCE-CYCLE of classes, generated from the driftspec domain's structure module (DS-596), run by
+    // StructureCheck; a requirement's and a use case's cycles are ArtefactChecks'
+    class StructureChecks {
+      @requirement REQ-00118-1
+      @requirement REQ-01436-1
+      @constraint CST-00943-1
+      + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      + static needs() -> std::vector<std::string>
+      - static inheritanceCycle(context: Context, index: model::Index, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
     }
 
     // W-DEFINITION-NO-CASE and W-RULE-NO-CLAIM, generated from the driftspec domain's logic module (DS-596, DS-1087,
@@ -1766,9 +1783,6 @@ module ds {
       - check() -> std::vector<driftcore@drift@core::finding::Finding>
       - checkOwnershipCycles() -> void {
         @requirement REQ-00028-2
-      }
-      - checkCycles(relation: std::string, code: model::Code, verb: std::string) -> void {
-        @requirement REQ-00118-1
       }
       - checkRefinesUpward() -> void {
         @requirement REQ-00118-1
