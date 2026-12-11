@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 
+#include <string>
 #include <string_view>
+#include <utility>
 
 #include "drift/core/facts/FactBase.hpp"
 #include "drift/ds/export/FactsExport.hpp"
@@ -62,6 +64,37 @@ TEST_F(TestFactsExport, AFindingAboutNoEntityBindsNoKey) {
   EXPECT_EQ(facts.place(0), "a.ds:4:1");
   EXPECT_TRUE(facts.boundKeys(0).empty());
   EXPECT_EQ(facts.frame().tool, "driftspec");
+}
+
+/// The entities in the order written: by file, line and column, what was written nowhere last; one entity's file name is
+/// ranked once, so two in one file compare by place (DS-1056).
+class TestFactsExportOrder : public ::testing::Test {
+ protected:
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+
+  void declare(const std::string& id, drift::core::finding::Location at) {
+    drift::ds::model::Entity e;
+    e.kind = drift::ds::model::Kind::Class;
+    e.id = id;
+    e.name = id;
+    e.location = std::move(at);
+    model.declare(e);
+  }
+};
+
+TEST_F(TestFactsExportOrder, EntitiesComeByFileThenPlaceAndWhatIsWrittenNowhereLast) {
+  declare("A", {});  // first by id, written nowhere
+  declare("B", {"b.ds", 1, 1});
+  declare("C", {"a.ds", 9, 1});
+  declare("D", {"a.ds", 2, 7});
+  declare("E", {"a.ds", 2, 3});
+  FactBase facts;
+  drift::ds::exporter::FactsExport(metamodel).fill(model, {"x"}, facts);
+  ASSERT_EQ(facts.entities(), 5u);
+  std::string order;
+  for (std::uint32_t row = 0; row < facts.entities(); ++row) order += facts.key(row);
+  EXPECT_EQ(order, "EDCBA");
 }
 
 }  // namespace

@@ -1,12 +1,14 @@
 #include "drift/ds/export/FactsExport.hpp"
 
 #include <algorithm>
+#include <charconv>
+#include <map>
 #include <string_view>
 #include <tuple>
+#include <unordered_map>
 
 #include "drift/core/facts/Containment.hpp"
 #include "drift/core/facts/Frame.hpp"
-#include "drift/core/text/Text.hpp"
 
 namespace drift {
 namespace ds {
@@ -38,8 +40,21 @@ drift::core::facts::FieldClass FactsExport::classOf(model::Kind kind, const std:
 }
 
 std::string FactsExport::place(const drift::core::finding::Location& location) {
-  if (location.file.empty()) return "";
-  return location.file + ":" + std::to_string(location.line) + ":" + std::to_string(location.column);
+  std::string out_text;
+  place(location, out_text);
+  return out_text;
+}
+
+bool FactsExport::place(const drift::core::finding::Location& location, std::string& out_text) {
+  out_text.clear();
+  if (location.file.empty()) return false;
+  char digits[16];
+  out_text += location.file;
+  out_text += ':';
+  out_text.append(digits, std::to_chars(digits, digits + sizeof digits, location.line).ptr);
+  out_text += ':';
+  out_text.append(digits, std::to_chars(digits, digits + sizeof digits, location.column).ptr);
+  return true;
 }
 
 void FactsExport::declare(FactBase& out_facts) const {
@@ -60,37 +75,79 @@ void FactsExport::declare(FactBase& out_facts) const {
 
 void FactsExport::fill(const model::Model& model, const std::vector<std::string>& roots, FactBase& out_facts) const {
   declare(out_facts);
-  // the order written, so an ordered kind's children come in it: by file and place, what was never written last
-  std::vector<const model::Entity*> entities;
-  for (const auto& pair : model.entities()) entities.push_back(&pair.second);
-  std::stable_sort(entities.begin(), entities.end(), [](const model::Entity* a, const model::Entity* b) {
-    // compared in place: a tuple of copies would copy each file name on every comparison
-    const bool aNowhere = a->location.file.empty(), bNowhere = b->location.file.empty();
-    return std::tie(aNowhere, a->location.file, a->location.line, a->location.column) <
-           std::tie(bNowhere, b->location.file, b->location.line, b->location.column);
+  // the order written, so an ordered kind's children come in it: by file and place, what was never written last. Each
+  // file is ranked once, so a comparison is three integers, not a file name (DS-1056)
+  std::map<std::string_view, std::uint32_t> files;
+  for (const auto& pair : model.entities())
+    if (!pair.second.location.file.empty()) files.emplace(pair.second.location.file, 0);
+  std::uint32_t rank = 0;
+  for (auto& file : files) file.second = rank++;
+  struct Placed {
+    std::uint32_t file;  ///< its rank; past every file when written nowhere
+    int line, column;
+    const model::Entity* entity;
+  };
+  std::vector<Placed> entities;
+  entities.reserve(model.entities().size());
+  for (const auto& pair : model.entities()) {
+    const drift::core::finding::Location& at = pair.second.location;
+    entities.push_back({at.file.empty() ? rank : files.find(at.file)->second, at.line, at.column, &pair.second});
+  }
+  std::stable_sort(entities.begin(), entities.end(), [](const Placed& a, const Placed& b) {
+    return std::tie(a.file, a.line, a.column) < std::tie(b.file, b.line, b.column);
   });
-  for (const model::Entity* e : entities) {
-    const std::string& kind = metamodel_.nameOf(e->kind);
-    // by rows: the entity's and its kind's once, each field's by name within its kind, no key looked up again
-    const std::uint32_t row = out_facts.entity(e->id, kind, e->scope);
-    const std::uint32_t kindRow = out_facts.kindOf(row);
-    const auto put = [&](std::string_view field, std::string_view text) { out_facts.value(row, out_facts.fieldOf(kindRow, field), text); };
-    put("@name", e->name);
-    if (!e->flags.empty()) put("@flags", drift::core::text::join(e->flags, ","));
-    if (e->expected) put("@expected", "true");
-    const std::string at = place(e->location);
-    if (!at.empty()) put("@location", at);
+  // by rows, each looked up once a kind, not once a value: the kind's, its four fixed fields' and each key's (DS-1056)
+  struct KindRows {
+    std::uint32_t kind = FactBase::none(), name = 0, flags = 0, expected = 0, location = 0;
+    std::unordered_map<std::string_view, std::uint32_t> fields;
+  };
+  std::vector<KindRows> kinds;
+  std::string text;  // @flags and @location written in one buffer, not a string each
+  for (const Placed& placed : entities) {
+    const model::Entity* e = placed.entity;
+    const auto index = static_cast<std::size_t>(e->kind);
+    if (index >= kinds.size()) kinds.resize(index + 1);
+    KindRows& rows = kinds[index];
+    if (rows.kind == FactBase::none()) {
+      rows.kind = out_facts.kindNamed(metamodel_.nameOf(e->kind));
+      rows.name = out_facts.fieldOf(rows.kind, "@name");
+      rows.flags = out_facts.fieldOf(rows.kind, "@flags");
+      rows.expected = out_facts.fieldOf(rows.kind, "@expected");
+      rows.location = out_facts.fieldOf(rows.kind, "@location");
+    }
+    const std::uint32_t row = out_facts.entity(e->id, rows.kind, e->scope);
+    out_facts.value(row, rows.name, e->name);
+    if (!e->flags.empty()) {
+      text.clear();
+      for (const std::string& flag : e->flags) {
+        if (!text.empty()) text += ',';
+        text += flag;
+      }
+      out_facts.value(row, rows.flags, text);
+    }
+    if (e->expected) out_facts.value(row, rows.expected, "true");
+    if (place(e->location, text)) out_facts.value(row, rows.location, text);
     for (const auto& [key, value] : e->fields) {
-      std::uint32_t field = out_facts.fieldOf(kindRow, key);
-      if (field == FactBase::none())
-        field = out_facts.field(kind, key, classOf(e->kind, key));  // one the binder sets that the metamodel does not declare
-      out_facts.value(row, field, value);
+      auto found = rows.fields.find(key);
+      if (found == rows.fields.end()) {
+        std::uint32_t field = out_facts.fieldOf(rows.kind, key);
+        if (field == FactBase::none())  // one the binder sets that the metamodel does not declare
+          field = out_facts.field(metamodel_.nameOf(e->kind), key, classOf(e->kind, key));
+        found = rows.fields.emplace(key, field).first;
+      }
+      out_facts.value(row, found->second, value);
     }
   }
-  for (const model::Relation& r : model.index().all()) {
-    if (out_facts.relationKindNamed(r.kind) == FactBase::none()) out_facts.relationKind(r.kind, false);
-    out_facts.relation(r.kind, r.from, r.to, r.multiplicity);
-  }
+  std::unordered_map<std::string_view, std::uint32_t> relationKinds;  // a row each, looked up once (DS-1056)
+  model.index().visitAll([&](const model::Relation& r) {              // read in place, not copied (DS-1056)
+    auto found = relationKinds.find(r.kind);
+    if (found == relationKinds.end()) {
+      std::uint32_t kind = out_facts.relationKindNamed(r.kind);
+      if (kind == FactBase::none()) kind = out_facts.relationKind(r.kind, false);
+      found = relationKinds.emplace(r.kind, kind).first;
+    }
+    out_facts.relation(found->second, r.from, r.to, r.multiplicity);
+  });
   for (const auto* list : {&model.findings(), &model.coverage()}) {
     for (const drift::core::finding::Finding& f : *list) {
       std::vector<std::string_view> bound;

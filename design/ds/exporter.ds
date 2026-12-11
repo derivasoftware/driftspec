@@ -243,6 +243,7 @@ module ds {
       - classOf(kind: model::Kind, key: std::string) -> driftcore@drift@core::facts::FieldClass
       - static perspective(category: model::Category) -> driftcore@drift@core::facts::Perspective
       - static place(location: driftcore@drift@core::finding::Location) -> std::string   // file:line:column; "" when nowhere
+      - static place(location: driftcore@drift@core::finding::Location, out_text: std::string) -> bool   // the same into a buffer reused; false when nowhere (DS-1056)
     }
 
     // The document is written into the sink lent, field after field in byte order; nothing comes back:
@@ -295,11 +296,13 @@ package driftcore {
           + relationKind(name: std::string_view, derived: bool) -> std::uint32_t fails InvalidArgument
           + field(kind: std::string_view, name: std::string_view, fieldClass: FieldClass) -> std::uint32_t fails InvalidArgument
           + entity(key: std::string_view, kind: std::string_view, parent: std::string_view) -> std::uint32_t fails InvalidArgument
+          + entity(key: std::string_view, kind: std::uint32_t, parent: std::string_view) -> std::uint32_t fails InvalidArgument   // by the kind's row (DS-1056)
           + value(key: std::string_view, field: std::string_view, text: std::string_view) -> void fails InvalidArgument
           + value(entity: std::uint32_t, field: std::uint32_t, text: std::string_view) -> void fails InvalidArgument
           + fieldOf(kind: std::uint32_t, name: std::string_view) -> std::uint32_t
-          + kindOf(entity: std::uint32_t) -> std::uint32_t
+          + kindNamed(name: std::string_view) -> std::uint32_t
           + relation(kind: std::string_view, from: std::string_view, to: std::string_view, qualifier: std::string_view) -> std::uint32_t fails InvalidArgument
+          + relation(kind: std::uint32_t, from: std::string_view, to: std::string_view, qualifier: std::string_view) -> std::uint32_t fails InvalidArgument   // by the relation kind's row (DS-1056)
           + finding(code: std::string_view, severity: std::string_view, subject: std::string_view, bound: std::vector<std::string_view>, message: std::string_view, place: std::string_view) -> std::uint32_t
           + frame(frame: Frame) -> void
           + seal() -> void
