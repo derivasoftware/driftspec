@@ -120,6 +120,7 @@ module ds {
       method: test
       tests:
         tests/integration/drift/ds/exporter/test_export_metamodel.cpp::TestExportMetamodel.SaysWhichRelationsDsMakesAndWhichKindsKeepTheirChildrensOrder
+        tests/system/python/test_marks_parity.py::test_ds_marks_equal_driftdomains_recording
     }
 
     // ---- what the exporter is, as requirements and the rules that hold them (DS-367) -----------------------
