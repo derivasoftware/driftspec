@@ -287,6 +287,27 @@ package driftspec@playground {
     }
   }
 
+  requirement REQ-01551-1 {
+    title: The requirements table shall sort by a column from its header and keep the rows a filter per column holds
+    status: draft
+    text:
+      A column's header sorts the table by that column, up, then down, then back to the engine's order,
+      the column sorted marked by an arrow. Under the headers, each column has its filter: the rows whose
+      column holds the text written, and for status and level the value picked from those the rows have.
+      Filters hold together. Sorted or filtered, the rows stand flat; the tree shows when the table is
+      whole and in the engine's order. What is sorted and filtered stays when the table is painted again
+      after an edit. No line of text explains them: the headers and the boxes under them are the controls.
+    rationale:
+      DS-270 (code-f3, 2026-12-11), from the Owner, 2026-11-17: sorting and filtering by column on the
+      header, 'seria la leche'. The page carries no explanatory text (the Owner's rule).
+
+    verification VER-01551-1 {
+      status: draft
+      title: Inspection confirms a header sorts up, down and back, a column's text and a picked status keep their rows together and flat, and both stay painted again (playground/table_check.cjs)
+      method: inspection
+    }
+  }
+
   module engine {
     // engine.js: loads ds.js + ds.wasm and makes the one call
     class Engine {
@@ -416,8 +437,10 @@ package driftspec@playground {
     }
     class Table {
       @requirement REQ-01550-1
+      @requirement REQ-01551-1
       - refs editor: Editor
       + paint(rows: std::vector<engine::Artefact>) -> void
+      - paintRows() -> void   // the rows its filters keep, sorted by a column or in the engine's order (DS-270)
     }
 
     sequence Page::onEdit {
