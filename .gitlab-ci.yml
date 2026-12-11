@@ -322,6 +322,8 @@ regenerate:
         - src/ds/check/ArtefactChecks.cpp
         - include/drift/ds/check/RuleChecks.hpp
         - src/ds/check/RuleChecks.cpp
+        - include/drift/ds/check/DiagramChecks.hpp
+        - src/ds/check/DiagramChecks.cpp
         - tools/regenerate.py
         - tests/integration/python/test_regenerate.py
         - .clang-format  # the style the files are formatted in
