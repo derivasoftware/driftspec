@@ -143,7 +143,8 @@ std::string ReportPage::requirement(const drift::core::scene::SceneDocument& doc
   return h;
 }
 
-std::string ReportPage::requirements(const drift::core::scene::SceneDocument& document, const std::map<std::string, std::set<std::string>>& shown) {
+std::string ReportPage::requirements(const drift::core::scene::SceneDocument& document,
+                                     const std::map<std::string, std::set<std::string>>& shown) {
   std::vector<RequirementEntry> entries;
   for (const auto& r : document.requirements) entries.push_back({r.id, r.kind, r.parent});
   std::string h;

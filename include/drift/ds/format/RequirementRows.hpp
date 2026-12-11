@@ -7,8 +7,8 @@
 #include <string>
 #include <vector>
 
-#include "drift/ds/format/RequirementRow.hpp"
 #include "drift/core/scene/SceneDocument.hpp"
+#include "drift/ds/format/RequirementRow.hpp"
 
 namespace drift {
 namespace ds {

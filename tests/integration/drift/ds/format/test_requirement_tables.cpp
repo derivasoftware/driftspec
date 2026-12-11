@@ -6,9 +6,9 @@
 
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/format/Format.hpp"
+#include "drift/core/scene/SceneDocument.hpp"
 #include "drift/ds/format/FormatFactory.hpp"
 #include "drift/ds/format/RequirementRows.hpp"
-#include "drift/core/scene/SceneDocument.hpp"
 
 namespace {
 

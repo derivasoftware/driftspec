@@ -30,7 +30,8 @@ class ReportPage : public drift::core::format::IFormat<drift::core::scene::Scene
   static std::string requirement(const drift::core::scene::SceneDocument& document, const drift::core::scene::Requirement& r,
                                  const std::map<std::string, std::set<std::string>>& shown);
   /// Every requirement, constraint and use case in the report's order (RequirementOrder), each inside the one it refines.
-  static std::string requirements(const drift::core::scene::SceneDocument& document, const std::map<std::string, std::set<std::string>>& shown);
+  static std::string requirements(const drift::core::scene::SceneDocument& document,
+                                  const std::map<std::string, std::set<std::string>>& shown);
   /// One diagram as a figure: its drawing and the requirements it shows.
   static std::string figure(const drift::core::scene::DiagramView& d, const std::string& drawing, const std::set<std::string>& shows);
   /// The page's own layout, over the viewer's colours and fonts: the look it is handed stays the viewer's.

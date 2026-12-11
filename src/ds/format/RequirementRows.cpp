@@ -28,7 +28,8 @@ std::map<std::string, std::set<std::string>> RequirementRows::shownIn(const drif
   return out;
 }
 
-std::optional<std::vector<std::string>> RequirementRows::selected(const drift::core::scene::SceneDocument& document, const std::string& diagram) {
+std::optional<std::vector<std::string>> RequirementRows::selected(const drift::core::scene::SceneDocument& document,
+                                                                  const std::string& diagram) {
   std::vector<std::string> out;
   if (diagram.empty()) {
     for (const auto& r : document.requirements) out.push_back(r.id);
