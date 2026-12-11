@@ -102,8 +102,8 @@ cpp-test:
     TEST_JOBS: "2"
     # then each test program in 50 fresh processes, each in a shuffled order of its own (ci-templates'
     # .cpp-shuffle-tests, DS-1116): an order-dependent defect like driftdomain's DS-1113 passes the written order; 50
-    # seeds caught that one in 20 of 20 runs. The eight programs over a second a pass (budget's counts among them) run
-    # in the written order only: the other 30 take about 1.9 s a pass, about 50 s for 50 seeds two at a time.
+    # seeds caught that one in 20 of 20 runs. The ten programs over a second a pass (budget's counts among them) run
+    # in the written order only: the other 28 take about 1.9 s a pass, about 50 s for 50 seeds two at a time.
     SHUFFLE_SEEDS: "50"
     SHUFFLE_SKIP: "^test_(integration_drift_ds_(api|check|check_budget|emit|exporter|model|scene|service)|jobs_cli|qualification)$"
   # ci-templates' script with its one loop run TEST_JOBS at a time (DS-871). test_integration_drift_ds_check is split
