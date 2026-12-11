@@ -332,6 +332,8 @@ regenerate:
         - src/ds/check/UseCaseChecks.cpp
         - include/drift/ds/check/LanguageChecks.hpp
         - src/ds/check/LanguageChecks.cpp
+        - include/drift/ds/check/BehaviourChecks.hpp
+        - src/ds/check/BehaviourChecks.cpp
         - tools/regenerate.py
         - tests/integration/python/test_regenerate.py
         - .clang-format  # the style the files are formatted in
