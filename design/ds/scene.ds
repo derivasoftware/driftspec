@@ -668,7 +668,7 @@ module ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel     // the language of the model: the kind of each box by name (DS-351)
       + Layout(model: model::Model, metamodel: model::Metamodel)
-      + place() -> SceneDocument {
+      + place() -> driftcore@drift@core::scene::SceneDocument {
         @requirement REQ-00210-1                 // the scene's nested boxes placed by driftcore's layout (DS-603)
         @requirement REQ-00211-1                 // the layout is used here and knows nothing of the model
         @requirement REQ-00212-1                 // the layout is used here and knows nothing of the scene
