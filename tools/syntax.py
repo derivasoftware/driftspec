@@ -4,7 +4,7 @@
 Reads grammar/src/grammar.json, the grammar tree-sitter generates from grammar/grammar.js, and writes
 doc/manual/07-syntax.md: every rule as a W3C EBNF production, grouped for a reader. ds embeds the page as
 `ds manual syntax` (DS-272's guides). --check compares instead of writing, and fails when the page is not what the
-grammar makes: tests/integration/python/test_syntax_page.py runs it.
+grammar makes: tests/system/python/test_syntax_page.py runs it.
 
 Every rule of the grammar is placed in one section below; a rule the grammar gains and this file does not place
 stops the generation, so the page never leaves a rule out.
