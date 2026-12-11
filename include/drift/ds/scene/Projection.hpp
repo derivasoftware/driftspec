@@ -7,9 +7,9 @@
 #include <vector>
 
 #include "drift/core/layout/Frame.hpp"
+#include "drift/core/scene/SceneDocument.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
-#include "drift/ds/scene/Document.hpp"
 
 namespace drift {
 namespace ds {
@@ -27,7 +27,7 @@ class Projection {
   const drift::core::layout::Frame& root() const;
   /// What each box drawn says it is, by its identity, still without a place. A frame that only groups, a tree of a
   /// taxonomy or the root, has none.
-  const std::map<std::string, Node>& nodes() const;
+  const std::map<std::string, drift::core::scene::Node>& nodes() const;
 
  private:
   // Sizes in scene units (DS-477: members, no hidden namespace). A row is one member; a unit is sized by its longest row.
@@ -63,8 +63,8 @@ class Projection {
   /// A package's boxes, a box whose classes are inherited from before the boxes that inherit (DS-388).
   void order(std::vector<drift::core::layout::Frame>& boxes) const;
   const std::vector<const model::Entity*>& children(const std::string& scope) const;
-  Node& node(const std::string& id, const std::string& kind, const std::string& parent, const std::string& label,
-             const std::string& stereotype, const std::string& vis, const std::string& linkedFrom);
+  drift::core::scene::Node& node(const std::string& id, const std::string& kind, const std::string& parent, const std::string& label,
+                                 const std::string& stereotype, const std::string& vis, const std::string& linkedFrom);
   /// What a box says it is: abstract is derived by the checker (R14), never written.
   std::string stereotypeOf(const model::Entity& e) const;
   /// A box of a size with nothing arranged in it yet.
@@ -77,7 +77,7 @@ class Projection {
   std::map<std::string, std::vector<const model::Entity*>> byScope_;
   std::map<std::string, std::vector<std::string>> linked_;  // requirements and constraints, by the entity linked to them
   std::map<std::string, std::vector<std::string>> bases_;   // what each class inherits from or realises
-  std::map<std::string, Node> nodes_;
+  std::map<std::string, drift::core::scene::Node> nodes_;
   drift::core::layout::Frame root_;
 };
 

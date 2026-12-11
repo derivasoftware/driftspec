@@ -41,7 +41,7 @@ class CheckDesign : public IUseCase {
 class SeeDesign : public IUseCase {
  public:
   explicit SeeDesign(const model::Metamodel& metamodel) : metamodel_(metamodel) {}
-  scene::SceneDocument viewer(const model::Model& model) const;
+  drift::core::scene::SceneDocument viewer(const model::Model& model) const;
   /// The diagram's render-IR; empty when the workspace has no diagram of that name.
   std::optional<drift::core::render::IrDocument> diagram(const model::Model& model, const std::string& name) const;
   /// What the diagram reads that did not read whole (DS-433), said finding by finding and then why it is not drawn,

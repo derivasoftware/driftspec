@@ -7,8 +7,8 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/scene/SceneDocument.hpp"
 #include "drift/ds/format/RequirementRow.hpp"
-#include "drift/ds/scene/Document.hpp"
 
 namespace drift {
 namespace ds {
@@ -20,12 +20,12 @@ namespace format {
 class RequirementRows {
  public:
   /// For each requirement, the diagrams that show one of the nodes answering to it, a member counting for its box.
-  static std::map<std::string, std::set<std::string>> shownIn(const scene::SceneDocument& document);
+  static std::map<std::string, std::set<std::string>> shownIn(const drift::core::scene::SceneDocument& document);
   /// The identities a diagram shows by that rule; every requirement, constraint and use case when `diagram` is empty;
   /// nothing when the scene has no diagram so named.
-  static std::optional<std::vector<std::string>> selected(const scene::SceneDocument& document, const std::string& diagram);
+  static std::optional<std::vector<std::string>> selected(const drift::core::scene::SceneDocument& document, const std::string& diagram);
   /// The rows of the requirements `ids` names, in the report's order.
-  static std::vector<RequirementRow> of(const scene::SceneDocument& document, const std::vector<std::string>& ids);
+  static std::vector<RequirementRow> of(const drift::core::scene::SceneDocument& document, const std::vector<std::string>& ids);
 };
 
 }  // namespace format

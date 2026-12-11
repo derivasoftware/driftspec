@@ -17,7 +17,8 @@ const env = (name: string): string => {
 };
 const DS = env('DS');
 const ROOT = env('ROOT');
-const js = readFileSync(join(ROOT, 'viewer', 'walkplayer.js'), 'utf8');
+const VIEWER_DIR = env('VIEWER_DIR');  // driftcore's viewer files (DS-1072)
+const js = readFileSync(join(VIEWER_DIR, 'walkplayer.js'), 'utf8');
 const from = js.indexOf('// ---- the walkthroughs, decoded (');
 const to = js.indexOf('// ---- the walkthroughs, decoded: end ----');
 assert.ok(from >= 0 && to > from, 'the mode marks the part that decodes the walkthroughs');

@@ -98,7 +98,7 @@ std::string ReportPage::unrepeated(const std::string& drawing, std::set<std::str
 }
 
 // a requirement is shown where a diagram shows a node answering to it: a member row counts for the box that holds it
-std::string ReportPage::requirement(const scene::SceneDocument& document, const scene::Requirement& r,
+std::string ReportPage::requirement(const drift::core::scene::SceneDocument& document, const drift::core::scene::Requirement& r,
                                     const std::map<std::string, std::set<std::string>>& shown) {
   std::string h = "<article id=\"" + anchor("r-", r.id) + "\"><h3><span class=\"id\">" + escape(r.id) + "</span>";
   if (!r.status.empty()) h += "<span class=\"st st-" + escape(r.status) + "\">" + escape(r.status) + "</span>";
@@ -143,7 +143,8 @@ std::string ReportPage::requirement(const scene::SceneDocument& document, const 
   return h;
 }
 
-std::string ReportPage::requirements(const scene::SceneDocument& document, const std::map<std::string, std::set<std::string>>& shown) {
+std::string ReportPage::requirements(const drift::core::scene::SceneDocument& document,
+                                     const std::map<std::string, std::set<std::string>>& shown) {
   std::vector<RequirementEntry> entries;
   for (const auto& r : document.requirements) entries.push_back({r.id, r.kind, r.parent});
   std::string h;
@@ -164,7 +165,7 @@ std::string ReportPage::requirements(const scene::SceneDocument& document, const
   return h;
 }
 
-std::string ReportPage::figure(const scene::DiagramView& d, const std::string& drawing, const std::set<std::string>& shows) {
+std::string ReportPage::figure(const drift::core::scene::DiagramView& d, const std::string& drawing, const std::set<std::string>& shows) {
   std::string h = "<figure id=\"" + anchor("d-", d.name) + "\"><figcaption><b>" + escape(d.name) + "</b><span class=\"kind\">" +
                   escape(d.kind) + "</span></figcaption>" + drawing;
   if (!shows.empty()) {
@@ -175,7 +176,7 @@ std::string ReportPage::figure(const scene::DiagramView& d, const std::string& d
   return h + "</figure>";
 }
 
-std::string ReportPage::write(const scene::SceneDocument& document, const drift::core::format::FormatOptions& options,
+std::string ReportPage::write(const drift::core::scene::SceneDocument& document, const drift::core::format::FormatOptions& options,
                               drift::core::emit::ISink&) const {
   const std::string title = options.title.empty() ? "Report" : options.title;
   const auto shown = RequirementRows::shownIn(document);  // the one rule a selection is read by (DS-195)
@@ -202,13 +203,13 @@ std::string ReportPage::write(const scene::SceneDocument& document, const drift:
   // use cases first, then the requirements and constraints, each with what refines it inside (RequirementOrder)
   h += "<section id=\"requirements\"><h2>Requirements</h2>" + requirements(document, shown);
   // every diagram render draws, by name; its kind and what it shows as the scene gives them, when it gives them
-  std::map<std::string, const scene::DiagramView*> views;
+  std::map<std::string, const drift::core::scene::DiagramView*> views;
   for (const auto& d : document.diagrams) views[d.name] = &d;
   h += "</section><section id=\"diagrams\"><h2>Diagrams</h2>";
   std::set<std::string> styles;  // the drawings' stylesheets met so far
   for (const auto& [name, drawing] : options.drawings) {
     const auto v = views.find(name);
-    const scene::DiagramView d = v != views.end() ? *v->second : scene::DiagramView{name, "", {}};
+    const drift::core::scene::DiagramView d = v != views.end() ? *v->second : drift::core::scene::DiagramView{name, "", {}};
     const auto s = shows.find(name);
     h += figure(d, unrepeated(drawing, styles), s == shows.end() ? std::set<std::string>{} : s->second);
   }

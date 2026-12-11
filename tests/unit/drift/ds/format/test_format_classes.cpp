@@ -8,14 +8,13 @@
 
 #include "drift/core/emit/JsonSink.hpp"
 #include "drift/core/emit/TextSink.hpp"
+#include "drift/core/scene/SceneDocument.hpp"
 #include "drift/core/theme/Theme.hpp"
 #include "drift/ds/check/Report.hpp"
 #include "drift/ds/format/Descriptions.hpp"
 #include "drift/ds/format/ReportPage.hpp"
-#include "drift/ds/format/ViewerPage.hpp"
 #include "drift/ds/query/Query.hpp"
 #include "drift/ds/render/Look.hpp"
-#include "drift/ds/scene/Document.hpp"
 
 namespace {
 
@@ -92,9 +91,9 @@ TEST(TestCellsDescription, TheGridAsJson) {
   EXPECT_FALSE(json.empty());
 }
 
-drift::ds::scene::SceneDocument onePackage() {
-  drift::ds::scene::SceneDocument doc;
-  drift::ds::scene::Node n;
+drift::core::scene::SceneDocument onePackage() {
+  drift::core::scene::SceneDocument doc;
+  drift::core::scene::Node n;
   n.id = "p";
   n.kind = "package";
   n.label = "p";
@@ -103,27 +102,6 @@ drift::ds::scene::SceneDocument onePackage() {
   doc.world = {0, 0, 100, 50};
   doc.leanWorld = doc.world;
   return doc;
-}
-
-TEST(TestSceneDescription, TheSceneAsJsonThatSaysHowToReadIt) {
-  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
-  const drift::ds::scene::SceneDocument scene = onePackage();
-  drift::ds::format::SceneDescription(scene).describe(sink);
-  const auto json = nlohmann::json::parse(sink.result());
-  EXPECT_EQ(json["version"], 2);
-  EXPECT_EQ(json["nodes"][0][0], "p");  // the id is the first column, as fields says
-  EXPECT_EQ(json["fields"]["node"][0], "id");
-}
-
-TEST(TestViewerPage, APageTitledAsAskedThatCarriesTheScene) {
-  drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
-  const drift::ds::format::ViewerPage f;
-  EXPECT_EQ(f.name(), "html");
-  drift::core::format::FormatOptions options;
-  options.title = "The shop";
-  const std::string page = f.write(onePackage(), options, sink);
-  EXPECT_NE(page.find("The shop"), std::string::npos);
-  EXPECT_NE(page.find("<html"), std::string::npos);
 }
 
 TEST(TestReportPage, AReportTitledAsAskedWithItsTwoSectionsAndNothingWrittenIntoTheSink) {

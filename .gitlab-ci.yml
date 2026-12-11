@@ -132,6 +132,7 @@ cpp-test:
     paths:
       - $BUILD_DIR/*.junit.xml
       - $BUILD_DIR/ds
+      - $BUILD_DIR/_deps/driftcore-src/viewer/  # the viewer's files, driftcore's since DS-1072, for viewer-js
     reports:
       junit: $BUILD_DIR/*.junit.xml
     expire_in: 1 week
@@ -269,7 +270,7 @@ wasm:
     - ls -l build-wasm/ds.js build-wasm/ds.wasm build-wasm/tree-sitter-driftspec.wasm
   artifacts:
     # the engine and the grammar the page's editor is coloured by (DS-269)
-    paths: [build-wasm/ds.js, build-wasm/ds.wasm, build-wasm/tree-sitter-driftspec.wasm]
+    paths: [build-wasm/ds.js, build-wasm/ds.wasm, build-wasm/tree-sitter-driftspec.wasm, build-wasm/_deps/driftcore-src/viewer/]
     expire_in: 1 week
 
 # The playground as a static site (DS-204): the page, the engine the wasm job built, the lessons and
@@ -408,7 +409,8 @@ viewer-js:
   script:
     - node --version
     - npm ci --no-audit --no-fund
-    - DS="$CI_PROJECT_DIR/build-ci/ds" VIEWER="$CI_PROJECT_DIR/viewer/scene.html" ROOT="$CI_PROJECT_DIR"
+    - export VIEWER_DIR="$CI_PROJECT_DIR/build-ci/_deps/driftcore-src/viewer"  # driftcore's (DS-1072), from cpp-test
+    - DS="$CI_PROJECT_DIR/build-ci/ds" VIEWER="$VIEWER_DIR/scene.html" ROOT="$CI_PROJECT_DIR"
       npx vitest run tests/integration/viewer --reporter=default
       --reporter=junit --outputFile.junit=viewer.junit.xml
   artifacts:
@@ -455,7 +457,7 @@ identity:
       when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
-        paths: [src/**/*, include/**/*, app/**/*, cmake/**/*, CMakeLists.txt, grammar/**/*, doc/manual/**/*, viewer/**/*,
+        paths: [src/**/*, include/**/*, app/**/*, cmake/**/*, CMakeLists.txt, grammar/**/*, doc/manual/**/*,
                 tools/identity.py, tools/same.sh, tests/identity/**/*, identity.d/*.identity]
         compare_to: refs/heads/main
   variables:

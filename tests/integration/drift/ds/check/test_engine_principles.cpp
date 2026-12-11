@@ -350,8 +350,8 @@ TEST_F(TestEnginePrinciples, ALayoutThatKnowsRenderOrTheSceneIsTold) {
   EXPECT_TRUE(has(render, layoutRender));
   EXPECT_FALSE(has(render, layoutScene));
   EXPECT_FALSE(has(render, packerModel));  // the IR is no part of the model
-  const std::vector<std::string> scene = broken(
-      {{"ds/layout.ds", "        class PackingEngine : IEngine {", "          - refs doc_: driftspec@drift@ds::scene::SceneDocument\n"}});
+  const std::vector<std::string> scene =
+      broken({{"ds/layout.ds", "        class PackingEngine : IEngine {", "          - refs scene_: driftspec@drift@ds::scene::Scene\n"}});
   EXPECT_TRUE(has(scene, layoutScene));
   EXPECT_FALSE(has(scene, layoutRender));
 }

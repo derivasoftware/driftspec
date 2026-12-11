@@ -8,7 +8,9 @@ import { join } from 'node:path';
 
 const ROOT = process.env.ROOT;
 assert.ok(ROOT, 'ROOT is set');
-const page = readFileSync(join(ROOT, 'viewer', 'scene.html'), 'utf8');
+const VIEWER = process.env.VIEWER;  // driftcore's scene.html (DS-1072)
+assert.ok(VIEWER, 'VIEWER is set');
+const page = readFileSync(VIEWER, 'utf8');
 const from = page.indexOf('// ---- relations at rest, decided (');
 const to = page.indexOf('// ---- relations at rest, decided: end ----');
 assert.ok(from >= 0 && to > from, 'the viewer marks the part that decides the relations at rest');

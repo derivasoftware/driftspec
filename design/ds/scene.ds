@@ -587,160 +587,26 @@ module ds {
         tests/integration/drift/ds/scene/test_scene_rules.cpp::TestSceneRules.TheDocumentCarriesTheRulesAndThePageItsThreePerspectives
     }
 
-    dataclass BreachView {                   // one breach of a rule, placed on the map
-      @requirement REQ-00099-1
-      + node: std::string
-      + to: std::string
-      + bindings: std::vector<std::pair<std::string, std::string>>
-      + witness: std::vector<std::pair<std::string, std::string>>
-      + file: std::string
-      + line: int
-    }
 
-    dataclass RuleView {                     // a rule or a definition as the logic perspective shows it
-      @requirement REQ-00099-1
-      @requirement REQ-00969-1
-      + id: std::string
-      + kind: std::string
-      + name: std::string
-      + title: std::string
-      + scope: std::string
-      + lines: std::vector<std::pair<std::string, std::string>>
-      + requirements: std::vector<std::string>
-      + many breaches: std::vector<BreachView>
-      + file: std::string
-      + line: int
-      + covers: std::vector<std::string>      // the nodes it speaks of (DS-271)
-    }
 
-    dataclass Outcome {                      // one way a use case may end, as the viewer lists it
-      @requirement REQ-00083-1
-      + name: std::string
-      + returns: std::string
-      + text: std::string
-    }
 
-    dataclass Requirement {                  // a requirement, a constraint or a use case as the viewer lists it
-      @requirement REQ-00078-1
-      @requirement REQ-00083-1
-      + id: std::string
-      + kind: std::string
-      + title: std::string
-      + status: std::string
-      + text: std::string
-      + parent: std::string
-      + scope: std::string
-      + nodes: std::vector<std::string>
-      + signature: std::string
-      + many outcomes: std::vector<Outcome>
-      + binds: std::vector<std::string>
-    }
 
-    dataclass Verification {                 // a verification and what it proves
-      @requirement REQ-00078-1
-      + id: std::string
-      + title: std::string
-      + status: std::string
-      + method: std::string
-      + tests: std::vector<std::string>
-      + requirements: std::vector<std::string>
-    }
 
-    dataclass Call {                         // one call of a behaviour: whom it calls, the behaviour it goes on into
-      @requirement REQ-00074-2
-      + to: std::string
-      + label: std::string
-      + expands: int
-      + result: std::string
-    }
 
-    dataclass Behaviour {                    // a sequence along one scenario, its calls in order, written once
-      @requirement REQ-00074-2
-      + id: std::string
-      + subject: std::string
-      + scenario: std::string
-      + many calls: std::vector<Call>
-    }
 
-    dataclass Tour {                         // a behaviour a viewer offers to replay
-      @requirement REQ-00073-2
-      + behaviour: int
-      + group: std::string
-    }
 
-    dataclass Link {                         // a relation between two nodes, with what produces it
-      @requirement REQ-00072-2
-      + from: std::string
-      + to: std::string
-      + kind: std::string
-      + count: int
-      + multiplicity: std::string
-      + sequences: std::vector<std::string>
-    }
 
-    dataclass WalkStepView {                 // one step of a walkthrough: what it lights by identity (DS-471, DS-470)
-      @requirement REQ-00243-1
-      + title: std::string
-      + diagram: std::string                 // the shown diagram's name, as DiagramView names it
-      + behaviour: std::string               // the behaviour a sequence step replays; "" for none
-      + focus: std::vector<std::string>
-      + highlight: std::vector<std::string>
-      + at: std::string
-      + text: std::string
-    }
 
-    dataclass WalkView {                     // a walkthrough as the scene carries it (DS-471)
-      @requirement REQ-00243-1
-      + name: std::string
-      + title: std::string
-      + owns many steps: std::vector<WalkStepView>
-    }
 
-    dataclass DiagramView {                  // a diagram of the workspace and the nodes it shows
-      @requirement REQ-00072-2
-      + name: std::string
-      + kind: std::string
-      + nodes: std::vector<std::string>
-    }
 
-    dataclass Node {                         // one thing drawn: a package, module, interface, unit or row
-      @requirement REQ-00069-2
-      + id: std::string
-      + kind: std::string
-      + parent: std::string
-      + label: std::string
-      + stereotype: std::string
-      + visibility: std::string
-      + requirements: std::vector<std::string>
-      + owns full: driftcore@drift@core::layout::Box
-      + lean: bool
-      + owns leanBox: driftcore@drift@core::layout::Box
-    }
 
-    dataclass SceneDocument {                // the scene: its nodes in drawing order and the world each variant spans
-      @requirement REQ-00069-2
-      @requirement REQ-00264-1
-      + many categories: std::vector<std::pair<std::string, std::string>>   // each kind's category, for the viewer to group by (DS-427)
-      + many nodes: std::vector<Node>
-      + owns world: driftcore@drift@core::layout::Box
-      + owns leanWorld: driftcore@drift@core::layout::Box
-      + owns many links: std::vector<Link>
-      + owns many diagrams: std::vector<DiagramView>
-      + titles: std::map<std::string, std::string>
-      + owns many behaviours: std::vector<Behaviour>
-      + owns many tours: std::vector<Tour>
-      + owns many requirements: std::vector<Requirement>
-      + owns many verifications: std::vector<Verification>
-      + owns many rules: std::vector<RuleView>
-      + owns many walkthroughs: std::vector<WalkView>   // every walkthrough, its steps in order (DS-471)
-    }
 
     // The scene builds the document and nothing else (DS-126): writing it as JSON or as the viewer
     // page is the formats' job (drift::ds::format). Next, inside: the layout and the four fillers.
     class IScene {
       @requirement REQ-00069-2
       + ~IScene()
-      + abstract build() -> SceneDocument
+      + abstract build() -> driftcore@drift@core::scene::SceneDocument
     }
 
     // the node that stands for a model identity among the nodes: itself, a signature row or the
@@ -802,13 +668,13 @@ module ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel     // the language of the model: the kind of each box by name (DS-351)
       + Layout(model: model::Model, metamodel: model::Metamodel)
-      + place() -> SceneDocument {
+      + place() -> driftcore@drift@core::scene::SceneDocument {
         @requirement REQ-00210-1                 // the scene's nested boxes placed by driftcore's layout (DS-603)
         @requirement REQ-00211-1                 // the layout is used here and knows nothing of the model
         @requirement REQ-00212-1                 // the layout is used here and knows nothing of the scene
         @requirement REQ-00213-1                 // the engine reached through IEngine, from the factory
       }
-      - static bounds(nodes: std::vector<Node>, lean: bool) -> driftcore@drift@core::layout::Box
+      - static bounds(nodes: std::vector<driftcore@drift@core::scene::Node>, lean: bool) -> driftcore@drift@core::layout::Box
     }
 
     // the model projected and packed once per variant: the lean packing follows the widths the full one kept, so
@@ -839,11 +705,11 @@ module ds {
       - byScope_: std::map<std::string, std::vector<const model::Entity*>>
       - linked_: std::map<std::string, std::vector<std::string>>   // requirements and constraints, by what is linked to them
       - bases_: std::map<std::string, std::vector<std::string>>    // what each class inherits from or realises
-      - owns nodes_: std::map<std::string, Node>
+      - owns nodes_: std::map<std::string, driftcore@drift@core::scene::Node>
       - owns root_: driftcore@drift@core::layout::Frame
       + Projection(model: model::Model, metamodel: model::Metamodel, lean: bool)
       + root() -> driftcore@drift@core::layout::Frame
-      + nodes() -> std::map<std::string, Node>
+      + nodes() -> std::map<std::string, driftcore@drift@core::scene::Node>
       - package(e: model::Entity, parent: std::string) -> driftcore@drift@core::layout::Frame
       - module(e: model::Entity, parent: std::string) -> driftcore@drift@core::layout::Frame
       - interface(e: model::Entity, parent: std::string) -> driftcore@drift@core::layout::Frame
@@ -855,7 +721,7 @@ module ds {
       - taxonomy(units: std::vector<driftcore@drift@core::layout::Frame>) -> std::map<std::string, std::string>
       - order(boxes: std::vector<driftcore@drift@core::layout::Frame>) -> void
       - children(scope: std::string) -> std::vector<const model::Entity*>
-      - node(id: std::string, kind: std::string, parent: std::string, label: std::string, stereotype: std::string, vis: std::string, linkedFrom: std::string) -> Node
+      - node(id: std::string, kind: std::string, parent: std::string, label: std::string, stereotype: std::string, vis: std::string, linkedFrom: std::string) -> driftcore@drift@core::scene::Node
       - stereotypeOf(e: model::Entity) -> std::string
       - static leaf(id: std::string, w: double, h: double) -> driftcore@drift@core::layout::Frame
       - static visibility(e: model::Entity) -> std::string
@@ -880,18 +746,14 @@ module ds {
       - kTreeGap: double
     }
 
-    // the boxes placed and where each identity of the model lands among them: built once, read by
-    // every layer
-    class Map {
-      @requirement REQ-00069-2
-      - ids_: std::set<std::string>
-      - parent_: std::map<std::string, std::string>
-      + Map(nodes: std::vector<Node>)
-      + land(id: std::string) -> std::string {
-        @requirement REQ-00072-2
-      }
-      + has(id: std::string) -> bool
-      + parentOf(id: std::string) -> std::string
+
+    // how ds spells a behaviour's identity, lent to driftcore's scene and viewer (DS-1072): X::sequence or
+    // X::sequence/scenario read by the model's Identity, so a behaviour lands on its subject; one serves every scene
+    class ModelIdentities : driftcore@drift@core::scene::IIdentities {
+      @requirement REQ-00072-2
+      + subject(identity: std::string) -> std::string
+      + scenario(identity: std::string) -> std::string
+      + static shared() -> ModelIdentities
     }
 
     // ---- the layers: what each perspective draws over the map ----------------------------------
@@ -900,14 +762,14 @@ module ds {
       @requirement REQ-00069-2
       @requirement REQ-00188-1                 // a layer knows the boxes through the map, never the layout (DS-391)
       + ~ILayer()
-      + abstract decorate(out_document: SceneDocument) -> void
+      + abstract decorate(out_document: driftcore@drift@core::scene::SceneDocument) -> void
     }
 
     // the one place that names the concrete layers (DS-390), as check's Steps names the steps: in the order they
     // decorate; those that read the language are handed the metamodel
     class LayerFactory {
       @requirement REQ-00069-2
-      + static of(model: model::Model, metamodel: model::Metamodel, map: Map) -> std::vector<std::unique_ptr<ILayer>>
+      + static of(model: model::Model, metamodel: model::Metamodel, map: driftcore@drift@core::scene::Map) -> std::vector<std::unique_ptr<ILayer>>
     }
 
     verification VER-00118-2 {
@@ -926,25 +788,26 @@ module ds {
       @requirement REQ-00072-2
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel     // what each diagram shows is read in it (DS-351)
-      - refs map_: Map
-      + StructureLayer(model: model::Model, metamodel: model::Metamodel, map: Map)
-      + decorate(out_document: SceneDocument) -> void
-      - links(out_document: SceneDocument) -> void
-      - diagrams(out_document: SceneDocument) -> void
-      - titles(out_document: SceneDocument) -> void
+      - refs map_: driftcore@drift@core::scene::Map
+      + StructureLayer(model: model::Model, metamodel: model::Metamodel, map: driftcore@drift@core::scene::Map)
+      + decorate(out_document: driftcore@drift@core::scene::SceneDocument) -> void
+      - links(out_document: driftcore@drift@core::scene::SceneDocument) -> void
+      - diagrams(out_document: driftcore@drift@core::scene::SceneDocument) -> void
+      - titles(out_document: driftcore@drift@core::scene::SceneDocument) -> void
     }
 
     // behaviour: every public behaviour, each written once, and the tours that replay them
     class BehaviourLayer : ILayer {
       @requirement REQ-00073-2
+      @requirement REQ-00074-2   // it writes each behaviour once with its calls, in driftcore's scene (DS-1072)
       - refs model_: model::Model
-      - refs map_: Map
+      - refs map_: driftcore@drift@core::scene::Map
       - index_: std::map<std::pair<std::string, std::string>, int>
       - calls_: std::map<std::string, std::string>
-      + BehaviourLayer(model: model::Model, map: Map)
-      + decorate(out_document: SceneDocument) -> void
-      - tours(out_document: SceneDocument) -> void
-      - behaviourOf(sequence: std::string, scenario: std::string, out_document: SceneDocument) -> int
+      + BehaviourLayer(model: model::Model, map: driftcore@drift@core::scene::Map)
+      + decorate(out_document: driftcore@drift@core::scene::SceneDocument) -> void
+      - tours(out_document: driftcore@drift@core::scene::SceneDocument) -> void
+      - behaviourOf(sequence: std::string, scenario: std::string, out_document: driftcore@drift@core::scene::SceneDocument) -> int
     }
 
     // trace: requirements, constraints and use cases, what answers to them and what proves them
@@ -952,14 +815,14 @@ module ds {
       @requirement REQ-00078-1
       @requirement REQ-00083-1
       - refs model_: model::Model
-      - refs map_: Map
-      + TraceLayer(model: model::Model, map: Map)
-      + decorate(out_document: SceneDocument) -> void
+      - refs map_: driftcore@drift@core::scene::Map
+      + TraceLayer(model: model::Model, map: driftcore@drift@core::scene::Map)
+      + decorate(out_document: driftcore@drift@core::scene::SceneDocument) -> void
       - at_: std::map<std::string, size_t>
       - verificationAt_: std::map<std::string, size_t>
-      - requirements(out_document: SceneDocument) -> void
-      - verifications(out_document: SceneDocument) -> void
-      - answers(out_document: SceneDocument) -> void
+      - requirements(out_document: driftcore@drift@core::scene::SceneDocument) -> void
+      - verifications(out_document: driftcore@drift@core::scene::SceneDocument) -> void
+      - answers(out_document: driftcore@drift@core::scene::SceneDocument) -> void
     }
 
     // rules: each rule and definition where it is written, and what breaks it, placed on the map
@@ -968,9 +831,9 @@ module ds {
       @requirement REQ-00969-1
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel     // the kind of each rule by name (DS-351)
-      - refs map_: Map
-      + RulesLayer(model: model::Model, metamodel: model::Metamodel, map: Map)
-      + decorate(out_document: SceneDocument) -> void
+      - refs map_: driftcore@drift@core::scene::Map
+      + RulesLayer(model: model::Model, metamodel: model::Metamodel, map: driftcore@drift@core::scene::Map)
+      + decorate(out_document: driftcore@drift@core::scene::SceneDocument) -> void
       - place(id: std::string) -> std::string
     }
 
@@ -978,25 +841,25 @@ module ds {
     class WalkthroughLayer : ILayer {
       @requirement REQ-00243-1
       - refs model_: model::Model
-      + WalkthroughLayer(model: model::Model, map: Map)   // the map as every layer is given it; a step lights by identity
-      + decorate(out_document: SceneDocument) -> void
+      + WalkthroughLayer(model: model::Model, map: driftcore@drift@core::scene::Map)   // the map as every layer is given it; a step lights by identity
+      + decorate(out_document: driftcore@drift@core::scene::SceneDocument) -> void
     }
 
     // ---- the scene: the entry point the rest of ds uses -------------------------------------------
     // built once: it places, makes the map and takes the layers, and keeps them
     class Scene : IScene {
       @requirement REQ-00069-2
-      - owns base_: SceneDocument
-      - owns map_: Map
+      - owns base_: driftcore@drift@core::scene::SceneDocument
+      - owns map_: driftcore@drift@core::scene::Map
       - owns many layers_: std::vector<std::unique_ptr<ILayer>>
       + Scene(model: model::Model, metamodel: model::Metamodel)   // the language it hands what places and what decorates (DS-351)
-      + build() -> SceneDocument
+      + build() -> driftcore@drift@core::scene::SceneDocument
     }
 
     // the base document passed through every layer, in order
     sequence Scene::build {
       local layer: ILayer
-      local document: SceneDocument
+      local document: driftcore@drift@core::scene::SceneDocument
       loop each layer, in order {
         -> layer.decorate(document)
       }
@@ -1004,4 +867,141 @@ module ds {
     }
   }
 }
+}
+
+// ---- what ds uses of driftcore's scene, the document every tool fills and the viewer reads (DS-1071, DS-1072) ----
+package driftcore {
+  package drift {
+    module core {
+      module scene {
+        dataclass BreachView {                   // one breach of a rule, placed on the map
+          + node: std::string
+          + to: std::string
+          + bindings: std::vector<std::pair<std::string, std::string>>
+          + witness: std::vector<std::pair<std::string, std::string>>
+          + file: std::string
+          + line: int
+        }
+        dataclass RuleView {                     // a rule or a definition as the logic perspective shows it
+          + id: std::string
+          + kind: std::string
+          + name: std::string
+          + title: std::string
+          + scope: std::string
+          + lines: std::vector<std::pair<std::string, std::string>>
+          + requirements: std::vector<std::string>
+          + many breaches: std::vector<BreachView>
+          + file: std::string
+          + line: int
+          + covers: std::vector<std::string>      // the nodes it speaks of (DS-271)
+        }
+        dataclass Outcome {                      // one way a use case may end, as the viewer lists it
+          + name: std::string
+          + returns: std::string
+          + text: std::string
+        }
+        dataclass Requirement {                  // a requirement, a constraint or a use case as the viewer lists it
+          + id: std::string
+          + kind: std::string
+          + title: std::string
+          + status: std::string
+          + text: std::string
+          + parent: std::string
+          + scope: std::string
+          + nodes: std::vector<std::string>
+          + signature: std::string
+          + many outcomes: std::vector<Outcome>
+          + binds: std::vector<std::string>
+        }
+        dataclass Verification {                 // a verification and what it proves
+          + id: std::string
+          + title: std::string
+          + status: std::string
+          + method: std::string
+          + tests: std::vector<std::string>
+          + requirements: std::vector<std::string>
+        }
+        dataclass Call {                         // one call of a behaviour: whom it calls, the behaviour it goes on into
+          + to: std::string
+          + label: std::string
+          + expands: int
+          + result: std::string
+        }
+        dataclass Behaviour {                    // a sequence along one scenario, its calls in order, written once
+          + id: std::string
+          + subject: std::string
+          + scenario: std::string
+          + many calls: std::vector<Call>
+        }
+        dataclass Tour {                         // a behaviour a viewer offers to replay
+          + behaviour: int
+          + group: std::string
+        }
+        dataclass Link {                         // a relation between two nodes, with what produces it
+          + from: std::string
+          + to: std::string
+          + kind: std::string
+          + count: int
+          + multiplicity: std::string
+          + sequences: std::vector<std::string>
+        }
+        dataclass WalkStepView {                 // one step of a walkthrough: what it lights by identity (DS-471, DS-470)
+          + title: std::string
+          + diagram: std::string                 // the shown diagram's name, as DiagramView names it
+          + behaviour: std::string               // the behaviour a sequence step replays; "" for none
+          + focus: std::vector<std::string>
+          + highlight: std::vector<std::string>
+          + at: std::string
+          + text: std::string
+        }
+        dataclass WalkView {                     // a walkthrough as the scene carries it (DS-471)
+          + name: std::string
+          + title: std::string
+          + owns many steps: std::vector<WalkStepView>
+        }
+        dataclass DiagramView {                  // a diagram of the workspace and the nodes it shows
+          + name: std::string
+          + kind: std::string
+          + nodes: std::vector<std::string>
+        }
+        dataclass Node {                         // one thing drawn: a package, module, interface, unit or row
+          + id: std::string
+          + kind: std::string
+          + parent: std::string
+          + label: std::string
+          + stereotype: std::string
+          + visibility: std::string
+          + requirements: std::vector<std::string>
+          + owns full: driftcore@drift@core::layout::Box
+          + lean: bool
+          + owns leanBox: driftcore@drift@core::layout::Box
+        }
+        dataclass SceneDocument {                // the scene: its nodes in drawing order and the world each variant spans
+          + many categories: std::vector<std::pair<std::string, std::string>>   // each kind's category, for the viewer to group by (DS-427)
+          + many nodes: std::vector<Node>
+          + owns world: driftcore@drift@core::layout::Box
+          + owns leanWorld: driftcore@drift@core::layout::Box
+          + owns many links: std::vector<Link>
+          + owns many diagrams: std::vector<DiagramView>
+          + titles: std::map<std::string, std::string>
+          + owns many behaviours: std::vector<Behaviour>
+          + owns many tours: std::vector<Tour>
+          + owns many requirements: std::vector<Requirement>
+          + owns many verifications: std::vector<Verification>
+          + owns many rules: std::vector<RuleView>
+          + owns many walkthroughs: std::vector<WalkView>   // every walkthrough, its steps in order (DS-471)
+        }
+        class IIdentities {
+          + abstract subject(identity: std::string) -> std::string
+          + abstract scenario(identity: std::string) -> std::string
+        }
+        class Map {
+          + Map(nodes: std::vector<Node>, identities: IIdentities)
+          + land(id: std::string) -> std::string
+          + has(id: std::string) -> bool
+          + parentOf(id: std::string) -> std::string
+        }
+      }
+    }
+  }
 }
