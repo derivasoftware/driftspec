@@ -17,6 +17,7 @@
 #include "drift/ds/check/RuleChecks.hpp"
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/check/StructureChecks.hpp"
+#include "drift/ds/check/UseCaseChecks.hpp"
 #include "drift/ds/check/WalkthroughChecks.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
@@ -28,6 +29,7 @@ const std::vector<std::pair<std::string, std::vector<std::string>>>& hosted() {
   static const std::vector<std::pair<std::string, std::vector<std::string>>> out{
       {"structure", drift::ds::check::ArtefactChecks::needs()},        // StructureCheck::checkArtefacts (DS-965)
       {"structure", drift::ds::check::StructureChecks::needs()},       // StructureCheck::check (DS-596)
+      {"usecases", drift::ds::check::UseCaseChecks::needs()},          // UseCaseContracts::checkUseCases (DS-596)
       {"rules", drift::ds::check::RuleChecks::needs()},                // RuleCheck::checkRules (DS-1087)
       {"diagrams", drift::ds::check::DiagramChecks::needs()},          // DiagramCheck::check (DS-596)
       {"walkthroughs", drift::ds::check::WalkthroughChecks::needs()},  // WalkthroughCheck::check (DS-596)
