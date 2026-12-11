@@ -52,4 +52,22 @@ TEST_F(TestMessageToAttribute, AMessageNamingAnAttributeCallsNothingAndSaysWhatT
   for (const auto& r : model.index().all()) EXPECT_NE(r.kind, "calls") << r.from << " -> " << r.to;
 }
 
+TEST_F(TestMessageToAttribute, AnAttributeAndAMethodOfOneNameAreOneIdentityTwiceAndTheFirstDeclaredIsWhatTheMessageNames) {
+  // one name is one identity (E-DUPLICATE-IDENTITY): the attribute first, the message names the attribute
+  load(
+      "package p {\n  module m {\n    class Box {\n      + size: int\n      + size() -> int\n    }\n"
+      "    function caller(box: Box) -> int\n    sequence caller {\n      -> box.size()\n    }\n  }\n}\n");
+  EXPECT_EQ(said("E-DUPLICATE-IDENTITY").size(), 1u);
+  EXPECT_EQ(said("W-MSG-UNDECLARED"),
+            (std::vector<std::string>{"caller calls p@m::Box::size, which is an attribute of p@m::Box, not an operation"}));
+}
+
+TEST_F(TestMessageToAttribute, TheMethodDeclaredFirstIsCalled) {
+  load(
+      "package p {\n  module m {\n    class Box {\n      + size() -> int\n      + size: int\n    }\n"
+      "    function caller(box: Box) -> int\n    sequence caller {\n      -> box.size()\n    }\n  }\n}\n");
+  EXPECT_EQ(said("E-DUPLICATE-IDENTITY").size(), 1u);
+  EXPECT_TRUE(said("W-MSG-UNDECLARED").empty());
+}
+
 }  // namespace

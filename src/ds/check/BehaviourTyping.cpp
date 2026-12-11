@@ -144,9 +144,11 @@ bool BehaviourTyping::reportOverloads(const model::Entity& seq, const std::strin
   return true;
 }
 
-// what a message may call, as the metamodel relates calls: a function, a method or an operation (DS-1104)
-bool BehaviourTyping::callable(const model::Entity& e) {
-  return e.kind == model::Kind::Function || e.kind == model::Kind::Method || e.kind == model::Kind::Operation;
+// what a message may call: what the metamodel's calls joins a message to (a function, a method, an operation) (DS-1104)
+bool BehaviourTyping::callable(const model::Entity& e) const {
+  const model::Metamodel& metamodel = context_->metamodel();
+  const model::RelationSpec* calls = metamodel.relationOf("calls");
+  return calls != nullptr && metamodel.joins(*calls, model::Kind::Message, e.kind);
 }
 
 bool BehaviourTyping::reportNotCallable(const model::Entity& seq, const model::Entity& member, const std::string& typeId,

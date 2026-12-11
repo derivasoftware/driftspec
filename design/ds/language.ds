@@ -1969,6 +1969,8 @@ module ds {
               tests/integration/drift/ds/check/test_checker.cpp::TestChecker.MessagesToExpectedTypesAreNotReportedTwice
               tests/integration/drift/ds/check/test_audit_defects.cpp::TestAuditDefects.ASlashFollowedByTextStaysInTheProseOfACondition
               tests/integration/drift/ds/check/test_message_to_attribute.cpp::TestMessageToAttribute.AMessageNamingAnAttributeCallsNothingAndSaysWhatTheMemberIs
+              tests/integration/drift/ds/check/test_message_to_attribute.cpp::TestMessageToAttribute.AnAttributeAndAMethodOfOneNameAreOneIdentityTwiceAndTheFirstDeclaredIsWhatTheMessageNames
+              tests/integration/drift/ds/check/test_message_to_attribute.cpp::TestMessageToAttribute.TheMethodDeclaredFirstIsCalled
           }
         }
         requirement REQ-01400-1 {
