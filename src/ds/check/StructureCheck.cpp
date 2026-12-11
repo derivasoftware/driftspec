@@ -9,6 +9,7 @@
 #include "Shared.hpp"
 #include "drift/ds/check/ArtefactChecks.hpp"
 #include "drift/ds/check/Evaluator.hpp"
+#include "drift/ds/check/FieldChecks.hpp"
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/check/StructureChecks.hpp"
 #include "drift/ds/model/Metamodel.hpp"
@@ -38,6 +39,8 @@ std::vector<drift::core::finding::Finding> StructureCheck::check() {
   checkSatisfiesHome();
   checkArtefacts();
   checkExtensions();
+  // W-FIELD-UNKNOWN: generated from the driftspec domain, its checks over every module's kinds (DS-596, DS-1106)
+  FieldChecks::run(*context_, found_);
   checkFields();
   std::vector<drift::core::finding::Finding> out;
   out.swap(found_);
@@ -254,7 +257,7 @@ void StructureCheck::checkExtensions() {
   }
 }
 
-// a field its kind does not declare in the metamodel is a typo or a field the language does not know
+// a closed field takes one of its values (W-FIELD-VALUE); a field its kind does not declare is FieldChecks'
 void StructureCheck::checkFields() {
   for (const auto& pair : model_->entities()) {
     const model::Entity& e = pair.second;
@@ -275,13 +278,7 @@ void StructureCheck::checkFields() {
                                                                  " has " + f.first + ": " + v + ", which is none of " +
                                                                  join(spec->values, ", "),
                                                              e.location, e.id));
-        continue;
       }
-      found_.push_back(context_->metamodel().finding(model::Code::W_FIELD_UNKNOWN,
-                                                     metamodel_->nameOf(e.kind) + " " + model::Identity(e.id).diagramName() +
-                                                         " has a field '" + f.first + "' that a " + metamodel_->nameOf(e.kind) +
-                                                         " does not declare",
-                                                     e.location, e.id));
     }
   }
 }
