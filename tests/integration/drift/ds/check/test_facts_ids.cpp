@@ -205,7 +205,7 @@ TEST_F(TestFactsIds, AKnownBoxSmallerThanARelationIsWalkedFirst) {
     l.name = name;
     for (const std::string& v : {std::string("x"), second}) {
       drift::ds::model::Term t;
-      t.variable = true;
+      t.kind = drift::ds::model::TermKind::Variable;
       t.text = v;
       l.terms.push_back(t);
     }

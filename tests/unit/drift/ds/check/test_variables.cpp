@@ -25,8 +25,10 @@ class TestVariables : public ::testing::Test {
   drift::ds::model::Formula formula() const {
     drift::ds::model::Formula f;
     f.ranges.push_back({"class", "c", "", {}});
-    f.where.push_back(literal(LiteralForm::Relation, "inherits", {{"c", true}, {"b", true}}));
-    f.claims.push_back({literal(LiteralForm::In, "", {{"c", true}, {"p", false}})});
+    f.where.push_back(literal(LiteralForm::Relation, "inherits",
+                              {{"c", drift::ds::model::TermKind::Variable}, {"b", drift::ds::model::TermKind::Variable}}));
+    f.claims.push_back(
+        {literal(LiteralForm::In, "", {{"c", drift::ds::model::TermKind::Variable}, {"p", drift::ds::model::TermKind::Entity}})});
     return f;
   }
   const std::string a = "A", z = "Z";

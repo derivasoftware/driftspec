@@ -70,7 +70,8 @@ TEST_F(TestSolver, ARelationBindsWhatItJoins) {
   drift::ds::check::Facts facts(model, metamodel);
   facts.index();
   const drift::ds::check::Solver solver(facts);
-  const auto answers = named(solver, {literal(LiteralForm::Relation, "inherits", {{"x", true}, {"y", true}})});
+  const auto answers = named(solver, {literal(LiteralForm::Relation, "inherits",
+                                              {{"x", drift::ds::model::TermKind::Variable}, {"y", drift::ds::model::TermKind::Variable}})});
   ASSERT_EQ(answers.size(), 1u);
   EXPECT_EQ(answers[0], (std::vector<std::pair<std::string, std::string>>{{"x", "p@m::A"}, {"y", "p@m::B"}}));
 }
@@ -81,8 +82,10 @@ TEST_F(TestSolver, ANegationTestsWhatAPositiveLiteralBound) {
   facts.record("p@m::r", "B", "p@m::B");  // the name the rule writes, as the validator resolved it
   const drift::ds::check::Solver solver(facts);
   // the classes that do not inherit B: B itself
-  const auto answers = named(solver, {literal(LiteralForm::Kind, "class", {{"c", true}}),
-                                      literal(LiteralForm::Relation, "inherits", {{"c", true}, {"B", false}}, true)});
+  const auto answers =
+      named(solver, {literal(LiteralForm::Kind, "class", {{"c", drift::ds::model::TermKind::Variable}}),
+                     literal(LiteralForm::Relation, "inherits",
+                             {{"c", drift::ds::model::TermKind::Variable}, {"B", drift::ds::model::TermKind::Entity}}, true)});
   ASSERT_EQ(answers.size(), 1u);
   EXPECT_EQ(answers[0], (std::vector<std::pair<std::string, std::string>>{{"c", "p@m::B"}}));
 }
@@ -93,7 +96,7 @@ TEST_F(TestSolver, ADefinitionAnswersWhatIsDerivedForIt) {
   facts.record("p@m::r", "call:d", "p@m::d");
   facts.derive("p@m::d", {&kA});
   const drift::ds::check::Solver solver(facts);
-  const auto answers = named(solver, {literal(LiteralForm::Call, "d", {{"x", true}})});
+  const auto answers = named(solver, {literal(LiteralForm::Call, "d", {{"x", drift::ds::model::TermKind::Variable}})});
   ASSERT_EQ(answers.size(), 1u);
   EXPECT_EQ(answers[0], (std::vector<std::pair<std::string, std::string>>{{"x", "p@m::A"}}));
   EXPECT_TRUE(drift::ds::check::Solver::compares(LiteralForm::Less));
@@ -116,8 +119,11 @@ TEST_F(TestSolver, ASelectiveSolveGivesTheSameAnswersAndWaitsForWhatAFieldReads)
   facts.index();
   const drift::ds::check::Solver solver(facts);
   const std::vector<drift::ds::model::Literal> body{
-      literal(LiteralForm::Equal, "", {{"c", true, false, "status"}, {"\"open\"", false, true}}),
-      literal(LiteralForm::Kind, "class", {{"c", true}}), literal(LiteralForm::Relation, "inherits", {{"c", true}, {"x", true}})};
+      literal(LiteralForm::Equal, "",
+              {{"c", drift::ds::model::TermKind::Variable, "status"}, {"\"open\"", drift::ds::model::TermKind::Value}}),
+      literal(LiteralForm::Kind, "class", {{"c", drift::ds::model::TermKind::Variable}}),
+      literal(LiteralForm::Relation, "inherits",
+              {{"c", drift::ds::model::TermKind::Variable}, {"x", drift::ds::model::TermKind::Variable}})};
   drift::ds::model::Formula formula;
   formula.where = body;
   const drift::ds::check::Variables variables(formula);
@@ -127,8 +133,10 @@ TEST_F(TestSolver, ASelectiveSolveGivesTheSameAnswersAndWaitsForWhatAFieldReads)
   ASSERT_EQ(answers.size(), 1u);
   EXPECT_EQ(answers[0], (std::vector<std::pair<std::string, std::string>>{{"c", "p@m::C"}, {"x", "p@m::B"}}));
   // the same answers as the solve in written order, for a body whose first literal binds what the others read
-  const std::vector<drift::ds::model::Literal> plain{literal(LiteralForm::Kind, "class", {{"c", true}}),
-                                                     literal(LiteralForm::Relation, "inherits", {{"c", true}, {"x", true}})};
+  const std::vector<drift::ds::model::Literal> plain{
+      literal(LiteralForm::Kind, "class", {{"c", drift::ds::model::TermKind::Variable}}),
+      literal(LiteralForm::Relation, "inherits",
+              {{"c", drift::ds::model::TermKind::Variable}, {"x", drift::ds::model::TermKind::Variable}})};
   drift::ds::model::Formula two;
   two.where = plain;
   const drift::ds::check::Variables both(two);

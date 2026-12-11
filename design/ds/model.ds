@@ -1431,12 +1431,17 @@ module ds {
       Relation, Kind, In, Equal, NotEqual, Less, LessEqual, Greater, GreaterEqual, Call, Arg, Matches, Flag
     }
 
+    enum TermKind {                          // what a term is, one of the three (DS-347)
+      @requirement REQ-00095-2
+      @requirement REQ-00196-1
+      Entity, Variable, Value
+    }
+
     dataclass Term {                         // a variable (a bare name), an entity (a qualified name) or a value, as written
       @requirement REQ-00095-2
       @requirement REQ-00196-1
       + text: std::string
-      + variable: bool
-      + value: bool
+      + kind: TermKind
       + field: std::string
       + property: std::string                // name, id or kind: what the entity is, read as a function (DS-403)
     }
@@ -1458,11 +1463,17 @@ module ds {
       + owns location: driftcore@drift@core::finding::Location
     }
 
+    enum ColumnForm {                        // how a column reads its cell (DS-347)
+      @requirement REQ-00154-1
+      @requirement REQ-00250-1
+      Field, Property, Related, Holds
+    }
+
     dataclass Column {                       // one column of a table: a field of the row, what it is, what is related to it, or a yes/no
       @requirement REQ-00154-1
       @requirement REQ-00250-1
       + name: std::string
-      + form: std::string
+      + form: ColumnForm
       + variable: std::string
       + field: std::string
       + property: std::string                // name, id or kind, as a rule reads it (DS-437)

@@ -55,8 +55,8 @@ std::string Solver::asCompared(const std::string& field) {
 }
 
 const std::string* Solver::value(const model::Term& term, int slot, const std::string* constant, const Bindings& bindings) const {
-  if (term.value) return constant ? constant : text(term.text);  // compiled once, as a constant is (DS-885)
-  if (term.variable) {
+  if (term.kind == model::TermKind::Value) return constant ? constant : text(term.text);  // compiled once, as a constant is (DS-885)
+  if (term.kind == model::TermKind::Variable) {
     if (slot < 0 || !bindings[slot]) return nullptr;
     if (term.field.empty() && term.property.empty()) return bindings[slot];
     return text(asCompared(term.property.empty() ? facts_.fieldOf(*bindings[slot], term.field)  // a field of what it is bound to (DS-268)
@@ -70,7 +70,7 @@ const std::string* Solver::value(const model::Term& term, int slot, const std::s
 bool Solver::ready(const model::Literal& literal, const std::vector<int>& slots, const Bindings& bindings) {
   const std::size_t n = literal.terms.size();
   const auto known = [&](std::size_t i) {
-    if (!literal.terms[i].variable) return true;
+    if (literal.terms[i].kind != model::TermKind::Variable) return true;
     return slots[i] >= 0 && bindings[slots[i]] != nullptr;
   };
   if (literal.negated || compares(literal.form)) {
@@ -120,10 +120,10 @@ const CompiledBody& Solver::compiled(const std::string& owner, const std::vector
     std::vector<const std::string*> constants;
     for (const auto& t : l.terms) {
       const std::string* constant = nullptr;
-      if (!t.variable && !t.value) {
+      if (t.kind == model::TermKind::Entity) {
         constant = facts_.constantOf(owner, t.text);
         if (!constant) constant = empty_;
-      } else if (t.value) {
+      } else if (t.kind == model::TermKind::Value) {
         constant = text(t.text);  // a value, kept once among the solver's texts: value() reads it without a lookup (DS-885)
       }
       constants.push_back(constant);
@@ -159,7 +159,7 @@ bool Solver::solveFrom(const std::string& owner, const std::vector<model::Litera
     const auto& terms = body[i].terms;
     for (std::size_t k = 0; k < terms.size(); ++k) {
       const int slot = slots[i][k];
-      known += (!terms[k].variable || (slot >= 0 && bindings[slot])) ? 1 : 0;
+      known += (terms[k].kind != model::TermKind::Variable || (slot >= 0 && bindings[slot])) ? 1 : 0;
     }
     if (body[i].negated) known += body[i].terms.size() + 1;
     if (selective) {  // the cheapest ready literal: a test first, then a lookup from what is bound, then the fewest facts
@@ -214,7 +214,8 @@ std::size_t Solver::extent(const model::Literal& l, const CompiledBody& compiled
   constexpr std::size_t kLookup = 2;
   const std::vector<int>& slots = (*compiled.slots)[at];
   std::size_t known = 0;
-  for (std::size_t i = 0; i < l.terms.size(); ++i) known += (!l.terms[i].variable || (slots[i] >= 0 && bindings[slots[i]])) ? 1 : 0;
+  for (std::size_t i = 0; i < l.terms.size(); ++i)
+    known += (l.terms[i].kind != model::TermKind::Variable || (slots[i] >= 0 && bindings[slots[i]])) ? 1 : 0;
   const bool all = known == l.terms.size();
   if (l.form == Form::Matches) return 1;  // a test, but a pattern costs more than a lookup: after the others
   if (l.negated) return 1;                // a test that answers a body of its own
@@ -239,9 +240,10 @@ std::size_t Solver::extent(const model::Literal& l, const CompiledBody& compiled
       if (all) return 0;
       if (!l.terms.empty() && slots[0] >= 0 && bindings[slots[0]]) return 8;                // what holds a: as deep as the boxes go
       if (l.terms.size() > 1 && l.terms[1].field.empty() && l.terms[1].property.empty()) {  // everything a box holds, counted
-        const std::string* box = l.terms[1].variable ? (slots[1] >= 0 ? bindings[slots[1]] : nullptr)
-                                 : l.terms[1].value  ? nullptr  // a value is no box, though compiled as a constant (DS-885)
-                                                     : compiled.constants[at][1];
+        const std::string* box = l.terms[1].kind == model::TermKind::Variable ? (slots[1] >= 0 ? bindings[slots[1]] : nullptr)
+                                 : l.terms[1].kind == model::TermKind::Value
+                                     ? nullptr  // a value is no box, though compiled as a constant (DS-885)
+                                     : compiled.constants[at][1];
         if (box) return facts_.heldCount(box);
       }
       return kUncounted;
@@ -279,7 +281,7 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
     bool fits = true;
     for (const auto& v : values) {
       const model::Term& t = l.terms[v.first];
-      const int slot = t.variable && t.field.empty() && t.property.empty() ? slots[v.first] : -1;
+      const int slot = t.kind == model::TermKind::Variable && t.field.empty() && t.property.empty() ? slots[v.first] : -1;
       const bool open = slot >= 0 && !bindings[slot];
       if (!unify(t, slots[v.first], constants[v.first], v.second, bindings)) {
         fits = false;
@@ -413,7 +415,7 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
         set.clear();
         for (std::size_t i = 0; i < l.terms.size() && fits; ++i) {
           const model::Term& t = l.terms[i];
-          const int slot = t.variable && t.field.empty() && t.property.empty() ? slots[i] : -1;
+          const int slot = t.kind == model::TermKind::Variable && t.field.empty() && t.property.empty() ? slots[i] : -1;
           const bool open = slot >= 0 && !bindings[slot];
           fits = unify(t, slots[i], constants[i], tuple[i], bindings);
           if (fits && open && bindings[slot]) set.push_back(slot);

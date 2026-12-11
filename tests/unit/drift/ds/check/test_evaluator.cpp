@@ -57,7 +57,8 @@ TEST_F(TestEvaluator, ANeverIsBrokenByEachBindingWithAnAnswer) {
   drift::ds::model::Formula f;
   f.ranges.push_back({"class", "c", "p@m", {}});
   f.never = true;
-  f.claims.push_back({literal(LiteralForm::Relation, "inherits", {{"c", true}, {"x", true}})});
+  f.claims.push_back({literal(LiteralForm::Relation, "inherits",
+                              {{"c", drift::ds::model::TermKind::Variable}, {"x", drift::ds::model::TermKind::Variable}})});
   model.state("p@m::r", f);
   EXPECT_EQ(broken(), (std::vector<std::string>{"p@m::r is broken for c = p@m::A: x = p@m::B"}));
 }
@@ -69,7 +70,9 @@ TEST_F(TestEvaluator, AContainmentCycleEndsTheWalksInsteadOfLoopingForEver) {
   drift::ds::model::Formula f;
   f.ranges.push_back({"class", "c", "p@m", {}});
   f.never = true;
-  f.claims.push_back({literal(LiteralForm::In, "", {{"x", true}, {"c", true}}), literal(LiteralForm::In, "", {{"c", true}, {"y", true}})});
+  f.claims.push_back(
+      {literal(LiteralForm::In, "", {{"x", drift::ds::model::TermKind::Variable}, {"c", drift::ds::model::TermKind::Variable}}),
+       literal(LiteralForm::In, "", {{"c", drift::ds::model::TermKind::Variable}, {"y", drift::ds::model::TermKind::Variable}})});
   model.state("p@m::r", f);
   (void)broken();  // it ends: what it answers on a model this broken does not matter
   SUCCEED();
@@ -78,7 +81,9 @@ TEST_F(TestEvaluator, AContainmentCycleEndsTheWalksInsteadOfLoopingForEver) {
 TEST_F(TestEvaluator, AHoldsIsBrokenByEachBindingWithNoAnswer) {
   drift::ds::model::Formula f;
   f.ranges.push_back({"class", "c", "p@m", {}});
-  f.claims.push_back({literal(LiteralForm::In, "", {{"c", true}, {"p", false}})});  // every class of m is in p
+  f.claims.push_back(
+      {literal(LiteralForm::In, "",
+               {{"c", drift::ds::model::TermKind::Variable}, {"p", drift::ds::model::TermKind::Entity}})});  // every class of m is in p
   model.state("p@m::r", f);
   EXPECT_TRUE(broken().empty());
 }
@@ -100,9 +105,11 @@ TEST_F(TestEvaluator, ANeverAnsweredFromItsClaimsSideIsBrokenByWhatWalkingItsRan
   drift::ds::model::Formula f;
   f.ranges.push_back({"class", "c", "p@m", {}});  // 4 by 4 bindings to walk, 2 pairs inherits answers from
   f.ranges.push_back({"class", "x", "p@m", {}});
-  f.where.push_back(literal(LiteralForm::Equal, "", {{"c", true, false, "status"}, {"\"open\"", false, true}}));
+  f.where.push_back(literal(LiteralForm::Equal, "",
+                            {{"c", drift::ds::model::TermKind::Variable, "status"}, {"\"open\"", drift::ds::model::TermKind::Value}}));
   f.never = true;
-  f.claims.push_back({literal(LiteralForm::Relation, "inherits", {{"c", true}, {"x", true}})});
+  f.claims.push_back({literal(LiteralForm::Relation, "inherits",
+                              {{"c", drift::ds::model::TermKind::Variable}, {"x", drift::ds::model::TermKind::Variable}})});
   model.state("p@m::r", f);
   EXPECT_EQ(broken(), (std::vector<std::string>{"p@m::r is broken for c = p@m::C, x = p@m::D"}));
 }

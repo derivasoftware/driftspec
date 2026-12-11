@@ -59,7 +59,8 @@ TEST_F(TestRuleValidator, AWellFormedRuleResolvesWhatItNames) {
   drift::ds::check::RuleValidator validator(metamodel, resolver, facts);
   drift::ds::model::Formula f;
   f.ranges.push_back({"class", "c", "", {}});
-  f.claims.push_back({literal(LiteralForm::Relation, "inherits", {{"c", true}, {"B", false}})});
+  f.claims.push_back({literal(LiteralForm::Relation, "inherits",
+                              {{"c", drift::ds::model::TermKind::Variable}, {"B", drift::ds::model::TermKind::Entity}})});
   std::vector<std::pair<std::string, std::string>> resolved;
   EXPECT_TRUE(validator.validate("p@m::r", f, resolved));
   EXPECT_EQ(resolved, (std::vector<std::pair<std::string, std::string>>{{"B", "p@m::B"}}));
@@ -72,8 +73,10 @@ TEST_F(TestRuleValidator, AnUnknownRelationAndAnUnboundVariableAreFindings) {
   drift::ds::check::RuleValidator validator(metamodel, resolver, facts);
   drift::ds::model::Formula f;
   f.ranges.push_back({"class", "c", "", {}});
-  f.claims.push_back({literal(LiteralForm::Relation, "befriends", {{"c", true}, {"x", true}}),
-                      literal(LiteralForm::Relation, "inherits", {{"y", true}, {"c", true}}, true)});
+  f.claims.push_back({literal(LiteralForm::Relation, "befriends",
+                              {{"c", drift::ds::model::TermKind::Variable}, {"x", drift::ds::model::TermKind::Variable}}),
+                      literal(LiteralForm::Relation, "inherits",
+                              {{"y", drift::ds::model::TermKind::Variable}, {"c", drift::ds::model::TermKind::Variable}}, true)});
   std::vector<std::pair<std::string, std::string>> resolved;
   EXPECT_FALSE(validator.validate("p@m::r", f, resolved));
   std::set<std::string> codes;
