@@ -36,5 +36,7 @@ What `tools/identity.py` compares beyond the repository's workspaces:
   a dataclass with an abstract method, one concrete, a class with an abstract method; a parent: field on a requirement,
   a verification and a constraint, a nested requirement; and a class and a requirement diagram over them, drawn with the
   steps a drawing selects.
+- `probe-rules/`: what the generated W-RULE-NO-REQUIREMENT reads (DS-596): a rule that answers to a requirement, to a
+  constraint, to both, to one nobody declares, and to nothing. Its finding is coverage: `ds query <workspace> coverage`.
 - `gen_synth.py`: writes the large workspace of each run (3,200 classes, a sparse taxonomy, deterministic), so no
   copy of it is kept (DS-361's generator).

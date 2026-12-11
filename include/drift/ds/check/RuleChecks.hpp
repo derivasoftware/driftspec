@@ -33,6 +33,10 @@ class RuleChecks {
   static void ruleNoClaim1(const Context& context, const model::Entity& r, std::vector<drift::core::finding::Finding>& out);
   /// W-RULE-NO-CLAIM
   static void ruleNoClaim2(const Context& context, const model::Entity& r, std::vector<drift::core::finding::Finding>& out);
+  /// W-RULE-NO-REQUIREMENT
+  static void ruleNoRequirement(const Context& context, const std::unordered_set<std::string_view>& constrained_by_from,
+                                const std::unordered_set<std::string_view>& satisfies_from, const model::Entity& r,
+                                std::vector<drift::core::finding::Finding>& out);
   /// count(split-outside-quotes(t, sep)): as pieces, a sep between double quotes not cutting; nothing escapes a
   /// quote and one left open runs to the end (Values::splitOutsideQuotes, DS-1088).
   static std::size_t piecesOutsideQuotes(std::string_view t, std::string_view sep);
