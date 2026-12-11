@@ -2652,13 +2652,10 @@ module ds {
         skeleton a reader reads first, the rest is asked for.
       verification VER-00385-1 {
         status: approved
-        title: Integration tests confirm the map draws inheritance alone until a kind is turned on, keeps the reader's choice, lists every kind with a stroke of its own, and draws a relation across two boxes in structure as their dependency
+        title: An integration test confirms the page ds writes carries the viewer's part that draws inheritance alone until a kind is turned on, from a list of every kind; driftcore tests the rest of that part (REQ-01534-1, DS-1097)
         method: test
         tests:
-          tests/integration/viewer/relations.test.ts::inheritance alone until the reader turns a kind on
-          tests/integration/viewer/relations.test.ts::a choice is kept as the list of the kinds on, inheritance included
-          tests/integration/viewer/relations.test.ts::every relation the map can draw is in the list, each drawn in a style of its own
-          tests/integration/viewer/relations.test.ts::across two boxes in structure a relation is drawn as their dependency, unless it inherits; elsewhere as itself
+          tests/integration/viewer/relations.test.ts::the page draws inheritance alone until the reader turns a kind on, from a list of every kind
       }
     }
 
@@ -2677,12 +2674,9 @@ module ds {
         ADescription). Routed, none crosses; the trunks with nothing in the way stay as they were.
       verification VER-01505-1 {
         status: draft
-        title: Integration tests confirm the trunk is drawn over hand-placed boxes only with nothing in its way, and that on ds's own design every trunk passes no box while the lines a trunk would draw through boxes are routed
+        title: An integration test confirms that on ds's own design every trunk passes no box while the lines a trunk would draw through boxes are routed; driftcore tests the trunk over hand-placed boxes (REQ-01538-1, DS-1097)
         method: test
         tests:
-          tests/integration/viewer/trunks.test.ts::with nothing between them, the line is the trunk: up, across at most half the gap, up into the base
-          tests/integration/viewer/trunks.test.ts::a box in its way, on any of its three legs, leaves no trunk: the line is routed round the boxes
-          tests/integration/viewer/trunks.test.ts::a box beside the trunk, or one it only touches, leaves it a trunk
           tests/integration/viewer/trunks.test.ts::on ds's own design, every trunk the map draws between classes passes no box, and some lines once trunks are routed
       }
     }

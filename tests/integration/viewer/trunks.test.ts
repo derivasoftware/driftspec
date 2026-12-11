@@ -1,8 +1,8 @@
 // The trunk the viewer's map joins a class to a base above it with (DS-1090): up from the class, across, up into the
 // base, unless that runs through a box in between; then the line goes round the boxes as every other line does. These
-// tests run the part of the viewer that decides it, taken from driftcore's scene.html as it ships, over hand-placed
-// boxes and over the scene ds writes for its own design. Run by vitest, as tours.test.ts: DS is the ds binary, VIEWER
-// driftcore's page, ROOT the source tree.
+// tests run the part of the viewer that decides it, taken from driftcore's scene.html as it ships, over the scene ds
+// writes for its own design; driftcore tests it over hand-placed boxes (its tests/integration/viewer/trunks.test.ts,
+// DS-1097). Run by vitest, as tours.test.ts: DS is the ds binary, VIEWER driftcore's page, ROOT the source tree.
 import { describe, test } from 'vitest';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -30,7 +30,6 @@ const trunkPath = new Function(`${part('a trunk, decided')}\nreturn trunkPath;`)
 type Scene = any;
 const decode = new Function(`${part('the scene, decoded')}\nreturn decode;`)() as (raw: unknown) => Scene;
 
-const at = (id: string, x: number, y: number, w: number, h: number): Box => ({ id, parent: '', kind: 'unit', x, y, w, h });
 // a segment strictly through a box: along its inside, not on its border
 const through = (o: Box, [ax, ay]: Point, [bx, by]: Point): boolean =>
   ax === bx
@@ -38,25 +37,7 @@ const through = (o: Box, [ax, ay]: Point, [bx, by]: Point): boolean =>
     : o.y < ay && ay < o.y + o.h && Math.min(ax, bx) < o.x + o.w && o.x < Math.max(ax, bx);
 const crosses = (path: Point[], boxes: Box[]): Box[] => boxes.filter((o) => path.some((p, i) => i > 0 && through(o, path[i - 1], p)));
 
-describe('the trunk from a class to a base above it', () => {
-  test('with nothing between them, the line is the trunk: up, across at most half the gap, up into the base', () => {
-    const base = at('base', 0, 0, 100, 40), child = at('child', 200, 200, 100, 40);
-    assert.deepEqual(trunkPath(child, base, []), [[250, 200], [250, 62], [50, 62], [50, 40]]);
-  });
-
-  test('a box in its way, on any of its three legs, leaves no trunk: the line is routed round the boxes', () => {
-    const base = at('base', 0, 0, 100, 40), child = at('child', 200, 200, 100, 40);
-    assert.equal(trunkPath(child, base, [at('below the child', 220, 100, 60, 40)]), null, 'on the leg up from the class');
-    assert.equal(trunkPath(child, base, [at('in the corridor', 120, 50, 40, 30)]), null, 'on the leg across');
-    assert.equal(trunkPath(child, base, [at('under the base', 20, 45, 60, 10)]), null, 'on the leg into the base');
-  });
-
-  test('a box beside the trunk, or one it only touches, leaves it a trunk', () => {
-    const base = at('base', 0, 0, 100, 40), child = at('child', 200, 200, 100, 40);
-    assert.ok(trunkPath(child, base, [at('beside', 300, 80, 60, 40)]));
-    assert.ok(trunkPath(child, base, [at('touching', 250, 100, 60, 40)]), 'its border on the leg');
-  });
-
+describe('the trunk from a class to a base above it, on ds\'s own design', () => {
   test("on ds's own design, every trunk the map draws between classes passes no box, and some lines once trunks are routed", () => {
     const scene = decode(JSON.parse(execFileSync(DS, ['render', join(ROOT, 'design'), '-f', 'json'], { maxBuffer: 1 << 28 }).toString()));
     const byId = new Map<string, Box>();
