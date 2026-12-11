@@ -136,11 +136,13 @@ bool BehaviourTyping::reportOverloads(const model::Entity& seq, const std::strin
   if (overloads.size() < 2) return false;
   std::string names;
   for (const auto& o : overloads) names += (names.empty() ? "" : ", ") + o;
-  context_->report(context_->metamodel().finding(model::Code::W_NAME_AMBIGUOUS,
-                                                 seq.name + " calls " + name + " with " + std::to_string(message.argc) + " argument" +
-                                                     (message.argc == 1 ? "" : "s") + ", which " + std::to_string(overloads.size()) +
-                                                     " operations of " + typeId + " take: " + names + "; it calls none of them",
-                                                 message.location, seq.id));
+  drift::core::finding::Finding finding = context_->metamodel().finding(
+      model::Code::W_NAME_AMBIGUOUS,
+      seq.name + " calls " + name + " with " + std::to_string(message.argc) + " argument" + (message.argc == 1 ? "" : "s") + ", which " +
+          std::to_string(overloads.size()) + " operations of " + typeId + " take: " + names + "; it calls none of them",
+      message.location, seq.id);
+  finding.bound = overloads;  // the operations it could be a call of: a change to one explains it (DS-1068)
+  context_->report(finding);
   return true;
 }
 
