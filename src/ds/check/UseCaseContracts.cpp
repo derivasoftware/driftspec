@@ -1,5 +1,3 @@
-#include <algorithm>
-#include <cctype>
 #include <functional>
 #include <map>
 #include <regex>
@@ -15,6 +13,7 @@
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 #include "drift/ds/model/Paths.hpp"
+#include "drift/ds/model/WrittenType.hpp"
 
 namespace drift {
 namespace ds {
@@ -93,11 +92,14 @@ void UseCaseContracts::checkUseCases() {
     }
     return nullptr;
   };
-  const auto signature = [](const model::Entity& e) {
+  // a type as the idea it commits to, as W-INTERFACE-SIGNATURE reads it: the whole written type, never the name after
+  // its last :: (DS-1105: vector<string> and set<string> both read "string>")
+  const auto idea = [](const std::string& text) { return model::WrittenType(text).idea(); };
+  const auto signature = [&idea](const model::Entity& e) {
     std::string out = "(";
-    for (size_t i = 0; i < e.params.size(); ++i) out += (i ? ", " : "") + model::Identity(e.params[i].type).lastName();
+    for (size_t i = 0; i < e.params.size(); ++i) out += (i ? ", " : "") + idea(e.params[i].type);
     const auto returns = e.fields.find("returns");
-    return out + ")" + (returns == e.fields.end() ? std::string() : " -> " + model::Identity(returns->second).lastName());
+    return out + ")" + (returns == e.fields.end() ? std::string() : " -> " + idea(returns->second));
   };
   for (const auto& pair : base) {  // a specific use case keeps the contract of its base
     const model::Entity* own = model_->find(pair.first);
