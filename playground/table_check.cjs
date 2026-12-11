@@ -26,7 +26,7 @@ const ok = (c, what) => { console.log(`${c ? "ok  " : "FAIL"} ${what}`); if (!c)
 
   // 1. sort by status, up, down, back: in its lifecycle, draft before approved
   const widths = () => p.evaluate(() => [...document.querySelectorAll(".reqtable thead tr:first-child th")].map((th) => Math.round(th.getBoundingClientRect().width)));
-  const life = (s) => ["draft", "approved", "obsolete"].indexOf(s);
+  const life = (s) => { const at = ["draft", "approved", "obsolete"].indexOf(s); return at < 0 ? 3 : at; };  // an unknown status last, as the page sorts it
   const before = await widths();
   await header(3); const up = await rows();
   ok(up.every((r, i) => i === 0 || life(up[i - 1].status) <= life(r.status)) && up[0].status === "draft" && (await mark(3)) === "▲", "status sorts up in its lifecycle, draft first, marked ▲");
