@@ -303,7 +303,6 @@ module ds {
       @requirement REQ-00320-1   // the page ds writes is driftcore's viewer (DS-1072)
       @requirement REQ-00334-1   // the page ds writes is driftcore's viewer (DS-1072)
       @requirement REQ-00335-1   // the page ds writes is driftcore's viewer (DS-1072)
-      @requirement REQ-01504-1   // the page ds writes is driftcore's viewer (DS-1090)
       + static scene() -> std::map<std::string, std::unique_ptr<driftcore@drift@core::format::IFormat<driftcore@drift@core::scene::SceneDocument>>>   // html
     }
 

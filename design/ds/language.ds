@@ -2659,28 +2659,6 @@ module ds {
       }
     }
 
-    requirement REQ-01504-1 {
-      tags: viewer, relations
-      status: draft
-      title: The viewer's map shall draw a class's line to a base above it round the boxes in between, and as a trunk when none is in the way
-      text:
-        A class whose base sits above it is joined to the base by a trunk: up from the class, across, up into the base,
-        one triangle on the base. When a leg of that trunk would run through a box between them (a class, an interface,
-        a module or a package that holds neither of them), the line is routed round the boxes, as the map's other lines
-        are, and keeps its triangle on the base.
-      rationale:
-        DS-1090 (w2:p2C): between modules the trunk ran straight through other modules' boxes: on dd's driftspec page
-        17 of 66 such lines crossed 51 boxes, on ds's own design 8 of 92 crossed 35 (the *Description family into
-        ADescription). Routed, none crosses; the trunks with nothing in the way stay as they were.
-      verification VER-01505-1 {
-        status: draft
-        title: An integration test confirms that on ds's own design every trunk passes no box while the lines a trunk would draw through boxes are routed; driftcore tests the trunk over hand-placed boxes (REQ-01538-1, DS-1097)
-        method: test
-        tests:
-          tests/integration/viewer/trunks.test.ts::on ds's own design, every trunk the map draws between classes passes no box, and some lines once trunks are routed
-      }
-    }
-
     requirement REQ-00243-1 {
       tags: language, walkthrough, export, scene, query
       status: approved

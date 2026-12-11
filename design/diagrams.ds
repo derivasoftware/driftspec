@@ -315,7 +315,7 @@ diagram the-metamodel-and-the-rules {             // the language declared once 
 
 diagram walkthroughs-and-one-look {               // walkthroughs, and one drawing alike on every page
   kind: requirement
-  include: REQ-00241-1, REQ-00320-1, REQ-00335-1, REQ-01504-1
+  include: REQ-00241-1, REQ-00320-1, REQ-00335-1
   show: requirements
 }
 
