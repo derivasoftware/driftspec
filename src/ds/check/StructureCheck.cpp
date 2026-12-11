@@ -192,24 +192,14 @@ void StructureCheck::checkSatisfiesHome() {
 }
 
 void StructureCheck::checkArtefacts() {
-  // W-REQ-NO-VERIFICATION and W-VER-NO-TEST: generated from the driftspec domain (DS-965); the loop below keeps the
-  // codes not generated yet
+  // W-REQ-NO-VERIFICATION and W-VER-NO-TEST: generated from the driftspec domain (DS-965), W-CST-NO-VERIFICATION too
+  // (DS-1108); the loop below keeps the codes not generated yet
   ArtefactChecks::run(*context_, found_);
-  std::set<std::string> verified, satisfied;
+  std::set<std::string> satisfied;
   std::map<std::string, std::vector<std::string>> refinedBy;
-  for (const auto& r : model_->index().ofKind("verifies")) verified.insert(r.to);
   for (const auto& r : model_->index().ofKind("satisfies")) satisfied.insert(r.to);
   satisfied.insert(model_->satisfiedUnread().begin(), model_->satisfiedUnread().end());  // by a spec not read (REQ-00961-1)
   for (const auto& r : model_->index().ofKind("refines")) refinedBy[r.to].push_back(r.from);
-  // a rule that answers to a constraint and says one claim is its verification, checked by the machine: the check
-  // evaluates it on every run and says each violation (DS-110). A rule with no claim checks nothing.
-  std::set<std::string> checkedByRule;
-  for (const auto& r : model_->index().ofKind("constrained-by")) {
-    const model::Entity* rule = model_->find(r.from);
-    if (!rule || rule->kind != model::Kind::Rule) continue;
-    const auto f = model_->formulas().find(rule->id);
-    if (f != model_->formulas().end() && f->second.claims.size() == 1) checkedByRule.insert(r.to);
-  }
   for (const auto& pair : model_->entities()) {
     const model::Entity& e = pair.second;
     if (e.expected) continue;
@@ -220,11 +210,6 @@ void StructureCheck::checkArtefacts() {
       found_.push_back(context_->metamodel().finding(model::Code::W_REQ_UNREALISED,
                                                      e.id + " is approved and nothing satisfies it, by itself or through its refinements",
                                                      e.location, e.id));
-    }
-    // DS-430: obeying it is no verification; DS-110: a rule that holds it is
-    if (e.kind == model::Kind::Constraint && approved && !verified.count(e.id) && !checkedByRule.count(e.id)) {
-      found_.push_back(context_->metamodel().finding(
-          model::Code::W_CST_NO_VERIFICATION, e.id + " is approved and neither a verification nor a rule checks it", e.location, e.id));
     }
   }
 }

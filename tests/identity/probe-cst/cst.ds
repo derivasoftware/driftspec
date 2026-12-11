@@ -1,0 +1,72 @@
+// what W-CST-NO-VERIFICATION reads (DS-1108): a constraint verified, checked by a rule of one claim (holds or never),
+// governed by a rule of two claims, of none, and by a class that writes a holds: field; a draft; one with nothing
+package p {
+  constraint CST-00001-1 {
+    title: verified
+    status: approved
+  }
+  verification VER-00001-1 {
+    title: checks it
+    method: review
+    @constraint CST-00001-1
+  }
+  constraint CST-00002-1 {
+    title: one claim
+    status: approved
+  }
+  constraint CST-00003-1 {
+    title: two claims
+    status: approved
+  }
+  constraint CST-00004-1 {
+    title: no claim
+    status: approved
+  }
+  constraint CST-00005-1 {
+    title: a class says holds
+    status: approved
+  }
+  constraint CST-00006-1 {
+    title: draft
+    status: draft
+  }
+  constraint CST-00007-1 {
+    title: nothing
+    status: approved
+  }
+  constraint CST-00008-1 {
+    title: one never
+    status: approved
+  }
+  module m {
+    class Box {
+      @constraint CST-00005-1
+      holds: c.name != ""
+      + name: std::string
+      rule one {
+        title: one claim
+        @constraint CST-00002-1
+        for class c
+        holds c.name != ""
+      }
+      rule two {
+        title: two claims
+        @constraint CST-00003-1
+        for class c
+        holds c.name != ""
+        holds c.name != "x"
+      }
+      rule none {
+        title: no claim
+        @constraint CST-00004-1
+        for class c
+      }
+      rule nev {
+        title: one never
+        @constraint CST-00008-1
+        for class c
+        never c.name = ""
+      }
+    }
+  }
+}
