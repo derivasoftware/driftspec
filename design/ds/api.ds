@@ -82,7 +82,9 @@ module ds {
     title: A system test runs ds delta match on two versions of a design and reads the revised requirement, the renamed class and the realigned steps paired, the same at one and eight jobs, and no-workspace for a path without one; an integration test asks a workspace the same
     method: test
     tests:
-      tests/system/ds/test_delta_cli.cpp::TestDeltaCli
+      tests/system/ds/test_delta_cli.cpp::TestDeltaCli.MatchesTwoVersionsAndSaysWhatFoundEachPair
+      tests/system/ds/test_delta_cli.cpp::TestDeltaCli.APathWithoutAWorkspaceIsNoWorkspace
+      tests/unit/drift/ds/app/test_commands.cpp::TestDeltaCommand
       tests/integration/drift/ds/api/test_workspace_delta_match.cpp::TestWorkspaceDeltaMatch.PairsTheRenamedClassWithItsMembers
       tests/integration/drift/ds/api/test_workspace_delta_match.cpp::TestWorkspaceDeltaMatch.PairsARevisedRequirementByItsLineage
       tests/integration/drift/ds/api/test_workspace_delta_match.cpp::TestWorkspaceDeltaMatch.LeavesTheStepPutInFrontUnpaired

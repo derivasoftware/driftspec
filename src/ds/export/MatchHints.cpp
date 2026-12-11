@@ -19,12 +19,12 @@ void MatchHints::add(const model::Model& model) {
 }
 
 std::string MatchHints::name(std::string_view key, std::string_view) const {
-  const auto it = names_.find(key);
+  const auto it = names_.find(std::string(key));
   return it == names_.end() ? std::string(key) : it->second;
 }
 
 std::string MatchHints::lineage(std::string_view key, std::string_view) const {
-  const auto it = lineages_.find(key);
+  const auto it = lineages_.find(std::string(key));
   return it == lineages_.end() ? std::string() : it->second;
 }
 
