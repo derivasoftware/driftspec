@@ -149,6 +149,20 @@ package driftspec {
       tests/system/ds/test_qualification.cpp::TestQualification.TheModelAndTheDrawingsAreExported
   }
 
+  verification SVER-01478-1 {
+    status: draft
+    @requirement SREQ-00006-1
+    title: System tests confirm ds delta match reads two folders as two versions of a design and writes which element of one is which of the other, each pair with what found it, the same at one and eight jobs
+    text:
+      Run as a user runs it: two folders, a class renamed between them, the correspondence as JSON with the
+      rule that paired each element; -j8 writes what -j1 writes; a path that holds no workspace, or an action
+      ds delta does not know, is bad usage or no-workspace (exit 2).
+    method: test
+    tests:
+      tests/system/ds/test_delta_cli.cpp::TestDeltaCli.MatchesTwoVersionsAndSaysWhatFoundEachPair
+      tests/system/ds/test_delta_cli.cpp::TestDeltaCli.APathWithoutAWorkspaceIsNoWorkspace
+  }
+
   verification SVER-00008-1 {
     status: approved
     @requirement SREQ-00008-1
