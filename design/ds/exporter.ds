@@ -319,8 +319,11 @@ module ds {
       - declare(out_facts: driftcore@drift@core::facts::FactBase) -> void   // every kind, relation and field the metamodel names
       - classOf(kind: model::Kind, key: std::string) -> driftcore@drift@core::facts::FieldClass
       - static perspective(category: model::Category) -> driftcore@drift@core::facts::Perspective
-      - static place(location: driftcore@drift@core::finding::Location) -> std::string   // file:line:column; "" when nowhere
-      - static place(location: driftcore@drift@core::finding::Location, out_text: std::string) -> bool   // the same into a buffer reused; false when nowhere (DS-1056)
+      - static relative(file: std::string, roots: std::vector<std::string>) -> std::string {   // the file inside the first root holding it, so two paths of one version write the same places (DS-1155)
+        @requirement REQ-01540-1
+      }
+      - static place(location: driftcore@drift@core::finding::Location, file: std::string) -> std::string   // file:line:column; "" when nowhere
+      - static place(location: driftcore@drift@core::finding::Location, file: std::string, out_text: std::string) -> bool   // the same into a buffer reused; false when nowhere (DS-1056)
     }
 
     // What only ds knows when driftcore's ladder matches two versions (DS-1037), learnt from their models.

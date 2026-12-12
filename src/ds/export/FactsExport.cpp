@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <charconv>
+#include <filesystem>
 #include <map>
 #include <string_view>
 #include <tuple>
@@ -39,17 +40,30 @@ drift::core::facts::FieldClass FactsExport::classOf(model::Kind kind, const std:
   return spec->type == model::FieldType::Text ? FieldClass::Prose : FieldClass::Semantic;
 }
 
-std::string FactsExport::place(const drift::core::finding::Location& location) {
+std::string FactsExport::relative(const std::string& file, const std::vector<std::string>& roots) {
+  // a place is said inside its workspace's folder, so one version read under two paths is one version (DS-1155)
+  if (file.empty()) return file;
+  const std::filesystem::path at = std::filesystem::absolute(std::filesystem::path(file)).lexically_normal();
+  for (const std::string& root : roots) {
+    if (root.empty()) continue;
+    const std::filesystem::path folder = std::filesystem::absolute(std::filesystem::path(root)).lexically_normal();
+    const std::filesystem::path inside = at.lexically_relative(folder);
+    if (!inside.empty() && *inside.begin() != ".." && *inside.begin() != ".") return inside.generic_string();
+  }
+  return file;  // under no folder given: as it was read
+}
+
+std::string FactsExport::place(const drift::core::finding::Location& location, const std::string& file) {
   std::string out_text;
-  place(location, out_text);
+  place(location, file, out_text);
   return out_text;
 }
 
-bool FactsExport::place(const drift::core::finding::Location& location, std::string& out_text) {
+bool FactsExport::place(const drift::core::finding::Location& location, const std::string& file, std::string& out_text) {
   out_text.clear();
   if (location.file.empty()) return false;
   char digits[16];
-  out_text += location.file;
+  out_text += file;
   out_text += ':';
   out_text.append(digits, std::to_chars(digits, digits + sizeof digits, location.line).ptr);
   out_text += ':';
@@ -87,6 +101,8 @@ void FactsExport::fill(const model::Model& model, const std::vector<std::string>
     if (!pair.second.location.file.empty()) files.emplace(pair.second.location.file, 0);
   std::uint32_t rank = 0;
   for (auto& file : files) file.second = rank++;
+  std::unordered_map<std::string_view, std::string> said;  // each file once, as its place is written (DS-1155)
+  for (const auto& file : files) said.emplace(file.first, relative(std::string(file.first), roots));
   struct Placed {
     std::uint32_t file;  ///< its rank; past every file when written nowhere
     int line, column;
@@ -131,7 +147,8 @@ void FactsExport::fill(const model::Model& model, const std::vector<std::string>
       out_facts.value(row, rows.flags, text);
     }
     if (e->expected) out_facts.value(row, rows.expected, "true");
-    if (place(e->location, text)) out_facts.value(row, rows.location, text);
+    if (!e->location.file.empty() && place(e->location, said.find(e->location.file)->second, text))
+      out_facts.value(row, rows.location, text);
     for (const auto& [key, value] : e->fields) {
       auto found = rows.fields.find(key);
       if (found == rows.fields.end()) {
@@ -160,7 +177,8 @@ void FactsExport::fill(const model::Model& model, const std::vector<std::string>
       if (!f.subject.empty()) bound.push_back(f.subject);
       for (const auto& key : f.bound)
         if (std::find(bound.begin(), bound.end(), key) == bound.end()) bound.push_back(key);
-      out_facts.finding(f.code, metamodel_.severityOf(f.severity).name, f.subject, bound, f.message, place(f.location));
+      out_facts.finding(f.code, metamodel_.severityOf(f.severity).name, f.subject, bound, f.message,
+                        place(f.location, relative(f.location.file, roots)));
     }
   }
   out_facts.frame(

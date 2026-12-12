@@ -36,9 +36,13 @@ class FactsExport {
   void declare(drift::core::facts::FactBase& out_facts) const;  ///< every kind, relation and field the metamodel names
   drift::core::facts::FieldClass classOf(model::Kind kind, const std::string& key) const;
   static drift::core::facts::Perspective perspective(model::Category category);
-  static std::string place(const drift::core::finding::Location& location);  ///< file:line:column; "" when nowhere
+  /// `file` as said inside the first of `roots` that holds it, '/' between its parts; under none, as it was read
+  /// (DS-1155: one version read under two paths writes the same places).
+  static std::string relative(const std::string& file, const std::vector<std::string>& roots);
+  /// `file`:line:column, `file` being the location's file as said; "" when nowhere.
+  static std::string place(const drift::core::finding::Location& location, const std::string& file);
   /// The same into `out_text`, its buffer reused; false, and empty, when nowhere (DS-1056).
-  static bool place(const drift::core::finding::Location& location, std::string& out_text);
+  static bool place(const drift::core::finding::Location& location, const std::string& file, std::string& out_text);
 
   const model::Metamodel& metamodel_;
 };
