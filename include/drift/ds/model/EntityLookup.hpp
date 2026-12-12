@@ -20,6 +20,12 @@ struct Entity;
 /// it again, so its views never outlive what they point into.
 class EntityLookup {
  public:
+  EntityLookup() = default;
+  /// A lookup copied is not built: its views are of the map it was copied from, and the map it serves now may be that
+  /// one's copy, or the same map holding other entities, at the same address (DS-1116). The next find builds it. A
+  /// move is a copy.
+  EntityLookup(const EntityLookup& other);
+  EntityLookup& operator=(const EntityLookup& other);
   /// The entity `entities` keeps under `id`, or nullptr.
   Entity* find(std::map<std::string, Entity>& entities, std::string_view id);
   /// The entity that just entered `entities`, under its key.

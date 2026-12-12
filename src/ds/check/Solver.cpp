@@ -111,11 +111,17 @@ void Solver::solveDistinct(const std::string& owner, const std::vector<model::Li
 }
 
 const CompiledBody& Solver::compiled(const std::string& owner, const std::vector<model::Literal>& body, const Variables& variables) const {
+  // kept by the body's address, and what is kept there answers only for the body it was compiled from, with the same
+  // owner and slots: a body freed leaves its address to the next, which is compiled again in its place (DS-1116)
+  const Variables::Slots& slots = variables.slotsOf(body);
   const auto it = compiled_.find(&body);
-  if (it != compiled_.end()) return it->second;
+  if (it != compiled_.end() && it->second.owner == owner && it->second.slots == slots && Variables::same(it->second.body, body))
+    return it->second;
   // each constant looked up in the facts once: the facts record them all before the first solve (DS-507)
   CompiledBody c;
-  c.slots = &variables.slotsOf(body);
+  c.owner = owner;
+  c.body = body;
+  c.slots = slots;
   for (const auto& l : body) {
     std::vector<const std::string*> constants;
     for (const auto& t : l.terms) {
@@ -136,7 +142,7 @@ const CompiledBody& Solver::compiled(const std::string& owner, const std::vector
     // the pattern looked up once, as the constants are: the facts learn every pattern before the first solve (DS-706)
     c.patterns.push_back(l.form == Form::Matches && l.terms.size() > 1 ? facts_.patternOf(owner, l.terms[1].text) : nullptr);
   }
-  return compiled_.emplace(&body, std::move(c)).first->second;
+  return compiled_.insert_or_assign(&body, std::move(c)).first->second;
 }
 
 bool Solver::solveFrom(const std::string& owner, const std::vector<model::Literal>& body, const CompiledBody& compiled,
@@ -145,7 +151,7 @@ bool Solver::solveFrom(const std::string& owner, const std::vector<model::Litera
   ++steps_;
   if (first && !out_answers.empty()) return false;
   if (distinct && distinct->answered(bindings)) return true;  // another way to an answer kept already (REQ-00720-1)
-  const Variables::Slots& slots = *compiled.slots;
+  const Variables::Slots& slots = compiled.slots;
   // the most bound ready literal first: tests prune before generators multiply
   int best = -1;
   std::size_t bestKnown = 0;
@@ -212,7 +218,7 @@ std::size_t Solver::extent(const model::Literal& l, const CompiledBody& compiled
   // how many answers it makes from what is bound: a test makes none beyond what it keeps, a lookup a few, a walk all
   constexpr std::size_t kUncounted = static_cast<std::size_t>(-1) / 2;
   constexpr std::size_t kLookup = 2;
-  const std::vector<int>& slots = (*compiled.slots)[at];
+  const std::vector<int>& slots = compiled.slots[at];
   std::size_t known = 0;
   for (std::size_t i = 0; i < l.terms.size(); ++i)
     known += (l.terms[i].kind != model::TermKind::Variable || (slots[i] >= 0 && bindings[slots[i]])) ? 1 : 0;
@@ -271,7 +277,7 @@ bool Solver::unify(const model::Term& term, int slot, const std::string* constan
 template <class Next>
 bool Solver::answers(const std::string& owner, const model::Literal& l, const CompiledBody& compiled, std::size_t at,
                      const FreshRows* fresh, Bindings& bindings, Next&& next) const {
-  const std::vector<int>& slots = (*compiled.slots)[at];
+  const std::vector<int>& slots = compiled.slots[at];
   const std::vector<const std::string*>& constants = compiled.constants[at];
   // bind the terms to these texts in place, continue, and undo what was bound: the slots it filled, no more (DS-401)
   int touched[4];
