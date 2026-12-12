@@ -173,7 +173,8 @@ void Linker::resolveReference(const bind::Reference& reference, const std::strin
       context_->report(context_->metamodel().finding(model::Code::W_REVISION_DRIFT,
                                                      reference.from + " refers to " + reference.target + " but the workspace declares " +
                                                          declaredId + ": the link is behind the artefact",
-                                                     reference.location, reference.from));
+                                                     reference.location, reference.from),
+                       {declaredId});  // the revision the workspace declares (DS-1121)
       model_->relate({reference.relation, reference.from, declaredId, reference.location, reference.multiplicity});
       return;
     }
@@ -231,11 +232,12 @@ void Linker::resolveReference(const bind::Reference& reference, const std::strin
     const model::Entity* named = model_->find(target);
     if (named && !named->expected && named->kind != reference.expectedKind) {
       const std::string is = metamodel_->nameOf(named->kind);
-      context_->report(context_->metamodel().finding(model::Code::E_RELATION_KIND,
-                                                     reference.from + " names " + target + " as a " +
-                                                         metamodel_->nameOf(reference.expectedKind) + ", and it is a " + is + ": write @" +
-                                                         is + " " + reference.target,
-                                                     reference.location, reference.from));
+      context_->report(
+          context_->metamodel().finding(model::Code::E_RELATION_KIND,
+                                        reference.from + " names " + target + " as a " + metamodel_->nameOf(reference.expectedKind) +
+                                            ", and it is a " + is + ": write @" + is + " " + reference.target,
+                                        reference.location, reference.from),
+          {target});  // the entity of another kind it names (DS-1121)
       return;
     }
   }
@@ -283,7 +285,8 @@ bool Linker::kindAllowed(const bind::Reference& reference, const std::string& ta
         break;
       }
     }
-  context_->report(context_->metamodel().finding(model::Code::E_RELATION_KIND, message, reference.location, reference.from));
+  context_->report(context_->metamodel().finding(model::Code::E_RELATION_KIND, message, reference.location, reference.from),
+                   {target});  // the end that does not fit (DS-1121)
   return false;
 }
 
@@ -304,7 +307,8 @@ void Linker::checkTemplateBound(const bind::Reference& reference) {
       context_->report(context_->metamodel().finding(model::Code::E_TEMPLATE_BOUND,
                                                      reference.args[i] + " does not satisfy " + params[i].name + ": " + params[i].type +
                                                          " of " + templateId + " (used by " + reference.from + ")",
-                                                     reference.location, reference.from));
+                                                     reference.location, reference.from),
+                       {templateId, argId, boundId});  // the template, the argument and the bound it does not meet (DS-1121)
     }
   }
 }

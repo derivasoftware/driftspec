@@ -57,16 +57,20 @@ void UseCaseContracts::checkUseCases() {
       if (isUseCase(r.to))
         base[r.from] = r.to;
       else
-        found_.push_back(context_->metamodel().finding(model::Code::W_USECASE_UNDECLARED,
-                                                       r.from + " specialises '" + r.to + "', which is not a use case of the workspace",
-                                                       r.location, r.from));
+        found_.push_back(
+            context_->bound(context_->metamodel().finding(model::Code::W_USECASE_UNDECLARED,
+                                                          r.from + " specialises '" + r.to + "', which is not a use case of the workspace",
+                                                          r.location, r.from),
+                            {r.to}));  // what it names, when declared as another kind (DS-1121)
     } else if (r.kind == "realises" && from->kind == model::Kind::Operation) {
       if (isUseCase(r.to))
         realisedBy[r.to].push_back(r);
       else
-        found_.push_back(context_->metamodel().finding(model::Code::W_USECASE_UNDECLARED,
-                                                       r.from + " realises '" + r.to + "', which is not a use case of the workspace",
-                                                       r.location, r.from));
+        found_.push_back(
+            context_->bound(context_->metamodel().finding(model::Code::W_USECASE_UNDECLARED,
+                                                          r.from + " realises '" + r.to + "', which is not a use case of the workspace",
+                                                          r.location, r.from),
+                            {r.to}));  // what it names, when declared as another kind (DS-1121)
     }
   });
   // the chain of a use case up to its most generic, never round a cycle
