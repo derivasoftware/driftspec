@@ -6,7 +6,9 @@
 #include <iterator>
 #include <memory>
 #include <nlohmann/json.hpp>
+#include <random>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include "drift/core/emit/NotImplemented.hpp"
@@ -123,7 +125,7 @@ TEST_F(TestRenderCommand, ADiagramIsDrawnAndOneTheWorkspaceLacksIsNoDiagram) {
 TEST_F(TestRenderCommand, ARenderIrDocumentIsDrawnAsItCameAndTheViewerNeedsAWorkspace) {
   const Ended ir = run({"render", hola, "CL_Hola", "-f", "ir"});
   ASSERT_EQ(ir.outcome.name, "default");
-  const auto file = std::filesystem::path(::testing::TempDir()) / "hola.ir.json";
+  const auto file = std::filesystem::path(::testing::TempDir()) / ("hola-" + std::to_string(std::random_device{}()) + ".ir.json");
   std::ofstream(file, std::ios::binary) << ir.out;
   EXPECT_EQ(run({"render", file.string(), "-f", "svg"}).outcome.name, "default");
   const Ended viewer = run({"render", file.string(), "-f", "html"});
@@ -132,6 +134,7 @@ TEST_F(TestRenderCommand, ARenderIrDocumentIsDrawnAsItCameAndTheViewerNeedsAWork
   const Ended report = run({"render", file.string(), "-f", "report"});  // the report reads a workspace too (DS-197)
   EXPECT_EQ(report.outcome.name, "bad-usage");
   EXPECT_EQ(report.outcome.message, "a render-IR document draws as svg, text, cells or layout; the report needs a workspace");
+  std::filesystem::remove(file);  // a file of its own per run, removed after (DS-1156)
 }
 
 class TestQueryCommand : public Commands {};
@@ -176,8 +179,7 @@ TEST_F(TestSkillCommand, PrintWritesTheSkillPageAndInstallWritesItWhereDirSays) 
   const Ended printed = run({"skill", "print"});
   EXPECT_EQ(printed.outcome.name, "default");
   EXPECT_EQ(printed.out.rfind("---\nname: driftspec\n", 0), 0u);
-  const auto dir = std::filesystem::path(::testing::TempDir()) / "ds-898-skill";
-  std::filesystem::remove_all(dir);
+  const auto dir = std::filesystem::path(::testing::TempDir()) / ("ds-898-skill-" + std::to_string(std::random_device{}()));
   const Ended installed = run({"skill", "install", "--dir", dir.string()});
   EXPECT_EQ(installed.outcome.name, "default");
   EXPECT_EQ(installed.out, (dir / "SKILL.md").string() + "\n");
@@ -187,6 +189,8 @@ TEST_F(TestSkillCommand, PrintWritesTheSkillPageAndInstallWritesItWhereDirSays) 
   const Ended unwritten = run({"skill", "install", "--dir", (dir / "a-file" / "under").string()});
   EXPECT_EQ(unwritten.outcome.name, "unwritten");
   EXPECT_EQ(unwritten.out, "");
+  std::error_code left;  // a folder of its own per run, removed after (DS-1156)
+  std::filesystem::remove_all(dir, left);
 }
 
 /// ds history (DS-1082): its verb, its line in --help, and a workspace that is none ends before git is asked.

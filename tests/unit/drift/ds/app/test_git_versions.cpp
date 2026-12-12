@@ -1,8 +1,10 @@
 #include <gtest/gtest.h>
 
 #include <filesystem>
+#include <random>
 #include <stdexcept>
 #include <string>
+#include <system_error>
 
 #include "drift/ds/app/GitVersions.hpp"
 
@@ -11,12 +13,14 @@ namespace {
 /// A workspace's versions as git holds them (DS-1082): a folder outside a git work tree says why, and a revision is
 /// refused before git is asked when it is written with what a revision never holds.
 TEST(TestGitVersions, AFolderOutsideGitSaysWhyAndReadsNothing) {
-  const auto lone = std::filesystem::path(::testing::TempDir()) / "ds-git-versions-outside";
+  const auto lone = std::filesystem::path(::testing::TempDir()) / ("ds-git-versions-outside-" + std::to_string(std::random_device{}()));
   std::filesystem::create_directories(lone);
   const drift::ds::app::GitVersions git(lone.string());
   EXPECT_NE(git.why().find("not inside a git work tree"), std::string::npos);
   EXPECT_THROW(git.line("", ""), std::invalid_argument);
   EXPECT_THROW(git.filesAt("HEAD"), std::invalid_argument);
+  std::error_code left;  // a folder of its own per run, removed after (DS-1156)
+  std::filesystem::remove_all(lone, left);
 }
 
 TEST(TestGitVersions, ARevisionWithOtherThanItsLettersIsRefused) {

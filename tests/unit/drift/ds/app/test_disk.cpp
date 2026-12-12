@@ -3,8 +3,10 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <random>
 #include <stdexcept>
 #include <string>
+#include <system_error>
 
 #include "drift/ds/app/Disk.hpp"
 
@@ -20,11 +22,17 @@ class Disks : public ::testing::Test {
   std::string file;
 
   void SetUp() override {
-    root = std::filesystem::path(::testing::TempDir()) / ::testing::UnitTest::GetInstance()->current_test_info()->name();
+    root = std::filesystem::path(::testing::TempDir()) /
+           (std::string(::testing::UnitTest::GetInstance()->current_test_info()->name()) + "-" + std::to_string(std::random_device{}()));
     std::filesystem::create_directories(root / "empty" / "inner");
     empty = (root / "empty").string();
     file = (root / "note.txt").string();
     std::ofstream(file) << "not a design\n";
+  }
+  // removed whatever a test left unreadable; a folder of its own per run, so none is shared (DS-1156)
+  void TearDown() override {
+    std::error_code left;
+    std::filesystem::remove_all(root, left);
   }
 };
 
