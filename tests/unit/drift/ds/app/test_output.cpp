@@ -2,8 +2,10 @@
 
 #include <filesystem>
 #include <fstream>
+#include <random>
 #include <sstream>
 #include <string>
+#include <system_error>
 
 #include "drift/ds/app/Output.hpp"
 
@@ -15,8 +17,14 @@ class Outputs : public ::testing::Test {
   std::filesystem::path root;
 
   void SetUp() override {
-    root = std::filesystem::path(::testing::TempDir()) / ::testing::UnitTest::GetInstance()->current_test_info()->name();
+    root = std::filesystem::path(::testing::TempDir()) /
+           (std::string(::testing::UnitTest::GetInstance()->current_test_info()->name()) + "-" + std::to_string(std::random_device{}()));
     std::filesystem::create_directories(root);
+  }
+  // removed whatever a test left unreadable; a folder of its own per run, so none is shared (DS-1156)
+  void TearDown() override {
+    std::error_code left;
+    std::filesystem::remove_all(root, left);
   }
 
   static std::string contents(const std::filesystem::path& path) {

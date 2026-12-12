@@ -156,6 +156,7 @@ TEST_F(TestQualification, ASyntaxErrorQuotingAWideCharacterComesBackAsJson) {
   const auto out = nlohmann::json::parse(check.out);
   ASSERT_FALSE(out["findings"].empty());
   EXPECT_EQ(out["findings"][0]["code"], "E-SYNTAX");
+  std::filesystem::remove_all(tmp);
 }
 
 // SREQ-00002-1: a file that is not UTF-8 is a finding at its first such byte, and every command still writes (DS-411):

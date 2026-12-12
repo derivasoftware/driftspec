@@ -33,7 +33,7 @@ std::string ds(const std::string& args) {
   return out;
 }
 
-/// Two folders under the system's temporary one: shop with Cart, then shop with Cart renamed Basket.
+/// Two folders in a temporary folder of the test's own: shop with Cart, then shop with Cart renamed Basket.
 class TestDeltaCli : public ::testing::Test {
  protected:
   std::filesystem::path root;
@@ -45,9 +45,10 @@ class TestDeltaCli : public ::testing::Test {
   }
 
   void SetUp() override {
+    // a folder of its own per run: no other job on the runner, nor one another user left, shares it (DS-1156)
     root = std::filesystem::temp_directory_path() /
-           ("ds-delta-cli-" + std::string(::testing::UnitTest::GetInstance()->current_test_info()->name()));
-    std::filesystem::remove_all(root);
+           ("ds-delta-cli-" + std::string(::testing::UnitTest::GetInstance()->current_test_info()->name()) + "-" +
+            std::to_string(std::random_device{}()));
     write("before", "Cart");
     write("after", "Basket");
   }

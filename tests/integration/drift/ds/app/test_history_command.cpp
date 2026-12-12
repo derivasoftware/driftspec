@@ -5,7 +5,9 @@
 #include <fstream>
 #include <iterator>
 #include <nlohmann/json.hpp>
+#include <random>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include "drift/ds/app/CommandLine.hpp"
@@ -37,13 +39,18 @@ class TestHistoryCommand : public ::testing::Test {
   }
 
   void SetUp() override {
-    root = std::filesystem::path(::testing::TempDir()) / ::testing::UnitTest::GetInstance()->current_test_info()->name();
-    std::filesystem::remove_all(root);
+    root = std::filesystem::path(::testing::TempDir()) /
+           (std::string(::testing::UnitTest::GetInstance()->current_test_info()->name()) + "-" + std::to_string(std::random_device{}()));
     std::filesystem::create_directories(root / "design");
     git("init -q");
     commit(design("Cart"), "the shop");
     commit(design("Basket"), "Cart is a basket");
     commit("package shop {\n", "half a file");
+  }
+  // removed whatever a test left unreadable; a folder of its own per run, so none is shared (DS-1156)
+  void TearDown() override {
+    std::error_code left;
+    std::filesystem::remove_all(root, left);
   }
 
   struct Ran {
@@ -119,13 +126,14 @@ TEST_F(TestHistoryCommand, ReadsWhatGitHoldsNotWhatItWouldExport) {
 
 /// A workspace outside any git work tree has no history to read: no-history, exit 1.
 TEST_F(TestHistoryCommand, AFolderOutsideGitHasNoHistory) {
-  const auto lone = std::filesystem::path(::testing::TempDir()) / "ds-history-outside";
-  std::filesystem::remove_all(lone);
+  const auto lone = std::filesystem::path(::testing::TempDir()) / ("ds-history-outside-" + std::to_string(std::random_device{}()));
   std::filesystem::create_directories(lone);
   std::ofstream(lone / "a.ds") << design("Cart");
   const Ran ran = run({"ds", "history", lone.string(), "-f", "json"});
   EXPECT_EQ(ran.code, 1);
   EXPECT_NE(ran.err.find("not inside a git work tree"), std::string::npos);
+  std::error_code left;  // a folder of its own per run, removed after (DS-1156)
+  std::filesystem::remove_all(lone, left);
 }
 
 }  // namespace

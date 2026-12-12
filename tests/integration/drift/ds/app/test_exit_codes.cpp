@@ -3,7 +3,9 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <random>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include "drift/ds/app/CommandLine.hpp"
@@ -20,8 +22,14 @@ class ExitCodes : public ::testing::Test {
   std::filesystem::path root;
 
   void SetUp() override {
-    root = std::filesystem::path(::testing::TempDir()) / ::testing::UnitTest::GetInstance()->current_test_info()->name();
+    root = std::filesystem::path(::testing::TempDir()) /
+           (std::string(::testing::UnitTest::GetInstance()->current_test_info()->name()) + "-" + std::to_string(std::random_device{}()));
     std::filesystem::create_directories(root / "empty");
+  }
+  // removed whatever a test left unreadable; a folder of its own per run, so none is shared (DS-1156)
+  void TearDown() override {
+    std::error_code left;
+    std::filesystem::remove_all(root, left);
   }
 
   /// What one command line ends in: its exit code, and what it wrote on stdout and on stderr.
