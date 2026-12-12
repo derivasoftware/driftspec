@@ -3,6 +3,7 @@
 #include <regex>
 #include <set>
 #include <sstream>
+#include <utility>
 #include <vector>
 
 #include "Shared.hpp"
@@ -113,6 +114,7 @@ void UseCaseContracts::checkUseCases() {
           model::Code::W_USECASE_SIGNATURE,
           pair.first + " specialises " + pair.second + " but takes and gives " + signature(*own) + ", not " + signature(*inherited),
           own->location, pair.first));
+      found_.back() = context_->bound(std::move(found_.back()), {pair.second});  // the base whose contract it breaks (DS-1121)
     }
   }
   // every frame by the subject of the sequence it lies in, and every scenario written apart by its behaviour: one walk
@@ -139,6 +141,7 @@ void UseCaseContracts::checkUseCases() {
             model::Code::W_USECASE_SIGNATURE,
             op->id + " realises " + pair.first + " but takes and gives " + signature(*op) + ", not " + signature(*promised), r.location,
             op->id));
+        found_.back() = context_->bound(std::move(found_.back()), {pair.first});  // the use case it realises (DS-1121)
       }
       const std::string behaviour = model::Identity(op->id).sequence().text();
       for (const auto& end : ends) {
@@ -163,6 +166,7 @@ void UseCaseContracts::checkUseCases() {
         found_.push_back(context_->metamodel().finding(model::Code::W_SCENARIO_NO_OUTCOME,
                                                        op->id + " handles '" + scenario + "', and " + pair.first + " names no such outcome",
                                                        f.location, op->id));
+        found_.back() = context_->bound(std::move(found_.back()), {pair.first});  // the use case with no such outcome (DS-1121)
       }
       for (const model::Entity* s : scenarios) {  // a scenario written apart that no outcome names
         const std::string scenario = s->id.substr(behaviour.size() + 1);
@@ -170,6 +174,7 @@ void UseCaseContracts::checkUseCases() {
           found_.push_back(context_->metamodel().finding(
               model::Code::W_SCENARIO_NO_OUTCOME, op->id + " handles '" + scenario + "', and " + pair.first + " names no such outcome",
               s->location, op->id));
+          found_.back() = context_->bound(std::move(found_.back()), {pair.first, s->id});  // the use case, the scenario (DS-1121)
         }
       }
     }

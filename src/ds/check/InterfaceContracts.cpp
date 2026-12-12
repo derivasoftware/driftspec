@@ -4,6 +4,7 @@
 #include <map>
 #include <set>
 #include <sstream>
+#include <utility>
 #include <vector>
 
 #include "Shared.hpp"
@@ -98,6 +99,7 @@ void InterfaceContracts::checkInterfaces() {
         found_.push_back(context_->metamodel().finding(
             model::Code::W_OUTCOME_MISMATCH,
             e.id + " promises exit " + code + " on '" + field.second + "', and that trace ends in " + outcome, e.location, e.id));
+        found_.back() = context_->bound(std::move(found_.back()), {id});  // the scenario whose trace it reads (DS-1121)
       }
     }
   }
@@ -128,6 +130,7 @@ void InterfaceContracts::checkRealisations() {
                                                      method->id + " takes and gives " + signature(*method) + ", and " + op->id +
                                                          ", which " + cls->id + " realises, takes and gives " + signature(*op),
                                                      method->location, method->id));
+      found_.back() = context_->bound(std::move(found_.back()), {op->id, cls->id});  // the operation and its realiser (DS-1121)
     }
   }
 }
