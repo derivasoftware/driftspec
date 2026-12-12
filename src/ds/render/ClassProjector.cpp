@@ -225,7 +225,7 @@ drift::core::render::IrDocument ClassProjector::project(const model::Entity& ent
   // every relation of the model, copied, cost each class diagram the size of the whole design
   std::set<std::string> drawn;
   model_.index().visitReaching(placed, [&](const model::Relation& r) {
-    std::string kind = edgeKind(r.kind);  // drawn as written: inheriting is inheritance (DS-301)
+    std::string kind = query::ClassBoxes::edgeKind(r.kind);  // drawn as written: inheriting is inheritance (DS-301)
     if (kind.empty()) return;
     const model::Entity* from = model_.find(r.from);
     const model::Entity* to = model_.find(r.to);
@@ -457,16 +457,6 @@ std::string ClassProjector::classifierOf(const model::Entity& e) {
   if (e.kind == model::Kind::Enum) return "enum";
   if (e.kind == model::Kind::Interface) return "interface";
   return e.has("dataclass") ? "dataclass" : "class";
-}
-
-std::string ClassProjector::edgeKind(const std::string& relation) {
-  if (relation == "inherits") return "inheritance";
-  if (relation == "owns") return "composition";
-  if (relation == "refs" || relation == "shares") return "aggregation";
-  if (relation == "uses" || relation == "bounded-by" || relation == "consumes" || relation == "sends")
-    return "dependency";  // @consumes is drawn (DS-219)
-  if (relation == "realises") return "realization";
-  return "";
 }
 
 }  // namespace render

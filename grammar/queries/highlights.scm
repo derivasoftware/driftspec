@@ -2,7 +2,7 @@
 
 (comment) @comment
 
-[ "package" "module" "requirement" "constraint" "verification" "interface" "view" "operation"
+[ "package" "module" "deployment" "requirement" "constraint" "verification" "interface" "view" "operation"
   "class" "dataclass" "enum" "function" "operator" "sequence" "state" "diagram" "participant" "local" "initial" "final" "on" "return"
   "loop" "alt" "opt" "else" "fail" "attempt" "fails" "group" "ref" "over" ] @keyword
 
@@ -12,6 +12,7 @@
 
 (package name: (name) @module)
 (module name: (name) @module)
+(deployment name: (name) @module)
 (class name: (name) @type)
 (class base: (type) @type)
 (template_param name: (name) @type.parameter)

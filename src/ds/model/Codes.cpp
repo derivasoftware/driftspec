@@ -308,6 +308,17 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
        "self to call.",
        "Write the box before the path, box.path::fn(...): a module m of the package is m.fn(...), a class C in it "
        "m.C::method(...)."},
+      {Code::E_CAPTURE_UNKNOWN, "E-CAPTURE-UNKNOWN", Severity::error,
+       "A deployment's @contains names something the workspace declares nowhere, or a pattern (core@memory::*) whose box "
+       "holds no module or deployment: a deployment ships what is designed, so it holds nothing in its place.",
+       "Capture a module or a deployment that is declared, by its full path: @contains core@memory."},
+      {Code::E_CONTAINS_CYCLE, "E-CONTAINS-CYCLE", Severity::error,
+       "Deployments hold each other through @contains, directly or through others: a deployment cannot ship what ships it.",
+       "Break the chain: one of them holds the other, and not back."},
+      {Code::W_CAPTURE_REPEATED, "W-CAPTURE-REPEATED", Severity::warning,
+       "A deployment holds one box twice: it captures it twice, by its path and by a pattern, or captures what it already "
+       "nests. The box is held once.",
+       "Leave one: the nesting, or one @contains."},
   };
   // a finding is made by its slot: a row out of the order of Code, or a Code with no row, would give another code
   for (std::size_t i = 0; i < out.size(); ++i)

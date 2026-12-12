@@ -2692,6 +2692,135 @@ module ds {
       }
     }
 
+    // ======================= deployments (DS-894 slice 4, DS-950) ======================
+    requirement REQ-01600-1 {
+      tags: language, deployments, structure
+      status: draft
+      title: The language shall declare a deployment, what is built and shipped, in any package, holding the modules and deployments it nests as its own
+      text:
+        `deployment libcore { kind: library  version: 1.2  module memory { } }` declares what is built and shipped,
+        written in any package. What it nests is its own: a module or a deployment declared in it has its home there,
+        and is held by it as a package holds what it declares.
+      rationale:
+        DS-894 slice 4, DS-950: the design says what is shipped and what it is built from, beside the modules it
+        already draws. The Owner, DS-950 Q5: a deployment may be written in any package.
+      verification VER-01600-1 {
+        status: draft
+        title: Integration tests confirm a deployment is one box of its package, with its kind and version as written, holding what it nests
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_deployments.cpp::TestDeployments.ADeploymentIsABoxWithItsKindAndItsVersionAsWritten
+          tests/integration/drift/ds/check/test_deployments.cpp::TestDeployments.WhatADeploymentNestsHasItsHomeThere
+      }
+    }
+
+    requirement REQ-01601-1 {
+      tags: language, deployments, structure
+      status: draft
+      @refines REQ-01600-1
+      title: A deployment shall hold with @contains a module or a deployment declared elsewhere, and with <box>::* the modules and deployments that box nests directly, each keeping its one home
+      text:
+        `@contains core@memory` in a deployment holds that module there, and `@contains core@drift::*` every module and
+        deployment drift nests directly, no deeper. Each is still one entity, with its one home where it is declared;
+        a path through the captures, as `app@tool::libcore::memory::Region`, names that entity, and one that reaches two
+        (two captures of one name) names neither and is W-NAME-AMBIGUOUS. Only a deployment captures in this slice,
+        and it captures modules and deployments, no class or function; anything else is E-RELATION-KIND.
+      rationale:
+        DS-950, the Owner's Q2 (a pattern takes its box's direct children) and Q5 (only a deployment captures, modules
+        and deployments only). The review of !723: a path through two captures of one name is ambiguous.
+      verification VER-01601-1 {
+        status: draft
+        title: Integration tests confirm a capture holds its box keeping its home, a pattern its direct children only, a path through captures its one entity or none when two, and that only a deployment captures modules and deployments
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_deployments.cpp::TestDeployments.ACapturedModuleIsHeldByTheDeploymentAndKeepsItsOneHome
+          tests/integration/drift/ds/check/test_deployments.cpp::TestDeployments.APathThroughCapturesNamesTheOneEntity
+          tests/integration/drift/ds/check/test_deployments.cpp::TestDeployments.APathThroughTwoCapturesOfOneNameIsAmbiguous
+          tests/integration/drift/ds/check/test_deployments.cpp::TestDeployments.ADeploymentCapturesModulesAndDeploymentsAndNoClass
+          tests/integration/drift/ds/check/test_deployments.cpp::TestDeployments.OnlyADeploymentCapturesInThisSlice
+          tests/integration/drift/ds/check/test_deployments.cpp::TestDeployments.ACapturePatternHoldsTheModulesAndDeploymentsItsBoxNestsAndNoDeeper
+      }
+    }
+
+    requirement REQ-01602-1 {
+      tags: language, deployments, check
+      status: draft
+      @refines REQ-01601-1
+      title: The checker shall tell a capture that names or matches nothing, deployments that hold each other, and a box one deployment holds twice, each binding what it names
+      text:
+        A capture of what the workspace declares nowhere, or a pattern whose box nests no module or deployment, is
+        E-CAPTURE-UNKNOWN. Deployments that hold each other are E-CONTAINS-CYCLE, said once for each set, where a
+        capture closes it; a walk through them ends. A box a deployment already holds, nested or captured, held again is
+        W-CAPTURE-REPEATED, and is held once. Each binds the entities it names besides its subject: the box, the
+        deployments of the cycle, the box held twice.
+      rationale:
+        DS-950, the Owner's Q3: the three codes. The review of !723: new findings bind what they name, as DS-1121's do.
+      verification VER-01602-1 {
+        status: draft
+        title: Integration tests confirm each of the three findings is told where it should be, once, and binds what it names
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_deployments.cpp::TestDeployments.ACaptureOfWhatNobodyDeclaresIsSaid
+          tests/integration/drift/ds/check/test_deployments.cpp::TestDeployments.APatternThatMatchesNothingIsSaid
+          tests/integration/drift/ds/check/test_deployments.cpp::TestDeployments.CapturesThatHoldEachOtherEndEveryWalk
+          tests/integration/drift/ds/check/test_deployments.cpp::TestDeployments.CapturesThatHoldEachOtherAreSaidOnce
+          tests/integration/drift/ds/check/test_deployments.cpp::TestDeployments.ABoxCapturedTwiceByOneDeploymentIsSaidAndHeldOnce
+          tests/integration/drift/ds/check/test_deployments.cpp::TestDeployments.TheCaptureFindingsBindWhatTheyName
+      }
+    }
+
+    requirement REQ-01603-1 {
+      tags: language, deployments, fields
+      status: draft
+      @refines REQ-01600-1
+      title: A deployment's kind shall be one of library, executable or bundle
+      text:
+        Its kind is one of a closed list: library (linked into another deployment), executable (run as a process) or
+        bundle (shipped as one thing that holds other deployments). Any other word is W-FIELD-VALUE.
+      rationale:
+        DS-950, the Owner's Q4: the kind is a closed list.
+      verification VER-01603-1 {
+        status: draft
+        title: An integration test confirms a kind outside library, executable and bundle is told
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_deployments.cpp::TestDeployments.AKindOutsideLibraryExecutableAndBundleIsSaid
+      }
+    }
+
+    requirement REQ-01604-1 {
+      tags: language, deployments, render
+      status: draft
+      @refines REQ-01601-1
+      title: A deployment diagram shall draw each deployment it includes as a container holding what it holds, a copy outside its home dashed with its home on hover, and the modules' relations lifted onto the modules drawn
+      text:
+        `diagram d { kind: deployment  include: core@libcore }` draws each deployment it includes as a container with
+        its kind, and in it what it holds: a module as a box, a deployment as a container, again. A box held by several
+        deployments is drawn in each; a copy outside its home is dashed, its home's path on hover. No two copies share
+        an identity in the drawing: a copy is the path of its node and its name, or its identity when its node holds
+        two of that name. The relations between the modules' classes are lifted onto the modules drawn, each kind kept
+        and drawn once, between the copies one deployment holds together, or from the home; where no rule chooses, it is
+        not drawn. A class diagram draws no deployment as one; a deployment diagram of no deployment says so.
+      rationale:
+        DS-950, the Owner's Q1 (a diagram kind deployment) and Q7 (drawn as written: dashed outside its home, its home
+        on hover, §2.1's lifting). The review of !723: two captured modules of one name drew one identity twice.
+      verification VER-01604-1 {
+        status: draft
+        title: Integration tests confirm a deployment diagram draws its deployments and what they hold, its copies dashed with their homes, each once, the relations lifted and kept, and a notice when it has no deployment
+        method: test
+        tests:
+          tests/integration/drift/ds/render/test_deployment_view.cpp::TestDeploymentView.ADeploymentIsDrawnAsAContainerWithItsKind
+          tests/integration/drift/ds/render/test_deployment_view.cpp::TestDeploymentView.ACopyOutsideItsHomeIsDashedWithItsHomeOnHover
+          tests/integration/drift/ds/render/test_deployment_view.cpp::TestDeploymentView.TheSameModuleIsDrawnInEveryDeploymentThatHoldsIt
+          tests/integration/drift/ds/render/test_deployment_view.cpp::TestDeploymentView.ARelationIsDrawnOnceBetweenTheCopiesOneDeploymentHoldsWithItsKindKept
+          tests/integration/drift/ds/render/test_deployment_view.cpp::TestDeploymentView.AClassDiagramDrawsNoDeploymentAsOne
+          tests/integration/drift/ds/render/test_deployment_view.cpp::TestDeploymentView.ADeploymentDiagramLeavesOutWhatIsNoDeployment
+          tests/integration/drift/ds/render/test_deployment_view.cpp::TestDeploymentView.ADeploymentDiagramOfNoDeploymentSaysSo
+          tests/integration/drift/ds/render/test_deployment_view.cpp::TestDeploymentView.ARelationBetweenCopiesNoRuleChoosesIsNotDrawn
+          tests/integration/drift/ds/render/test_deployment_view.cpp::TestDeploymentView.TwoCapturedModulesOfOneNameAreTwoCopies
+      }
+    }
+
     requirement REQ-01572-1 {
       tags: language, walkthrough, table, check, render
       status: draft

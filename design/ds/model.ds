@@ -860,7 +860,7 @@ module ds {
       W_LANGUAGE_UNKNOWN, W_USECASE_UNDECLARED, W_USECASE_SIGNATURE, W_USECASE_OUTCOME_UNHANDLED,
       W_SCENARIO_NO_OUTCOME, W_USECASE_UNREALISED, E_RULE_PATTERN, E_RULE_RESERVED, W_REQ_UNREALISED,
       W_CST_NO_VERIFICATION, W_WALK_UNDECLARED, W_WALK_NOT_SHOWN, W_WALK_AT, W_WALK_EMPTY, E_STORY_NO_SENDER,
-      E_REF_UNKNOWN, E_STORY_NO_RECEIVER
+      E_REF_UNKNOWN, E_STORY_NO_RECEIVER, E_CAPTURE_UNKNOWN, E_CONTAINS_CYCLE, W_CAPTURE_REPEATED
     }
 
     class Severity {                         // driftspec's three severities, as places in driftcore's severity table (DS-379, DS-604)
@@ -985,6 +985,7 @@ module ds {
       @requirement REQ-00174-1
       @requirement REQ-00066-2
       @requirement REQ-00079-2
+      @requirement REQ-01603-1      // the deployment's kind, a closed list (DS-950 Q4)
       - owns many names_: std::vector<std::string>                          // each kind's name, by its place in Kind
       - owns forms_: std::map<Kind, std::pair<std::string, std::string>>   // how each kind is written, and its example
       - owns many kinds_: std::vector<KindSpec>
@@ -1356,7 +1357,7 @@ module ds {
     enum Kind {
       @requirement REQ-00001-1
       @requirement REQ-00241-1
-      Package, Module, Requirement, Verification, Interface, Operation, View, Constraint, Class, Enum, Function, Method, Attribute, Operator, Sequence, Message, Frame, State, Diagram, UseCase, Outcome, Rule, Definition, Step
+      Package, Module, Requirement, Verification, Interface, Operation, View, Constraint, Class, Enum, Function, Method, Attribute, Operator, Sequence, Message, Frame, State, Diagram, UseCase, Outcome, Rule, Definition, Step, Deployment
     }
 
     dataclass Param {                        // one parameter as the binder read it: name, type (a template's: name and bound) and default
@@ -1434,6 +1435,7 @@ module ds {
       + to: std::string
       + owns location: driftcore@drift@core::finding::Location
       + multiplicity: std::string
+      + capture: bool                        // a contains written with @contains: the tree tells it from a home (DS-950)
     }
 
     enum LiteralForm {                       // how a literal of a rule reads (DS-94)
@@ -1758,6 +1760,9 @@ module ds {
       + members(scope: std::string) -> std::vector<std::string>
       + scopedUnder(prefix: std::string) -> std::vector<std::string>   // the ids whose scope starts with it, built when first asked (DS-931)
       + parent(id: std::string) -> std::string
+      + throughCapture(path: std::string) -> std::string                                 // a path through the captures on its way names the one box (DS-950)
+      + throughCaptures(path: std::string) -> std::vector<std::string> { @requirement REQ-01601-1 }   // every entity it reaches: two, and it is ambiguous
+      - throughCaptures(path: std::string, depth: int, found: std::vector<std::string>) -> void
       + children(id: std::string) -> std::vector<std::string>
       + childrenOfKind(id: std::string, kind: std::string) -> std::vector<std::string>   // what a closed box offers, by kind (DS-506)
       + descends(id: std::string, ancestor: std::string) -> bool                         // by pre-order interval; nothing descends from itself (DS-506)

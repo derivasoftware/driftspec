@@ -4,6 +4,7 @@
 #include "drift/ds/render/CallersProjector.hpp"
 #include "drift/ds/render/CallsProjector.hpp"
 #include "drift/ds/render/ClassProjector.hpp"
+#include "drift/ds/render/DeploymentView.hpp"
 #include "drift/ds/render/RequirementProjector.hpp"
 #include "drift/ds/render/SequenceProjector.hpp"
 #include "drift/ds/render/StateProjector.hpp"
@@ -23,6 +24,7 @@ std::unique_ptr<IProjector> ProjectorFactory::of(const std::string& kind, const 
   if (kind == "calls") return std::make_unique<CallsProjector>(model, metamodel);
   if (kind == "calltree") return std::make_unique<CallTreeProjector>(model, metamodel);
   if (kind == "callers") return std::make_unique<CallersProjector>(model, metamodel);
+  if (kind == "deployment") return std::make_unique<DeploymentView>(model);
   return std::make_unique<ClassProjector>(model, metamodel);
 }
 

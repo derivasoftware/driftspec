@@ -2,6 +2,7 @@
 
 #include "drift/ds/bind/ArtefactBinder.hpp"
 #include "drift/ds/bind/ClassBinder.hpp"
+#include "drift/ds/bind/DeploymentBinder.hpp"
 #include "drift/ds/bind/DiagramBinder.hpp"
 #include "drift/ds/bind/EnumBinder.hpp"
 #include "drift/ds/bind/FunctionBinder.hpp"
@@ -27,6 +28,7 @@ std::vector<std::unique_ptr<INodeBinder>> NodeBinderFactory::make(const FieldBin
   out.push_back(std::make_unique<ArtefactBinder>(fields, annotations, extensions));
   out.push_back(std::make_unique<PackageBinder>(fields, annotations));
   out.push_back(std::make_unique<ModuleBinder>(fields, annotations));
+  out.push_back(std::make_unique<DeploymentBinder>(fields, annotations));
   out.push_back(std::make_unique<InterfaceBinder>(fields, annotations, signatures));
   out.push_back(std::make_unique<EnumBinder>(fields, annotations));
   out.push_back(std::make_unique<RuleBinder>(fields, annotations, formulas));

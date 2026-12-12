@@ -22,7 +22,7 @@ Two tokens are read by the scanner, not by a production:
 
 ## A file, its packages and modules
 
-What a file holds at the top, and what a package and a module take.
+What a file holds at the top, and what a package, a module and a deployment take.
 
 ```
 source_file ::= (package | diagram)*
@@ -38,9 +38,11 @@ package_item ::= field
                | interface
                | package
                | module
+               | deployment
                | sequence
                | state
 module ::= visibility? "module" name "{" module_item* "}"
+deployment ::= "deployment" name "{" (field | annotation | module | deployment)* "}"
 module_item ::= field
               | annotation
               | requirement
@@ -216,7 +218,7 @@ field_term ::= name "." name
 arg_atom ::= "arg" "(" qualified_name "," name "," term ")"
 call_atom ::= qualified_name "(" qualified_name ("," qualified_name)* ")"
 kind_word ::= name
-            | "package" | "module" | "class" | "interface" | "enum" | "function" | "requirement" | "verification" | "constraint" | "usecase" | "rule" | "definition" | "sequence" | "state" | "operation" | "diagram" | "outcome" | "view" | "operator"
+            | "package" | "module" | "class" | "interface" | "enum" | "function" | "requirement" | "verification" | "constraint" | "usecase" | "rule" | "definition" | "sequence" | "state" | "operation" | "diagram" | "outcome" | "view" | "operator" | "deployment"
 ```
 
 ## Diagrams and walkthroughs

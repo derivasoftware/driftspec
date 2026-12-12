@@ -417,6 +417,7 @@ module ds {
       local calls: CallsProjector
       local tree: CallTreeProjector
       local callers: CallersProjector
+      local deployments: DeploymentView
       local boxes: ClassProjector
       opt it is a sequence diagram / sequence-diagram {
         return sequence
@@ -442,6 +443,9 @@ module ds {
       opt it is a callers diagram / callers-diagram {
         return callers
       }
+      opt it is a deployment diagram / deployment-diagram {
+        return deployments
+      }
       return boxes
     }
 
@@ -466,7 +470,23 @@ module ds {
       - static displayName(e: model::Entity) -> std::string            // a template with its params
       - static memberLine(m: model::Entity) -> std::string
       - static classifierOf(e: model::Entity) -> std::string           // what a box is drawn as (DS-244)
-      - static edgeKind(relation: std::string) -> std::string
+    }
+
+    // a deployment diagram (kind: deployment, DS-950 Q1): each deployment it includes drawn as a container, a module
+    // drawn in every deployment that holds it, a copy outside its home dashed with its home on hover (Q7), the relations
+    // lifted onto the modules with their kinds kept (DS-894 slice 4, §2.1)
+    class DeploymentView : IProjector {
+      @requirement REQ-01604-1
+      - refs model_: model::Model
+      - copies_: std::map<std::string, std::vector<std::string>>   // each module drawn, and the nodes that draw it
+      - topOf_: std::map<std::string, std::string>                 // each module's node, and the outermost deployment over it
+      + DeploymentView(model: model::Model)
+      + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument
+      + deploymentsOf(diagram: model::Entity) -> std::vector<std::string>
+      + project(deployments: std::vector<std::string>) -> driftcore@drift@core::render::IrDocument
+      - place(deployment: std::string, node: std::string, parent: std::string, top: std::string, visiting: std::set<std::string>, out: driftcore@drift@core::render::IrDocument) -> void
+      - moduleOf(id: std::string) -> std::string
+      - ends(a: std::string, b: std::string) -> std::pair<std::string, std::string>
     }
 
     sequence ClassProjector::project {

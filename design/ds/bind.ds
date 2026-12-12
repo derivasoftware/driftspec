@@ -548,6 +548,14 @@ module ds {
         @requirement REQ-00017-2
       }
     }
+    class DeploymentBinder : INodeBinder {   // what is built and shipped: what it nests is its own, what @contains names keeps its home (DS-950)
+      @requirement REQ-01600-1
+      - refs fields_: FieldBinder
+      - refs annotations_: AnnotationBinder
+      + DeploymentBinder(fields: FieldBinder, annotations: AnnotationBinder)
+      + kinds() -> std::vector<std::string>
+      + bind(node: TSNode, ctx: BindContext) -> void
+    }
     class PackageBinder : INodeBinder {      // a package: named with @, reopened with no new relation (DS-356)
       - refs fields_: FieldBinder
       - refs annotations_: AnnotationBinder

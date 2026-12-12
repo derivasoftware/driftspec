@@ -1419,6 +1419,9 @@ module ds {
         @requirement REQ-00053-3
         @constraint CST-00006-1
       }
+      - linkCaptures(captures: std::vector<const bind::Reference*>) -> void { @requirement REQ-01601-1 }   // a deployment's @contains, before any other reference (DS-950)
+      - capture(reference: bind::Reference, held: std::string, holding: std::set<std::pair<std::string, std::string>>) -> void { @requirement REQ-01602-1 }
+      - reportCaptureCycles() -> void { @requirement REQ-01602-1 }     // E-CONTAINS-CYCLE, once for each set that holds each other
       - reportAmbiguous(reference: bind::Reference, resolved: std::string, form: model::NameForm) -> bool {  // a bare name two classes share, said once (DS-325)
         @requirement REQ-00169-2
       }

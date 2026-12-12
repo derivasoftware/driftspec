@@ -323,6 +323,7 @@ module ds {
       + static isContainer(entity: model::Entity) -> bool         // a module, or a package below the system
       + static drawable(entity: model::Entity) -> bool            // a box, or a box that holds others
       + static drawnAsEdge(relation: std::string) -> bool         // the relations the neighbours follow
+      + static edgeKind(relation: std::string) -> std::string     // the edge each is drawn as, its kind kept (DS-950)
     }
 
     class ClassFilter : IFilter {
