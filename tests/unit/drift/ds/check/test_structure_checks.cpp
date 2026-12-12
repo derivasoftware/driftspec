@@ -97,6 +97,49 @@ TEST(TestStructureChecks, AnOperationWithOnlyAScenarioWrittenApartOrNothingHasNo
   EXPECT_EQ(unhandled, (std::set<std::string>{"p@shop::refund", "p@shop::field", "p@shop::bare", "p@shop::pick(int)"}));
 }
 
+TEST(TestStructureChecks, AMethodWhoseSignatureDiffersFromItsRealisedOperationIsSaidItsOwnOrItsNearestBases) {
+  // DS-958: W-INTERFACE-SIGNATURE, generated; the cases of tests/identity/probe-interface-signature in small: a type that
+  // differs, a qualified name of the same type, a base's method, two overloads (none is the declaration), one undeclared
+  const auto messages = said(R"(package p {
+  interface keeper {
+    kind: library
+    operation feed(animal: std::string) -> void
+    operation weigh(animal: Animal) -> double
+    operation clean(cage: int)
+  }
+  module m {
+    class Animal {
+      + name: std::string
+    }
+    class Keeper {
+      @interface keeper
+      + feed(animal: int) -> void
+      + weigh(animal: p::m::Animal) -> double
+    }
+    class Base {
+      + clean(cage: std::string)
+    }
+    class Derived : Base {
+      @interface keeper
+    }
+    class Overloaded {
+      @interface keeper
+      + feed(animal: int) -> void
+      + feed(animal: int, extra: bool) -> void
+    }
+  }
+}
+)");
+  std::set<std::string> differ;
+  for (const auto& m : messages)
+    if (m.find(" realises, takes and gives ") != std::string::npos) differ.insert(m);
+  EXPECT_EQ(differ,
+            (std::set<std::string>{"p@m::Keeper::feed takes and gives (int) -> void, and p@keeper::feed, which p@m::Keeper realises, takes "
+                                   "and gives (string) -> void",
+                                   "p@m::Base::clean takes and gives (string) -> , and p@keeper::clean, which p@m::Derived realises, takes "
+                                   "and gives (int) -> "}));
+}
+
 TEST(TestStructureChecks, ItNeedsTheLinkerThatRelatesABaseItResolves) {
   EXPECT_EQ(drift::ds::check::StructureChecks::needs(), (std::vector<std::string>{"linker"}));
 }

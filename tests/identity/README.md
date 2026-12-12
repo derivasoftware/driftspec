@@ -48,3 +48,8 @@ What `tools/identity.py` compares beyond the repository's workspaces:
   holds or one never, governed by a rule of two claims or none or by a class writing holds:, a draft, and one with nothing.
 - `gen_synth.py`: writes the large workspace of each run (3,200 classes, a sparse taxonomy, deterministic), so no
   copy of it is kept (DS-361's generator).
+- `probe-interface-signature/`: what the generated W-INTERFACE-SIGNATURE reads (DS-958). The corpus had one finding, in
+  audit. ds gives 6 here: a parameter's type, a return's type, a missing return, two templates of one argument
+  (vector and set, which DS-1105's use-case check misses), and two through a base. Seven cases give
+  none: a qualified and an unqualified name of one type, spaces inside a template, a parameter's default, two overloads
+  of one name, the nearer of two declarations, an operation the class does not declare, and an interface nobody declares.
