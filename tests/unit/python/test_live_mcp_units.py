@@ -1,4 +1,4 @@
-"""driftspec.live_mcp, unit by unit: the client side and the MCP tools, against a session served on a
+"""drift_core.live.live_mcp (driftcore's, DS-1072), unit by unit: the client side and the MCP tools, against a session served on a
 free port."""
 
 import io
@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from driftspec.live_contract import LIVE, STATE
-from driftspec.live_mcp import LIVE_STATE, answer, answering, asked, call, called, initialize, mcp, open_workspace, reply, state, tool
+from drift_core.live.live_contract import LIVE, STATE
+from drift_core.live.live_mcp import LIVE_STATE, answer, answering, asked, call, called, initialize, mcp, open_workspace, reply, state, tool
 from live_fixtures import free_port, no_browser, session, ws  # noqa: F401 (fixtures)
 
 __covers__ = (call, open_workspace, state, asked, answering, tool, initialize, called, reply, answer, mcp)

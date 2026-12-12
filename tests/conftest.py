@@ -11,6 +11,14 @@ import threading
 
 import pytest
 
+try:  # the live session is driftcore's (DS-1072) and follows ds in every test; a run without the package (the golden job) has none
+    import driftspec
+    from drift_core.live import engine
+except ImportError:
+    pass
+else:
+    engine.tool = driftspec
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 

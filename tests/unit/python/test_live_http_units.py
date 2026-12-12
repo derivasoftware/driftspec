@@ -1,4 +1,4 @@
-"""driftspec.live_http, unit by unit: the handler served on a free port, the server and the browser
+"""drift_core.live.live_http (driftcore's, DS-1072), unit by unit: the handler served on a free port, the server and the browser
 it opens, stood in for."""
 
 import json
@@ -9,10 +9,10 @@ from http.server import ThreadingHTTPServer
 
 import pytest
 
-import driftspec.live_http as live_http
-from driftspec.live_http import Handler, browser_open, handler_for, serve
-from driftspec.live_mcp import call
-from driftspec.live_session import CONTRACT, Live
+import drift_core.live.live_http as live_http
+from drift_core.live.live_http import Handler, browser_open, handler_for, serve
+from drift_core.live.live_mcp import call
+from drift_core.live.live_session import CONTRACT, Live
 from live_fixtures import no_browser, session, ws  # noqa: F401 (fixtures)
 from live_helpers import ANSWER
 

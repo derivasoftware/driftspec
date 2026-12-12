@@ -37,13 +37,13 @@ package driftspec {
     kind: bundle
     @contains driftspec@_native
     @contains driftspec@driftspec@driftspec
-    @contains driftspec@driftspec@browser
+    @contains driftcore@drift_core@live::browser
     @contains driftspec@driftspec@live
-    @contains driftspec@driftspec@live_contract
-    @contains driftspec@driftspec@live_http
-    @contains driftspec@driftspec@live_mcp
-    @contains driftspec@driftspec@live_page
-    @contains driftspec@driftspec@live_session
+    @contains driftcore@drift_core@live::live_contract
+    @contains driftcore@drift_core@live::live_http
+    @contains driftcore@drift_core@live::live_mcp
+    @contains driftcore@drift_core@live::live_page
+    @contains driftcore@drift_core@live::live_session
     @contains driftspec@driftspec@lsp
   }
 }

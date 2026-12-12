@@ -1,10 +1,10 @@
-"""driftspec.live_session, unit by unit: the session asked directly, its model, its annotations and
+"""drift_core.live.live_session (driftcore's, DS-1072), unit by unit: the session asked directly, its model, its annotations and
 its watch."""
 
 import os
 
-import driftspec.live_session as live_session
-from driftspec.live_session import CONTRACT, Annotations, Events, Live, Watcher
+import drift_core.live.live_session as live_session
+from drift_core.live.live_session import CONTRACT, Annotations, Events, Live, Watcher
 from live_fixtures import ws  # noqa: F401 (fixtures)
 
 __covers__ = (Live, Annotations, Events, Watcher)
@@ -31,7 +31,7 @@ class TestLive:
 
     def test_a_half_written_file_is_an_error_not_an_end(self, ws, monkeypatch):
         live = Live(ws)
-        monkeypatch.setattr(live_session.driftspec, "Workspace", lambda files: (_ for _ in ()).throw(RuntimeError("half")))
+        monkeypatch.setattr(live_session.engine.tool, "Workspace", lambda files: (_ for _ in ()).throw(RuntimeError("half")))
         assert live.reload() and live.error == "half" and live.version == 0
 
     def test_notes_highlights_and_comments_are_kept_beside_the_design(self, ws):

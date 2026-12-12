@@ -5,7 +5,7 @@ import io
 import json
 import os
 
-import driftspec.live_http as live_http
+import drift_core.live.live_http as live_http
 import driftspec
 from driftspec.live import Command, asking, main
 from live_fixtures import free_port, no_browser, session, ws  # noqa: F401 (fixtures)
@@ -35,7 +35,7 @@ class TestMain:
         assert json.loads(capsys.readouterr().out)["version"] == 1
 
     def test_a_command_of_the_contract_prints_what_its_word_shows(self, session, capsys):
-        from driftspec.live_contract import LIVE
+        from drift_core.live.live_contract import LIVE
 
         state = next(op for op in LIVE.words() if op.word.word == "state")
         asking(state)(Command(["state", "--port", str(session.port)]))

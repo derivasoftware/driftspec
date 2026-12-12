@@ -315,13 +315,23 @@ if(DS_PYTHON)
                                            ${CMAKE_BINARY_DIR}/python/driftspec)
   if(SKBUILD) # pip install .: the module goes into the package of the wheel
     install(TARGETS _native LIBRARY DESTINATION driftspec COMPONENT python)
+    # the live session is driftcore's (DS-1072): the wheel carries drift_core
+    # beside driftspec, from the driftcore the build fetched
+    install(
+      DIRECTORY ${DRIFTCORE_PYTHON_DIR}/drift_core
+      DESTINATION .
+      COMPONENT python
+      PATTERN __pycache__ EXCLUDE)
   endif()
   add_custom_target(
-    driftspec_python ALL # the package beside its native module, importable from
-                         # the build
+    driftspec_python ALL # the package beside its native module, and driftcore's
+                         # live session, importable from the build
     COMMAND
       ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/python/driftspec
       ${CMAKE_BINARY_DIR}/python/driftspec
+    COMMAND
+      ${CMAKE_COMMAND} -E copy_directory ${DRIFTCORE_PYTHON_DIR}/drift_core
+      ${CMAKE_BINARY_DIR}/python/drift_core
     DEPENDS _native)
   # pytest drives the package and its language server from the build
   # (tests/*/python)
@@ -428,7 +438,9 @@ function(driftspec_test target)
             # own (DS-975)
             DRIFTCORE_DESIGN_DIR="${driftcore_SOURCE_DIR}/design"
             # driftcore's viewer files, the page ds writes (DS-1072)
-            DRIFTCORE_VIEWER_DIR="${DRIFTCORE_VIEWER_DIR}")
+            DRIFTCORE_VIEWER_DIR="${DRIFTCORE_VIEWER_DIR}"
+            # driftcore's Python, the live session ds runs on (DS-1072)
+            DRIFTCORE_PYTHON_DIR="${DRIFTCORE_PYTHON_DIR}")
   # argos-test-gtest's evidence build (-O0, instrumented): a test that times the
   # product skips there, in a unit or integration program too (DS-480, DS-890)
   if(ARGOS_EVIDENCE)

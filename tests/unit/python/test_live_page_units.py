@@ -1,6 +1,6 @@
-"""driftspec.live_page, unit by unit: the shell a browser opens for a session."""
+"""drift_core.live.live_page (driftcore's, DS-1072), unit by unit: the shell a browser opens for a session."""
 
-from driftspec.live_page import SHELL, shell
+from drift_core.live.live_page import SHELL, shell
 
 __covers__ = (shell,)
 

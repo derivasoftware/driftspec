@@ -1,6 +1,6 @@
-"""driftspec.live_contract, unit by unit: an operation, its tool and its word, and the contract that lists them."""
+"""drift_core.live.live_contract (driftcore's, DS-1072), unit by unit: an operation, its tool and its word, and the contract that lists them."""
 
-from driftspec.live_contract import Contract, Operation, Tool, Word
+from drift_core.live.live_contract import Contract, Operation, Tool, Word
 
 __covers__ = (Tool, Word, Operation, Contract)
 

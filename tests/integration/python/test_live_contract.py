@@ -12,9 +12,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 from live_helpers import ANSWER, workspace  # noqa: E402
 
 import driftspec.live as live  # noqa: E402
-import driftspec.live_http as live_http  # noqa: E402
-import driftspec.live_mcp as live_mcp  # noqa: E402
-from driftspec.live_contract import CONTRACT, LIVE  # noqa: E402
+import drift_core.live.live_http as live_http  # noqa: E402
+import drift_core.live.live_mcp as live_mcp  # noqa: E402
+from drift_core.live.live_contract import CONTRACT, LIVE  # noqa: E402
 
 # what GET /contract publishes (version 5: the coverage, DS-386) and what tools/list said before the contract was a
 # table (DS-322): a client reads these bytes

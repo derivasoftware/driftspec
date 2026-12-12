@@ -4,7 +4,7 @@ the reader's choice where the viewer keeps its own, and the viewer inside it, wi
 import re
 import subprocess
 
-from driftspec.live_page import shell
+from drift_core.live.live_page import shell
 
 
 def _line(page: str, start: str) -> str:

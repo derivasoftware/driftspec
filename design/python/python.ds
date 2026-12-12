@@ -185,6 +185,7 @@ package driftspec@driftspec {
   requirement REQ-00087-1 {
     status: approved
     @refines SREQ-00016-1
+    @module driftcore@drift_core@live::browser
     title: The language server shall check the design a file belongs to on every change, and lead from a name to what it is
     text:
       The design a file belongs to is its folder and the folders above that hold .ds files of
@@ -308,6 +309,13 @@ package driftspec@driftspec {
   requirement REQ-00089-2 {
     status: approved
     @refines SREQ-00017-1
+    @class driftcore@drift_core@live::live_contract::Word
+    @class driftcore@drift_core@live::live_session::Live
+    @class driftcore@drift_core@live::live_session::Watcher
+    @module driftcore@drift_core@live::browser
+    @module driftcore@drift_core@live::live_contract
+    @module driftcore@drift_core@live::live_page
+    @module driftcore@drift_core@live::live_session
     title: The live session shall reload the model on every change of the workspace's files and give every page that follows it the new state
     text:
       driftspec.live watches the .ds files of a workspace; a change loads the model again and pushes the
@@ -339,6 +347,15 @@ package driftspec@driftspec {
   requirement REQ-00090-1 {
     status: approved
     @refines SREQ-00017-1
+    @class driftcore@drift_core@live::live_contract::Contract
+    @class driftcore@drift_core@live::live_contract::Operation
+    @class driftcore@drift_core@live::live_http::Handler
+    @class driftcore@drift_core@live::live_session::Annotations
+    @class driftcore@drift_core@live::live_session::Events
+    @class driftcore@drift_core@live::live_session::Live
+    @module driftcore@drift_core@live::live_contract
+    @module driftcore@drift_core@live::live_http
+    @module driftcore@drift_core@live::live_session
     title: The live session shall carry focus, notes, highlights and the reader's selection both ways, through a contract with a version, and keep notes and highlights beside the workspace across restarts
     text:
       The contract (GET /contract) names the routes a client calls and the events it receives, and
@@ -388,6 +405,9 @@ package driftspec@driftspec {
   requirement REQ-00230-1 {
     status: approved
     @refines SREQ-00017-1
+    @class driftcore@drift_core@live::live_session::Live
+    @module driftcore@drift_core@live::live_page
+    @module driftcore@drift_core@live::live_session
     title: The live session shall show the coverage apart from the findings, and colour each finding by the severity the severity table gives it
     text:
       The state carries the coverage (what is not yet written: a requirement nothing verifies, an
@@ -411,6 +431,9 @@ package driftspec@driftspec {
   requirement REQ-00091-3 {
     status: approved
     @refines SREQ-00017-1
+    @class driftcore@drift_core@live::live_contract::Tool
+    @module driftcore@drift_core@live::live_contract
+    @module driftcore@drift_core@live::live_mcp
     title: The live session shall offer its contract to an agent as MCP tools over stdio
     text:
       python -m driftspec.live mcp serves live_open (starting the session if none serves the workspace),
@@ -434,6 +457,9 @@ package driftspec@driftspec {
     tags: finding, subject, live
     status: approved
     @refines REQ-00240-1
+    @method driftcore@drift_core@live::live_session::Live::shown
+    @method driftcore@drift_core@live::live_session::Live::state
+    @function driftcore@drift_core@live::live_page::shell
     title: The live viewer shall frame the entity a finding is about
     text:
       The live state gives each finding and coverage item its subject. Clicked, a finding with a subject frames that
@@ -456,6 +482,9 @@ package driftspec@driftspec {
     tags: live, viewer, theme
     status: approved
     @refines SREQ-00017-1
+    @method driftcore@drift_core@live::live_http::Handler::page
+    @function driftcore@drift_core@live::live_page::shell
+    @module driftcore@drift_core@live::live_page
     title: The live viewer shall have a light or dark switch that opens as the system is and remembers the reader's choice
     text:
       The live page has a switch at the end of its header. With no choice made, the page is light or dark as the
@@ -482,6 +511,10 @@ package driftspec@driftspec {
   requirement REQ-00102-1 {
     status: approved
     @refines SREQ-00017-1
+    @method driftcore@drift_core@live::live_session::Annotations::seen
+    @method driftcore@drift_core@live::live_session::Live::seen
+    @module driftcore@drift_core@live::live_page
+    @module driftcore@drift_core@live::live_session
     title: The live session shall keep whether the reader has seen each note, and bring a note the agent writes again back unseen
     text:
       A note carries seen and when it was written. The reader marks notes seen or not (POST /seen);
@@ -504,6 +537,8 @@ package driftspec@driftspec {
   requirement REQ-00165-1 {
     status: approved
     @refines SREQ-00017-1
+    @method driftcore@drift_core@live::live_http::Handler::local
+    @module driftcore@drift_core@live::live_http
     title: The live session shall answer only its own page and the tools of the machine it runs on
     text:
       It listens on 127.0.0.1, and a request whose Host is not the session's own name, or whose
@@ -527,6 +562,14 @@ package driftspec@driftspec {
   requirement REQ-00103-1 {
     status: approved
     @refines SREQ-00017-1
+    @method driftcore@drift_core@live::live_session::Annotations::comment
+    @method driftcore@drift_core@live::live_session::Annotations::mark_read
+    @method driftcore@drift_core@live::live_session::Annotations::unread
+    @method driftcore@drift_core@live::live_session::Live::comment
+    @method driftcore@drift_core@live::live_session::Live::unread
+    @module driftcore@drift_core@live::live_mcp
+    @module driftcore@drift_core@live::live_page
+    @module driftcore@drift_core@live::live_session
     title: The live session shall carry what the reader writes on an identity to the agent, each comment read once
     text:
       The page offers a comment box on what is selected, under the thread of the agent's notes and
@@ -548,6 +591,10 @@ package driftspec@driftspec {
   requirement REQ-00104-1 {
     status: approved
     @refines SREQ-00017-1
+    @method driftcore@drift_core@live::live_session::Live::isolate
+    @module driftcore@drift_core@live::live_mcp
+    @module driftcore@drift_core@live::live_page
+    @module driftcore@drift_core@live::live_session
     title: The live session shall keep what the reader isolates across reloads and let the agent isolate it
     text:
       What is isolated (POST /isolate, live_isolate) is in the state and told to every page; a page
@@ -567,6 +614,7 @@ package driftspec@driftspec {
   requirement REQ-00100-1 {
     status: approved
     @refines SREQ-00017-1
+    @method driftcore@drift_core@live::live_session::Live::rules_of
     title: The live session shall list every rule and definition as written, whether it holds, what breaks it and where, and light a rule in the viewer when the reader picks it
     text:
       The state carries the rules: each one's clauses as written, its title, what it answers to,
@@ -622,14 +670,14 @@ package driftspec@driftspec {
   }
 
   sequence session::state {
-    local s: live_session::Live
+    local s: driftcore@drift_core@live::live_session::Live
     -> s.state() -> state
     return state
   }
 
   sequence session::events {
-    local s: live_session::Live
-    local pages: live_session::Events
+    local s: driftcore@drift_core@live::live_session::Live
+    local pages: driftcore@drift_core@live::live_session::Events
     -> pages.listen() -> q
     -> s.state() -> state
     -> pages.leave(q)
@@ -637,55 +685,55 @@ package driftspec@driftspec {
   }
 
   sequence session::focus {
-    local s: live_session::Live
+    local s: driftcore@drift_core@live::live_session::Live
     -> s.focus(id, also) -> listeners
     return listeners
   }
 
   sequence session::note {
-    local s: live_session::Live
+    local s: driftcore@drift_core@live::live_session::Live
     -> s.note(id, text, tone, frame) -> notes
     return notes
   }
 
   sequence session::highlight {
-    local s: live_session::Live
+    local s: driftcore@drift_core@live::live_session::Live
     -> s.highlight(ids, tone, add, frame) -> highlights
     return highlights
   }
 
   sequence session::clear {
-    local s: live_session::Live
+    local s: driftcore@drift_core@live::live_session::Live
     -> s.clear(what)
     return none
   }
 
   sequence session::selection {
-    local s: live_session::Live
+    local s: driftcore@drift_core@live::live_session::Live
     -> s.select(id, label)
     return none
   }
 
   sequence session::seen {
-    local s: live_session::Live
+    local s: driftcore@drift_core@live::live_session::Live
     -> s.seen(ids, seen) -> count
     return count
   }
 
   sequence session::comment {
-    local s: live_session::Live
+    local s: driftcore@drift_core@live::live_session::Live
     -> s.comment(id, text) -> count
     return count
   }
 
   sequence session::unread {
-    local s: live_session::Live
+    local s: driftcore@drift_core@live::live_session::Live
     -> s.unread(mark) -> comments
     return comments
   }
 
   sequence session::isolate {
-    local s: live_session::Live
+    local s: driftcore@drift_core@live::live_session::Live
     -> s.isolate(ids, tell) -> isolated
     return isolated
   }
@@ -711,47 +759,47 @@ package driftspec@driftspec {
   }
 
   sequence agent::live_open {
-    -> live_mcp::tool(port, name, args, opened) -> answer
+    -> driftcore@drift_core@live::live_mcp::tool(port, name, args, opened) -> answer
     return answer
   }
 
   sequence agent::live_focus {
-    -> live_mcp::tool(port, name, args, opened) -> answer
+    -> driftcore@drift_core@live::live_mcp::tool(port, name, args, opened) -> answer
     return answer
   }
 
   sequence agent::live_note {
-    -> live_mcp::tool(port, name, args, opened) -> answer
+    -> driftcore@drift_core@live::live_mcp::tool(port, name, args, opened) -> answer
     return answer
   }
 
   sequence agent::live_highlight {
-    -> live_mcp::tool(port, name, args, opened) -> answer
+    -> driftcore@drift_core@live::live_mcp::tool(port, name, args, opened) -> answer
     return answer
   }
 
   sequence agent::live_clear {
-    -> live_mcp::tool(port, name, args, opened) -> answer
+    -> driftcore@drift_core@live::live_mcp::tool(port, name, args, opened) -> answer
     return answer
   }
 
   sequence agent::live_selection {
-    -> live_mcp::tool(port, name, args, opened) -> answer
+    -> driftcore@drift_core@live::live_mcp::tool(port, name, args, opened) -> answer
     return answer
   }
 
   sequence agent::live_state {
-    -> live_mcp::tool(port, name, args, opened) -> answer
+    -> driftcore@drift_core@live::live_mcp::tool(port, name, args, opened) -> answer
     return answer
   }
 
   sequence agent::live_comments {
-    -> live_mcp::tool(port, name, args, opened) -> answer
+    -> driftcore@drift_core@live::live_mcp::tool(port, name, args, opened) -> answer
     return answer
   }
 
   sequence agent::live_isolate {
-    -> live_mcp::tool(port, name, args, opened) -> answer
+    -> driftcore@drift_core@live::live_mcp::tool(port, name, args, opened) -> answer
     return answer
   }
 
@@ -1446,22 +1494,16 @@ package driftspec@driftspec {
       -> editor_of(ls, uri) -> editor
       -> subject_at(ls, editor, uri, line, character, typed) -> subject
       -> workspace.page(title, focus) -> html
-      -> browser::open_in_browser(target)
+      -> driftcore@drift_core@live::browser::open_in_browser(target)
       return answer
     }
   }
 
-  module browser {                             // the browser this machine has, for the doors that open a page
-    @requirement REQ-00087-1
-    @requirement REQ-00089-2
-    function open_in_browser(target: str) -> None   // a URL or a local file: on WSL the Windows browser, elsewhere the default
-  }
-
-
   // ---- the live session ---------------------------------------------------------------------------
-  // The live session is split by what each part does (DS-322): the session and its contract, the page
-  // around the viewer, the routes served over HTTP, the client side with the MCP tools, and the command
-  // line, which keeps every name a caller imports from driftspec.live.
+  // The live session is driftcore's (drift_core.live, DS-1071/DS-1072, read beside this design): the session and
+  // its contract, the page around the viewer, the routes served over HTTP, the client side with the MCP tools.
+  // ds keeps its command line, which names ds the session's tool and keeps every name a caller imports from
+  // driftspec.live; ds's requirements name the core's entities that satisfy them (DS-948).
   module live {                                // the command line: driftspec-live and python -m driftspec.live
     @requirement REQ-00089-2
     @requirement REQ-00091-3
@@ -1482,278 +1524,4 @@ package driftspec@driftspec {
     function main(argv: list[str] | None) -> None
   }
 
-  module live_session {                        // the session over one workspace, and the parts it is made of
-    @requirement REQ-00230-1
-    @requirement REQ-00089-2
-    @requirement REQ-00090-1
-    @requirement REQ-00102-1
-    @requirement REQ-00103-1
-    @requirement REQ-00104-1
-
-    // The session holds the version shown and composes three parts, each with one job (DS-322): what
-    // both sides keep, the pages that follow it, and the files it watches. None of them knows the
-    // session; the session tells the pages when what is kept changes.
-    rule the-parts-of-the-session-know-no-session {
-      title: the annotations, the events and the watcher know nothing of the session that composes them
-      @requirement REQ-00089-2
-      for class c in driftspec@driftspec@live_session
-      where c != driftspec@driftspec@live_session::Live
-      never depends(c, driftspec@driftspec@live_session::Live)
-    }
-
-    rule the-parts-of-the-session-reach-no-engine {
-      title: only the session loads the design; what is kept, the pages and the files ask no engine
-      @requirement REQ-00089-2
-      for class c in driftspec@driftspec@live_session
-      where c != driftspec@driftspec@live_session::Live
-      never depends(c, driftspec@driftspec@driftspec::Workspace)
-    }
-
-    class Live {                               // a session over one workspace: its model version by version, and what both sides point at
-      @requirement REQ-00230-1
-      @requirement REQ-00089-2
-      @requirement REQ-00090-1
-      + workspace: str                         // the workspace's real path
-      + title: str                             // the project's name, or the workspace's when it is not called design
-      + lock: threading.Lock
-      + version: int
-      + page: str                              // the viewer of the version shown
-      + optional loaded: driftspec.Workspace | None      // the version shown, loaded once in the engine (DS-173)
-      + history: list[dict]                    // the last reloads: version, when, how long
-      + findings: list[dict]
-      + coverage: list[dict]                   // what is not yet written, kept apart from the findings (DS-386)
-      + counts: dict
-      + selection: dict
-      + rules: list[dict]
-      + isolated: list[str]
-      + error: str
-      + boot: str                              // when the server started: a page from an older one reloads itself
-      + owns annotations: Annotations          // what both sides keep, beside the design
-      + owns events: Events                    // the pages that follow the session
-      + owns watcher: Watcher                  // the .ds files, watched
-      + reload() -> bool
-      + rules_of(model, findings) -> list[dict] {
-        @requirement REQ-00100-1
-      }
-      + state() -> dict {
-        @requirement REQ-00331-1                 // each finding and coverage item with its subject
-      }
-      + shown(f) -> dict {                     // a finding as a page reads it: code, severity, message, file, line, subject
-        @requirement REQ-00331-1
-      }
-      + tick() -> None                         // one look at the files; an error is kept, never raised
-      + watch(every: float) -> None
-      + annotated(frame: list[str]) -> None    // what is kept, saved and told to every page
-      + focus(identity: str, also: list[str] | None) -> int
-      + note(identity: str, text: str, tone: str, frame: bool) -> int
-      + highlight(ids: list[str], tone: str, add: bool, frame: bool) -> int
-      + clear(what: str) -> None
-      + select(identity: str | None, label: str) -> None
-      + seen(ids: list[str], seen: bool) -> int {
-        @requirement REQ-00102-1
-      }
-      + comment(identity: str, text: str) -> int {
-        @requirement REQ-00103-1
-      }
-      + unread(mark: bool) -> list[dict] {
-        @requirement REQ-00103-1
-      }
-      + isolate(ids: list[str], tell: bool) -> list[str] {
-        @requirement REQ-00104-1
-      }
-    }
-
-    class Annotations {                        // what both sides point at and keep: notes, highlights, comments
-      @requirement REQ-00090-1
-      + store: str                             // <workspace>/.driftspec/live.json
-      + notes: list[dict]
-      + highlights: list[dict]
-      + comments: list[dict]
-      + load() -> None
-      + save() -> None                         // a read-only workspace keeps them for the session only
-      + told(frame: list[str]) -> dict         // what a page is told when they change
-      + note(identity: str, text: str, tone: str) -> int
-      + highlight(ids: list[str], tone: str, add: bool) -> int
-      + clear(what: str) -> None
-      + seen(ids: list[str], seen: bool) -> int {
-        @requirement REQ-00102-1
-      }
-      + comment(identity: str, text: str) -> int {
-        @requirement REQ-00103-1
-      }
-      + unread() -> list[dict] {
-        @requirement REQ-00103-1
-      }
-      + mark_read() -> None {
-        @requirement REQ-00103-1
-      }
-    }
-
-    class Events {                             // the pages that follow the session, a queue each
-      @requirement REQ-00090-1
-      + listeners: list[queue.Queue]
-      + listen() -> queue.Queue
-      + leave(q: queue.Queue) -> None
-      + broadcast(event: str, data: dict) -> None  // a copy, taken when sent: a page reads what was sent (DS-414)
-      + count() -> int
-    }
-
-    class Watcher {                            // the .ds files of a workspace: what they were, and whether a save changed them
-      @requirement REQ-00089-2
-      + workspace: str
-      + stamp: tuple | None                    // what the files were at the last look; none before the first
-      + files_stamp() -> tuple
-      + changed() -> bool                      // the first look is a change
-      + follow(tick: Callable[[], None], every: float, stopped: Callable[[], bool]) -> None
-    }
-
-    // The files the engine reads, stamped: a save in a dot-folder is a change, as the engine reads it.
-    sequence Watcher::files_stamp {
-      -> driftspec::files(workspace, nested) -> paths
-      return stamp
-    }
-
-    rule the-watcher-stamps-what-the-engine-reads {
-      title: the watcher lists a workspace's files by the facade's one rule, the engine's, and by no walk of its own
-      @requirement REQ-00089-2
-      for class w in driftspec@driftspec@live_session
-      where w = driftspec@driftspec@live_session::Watcher
-      holds m in w, s behaviour-of m, s couples-transient driftspec@driftspec@driftspec::files
-    }
-
-    // A save: the version loaded once, and its model, its page and its check asked of it (DS-173).
-    sequence Live::reload {
-      local loaded: driftspec.Workspace
-      -> watcher.changed() -> changed
-      opt nothing was saved since / unchanged {
-        return false
-      }
-      -> loaded.model() -> model
-      -> loaded.page(title, focus) -> page
-      -> loaded.report() -> report
-      -> rules_of(model, findings) -> rules
-      -> events.broadcast(event, data)
-      return true
-    }
-  }
-
-  module live_contract {                       // the contract of the session, declared once
-    @requirement REQ-00090-1
-    @requirement REQ-00091-3
-    @requirement REQ-00089-2
-
-    // Each operation is one row: its route, what the contract says of it, what the session answers, the
-    // MCP tool and the word of the command line that call it (DS-322). The HTTP routes, the tools and the
-    // commands are read from the table, so the three doors cannot disagree; GET /contract is described
-    // from it too.
-    rule the-contract-knows-no-door {
-      title: the contract names what the session answers and knows none of the doors that serve it
-      @requirement REQ-00090-1
-      for class c in driftspec@driftspec@live_contract, class d in driftspec@driftspec@live_http
-      never depends(c, d)
-    }
-
-    rule the-contract-holds-no-session {
-      title: the contract asks the session it is given and holds none
-      @requirement REQ-00090-1
-      for class c in driftspec@driftspec@live_contract
-      never depends(c, driftspec@driftspec@live_session::Live)
-    }
-
-    dataclass Tool {                           // an operation as an MCP tool
-      @requirement REQ-00091-3
-      + name: str
-      + description: str
-      + properties: dict                       // its arguments, as a JSON schema
-      + required: tuple[str, ...]
-      + rank: int                              // where tools/list puts it
-      + body: Callable[[dict], dict | None]    // the request its arguments make; none for a GET
-      + after: Callable[[dict], object]        // what of the answer it gives back
-      + schema() -> dict
-    }
-
-    dataclass Word {                           // an operation as a word of the command line
-      @requirement REQ-00089-2
-      + word: str
-      + body: Callable                         // the request its words make; none for a GET
-      + optional indent: int | None
-      + show: Callable[[dict], object]         // what of the answer it prints
-    }
-
-    dataclass Operation {                      // one operation of the session
-      @requirement REQ-00090-1
-      + verb: str
-      + path: str
-      + doc: str                               // what the contract says of it
-      + optional answer: Callable | None       // what the session answers; none for a route the server writes itself
-      + optional tool: Tool | None
-      + optional word: Word | None
-      + route() -> str
-    }
-
-    class Contract {                           // the operations in the order the contract lists them
-      @requirement REQ-00090-1
-      + operations: tuple[Operation, ...]
-      + describe() -> dict                     // what GET /contract answers
-      + gets() -> dict[str, Callable]
-      + posts() -> dict[str, Callable]
-      + tools() -> list[Operation]             // in the order tools/list gives them
-      + words() -> list[Operation]
-    }
-  }
-
-  module live_page {                           // the page around the viewer, which follows the session
-    @requirement REQ-00230-1
-    @requirement REQ-00089-2
-    @requirement REQ-00102-1
-    @requirement REQ-00103-1
-    @requirement REQ-00104-1
-
-    function shell(title: str, workspace: str) -> str {   // a finding clicked frames its subject; the selection filter keeps what is about it
-      @requirement REQ-00331-1
-      @requirement REQ-00871-1                 // a light or dark switch, the viewer following it
-    }
-  }
-
-  module live_http {                           // the session served over HTTP on this machine only
-    @requirement REQ-00090-1
-    @requirement REQ-00165-1
-
-    class Handler {                            // one request to a session; handler_for binds a subclass to each session
-      @requirement REQ-00090-1
-      + live: Live
-      + log_message(*a)
-      + local() -> bool {                      // the Host and the Origin are this session's own (DS-302)
-        @requirement REQ-00165-1
-      }
-      + send(code: int, body: bytes, ctype: str) -> None
-      + json(obj, code: int) -> None
-      + do_GET()
-      + page() -> None
-      + events() -> None                       // the events a page follows, until the session stops
-      + stream(q: queue.Queue) -> None         // the next event, or a keep-alive
-      + do_POST()
-    }
-
-    function handler_for(live: Live) -> type[Handler]
-    function serve(workspace: str, port: int, open_browser: bool, block: bool) -> Live
-  }
-
-  module live_mcp {                            // the client side, the one who writes, and the MCP tools for an agent
-    @requirement REQ-00091-3
-    @requirement REQ-00103-1
-    @requirement REQ-00104-1
-
-    function call(port: int, path: str, data: dict | None) -> dict
-    function open_workspace(port: int, args: dict, opened: dict) -> str
-    function state(port: int) -> dict
-    function asked(port: int, op: Operation, args: dict | None) -> object  // an operation asked with the body its tool makes
-    function answering(op: Operation)          // the call of a tool of the contract
-    function tool(port: int, name: str, args: dict, opened: dict) -> object
-    function initialize(port: int, msg: dict, opened: dict) -> dict
-    function called(port: int, msg: dict, opened: dict) -> dict
-    function reply(stdout, i, result, error) -> None
-    function answer(port: int, msg: dict, opened: dict, stdout) -> None
-    function mcp(port: int, stdin, stdout) -> None
-  }
 }

@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from driftspec.live_session import Live
+from drift_core.live.live_session import Live
 
 DESIGN = "package s {\n  module core {\n    class Broker { }\n  }\n}\n"
 
