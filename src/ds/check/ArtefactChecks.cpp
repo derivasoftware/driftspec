@@ -179,9 +179,8 @@ void ArtefactChecks::inheritanceCycle(const Context& context, const model::Index
         closed.push_back(edge.first);
         std::string path;
         for (std::size_t i = 0; i < closed.size(); ++i) path.append(i ? " derives from " : "").append(closed[i]);
-        out.push_back(context.bound(
-            context.metamodel().finding(model::Code::E_INHERITANCE_CYCLE, "a cycle: " + path, edge.second, std::string(cycle.front())),
-            {cycle.begin(), cycle.end()}));  // every class of the cycle (DS-1121)
+        out.push_back(
+            context.metamodel().finding(model::Code::E_INHERITANCE_CYCLE, "a cycle: " + path, edge.second, std::string(cycle.front())));
       }
     onPath.erase(node);
     trail.pop_back();
