@@ -107,6 +107,7 @@ std::vector<drift::core::finding::Finding> Machine::faults(const model::Metamode
                                           "the state " + all[i].state + " of " + who + " asks " + l.written() + ", and " + l.name +
                                               " is never " + l.value + ": it is one of " + WrittenFields::joined(values, ", "),
                                           at(machine_, all[i].line), machine_.id));
+        found.back().bound = {Subject(model_, subject_).attribute(l.name)->id};  // what it reads; StateRules keeps the declared (DS-1121)
       }
     }
     can[i] = Context::allowed(Subject(model_, subject_), all[i], &asks[i]);

@@ -37,9 +37,11 @@ std::vector<drift::core::finding::Finding> WalkthroughCheck::check() {
   return out;
 }
 
-void WalkthroughCheck::report(model::Code code, const model::Entity& step, const std::string& message) {
-  // the step is the subject: a door attaches it to the step, and the step names its walkthrough (DS-426)
-  found_.push_back(metamodel_->finding(code, step.id + " (" + step.name + ") " + message, step.location, step.id));
+void WalkthroughCheck::report(model::Code code, const model::Entity& step, const std::string& message,
+                              const std::vector<std::string>& reads) {
+  // the step is the subject: a door attaches it to the step, and the step names its walkthrough (DS-426); it binds the
+  // declared ones of what it reads (DS-1121)
+  found_.push_back(context_->bound(metamodel_->finding(code, step.id + " (" + step.name + ") " + message, step.location, step.id), reads));
 }
 
 std::set<std::string> WalkthroughCheck::rowsOf(const model::Entity& table) const {
@@ -82,10 +84,11 @@ void WalkthroughCheck::checkStep(const model::Entity& step) {
     const model::Identity subject(diagram->field("include"));
     const bool apart = model_->find(subject.sequence(scenario).text()) != nullptr;
     if (!apart && !model::Paths(*model_).hasScenario(subject.sequence().text(), scenario))
-      found_.push_back(metamodel_->finding(model::Code::W_SCENARIO_UNDECLARED,
-                                           step.id + " (" + step.name + ") shows " + show + " / " + scenario + ", and " +
-                                               diagram->field("include") + " has no scenario '" + scenario + "'",
-                                           step.location, step.id));
+      found_.push_back(context_->bound(metamodel_->finding(model::Code::W_SCENARIO_UNDECLARED,
+                                                           step.id + " (" + step.name + ") shows " + show + " / " + scenario + ", and " +
+                                                               diagram->field("include") + " has no scenario '" + scenario + "'",
+                                                           step.location, step.id),
+                                       {diagram->id}));  // the diagram it shows (DS-1121)
   }
   // what it lights, each named, and drawn by the diagram it shows: the diagram's own filter says what it draws
   std::set<std::string> shown;
@@ -102,7 +105,8 @@ void WalkthroughCheck::checkStep(const model::Entity& step) {
         continue;
       }
       lit.insert(id);
-      if (filtered && !drawn(id, shown)) report(model::Code::W_WALK_NOT_SHOWN, step, "lights " + id + ", which " + show + " does not draw");
+      if (filtered && !drawn(id, shown))
+        report(model::Code::W_WALK_NOT_SHOWN, step, "lights " + id + ", which " + show + " does not draw", {id, diagram->id});
     }
   const std::string at = step.field("at");
   if (!at.empty()) {
@@ -110,7 +114,7 @@ void WalkthroughCheck::checkStep(const model::Entity& step) {
     if (id.empty() || !model_->find(id))
       report(model::Code::W_WALK_UNDECLARED, step, "points at " + at + ", which nothing declares");
     else if (!lit.count(id))
-      report(model::Code::W_WALK_AT, step, "points at " + id + ", which it neither focuses nor highlights");
+      report(model::Code::W_WALK_AT, step, "points at " + id + ", which it neither focuses nor highlights", {id});
   }
 }
 

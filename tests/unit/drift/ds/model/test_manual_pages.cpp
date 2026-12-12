@@ -130,10 +130,10 @@ class TestKindPage : public WithAManual {};
 class TestIndexPage : public WithAManual {};
 class TestGrammarPage : public WithAManual {};
 
-TEST_F(TestBuildCommands, AreTheSevenCommandsOfDsInTheOrderTheHelpListsThem) {
+TEST_F(TestBuildCommands, AreTheCommandsOfDsInTheOrderTheHelpListsThem) {
   std::vector<std::string> names;
   for (const auto& c : manual.commands()) names.push_back(c.name);
-  EXPECT_EQ(names, (std::vector<std::string>{"check", "export", "delta", "render", "query", "manual", "skill"}));
+  EXPECT_EQ(names, (std::vector<std::string>{"check", "export", "delta", "history", "render", "query", "manual", "skill"}));
 }
 
 TEST_F(TestBuildGuides, AreTheFilesOfDocManualInTheOrderOfTheirNumberEachAsWritten) {

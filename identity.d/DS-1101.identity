@@ -1,7 +1,7 @@
 # DS-1101: an edge whose one jog passes a box goes round it by a second jog down a free column, when one is free
-# (SecondJog, at most two jogs; driftcore REQ-01545-1, DRAFT), over DS-352's and DS-1086's drawings; nothing but
-# drawings changes. Gate (bench w1-b, job w2-p2C-143): ds main effab80 at its pin (driftcore 8755026) vs the same ds at
-# driftcore !143 (47461c3): 924 of 12,468 outputs differ (cells 274, layout 271, text 197, svg 182) in 29 workspaces.
+# (SecondJog, at most two jogs; driftcore REQ-01545-1), over DS-352's and DS-1086's drawings; nothing but drawings
+# changes. Gate (bench w1-b, job w2-p2C-696b): ds main 2fcd9c6 at its pin (driftcore 7b5660b) vs the same ds at
+# driftcore !143 (2df65c6; its later commits change no output): 938 of 12,497 outputs differ (cells 278, layout 275, text 200, svg 185).
 
 design doors-and-use-cases -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
 design doors-and-use-cases -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
@@ -61,6 +61,20 @@ design how-the-live-viewer-follows-the-files from its IR -f cells -w 40  # drawn
 design how-the-live-viewer-follows-the-files from its IR -f layout  # an edge goes round a box by a second jog: routes move
 design how-the-live-viewer-follows-the-files from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
 design how-the-live-viewer-follows-the-files from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships -f layout  # an edge goes round a box by a second jog: routes move
+design what-ships -f layout -o  # an edge goes round a box by a second jog: routes move
+design what-ships -f layout -w 60  # an edge goes round a box by a second jog: routes move
+design what-ships -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships from its IR -f layout  # an edge goes round a box by a second jog: routes move
+design what-ships from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
 design what-the-model-holds -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
 design what-the-model-holds -f layout -w 60  # an edge goes round a box by a second jog: routes move
 design what-the-model-holds -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column

@@ -25,6 +25,16 @@ bool ClassBoxes::drawnAsEdge(const std::string& relation) {
          relation == "bounded-by" || relation == "realises" || relation == "consumes" || relation == "sends";
 }
 
+std::string ClassBoxes::edgeKind(const std::string& relation) {
+  if (relation == "inherits") return "inheritance";
+  if (relation == "owns") return "composition";
+  if (relation == "refs" || relation == "shares") return "aggregation";
+  if (relation == "uses" || relation == "bounded-by" || relation == "consumes" || relation == "sends")
+    return "dependency";  // @consumes is drawn (DS-219)
+  if (relation == "realises") return "realization";
+  return "";
+}
+
 std::string ClassBoxes::drawnFrom(const model::Model& model, const model::Entity& entity) {
   if (isBox(entity) || entity.kind == model::Kind::Module || entity.kind == model::Kind::Package)
     return entity.id;  // a box's own @consumes

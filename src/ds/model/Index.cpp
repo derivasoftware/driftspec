@@ -128,7 +128,8 @@ std::vector<std::string> Index::named(const std::string& package, const std::str
 
 // What holds what is a tree: a link that would close a cycle (a model a syntax error left half
 // bound can say a holds b and b holds a) is left out, so every walk up or down it ends. The
-// contains relations say it first, in the order stated; then the scope of what none of them holds.
+// contains relations say it first, in the order stated; then the scope of what none of them holds. A
+// capture (@contains, DS-950) is no home: it holds a box in the tree only when nothing else does (I2).
 void Index::tree() const {
   Indexed& indexed = model_.indexed_;
   if (!indexed.treeStale) return;
@@ -149,7 +150,7 @@ void Index::tree() const {
   if (contains != indexed.kind.end()) {
     for (const std::size_t position : contains->second) {
       const Relation& r = model_.relations_[position];
-      if (!indexed.parent.count(r.to) && !above(r.from, r.to)) {
+      if (!r.capture && !indexed.parent.count(r.to) && !above(r.from, r.to)) {
         indexed.parent[r.to] = r.from;
         indexed.children[r.from].push_back(r.to);
       }
@@ -163,7 +164,49 @@ void Index::tree() const {
       indexed.children[e.scope].push_back(e.id);
     }
   }
+  if (contains != indexed.kind.end()) {
+    for (const std::size_t position : contains->second) {  // a box only captured, as one nobody declares: held where captured
+      const Relation& r = model_.relations_[position];
+      if (r.capture && !indexed.parent.count(r.to) && !above(r.from, r.to)) {
+        indexed.parent[r.to] = r.from;
+        indexed.children[r.from].push_back(r.to);
+      }
+    }
+  }
   indexed.treeStale = false;
+}
+
+std::string Index::throughCapture(const std::string& path) const {
+  const std::vector<std::string> found = throughCaptures(path);
+  return found.size() == 1 ? found.front() : "";  // two captures of the name it goes through: it names neither
+}
+
+std::vector<std::string> Index::throughCaptures(const std::string& path) const {
+  std::vector<std::string> found;
+  throughCaptures(path, 0, found);
+  return found;
+}
+
+void Index::throughCaptures(const std::string& path, int depth, std::vector<std::string>& found) const {
+  if (depth > 64) return;  // captures that hold each other: a path through them ends somewhere
+  for (std::size_t cut = path.find("::"); cut != std::string::npos; cut = path.find("::", cut + 2)) {
+    const std::string container = path.substr(0, cut);
+    if (!model_.find(container)) continue;
+    const std::size_t next = path.find("::", cut + 2);
+    const std::string name = path.substr(cut + 2, next == std::string::npos ? std::string::npos : next - cut - 2);
+    const std::string rest = next == std::string::npos ? "" : path.substr(next);
+    // every capture of the name: libdriftspec::render is ds::render and core::render when it captures both
+    for (const Relation& r : fromOfKind(container, "contains")) {
+      const Entity* held = r.capture ? model_.find(r.to) : nullptr;
+      if (!held || held->name != name) continue;
+      const std::string along = r.to + rest;
+      if (model_.find(along)) {
+        if (std::find(found.begin(), found.end(), along) == found.end()) found.push_back(along);
+        continue;
+      }
+      throughCaptures(along, depth + 1, found);
+    }
+  }
 }
 
 std::string Index::parent(const std::string& id) const {

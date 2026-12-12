@@ -47,7 +47,8 @@ enum class Kind {
   Outcome,
   Rule,
   Definition,
-  Step  ///< one step of a walkthrough (DS-468)
+  Step,       ///< one step of a walkthrough (DS-468)
+  Deployment  ///< what is built and shipped: a library, an executable or a bundle (DS-894 D1, DS-950)
 };
 
 class Metamodel;
@@ -124,6 +125,9 @@ struct Relation {
   std::string to;
   drift::core::finding::Location location;
   std::string multiplicity;  ///< for owns/refs/shares: "1", "0..1" or "*" (R16); empty otherwise
+  /// a contains written with @contains (DS-894 C1, DS-950): the container holds a box whose home is elsewhere. It is
+  /// the same contains to every reader; the tree alone tells it from a home, so a box has one parent there (I2)
+  bool capture = false;
 };
 
 /// One binding that breaks a rule (DS-108): its ranges and where as bound, and for a never the answer

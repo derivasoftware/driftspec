@@ -98,6 +98,9 @@ cpp-evidence:
 cpp-test:
   extends: [.ccache]
   variables:
+    # cpp.yml's list of test binaries, declared: a pattern that matches none fails the job, where the default only
+    # warns, so a renamed or unbuilt suite cannot pass green with no test run (DS-1128)
+    TEST_BINARIES: "test_*"
     DS_JSON_CHECK: "1"
     # how many test programs run at once (DS-871): one after another, they took 63 s of the job's 83 s
     TEST_JOBS: "2"

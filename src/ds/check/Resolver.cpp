@@ -45,7 +45,7 @@ std::string Resolver::resolve(const std::string& name, const std::string& scope,
     const std::string_view bare(name.data(), form.stem);
     if (model_.find(bare)) return std::string(bare);
   }
-  if (form.absolute) return "";  // absolute, and nobody declares it
+  if (form.absolute) return model_.index().throughCapture(name);  // absolute: a path through a capture, or nothing (DS-950)
   // a bare name was walked already, every candidate but the name itself, which was tried just above: walked again it
   // finds nothing, so only a qualified name or an artefact walks here (DS-506)
   if (!walkedFirst) {
@@ -76,6 +76,11 @@ std::vector<std::string> Resolver::ambiguous(const std::string& name, const std:
 std::vector<std::string> Resolver::ambiguous(const std::string& name, const std::string& scope, const std::string& resolved,
                                              const model::NameForm& form) const {
   if (form.artefact || !resolved.empty()) return {};
+  if (form.absolute) {  // a path through two captures of one name (DS-950): the entities it reaches
+    std::vector<std::string> found = model_.index().throughCaptures(name);
+    if (found.size() < 2) found.clear();
+    return found;
+  }
   if (form.qualified) {  // an operation named bare, two of that name in its owner (DS-455)
     const std::string owner = resolve(model::Identity(name).scope().text(), scope);
     std::vector<std::string> found = owner.empty() ? std::vector<std::string>{} : overloadsOf(owner, model::Identity(name).lastName());

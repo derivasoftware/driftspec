@@ -293,6 +293,7 @@ bool RuleValidator::validateBody(const std::string& id, const std::vector<model:
         if (arity != l.terms.size()) {
           report(model::Code::E_RULE_ARITY, id,
                  "applies " + d + " to " + std::to_string(l.terms.size()) + " arguments; it takes " + std::to_string(arity), l.location);
+          found_.back().bound = {d};  // the definition; RuleCheck keeps the declared (DS-1121)
           ok = false;
         }
       }

@@ -45,6 +45,14 @@ class Linker : public IStep {
 
  private:
   void resolveReference(const bind::Reference& reference, const std::string& resolved);
+  /// A deployment's captures (@contains, DS-950), before any other reference, so that a path written through one
+  /// resolves: each one's box, or with ::* the modules and deployments its box nests; E-CAPTURE-UNKNOWN for none,
+  /// W-CAPTURE-REPEATED for a box held twice, then E-CONTAINS-CYCLE once for each set of deployments that hold each other.
+  void linkCaptures(const std::vector<const bind::Reference*>& captures);
+  /// One capture of `held` by the reference's deployment: related unless it is held already or of another kind.
+  void capture(const bind::Reference& reference, const std::string& held, std::set<std::pair<std::string, std::string>>& holding);
+  /// E-CONTAINS-CYCLE for each set of deployments that hold each other through captures and nesting.
+  void reportCaptureCycles();
   /// The declared name a reference nobody declares most likely meant: of the kind it expects, in other capitals or one
   /// letter off, the nearest to where it stands; "" when none is (DS-906).
   std::string nearestDeclared(const bind::Reference& reference, const model::Entity& expected) const;
@@ -212,7 +220,7 @@ class WalkthroughCheck : public ACheck {
   bool drawn(const std::string& id, const std::set<std::string>& shown) const;
   /// What a table's rows stand for (DS-921): a written table's, each its first for's entity; a machine's, its operations.
   std::set<std::string> rowsOf(const model::Entity& table) const;
-  void report(model::Code code, const model::Entity& step, const std::string& message);
+  void report(model::Code code, const model::Entity& step, const std::string& message, const std::vector<std::string>& reads = {});
   const Context* context_ = nullptr;
   const model::Model* model_ = nullptr;
   const model::Metamodel* metamodel_ = nullptr;

@@ -69,6 +69,26 @@ class DeltaCommand : public ICommand {
   std::size_t jobs_ = 1;  ///< -j, --jobs: files parsed and entities matched at once; the output is the same
 };
 
+/// ds history <workspace> [<from>..<to>] [-f html|json] (DS-1082, REQ-01510-1): the workspace's versions along its git
+/// first-parent line, read from git without touching the work tree, through api::History, written once: as the last
+/// version's page carrying the global map and the replay, or as JSON (the boxes' lives and one tick per step).
+class HistoryCommand : public ICommand {
+ public:
+  explicit HistoryCommand(const model::Metamodel& metamodel) : metamodel_(metamodel) {}
+  std::string name() const override { return "history"; }
+  std::string summary() const override;
+  void declare(CLI::App& sub) override;
+  service::Outcome run() const override;
+
+ private:
+  const model::Metamodel& metamodel_;
+  std::string workspace_;
+  std::string range_;  ///< <from>..<to>, <from>.. or <to>; "" for the whole line to HEAD
+  std::string format_ = "html";
+  std::string output_;
+  std::size_t jobs_ = 1;  ///< -j, --jobs: files parsed and entities matched at once; the output is the same
+};
+
 /// ds render <workspace|ir.json> [diagram] [-f ...] (UC-00002-2): the workspace opened for what the format shows of
 /// it (the viewer reads every step of the check, a drawing only what it draws, DS-376) and see-design run on it for
 /// every format: the scene and the page, a diagram's IR, layout and cells, and its drawings in svg and text, each in
