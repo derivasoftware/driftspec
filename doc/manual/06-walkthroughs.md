@@ -77,6 +77,66 @@ highlights.
 
 `title:` on the walkthrough says in one line what it is about.
 
+## A step on a table
+
+A step may show a table and light one of its rows. A row stands for one thing, and the step names
+that thing: a row of a table written with `for` stands for what its first `for` binds, and a row of
+a state machine's table for the operation its event names.
+
+```ds
+package shop {
+  requirement REQ-00001-1 {
+    title: The desk shall take payment for an order
+    status: draft
+  }
+  module store {
+    class Order {
+      + pay() -> void
+      + cancel() -> void
+    }
+
+    state Order {
+      initial Open
+      Open -> Paid on pay
+      Open -> Cancelled on cancel
+    }
+  }
+}
+
+diagram TB_Order {
+  kind: table
+  include: shop@store::Order
+}
+
+diagram TB_Requirements {
+  kind: table
+  for requirement r in shop
+  column requirement: r.id
+  column title: r.title
+}
+
+diagram WALK_Payment {
+  kind: walkthrough
+  title: How an order is paid
+  step What is asked {
+    show: TB_Requirements
+    focus: REQ-00001-1
+    at: REQ-00001-1
+    text: The desk takes payment for an order.
+  }
+  step Paying {
+    show: TB_Order
+    focus: shop@store::Order::pay
+    highlight: shop@store::Order::cancel
+    at: shop@store::Order::pay
+    text: An open order is paid, or cancelled instead.
+  }
+}
+```
+
+What no row stands for is not drawn by the table: lighting it is W-WALK-NOT-SHOWN, as on any
+diagram.
+
 ## What the check tells
 
 Every step is held to the design. A step that names a diagram or an entity nothing declares

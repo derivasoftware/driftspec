@@ -13,6 +13,8 @@
 #include "drift/ds/export/JsonExport.hpp"
 #include "drift/ds/format/DescriptionFactory.hpp"
 #include "drift/ds/format/FormatFactory.hpp"
+#include "drift/ds/format/RequirementOrder.hpp"
+#include "drift/ds/format/RequirementRows.hpp"
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Manual.hpp"
 #include "drift/ds/model/Spelling.hpp"
@@ -40,7 +42,7 @@ Outcome CheckDesign::run(const model::Model& model, const Request& request, drif
 
 // ---- UC-00002-2 ------------------------------------------------------------------------------------------------
 
-scene::SceneDocument SeeDesign::viewer(const model::Model& model) const { return scene::Scene(model, metamodel_).build(); }
+drift::core::scene::SceneDocument SeeDesign::viewer(const model::Model& model) const { return scene::Scene(model, metamodel_).build(); }
 
 std::optional<drift::core::render::IrDocument> SeeDesign::diagram(const model::Model& model, const std::string& name) const {
   return render::IrExport(model, metamodel_).document(model::Identity::ofDiagram(name).text());
@@ -78,8 +80,8 @@ std::string SeeDesign::unread(const model::Model& model, const std::string& name
 
 check::Selection SeeDesign::needs(const model::Model& bound, const Request& request) const {
   const std::string format = request.getOr("format", "json");
-  if (format == "json" || format == "html" || format == "report")
-    return check::Selection::every();  // the viewer and the report show all a check derives
+  if (format == "json" || format == "html" || format == "report" || format == "csv" || format == "md")
+    return check::Selection::every();  // the viewer, the report and its tables show all a check derives
   // a drawing shows relations, calls and couplings, and stereotypes; a table is the answers of its rules (DS-268, DS-376)
   const check::Selection drawing = check::Selection::of({check::Step::Linker, check::Step::Behaviour, check::Step::Derivation});
   const std::string id = model::Identity::ofDiagram(request.getOr("diagram", "")).text();
@@ -93,19 +95,20 @@ check::Selection SeeDesign::needs(const model::Model& bound, const Request& requ
   return drawing;
 }
 
-std::vector<std::string> SeeDesign::formats() { return {"cells", "html", "ir", "json", "layout", "report", "svg", "text"}; }
+std::vector<std::string> SeeDesign::formats() { return {"cells", "csv", "html", "ir", "json", "layout", "md", "report", "svg", "text"}; }
 
 Outcome SeeDesign::run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const {
   const std::string format = request.getOr("format", "json");
   const std::vector<std::string> there = formats();
   if (std::find(there.begin(), there.end(), format) == there.end()) throw drift::core::emit::NotImplemented("diagram", format, there);
   if (format == "json") {
-    const scene::SceneDocument document = viewer(model);
+    const drift::core::scene::SceneDocument document = viewer(model);
     format::DescriptionFactory::scene(document)->describe(sink);
     return {"default"};
   }
   if (format == "html") return page(model, request, sink);
   if (format == "report") return report(model, request, sink);
+  if (format == "csv" || format == "md") return table(model, format, request, sink);
   return drawn(model, format, request, sink);
 }
 
@@ -123,6 +126,21 @@ Outcome SeeDesign::report(const model::Model& model, const Request& request, dri
   options.drawings = render::Drawings::of(model, metamodel_, look_, workspace);  // every diagram, as render draws it
   const auto inside = drift::core::emit::SinkFactory::json(false);
   sink.verbatim(format::FormatFactory::scene().at("report")->write(viewer(model), options, *inside));
+  return {"default"};
+}
+
+// the requirements of a selection as a table (DS-195): those the diagram asked shows, by the report's rule, or every
+// one; the writer is handed them as the identities its options focus on
+Outcome SeeDesign::table(const model::Model& model, const std::string& format, const Request& request,
+                         drift::core::emit::ISink& sink) const {
+  const drift::core::scene::SceneDocument document = viewer(model);
+  const std::string diagram = request.getOr("diagram", "");
+  const auto selected = format::RequirementRows::selected(document, diagram);
+  if (!selected) return {"no-diagram", "no diagram named " + diagram};
+  drift::core::format::FormatOptions options;
+  options.focus = *selected;
+  const auto inside = drift::core::emit::SinkFactory::json(false);
+  sink.verbatim(format::FormatFactory::scene().at(format)->write(document, options, *inside));
   return {"default"};
 }
 
@@ -144,7 +162,7 @@ Outcome SeeDesign::page(const model::Model& model, const Request& request, drift
   options.height = request.number("height", "640");
   // a page whose scene has a walkthrough carries every diagram drawn as render draws it in svg, the cards its steps
   // show (DS-470); any other page is written as it was
-  const scene::SceneDocument document = viewer(model);
+  const drift::core::scene::SceneDocument document = viewer(model);
   if (!document.walkthroughs.empty()) options.drawings = render::Drawings::of(model, metamodel_, look_, request.getOr("workspace", ""));
   // the page is the scene in JSON inside its template: the scene and the focus travel compact inside it, written into
   // a sink of their own; the page, written whole, is handed to the sink lent
@@ -382,23 +400,30 @@ void PlayDesign::manual(const std::string& topic, drift::core::emit::ISink& sink
 }
 
 void PlayDesign::artefacts(const model::Model& model, drift::core::emit::ISink& sink) const {
-  sink.beginList();
+  std::vector<const model::Entity*> listed;  // what the table lists, and what each sits under: the report's order (DS-270)
+  std::vector<format::RequirementEntry> entries;
   for (const auto& p : model.entities()) {
     const model::Entity& e = p.second;
     if (e.expected) continue;
     if (e.kind != model::Kind::Requirement && e.kind != model::Kind::Constraint && e.kind != model::Kind::UseCase) continue;
+    std::string parent;  // a use case sits under what it satisfies, as the page has always shown it
+    for (const auto& r : model.index().from(e.id))
+      if (r.kind == "refines" || (e.kind == model::Kind::UseCase && r.kind == "satisfies")) parent = r.to;
+    listed.push_back(&e);
+    entries.push_back({e.id, metamodel_.nameOf(e.kind), parent});
+  }
+  sink.beginList();
+  for (const format::RequirementPlace& place : format::RequirementOrder::of(entries)) {
+    const model::Entity& e = *listed[place.at];
     std::string level;
     if (e.kind == model::Kind::Requirement)
       level =
           e.scope.empty() || model::Scope(e.scope).isSystem() ? "system" : model::Identity(model::Scope(e.scope).box().text()).lastName();
-    std::string parent;
-    for (const auto& r : model.index().from(e.id))
-      if (r.kind == "refines" || (e.kind == model::Kind::UseCase && r.kind == "satisfies")) parent = r.to;
     const std::vector<model::Relation> reaching = model.index().to(e.id);
-    sink.beginRecord().field("id").value(e.id).field("keptBy").beginList();
+    sink.beginRecord().field("depth").integer(place.depth).field("id").value(e.id).field("keptBy").beginList();
     for (const auto& r : reaching)
       if (r.kind == "satisfies" || r.kind == "constrained-by" || r.kind == "realises") sink.value(r.from);
-    sink.endList().field("kind").value(metamodel_.nameOf(e.kind)).field("level").value(level).field("parent").value(parent);
+    sink.endList().field("kind").value(entries[place.at].kind).field("level").value(level).field("parent").value(entries[place.at].parent);
     sink.field("provedBy").beginList();
     for (const auto& r : reaching)
       if (r.kind == "verifies") sink.value(r.from);

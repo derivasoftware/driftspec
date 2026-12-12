@@ -71,6 +71,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--wasm", default=str(ROOT / "build-wasm"), help="the Emscripten build that holds ds.js and ds.wasm")
     parser.add_argument("--out", default=str(HERE / "site"))
+    # the viewer's files are driftcore's (DS-1072): the ones the Emscripten build fetched, unless named
+    parser.add_argument("--viewer-dir", default=None, help="driftcore's viewer files; default <wasm>/_deps/driftcore-src/viewer")
     args = parser.parse_args()
     out = pathlib.Path(args.out)
     if out.exists():
@@ -81,8 +83,9 @@ def main() -> None:
     # the editor is coloured by the grammar's own queries, the ones every other editor reads (DS-269)
     shutil.copy(ROOT / "grammar" / "queries" / "highlights.scm", out / "highlights.scm")
     # a drawing at rest and lit is one script, the viewer's: the page loads it, no copy of it lives here (DS-491)
-    shutil.copy(ROOT / "viewer" / "drawings.js", out / "drawings.js")
-    shutil.copy(ROOT / "viewer" / "walkplayer.js", out / "walkplayer.js")  # the walkthroughs' player, the viewer's (DS-696)
+    viewer = pathlib.Path(args.viewer_dir) if args.viewer_dir else pathlib.Path(args.wasm) / "_deps" / "driftcore-src" / "viewer"
+    shutil.copy(viewer / "drawings.js", out / "drawings.js")
+    shutil.copy(viewer / "walkplayer.js", out / "walkplayer.js")  # the walkthroughs' player, the viewer's (DS-696)
     # the engine compiled into the page carries third-party code: its notices go with it (DS-284)
     for name in ("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"):  # the licence and the notices go with it (DS-287)
         shutil.copy(ROOT / name, out / name)

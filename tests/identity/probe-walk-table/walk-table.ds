@@ -1,0 +1,58 @@
+package shop {
+  requirement REQ-00001-1 {
+    title: The desk shall take payment for an order
+    status: draft
+  }
+  module store {
+    class Order {
+      + pay() -> void
+      + cancel() -> void
+    }
+
+    state Order {
+      initial Open
+      Open -> Paid on pay
+      Open -> Cancelled on cancel
+    }
+  }
+}
+
+diagram TB_Order {
+  kind: table
+  include: shop@store::Order
+}
+
+diagram TB_Requirements {
+  kind: table
+  for requirement r in shop
+  column requirement: r.id
+  column title: r.title
+}
+
+diagram WALK_Payment {
+  kind: walkthrough
+  title: How an order is paid
+  step What is asked {
+    show: TB_Requirements
+    focus: REQ-00001-1
+    at: REQ-00001-1
+    text: The desk takes payment for an order.
+  }
+  step Paying {
+    show: TB_Order
+    focus: shop@store::Order::pay
+    highlight: shop@store::Order::cancel
+    at: shop@store::Order::pay
+    text: An open order is paid, or cancelled instead.
+  }
+}
+
+diagram WALK_Elsewhere {
+  kind: walkthrough
+  title: What no row stands for
+  step Not a row {
+    show: TB_Order
+    focus: REQ-00001-1
+    text: A requirement is no row of the machine's table.
+  }
+}

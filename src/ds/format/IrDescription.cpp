@@ -84,7 +84,9 @@ void IrDescription::table(const drift::core::render::IrTable& t, drift::core::em
     out_sink.beginRecord().field("cells").beginList();
     for (const drift::core::render::IrCell& c : row.cells)
       out_sink.beginRecord().field("kind").value(c.kind).field("text").value(c.text).field("title").value(c.title).endRecord();
-    out_sink.endList().field("label").value(row.label).field("title").value(row.title).endRecord();
+    out_sink.endList();
+    text("id", row.id, out_sink);  // what the row stands for, when it stands for one thing (DS-921)
+    out_sink.field("label").value(row.label).field("title").value(row.title).endRecord();
   }
   out_sink.endList().endRecord();
 }

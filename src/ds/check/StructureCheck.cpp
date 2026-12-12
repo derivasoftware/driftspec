@@ -9,7 +9,9 @@
 #include "Shared.hpp"
 #include "drift/ds/check/ArtefactChecks.hpp"
 #include "drift/ds/check/Evaluator.hpp"
+#include "drift/ds/check/FieldChecks.hpp"
 #include "drift/ds/check/Steps.hpp"
+#include "drift/ds/check/StructureChecks.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 
@@ -30,12 +32,15 @@ StructureCheck::StructureCheck(const Context& context)
 std::vector<drift::core::finding::Finding> StructureCheck::check() {
   found_.clear();
   checkOwnershipCycles();
-  checkCycles("refines", model::Code::E_REFINES_CYCLE, "refines");
-  checkCycles("inherits", model::Code::E_INHERITANCE_CYCLE, "derives from");
+  // E-REFINES-CYCLE and E-INHERITANCE-CYCLE: generated from the driftspec domain (DS-596): a class's here, a
+  // requirement's and a use case's in ArtefactChecks (checkArtefacts)
+  StructureChecks::run(*context_, found_);
   checkRefinesUpward();
   checkSatisfiesHome();
   checkArtefacts();
   checkExtensions();
+  // W-FIELD-UNKNOWN: generated from the driftspec domain, its checks over every module's kinds (DS-596, DS-1106)
+  FieldChecks::run(*context_, found_);
   checkFields();
   std::vector<drift::core::finding::Finding> out;
   out.swap(found_);
@@ -70,9 +75,11 @@ void StructureCheck::checkOwnershipCycles() {
         std::vector<std::string> key = cycle;
         std::sort(key.begin(), key.end());
         if (reportedCycles.insert(join(key, "|")).second) {
-          found_.push_back(context_->metamodel().finding(model::Code::E_OWNERSHIP_CYCLE,
-                                                         "composition cycle: " + join(cycle, " owns ") + " owns " + edge.to, edge.location,
-                                                         cycle.front()));  // the subject: where the sentence starts the cycle
+          found_.push_back(context_->bound(
+              context_->metamodel().finding(model::Code::E_OWNERSHIP_CYCLE,
+                                            "composition cycle: " + join(cycle, " owns ") + " owns " + edge.to, edge.location,
+                                            cycle.front()),  // the subject: where the sentence starts the cycle
+              cycle));                                       // every class of the cycle (DS-1121)
         }
       } else if (!done.count(edge.to)) {
         walk(edge.to);
@@ -85,40 +92,6 @@ void StructureCheck::checkOwnershipCycles() {
   for (const auto& pair : owns) {
     if (!done.count(pair.first)) walk(pair.first);
   }
-}
-
-// A requirement that refines itself through others, a class that derives from itself: a chain of the relation
-// that comes back to where it starts is a contradiction between written things (DS-214). Reported once per cycle.
-void StructureCheck::checkCycles(const std::string& relation, model::Code code, const std::string& verb) {
-  std::map<std::string, std::vector<std::pair<std::string, drift::core::finding::Location>>> next;
-  for (const auto& r : model_->index().ofKind(relation)) {
-    const model::Entity* to = model_->find(r.to);
-    if (!to || to->expected || r.from == r.to) continue;
-    next[r.from].push_back({r.to, r.location});
-  }
-  std::set<std::string> reported, done, onPath;
-  std::vector<std::string> path;
-  std::function<void(const std::string&)> walk = [&](const std::string& node) {
-    path.push_back(node);
-    onPath.insert(node);
-    for (const auto& edge : next[node]) {
-      if (onPath.count(edge.first)) {
-        std::vector<std::string> cycle(std::find(path.begin(), path.end(), edge.first), path.end());
-        std::vector<std::string> key = cycle;
-        std::sort(key.begin(), key.end());
-        if (reported.insert(join(key, "|")).second)
-          found_.push_back(context_->metamodel().finding(code, "a cycle: " + join(cycle, " " + verb + " ") + " " + verb + " " + edge.first,
-                                                         edge.second, cycle.front()));  // the subject: where the sentence starts the cycle
-      } else if (!done.count(edge.first)) {
-        walk(edge.first);
-      }
-    }
-    onPath.erase(node);
-    path.pop_back();
-    done.insert(node);
-  };
-  for (const auto& pair : next)
-    if (!done.count(pair.first)) walk(pair.first);
 }
 
 // A requirement refines one written further down the containment axis: the box of the refined requirement lies
@@ -212,33 +185,24 @@ void StructureCheck::checkSatisfiesHome() {
     if (common.empty()) continue;
     const std::string where = common + " holds it and every piece that realises it";
     for (const auto& o : pair.second)
-      found_.push_back(
+      found_.push_back(context_->bound(
           context_->metamodel().finding(model::Code::W_SATISFIES_OUTSIDE_HOME,
                                         o.piece->id + " satisfies " + pair.first + ", whose home " + home +
                                             " does not hold it: the requirement is written at one place and realised outside it; " + where,
-                                        o.location, o.piece->id));
+                                        o.location, o.piece->id),
+          {pair.first, home}));  // the requirement and its home, which does not hold the piece; not the box around it (DS-1121)
   }
 }
 
 void StructureCheck::checkArtefacts() {
-  // W-REQ-NO-VERIFICATION and W-VER-NO-TEST: generated from the driftspec domain (DS-965); the loop below keeps the
-  // codes not generated yet
+  // W-REQ-NO-VERIFICATION and W-VER-NO-TEST: generated from the driftspec domain (DS-965), W-CST-NO-VERIFICATION too
+  // (DS-1108); the loop below keeps the codes not generated yet
   ArtefactChecks::run(*context_, found_);
-  std::set<std::string> verified, satisfied;
+  std::set<std::string> satisfied;
   std::map<std::string, std::vector<std::string>> refinedBy;
-  for (const auto& r : model_->index().ofKind("verifies")) verified.insert(r.to);
   for (const auto& r : model_->index().ofKind("satisfies")) satisfied.insert(r.to);
   satisfied.insert(model_->satisfiedUnread().begin(), model_->satisfiedUnread().end());  // by a spec not read (REQ-00961-1)
   for (const auto& r : model_->index().ofKind("refines")) refinedBy[r.to].push_back(r.from);
-  // a rule that answers to a constraint and says one claim is its verification, checked by the machine: the check
-  // evaluates it on every run and says each violation (DS-110). A rule with no claim checks nothing.
-  std::set<std::string> checkedByRule;
-  for (const auto& r : model_->index().ofKind("constrained-by")) {
-    const model::Entity* rule = model_->find(r.from);
-    if (!rule || rule->kind != model::Kind::Rule) continue;
-    const auto f = model_->formulas().find(rule->id);
-    if (f != model_->formulas().end() && f->second.claims.size() == 1) checkedByRule.insert(r.to);
-  }
   for (const auto& pair : model_->entities()) {
     const model::Entity& e = pair.second;
     if (e.expected) continue;
@@ -249,11 +213,6 @@ void StructureCheck::checkArtefacts() {
       found_.push_back(context_->metamodel().finding(model::Code::W_REQ_UNREALISED,
                                                      e.id + " is approved and nothing satisfies it, by itself or through its refinements",
                                                      e.location, e.id));
-    }
-    // DS-430: obeying it is no verification; DS-110: a rule that holds it is
-    if (e.kind == model::Kind::Constraint && approved && !verified.count(e.id) && !checkedByRule.count(e.id)) {
-      found_.push_back(context_->metamodel().finding(
-          model::Code::W_CST_NO_VERIFICATION, e.id + " is approved and neither a verification nor a rule checks it", e.location, e.id));
     }
   }
 }
@@ -286,7 +245,7 @@ void StructureCheck::checkExtensions() {
   }
 }
 
-// a field its kind does not declare in the metamodel is a typo or a field the language does not know
+// a closed field takes one of its values (W-FIELD-VALUE); a field its kind does not declare is FieldChecks'
 void StructureCheck::checkFields() {
   for (const auto& pair : model_->entities()) {
     const model::Entity& e = pair.second;
@@ -307,13 +266,7 @@ void StructureCheck::checkFields() {
                                                                  " has " + f.first + ": " + v + ", which is none of " +
                                                                  join(spec->values, ", "),
                                                              e.location, e.id));
-        continue;
       }
-      found_.push_back(context_->metamodel().finding(model::Code::W_FIELD_UNKNOWN,
-                                                     metamodel_->nameOf(e.kind) + " " + model::Identity(e.id).diagramName() +
-                                                         " has a field '" + f.first + "' that a " + metamodel_->nameOf(e.kind) +
-                                                         " does not declare",
-                                                     e.location, e.id));
     }
   }
 }

@@ -4,6 +4,7 @@
 #include <map>
 #include <set>
 #include <sstream>
+#include <utility>
 #include <vector>
 
 #include "Shared.hpp"
@@ -75,11 +76,8 @@ void InterfaceContracts::checkInterfaces() {
       if (subject && subject->kind == model::Kind::Class) checkStates(e);
     }
     if (e.kind != model::Kind::Operation) continue;
+    // W-OPERATION-NO-BEHAVIOUR is StructureChecks', generated (DS-1110)
     const std::string behaviour = model::Identity(e.id).sequence().text();
-    if (!model_->find(behaviour)) {
-      found_.push_back(context_->metamodel().finding(model::Code::W_OPERATION_NO_BEHAVIOUR,
-                                                     e.id + " has no sequence that says how it is handled", e.location, e.id));
-    }
     for (const auto& field : e.fields) {
       if (field.first.rfind("exit ", 0) != 0) continue;
       const std::string code = field.first.substr(5);
@@ -101,6 +99,7 @@ void InterfaceContracts::checkInterfaces() {
         found_.push_back(context_->metamodel().finding(
             model::Code::W_OUTCOME_MISMATCH,
             e.id + " promises exit " + code + " on '" + field.second + "', and that trace ends in " + outcome, e.location, e.id));
+        found_.back() = context_->bound(std::move(found_.back()), {id});  // the scenario whose trace it reads (DS-1121)
       }
     }
   }
@@ -110,11 +109,7 @@ void InterfaceContracts::checkInterfaces() {
 // signature: two written facts that must agree (DS-215). What the class does not declare is no finding.
 void InterfaceContracts::checkRealisations() {
   // a type as the idea it commits to: no qualifiers and no spaces; the rest is the code's text (DS-18)
-  const auto idea = [](const std::string& text) {
-    std::string out = model::WrittenType(text).unqualified();
-    out.erase(std::remove_if(out.begin(), out.end(), [](unsigned char c) { return std::isspace(c) != 0; }), out.end());
-    return out;
-  };
+  const auto idea = [](const std::string& text) { return model::WrittenType(text).idea(); };
   const auto signature = [&idea](const model::Entity& e) {
     std::string out = "(";
     for (size_t i = 0; i < e.params.size(); ++i) out += (i ? ", " : "") + idea(e.params[i].type);
@@ -135,6 +130,7 @@ void InterfaceContracts::checkRealisations() {
                                                      method->id + " takes and gives " + signature(*method) + ", and " + op->id +
                                                          ", which " + cls->id + " realises, takes and gives " + signature(*op),
                                                      method->location, method->id));
+      found_.back() = context_->bound(std::move(found_.back()), {op->id, cls->id});  // the operation and its realiser (DS-1121)
     }
   }
 }

@@ -74,6 +74,34 @@ service::Outcome ExportCommand::run() const {
   return outcome;
 }
 
+// ---- delta match (DS-1037) -----------------------------------------------------------------------------------
+
+std::string DeltaCommand::summary() const { return "compare two versions of a design: which element of one is which of the other"; }
+
+void DeltaCommand::declare(CLI::App& sub) {
+  sub.add_option("action", action_, "match: pair each element of the version before with the one it became")
+      ->required()
+      ->check(CLI::IsMember({"match"}));
+  sub.add_option("before", before_, "the folder of the version before")->required();
+  sub.add_option("after", after_, "the folder of the version after")->required();
+  sub.add_option("-j,--jobs", jobs_,
+                 "parse and match this many at once (default 1, at most the machine's hardware threads); the output is the same")
+      ->check(Jobs::validator());
+}
+
+service::Outcome DeltaCommand::run() const {
+  const std::vector<std::string> was = Disk::specsOf(before_, {});
+  const std::vector<std::string> now = Disk::specsOf(after_, {});
+  for (const auto* specs : {&was, &now}) {
+    const std::string why = Disk::whyNotWorkspaces(*specs);
+    if (!why.empty()) return {"no-workspace", why};
+  }
+  const api::Workspace before = api::Workspace::madeFor(metamodel_, Disk::filesOf(was), api::Output::Model, "", jobs_, "", "", was);
+  const api::Workspace after = api::Workspace::madeFor(metamodel_, Disk::filesOf(now), api::Output::Model, "", jobs_, "", "", now);
+  Output().write(after.matchedFrom(before), "\n");
+  return {"default"};
+}
+
 // ---- render (UC-00002-2) ---------------------------------------------------------------------------------------
 
 std::string RenderCommand::summary() const { return "look at the design: the whole model in the viewer, or one diagram drawn"; }
@@ -86,9 +114,9 @@ void RenderCommand::declare(CLI::App& sub) {
       ->check(Jobs::validator());
   sub.add_option("diagram", diagram_, "a diagram: the viewer opens framed on it, or it is drawn alone");
   sub.add_option("-f,--format", format_,
-                 "html: the viewer · report: every requirement and diagram in one page · json: its scene · svg, text, cells: a diagram "
-                 "drawn · ir, layout: its data")
-      ->check(CLI::IsMember({"html", "report", "json", "svg", "text", "cells", "ir", "layout"}))
+                 "html: the viewer · report: every requirement and diagram in one page · csv, md: the requirements a diagram shows, "
+                 "or all, as CSV or a Markdown table · json: its scene · svg, text, cells: a diagram drawn · ir, layout: its data")
+      ->check(CLI::IsMember({"html", "report", "csv", "md", "json", "svg", "text", "cells", "ir", "layout"}))
       ->capture_default_str();
   sub.add_option("-w,--width", width_, "wrap the drawing: columns for text and cells, pixels for svg")->check(CLI::PositiveNumber);
   sub.add_option("-o,--output", output_, "write to this file instead of stdout");
@@ -106,7 +134,8 @@ service::Outcome RenderCommand::run() const {
   const std::string why = Disk::whyNotWorkspaces(specs);
   if (!why.empty()) return {"no-workspace", why};
   // the viewer shows the findings and what every step derives; a drawing, only what it draws (DS-376)
-  const bool viewer = format_ == "html" || format_ == "json" || format_ == "report";  // the report reads the whole as well (DS-197)
+  // the report and its tables read the whole as well (DS-197, DS-195)
+  const bool viewer = format_ == "html" || format_ == "json" || format_ == "report" || format_ == "csv" || format_ == "md";
   api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::filesOf(specs), viewer ? api::Output::Viewer : api::Output::Drawing,
                                                      diagram_, jobs_, input_, "", specs);
   if (!viewer && diagram_.empty()) return {"bad-usage", "which diagram? ds query " + input_ + " diagrams lists them"};
@@ -141,9 +170,10 @@ service::Outcome RenderCommand::document() const {
   const std::string doc = Disk::read(input_);
   if (format_ == "html" || format_ == "json")
     return {"bad-usage", "a render-IR document draws as svg, text, cells or layout; the viewer needs a workspace"};
-  if (format_ == "report")
-    return {"bad-usage", "a render-IR document draws as svg, text, cells or layout; the report needs a workspace"};  // DS-197
-  if (format_ == "ir") return written(doc, "", {"default"});                                                         // the IR as it came
+  if (format_ == "report" || format_ == "csv" || format_ == "md")  // DS-197, DS-195
+    return {"bad-usage", "a render-IR document draws as svg, text, cells or layout; the " +
+                             std::string(format_ == "report" ? "report" : "requirements table") + " needs a workspace"};
+  if (format_ == "ir") return written(doc, "", {"default"});  // the IR as it came
   // read once, here where the text arrives (DS-458): what draws it is handed the document
   return written(draw(drift::core::render::IrDocument::parse(doc)), "", {"default"});
 }

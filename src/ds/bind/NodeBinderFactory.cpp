@@ -28,7 +28,7 @@ std::vector<std::unique_ptr<INodeBinder>> NodeBinderFactory::make(const FieldBin
   out.push_back(std::make_unique<PackageBinder>(fields, annotations));
   out.push_back(std::make_unique<ModuleBinder>(fields, annotations));
   out.push_back(std::make_unique<InterfaceBinder>(fields, annotations, signatures));
-  out.push_back(std::make_unique<EnumBinder>(annotations));
+  out.push_back(std::make_unique<EnumBinder>(fields, annotations));
   out.push_back(std::make_unique<RuleBinder>(fields, annotations, formulas));
   out.push_back(std::make_unique<DiagramBinder>(fields, formulas));
   out.push_back(std::make_unique<UseCaseBinder>(fields, annotations, types, signatures));

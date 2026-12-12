@@ -298,6 +298,10 @@ std::vector<KindSpec> Metamodel::build() {
                 writtenField("text", FieldType::Text, "what it says, a sentence or two")},
                {},
                {Kind::Diagram}});
+  // any entity or member opens a body with notes (REQ-00032-2): a note is declared on every kind, written once here
+  for (KindSpec& spec : k)
+    if (std::none_of(spec.fields.begin(), spec.fields.end(), [](const FieldSpec& f) { return f.name == "note"; }))
+      spec.fields.push_back(kNote);
   return k;
 }
 

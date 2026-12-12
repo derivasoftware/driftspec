@@ -62,16 +62,18 @@ class TestFormatsOfADesign : public ::testing::Test {
 class TestSceneFormatsOfADesign : public TestFormatsOfADesign {};
 
 TEST_F(TestSceneFormatsOfADesign, EachFormatFoundByItsNameWritesTheSceneOfTheDesign) {
-  const drift::ds::scene::SceneDocument scene = drift::ds::scene::Scene(model, metamodel).build();
+  const drift::core::scene::SceneDocument scene = drift::ds::scene::Scene(model, metamodel).build();
   const auto sink = drift::core::emit::SinkFactory::of("json", false);  // the technology found by its name (DS-398)
   drift::ds::format::DescriptionFactory::scene(scene)->describe(*sink);
   const std::string written = sink->result();
   EXPECT_EQ(nlohmann::json::parse(written)["nodes"].size(), scene.nodes.size());
   EXPECT_NE(written.find("hola@core::Greeter"), std::string::npos);
-  const auto formats = drift::ds::format::FormatFactory::scene();  // the pages, found by their name
-  ASSERT_EQ(formats.size(), 2u);
+  const auto formats = drift::ds::format::FormatFactory::scene();  // the pages and the tables, found by their name
+  ASSERT_EQ(formats.size(), 4u);
   EXPECT_NE(formats.at("html")->write(scene, {}, *sink).find("<html"), std::string::npos);
   EXPECT_NE(formats.at("report")->write(scene, {}, *sink).find("<html"), std::string::npos);  // DS-197
+  EXPECT_EQ(formats.at("csv")->write(scene, {}, *sink).rfind("id,kind,", 0), 0u);             // DS-195
+  EXPECT_EQ(formats.at("md")->write(scene, {}, *sink).rfind("| id | kind |", 0), 0u);
 }
 
 TEST_F(TestSceneFormatsOfADesign, ThePageOfTheDesignIsAFrameCarryingItWholeWhenAskedToEmbed) {
@@ -92,7 +94,8 @@ TEST_F(TestSceneFormatsOfADesign, ThePageOfTheDesignIsAFrameCarryingItWholeWhenA
 class TestDiagramFormatsOfADesign : public TestFormatsOfADesign {};
 
 TEST_F(TestDiagramFormatsOfADesign, EveryFormatFoundByItsNameDrawsTheDiagramTheDesignDeclares) {
-  ASSERT_EQ(drift::ds::format::FormatFactory::scene().size(), 2u);  // the pages alone are writers: the drawings are see-design's (DS-474)
+  // the pages and the tables alone are writers: the drawings are see-design's (DS-474, DS-195)
+  ASSERT_EQ(drift::ds::format::FormatFactory::scene().size(), 4u);
   const drift::ds::api::Workspace workspace = drift::ds::api::Workspace::madeFor(metamodel, files);
   std::set<std::string> drawn;
   for (const char* format : {"cells", "ir", "layout", "svg", "text"}) {

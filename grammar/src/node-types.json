@@ -1079,6 +1079,10 @@
         {
           "type": "enum_value",
           "named": true
+        },
+        {
+          "type": "field",
+          "named": true
         }
       ]
     }

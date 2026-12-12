@@ -287,6 +287,31 @@ package driftspec@playground {
     }
   }
 
+  requirement REQ-01551-1 {
+    title: The requirements table shall sort by a column from its header and keep the rows a filter per column holds
+    status: draft
+    text:
+      A column's header sorts the table by that column, up, then down, then back to the engine's order,
+      the column sorted marked by an arrow; status sorts in its lifecycle (draft, approved, obsolete).
+      Under the headers, each column has its filter: the rows whose column holds the text written, as the
+      cell shows it (an empty one reads none), and for status and level the value picked from those the
+      rows have. Filters hold together, and while one keeps rows the pane says how many of all (2 of 11).
+      Sorted or filtered, the rows stand flat; the tree shows when the table is whole and in the engine's
+      order. The columns keep the widths the whole table takes: sorting, filtering or an arrow moves none.
+      What is sorted and filtered stays when the table is painted again after an edit. No line of text
+      explains them: the headers and the boxes under them are the controls.
+    rationale:
+      DS-270 (code-f3, 2026-12-11), from the Owner, 2026-11-17: sorting and filtering by column on the
+      header, 'seria la leche'. The page carries no explanatory text (the Owner's rule); the count says the
+      table's state, not how to use it (code-f3, after w2:pC's review).
+
+    verification VER-01551-1 {
+      status: draft
+      title: Inspection confirms a header sorts up, down and back with status in its lifecycle and the columns still, a column's text, a picked status and none keep their rows together and flat with how many of all, and both stay painted again (playground/table_check.cjs)
+      method: inspection
+    }
+  }
+
   module engine {
     // engine.js: loads ds.js + ds.wasm and makes the one call
     class Engine {
@@ -319,8 +344,10 @@ package driftspec@playground {
       + line: int
       + endLine: int
     }
+    // a row of the requirements table, in the report's order as the engine gives it (DS-270)
     dataclass Artefact {
       + id: std::string
+      + depth: int                                   // how deep under what it refines, or for a use case what it satisfies
       + title: std::string
       + keptBy: std::vector<std::string>
       + provedBy: std::vector<std::string>
@@ -413,8 +440,12 @@ package driftspec@playground {
       + reveal(entity: std::string) -> void
     }
     class Table {
+      @requirement REQ-01550-1
+      @requirement REQ-01551-1
       - refs editor: Editor
       + paint(rows: std::vector<engine::Artefact>) -> void
+      - paintRows(whole: bool) -> void   // the rows its filters keep, sorted by a column or in the engine's order; whole: every row, unsorted (DS-270)
+      - freeze() -> void   // the columns keep the widths of the whole table, as shares, from the first sort or filter (DS-270)
     }
 
     sequence Page::onEdit {

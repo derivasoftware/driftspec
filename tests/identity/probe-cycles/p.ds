@@ -1,0 +1,58 @@
+// DS-596: what the generated E-REFINES-CYCLE and E-INHERITANCE-CYCLE read, so identity covers more than audit's one
+// of each: a cycle entered from a node outside it and not its first by id (rotation), two cycles over one set of
+// ids (said once), cycles that share an edge, a self-refines (no edge), a base nobody declares (expected: no edge),
+// refines through REQ and SREQ, use cases
+package pc {
+  requirement SREQ-60001-1 {
+    title: The shop shall take an order
+    @refines REQ-60002-1
+  }
+  requirement REQ-60004-1 {
+    title: A requirement that refines itself
+    @refines REQ-60004-1
+  }
+  usecase UC-60001-1 : UC-60002-1 {
+    title: Buy
+  }
+  usecase UC-60002-1 : UC-60001-1 {
+    title: Buy again
+  }
+  // a base nobody declares: a use case's is expected (a class's is soft and dropped), and no edge
+  usecase UC-60003-1 : UC-69999-1 {
+    title: Buy from a ghost
+  }
+  module m {
+    requirement REQ-60002-1 {
+      title: The cart shall total its items
+      @refines REQ-60003-1
+    }
+    requirement REQ-60003-1 {
+      title: The total shall be in cents
+      @refines SREQ-60001-1
+    }
+    // rotation: the walk starts at Entry, enters at Yoke, and Xray, first by id, is not where the cycle starts
+    class Entry : Yoke {
+    }
+    class Yoke : Xray {
+    }
+    class Xray : Yoke {
+    }
+    // one set of ids, many cycles: P, Q and R derive from each other both ways
+    class P : Q, R {
+    }
+    class Q : R, P {
+    }
+    class R : P, Q {
+    }
+    // two cycles sharing the edge K -> L
+    class K : L {
+    }
+    class L : K, Mm {
+    }
+    class Mm : K {
+    }
+    // a class's base nobody declares: soft, dropped
+    class G : Ghost {
+    }
+  }
+}

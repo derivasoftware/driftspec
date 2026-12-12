@@ -4,5 +4,47 @@ What `tools/identity.py` compares beyond the repository's workspaces:
 
 - `probe-escapes/`, `probe-invalid-utf8/`: DS-396's probes of JSON fidelity, a title with every character JSON
   escapes and a file that is not UTF-8. They are written byte by byte on purpose: pre-commit leaves this folder alone.
+- `probe-rule-claims/`: the rules and definitions the generated checks of rules read (DS-596, DS-1087): a rule with no
+  claim, two, one that holds and one that never, one claim whose text has a `;` in it (one claim to ds, DS-1088), a
+  definition with no case and one with a case. The corpus had none, so the identity gate compared nothing for them.
+- `probe-walk-depth/`: the diagrams and walkthroughs the generated W-DIAGRAM-DEPTH and W-WALK-EMPTY read (DS-596): depths
+  at the int's bound and past it, with leading zeros, a sign and a word; a walkthrough with its steps, one with none,
+  steps that show or say nothing. The corpus had no walkthrough, so a generated check that said every walkthrough
+  had no step (DS-1096) passed the gate. ds runs the generated W-WALK-EMPTY since DS-1096's fix.
+- `probe-cycles/`: the refines and inherits the generated E-REFINES-CYCLE and E-INHERITANCE-CYCLE walk (DS-596): a
+  cycle through REQ and SREQ, use cases, a cycle entered from outside it at a node not its first by id (rotation), one
+  set of ids with many cycles (said once per set), cycles that share an edge, a self-refines (no edge), a use case's
+  base nobody declares (expected, no edge). audit had one of each.
+- `probe-notes/`: a `note:` in the body of every kind that has one (DS-255): package, requirement, verification,
+  constraint, use case, interface, operation, module, enum, function, module variable, class, method, attribute,
+  operator, rule, definition, state, sequence, a loop in it, diagram. The corpus had none, so nothing compared how a
+  note is kept, exported and asked for; a frame's was dropped and an enum's did not parse.
+- `probe-walk-table/`: walkthrough steps on tables (DS-921): a row of a written table lit by its requirement, a row of
+  a machine's table by its operation, and a step that lights what no row stands for. No workspace of the corpus had a
+  step on a table, so nothing compared how a table's rows carry their identity into its drawing.
+- `probe-usecases/`: what the generated W-USECASE-UNREALISED reads (DS-596): a use case an operation realises, one
+  realised only two specialisations down, a chain nothing realises, a cycle of two with one realised, a base nobody
+  declares (expected), an operation realising a use case nobody declares. Its findings are coverage: `ds query
+  <workspace> coverage` lists them.
+- `probe-arity/`: each way a call's count is said, what the generated E-MSG-ARITY reads (DS-596, DS-1104): one parameter, many, none; a range when some
+  have a default, below, inside and above it; a free function; a static method on its class; a member through a base;
+  and an attribute named as if called, through a participant, on self and on the class (W-MSG-UNDECLARED, no calls).
+- `probe-language/`: what the generated W-LANGUAGE-UNKNOWN reads (DS-596): a well-known name, a version after it, a
+  misspelling, a name too short to be one, a name no language has, two at once, one said twice, a trailing comma, and
+  boxes that hold their container's language, which are not judged.
+- `probe-bind/`: what the generated E-DATACLASS-ABSTRACT and W-PARENT-IGNORED read, said while binding before (DS-596):
+  a dataclass with an abstract method, one concrete, a class with an abstract method; a parent: field on a requirement,
+  a verification and a constraint, a nested requirement; and a class and a requirement diagram over them, drawn with the
+  steps a drawing selects.
+- `probe-rules/`: what the generated W-RULE-NO-REQUIREMENT reads (DS-596): a rule that answers to a requirement, to a
+  constraint, to both, to one nobody declares, and to nothing. Its finding is coverage: `ds query <workspace> coverage`.
+- `probe-fields/`: a field no kind declares on every kind with a body (DS-596, DS-1106), what the generated W-FIELD-UNKNOWN
+  reads, and a closed field with a value it does not take (W-FIELD-VALUE, hand-written beside it).
+- `probe-op/`: what the generated W-OPERATION-NO-BEHAVIOUR reads (DS-1110): an operation with its default sequence, with
+  only a scenario written apart (by its path or a scenario: field), with both, with nothing, and two overloads.
+- `probe-neighbours/`: what the generated W-DIAGRAM-NEIGHBOURS reads (DS-1107): neighbours: within an int, with leading
+  zeros, one past the bound, a word, a negative, a star and a fraction.
+- `probe-cst/`: what the generated W-CST-NO-VERIFICATION reads (DS-1108): a constraint verified, checked by a rule of one
+  holds or one never, governed by a rule of two claims or none or by a class writing holds:, a draft, and one with nothing.
 - `gen_synth.py`: writes the large workspace of each run (3,200 classes, a sparse taxonomy, deterministic), so no
   copy of it is kept (DS-361's generator).

@@ -82,6 +82,8 @@ class BehaviourTyping : public IStep {
   void call(const model::Entity& msg, const model::Entity& op, const bind::Message& message);
   /// A call two overloads of its name could be a call of, by its arguments (DS-455): W-NAME-AMBIGUOUS, and true.
   bool reportOverloads(const model::Entity& seq, const std::string& typeId, const bind::Message& message);
+  bool callable(const model::Entity& e) const;
+  bool reportNotCallable(const model::Entity& seq, const model::Entity& member, const std::string& typeId, const bind::Message& message);
   void expand(const model::Entity& msg, const model::Entity& op, const bind::Message& message);
   void checkReturn(const bind::Message& message);
   void checkMessage(const bind::Message& message);
@@ -211,6 +213,8 @@ class WalkthroughCheck : public ACheck {
   void checkStep(const model::Entity& step);
   /// Whether `id`, or a box that holds it, is among what a diagram draws.
   bool drawn(const std::string& id, const std::set<std::string>& shown) const;
+  /// What a table's rows stand for (DS-921): a written table's, each its first for's entity; a machine's, its operations.
+  std::set<std::string> rowsOf(const model::Entity& table) const;
   void report(model::Code code, const model::Entity& step, const std::string& message);
   const Context* context_ = nullptr;
   const model::Model* model_ = nullptr;
@@ -275,17 +279,9 @@ class Derivation : public IStep {
   std::vector<std::string> needs() const override;
   std::vector<drift::core::finding::Finding> run() override;
 
-  /// Why a box's language is worth a finding: "" for any well-formed name, also one ds does not read yet; a reason
-  /// for a name no language has, or one a letter off a well-known language (DS-584).
-  static std::string unknownLanguage(const std::string& name);
-
  private:
   void fillLanguages();  // what each package and module is written in, held down by containment (DS-86)
   void classify();
-  /// The languages a design names often: the five argos reads first, then the others (DS-584).
-  static const std::vector<std::string>& wellKnownLanguages();
-  /// Whether a name is one lowercase word: letters, then letters, digits or + # . _ - (c++, objective-c, python3).
-  static bool wellFormedLanguage(const std::string& name);
   Context* context_ = nullptr;
   model::Model* model_ = nullptr;
   const Resolver* resolver_ = nullptr;
@@ -406,8 +402,6 @@ class StructureCheck : public ACheck {
  private:
   std::vector<drift::core::finding::Finding> check() override;
   void checkOwnershipCycles();
-  /// A chain of one relation that comes back to where it starts (refines, inherits).
-  void checkCycles(const std::string& relation, model::Code code, const std::string& verb);
   /// A requirement that refines one written inside its own box.
   void checkRefinesUpward();
   void checkSatisfiesHome();

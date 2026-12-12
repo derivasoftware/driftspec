@@ -1,5 +1,7 @@
 #include "drift/ds/model/WrittenType.hpp"
 
+#include <algorithm>
+#include <cctype>
 #include <utility>
 
 namespace drift {
@@ -29,6 +31,12 @@ std::string WrittenType::unqualified() const {
     out.append(text_, i, end - i);
     i = end;
   }
+  return out;
+}
+
+std::string WrittenType::idea() const {
+  std::string out = unqualified();
+  out.erase(std::remove_if(out.begin(), out.end(), [](unsigned char c) { return std::isspace(c) != 0; }), out.end());
   return out;
 }
 

@@ -5,11 +5,12 @@
 #include <utility>
 #include <vector>
 
+#include "drift/core/scene/Map.hpp"
+#include "drift/core/scene/SceneDocument.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
-#include "drift/ds/scene/Document.hpp"
 #include "drift/ds/scene/Layers.hpp"
-#include "drift/ds/scene/Map.hpp"
+#include "drift/ds/scene/ModelIdentities.hpp"
 
 namespace {
 
@@ -37,11 +38,11 @@ TEST(TestWalkthroughLayer, EachStepKeepsWhatItLightsByIdentityAndASequenceStepNa
   model.relate({"shows", "diagram:WALK_A::1", "diagram:SEQ_Run", {}, ""});
   model.relate({"focuses", "diagram:WALK_A::1", "p@m::A", {}, ""});
   model.relate({"points-at", "diagram:WALK_A::1", "p@m::A", {}, ""});
-  drift::ds::scene::Node node;
+  drift::core::scene::Node node;
   node.id = "p@m::A";
   node.kind = "unit";
-  const drift::ds::scene::Map map({node});
-  drift::ds::scene::SceneDocument doc;
+  const drift::core::scene::Map map({node}, drift::ds::scene::ModelIdentities::shared());
+  drift::core::scene::SceneDocument doc;
   drift::ds::scene::WalkthroughLayer(model, map).decorate(doc);
   ASSERT_EQ(doc.walkthroughs.size(), 1u);
   EXPECT_EQ(doc.walkthroughs[0].name, "diagram:WALK_A");
