@@ -114,6 +114,7 @@ void SequenceBinder::bindSteps(const BindContext& ctx, TSNode node, const model:
       if (TreeReader::is(c, "handler")) f.fields["failure"] = ctx.reader.fieldText(c, Field::failure);  // the failure it handles (DS-187)
       const std::string scenario = ctx.reader.fieldText(c, Field::scenario);
       if (!scenario.empty() && !TreeReader::is(c, "alt")) f.fields["scenario"] = scenario;  // an alt's sides name their own
+      fields_.bind(c, ctx, f);  // the fields written in its body, a note among them (REQ-00032-2): kept, never dropped
       ctx.declare(f);
       ctx.relate({"contains", current.empty() ? sequenceId : current, f.id, loc, ""});
       // an alt holds its first side as a branch; the else, when written, opens the second

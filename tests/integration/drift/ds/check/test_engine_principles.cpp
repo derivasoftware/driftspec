@@ -263,8 +263,8 @@ TEST_F(TestEnginePrinciples, ALayerThatKnowsTheLayoutIsTold) {
 }
 
 TEST_F(TestEnginePrinciples, APackerThatKnowsTheModelIsTold) {
-  const std::vector<std::string> rules =
-      broken({{"ds/layout.ds", "        class PackingEngine : IEngine {", "          - refs model_: driftspec@drift@ds::model::Model\n"}});
+  const std::vector<std::string> rules = broken(
+      {{"driftcore:ds/layout.ds", "    class PackingEngine : IEngine {", "      - refs model_: driftspec@drift@ds::model::Model\n"}});
   EXPECT_TRUE(has(rules, packerModel));
   EXPECT_FALSE(has(rules, sceneReads));  // holding the model is not changing it
 }
@@ -346,12 +346,12 @@ TEST_F(TestEnginePrinciples, AReferenceNoConstructorGivesIsTold) {
 /// The layout depends on nothing of render or the scene (DS-392): a class of the layout that knows either is told.
 TEST_F(TestEnginePrinciples, ALayoutThatKnowsRenderOrTheSceneIsTold) {
   const std::vector<std::string> render = broken(
-      {{"ds/layout.ds", "        class PackingEngine : IEngine {", "          - refs ir_: driftcore@drift@core::render::IrDocument\n"}});
+      {{"driftcore:ds/layout.ds", "    class PackingEngine : IEngine {", "      - refs ir_: driftcore@drift@core::render::IrDocument\n"}});
   EXPECT_TRUE(has(render, layoutRender));
   EXPECT_FALSE(has(render, layoutScene));
   EXPECT_FALSE(has(render, packerModel));  // the IR is no part of the model
   const std::vector<std::string> scene = broken(
-      {{"ds/layout.ds", "        class PackingEngine : IEngine {", "          - refs doc_: driftspec@drift@ds::scene::SceneDocument\n"}});
+      {{"driftcore:ds/layout.ds", "    class PackingEngine : IEngine {", "      - refs scene_: driftspec@drift@ds::scene::Scene\n"}});
   EXPECT_TRUE(has(scene, layoutScene));
   EXPECT_FALSE(has(scene, layoutRender));
 }
@@ -364,7 +364,7 @@ TEST_F(TestEnginePrinciples, APlacerThatHoldsAnEngineOrAPhaseIsTold) {
   EXPECT_TRUE(has(engine, sceneEngine));
   EXPECT_FALSE(has(engine, renderEngine));
   const std::vector<std::string> phase =
-      broken({{"ds/render.ds", "        class Layout {", "          - refs framer_: driftcore@drift@core::layout::Framer\n"}});
+      broken({{"driftcore:ds/render.ds", "    class Layout {", "      - refs framer_: driftcore@drift@core::layout::Framer\n"}});
   EXPECT_TRUE(has(phase, renderEngine));
   EXPECT_FALSE(has(phase, throughInterface));  // a phase is in no family: only the layout's rule sees it
 }
@@ -391,16 +391,17 @@ TEST_F(TestEnginePrinciples, AProjectorHeldByAnotherClassOfRenderIsTold) {
 
 /// The drawings read the IR alone (DS-372): Svg knowing the model, Text a filter and the layout a cut are each told.
 TEST_F(TestEnginePrinciples, ADrawingThatKnowsTheModelIsTold) {
-  const std::vector<std::string> model =
-      broken({{"ds/render.ds", "        class Svg {                              // the SVG drawing, with its links, tooltips and script\n",
-               "          - refs model_: driftspec@drift@ds::model::Model\n"}});
+  const std::vector<std::string> model = broken(
+      {{"driftcore:ds/render.ds", "    class Svg {                              // the SVG drawing, with its links, tooltips and script\n",
+        "      - refs model_: driftspec@drift@ds::model::Model\n"}});
   EXPECT_TRUE(has(model, drawingsModel));
-  const std::vector<std::string> query = broken(
-      {{"ds/render.ds", "        class Text {                             // the terminal drawing, box characters and optional colour\n",
-        "          - refs filter_: driftspec@drift@ds::query::IFilter\n"}});
+  const std::vector<std::string> query =
+      broken({{"driftcore:ds/render.ds",
+               "    class Text {                             // the terminal drawing, box characters and optional colour\n",
+               "      - refs filter_: driftspec@drift@ds::query::IFilter\n"}});
   EXPECT_TRUE(has(query, drawingsQuery));
   const std::vector<std::string> axis =
-      broken({{"ds/render.ds", "        class Layout {\n", "          - refs cut_: driftspec@drift@ds::axis::Cut\n"}});
+      broken({{"driftcore:ds/render.ds", "    class Layout {\n", "      - refs cut_: driftspec@drift@ds::axis::Cut\n"}});
   EXPECT_TRUE(has(axis, drawingsAxis));
   EXPECT_FALSE(has(axis, drawingsModel));
 }
@@ -408,20 +409,20 @@ TEST_F(TestEnginePrinciples, ADrawingThatKnowsTheModelIsTold) {
 /// A drawing places nothing (DS-464): Svg holding render's box projection or the sequence projection, and Text holding a
 /// composer or the layout's placement, are each told; the projections no family names, so only this rule sees them.
 TEST_F(TestEnginePrinciples, ADrawingThatPlacesIsTold) {
-  const std::string svg = "        class Svg {                              // the SVG drawing, with its links, tooltips and script\n";
-  const std::string text = "        class Text {                             // the terminal drawing, box characters and optional colour\n";
+  const std::string svg = "    class Svg {                              // the SVG drawing, with its links, tooltips and script\n";
+  const std::string text = "    class Text {                             // the terminal drawing, box characters and optional colour\n";
   const std::vector<std::string> layout =
-      broken({{"ds/render.ds", svg, "          - refs layout_: driftcore@drift@core::render::Layout\n"}});
+      broken({{"driftcore:ds/render.ds", svg, "      - refs layout_: driftcore@drift@core::render::Layout\n"}});
   EXPECT_TRUE(has(layout, drawingsPlace));
   const std::vector<std::string> projection =
-      broken({{"ds/render.ds", svg, "          - owns projection_: driftcore@drift@core::render::SequenceProjection\n"}});
+      broken({{"driftcore:ds/render.ds", svg, "      - owns projection_: driftcore@drift@core::render::SequenceProjection\n"}});
   EXPECT_TRUE(has(projection, drawingsPlace));
   EXPECT_FALSE(has(projection, throughInterface));  // a projection is in no family
   const std::vector<std::string> composer =
-      broken({{"ds/render.ds", text, "          - owns composer_: driftcore@drift@core::render::SequenceComposer\n"}});
+      broken({{"driftcore:ds/render.ds", text, "      - owns composer_: driftcore@drift@core::render::SequenceComposer\n"}});
   EXPECT_TRUE(has(composer, drawingsPlace));
   const std::vector<std::string> placement =
-      broken({{"ds/render.ds", text, "          - owns placed_: driftcore@drift@core::layout::SequencePlacement\n"}});
+      broken({{"driftcore:ds/render.ds", text, "      - owns placed_: driftcore@drift@core::layout::SequencePlacement\n"}});
   EXPECT_TRUE(has(placement, drawingsLayout));
   EXPECT_FALSE(has(placement, drawingsPlace));
 }

@@ -172,7 +172,7 @@ class Editor:
         the model the requests read is read again only when one asks."""
         files = self.files(ls)
         if self.workspace is not None:
-            self.workspace.reload(files, delta=False)  # the editor reads the report, not the delta (REQ-01409-1)
+            self.workspace.reload(files, delta=False)  # the editor reads the report, not the delta (REQ-01409-2)
         else:
             self.workspace = driftspec.Workspace(files)  # kept: the findings, the drawings and the viewer ask it
         self.model = None

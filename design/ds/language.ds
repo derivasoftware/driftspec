@@ -23,6 +23,7 @@ module ds {
         tests/integration/drift/ds/check/test_behaviour.cpp::TestBehaviour.TheOracleFindings
         tests/integration/drift/ds/check/test_artefacts.cpp::TestArtefacts.TheOracleFindingsAndNothingElse
     }
+    @class driftcore@drift@core::parse::Parser
     title: The language shall specify a software design as text: its high-level design, its low-level design, the artefacts about it and the views of it
     rationale:
       One text, one meaning, for the whole of a design: what the tool loads,
@@ -781,9 +782,9 @@ module ds {
           rationale:
             The use case is what makes "from which interfaces, and how does it end" checkable:
             on ds's own design these checks caught the outcomes the command line changed.
-          verification VER-00091-1 {
-            title: Integration tests confirm each way an operation can break its use case is a finding, and keeping the contract is none
-            status: approved
+          verification VER-00091-2 {
+            title: Integration tests confirm each way an operation can break its use case is a finding, its whole written type compared and not the name after its last qualifier, and keeping the contract is none
+            status: draft
             method: test
             tests:
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AnOperationThatHandlesEveryOutcomeKeepsTheContract
@@ -792,6 +793,8 @@ module ds {
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AScenarioNoOutcomeNamesIsReported
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AScenarioOfABranchThatNoOutcomeNamesIsReportedOnce
               tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AUseCaseNothingRealisesAndAnUnknownOneAreReported
+              tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AnOperationThatTakesAnotherContainerOfTheSameTypeBreaksTheContract
+              tests/integration/drift/ds/check/test_usecases.cpp::TestUseCases.AnOperationThatWritesTheSameTypeWithoutItsQualifiersKeepsTheContract
           }
         }
       }
@@ -1086,6 +1089,9 @@ module ds {
         requirement REQ-00028-2 {
           tags: language, lld, class
           status: approved
+          @function driftcore@drift@core::text::join
+          @function driftcore@drift@core::text::splitTrimmed
+          @function driftcore@drift@core::text::trimWhitespace
           title: Ownership and multiplicity shall be written on the attribute, and every name of its type that the design declares shall be related; parameters and returns shall give use
           text:
             owns (default), refs, shares; many is *, optional 0..1, neither 1.
@@ -1171,13 +1177,18 @@ module ds {
           rationale:
             R8, R12, R13. Owner, 2026-11-07 (DS-94): the bracket contracts ([requires: ...]) are gone; what
             a member requires of its calls is a rule in its body, one syntax for one thing.
-          verification VER-00025-2 {
+          verification VER-00025-3 {
             title: Integration tests confirm any entity or member opens a body with fields, notes and annotations, and no prose contract is kept
-            status: approved
+            status: draft
+            text:
+              Revision 3 (DS-255): every kind declares note, and a note written in the body of each kind that has
+              one is kept on its entity and reported nowhere; a frame's was dropped and an enum's did not parse.
             method: test
             tests:
               tests/integration/drift/ds/check/test_static.cpp::TestStatic.NotesLiveInMemberBodies
               tests/integration/drift/ds/check/test_rules.cpp::TestRules.ABracketContractDoesNotParse
+              tests/integration/drift/ds/check/test_conformance.cpp::TestMetamodelConformance.EveryKindDeclaresANote
+              tests/integration/drift/ds/check/test_conformance.cpp::TestMetamodelConformance.ANoteWrittenInTheBodyOfEveryKindIsKeptAndNotReported
           }
         }
         requirement REQ-00785-1 {
@@ -1963,6 +1974,9 @@ module ds {
               tests/integration/drift/ds/check/test_behaviour.cpp::TestBehaviour.AnAltHoldsItsSidesAsBranchesAndEachSideItsSteps
               tests/integration/drift/ds/check/test_checker.cpp::TestChecker.MessagesToExpectedTypesAreNotReportedTwice
               tests/integration/drift/ds/check/test_audit_defects.cpp::TestAuditDefects.ASlashFollowedByTextStaysInTheProseOfACondition
+              tests/integration/drift/ds/check/test_message_to_attribute.cpp::TestMessageToAttribute.AMessageNamingAnAttributeCallsNothingAndSaysWhatTheMemberIs
+              tests/integration/drift/ds/check/test_message_to_attribute.cpp::TestMessageToAttribute.AnAttributeAndAMethodOfOneNameAreOneIdentityTwiceAndTheFirstDeclaredIsWhatTheMessageNames
+              tests/integration/drift/ds/check/test_message_to_attribute.cpp::TestMessageToAttribute.TheMethodDeclaredFirstIsCalled
           }
         }
         requirement REQ-01400-1 {
@@ -2642,15 +2656,12 @@ module ds {
       rationale:
         Owner, 2026-11-26 (DS-504): the map of a large design drew hundreds of arrows at rest; inheritance is the
         skeleton a reader reads first, the rest is asked for.
-      verification VER-00385-1 {
-        status: approved
-        title: Integration tests confirm the map draws inheritance alone until a kind is turned on, keeps the reader's choice, lists every kind with a stroke of its own, and draws a relation across two boxes in structure as their dependency
+      verification VER-00385-2 {
+        status: draft
+        title: An integration test confirms the page ds writes carries the viewer's part that draws inheritance alone until a kind is turned on, from a list of every kind
         method: test
         tests:
-          tests/integration/viewer/relations.test.ts::inheritance alone until the reader turns a kind on
-          tests/integration/viewer/relations.test.ts::a choice is kept as the list of the kinds on, inheritance included
-          tests/integration/viewer/relations.test.ts::every relation the map can draw is in the list, each drawn in a style of its own
-          tests/integration/viewer/relations.test.ts::across two boxes in structure a relation is drawn as their dependency, unless it inherits; elsewhere as itself
+          tests/integration/viewer/relations.test.ts::the page draws inheritance alone until the reader turns a kind on, from a list of every kind
       }
     }
 
@@ -2678,6 +2689,33 @@ module ds {
           tests/integration/drift/ds/exporter/test_walkthrough_output.cpp::TestWalkthroughOutput.TheSceneGivesEachStepByTheNamesAndNodesItDraws
           tests/integration/drift/ds/exporter/test_walkthrough_output.cpp::TestWalkthroughOutput.AWorkspaceWithNoWalkthroughIsWrittenAsItWas
           tests/integration/drift/ds/exporter/test_walkthrough_output.cpp::TestWalkthroughOutput.TheQueryListsTheWalkthroughsAndTheStepsOfOne
+      }
+    }
+
+    requirement REQ-01572-1 {
+      tags: language, walkthrough, table, check, render
+      status: draft
+      @refines REQ-00241-1
+      title: A walkthrough step shall light a row of a table diagram by naming what the row stands for
+      text:
+        A row of a table stands for one thing: a written table's row, the entity its first for binds; a state machine's
+        table's row, the operation its event names. A step that shows the table and focuses or highlights that thing
+        lights the row, and its at: points the callout at it: the table draws it, so the check tells no
+        W-WALK-NOT-SHOWN, and its drawing carries the identity on the row, which the player lights. What no row stands
+        for is still not drawn by the table. A cell of a table is not yet named by a step: its written form is the
+        Owner's.
+      rationale:
+        DS-921: a walkthrough step points at a row or a cell of a table and comments it. Before, a step could show a
+        table but light nothing on it: every name gave W-WALK-NOT-SHOWN, and the drawing carried no identity.
+      verification VER-01573-1 {
+        status: draft
+        title: Integration tests confirm a step that lights a row of a written table or a machine's table by what it stands for is told nothing and one that lights what no row stands for is told, and that each row of both tables carries its identity into the drawing
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_walkthrough_table.cpp::TestWalkthroughTable.AStepThatLightsARowOfATableByWhatItStandsForIsToldNothing
+          tests/integration/drift/ds/check/test_walkthrough_table.cpp::TestWalkthroughTable.AStepThatLightsWhatNoRowStandsForIsTold
+          tests/integration/drift/ds/render/test_table_view.cpp::TestTableView.EachRowOfAMachinesTableCarriesTheOperationItsEventNames
+          tests/integration/drift/ds/render/test_table_view.cpp::TestTableView.EachRowOfAWrittenTableCarriesTheEntityItsFirstForBinds
       }
     }
 
@@ -2870,6 +2908,101 @@ module ds {
           tests/integration/drift/ds/format/test_report_page.cpp::TestReportPage.EveryDrawingIsAFigureOnceEvenOneTheSceneDoesNotList
           tests/integration/drift/ds/format/test_report_page.cpp::TestReportPage.ItIsOnePageInTheLookItIsHandedWithEveryTextEscaped
           tests/integration/drift/ds/format/test_report_page.cpp::TestReportPage.EachDiagramHasItsOwnAnchorAndEachStylesheetOfTheDrawingsIsCarriedOnce
+      }
+    }
+
+    requirement REQ-01512-1 {
+      tags: render, requirements, tables
+      status: draft
+      @refines SREQ-00005-1
+      title: ds render shall select the requirements a diagram shows, or every one, and list each as a row with what it refines, realises it and verifies it
+      text:
+        With a diagram, ds render -f csv and -f md select the use cases, requirements and constraints the diagram shows,
+        by the rule the report reads them with (REQ-00971-1): one of the nodes answering to it drawn, a member counting
+        for its box; any kind of diagram selects so, a requirement diagram most of all. Without one, every one of the
+        workspace. Each is a row, in the report's order (use cases, requirements, constraints, each at the top of its tree
+        followed by what refines it): its id, kind, title, status, the one it refines, the identities answering to it
+        and the verifications proving it. A diagram the workspace does not draw is no-diagram (exit 1), nothing written.
+      rationale:
+        DS-195 (code-f3, 2026-12-11): the first of the documents, cheap, and it settles how a selection is listed; one
+        rule with the report, so a table and the report never disagree on what a diagram shows.
+
+      verification VER-01512-1 {
+        title: Integration tests select by a diagram what it shows through a member of its box, every one in the report's order without one, nothing for an unknown diagram, and through ds render a requirement diagram's rows of hola
+        status: draft
+        method: test
+        tests:
+          tests/integration/drift/ds/format/test_requirement_tables.cpp::TestRequirementTables.ADiagramSelectsWhatItShowsInTheReportsOrderAndEachRowSaysWhatRealisesAndVerifiesIt
+          tests/integration/drift/ds/app/test_render_tables.cpp::TestRenderTables.ARequirementDiagramSelectsItsRequirementsAsCsvAndAsAMarkdownTable
+      }
+    }
+
+    requirement REQ-01513-1 {
+      tags: render, requirements, tables, csv
+      status: draft
+      @refines SREQ-00005-1
+      title: ds render -f csv shall write the rows of a selection as CSV, as RFC 4180 writes it
+      text:
+        A header (id, kind, title, status, refines, realised by, verified by), then one record per row (REQ-01512-1),
+        each line ended by CRLF; a field holding a comma, a quote or a line break is quoted and its quotes doubled; a list
+        of identities is one field, joined by "; ".
+      rationale:
+        DS-195: CSV is what a spreadsheet or a tracker imports; RFC 4180 is the form they read.
+
+      verification VER-01513-1 {
+        title: An integration test writes a selection as CSV and reads the header, CRLF line ends, a title with a comma, quotes and a line break quoted, and identities joined in one field
+        status: draft
+        method: test
+        tests:
+          tests/integration/drift/ds/format/test_requirement_tables.cpp::TestRequirementTables.TheCsvIsAHeaderAndOneRecordPerRowAsRfc4180QuotesThem
+      }
+    }
+
+    requirement REQ-01514-1 {
+      tags: render, requirements, tables, markdown
+      status: draft
+      @refines SREQ-00005-1
+      title: ds render -f md shall write the rows of a selection as a Markdown table
+      text:
+        A GitHub-flavoured Markdown table: the header row (the CSV's columns), its delimiter row, then one row per row of
+        the selection (REQ-01512-1); a | inside a cell is escaped as \|, a line break written as <br>; a list of
+        identities is one cell, joined by "; ".
+      rationale:
+        DS-195: a table pasted into a README, an MR or a wiki page as it is.
+
+      verification VER-01514-1 {
+        title: An integration test writes a selection as a Markdown table and reads the header and delimiter rows, a bar escaped and a line break as <br> in a cell
+        status: draft
+        method: test
+        tests:
+          tests/integration/drift/ds/format/test_requirement_tables.cpp::TestRequirementTables.TheMarkdownTableEscapesABarAndALineBreakInACell
+      }
+    }
+
+    requirement REQ-01550-1 {
+      tags: render, requirements, tables, playground
+      status: draft
+      @refines SREQ-00005-1
+      title: ds shall list use cases, requirements and constraints in one order wherever it lists them, each after the one it sits under
+      text:
+        The report, the CSV and Markdown tables and the playground's table of requirements list them in one order: use
+        cases, then requirements, then constraints, then a kind the three do not name, each at the top of its tree
+        followed by what sits under it, depth first, siblings in the order they are given, each once. A top has no
+        parent, or one the list does not carry. Each comes with its depth, and the playground's table indents by it. The
+        playground's table receives its rows already so ordered from the engine and paints them as given; what each
+        sits under there is what it refines, and for a use case what it satisfies, as the table has always shown it.
+      rationale:
+        DS-270 (code-f3, 2026-12-11, option C): the page rebuilt the tree and an order of its own in the browser, and
+        the report and the tables each walked their own; one function, two callers, the page keeping the rules and use
+        cases that keep a requirement (lesson 14) which the scene's rows do not carry.
+
+      verification VER-01550-1 {
+        title: Integration tests receive the playground's rows of the golden workspaces each after the one it sits under one deeper, the tops use cases first, and write the report's requirements each once in its tree with every article closed
+        status: draft
+        method: test
+        tests:
+          tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.PlayDesignListsTheRequirementsInTheReportsOrderEachWithItsDepth
+          tests/integration/drift/ds/format/test_report_page.cpp::TestReportPage.EveryRequirementIsWrittenOnceInItsTreeUseCasesFirstAndOneWhoseParentIsMissingAtTheTop
       }
     }
 
@@ -3611,6 +3744,9 @@ module ds {
       requirement REQ-00251-1 {
         tags: language, diagrams, state
         status: approved
+        @class driftcore@drift@core::layout::CurvedRouter
+        @class driftcore@drift@core::layout::Positioner
+        @class driftcore@drift@core::layout::Route
         title: A state diagram shall draw its transitions as smooth curves, a transition back to the same state as a loop beside it
         text:
           Every render-IR document says the kind of its diagram, and the drawing routes by it: a state diagram's

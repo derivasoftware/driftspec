@@ -8,6 +8,7 @@
 
 #include "Shared.hpp"
 #include "drift/ds/check/Evaluator.hpp"
+#include "drift/ds/check/RuleChecks.hpp"
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
@@ -35,33 +36,11 @@ std::vector<drift::core::finding::Finding> RuleCheck::run() {
 // what holds or what must never happen, once; a definition says in which cases it holds. Then every rule is
 // evaluated over the model (REQ-00096-1).
 void RuleCheck::checkRules() {
-  std::set<std::string> linked;
-  for (const auto& r : model_->index().ofKind("satisfies")) linked.insert(r.from);
-  for (const auto& r : model_->index().ofKind("constrained-by")) linked.insert(r.from);
-  const auto said = [](const model::Entity& e, const char* key) {
-    const auto it = e.fields.find(key);
-    return it != e.fields.end() && !it->second.empty();
-  };
-  for (const auto& pair : model_->entities()) {
-    const model::Entity& e = pair.second;
-    if (e.expected) continue;
-    if (e.kind == model::Kind::Rule) {
-      if (!linked.count(e.id))
-        context_->report(context_->metamodel().finding(
-            model::Code::W_RULE_NO_REQUIREMENT,
-            e.id + " answers to no requirement or constraint: write @requirement <ID> or @constraint <ID>", e.location, e.id));
-      const auto f = model_->formulas().find(e.id);
-      const std::size_t claims = f == model_->formulas().end() ? 0 : f->second.claims.size();
-      if (claims != 1)
-        context_->report(context_->metamodel().finding(model::Code::W_RULE_NO_CLAIM,
-                                                       e.id + (claims ? " says more than one claim: write one holds or one never"
-                                                                      : " says neither what holds nor what must never happen"),
-                                                       e.location, e.id));
-    } else if (e.kind == model::Kind::Definition && !said(e, "if")) {
-      context_->report(context_->metamodel().finding(model::Code::W_DEFINITION_NO_CASE,
-                                                     e.id + " says no case in which it holds: write if <literals>", e.location, e.id));
-    }
-  }
+  // W-RULE-NO-REQUIREMENT, W-DEFINITION-NO-CASE and W-RULE-NO-CLAIM: generated from the driftspec domain (DS-596;
+  // DS-1087, DS-1088)
+  std::vector<drift::core::finding::Finding> generated;
+  RuleChecks::run(*context_, generated);
+  for (auto& f : generated) context_->report(std::move(f));
   for (const auto& f : Evaluator(*model_, *metamodel_, *resolver_).run()) context_->report(f);
 }
 

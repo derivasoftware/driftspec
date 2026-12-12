@@ -4,6 +4,7 @@
 #include <string>
 
 #include "drift/ds/model/EntityLookup.hpp"
+#include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 
 namespace {
@@ -54,6 +55,28 @@ TEST_F(TestEntityLookup, ForgottenItIsBuiltAgainFromTheMapAsItIsNow) {
   lookup.forget();
   EXPECT_EQ(lookup.find(entities, "shop@cart::Item"), nullptr);
   EXPECT_EQ(lookup.find(entities, "shop@cart::Line"), &entities.at("shop@cart::Line"));
+}
+
+/// DS-1116: the lookup knows the map it was built from by its address, and a model assigned over another keeps its
+/// map's address while every entity in it changes. A model assigned the copy it was before is asked about itself: its
+/// entities now, and no entity it held between.
+TEST(TestEntityLookupInAModel, AModelAssignedOverItselfIsAskedAboutWhatItHoldsNow) {
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model(metamodel);
+  Entity cart = named("shop@cart::Cart");
+  cart.kind = drift::ds::model::Kind::Class;
+  model.declare(cart);
+  ASSERT_NE(model.find("shop@cart::Cart"), nullptr);  // the lookup built
+  const drift::ds::model::Model before = model;       // its copy, lookup and all
+  Entity order = named("shop@cart::Order");
+  order.kind = drift::ds::model::Kind::Class;
+  model.declare(order);
+  ASSERT_NE(model.find("shop@cart::Order"), nullptr);
+  model = before;  // the same map, at the same address, holding what it held before
+  EXPECT_EQ(model.find("shop@cart::Order"), nullptr);
+  const Entity* found = model.find("shop@cart::Cart");
+  ASSERT_NE(found, nullptr);
+  EXPECT_EQ(found, &model.entities().at("shop@cart::Cart"));  // the entity its map holds now, not one it freed
 }
 
 }  // namespace

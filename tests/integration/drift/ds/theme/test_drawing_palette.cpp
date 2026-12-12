@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <filesystem>
 #include <fstream>
 #include <map>
 #include <sstream>
@@ -12,7 +13,10 @@
 namespace {
 
 std::string read(const std::string& path) {
-  std::ifstream in(std::string(DRIFTSPEC_SOURCE_DIR) + "/" + path, std::ios::binary);
+  // a path of ds's tree, or one already whole: the viewer's files are driftcore's (DS-1072)
+  const std::filesystem::path file =
+      std::filesystem::path(path).is_absolute() ? std::filesystem::path(path) : std::filesystem::path(DRIFTSPEC_SOURCE_DIR) / path;
+  std::ifstream in(file, std::ios::binary);
   std::ostringstream text;
   text << in.rdbuf();
   return text.str();
@@ -32,8 +36,8 @@ std::string region(const std::string& text, const std::string& page) {
 TEST(TestDrawingPalette, DriftcoresThemeWritesEachPageTheColoursItCarries) {
   const drift::ds::theme::DrawingPalette palette;
   const drift::core::theme::Theme theme{palette.palette()};
-  const std::map<std::string, std::string> pages{{"viewer", "viewer/scene.html"},
-                                                 {"viewer-night", "viewer/themes/night.css"},
+  const std::map<std::string, std::string> pages{{"viewer", std::string(DRIFTCORE_VIEWER_DIR) + "/scene.html"},
+                                                 {"viewer-night", std::string(DRIFTCORE_VIEWER_DIR) + "/themes/night.css"},
                                                  {"live", "python/driftspec/live_page.py"},
                                                  {"playground", "playground/web/index.html"},
                                                  {"design-page", "tools/design_page.py"}};

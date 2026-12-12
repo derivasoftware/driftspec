@@ -5,5 +5,8 @@
 #
 #   tools/same.sh <ds-before> <ds-after> [workspace ...] [--report FILE] [--jobs N]
 #
-# Exits 0 when nothing differs, 1 with the list of what does.
+# Exits 0 when nothing differs, 1 with the list of what does. To compare what main and a change ship, as CI's
+# identity job does, configure each build with the driftcore it ships (DS-1125):
+#   cmake -S <main's tree> -B <before> $(python3 tools/identity_core.py base)
+#   cmake -S . -B <after> $(python3 tools/identity_core.py change)
 exec python3 "$(dirname "$0")/identity.py" "$@"

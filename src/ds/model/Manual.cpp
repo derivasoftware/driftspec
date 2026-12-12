@@ -36,12 +36,18 @@ std::vector<CommandSpec> Manual::buildCommands() {
        "ds export <workspace> [--with workspace]... [-j N]",
        "the model as JSON: entities, relations, findings and its metamodel",
        {{0, "the model, even with findings"}, {2, "bad usage, or no workspace at the path"}}},
+      {"delta",
+       "ds delta match <before> <after> [-j N]",
+       "two versions of a design compared: which element of the one before is which of the one after, each pair with what found "
+       "it (JSON)",
+       {{0, "matched, even with findings"}, {2, "bad usage, or no workspace at a path"}}},
       {"render",
-       "ds render <workspace|ir.json> [diagram] [--with workspace]... [-f html|json|svg|text|cells|ir|layout] [-w N] [-o file] [--embed "
+       "ds render <workspace|ir.json> [diagram] [--with workspace]... [-f html|json|csv|md|svg|text|cells|ir|layout] [-w N] [-o file] "
+       "[--embed "
        "[--height N]] [--css "
        "file] [-j N]",
-       "the whole model in the viewer (html, the default), its scene (json), or one diagram drawn (svg, text, cells) or as its data "
-       "(ir, layout)",
+       "the whole model in the viewer (html, the default), its scene (json), the requirements a diagram shows or all as CSV or a "
+       "Markdown table (csv, md), or one diagram drawn (svg, text, cells) or as its data (ir, layout)",
        {{0, "drawn"},
         {1, "no such diagram, or a file of the workspace does not read whole: a drawing is not made of what did not parse"},
         {2, "bad usage (a format that needs a diagram without one), or nothing to read at the path"}}},
@@ -216,6 +222,9 @@ std::string Manual::grammarPage() const {
       "  @<word> <ID> on a line of its own, inside the body of what it is about: a package, a module, a class, a member, a\n"
       "  function, an enum, an interface, an operation, a sequence, a requirement, a verification, a constraint.\n"
       "  ds manual annotations says which words mean something.\n\n"
+      "Notes\n"
+      "  note: <text> in the body of any entity or member keeps a remark with it, in the model: ds query entities shows\n"
+      "  it after the title, and the export writes it. A // comment is the author's alone and is not kept.\n\n"
       "Definitions and extensions\n"
       "  A body that holds only annotations does not define the entity again: it extends one defined elsewhere.\n"
       "  A class that nothing else defines is that class, empty, carrying only its annotations; a requirement, a\n"

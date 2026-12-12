@@ -117,7 +117,8 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
        "A field that takes one value (a title, a status, a diagram's kind...) is written twice: the first is kept, the second is not.",
        "Keep one; ds manual <kind> says which fields take a list."},
       {Code::W_MSG_UNDECLARED, "W-MSG-UNDECLARED", Severity::warning, "A message calls an operation its target does not declare.",
-       "Declare the operation, or correct the name or the target."},
+       "Declare the operation, or correct the name or the target. A member that is no operation (an attribute, a callback held "
+       "in one) is not called: name the operation that calls it."},
       {Code::W_MSG_NOT_STATIC, "W-MSG-NOT-STATIC", Severity::warning,
        "A message calls a class's operation on the class itself, and the operation is not static.",
        "Make the operation static, or call it through an instance: a local, an attribute or a parameter."},

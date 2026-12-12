@@ -49,6 +49,26 @@ class ExportCommand : public ICommand {
   std::size_t jobs_ = 1;           ///< -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
 };
 
+/// ds delta match <before> <after> (DS-1037, REQ-01478-1): two folders read as two versions of one design, each checked
+/// whole, and which entity of the first is which of the second, as driftcore's ladder pairs them with ds's hints: the
+/// correspondence as indented JSON, each pair with what found it. ds reads folders only; the caller hands the versions
+/// (a git worktree or archive), as the Owner decided for every drift tool (decision 4).
+class DeltaCommand : public ICommand {
+ public:
+  explicit DeltaCommand(const model::Metamodel& metamodel) : metamodel_(metamodel) {}
+  std::string name() const override { return "delta"; }
+  std::string summary() const override;
+  void declare(CLI::App& sub) override;
+  service::Outcome run() const override;
+
+ private:
+  const model::Metamodel& metamodel_;
+  std::string action_;    ///< what of the delta: match
+  std::string before_;    ///< the folder of the version before
+  std::string after_;     ///< the folder of the version after
+  std::size_t jobs_ = 1;  ///< -j, --jobs: files parsed and entities matched at once; the output is the same
+};
+
 /// ds render <workspace|ir.json> [diagram] [-f ...] (UC-00002-2): the workspace opened for what the format shows of
 /// it (the viewer reads every step of the check, a drawing only what it draws, DS-376) and see-design run on it for
 /// every format: the scene and the page, a diagram's IR, layout and cells, and its drawings in svg and text, each in

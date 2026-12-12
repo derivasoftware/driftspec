@@ -55,7 +55,8 @@ class TestStrata : public ::testing::Test {
   void applies(const std::string& d, const std::string& e, bool negated) {
     drift::ds::model::Formula f;
     f.parameters = {"x"};
-    f.cases.push_back({literal(LiteralForm::Kind, "class", {{"x", true}}), literal(LiteralForm::Call, e, {{"x", true}}, negated)});
+    f.cases.push_back({literal(LiteralForm::Kind, "class", {{"x", drift::ds::model::TermKind::Variable}}),
+                       literal(LiteralForm::Call, e, {{"x", drift::ds::model::TermKind::Variable}}, negated)});
     model.state("p@m::" + d, f);
   }
 };
@@ -67,7 +68,7 @@ TEST_F(TestStrata, ADefinitionSitsAboveWhatItNegatesAndAfterWhatItApplies) {
   applies("g", "e", false);
   drift::ds::model::Formula base;
   base.parameters = {"x"};
-  base.cases.push_back({literal(LiteralForm::Kind, "class", {{"x", true}})});
+  base.cases.push_back({literal(LiteralForm::Kind, "class", {{"x", drift::ds::model::TermKind::Variable}})});
   model.state("p@m::e", base);
   drift::ds::check::Facts facts(model, metamodel);
   facts.record("p@m::d", "call:e", "p@m::e");

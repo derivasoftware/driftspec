@@ -5,6 +5,7 @@
 #include <regex>
 #include <set>
 #include <sstream>
+#include <utility>
 #include <vector>
 
 #include "Shared.hpp"
@@ -60,6 +61,8 @@ void ScenarioCheck::checkScenarios() {
         found_.push_back(context_->metamodel().finding(model::Code::W_SCENARIO_TWICE,
                                                        base + " names the scenario '" + name + "' twice: a scenario is one path",
                                                        side->location, base));
+        found_.back() = context_->bound(std::move(found_.back()),
+                                        {model::Identity(base).withScenario(name).text()});  // the scenario written apart (DS-1121)
       }
     }
   }

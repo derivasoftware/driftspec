@@ -11,6 +11,8 @@ module ds {
     tags: architecture, text
     status: approved
     @refines REQ-00028-2
+    @method driftcore@drift@core::parse::Parser::parseText
+    @module driftcore@drift@core::text
     title: driftcore's text, as driftspec uses it, shall depend on nothing of driftspec
     text:
       What splits, joins, trims and escapes text takes text and gives text. It reads no model, no tree and no
@@ -32,6 +34,8 @@ module ds {
     tags: architecture, text
     status: approved
     @refines REQ-00028-2
+    @method driftcore@drift@core::parse::Parser::parseText
+    @module driftcore@drift@core::text
     title: driftcore's text, as driftspec uses it, shall hold no state
     text:
       Each function of text answers from what it is given: no attribute of the module keeps anything between two
@@ -65,59 +69,4 @@ module ds {
   }
 
 }
-}
-
-// The part of driftcore's text (drift::core::text) that driftspec names: its types, their public
-// operations, its functions and the failures they say, as a consumer may know them; no sequence, no rule and
-// nothing private. The design of text itself is driftcore's; driftcore's tools/check_core_surface.py keeps every name
-// here in it.
-package driftcore {
-  package drift {
-    module core {
-      module text {
-        @requirement REQ-00178-2                 // text depends on no other module of the engine (DS-374)
-        @requirement REQ-00179-2                 // text holds no state (DS-374)
-
-        // a list written in a field, taken apart and put back (DS-185); the name says the items are trimmed
-        function splitTrimmed(text: std::string, sep: char) -> std::vector<std::string> {
-          @requirement REQ-00028-2
-        }
-
-        function join(items: std::vector<std::string>, sep: std::string) -> std::string {    // sep between every two, an empty item included
-          @requirement REQ-00028-2
-        }
-
-        function linesOf(label: std::string) -> std::vector<std::string>                    // a new line or a written \n ends one
-
-        function trimWhitespace(text: std::string_view) -> std::string_view {                 // spaces, tabs and new lines at either end
-          @requirement REQ-00028-2
-        }
-
-        function trimSpaces(text: std::string_view) -> std::string_view                     // only spaces at either end
-
-        function base64(data: unsigned char, size: std::size_t) -> std::string {
-          @requirement REQ-00075-5
-        }
-
-        function fromBase64(text: std::string) -> std::string {
-          @requirement REQ-00075-5
-        }
-
-        function escapeXml(text: std::string) -> std::string                               // & < > " as entities
-
-        function characters(text: std::string) -> std::size_t                             // each UTF-8 code point once (DS-390)
-
-        function wrap(text: std::string, width: std::size_t) -> std::vector<std::string>   // the words in lines no longer than width (DS-369)
-
-        // UTF-8 as the Unicode standard writes it: one pass over the bytes, nothing allocated; it holds nothing.
-        class Utf8 {
-          @requirement REQ-00201-2
-          // the offset of the first byte that is not part of a well-formed character, npos when there is none: a
-          // continuation byte nothing leads, a byte that leads nothing, or the lead of a character cut short, overlong,
-          // a surrogate or above U+10FFFF
-          + static invalidAt(text: std::string_view) -> std::size_t
-        }
-      }
-    }
-  }
 }

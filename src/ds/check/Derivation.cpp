@@ -8,48 +8,14 @@
 
 #include "Shared.hpp"
 #include "drift/ds/check/Evaluator.hpp"
+#include "drift/ds/check/LanguageChecks.hpp"
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
-#include "drift/ds/model/Spelling.hpp"
 
 namespace drift {
 namespace ds {
 namespace check {
-
-// languages a design names often: the five argos reads first, then the others. A name one letter off one of them is
-// taken for a misspelling of it; any other well-formed name is a language ds does not read yet, which is no finding
-// (DS-584)
-const std::vector<std::string>& Derivation::wellKnownLanguages() {
-  static const std::vector<std::string> kNames{"cpp",     "c",      "python",  "typescript", "lua",    "javascript", "go",     "rust",
-                                               "java",    "kotlin", "swift",   "csharp",     "erlang", "elixir",     "prolog", "haskell",
-                                               "ocaml",   "scala",  "ruby",    "perl",       "php",    "fortran",    "cobol",  "ada",
-                                               "zig",     "julia",  "sql",     "bash",       "shell",  "dart",       "lisp",   "scheme",
-                                               "clojure", "matlab", "verilog", "vhdl",       "objc",   "fsharp",     "nim",    "crystal"};
-  return kNames;
-}
-
-// a language's name is one lowercase word: letters, then letters, digits or + # . _ - (c++, objective-c, python3)
-bool Derivation::wellFormedLanguage(const std::string& name) {
-  if (name.empty() || !std::islower(static_cast<unsigned char>(name.front()))) return false;
-  return std::all_of(name.begin(), name.end(), [](char ch) {
-    const auto c = static_cast<unsigned char>(ch);
-    return std::islower(c) || std::isdigit(c) || ch == '+' || ch == '#' || ch == '.' || ch == '_' || ch == '-';
-  });
-}
-
-std::string Derivation::unknownLanguage(const std::string& name) {
-  if (!wellFormedLanguage(name)) return "which is no language's name: write it as one lowercase word, such as go, erlang or c++";
-  std::string stem = name;  // a version written after the name is no misspelling: python3, cpp17
-  while (stem.size() > 1 && std::isdigit(static_cast<unsigned char>(stem.back()))) stem.pop_back();
-  const auto& known = wellKnownLanguages();
-  if (std::find(known.begin(), known.end(), stem) != known.end()) return "";
-  if (stem.size() < 3) return "";  // c, d, go, r: one letter off is another language, not a misspelling
-  for (const auto& k : known) {
-    if (k.size() >= 3 && model::Spelling::oneEditApart(stem, k)) return "which looks like a misspelling of " + k;
-  }
-  return "";
-}
 
 std::string Derivation::name() const { return "derivation"; }
 
@@ -62,6 +28,11 @@ Derivation::Derivation(Context& context) : context_(&context), model_(&context.m
 
 std::vector<drift::core::finding::Finding> Derivation::run() {
   classify();
+  // W-LANGUAGE-UNKNOWN, generated from the driftspec domain (DS-596): judged on what each box writes, before the
+  // fill-down below holds a container's language in the boxes it holds
+  std::vector<drift::core::finding::Finding> languages;
+  LanguageChecks::run(*context_, languages);
+  for (const auto& f : languages) context_->report(f);
   fillLanguages();
   return context_->take();
 }
@@ -128,16 +99,7 @@ void Derivation::fillLanguages() {
     if (written == e.fields.end() || written->second.empty()) continue;
     std::set<std::string> said;
     for (const auto& item : splitTrimmed(written->second, ',')) said.insert(item);
-    const std::string first = *said.begin();
-    if (said.size() > 1) {
-      context_->report(context_->metamodel().finding(model::Code::W_LANGUAGE_UNKNOWN,
-                                                     e.id + " says two languages (" + written->second + "): one box, one language",
-                                                     e.location, e.id));
-    } else if (const std::string why = unknownLanguage(first); !why.empty()) {
-      context_->report(context_->metamodel().finding(model::Code::W_LANGUAGE_UNKNOWN, e.id + " is written in '" + first + "', " + why,
-                                                     e.location, e.id));
-    }
-    own[e.id] = first;
+    own[e.id] = *said.begin();  // two at once is W-LANGUAGE-UNKNOWN (LanguageChecks); the first is held down
   }
   for (const auto& id : boxes) {
     std::set<std::string> seen;

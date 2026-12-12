@@ -1,0 +1,92 @@
+// DS-596: what the generated W-DIAGRAM-DEPTH and W-WALK-EMPTY read, so identity covers them: depths at the int's bound
+// and past it, walkthroughs with steps, with none, and steps that show or say nothing (DS-1096)
+package p {
+  module m {
+    class Alpha {
+    }
+  }
+}
+
+diagram MAP_p {
+  kind: class
+  include: p@m::*
+}
+
+diagram D_star {
+  kind: class
+  include: p@m::*
+  depth: *
+}
+
+diagram D_zero {
+  kind: class
+  include: p@m::*
+  depth: 0
+}
+
+diagram D_leading {
+  kind: class
+  include: p@m::*
+  depth: 007
+}
+
+diagram D_max {
+  kind: class
+  include: p@m::*
+  depth: 2147483647
+}
+
+diagram D_over {
+  kind: class
+  include: p@m::*
+  depth: 2147483648
+}
+
+diagram D_leading_over {
+  kind: class
+  include: p@m::*
+  depth: 0002147483648
+}
+
+diagram D_long {
+  kind: class
+  include: p@m::*
+  depth: 99999999999
+}
+
+diagram D_sign {
+  kind: class
+  include: p@m::*
+  depth: -1
+}
+
+diagram D_word {
+  kind: class
+  include: p@m::*
+  depth: lots
+}
+
+diagram WALK_full {
+  kind: walkthrough
+  title: A walkthrough with its steps
+  step The map {
+    show: MAP_p
+    text: The module and its class.
+  }
+}
+
+diagram WALK_none {
+  kind: walkthrough
+  title: A walkthrough with no step
+}
+
+diagram WALK_half {
+  kind: walkthrough
+  title: Steps that show or say nothing
+  step Silent {
+    show: MAP_p
+  }
+  step Blind {
+    text: A step that shows no diagram.
+  }
+}

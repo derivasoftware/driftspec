@@ -98,6 +98,36 @@ TEST_F(TestUseCases, AnOperationThatGivesSomethingElseBreaksTheContract) {
   EXPECT_TRUE(has("W-USECASE-SIGNATURE"));
 }
 
+// a use case that takes a container, realised by an operation that takes what follows (DS-1105)
+static std::string takes(const std::string& parameter) {
+  return "package p {\n"
+         "  usecase UC-00001-1 count(names: std::vector<std::string>) -> int {\n"
+         "    title: Count the names\n"
+         "    outcome default: how many\n"
+         "  }\n"
+         "  interface shell {\n"
+         "    kind: cli\n"
+         "    operation count(names: " +
+         parameter +
+         ") -> int : UC-00001-1\n"
+         "  }\n"
+         "  sequence shell::count {\n    return 0\n  }\n"
+         "}\n";
+}
+
+/// The whole written type is compared, not the name after its last ::, so a vector of strings is no set of strings
+/// (DS-1105: both read "string>" before).
+TEST_F(TestUseCases, AnOperationThatTakesAnotherContainerOfTheSameTypeBreaksTheContract) {
+  load(takes("std::set<std::string>"));
+  EXPECT_TRUE(has("W-USECASE-SIGNATURE"));
+}
+
+/// The qualifiers are not the type: std::vector<std::string> and vector<string> are one contract.
+TEST_F(TestUseCases, AnOperationThatWritesTheSameTypeWithoutItsQualifiersKeepsTheContract) {
+  load(takes("vector<string>"));
+  EXPECT_FALSE(has("W-USECASE-SIGNATURE"));
+}
+
 TEST_F(TestUseCases, AnOutcomeNoScenarioHandlesIsReported) {
   load(contract("    operation greet(name: string) -> int : UC-00001-1\n", "  sequence shell::greet {\n    return 0\n  }\n"));
   EXPECT_TRUE(has("W-USECASE-OUTCOME-UNHANDLED"));  // empty-name has no scenario

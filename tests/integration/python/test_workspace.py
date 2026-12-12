@@ -120,7 +120,7 @@ class TestReload:
 
 
 class TestWorkspaceReloadDelta:
-    """A reload says what changed in the model since the model it held (REQ-01409-1, DS-1036)."""
+    """A reload says what changed in the model since the model it held (REQ-01409-2, DS-1036)."""
 
     def test_a_reload_returns_what_changed_and_none_when_asked_not_to(self):
         ws = driftspec.Workspace({"shop.ds": SHOP})
@@ -136,3 +136,11 @@ class TestWorkspaceReloadDelta:
         assert ws.reload({"shop.ds": SHOP}, delta=False) is None
         # a reload without a delta keeps no print: the next one prints the model it held, and says Till came back
         assert ws.reload({"shop.ds": grown})["entities"]["added"] == ["p@m::Till"]
+
+    def test_a_finding_an_edit_brings_is_put_down_to_the_facts_it_binds(self):
+        ws = driftspec.Workspace({"shop.ds": SHOP})
+        lost = SHOP.replace("      return got\n", "      self -> vault.nothing()\n      return got\n", 1)
+        added = ws.reload({"shop.ds": lost})["findings"]["added"]
+        assert [f["code"] for f in added] == ["W-MSG-UNDECLARED"]
+        # REQ-01482-1: under one engine, the cause is the facts the finding binds, which the edit changed
+        assert added[0]["cause"] == "facts" and added[0]["keys"] == [added[0]["subject"]]
