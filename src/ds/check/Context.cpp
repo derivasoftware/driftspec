@@ -1,5 +1,8 @@
 #include "drift/ds/check/Context.hpp"
 
+#include <algorithm>
+#include <utility>
+
 #include "drift/ds/model/Metamodel.hpp"
 
 namespace drift {
@@ -51,6 +54,15 @@ std::vector<drift::core::finding::Finding> Context::take() {
   std::vector<drift::core::finding::Finding> out;
   out.swap(found_);
   return out;
+}
+
+void Context::report(drift::core::finding::Finding finding, const std::vector<std::string>& reads) {
+  for (const std::string& id : reads) {
+    if (id == finding.subject || std::find(finding.bound.begin(), finding.bound.end(), id) != finding.bound.end()) continue;
+    const model::Entity* e = model_.find(id);
+    if (e != nullptr && !e->expected) finding.bound.push_back(id);
+  }
+  found_.push_back(std::move(finding));
 }
 
 }  // namespace check
