@@ -461,8 +461,9 @@ golden:
 # and the commands' help (tools/identity.py, as tools/same.sh runs it locally). A change that changes what a user gets
 # fails it unless it is declared, each output meant to differ with why, in identity.d/<KEY>.identity: the job passes
 # only when the outputs that differ are exactly the declared ones (identity.d/README.md); a refactor declares none.
-# The base is built in a worktree of its own whose objects are those of main's builds, so ccache serves it; it takes
-# driftcore's main, where this merge request's ds takes the same change's branch when there is one (FLEET_CHANGE).
+# The base is built in a worktree of its own whose objects are those of main's builds, so ccache serves it. Each side
+# takes the driftcore it ships (tools/identity_core.py, DS-1125): the base main's pin; this merge request the same
+# change's driftcore branch when there is one (FLEET_CHANGE), else its own pin, so a pin move shows what it changes.
 # Only on a merge request that changes what ds is built from, the gate itself, or a declaration.
 identity:
   extends: [.ccache]
@@ -476,7 +477,7 @@ identity:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         paths: [src/**/*, include/**/*, app/**/*, cmake/**/*, CMakeLists.txt, grammar/**/*, doc/manual/**/*,
-                tools/identity.py, tools/same.sh, tests/identity/**/*, identity.d/*.identity]
+                tools/identity.py, tools/identity_core.py, tools/same.sh, tests/identity/**/*, identity.d/*.identity]
         compare_to: refs/heads/main
   variables:
     DS_JSON_CHECK: "1"  # every document either ds writes, checked as it is written (DS-461)
@@ -492,16 +493,18 @@ identity:
       version=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml | head -n1)
       sed -i "0,/^version = \".*\"$/s//version = \"$version\"/" "$wt/pyproject.toml"
       (
-        unset FLEET_CHANGE CI_MERGE_REQUEST_SOURCE_BRANCH_NAME  # the base takes the main of driftcore (cmake/fleet.cmake)
+        unset FLEET_CHANGE CI_MERGE_REQUEST_SOURCE_BRANCH_NAME  # the base is no change: driftcore at main's pin
         export CCACHE_BASEDIR="$wt" CFLAGS="-ffile-prefix-map=$wt/=" CXXFLAGS="-ffile-prefix-map=$wt/="
-        cmake -S "$wt" -B "$wt/build-ci" -DCMAKE_BUILD_TYPE=Release
+        # shellcheck disable=SC2046  # the arguments, split
+        cmake -S "$wt" -B "$wt/build-ci" -DCMAKE_BUILD_TYPE=Release $(python3 tools/identity_core.py base)
         echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
         cmake --build "$wt/build-ci" --parallel "${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}" --target ds
       )
       # the outputs this merge request declares meant to differ: the declarations it adds or changes
       declared=()
       for f in $(git diff --name-only --diff-filter=AMR "$base" HEAD -- 'identity.d/*.identity'); do declared+=(--declared "$f"); done
-      cmake -S . -B build-ci -DCMAKE_BUILD_TYPE=Release
+      # shellcheck disable=SC2046  # the arguments, split
+      cmake -S . -B build-ci -DCMAKE_BUILD_TYPE=Release $(python3 tools/identity_core.py change)
       echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
       cmake --build build-ci --parallel "${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}" --target ds
       # two at a time, as the host's other jobs (the top of this file): four took no less on the shared runners (DS-871)
