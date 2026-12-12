@@ -133,12 +133,14 @@ std::vector<drift::core::finding::Finding> LevelCoherence::check() {
 
     Below below;
     std::string through;
+    std::vector<std::string> throughIds;  // what the message names below it, bound with what it crosses (DS-1121)
     for (const model::Entity* entry : entries) {
       const auto behaviour = behaviourBelow(model, scenario, *entry);
       below.entered.insert(on(paths.holderOf(behaviour.first)));
       std::set<std::string> stack;
       collect(model, behaviour.first, behaviour.second, on, stack, below);
       through += (through.empty() ? "" : ", ") + calleeOf(model, entry->id);
+      throughIds.push_back(calleeOf(model, entry->id));
     }
 
     const std::vector<int> place = placed(said, below.crossings);
@@ -147,12 +149,15 @@ std::vector<drift::core::finding::Finding> LevelCoherence::check() {
       if (place[i] >= 0) continue;
       const Crossing& c = said[i];
       const std::string says = scenario.name + " has " + c.from + " send " + c.label + " to " + c.to;
+      std::vector<std::string> reads{c.from, c.to, c.op};  // the boxes, the operation and the behaviour below it
+      reads.insert(reads.end(), throughIds.begin(), throughIds.end());
       // a sender is known below when something is seen to happen in it and every call made in it is written
       if (!below.entered.count(c.from) || below.open.count(c.from)) {
         found.push_back(context_->metamodel().finding(
             model::Code::W_LEVEL_NOT_BELOW,
             says + ", which the behaviour below it (" + through + ") does not show yet: what " + c.from + " does is not all written",
             c.location, scenario.id));
+        found.back() = context_->bound(std::move(found.back()), reads);
         continue;
       }
       // it is done below, at a place no other crossing said takes: the order is what differs
@@ -166,11 +171,13 @@ std::vector<drift::core::finding::Finding> LevelCoherence::check() {
         found.push_back(context_->metamodel().finding(model::Code::W_LEVEL_ORDER,
                                                       says + " here, and the behaviour below it (" + through + ") does it in another order",
                                                       c.location, scenario.id));
+        found.back() = context_->bound(std::move(found.back()), reads);
       } else {
         found.push_back(context_->metamodel().finding(
             model::Code::W_LEVEL_NO_CROSSING,
             says + ", and the behaviour below it (" + through + ") " + (atAll ? "does not do it that many times" : "never does"),
             c.location, scenario.id));
+        found.back() = context_->bound(std::move(found.back()), reads);
       }
     }
   }

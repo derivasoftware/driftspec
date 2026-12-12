@@ -75,9 +75,11 @@ void StructureCheck::checkOwnershipCycles() {
         std::vector<std::string> key = cycle;
         std::sort(key.begin(), key.end());
         if (reportedCycles.insert(join(key, "|")).second) {
-          found_.push_back(context_->metamodel().finding(model::Code::E_OWNERSHIP_CYCLE,
-                                                         "composition cycle: " + join(cycle, " owns ") + " owns " + edge.to, edge.location,
-                                                         cycle.front()));  // the subject: where the sentence starts the cycle
+          found_.push_back(context_->bound(
+              context_->metamodel().finding(model::Code::E_OWNERSHIP_CYCLE,
+                                            "composition cycle: " + join(cycle, " owns ") + " owns " + edge.to, edge.location,
+                                            cycle.front()),  // the subject: where the sentence starts the cycle
+              cycle));                                       // every class of the cycle (DS-1121)
         }
       } else if (!done.count(edge.to)) {
         walk(edge.to);
@@ -183,11 +185,12 @@ void StructureCheck::checkSatisfiesHome() {
     if (common.empty()) continue;
     const std::string where = common + " holds it and every piece that realises it";
     for (const auto& o : pair.second)
-      found_.push_back(
+      found_.push_back(context_->bound(
           context_->metamodel().finding(model::Code::W_SATISFIES_OUTSIDE_HOME,
                                         o.piece->id + " satisfies " + pair.first + ", whose home " + home +
                                             " does not hold it: the requirement is written at one place and realised outside it; " + where,
-                                        o.location, o.piece->id));
+                                        o.location, o.piece->id),
+          {pair.first, home}));  // the requirement and its home, which does not hold the piece; not the box around it (DS-1121)
   }
 }
 

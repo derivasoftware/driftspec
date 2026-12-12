@@ -146,8 +146,6 @@ class InterfaceContracts : public ACheck {
   /// The literal a behaviour ends in, following the scenarios its calls enter; empty when it cannot be told.
   std::string outcomeOf(const std::string& sequence, const std::string& path, std::set<std::string>* seen) const;
   void checkInterfaces();
-  /// A class's method against the operation of the interface it realises, when the class declares it.
-  void checkRealisations();
   void checkViews(const model::Entity& state);
   /// A state of a class's machine that no transition leads to from the initial one.
   void checkStates(const model::Entity& state);
@@ -155,7 +153,6 @@ class InterfaceContracts : public ACheck {
   const model::Model* model_ = nullptr;
   const model::Metamodel* metamodel_ = nullptr;
   std::vector<drift::core::finding::Finding> found_;
-  const Resolver* resolver_ = nullptr;
 };
 
 /// A use case as a contract its operations realise, outcome by outcome (DS-77, DS-382).
@@ -215,7 +212,7 @@ class WalkthroughCheck : public ACheck {
   bool drawn(const std::string& id, const std::set<std::string>& shown) const;
   /// What a table's rows stand for (DS-921): a written table's, each its first for's entity; a machine's, its operations.
   std::set<std::string> rowsOf(const model::Entity& table) const;
-  void report(model::Code code, const model::Entity& step, const std::string& message);
+  void report(model::Code code, const model::Entity& step, const std::string& message, const std::vector<std::string>& reads = {});
   const Context* context_ = nullptr;
   const model::Model* model_ = nullptr;
   const model::Metamodel* metamodel_ = nullptr;

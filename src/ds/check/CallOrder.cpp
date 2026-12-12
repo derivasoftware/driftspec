@@ -46,6 +46,8 @@ std::vector<drift::core::finding::Finding> CallOrder::check() {
                                                         ": the machine of " + e.name + " lets " + call.event + " happen from " +
                                                         either(written.sources(call.event)),
                                                     message ? message->location : e.location, call.behaviour));
+      found.back() = context_->bound(std::move(found.back()),
+                                     {e.id, e.scope + "::" + call.event});  // the machine and the operation of its owner (DS-1121)
     }
   }
   return found;

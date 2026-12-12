@@ -1,0 +1,69 @@
+// DS-958: what the generated W-INTERFACE-SIGNATURE reads, so identity covers more than audit's one finding: a
+// parameter's and a return's type that differ, two templates of one argument (vector and set: the use-case check
+// misses it, DS-1105; this one does not), no return on either side, a qualified and an unqualified name of one
+// type, spaces inside a template, a method found through a base, the nearest of two declarations, overloads, a
+// default, an operation the class does not declare, two interfaces, and an interface nobody declares (expected)
+package pi {
+  interface keeper {
+    kind: library
+    operation feed(animal: std::string) -> void
+    operation clean(cage: int)
+    operation count(names: std::vector<std::string>) -> int
+    operation weigh(animal: Animal) -> double
+    operation index(names: std::map<std::string, int>) -> int
+    operation rest()
+    operation tags(names: std::vector<std::string>) -> int
+    operation sort(names: std::vector<std::string>, ascending: bool = true) -> void
+  }
+  interface vet {
+    kind: library
+    operation treat(animal: Animal) -> bool
+    operation clean(cage: int)
+  }
+  module animals {
+    class Animal {
+      + name: std::string
+    }
+  }
+  module staff {
+    // a parameter's type differs, a return differs, nothing returned on either side, qualified and unqualified
+    class Keeper {
+      @interface keeper
+      + feed(animal: int) -> void
+      + clean(cage: int)
+      + count(names: vector<string>) -> long
+      + weigh(animal: pi::animals::Animal) -> double
+      + index(names: std::map<std::string,int>) -> int
+      + rest() -> int
+      + tags(names: std::set<std::string>) -> int
+      + sort(names: std::vector<std::string>, ascending: bool) -> void
+    }
+    // declared by a base only, and the nearest of two declarations
+    class Base {
+      + feed(animal: bool) -> void
+      + clean(cage: std::string)
+      + treat(animal: Animal) -> int
+    }
+    class Derived : Base {
+      @interface keeper
+      @interface vet
+      + clean(cage: int)
+    }
+    // two overloads of one name: neither is the operation's declaration
+    class Overloaded {
+      @interface keeper
+      + feed(animal: int) -> void
+      + feed(animal: int, extra: bool) -> void
+    }
+    // a class that declares none of the operations
+    class Quiet {
+      @interface vet
+      + other() -> int
+    }
+    // an interface nobody declares
+    class Elsewhere {
+      @interface missing
+      + feed(animal: int) -> void
+    }
+  }
+}
