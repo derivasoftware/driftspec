@@ -171,4 +171,34 @@ TEST_F(TestDeploymentView, ARelationBetweenCopiesNoRuleChoosesIsNotDrawn) {
   EXPECT_TRUE(edges(diagram("both")).empty());
 }
 
+TEST_F(TestDeploymentView, TwoCapturedModulesOfOneNameAreTwoCopies) {
+  // libdriftspec captures ds::render and, through drift::core::*, core's render: two boxes of one name, two copies (review of !723)
+  load(
+      "package core {\n"
+      "  module top {\n"
+      "    module render { }\n"
+      "    module scene { }\n"
+      "  }\n"
+      "}\n"
+      "package ds {\n"
+      "  module render { }\n"
+      "  deployment lib {\n"
+      "    kind: library\n"
+      "    @contains ds@render\n"
+      "    @contains core@top::*\n"
+      "  }\n"
+      "}\n"
+      "diagram shipped {\n  kind: deployment\n  include: ds@lib\n}\n");
+  const auto ir = diagram("shipped");
+  std::set<std::string> ids;
+  for (const auto& n : ir["nodes"]) EXPECT_TRUE(ids.insert(n["id"].get<std::string>()).second) << "drawn twice: " << n["id"];
+  const auto* ds = node(ir, "ds@lib::ds@render");
+  const auto* core = node(ir, "ds@lib::core@top::render");
+  ASSERT_NE(ds, nullptr);
+  ASSERT_NE(core, nullptr);
+  EXPECT_EQ((*ds)["refs"]["home"], "ds@render");
+  EXPECT_EQ((*core)["refs"]["home"], "core@top::render");
+  EXPECT_NE(node(ir, "ds@lib::scene"), nullptr);  // a name it holds once keeps its short path
+}
+
 }  // namespace

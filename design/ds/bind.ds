@@ -549,6 +549,7 @@ module ds {
       }
     }
     class DeploymentBinder : INodeBinder {   // what is built and shipped: what it nests is its own, what @contains names keeps its home (DS-950)
+      @requirement REQ-01600-1
       - refs fields_: FieldBinder
       - refs annotations_: AnnotationBinder
       + DeploymentBinder(fields: FieldBinder, annotations: AnnotationBinder)

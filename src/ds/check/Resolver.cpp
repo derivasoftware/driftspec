@@ -76,6 +76,11 @@ std::vector<std::string> Resolver::ambiguous(const std::string& name, const std:
 std::vector<std::string> Resolver::ambiguous(const std::string& name, const std::string& scope, const std::string& resolved,
                                              const model::NameForm& form) const {
   if (form.artefact || !resolved.empty()) return {};
+  if (form.absolute) {  // a path through two captures of one name (DS-950): the entities it reaches
+    std::vector<std::string> found = model_.index().throughCaptures(name);
+    if (found.size() < 2) found.clear();
+    return found;
+  }
   if (form.qualified) {  // an operation named bare, two of that name in its owner (DS-455)
     const std::string owner = resolve(model::Identity(name).scope().text(), scope);
     std::vector<std::string> found = owner.empty() ? std::vector<std::string>{} : overloadsOf(owner, model::Identity(name).lastName());

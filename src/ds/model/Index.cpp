@@ -176,26 +176,37 @@ void Index::tree() const {
   indexed.treeStale = false;
 }
 
-std::string Index::throughCapture(const std::string& path) const { return throughCapture(path, 0); }
+std::string Index::throughCapture(const std::string& path) const {
+  const std::vector<std::string> found = throughCaptures(path);
+  return found.size() == 1 ? found.front() : "";  // two captures of the name it goes through: it names neither
+}
 
-std::string Index::throughCapture(const std::string& path, int depth) const {
-  if (depth > 64) return "";  // captures that hold each other: a path through them ends somewhere
+std::vector<std::string> Index::throughCaptures(const std::string& path) const {
+  std::vector<std::string> found;
+  throughCaptures(path, 0, found);
+  return found;
+}
+
+void Index::throughCaptures(const std::string& path, int depth, std::vector<std::string>& found) const {
+  if (depth > 64) return;  // captures that hold each other: a path through them ends somewhere
   for (std::size_t cut = path.find("::"); cut != std::string::npos; cut = path.find("::", cut + 2)) {
     const std::string container = path.substr(0, cut);
     if (!model_.find(container)) continue;
     const std::size_t next = path.find("::", cut + 2);
     const std::string name = path.substr(cut + 2, next == std::string::npos ? std::string::npos : next - cut - 2);
     const std::string rest = next == std::string::npos ? "" : path.substr(next);
+    // every capture of the name: libdriftspec::render is ds::render and core::render when it captures both
     for (const Relation& r : fromOfKind(container, "contains")) {
       const Entity* held = r.capture ? model_.find(r.to) : nullptr;
       if (!held || held->name != name) continue;
       const std::string along = r.to + rest;
-      if (model_.find(along)) return along;
-      const std::string further = throughCapture(along, depth + 1);
-      if (!further.empty()) return further;
+      if (model_.find(along)) {
+        if (std::find(found.begin(), found.end(), along) == found.end()) found.push_back(along);
+        continue;
+      }
+      throughCaptures(along, depth + 1, found);
     }
   }
-  return "";
 }
 
 std::string Index::parent(const std::string& id) const {

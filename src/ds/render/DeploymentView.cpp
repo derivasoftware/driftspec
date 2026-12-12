@@ -1,5 +1,7 @@
 #include "drift/ds/render/DeploymentView.hpp"
 
+#include <map>
+
 #include "drift/core/text/Text.hpp"
 #include "drift/ds/axis/Cut.hpp"
 #include "drift/ds/query/ClassBoxes.hpp"
@@ -72,11 +74,16 @@ void DeploymentView::place(const std::string& deployment, const std::string& nod
     container.title = deployment;
   }
   out.nodes.push_back(container);
+  // the names it holds more than once: libdriftspec holds ds::render and core::render, two boxes of one name
+  std::map<std::string, int> named;
+  for (const model::Relation& r : model_.index().fromOfKind(deployment, "contains"))
+    if (const model::Entity* held = model_.find(r.to)) ++named[held->name];
   for (const model::Relation& r : model_.index().fromOfKind(deployment, "contains")) {
     const model::Entity* held = model_.find(r.to);
     if (!held) continue;
-    // its own identity where it is drawn in its home; the path of the capture, or of the copy it is drawn in, elsewhere
-    const std::string id = !r.capture && node == deployment ? held->id : node + "::" + held->name;
+    // its own identity where it is drawn in its home; elsewhere the node it is drawn in and its name, or its identity
+    // when the node holds another of that name: two copies never share an id
+    const std::string id = !r.capture && node == deployment ? held->id : node + "::" + (named[held->name] > 1 ? held->id : held->name);
     if (held->kind == model::Kind::Deployment) {
       place(held->id, id, node, top, visiting, out);
       continue;

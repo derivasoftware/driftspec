@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -289,6 +291,66 @@ TEST_F(TestDeployments, APatternThatMatchesNothingIsSaid) {
             std::string::npos)
       << said[0];
   EXPECT_NE(said[1].find("core@nothing, which core@d holds with @contains, is declared nowhere"), std::string::npos) << said[1];
+}
+
+TEST_F(TestDeployments, APathThroughTwoCapturesOfOneNameIsAmbiguous) {
+  // lib captures ds::render and core::render: lib::render::Pen is either Pen, so it names neither (review of !723)
+  load(
+      "package core {\n"
+      "  module render {\n"
+      "    class Pen { }\n"
+      "  }\n"
+      "}\n"
+      "package ds {\n"
+      "  module render {\n"
+      "    class Pen { }\n"
+      "  }\n"
+      "  deployment lib {\n"
+      "    kind: library\n"
+      "    @contains ds@render\n"
+      "    @contains core@render\n"
+      "  }\n"
+      "  module app {\n"
+      "    class Cli {\n"
+      "      - refs pen_: ds@lib::render::Pen\n"
+      "    }\n"
+      "  }\n"
+      "}\n");
+  const auto said = messages("W-NAME-AMBIGUOUS");
+  ASSERT_EQ(said.size(), 1u);
+  EXPECT_NE(said[0].find("names 2 entities, through captures of one name: ds@render::Pen, core@render::Pen"), std::string::npos) << said[0];
+  EXPECT_TRUE(model.index().fromOfKind("ds@app::Cli::pen_", "refs").empty());  // it relates neither
+}
+
+TEST_F(TestDeployments, TheCaptureFindingsBindWhatTheyName) {
+  load(
+      "package p {\n"
+      "  module m { }\n"
+      "  module empty {\n"
+      "    class C { }\n"
+      "  }\n"
+      "  deployment a {\n"
+      "    kind: bundle\n"
+      "    @contains p@b\n"
+      "    @contains p@m\n"
+      "    @contains p@m\n"
+      "    @contains p@empty::*\n"
+      "  }\n"
+      "  deployment b {\n"
+      "    kind: bundle\n"
+      "    @contains p@a\n"
+      "  }\n"
+      "}\n");
+  std::map<std::string, std::vector<std::string>> bound;  // what each reads: its subject, then what it binds
+  for (const auto& f : model.findings()) {
+    bound[f.code] = f.bound;
+    if (f.code == "E-CONTAINS-CYCLE") bound[f.code].push_back(f.subject);
+  }
+  EXPECT_EQ(bound["W-CAPTURE-REPEATED"], (std::vector<std::string>{"p@m"}));
+  EXPECT_EQ(bound["E-CAPTURE-UNKNOWN"], (std::vector<std::string>{"p@empty"}));
+  const auto& cycle = bound["E-CONTAINS-CYCLE"];
+  EXPECT_NE(std::find(cycle.begin(), cycle.end(), "p@a"), cycle.end());
+  EXPECT_NE(std::find(cycle.begin(), cycle.end(), "p@b"), cycle.end());
 }
 
 }  // namespace

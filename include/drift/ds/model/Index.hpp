@@ -84,6 +84,8 @@ class Index {
   /// holds with @contains under the name memory, wherever its home is, and the rest of the path is read from there,
   /// through further captures; "" when the path passes through no capture or names nothing.
   std::string throughCapture(const std::string& path) const;
+  /// every entity a path through captures reaches: more than one, and the path is ambiguous (W-NAME-AMBIGUOUS)
+  std::vector<std::string> throughCaptures(const std::string& path) const;
   /// What holds `id`: the box a contains relation names, else its scope when the model declares it;
   /// "" at the top. A tree: a link that would close a cycle is left out, so every walk up ends.
   std::string parent(const std::string& id) const;
@@ -107,7 +109,7 @@ class Index {
   std::vector<std::string> named(const std::string& package, const std::string& name) const;
 
  private:
-  std::string throughCapture(const std::string& path, int depth) const;
+  void throughCaptures(const std::string& path, int depth, std::vector<std::string>& found) const;
   std::vector<Relation> at(const std::map<std::string, std::vector<std::size_t>>& table, const std::string& key) const;
   std::vector<Relation> atOfKind(const std::map<std::string, std::vector<std::size_t>>& table, const std::string& key,
                                  const std::string& kind) const;

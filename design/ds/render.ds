@@ -476,6 +476,7 @@ module ds {
     // drawn in every deployment that holds it, a copy outside its home dashed with its home on hover (Q7), the relations
     // lifted onto the modules with their kinds kept (DS-894 slice 4, §2.1)
     class DeploymentView : IProjector {
+      @requirement REQ-01604-1
       - refs model_: model::Model
       - copies_: std::map<std::string, std::vector<std::string>>   // each module drawn, and the nodes that draw it
       - topOf_: std::map<std::string, std::string>                 // each module's node, and the outermost deployment over it

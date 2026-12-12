@@ -108,10 +108,11 @@ void Linker::linkCaptures(const std::vector<const bind::Reference*>& captures) {
         children.push_back(child->id);
     }
     if (children.empty()) {
-      context_->report(context_->metamodel().finding(
-          model::Code::E_CAPTURE_UNKNOWN,
-          r.target + ", which " + r.from + " holds with @contains, matches nothing: " + box->id + " nests no module or deployment",
-          r.location, r.from));
+      context_->report(context_->metamodel().finding(model::Code::E_CAPTURE_UNKNOWN,
+                                                     r.target + ", which " + r.from + " holds with @contains, matches nothing: " + box->id +
+                                                         " nests no module or deployment",
+                                                     r.location, r.from),
+                       {box->id});  // the box it reads: a module nested in it explains it
       continue;
     }
     for (const std::string& child : children) capture(r, child, holding);
@@ -123,9 +124,10 @@ void Linker::capture(const bind::Reference& reference, const std::string& held, 
   if (!kindAllowed(reference, held)) return;
   if (!holding.insert({reference.from, held}).second) {
     context_->report(context_->metamodel().finding(
-        model::Code::W_CAPTURE_REPEATED,
-        reference.from + " already holds " + held + ": it is held once, " + reference.target + " adds nothing", reference.location,
-        reference.from));
+                         model::Code::W_CAPTURE_REPEATED,
+                         reference.from + " already holds " + held + ": it is held once, " + reference.target + " adds nothing",
+                         reference.location, reference.from),
+                     {held});
     return;
   }
   model::Relation made{"contains", reference.from, held, reference.location, reference.multiplicity};
@@ -167,13 +169,16 @@ void Linker::reportCaptureCycles() {
     if (!back(start.first)) continue;
     std::string chain = start.first;
     const model::Relation* closing = way.front();
+    std::vector<std::string> held;  // every deployment of the cycle: a change to one explains it
     for (const model::Relation* r : way) {
       chain += " holds " + r->to;
+      held.push_back(r->to);
       said.insert(r->to);
       if (r->capture) closing = r;  // said where a capture closes it: nesting alone never does
     }
     context_->report(context_->metamodel().finding(model::Code::E_CONTAINS_CYCLE, chain + ": a deployment cannot hold what holds it",
-                                                   closing->location, closing->from));
+                                                   closing->location, closing->from),
+                     held);
   }
 }
 
@@ -193,7 +198,9 @@ bool Linker::reportAmbiguous(const bind::Reference& reference, const std::string
       model::Code::W_NAME_AMBIGUOUS,
       "'" + written + "' in " + reference.from + " names " + std::to_string(candidates.size()) +
           (overloads ? " operations of that name: " + names + "; it relates nothing until its parameter types are written"
-                     : " classes of its package: " + names + "; it relates nothing until it is qualified"),
+           : form.absolute
+               ? " entities, through captures of one name: " + names + "; it relates nothing until it is written from their homes"
+               : " classes of its package: " + names + "; it relates nothing until it is qualified"),
       reference.location, reference.from);
   finding.bound = candidates;  // what it reads besides where it is written: a change to one explains it (DS-1068)
   context_->report(finding);

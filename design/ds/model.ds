@@ -1760,7 +1760,8 @@ module ds {
       + scopedUnder(prefix: std::string) -> std::vector<std::string>   // the ids whose scope starts with it, built when first asked (DS-931)
       + parent(id: std::string) -> std::string
       + throughCapture(path: std::string) -> std::string                                 // a path through the captures on its way names the one box (DS-950)
-      - throughCapture(path: std::string, depth: int) -> std::string
+      + throughCaptures(path: std::string) -> std::vector<std::string> { @requirement REQ-01601-1 }   // every entity it reaches: two, and it is ambiguous
+      - throughCaptures(path: std::string, depth: int, found: std::vector<std::string>) -> void
       + children(id: std::string) -> std::vector<std::string>
       + childrenOfKind(id: std::string, kind: std::string) -> std::vector<std::string>   // what a closed box offers, by kind (DS-506)
       + descends(id: std::string, ancestor: std::string) -> bool                         // by pre-order interval; nothing descends from itself (DS-506)
