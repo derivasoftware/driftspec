@@ -55,4 +55,10 @@ class CoreChoice:
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit("usage: tools/identity_core.py base|change")
-    print(" ".join(CoreChoice.from_environment().arguments(sys.argv[1])))
+    choice = CoreChoice.from_environment()
+    arguments = choice.arguments(sys.argv[1])
+    # said on stderr, so the job's log shows which driftcore each side took: a merged driftcore branch left undeleted
+    # is still a branch, and would be built in place of the pin
+    where = "its pin" if arguments else f"driftcore's branch {choice.change}"
+    print(f"identity: the {sys.argv[1]} side builds driftcore at {where}", file=sys.stderr)
+    print(" ".join(arguments))
