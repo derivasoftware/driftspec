@@ -70,14 +70,14 @@ void Evaluator::nameEntities() {
     for (const auto& r : f.ranges) own.insert(r.variable);
     for (auto& c : f.columns) {
       own.insert(c.variable);
-      (c.form == "field" || c.form == "property" ? copies : bodies).push_back(&c.body);
+      (c.form == model::ColumnForm::Field || c.form == model::ColumnForm::Property ? copies : bodies).push_back(&c.body);
     }
     // in how many literals a word stands: of one case, each being alone, and of all the rest together
     const auto count = [](const std::vector<model::Literal>& body, std::map<std::string, int>& uses) {
       for (const auto& l : body) {
         std::set<std::string> here;
         for (const auto& t : l.terms)
-          if (t.variable) here.insert(t.text);
+          if (t.kind == model::TermKind::Variable) here.insert(t.text);
         for (const auto& word : here) ++uses[word];
       }
     };
@@ -93,7 +93,7 @@ void Evaluator::nameEntities() {
       std::map<std::string, int>& uses = apart == alone.end() ? together : apart->second;
       for (auto& l : *body)
         for (auto& t : l.terms) {
-          if (!t.variable || !t.field.empty() || !t.property.empty() || own.count(t.text)) continue;
+          if (t.kind != model::TermKind::Variable || !t.field.empty() || !t.property.empty() || own.count(t.text)) continue;
           const model::Entity* e = model_.find(t.text);
           const bool declared = e && !e->expected;
           // an id is the artefact wherever it stands, one nothing declares too: the validator tells that one
@@ -106,7 +106,7 @@ void Evaluator::nameEntities() {
           if (!(takes || (id && compared && !reads))) continue;
           // a package's name used in two literals is a variable
           if (!id && !(declared && e->kind == model::Kind::Package && uses[t.text] == 1)) continue;
-          t.variable = false;
+          t.kind = model::TermKind::Entity;
           changed = true;
         }
     }
@@ -204,7 +204,7 @@ std::vector<Bindings> Evaluator::breakers(const std::string& id, const model::Fo
       kind.name = r.kind;
       model::Term term;
       term.text = r.variable;
-      term.variable = true;
+      term.kind = model::TermKind::Variable;
       kind.terms.push_back(term);
       body.push_back(kind);
     }
@@ -219,7 +219,7 @@ std::vector<Bindings> Evaluator::breakers(const std::string& id, const model::Fo
   for (const auto& r : formula.ranges) subject[variables.slotOf(r.variable)] = true;
   for (const auto& l : formula.where)
     for (const auto& t : l.terms)
-      if (t.variable && variables.slotOf(t.text) >= 0) subject[variables.slotOf(t.text)] = true;
+      if (t.kind == model::TermKind::Variable && variables.slotOf(t.text) >= 0) subject[variables.slotOf(t.text)] = true;
   std::vector<std::pair<int, std::set<std::string>>> scoped;  // a scoped range: the slot, and what its scope holds
   for (const auto& r : formula.ranges) {
     if (r.scope.empty()) continue;
@@ -278,7 +278,9 @@ const std::vector<const std::string*>* Evaluator::equalTo(const model::Range& ra
     for (std::size_t side = 0; side < 2; ++side) {
       const model::Term& read = l.terms[side];
       const model::Term& written = l.terms[1 - side];
-      if (!read.variable || read.text != range.variable || read.field.empty() || !read.property.empty() || !written.value) continue;
+      if (read.kind != model::TermKind::Variable || read.text != range.variable || read.field.empty() || !read.property.empty() ||
+          written.kind != model::TermKind::Value)
+        continue;
       // a text, not a number: the two are equal exactly when the field reads as it is written (Solver::compare)
       double ignored = 0;
       if (Solver::number(written.text, ignored)) continue;
@@ -330,14 +332,15 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
   const auto missing = [&](const std::vector<model::Literal>& body, const Bindings& subject) {
     for (const auto& l : body)
       for (const auto& term : l.terms) {
-        const int slot = term.variable ? variables.slotOf(term.text) : -1;
+        const int slot = term.kind == model::TermKind::Variable ? variables.slotOf(term.text) : -1;
         if (slot >= 0 && joined.count(slot) && !subject[static_cast<std::size_t>(slot)]) return true;
       }
     return false;
   };
   std::vector<const model::Column*> pending;
   for (const auto& column : formula.columns)
-    if (!column.body.empty() && (column.form == "field" || column.form == "property")) pending.push_back(&column);
+    if (!column.body.empty() && (column.form == model::ColumnForm::Field || column.form == model::ColumnForm::Property))
+      pending.push_back(&column);
   while (!pending.empty()) {
     // the column whose where uses no variable another one is still to find, in whatever order they are written
     const auto waits = [&](const model::Column* column) {
@@ -345,7 +348,7 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
         if (other != column)
           for (const auto& l : column->body)
             for (const auto& term : l.terms)
-              if (term.variable && term.text == other->variable) return true;
+              if (term.kind == model::TermKind::Variable && term.text == other->variable) return true;
       return false;
     };
     auto next = std::find_if(pending.begin(), pending.end(), [&](const model::Column* column) { return !waits(column); });
@@ -363,7 +366,7 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
     subjects.merge(rows);
     for (const auto& l : column.body)
       for (const auto& term : l.terms)
-        if (term.variable && variables.slotOf(term.text) >= 0) joined.insert(variables.slotOf(term.text));
+        if (term.kind == model::TermKind::Variable && variables.slotOf(term.text) >= 0) joined.insert(variables.slotOf(term.text));
   }
   model::Tabulated table;
   for (const auto& column : formula.columns) table.columns.push_back(column.name);
@@ -375,7 +378,7 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
     std::vector<std::string> cells, kinds;
     for (const auto& column : formula.columns) {
       std::string text, kind;
-      if (column.form == "field") {
+      if (column.form == model::ColumnForm::Field) {
         const int slot = variables.slotOf(column.variable);
         const bool bound = slot >= 0 && subject[slot];
         const std::string entity = bound ? *subject[slot] : "";
@@ -386,12 +389,12 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
         } else if (bound) {
           text = facts_.fieldOf(entity, column.field);
         }
-      } else if (column.form == "property") {  // what the entity is, as a rule reads it (DS-437)
+      } else if (column.form == model::ColumnForm::Property) {  // what the entity is, as a rule reads it (DS-437)
         const int slot = variables.slotOf(column.variable);
         if (slot >= 0 && subject[slot]) text = facts_.propertyOf(*subject[slot], column.property);
       } else if (missing(column.body, subject)) {
         text.clear();
-      } else if (column.form == "related") {
+      } else if (column.form == model::ColumnForm::Related) {
         std::set<std::string> seen;
         const int slot = variables.slotOf(column.variable);
         for (const auto& answer : solver_.solve(id, column.body, variables, subject, false)) {
@@ -409,6 +412,9 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
     }
     table.rows.push_back(cells);
     table.kinds.push_back(kinds);
+    // the row stands for what its first for binds: a walkthrough's step lights it by that identity (DS-921)
+    const int first = formula.ranges.empty() ? -1 : variables.slotOf(formula.ranges.front().variable);
+    table.ids.push_back(first >= 0 && subject[first] ? *subject[first] : std::string());
   }
   model_.tabulate(id, table);
 }
@@ -428,10 +434,10 @@ std::string Evaluator::through(const std::string& owner, const std::vector<model
     for (std::size_t i = 0; i < l.terms.size() && known; ++i) {
       const model::Term& t = l.terms[i];
       const std::string* given = nullptr;
-      if (t.variable && t.field.empty() && t.property.empty()) {
+      if (t.kind == model::TermKind::Variable && t.field.empty() && t.property.empty()) {
         const int slot = variables.slotOf(t.text);
         given = slot < 0 ? nullptr : answer[slot];
-      } else if (!t.variable && !t.value) {
+      } else if (t.kind == model::TermKind::Entity) {
         given = facts_.constantOf(owner, t.text);
       }
       const int at = inner.slotOf(f->second.parameters[i]);

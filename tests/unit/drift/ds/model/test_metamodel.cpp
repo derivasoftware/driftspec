@@ -271,8 +271,10 @@ TEST_F(TestArtefactFields, EveryArtefactCarriesTheSameSixFieldsFirstWithAClosedS
     EXPECT_EQ(names, (std::vector<std::string>{"title", "text", "rationale", "status", "tags", "owner"})) << metamodel.nameOf(k);
     EXPECT_EQ(fields[3].values, (std::vector<std::string>{"draft", "approved", "obsolete"})) << metamodel.nameOf(k);
   }
-  // what a kind adds comes after the six: a requirement's parent
-  EXPECT_EQ(metamodel.specOf(Kind::Requirement).fields.back().name, "parent");
+  // what a kind adds comes after the six: a requirement's parent; then the note every kind declares (DS-255)
+  const auto& requirement = metamodel.specOf(Kind::Requirement).fields;
+  EXPECT_EQ(requirement[requirement.size() - 2].name, "parent");
+  EXPECT_EQ(requirement.back().name, "note");
 }
 
 TEST_F(TestBuild, DeclaresThePackageFirstAndAtTheTopEachKindWithHowItIsWritten) {

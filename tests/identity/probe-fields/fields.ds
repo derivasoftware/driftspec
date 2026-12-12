@@ -1,0 +1,94 @@
+// a field no kind declares, on every kind with a body (DS-596, DS-1106): what the generated W-FIELD-UNKNOWN reads; and
+// closed fields with a value they do not take, W-FIELD-VALUE, which stays hand-written beside it
+package shop {
+  colour: package
+  requirement REQ-00001-1 {
+    title: Carts add
+    colour: requirement
+    verification VER-00001-1 {
+      title: tests add
+      method: tested
+      colour: verification
+    }
+  }
+  constraint CST-00001-1 {
+    title: fast
+    colour: constraint
+  }
+  usecase UC-00001-1 buy(x: int) -> int {
+    title: buy
+    colour: usecase
+    outcome bought: the cart is bought
+  }
+  interface Api {
+    kind: cli
+    colour: interface
+    operation run(x: int) -> int {
+      colour: operation
+    }
+  }
+  module store {
+    colour: module
+    enum Color {
+      colour: enum
+      red, green
+    }
+    + function total() -> int {
+      colour: function
+    }
+    + limit: int {
+      colour: module variable
+    }
+    class Cart <<==>> {
+      colour: class
+      + add(x: int) -> void {
+        colour: method
+      }
+      + size: int {
+        colour: attribute
+      }
+      + count() -> int
+      operator ==(o: Cart) -> bool {
+        colour: operator
+      }
+      rule small {
+        title: a cart is small
+        for class c
+        holds c.name != ""
+        colour: rule
+      }
+      definition big(c, x) {
+        title: big
+        if c calls x
+        colour: definition
+      }
+    }
+    state Cart {
+      colour: state
+      initial Empty
+      Empty -> Full on add
+    }
+    sequence Cart::add {
+      colour: sequence
+      self -> self.count()
+      loop each {
+        colour: frame
+        self -> self.count()
+      }
+    }
+  }
+}
+diagram CL_Shop {
+  kind: class
+  include: shop@*
+  colour: diagram
+}
+diagram WALK_Shop {
+  kind: walkthrough
+  title: A walkthrough whose step writes a field
+  step The cart {
+    show: CL_Shop
+    text: The cart.
+    colour: step
+  }
+}

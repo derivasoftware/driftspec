@@ -8,10 +8,10 @@ namespace drift {
 namespace ds {
 namespace scene {
 
-TraceLayer::TraceLayer(const model::Model& model, const Map& map) : model_(model), map_(map) {}
+TraceLayer::TraceLayer(const model::Model& model, const drift::core::scene::Map& map) : model_(model), map_(map) {}
 
 // requirements, constraints and use cases, what answers to them and what proves them
-void TraceLayer::decorate(SceneDocument& out_document) {
+void TraceLayer::decorate(drift::core::scene::SceneDocument& out_document) {
   at_.clear();
   verificationAt_.clear();
   requirements(out_document);
@@ -20,12 +20,12 @@ void TraceLayer::decorate(SceneDocument& out_document) {
 }
 
 // every requirement, constraint and use case, with its contract and outcomes for a use case
-void TraceLayer::requirements(SceneDocument& out_document) {
+void TraceLayer::requirements(drift::core::scene::SceneDocument& out_document) {
   for (const auto& pair : model_.entities()) {
     const model::Entity& e = pair.second;
     if (e.expected) continue;
     if (e.kind != model::Kind::Requirement && e.kind != model::Kind::Constraint && e.kind != model::Kind::UseCase) continue;
-    Requirement r;
+    drift::core::scene::Requirement r;
     r.id = e.id;
     r.kind = e.kind == model::Kind::Requirement ? "requirement" : e.kind == model::Kind::Constraint ? "constraint" : "usecase";
     if (e.kind == model::Kind::UseCase) {  // its contract and its outcomes (DS-77)
@@ -43,7 +43,9 @@ void TraceLayer::requirements(SceneDocument& out_document) {
         if (other.kind == model::Kind::Outcome) r.outcomes.push_back({other.name, other.field("returns"), other.field("text")});
       }
       std::stable_sort(r.outcomes.begin(), r.outcomes.end(),
-                       [](const Outcome& a, const Outcome& b) { return a.name == "default" && b.name != "default"; });
+                       [](const drift::core::scene::Outcome& a, const drift::core::scene::Outcome& b) {
+                         return a.name == "default" && b.name != "default";
+                       });
     }
     r.title = e.field("title");
     r.status = e.field("status");
@@ -55,11 +57,11 @@ void TraceLayer::requirements(SceneDocument& out_document) {
 }
 
 // every verification, with the tests it names
-void TraceLayer::verifications(SceneDocument& out_document) {
+void TraceLayer::verifications(drift::core::scene::SceneDocument& out_document) {
   for (const auto& pair : model_.entities()) {
     const model::Entity& e = pair.second;
     if (e.expected || e.kind != model::Kind::Verification) continue;
-    Verification v;
+    drift::core::scene::Verification v;
     v.id = e.id;
     v.title = e.field("title");
     v.status = e.field("status");
@@ -81,7 +83,7 @@ void TraceLayer::verifications(SceneDocument& out_document) {
 }
 
 // what each refines, binds, realises and proves, and the nodes that answer to it
-void TraceLayer::answers(SceneDocument& out_document) const {
+void TraceLayer::answers(drift::core::scene::SceneDocument& out_document) const {
   for (const auto& r : model_.index().ofKinds({"refines", "inherits", "satisfies", "realises", "verifies", "constrained-by"})) {
     if ((r.kind == "refines" || r.kind == "inherits") && at_.count(r.from)) {  // or the use case it specialises
       out_document.requirements[at_.at(r.from)].parent = r.to;

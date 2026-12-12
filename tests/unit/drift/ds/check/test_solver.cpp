@@ -70,7 +70,8 @@ TEST_F(TestSolver, ARelationBindsWhatItJoins) {
   drift::ds::check::Facts facts(model, metamodel);
   facts.index();
   const drift::ds::check::Solver solver(facts);
-  const auto answers = named(solver, {literal(LiteralForm::Relation, "inherits", {{"x", true}, {"y", true}})});
+  const auto answers = named(solver, {literal(LiteralForm::Relation, "inherits",
+                                              {{"x", drift::ds::model::TermKind::Variable}, {"y", drift::ds::model::TermKind::Variable}})});
   ASSERT_EQ(answers.size(), 1u);
   EXPECT_EQ(answers[0], (std::vector<std::pair<std::string, std::string>>{{"x", "p@m::A"}, {"y", "p@m::B"}}));
 }
@@ -81,8 +82,10 @@ TEST_F(TestSolver, ANegationTestsWhatAPositiveLiteralBound) {
   facts.record("p@m::r", "B", "p@m::B");  // the name the rule writes, as the validator resolved it
   const drift::ds::check::Solver solver(facts);
   // the classes that do not inherit B: B itself
-  const auto answers = named(solver, {literal(LiteralForm::Kind, "class", {{"c", true}}),
-                                      literal(LiteralForm::Relation, "inherits", {{"c", true}, {"B", false}}, true)});
+  const auto answers =
+      named(solver, {literal(LiteralForm::Kind, "class", {{"c", drift::ds::model::TermKind::Variable}}),
+                     literal(LiteralForm::Relation, "inherits",
+                             {{"c", drift::ds::model::TermKind::Variable}, {"B", drift::ds::model::TermKind::Entity}}, true)});
   ASSERT_EQ(answers.size(), 1u);
   EXPECT_EQ(answers[0], (std::vector<std::pair<std::string, std::string>>{{"c", "p@m::B"}}));
 }
@@ -93,11 +96,38 @@ TEST_F(TestSolver, ADefinitionAnswersWhatIsDerivedForIt) {
   facts.record("p@m::r", "call:d", "p@m::d");
   facts.derive("p@m::d", {&kA});
   const drift::ds::check::Solver solver(facts);
-  const auto answers = named(solver, {literal(LiteralForm::Call, "d", {{"x", true}})});
+  const auto answers = named(solver, {literal(LiteralForm::Call, "d", {{"x", drift::ds::model::TermKind::Variable}})});
   ASSERT_EQ(answers.size(), 1u);
   EXPECT_EQ(answers[0], (std::vector<std::pair<std::string, std::string>>{{"x", "p@m::A"}}));
   EXPECT_TRUE(drift::ds::check::Solver::compares(LiteralForm::Less));
   EXPECT_FALSE(drift::ds::check::Solver::compares(LiteralForm::Equal));
+}
+
+/// DS-1116: the solver keeps what it compiles by the body's address, and a body freed leaves its address to the next. A
+/// body written where another was is answered as itself: the address made the same on purpose, one body assigned over
+/// the other, so no allocator decides whether the test sees the reuse (DS-1113's case in driftdomain).
+TEST_F(TestSolver, AnswersABodyWrittenWhereAnotherWasAsThatBody) {
+  drift::ds::check::Facts facts(model, metamodel);
+  facts.index();
+  facts.record("p@m::r", "B", "p@m::B");
+  const drift::ds::check::Solver solver(facts);
+  std::vector<drift::ds::model::Literal> body;  // the one place every body below is written in
+  const auto count = [&](std::vector<drift::ds::model::Literal> written) {
+    body = std::move(written);
+    drift::ds::model::Formula formula;
+    formula.where = body;
+    const drift::ds::check::Variables variables(formula);
+    return solver.solve("p@m::r", body, variables, std::vector<const std::string*>(variables.size(), nullptr), false).size();
+  };
+  const drift::ds::model::Term c{"c", drift::ds::model::TermKind::Variable};
+  const drift::ds::model::Term x{"x", drift::ds::model::TermKind::Variable};
+  EXPECT_EQ(count({literal(LiteralForm::Kind, "class", {c})}), 2u);
+  // more literals than the body before: read past what was compiled for it
+  EXPECT_EQ(count({literal(LiteralForm::Kind, "class", {c}), literal(LiteralForm::Relation, "inherits", {c, x})}), 1u);
+  // as many literals, another one: what was compiled for the one before answered
+  EXPECT_EQ(count({literal(LiteralForm::Kind, "class", {c}),
+                   literal(LiteralForm::Relation, "inherits", {c, {"B", drift::ds::model::TermKind::Entity}}, true)}),
+            1u);
 }
 
 /// DS-707: solved selectively, a body gives the same answers, and a literal that reads a field of a variable waits until
@@ -116,8 +146,11 @@ TEST_F(TestSolver, ASelectiveSolveGivesTheSameAnswersAndWaitsForWhatAFieldReads)
   facts.index();
   const drift::ds::check::Solver solver(facts);
   const std::vector<drift::ds::model::Literal> body{
-      literal(LiteralForm::Equal, "", {{"c", true, false, "status"}, {"\"open\"", false, true}}),
-      literal(LiteralForm::Kind, "class", {{"c", true}}), literal(LiteralForm::Relation, "inherits", {{"c", true}, {"x", true}})};
+      literal(LiteralForm::Equal, "",
+              {{"c", drift::ds::model::TermKind::Variable, "status"}, {"\"open\"", drift::ds::model::TermKind::Value}}),
+      literal(LiteralForm::Kind, "class", {{"c", drift::ds::model::TermKind::Variable}}),
+      literal(LiteralForm::Relation, "inherits",
+              {{"c", drift::ds::model::TermKind::Variable}, {"x", drift::ds::model::TermKind::Variable}})};
   drift::ds::model::Formula formula;
   formula.where = body;
   const drift::ds::check::Variables variables(formula);
@@ -127,8 +160,10 @@ TEST_F(TestSolver, ASelectiveSolveGivesTheSameAnswersAndWaitsForWhatAFieldReads)
   ASSERT_EQ(answers.size(), 1u);
   EXPECT_EQ(answers[0], (std::vector<std::pair<std::string, std::string>>{{"c", "p@m::C"}, {"x", "p@m::B"}}));
   // the same answers as the solve in written order, for a body whose first literal binds what the others read
-  const std::vector<drift::ds::model::Literal> plain{literal(LiteralForm::Kind, "class", {{"c", true}}),
-                                                     literal(LiteralForm::Relation, "inherits", {{"c", true}, {"x", true}})};
+  const std::vector<drift::ds::model::Literal> plain{
+      literal(LiteralForm::Kind, "class", {{"c", drift::ds::model::TermKind::Variable}}),
+      literal(LiteralForm::Relation, "inherits",
+              {{"c", drift::ds::model::TermKind::Variable}, {"x", drift::ds::model::TermKind::Variable}})};
   drift::ds::model::Formula two;
   two.where = plain;
   const drift::ds::check::Variables both(two);

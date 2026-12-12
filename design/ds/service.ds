@@ -83,7 +83,7 @@ module ds {
   interface see-design {
     kind: library
     transport: in process, linked
-    operation viewer(model: model::Model) -> scene::SceneDocument : UC-00002-2 {
+    operation viewer(model: model::Model) -> driftcore@drift@core::scene::SceneDocument : UC-00002-2 {
       @requirement REQ-00261-1
     }
   }
@@ -379,7 +379,7 @@ module ds {
       - refs metamodel_: model::Metamodel
       - owns look_: render::Look                       // the style and notation its drawings are measured and drawn in (DS-393, DS-647)
       + SeeDesign(metamodel: model::Metamodel)
-      + viewer(model: model::Model) -> scene::SceneDocument
+      + viewer(model: model::Model) -> driftcore@drift@core::scene::SceneDocument
       + diagram(model: model::Model, name: std::string) -> std::optional<driftcore@drift@core::render::IrDocument>   // the IR as a value; none when no such diagram (DS-418)
       + unread(model: model::Model, name: std::string, workspace: std::string) -> std::string   // what it reads that did not read whole (DS-433); "" when it read whole
       + name() -> std::string
@@ -393,6 +393,9 @@ module ds {
       - page(model: model::Model, request: Request, sink: driftcore@drift@core::emit::ISink) -> Outcome fails BadRequest, NotImplemented, std::logic_error   // the viewer's page, a verbatim text
       - report(model: model::Model, request: Request, sink: driftcore@drift@core::emit::ISink) -> Outcome {   // the report, every diagram drawn (DS-197)
         @requirement REQ-00971-1
+      }
+      - table(model: model::Model, format: std::string, request: Request, sink: driftcore@drift@core::emit::ISink) -> Outcome {   // csv or md: the requirements of a selection (DS-195)
+        @requirement REQ-01512-1
       }
       - drawn(model: model::Model, format: std::string, request: Request, sink: driftcore@drift@core::emit::ISink) -> Outcome fails BadRequest, NotImplemented, std::invalid_argument, std::logic_error
       - static steps(walk: model::Walkthrough) -> std::string   // a walkthrough as text: its steps, numbered (DS-857)
@@ -431,6 +434,7 @@ module ds {
       @interface play-design
       @requirement REQ-00261-1
       @requirement REQ-00830-1
+      @requirement REQ-01550-1
       - refs metamodel_: model::Metamodel
       - owns look_: render::Look
       + PlayDesign(metamodel: model::Metamodel)
@@ -438,7 +442,7 @@ module ds {
       + needs(bound: model::Model, request: Request) -> check::Selection
       + run(model: model::Model, request: Request, sink: driftcore@drift@core::emit::ISink) -> Outcome fails BadRequest, driftcore@drift@core::emit::NotImplemented
       - manual(topic: std::string, sink: driftcore@drift@core::emit::ISink) -> void
-      - artefacts(model: model::Model, sink: driftcore@drift@core::emit::ISink) -> void
+      - artefacts(model: model::Model, sink: driftcore@drift@core::emit::ISink) -> void   // the requirements table's rows, in format::RequirementOrder's order with their depth (DS-270)
       - diagrams(model: model::Model, width: int, sink: driftcore@drift@core::emit::ISink) -> void
       - walkthroughs(model: model::Model, sink: driftcore@drift@core::emit::ISink) -> void {   // each step as the viewer's player plays it (DS-696)
         @requirement REQ-00347-1
@@ -508,7 +512,7 @@ module ds {
     // written into a sink of their own, and the page, written whole, is handed to the sink lent as it is
     sequence SeeDesign::page {
       local query: query::IQuery
-      local html: driftcore@drift@core::format::IFormat<scene::SceneDocument>   // the page FormatFactory finds by name
+      local html: driftcore@drift@core::format::IFormat<driftcore@drift@core::scene::SceneDocument>   // the page FormatFactory finds by name
       -> request.lines(focus) -> framed
       opt framed on a diagram / framed {
         -> query::QueryFactory::of(model, metamodel_) -> query

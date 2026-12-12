@@ -1,0 +1,39 @@
+// DS-596: what the generated E-MSG-ARITY reads, so identity covers each way a call's count is said: exactly one
+// parameter, many, none; a range when some have a default, below it and above it, and a call inside it; a free
+// function; a static method called on its class; a member reached through a base; and members that are not
+// operations (an attribute, through a participant, self and the class), which a message may name
+package pa {
+  module m {
+    class Base {
+      + inherited(a: int, b: int) -> int
+    }
+    class Board : Base {
+      + one(a: int) -> int
+      + two(a: int, b: int) -> int
+      + none() -> int
+      + ranged(a: int, b: int = 1, c: int = 2) -> int
+      + static make(a: int) -> Board
+      + key: int
+      + reads() -> int
+    }
+    sequence Board::reads {
+      -> key(1)
+    }
+    function free(a: int) -> int
+    function caller(board: Board) -> int
+    sequence caller {
+      -> board.one()
+      -> board.one(1, 2)
+      -> board.two(1)
+      -> board.none(1)
+      -> board.ranged()
+      -> board.ranged(1)
+      -> board.ranged(1, 2, 3, 4)
+      -> board.inherited(1)
+      -> free(1, 2)
+      -> Board::make(1, 2)
+      -> board.key(1)
+      -> Board::key(1)
+    }
+  }
+}

@@ -7,10 +7,11 @@
 #include <string>
 
 #include "drift/core/emit/JsonSink.hpp"
+#include "drift/core/viewer/ViewerPage.hpp"
 #include "drift/ds/format/DescriptionFactory.hpp"
-#include "drift/ds/format/ViewerPage.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
+#include "drift/ds/scene/ModelIdentities.hpp"
 #include "drift/ds/scene/Scene.hpp"
 
 namespace {
@@ -33,7 +34,7 @@ class TestScene : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
-  std::map<std::string, drift::ds::scene::Node> byId;
+  std::map<std::string, drift::core::scene::Node> byId;
 
   void SetUp() override {
     model.declare(entity(Kind::Package, "p", "p", ""));
@@ -110,7 +111,7 @@ TEST_F(TestSceneDocument, TheWorldHoldsEveryNodeInBothVariants) {
 
 TEST_F(TestScene, TheDocumentIsCompactAndSaysHowToReadItself) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
-  const drift::ds::scene::SceneDocument document = drift::ds::scene::Scene(model, metamodel).build();
+  const drift::core::scene::SceneDocument document = drift::ds::scene::Scene(model, metamodel).build();
   drift::ds::format::DescriptionFactory::scene(document)->describe(sink);
   const auto doc = nlohmann::json::parse(sink.result());
   EXPECT_EQ(doc["version"], 2);
@@ -134,7 +135,8 @@ TEST_F(TestScene, TheDocumentIsCompactAndSaysHowToReadItself) {
 
 TEST_F(TestScene, ThePageIsTheViewerWithTheSceneAndTheTitleInside) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
-  const std::string page = drift::ds::format::ViewerPage().write(drift::ds::scene::Scene(model, metamodel).build(), {"a<b"}, sink);
+  const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())
+                               .write(drift::ds::scene::Scene(model, metamodel).build(), {"a<b"}, sink);
   EXPECT_EQ(page.rfind("<!doctype html>", 0), 0u);
   EXPECT_NE(page.find("<canvas"), std::string::npos);
   const auto at = page.find("const PACKED='") + std::string("const PACKED='").size();
@@ -151,7 +153,7 @@ class TestLink : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
-  std::vector<drift::ds::scene::Link> links;
+  std::vector<drift::core::scene::Link> links;
 
   void SetUp() override {
     model.declare(entity(Kind::Package, "p", "p", ""));
@@ -171,7 +173,7 @@ class TestLink : public ::testing::Test {
     links = drift::ds::scene::Scene(model, metamodel).build().links;
   }
 
-  const drift::ds::scene::Link* link(const std::string& kind) const {
+  const drift::core::scene::Link* link(const std::string& kind) const {
     for (const auto& l : links)
       if (l.kind == kind) return &l;
     return nullptr;
@@ -218,7 +220,7 @@ class TestTour : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
-  drift::ds::scene::SceneDocument doc;
+  drift::core::scene::SceneDocument doc;
 
   static Entity message(const std::string& sequence, int order, const std::string& op, const std::string& expands) {
     Entity m = entity(Kind::Message, sequence + "::m" + std::to_string(order), op, sequence);
@@ -289,7 +291,7 @@ class TestRequirement : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
-  drift::ds::scene::SceneDocument doc;
+  drift::core::scene::SceneDocument doc;
 
   void SetUp() override {
     model.declare(entity(Kind::Package, "p", "p", ""));
@@ -312,7 +314,7 @@ class TestRequirement : public ::testing::Test {
     doc = drift::ds::scene::Scene(model, metamodel).build();
   }
 
-  const drift::ds::scene::Requirement& requirement(const std::string& id) const {
+  const drift::core::scene::Requirement& requirement(const std::string& id) const {
     return *std::find_if(doc.requirements.begin(), doc.requirements.end(), [&](const auto& r) { return r.id == id; });
   }
 };

@@ -129,7 +129,7 @@ TEST_F(TestTextOfADesign, TheAnswersOfEveryQuestionAsTextAreWhatDsQueryPrinted) 
 
 TEST_F(TestTextOfADesign, EveryOtherDocumentOfADesignHandedToTheTextSinkFailsNamingIt) {
   const Loaded& loaded = workspaces().front();
-  const drift::ds::scene::SceneDocument scene = drift::ds::scene::Scene(loaded.workspace->model(), metamodel()).build();
+  const drift::core::scene::SceneDocument scene = drift::ds::scene::Scene(loaded.workspace->model(), metamodel()).build();
   const drift::ds::render::IrExport ir(loaded.workspace->model(), metamodel());
   ASSERT_FALSE(ir.diagrams().empty());
   const drift::core::render::IrDocument diagram = *ir.document(ir.diagrams().front());  // the IR as a document (DS-458)

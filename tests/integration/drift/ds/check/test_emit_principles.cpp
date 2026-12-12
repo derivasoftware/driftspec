@@ -30,16 +30,16 @@ TEST_F(TestEmitPrinciples, TheDesignOfDsKeepsTheRulesOfEmit) {
 TEST_F(TestEmitPrinciples, ADescriptionThatHandsTwoVerbatimTextsIsTold) {
   const std::vector<std::string> twice =
       broken({{"ds/format.ds", "  module format {",
-               "    sequence SceneDescription::say {\n      -> out_sink.verbatim(drawing)\n      -> out_sink.verbatim(again)\n    }\n"}});
+               "    sequence ReportDescription::say {\n      -> out_sink.verbatim(drawing)\n      -> out_sink.verbatim(again)\n    }\n"}});
   EXPECT_TRUE(has(twice, verbatimOnce));
-  const std::vector<std::string> once =
-      broken({{"ds/format.ds", "  module format {", "    sequence SceneDescription::say {\n      -> out_sink.verbatim(drawing)\n    }\n"}});
+  const std::vector<std::string> once = broken(
+      {{"ds/format.ds", "  module format {", "    sequence ReportDescription::say {\n      -> out_sink.verbatim(drawing)\n    }\n"}});
   EXPECT_FALSE(has(once, verbatimOnce));
 }
 
 TEST_F(TestEmitPrinciples, AFormatLentTheJsonSinkIsTold) {
   const std::vector<std::string> rules =
-      broken({{"ds/format.ds", "    class SceneDescription : driftcore@drift@core::format::ADescription {",
+      broken({{"ds/format.ds", "    class ReportDescription : driftcore@drift@core::format::ADescription {",
                "      + dump(out_sink: driftcore@drift@core::emit::JsonSink) -> void\n"}});
   EXPECT_TRUE(has(rules, throughInterface));
 }
@@ -69,7 +69,7 @@ TEST_F(TestEmitPrinciples, ADoorThatBuildsTheJsonSinkIsTold) {
 
 TEST_F(TestEmitPrinciples, ASinkThatKnowsTheModelIsTold) {
   const std::vector<std::string> rules =
-      broken({{"ds/emit.ds", "        class JsonSink : ISink {", "          - refs model_: driftspec@drift@ds::model::Model\n"}});
+      broken({{"driftcore:ds/emit.ds", "    class JsonSink : ISink {", "      - refs model_: driftspec@drift@ds::model::Model\n"}});
   EXPECT_TRUE(has(rules, emitAlone));
   EXPECT_FALSE(has(rules, throughInterface));
 }

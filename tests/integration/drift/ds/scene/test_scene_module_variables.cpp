@@ -29,7 +29,7 @@ class TestSceneModuleVariables : public ::testing::Test {
     doc = drift::ds::scene::Scene(model, metamodel).build();
   }
   /// The node of that identity, or none.
-  const drift::ds::scene::Node* node(const std::string& id) const {
+  const drift::core::scene::Node* node(const std::string& id) const {
     for (const auto& n : doc.nodes)
       if (n.id == id) return &n;
     return nullptr;
@@ -44,7 +44,7 @@ class TestSceneModuleVariables : public ::testing::Test {
 
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
-  drift::ds::scene::SceneDocument doc;
+  drift::core::scene::SceneDocument doc;
 };
 
 TEST_F(TestSceneModuleVariables, AModuleWithTwoVariablesHasOneVariablesBoxWithTwoRowsAsWritten) {
@@ -56,7 +56,7 @@ TEST_F(TestSceneModuleVariables, AModuleWithTwoVariablesHasOneVariablesBoxWithTw
       "    + NAMES: list[str] = None\n"
       "  }\n"
       "}\n");
-  const drift::ds::scene::Node* box = node("p@m#variables");
+  const drift::core::scene::Node* box = node("p@m#variables");
   ASSERT_NE(box, nullptr);
   EXPECT_EQ(box->kind, "unit");
   EXPECT_EQ(box->parent, "p@m");

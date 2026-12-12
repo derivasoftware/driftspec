@@ -1,0 +1,7 @@
+--help  # a new verb, delta, is listed
+manual  # the index lists the new verb
+manual --json  # the same index, as JSON
+manual commands  # the commands page gains ds delta match with its exit codes
+manual commands --json  # the same page, as JSON
+manual skill  # the skill page lists every verb, delta among them
+manual skill --json  # the same page, as JSON

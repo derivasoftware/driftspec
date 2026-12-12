@@ -4,6 +4,7 @@
 #include <map>
 #include <set>
 #include <sstream>
+#include <utility>
 #include <vector>
 
 #include "Shared.hpp"
@@ -28,12 +29,11 @@ std::vector<std::string> InterfaceContracts::needs() const {
 }
 
 InterfaceContracts::InterfaceContracts(const Context& context)
-    : context_(&context), model_(&context.model()), metamodel_(&context.metamodel()), resolver_(&context.resolver()) {}
+    : context_(&context), model_(&context.model()), metamodel_(&context.metamodel()) {}
 
 std::vector<drift::core::finding::Finding> InterfaceContracts::check() {
   found_.clear();
-  checkInterfaces();
-  checkRealisations();
+  checkInterfaces();  // W-INTERFACE-SIGNATURE is StructureChecks', generated (DS-958)
   std::vector<drift::core::finding::Finding> out;
   out.swap(found_);
   return out;
@@ -75,11 +75,8 @@ void InterfaceContracts::checkInterfaces() {
       if (subject && subject->kind == model::Kind::Class) checkStates(e);
     }
     if (e.kind != model::Kind::Operation) continue;
+    // W-OPERATION-NO-BEHAVIOUR is StructureChecks', generated (DS-1110)
     const std::string behaviour = model::Identity(e.id).sequence().text();
-    if (!model_->find(behaviour)) {
-      found_.push_back(context_->metamodel().finding(model::Code::W_OPERATION_NO_BEHAVIOUR,
-                                                     e.id + " has no sequence that says how it is handled", e.location, e.id));
-    }
     for (const auto& field : e.fields) {
       if (field.first.rfind("exit ", 0) != 0) continue;
       const std::string code = field.first.substr(5);
@@ -101,40 +98,8 @@ void InterfaceContracts::checkInterfaces() {
         found_.push_back(context_->metamodel().finding(
             model::Code::W_OUTCOME_MISMATCH,
             e.id + " promises exit " + code + " on '" + field.second + "', and that trace ends in " + outcome, e.location, e.id));
+        found_.back() = context_->bound(std::move(found_.back()), {id});  // the scenario whose trace it reads (DS-1121)
       }
-    }
-  }
-}
-
-// A class that realises an interface and declares one of its operations declares it with the same
-// signature: two written facts that must agree (DS-215). What the class does not declare is no finding.
-void InterfaceContracts::checkRealisations() {
-  // a type as the idea it commits to: no qualifiers and no spaces; the rest is the code's text (DS-18)
-  const auto idea = [](const std::string& text) {
-    std::string out = model::WrittenType(text).unqualified();
-    out.erase(std::remove_if(out.begin(), out.end(), [](unsigned char c) { return std::isspace(c) != 0; }), out.end());
-    return out;
-  };
-  const auto signature = [&idea](const model::Entity& e) {
-    std::string out = "(";
-    for (size_t i = 0; i < e.params.size(); ++i) out += (i ? ", " : "") + idea(e.params[i].type);
-    const auto returns = e.fields.find("returns");
-    return out + ") -> " + idea(returns == e.fields.end() ? "" : returns->second);
-  };
-  for (const auto& r : model_->index().ofKind("realises")) {
-    const model::Entity* cls = model_->find(r.from);
-    const model::Entity* iface = model_->find(r.to);
-    if (!cls || !iface || cls->kind != model::Kind::Class || iface->kind != model::Kind::Interface || iface->expected) continue;
-    for (const auto& id : model_->index().members(iface->id)) {
-      const model::Entity* op = model_->find(id);
-      if (!op || op->kind != model::Kind::Operation) continue;
-      const model::Entity* method = resolver_->member(cls->id, op->name);
-      if (!method || method->kind != model::Kind::Method) continue;
-      if (signature(*method) == signature(*op)) continue;
-      found_.push_back(context_->metamodel().finding(model::Code::W_INTERFACE_SIGNATURE,
-                                                     method->id + " takes and gives " + signature(*method) + ", and " + op->id +
-                                                         ", which " + cls->id + " realises, takes and gives " + signature(*op),
-                                                     method->location, method->id));
     }
   }
 }

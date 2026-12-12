@@ -28,6 +28,13 @@ void EntityLookup::forget() {
   source_ = 0;
 }
 
+EntityLookup::EntityLookup(const EntityLookup& /*other*/) {}
+
+EntityLookup& EntityLookup::operator=(const EntityLookup& /*other*/) {
+  forget();
+  return *this;
+}
+
 }  // namespace model
 }  // namespace ds
 }  // namespace drift

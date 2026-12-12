@@ -5,6 +5,7 @@
 #include <regex>
 #include <set>
 #include <sstream>
+#include <utility>
 #include <vector>
 
 #include "Shared.hpp"
@@ -199,6 +200,8 @@ void FailureCheck::checkOutcomes(const model::Entity& usecase, const std::set<st
                                                      usecase.id + "'s outcomes " + first->second->name + " and " + o->name +
                                                          " are both the end of " + failure + ": one failure ends in one outcome",
                                                      o->location, usecase.id));  // the sentence is about the use case's outcomes
+      found_.back() =
+          context_->bound(std::move(found_.back()), {first->second->id, o->id, failure});  // both outcomes, the failure (DS-1121)
     }
   }
 }

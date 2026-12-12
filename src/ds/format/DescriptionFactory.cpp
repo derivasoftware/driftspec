@@ -1,13 +1,15 @@
 #include "drift/ds/format/DescriptionFactory.hpp"
 
+#include "drift/core/viewer/SceneDescription.hpp"
 #include "drift/ds/format/Descriptions.hpp"
+#include "drift/ds/scene/ModelIdentities.hpp"
 
 namespace drift {
 namespace ds {
 namespace format {
 
-std::unique_ptr<drift::core::format::ADescription> DescriptionFactory::scene(const scene::SceneDocument& document) {
-  return std::make_unique<SceneDescription>(document);
+std::unique_ptr<drift::core::format::ADescription> DescriptionFactory::scene(const drift::core::scene::SceneDocument& document) {
+  return std::make_unique<drift::core::viewer::SceneDescription>(document, scene::ModelIdentities::shared());
 }
 
 std::unique_ptr<drift::core::format::ADescription> DescriptionFactory::report(const check::Report& report, const std::string& workspace) {

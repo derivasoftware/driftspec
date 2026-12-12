@@ -1,0 +1,44 @@
+package p {
+  requirement REQ-00001-1 {
+    status: draft
+    title: the rules and definitions a check of claims reads
+  }
+  module m {
+    class Alpha {
+    }
+    class Beta {
+    }
+  }
+  rule no-claim {
+    title: says nothing
+    @requirement REQ-00001-1
+    for class c in p@m
+  }
+  rule two-claims {
+    title: says two things that hold
+    @requirement REQ-00001-1
+    for class c in p@m
+    holds name(c) matches "^[A-Z]"
+    holds name(c) matches "^[A-Za-z]+$"
+  }
+  rule holds-and-never {
+    title: says one that holds and one that never
+    @requirement REQ-00001-1
+    for class c in p@m
+    holds name(c) matches "^[A-Z]"
+    never name(c) matches "^z"
+  }
+  rule one-claim-with-a-semicolon {
+    title: says one claim whose text has a semicolon in it
+    @requirement REQ-00001-1
+    for class c in p@m
+    holds name(c) matches "^[^;]+$"
+  }
+  definition no-case(x) {
+    title: says no case
+  }
+  definition one-case(x) {
+    title: says one case
+    if x is class
+  }
+}

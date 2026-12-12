@@ -344,6 +344,16 @@ main { flex: 1; display: flex; min-height: 0; }
 .pane svg .go-diagram:hover path { fill: var(--bg); }
 .reqtable { width: 100%; border-collapse: collapse; font: 12px/1.45 var(--sans); }
 .reqtable th { text-align: left; font: 600 10.5px var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); }
+.reqtable thead tr:first-child th { cursor: pointer; user-select: none; }
+.reqtable thead tr:first-child th:hover, .reqtable th.sorted { color: var(--fg); }
+.reqtable th .sort { display: inline-block; width: 10px; margin-left: 4px; font-size: 9px; }
+.pane h3 .count { margin-left: 8px; font: 11px var(--mono); color: var(--faint); }
+.reqtable thead { position: sticky; top: 0; z-index: 1; background: var(--panel); }
+.reqtable thead th { position: static; }
+.reqtable .filters th { padding: 0 8px 6px; }
+.reqtable .filters select { min-width: 84px; }
+.reqtable .filters input, .reqtable .filters select { width: 100%; box-sizing: border-box; font: 11.5px var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 5px; }
+.reqtable .filters input:focus, .reqtable .filters select:focus { outline: none; border-color: var(--rule); }
 .reqtable td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .reqtable tr:hover td { background: var(--soft); }
 .reqtable .rid { font: 12px var(--mono); white-space: nowrap; cursor: pointer; }
@@ -885,7 +895,7 @@ const UI = {
         leave: "Leave the lesson (restart it with the button beside the list)", close: "Close", next: "Done. Next:",
         last: "Done: that was the last lesson.",
         cont: "Continue", restart: "Restart the lesson", problems: "Problems", noProblems: "No problems.",
-        requirements: "Requirements", table: "table", cols: ["Id", "Title", "Status", "Level", "Satisfied by", "Proved by"], other: "ES",
+        requirements: "Requirements", table: "table", of: "of", cols: ["Id", "Title", "Status", "Level", "Satisfied by", "Proved by"], other: "ES",
         narrow: "For a better experience, open the editor on a large screen.", tabHome: "Home", tabDocs: "Docs", tabEditor: "Editor", openInEditor: "Open in the editor", go: "Open the editor",
         contact: "Contact", legal: "Legal notice", privacy: "Privacy",
         homeTitle: "Design specifications as code.",
@@ -911,7 +921,7 @@ const UI = {
         leave: "Dejar la lección (vuelve a empezarla con el botón junto a la lista)", close: "Cerrar", next: "Hecho. Siguiente:",
         last: "Hecho: era la última lección.",
         cont: "Continuar", restart: "Repetir la lección", problems: "Problemas", noProblems: "Sin problemas.",
-        requirements: "Requisitos", table: "tabla", cols: ["Id", "Título", "Estado", "Nivel", "Lo cumple", "Lo prueba"], other: "EN",
+        requirements: "Requisitos", table: "tabla", of: "de", cols: ["Id", "Título", "Estado", "Nivel", "Lo cumple", "Lo prueba"], other: "EN",
         narrow: "Para una mejor experiencia, abre el editor en una pantalla grande.", tabHome: "Inicio", tabDocs: "Docs", tabEditor: "Editor", openInEditor: "Abrir en el editor", go: "Abrir el editor",
         contact: "Contacto", legal: "Aviso legal", privacy: "Privacidad",
         homeTitle: "Especificaciones de diseño como código.",
@@ -1966,6 +1976,8 @@ function showStep(id, i, still) {
 }
 
 // ---- the requirements as a table: a view of its own, beside the diagrams -----------------
+// the rows come ordered from the engine (DS-270); a header sorts by its column, up, down, then back to that order, and
+// the row under the headers filters each column: what a column holds, or for status and level one of its values
 function paintTable(rows) {
   const id = "table:requirements";
   let p = state.panes.get(id);
@@ -1974,6 +1986,11 @@ function paintTable(rows) {
     p = makePane(ui("requirements"));
     p.kind.textContent = ui("table");
     p.kind_ = "table";
+    p.count = document.createElement("span");
+    p.count.className = "count";
+    p.kind.after(p.count);
+    p.sort = { col: -1, dir: 1 };
+    p.filters = [];
     state.panes.set(id, p);
     p.el.querySelector("h3 button").onclick = () => setSolo(state.solo === id ? null : id);
     p.el.querySelector("h3 .name").onclick = null;
@@ -1982,31 +1999,90 @@ function paintTable(rows) {
   const key = JSON.stringify(rows);
   if (p.svg === key) return;
   p.svg = key;
-  const byId = new Map(rows.map((r) => [r.id, r]));
-  const order = { requirement: 0, usecase: 1, constraint: 2 };
-  const sorted = (list) => list.sort((a, b) => (order[a.kind] - order[b.kind]) || a.id.localeCompare(b.id));
-  const kids = new Map();
-  for (const r of rows) {
-    const parent = byId.has(r.parent) ? r.parent : "";
-    if (!kids.has(parent)) kids.set(parent, []);
-    kids.get(parent).push(r);
+  p.rows = rows;
+  const short = (id) => id.split(/::|@/).pop();
+  // what each column holds of a row, as its filter and its sort read it
+  const links = (ids) => (ids.length ? ids.map(short).join(" ") : "none");  // as the cell shows it
+  p.cells = (r) => [r.id, r.title, r.status || "", r.level || "", links(r.keptBy), links(r.provedBy)];
+  const picks = new Set([2, 3]);  // status and level: a few values each, picked from a list
+  const head = ui("cols").map((c, i) => `<th data-col="${i}">${c}<span class="sort"></span></th>`).join("");
+  const filter = ui("cols").map((c, i) => {
+    if (!picks.has(i)) return `<th><input type="search" data-col="${i}" aria-label="${escapeHtml(c)}"></th>`;
+    const values = [...new Set(rows.map((r) => p.cells(r)[i]).filter(Boolean))].sort((a, b) => order(i, a, b));
+    return `<th><select data-col="${i}" aria-label="${escapeHtml(c)}"><option value=""></option>${values.map((v) => `<option>${escapeHtml(v)}</option>`).join("")}</select></th>`;
+  }).join("");
+  p.body.innerHTML = `<table class="reqtable"><thead><tr>${head}</tr><tr class="filters">${filter}</tr></thead><tbody></tbody></table>`;
+  for (const el of p.body.querySelectorAll(".filters [data-col]")) {
+    const i = +el.dataset.col;
+    if (el.tagName === "SELECT" && p.filters[i] && ![...el.options].some((o) => o.value === p.filters[i])) p.filters[i] = "";  // a value no row has now
+    el.value = p.filters[i] || "";
+    el.addEventListener("input", () => { freeze(p); p.filters[i] = el.value; paintRows(p); });
   }
+  for (const th of p.body.querySelectorAll("thead tr:first-child th")) th.addEventListener("click", () => {
+    const i = +th.dataset.col;
+    freeze(p);
+    p.sort = p.sort.col !== i ? { col: i, dir: 1 } : p.sort.dir === 1 ? { col: i, dir: -1 } : { col: -1, dir: 1 };
+    paintRows(p);
+  });
+  p.frozen = false;  // new rows: their widths are measured again
+  paintRows(p);
+}
+
+// the columns keep the widths the whole table takes in the engine's order: a sort, a filter or an arrow moves none of
+// them (w2:pC); measured where it is seen, at the first sort or filter, as shares of the table, so it still fits its pane
+function freeze(p) {
+  if (p.frozen) return;
+  const table = p.body.querySelector("table");
+  paintRows(p, true);
+  const total = table.getBoundingClientRect().width;
+  if (!total) return;
+  const ths = [...table.querySelectorAll("thead tr:first-child th")];
+  const shares = ths.map((th) => (100 * th.getBoundingClientRect().width) / total);
+  table.style.tableLayout = "fixed";
+  ths.forEach((th, i) => { th.style.width = shares[i].toFixed(2) + "%"; });
+  p.frozen = true;
+  paintRows(p);
+}
+
+// how two cells of a column compare: status in its lifecycle, anything else as text with its numbers as numbers
+const LIFECYCLE = ["draft", "approved", "obsolete"];
+function order(col, a, b) {
+  if (col === 2) {
+    const at = (v) => (LIFECYCLE.includes(v) ? LIFECYCLE.indexOf(v) : LIFECYCLE.length);
+    if (at(a) !== at(b)) return at(a) - at(b);
+  }
+  return a.localeCompare(b, undefined, { numeric: true });
+}
+
+// the table's body: every row in the engine's order with its tree, or the rows its filters keep, sorted by a column or not, flat
+function paintRows(p, whole = false) {
   const short = (id) => id.split(/::|@/).pop();
   const link = (id) => `<a data-go="${escapeHtml(id)}" title="${escapeHtml(id)}">${escapeHtml(short(id))}</a>`;
-  const lines = [];
-  const walk = (parent, depth) => {
-    for (const r of sorted(kids.get(parent) || [])) {
-      const kept = r.keptBy.length ? r.keptBy.map(link).join("") : `<span class="${r.kind === "constraint" ? "none" : "missing"}">none</span>`;
-      const proved = r.provedBy.length ? r.provedBy.map(link).join("") : `<span class="none">none</span>`;
-      lines.push(`<tr><td class="rid" data-go="${escapeHtml(r.id)}" style="padding-left:${8 + depth * 16}px"><span class="shape k-${r.kind}"></span>${escapeHtml(r.id)}</td>
+  const wanted = whole ? [] : p.filters.map((f, i) => [i, (f || "").trim().toLowerCase()]).filter(([, f]) => f);
+  const exact = new Set([2, 3]);
+  let shown = p.rows.filter((r) => {
+    const cells = p.cells(r).map((c) => c.toLowerCase());
+    return wanted.every(([i, f]) => (exact.has(i) ? cells[i] === f : cells[i].includes(f)));
+  });
+  const sorted = !whole && p.sort.col >= 0, flat = sorted || wanted.length > 0;  // the tree only as the engine gives it whole
+  if (sorted) {
+    const text = (r) => p.cells(r)[p.sort.col];
+    shown = shown.slice().sort((a, b) => p.sort.dir * order(p.sort.col, text(a), text(b)));
+  }
+  for (const th of p.body.querySelectorAll("thead tr:first-child th")) {
+    const on = sorted && +th.dataset.col === p.sort.col;
+    th.classList.toggle("sorted", on);
+    th.querySelector(".sort").textContent = on ? (p.sort.dir === 1 ? "▲" : "▼") : "";
+  }
+  p.count.textContent = wanted.length ? `${shown.length} ${ui("of")} ${p.rows.length}` : "";
+  p.body.querySelector("tbody").innerHTML = shown.map((r) => {
+    const kept = r.keptBy.length ? r.keptBy.map(link).join("") : `<span class="${r.kind === "constraint" ? "none" : "missing"}">none</span>`;
+    const proved = r.provedBy.length ? r.provedBy.map(link).join("") : `<span class="none">none</span>`;
+    return `<tr><td class="rid" data-go="${escapeHtml(r.id)}" style="padding-left:${8 + (flat ? 0 : r.depth) * 16}px"><span class="shape k-${r.kind}"></span>${escapeHtml(r.id)}</td>
         <td>${escapeHtml(r.title)}</td><td class="status ${escapeHtml(r.status)}">${escapeHtml(r.status || "")}</td>
-        <td class="level">${escapeHtml(r.level || "")}</td><td class="links">${kept}</td><td class="links">${proved}</td></tr>`);
-      walk(r.id, depth + 1);
-    }
-  };
-  walk("", 0);
-  p.body.innerHTML = `<table class="reqtable"><thead><tr>${ui("cols").map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${lines.join("")}</tbody></table>`;
-  for (const el of p.body.querySelectorAll("[data-go]")) el.addEventListener("click", () => reveal(el.dataset.go));
+        <td class="level">${escapeHtml(r.level || "")}</td><td class="links">${kept}</td><td class="links">${proved}</td></tr>`;
+  }).join("");
+  for (const el of p.body.querySelectorAll("tbody [data-go]")) el.addEventListener("click", () => reveal(el.dataset.go));
 }
 
 // ---- relations at rest and lit: drawings.js (DS-491), the one script every page shows ds's drawings with ----
