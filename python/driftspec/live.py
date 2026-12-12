@@ -20,9 +20,10 @@ panel: the routes it calls, the events it receives and the shape of the state. N
 are kept in <workspace>/.driftspec/live.json, beside the design and never in it.
 """
 
-# The session is in four modules beside this one: live_session (the session and its contract), live_page
-# (the page around the viewer), live_http (the routes and the server) and live_mcp (the client side and
-# the MCP tools). This one is the command line, and it keeps every name a caller imports from driftspec.live.
+# The session is driftcore's (drift_core.live, DS-1071/DS-1072): live_session (the session and its contract),
+# live_page (the page around the viewer), live_http (the routes and the server) and live_mcp (the client side and
+# the MCP tools), following the tool engine.tool names. ds names itself there; this one is ds's command line, and it
+# keeps every name a caller imports from driftspec.live.
 
 from __future__ import annotations
 
@@ -30,11 +31,14 @@ import json
 import sys
 
 import driftspec
-from driftspec.live_contract import LIVE, Operation
-from driftspec.live_http import browser_open, handler_for, serve
-from driftspec.live_mcp import TOOLS, call, mcp, tool
-from driftspec.live_page import SHELL
-from driftspec.live_session import CONTRACT, PORT, STATE, Live
+from drift_core.live import engine
+from drift_core.live.live_contract import LIVE, Operation
+from drift_core.live.live_http import browser_open, handler_for, serve
+from drift_core.live.live_mcp import TOOLS, call, mcp, tool
+from drift_core.live.live_page import SHELL
+from drift_core.live.live_session import CONTRACT, PORT, STATE, Live
+
+engine.tool = driftspec  # the session follows ds (DS-1072)
 
 __all__ = ["CONTRACT", "PORT", "SHELL", "STATE", "TOOLS", "Live", "browser_open", "call", "handler_for", "main", "mcp",
            "serve", "tool"]

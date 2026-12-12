@@ -8,7 +8,8 @@ the theme's writer for that page writes (ds_theme <page>). The values live once,
     python3 tools/theme.py --ds-theme build/ds_theme --viewer-dir <driftcore>/viewer --check    # every region as the theme writes it, or exit 1
     python3 tools/theme.py --ds-theme build/ds_theme --viewer-dir <driftcore>/viewer --write    # rewrite every region from the theme
 
-The viewer's files are driftcore's (DS-1071/DS-1072): --viewer-dir names them, DRIFTCORE_VIEWER_DIR in the build.
+The viewer's files are driftcore's (DS-1071/DS-1072): --viewer-dir names them, DRIFTCORE_VIEWER_DIR in the build;
+the live session's page is driftcore's too (DS-1072), python/drift_core/live/live_page.py beside that folder.
 --check may read the copy the build fetched (DRIFTCORE_VIEWER_DIR). --write rewrites the viewer's regions in
 the folder it is given, so point it at a driftcore checkout and send that half as a driftcore change: written
 into the fetched copy, it is lost at the next fetch. (Until the palette moves into driftcore, a colour of the
@@ -26,9 +27,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 VIEWER_PAGES = {
     "viewer": "scene.html",
     "viewer-night": "themes/night.css",
+    "live": "../python/drift_core/live/live_page.py",  # the live session's page, driftcore's too (DS-1072)
 }
 PAGES = {
-    "live": "python/driftspec/live_page.py",
     "playground": "playground/web/index.html",
     "design-page": "tools/design_page.py",
 }

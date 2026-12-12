@@ -1,8 +1,8 @@
-"""driftspec.browser, unit by unit: the browser a door opens a page in, the system stood in for."""
+"""drift_core.live.browser (driftcore's, DS-1072), unit by unit: the browser a door opens a page in, the system stood in for."""
 
 from types import SimpleNamespace
 
-from driftspec.browser import open_in_browser
+from drift_core.live.browser import open_in_browser
 
 __covers__ = (open_in_browser,)
 

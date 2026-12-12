@@ -9,7 +9,7 @@ import pytest
 
 import driftspec
 from driftspec import lsp
-from driftspec.live_session import Watcher
+from drift_core.live.live_session import Watcher
 
 
 @pytest.fixture

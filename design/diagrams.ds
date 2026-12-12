@@ -146,10 +146,10 @@ diagram how-an-editor-gets-diagnostics {          // an edit reaches the languag
 
 diagram how-the-live-viewer-follows-the-files {   // the live session: the files watched, the page and the agent told
   kind: class
-  include: driftspec@driftspec@live_session::Live, driftspec@driftspec@live_session::Watcher
-  include: driftspec@driftspec@live_session::Events, driftspec@driftspec@live_session::Annotations
-  include: driftspec@driftspec@live_http::Handler, driftspec@driftspec@live_contract::Contract
-  include: driftspec@driftspec@live_contract::Tool, driftspec@driftspec@live::Command, driftspec@driftspec@driftspec::Workspace
+  include: driftcore@drift_core@live::live_session::Live, driftcore@drift_core@live::live_session::Watcher
+  include: driftcore@drift_core@live::live_session::Events, driftcore@drift_core@live::live_session::Annotations
+  include: driftcore@drift_core@live::live_http::Handler, driftcore@drift_core@live::live_contract::Contract
+  include: driftcore@drift_core@live::live_contract::Tool, driftspec@driftspec@live::Command, driftspec@driftspec@driftspec::Workspace
   hide: fields, methods
 }
 

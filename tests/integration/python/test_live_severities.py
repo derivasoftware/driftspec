@@ -8,8 +8,8 @@ import shutil
 from conftest import ROOT
 
 import driftspec
-from driftspec.live_page import shell
-from driftspec.live_session import Live
+from drift_core.live.live_page import shell
+from drift_core.live.live_session import Live
 
 AUDIT = os.path.join(ROOT, "tests", "corpus", "audit")
 

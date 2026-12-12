@@ -38,7 +38,7 @@ TEST(TestDrawingPalette, DriftcoresThemeWritesEachPageTheColoursItCarries) {
   const drift::core::theme::Theme theme{palette.palette()};
   const std::map<std::string, std::string> pages{{"viewer", std::string(DRIFTCORE_VIEWER_DIR) + "/scene.html"},
                                                  {"viewer-night", std::string(DRIFTCORE_VIEWER_DIR) + "/themes/night.css"},
-                                                 {"live", "python/driftspec/live_page.py"},
+                                                 {"live", std::string(DRIFTCORE_PYTHON_DIR) + "/drift_core/live/live_page.py"},
                                                  {"playground", "playground/web/index.html"},
                                                  {"design-page", "tools/design_page.py"}};
   for (const auto& [page, file] : pages)

@@ -5,7 +5,7 @@ import dataclasses
 
 import pytest
 
-from driftspec.live_session import Live
+from drift_core.live.live_session import Live
 
 # every rule and definition finding the language has, each written in its own rule; one rule is written in a class
 PROBE = """package p {

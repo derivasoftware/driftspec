@@ -5,7 +5,7 @@ import webbrowser
 
 import pytest
 
-from driftspec.live_http import serve
+from drift_core.live.live_http import serve
 
 DESIGN = (
     "package s {\n"

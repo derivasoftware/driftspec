@@ -527,7 +527,8 @@ const char* const kViewerNight = R"CSS(:root {
 }
 )CSS";
 
-// python/driftspec/live_page.py: where each value of the page goes; the values are the theme's.
+// driftcore's python/drift_core/live/live_page.py (the live session ds runs on, DS-1072): where each value of the
+// page goes; the values are the theme's.
 const char* const kLivePage =
     R"CSS(:root{--bg:{{bg}};--panel:{{panel}};--fg:{{fg}};--muted:{{muted}};--line:{{line}};--accent:{{accent}};--ok:{{ok}};--err:{{err}};--warn:{{warn}};--info:{{info}};--sel:{{sel}};--on-sel:{{on-sel}};
  font-family:system-ui,"Segoe UI",sans-serif;font-size:13px;color-scheme:light}

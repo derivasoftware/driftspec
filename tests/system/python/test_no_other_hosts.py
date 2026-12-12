@@ -87,7 +87,7 @@ class TestNoOtherHosts:
         assert requests_to_other_hosts(page) == []
 
     def test_the_live_viewers_shell_fetches_nothing(self):
-        live_page = pytest.importorskip("driftspec.live_page")
+        live_page = pytest.importorskip("drift_core.live.live_page")
         assert requests_to_other_hosts(live_page.shell("shop", "/tmp/shop")) == []
 
     def test_a_page_that_asks_another_host_is_told(self):
