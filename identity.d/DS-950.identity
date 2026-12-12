@@ -1,4 +1,3 @@
---version  # 0.3.101
 design check  # driftspec's design gains its deployments (ds, _native, the wheel, libdriftspec), DeploymentBinder, the projector DeploymentView, the Linker's captures, ClassBoxes::edgeKind and the deployment diagram what-ships (DS-950)
 design check --json  # driftspec's design gains its deployments (ds, _native, the wheel, libdriftspec), DeploymentBinder, the projector DeploymentView, the Linker's captures, ClassBoxes::edgeKind and the deployment diagram what-ships (DS-950)
 design classes-and-their-members -f json  # driftspec's design gains its deployments (ds, _native, the wheel, libdriftspec), DeploymentBinder, the projector DeploymentView, the Linker's captures, ClassBoxes::edgeKind and the deployment diagram what-ships (DS-950)

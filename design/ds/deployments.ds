@@ -1,6 +1,6 @@
 // What driftspec builds and ships (DS-894 slice 4, DS-950): each deployment holds the modules it is built from, as
-// @contains, and they keep their home in the package that declares them. driftcore writes its own libraries in its own
-// design; read alone, the libdriftcore named here says nothing.
+// @contains, and they keep their home in the package that declares them. driftcore's modules are captured from its own
+// design; read alone, without driftcore, that capture says nothing.
 package driftspec {
   deployment libdriftspec {                  // the engine: every module of drift::ds but the command line
     kind: library
@@ -18,7 +18,7 @@ package driftspec {
     @contains driftspec@drift@ds::scene
     @contains driftspec@drift@ds::service
     @contains driftspec@drift@ds::theme
-    @contains driftcore@libdriftcore
+    @contains driftcore@drift@core::*        // drift::core's modules, its direct children (DS-950 Q2), until driftcore declares libdriftcore
   }
 
   deployment ds {                            // the command line
@@ -48,7 +48,7 @@ package driftspec {
   }
 }
 
-diagram what-ships {                         // what is built, and what it is built from: core::memory in libdriftcore and in ds at once
+diagram what-ships {                         // what is built, and what it is built from: core::memory in ds through libdriftspec
   kind: deployment
-  include: driftspec@ds, driftcore@libdriftcore
+  include: driftspec@ds
 }
