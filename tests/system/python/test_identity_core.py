@@ -33,7 +33,8 @@ class TestIdentityCore:
         assert identity_core.CoreChoice(driftcore, "dev/ds-1-across").arguments("base") == ["-DFLEET_PINNED=1"]
 
     def test_a_change_whose_driftcore_branch_has_its_name_is_built_on_that_branch(self, driftcore):
-        assert identity_core.CoreChoice(driftcore, "dev/ds-1-across").arguments("change") == []
+        # said empty, so a build directory used again does not keep a pin from before
+        assert identity_core.CoreChoice(driftcore, "dev/ds-1-across").arguments("change") == ["-DFLEET_PINNED="]
 
     def test_a_change_with_no_driftcore_branch_is_built_at_its_pin(self, driftcore):
         assert identity_core.CoreChoice(driftcore, "dev/ds-2-pin-move").arguments("change") == ["-DFLEET_PINNED=1"]

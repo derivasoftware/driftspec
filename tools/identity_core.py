@@ -7,7 +7,8 @@ FLEET_PINNED is set, so both sides took driftcore's main and a pin move compared
 
     python3 tools/identity_core.py base|change
 
-prints the cmake arguments of that side: -DFLEET_PINNED=1, or nothing when the change builds its driftcore branch.
+prints the cmake arguments of that side: -DFLEET_PINNED=1, or -DFLEET_PINNED= (empty) when the change builds its
+driftcore branch.
 The change is FLEET_CHANGE, else the merge request's source branch (as fleet.cmake reads it); the repository is
 FLEET_GIT's driftcore, else the fleet's GitLab. The CI identity job configures each side with it, and so does anyone
 building the two ds tools/same.sh compares.
@@ -20,6 +21,7 @@ import sys
 
 FLEET_GIT_DEFAULT = "https://gitlab.semantiqa.dev/deriva/drift"
 PINNED = ["-DFLEET_PINNED=1"]
+ON_BRANCH = ["-DFLEET_PINNED="]  # said empty, not left out: a build directory used again keeps a 1 in its cache
 
 
 class CoreChoice:
@@ -48,7 +50,7 @@ class CoreChoice:
         if side == "base":
             return PINNED
         if side == "change":
-            return [] if self.has_branch() else PINNED
+            return ON_BRANCH if self.has_branch() else PINNED
         raise ValueError(f"no side {side!r}: base or change")
 
 
@@ -59,6 +61,6 @@ if __name__ == "__main__":
     arguments = choice.arguments(sys.argv[1])
     # said on stderr, so the job's log shows which driftcore each side took: a merged driftcore branch left undeleted
     # is still a branch, and would be built in place of the pin
-    where = "its pin" if arguments else f"driftcore's branch {choice.change}"
+    where = "its pin" if arguments == PINNED else f"driftcore's branch {choice.change}"
     print(f"identity: the {sys.argv[1]} side builds driftcore at {where}", file=sys.stderr)
     print(" ".join(arguments))
