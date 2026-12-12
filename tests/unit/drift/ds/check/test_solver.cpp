@@ -103,6 +103,33 @@ TEST_F(TestSolver, ADefinitionAnswersWhatIsDerivedForIt) {
   EXPECT_FALSE(drift::ds::check::Solver::compares(LiteralForm::Equal));
 }
 
+/// DS-1116: the solver keeps what it compiles by the body's address, and a body freed leaves its address to the next. A
+/// body written where another was is answered as itself: the address made the same on purpose, one body assigned over
+/// the other, so no allocator decides whether the test sees the reuse (DS-1113's case in driftdomain).
+TEST_F(TestSolver, AnswersABodyWrittenWhereAnotherWasAsThatBody) {
+  drift::ds::check::Facts facts(model, metamodel);
+  facts.index();
+  facts.record("p@m::r", "B", "p@m::B");
+  const drift::ds::check::Solver solver(facts);
+  std::vector<drift::ds::model::Literal> body;  // the one place every body below is written in
+  const auto count = [&](std::vector<drift::ds::model::Literal> written) {
+    body = std::move(written);
+    drift::ds::model::Formula formula;
+    formula.where = body;
+    const drift::ds::check::Variables variables(formula);
+    return solver.solve("p@m::r", body, variables, std::vector<const std::string*>(variables.size(), nullptr), false).size();
+  };
+  const drift::ds::model::Term c{"c", drift::ds::model::TermKind::Variable};
+  const drift::ds::model::Term x{"x", drift::ds::model::TermKind::Variable};
+  EXPECT_EQ(count({literal(LiteralForm::Kind, "class", {c})}), 2u);
+  // more literals than the body before: read past what was compiled for it
+  EXPECT_EQ(count({literal(LiteralForm::Kind, "class", {c}), literal(LiteralForm::Relation, "inherits", {c, x})}), 1u);
+  // as many literals, another one: what was compiled for the one before answered
+  EXPECT_EQ(count({literal(LiteralForm::Kind, "class", {c}),
+                   literal(LiteralForm::Relation, "inherits", {c, {"B", drift::ds::model::TermKind::Entity}}, true)}),
+            1u);
+}
+
 /// DS-707: solved selectively, a body gives the same answers, and a literal that reads a field of a variable waits until
 /// the variable is bound instead of binding it to the value it is compared with.
 TEST_F(TestSolver, ASelectiveSolveGivesTheSameAnswersAndWaitsForWhatAFieldReads) {
