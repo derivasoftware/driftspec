@@ -72,7 +72,8 @@ module ds {
       the metamodel's kinds of the structure another kind of the structure may be declared inside, and the enum, which
       holds its values as a field but is a card in the viewer. -f html (the default) writes the last version's page as ds render
       does, carrying the boxes' lives (the global map and the replay, REQ-01318-1, REQ-01319-1); -f json writes one
-      record: lives (driftcore's Lives) and ticks, one per step, each its revision, title, author, date and what the
+      record: lives (driftcore's Lives, where a renamed box says what it was: each earlier key with the step that
+      renamed it) and ticks, one per step, each its revision, title, author, date and what the
       step did to the boxes, counted. A path with no workspace is no-workspace (exit 2); a folder outside a git work
       tree, or a range where no version reads, is no-history (exit 1); a range git does not know is bad-usage (exit 2).
       With -j it parses and matches that many at once and writes the same.

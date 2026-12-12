@@ -62,7 +62,7 @@ class TestHistoryCommand : public ::testing::Test {
 };
 
 /// Two versions read, the third left out; one tick each with its subject; the class renamed is one box, under its new
-/// key, alive at both steps, and the second step matched it.
+/// key, alive at both steps, the second step matched it, and the box says the key it was before.
 TEST_F(TestHistoryCommand, ReadsAGitLineAsStepsWithTicksAndOneRenamedBox) {
   const Ran ran = run({"ds", "history", (root / "design").string(), "-f", "json"});
   ASSERT_EQ(ran.code, 0) << ran.err;
@@ -79,6 +79,10 @@ TEST_F(TestHistoryCommand, ReadsAGitLineAsStepsWithTicksAndOneRenamedBox) {
     if (box["kind"] == "class") {
       classes.push_back(box["key"].get<std::string>());
       EXPECT_EQ(box["life"], nlohmann::json::parse("[[0,2]]")) << box["key"];
+      if (box["key"] == "shop@store::Basket")  // renamed at step 1: it says what it was and when (driftcore's was)
+        EXPECT_EQ(box["was"], nlohmann::json::parse(R"([[1,"shop@store::Cart"]])")) << box;
+      else
+        EXPECT_FALSE(box.contains("was")) << box;  // a box never renamed writes none
     }
   EXPECT_EQ(classes, (std::vector<std::string>{"shop@store::Basket", "shop@store::Till"}));
 }
