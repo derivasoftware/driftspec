@@ -30,11 +30,12 @@ TEST_F(TestCutFile, ALostBraceIsReportedAtTheBlockItLeavesOpen) {
   EXPECT_NE(all[0]["message"].get<std::string>().find("`class A {` is not closed; line 6"), std::string::npos) << all[0]["message"];
 }
 
-// SIN-07 (DS-614): one wrong line inside a block, a field in an enum or a member with no mark, made the whole file one
-// ERROR and left nothing of it in the model. It is one error now, on its line, and what is around it is read.
+// SIN-07 (DS-614): one wrong line inside a block, a member in an enum or a member with no mark, made the whole file one
+// ERROR and left nothing of it in the model. It is one error now, on its line, and what is around it is read. (A field
+// in an enum was the first example; an enum's body takes fields since DS-255, a note among them.)
 TEST_F(TestCutFile, OneWrongLineInABlockLeavesWhatIsAroundIt) {
-  for (const std::string& wrong :
-       {std::string("    enum E {\n      note: x\n      a, b\n    }\n"), std::string("    class E {\n      margin() -> int\n    }\n")}) {
+  for (const std::string& wrong : {std::string("    enum E {\n      + size: int\n      a, b\n    }\n"),
+                                   std::string("    class E {\n      margin() -> int\n    }\n")}) {
     const std::string text = "package p {\n  module m {\n" + wrong + "    class B { }\n  }\n}\n";
     const auto all = findings({{"a.ds", text}});
     ASSERT_EQ(all.size(), 1u) << wrong;

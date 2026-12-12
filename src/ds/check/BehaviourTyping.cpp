@@ -8,6 +8,7 @@
 
 #include "Shared.hpp"
 #include "drift/core/text/Text.hpp"
+#include "drift/ds/check/BehaviourChecks.hpp"
 #include "drift/ds/check/Evaluator.hpp"
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/model/Metamodel.hpp"
@@ -47,6 +48,10 @@ std::vector<drift::core::finding::Finding> BehaviourTyping::run() {
     }
   }
   for (const model::Entity* ref : refs) checkRef(*ref);
+  // E-MSG-ARITY, generated from the driftspec domain (DS-596): over the calls this step related
+  std::vector<drift::core::finding::Finding> arity;
+  BehaviourChecks::run(*context_, arity);
+  for (const auto& f : arity) context_->report(f);
   return context_->take();
 }
 
@@ -136,11 +141,33 @@ bool BehaviourTyping::reportOverloads(const model::Entity& seq, const std::strin
   if (overloads.size() < 2) return false;
   std::string names;
   for (const auto& o : overloads) names += (names.empty() ? "" : ", ") + o;
-  context_->report(context_->metamodel().finding(model::Code::W_NAME_AMBIGUOUS,
-                                                 seq.name + " calls " + name + " with " + std::to_string(message.argc) + " argument" +
-                                                     (message.argc == 1 ? "" : "s") + ", which " + std::to_string(overloads.size()) +
-                                                     " operations of " + typeId + " take: " + names + "; it calls none of them",
-                                                 message.location, seq.id));
+  drift::core::finding::Finding finding = context_->metamodel().finding(
+      model::Code::W_NAME_AMBIGUOUS,
+      seq.name + " calls " + name + " with " + std::to_string(message.argc) + " argument" + (message.argc == 1 ? "" : "s") + ", which " +
+          std::to_string(overloads.size()) + " operations of " + typeId + " take: " + names + "; it calls none of them",
+      message.location, seq.id);
+  finding.bound = overloads;  // the operations it could be a call of: a change to one explains it (DS-1068)
+  context_->report(finding);
+  return true;
+}
+
+// what a message may call: what the metamodel's calls joins a message to (a function, a method, an operation) (DS-1104)
+bool BehaviourTyping::callable(const model::Entity& e) const {
+  const model::Metamodel& metamodel = context_->metamodel();
+  const model::RelationSpec* calls = metamodel.relationOf("calls");
+  return calls != nullptr && metamodel.joins(*calls, model::Kind::Message, e.kind);
+}
+
+bool BehaviourTyping::reportNotCallable(const model::Entity& seq, const model::Entity& member, const std::string& typeId,
+                                        const bind::Message& message) {
+  if (callable(member)) return false;
+  const std::string& kind = context_->metamodel().nameOf(member.kind);
+  const bool vowel = !kind.empty() && std::string("aeiou").find(kind.front()) != std::string::npos;
+  context_->report(context_->metamodel().finding(model::Code::W_MSG_UNDECLARED,
+                                                 seq.name + " calls " + member.id + ", which is " + (vowel ? "an " : "a ") + kind + " of " +
+                                                     typeId + ", not an operation",
+                                                 message.location, seq.id),
+                   {member.id, typeId});
   return true;
 }
 
@@ -148,19 +175,9 @@ void BehaviourTyping::call(const model::Entity& msg, const model::Entity& op, co
   model_->relate({"calls", msg.id, op.id, message.location, ""});
   // seen from who sends it: the sender written, or the behaviour itself (DS-232)
   context_->checkVisibility(msg.field("from-type").empty() ? msg.scope : msg.field("from-type"), op.id, message.location);
-  // a parameter written with a default may be left out: a call passes at least the others and at most all (DS-333)
-  const int most = static_cast<int>(op.params.size());
-  const int least = op.required();
-  const bool taken = op.takes(message.argc);
-  if (!taken) {
-    // the subject is the operation: the sentence is about what it takes, not about the behaviour that calls it (DS-478)
-    const std::string expected = least == most ? std::to_string(most) : std::to_string(least) + " to " + std::to_string(most);
-    context_->report(context_->metamodel().finding(
-        model::Code::E_MSG_ARITY,
-        op.id + " takes " + expected + " parameter" + (most == 1 ? "" : "s") + ", " + std::to_string(message.argc) + " given",
-        message.location, op.id));
-  }
-  if (taken) checkArguments(msg, op, message);
+  // a parameter written with a default may be left out (DS-333): a call that passes another count is E-MSG-ARITY,
+  // generated (BehaviourChecks, run at the end of this step); its arguments are checked only when the count fits
+  if (op.takes(message.argc)) checkArguments(msg, op, message);
   const auto returns = op.fields.find("returns");
   if (returns != op.fields.end()) {
     model_->annotate(msg.id, "result_type", returns->second);
@@ -207,6 +224,7 @@ void BehaviourTyping::checkReturn(const bind::Message& message) {
   }
   const std::string home = cls ? cls->scope : subject->scope;
   std::string given;
+  std::string givenId;  // the given value's type, where it is declared
   bool mismatch = false;
   if (value.front() == '"' || value == "true" || value == "false" || value.front() == '-' ||
       std::isdigit(static_cast<unsigned char>(value.front()))) {
@@ -218,12 +236,14 @@ void BehaviourTyping::checkReturn(const bind::Message& message) {
     // a name the context does not know is a local of the prose: absence is not an error (B4)
     if (!typeOfName(*seq, cls, *subject, value, &named, &transient) || named.first.empty()) return;
     given = named.first;
+    givenId = resolver_->resolveTypeText(named.first, named.second);
     mismatch = !compatible(named, {returns->second, home});
   }
   if (mismatch) {
     context_->report(context_->metamodel().finding(model::Code::W_RETURN_TYPE,
                                                    subject->id + " returns " + returns->second + ", and '" + value + "' is " + given,
-                                                   message.location, subject->id));
+                                                   message.location, subject->id),
+                     {resolver_->resolveTypeText(returns->second, home), givenId});
   }
 }
 
@@ -248,18 +268,20 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
   // a story's, where it is written: a requirement may be declared anywhere
   std::string home = cls ? cls->scope : told ? seq->scope : subject->scope;
   if (told && (msg->field("from").empty() || msg->field("from") == "self")) {
-    context_->report(context_->metamodel().finding(
-        model::Code::E_STORY_NO_SENDER,
-        seq->name + " sends " + message.op + " from nobody: the story of " + subject->id + " is told from outside, and has no self",
-        message.location, seq->id));
+    context_->report(context_->metamodel().finding(model::Code::E_STORY_NO_SENDER,
+                                                   seq->name + " sends " + message.op + " from nobody: the story of " + subject->id +
+                                                       " is told from outside, and has no self",
+                                                   message.location, seq->id),
+                     {subject->id});
   }
   // nor a self to call: a message with no box is no call of the requirement's, whether it is declared here or in argos
   // (DDEV-1707)
   if (told && message.to == "self") {
-    context_->report(context_->metamodel().finding(
-        model::Code::E_STORY_NO_RECEIVER,
-        seq->name + " sends " + message.op + " to no box: the story of " + subject->id + " has no self, write box.path::fn",
-        message.location, seq->id));
+    context_->report(context_->metamodel().finding(model::Code::E_STORY_NO_RECEIVER,
+                                                   seq->name + " sends " + message.op + " to no box: the story of " + subject->id +
+                                                       " has no self, write box.path::fn",
+                                                   message.location, seq->id),
+                     {subject->id});
     return;
   }
   if (subject->kind == model::Kind::Package) home = subject->id + "@";
@@ -267,7 +289,9 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
   typeSender(*seq, cls, *subject, *msg, home);
   // a call with no target from a function, or one the class does not declare, is a function of the
   // module, resolved outward like any name: a free function calls its neighbours (2026-10-26)
-  if (!box && message.to == "self" && (function || !resolver_->member(cls->id, message.op))) {
+  const bool self = !box && message.to == "self";
+  const model::Entity* own = self && !function ? resolver_->member(cls->id, message.op) : nullptr;
+  if (self && (function || !own || !callable(*own))) {
     const std::string id = resolver_->resolve(message.op, home);
     const model::Entity* target = id.empty() ? nullptr : model_->find(id);
     if (!target && callOverloaded(*seq, *msg, message, home)) return;
@@ -332,16 +356,20 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
   if (aBox) op = offered(*type, message.op, told);
   if (!op && aBox) {
     // and when it offers none the message is a label: the level below is not written yet, which is coverage, no finding
-    context_->report(context_->metamodel().finding(
-        model::Code::W_MESSAGE_NO_OPERATION,
-        seq->name + " sends " + message.op + " to " + typeId + ", which offers no operation of that name", message.location, seq->id));
+    context_->report(
+        context_->metamodel().finding(model::Code::W_MESSAGE_NO_OPERATION,
+                                      seq->name + " sends " + message.op + " to " + typeId + ", which offers no operation of that name",
+                                      message.location, seq->id),
+        {typeId});
     return;
   }
+  if (op && !aBox && reportNotCallable(*seq, *op, typeId, message)) return;
   if (!op && reportOverloads(*seq, typeId, message)) return;
   if (!op) {
-    context_->report(context_->metamodel().finding(model::Code::W_MSG_UNDECLARED,
-                                                   seq->name + " calls " + opId + ", which " + typeId + " does not declare",
-                                                   message.location, seq->id));
+    context_->report(
+        context_->metamodel().finding(model::Code::W_MSG_UNDECLARED,
+                                      seq->name + " calls " + opId + ", which " + typeId + " does not declare", message.location, seq->id),
+        {typeId});
     return;
   }
   call(*msg, *op, message);
@@ -357,11 +385,12 @@ bool BehaviourTyping::callOverloaded(const model::Entity& seq, const model::Enti
   if (overloads.size() > 1) return reportOverloads(seq, owner, message);
   if (overloads.empty()) {
     const std::string opId = owner + "::" + model::Identity(message.op).lastName();
-    context_->report(context_->metamodel().finding(model::Code::W_MSG_UNDECLARED,
-                                                   seq.name + " calls " + opId + " with " + std::to_string(message.argc) + " argument" +
-                                                       (message.argc == 1 ? "" : "s") + ", which no function of that name in " + owner +
-                                                       " takes",
-                                                   message.location, seq.id));
+    context_->report(
+        context_->metamodel().finding(model::Code::W_MSG_UNDECLARED,
+                                      seq.name + " calls " + opId + " with " + std::to_string(message.argc) + " argument" +
+                                          (message.argc == 1 ? "" : "s") + ", which no function of that name in " + owner + " takes",
+                                      message.location, seq.id),
+        {owner});
     return true;
   }
   const model::Entity& target = *model_->find(overloads.front());
@@ -422,7 +451,8 @@ void BehaviourTyping::unresolvedQualified(const model::Entity& seq, const bind::
     if ((box->kind == model::Kind::Package || box->kind == model::Kind::Module) && !box->expected && !offered(*box, op))
       context_->report(context_->metamodel().finding(model::Code::W_MSG_UNDECLARED,
                                                      seq.name + " calls " + message.op + ", which " + box->id + " does not declare",
-                                                     message.location, seq.id));
+                                                     message.location, seq.id),
+                       {box->id});
     return;
   }
   // it reaches none from here: a box of the design whose path ends with it is written from the wrong place
@@ -438,11 +468,12 @@ void BehaviourTyping::unresolvedQualified(const model::Entity& seq, const bind::
   if (meant.size() > 1) {
     std::string listed;
     for (const auto& id : meant) listed += (listed.empty() ? "" : ", ") + id;
-    context_->report(context_->metamodel().finding(model::Code::W_MSG_UNRESOLVED,
-                                                   seq.name + " calls " + message.op + ", which does not resolve from " + home + ": " +
-                                                       qualifier + " names " + std::to_string(meant.size()) + " boxes of the design, " +
-                                                       listed,
-                                                   message.location, seq.id));
+    context_->report(
+        context_->metamodel().finding(model::Code::W_MSG_UNRESOLVED,
+                                      seq.name + " calls " + message.op + ", which does not resolve from " + home + ": " + qualifier +
+                                          " names " + std::to_string(meant.size()) + " boxes of the design, " + listed,
+                                      message.location, seq.id),
+        meant);
     return;
   }
   // the shortest path that reaches it from here, read from its end: tasks::rows; its identity when none does
@@ -458,11 +489,12 @@ void BehaviourTyping::unresolvedQualified(const model::Entity& seq, const bind::
       break;
     }
   }
-  context_->report(context_->metamodel().finding(model::Code::W_MSG_UNRESOLVED,
-                                                 seq.name + " calls " + message.op + ", which does not resolve from " + home +
-                                                     ": the design's " + qualifier + " is " + id + ", written " + written + "::" + op +
-                                                     " from here",
-                                                 message.location, seq.id));
+  context_->report(
+      context_->metamodel().finding(model::Code::W_MSG_UNRESOLVED,
+                                    seq.name + " calls " + message.op + ", which does not resolve from " + home + ": the design's " +
+                                        qualifier + " is " + id + ", written " + written + "::" + op + " from here",
+                                    message.location, seq.id),
+      {id});
 }
 
 const model::Entity* BehaviourTyping::offered(const model::Entity& box, const std::string& op, bool inside) const {
@@ -502,12 +534,15 @@ bool BehaviourTyping::callStatic(const model::Entity& seq, const model::Entity& 
   if (!type || type->kind != model::Kind::Class) return false;
   const model::Entity* op = resolver_->member(typeId, message.op.substr(at + 2), message.argc);
   if (!op) return reportOverloads(seq, typeId, message);  // two it could be a call of: said, and handled
+  if (reportNotCallable(seq, *op, typeId, message)) return true;
   model_->annotate(msg.id, "type", typeId);
   couple(seq, *type, true);  // the class is reached for one call, like a local
   if (!op->has("static")) {
-    context_->report(context_->metamodel().finding(
-        model::Code::W_MSG_NOT_STATIC, seq.name + " calls " + op->id + " on its class, and it is not static: it needs an instance",
-        message.location, seq.id));
+    context_->report(
+        context_->metamodel().finding(model::Code::W_MSG_NOT_STATIC,
+                                      seq.name + " calls " + op->id + " on its class, and it is not static: it needs an instance",
+                                      message.location, seq.id),
+        {op->id});
     return true;
   }
   call(msg, *op, message);
@@ -593,7 +628,9 @@ void BehaviourTyping::checkArguments(const model::Entity& msg, const model::Enti
     context_->report(context_->metamodel().finding(model::Code::W_ARG_TYPE,
                                                    op.id + " takes " + parameters[i].name + ": " + parameters[i].type + ", and '" +
                                                        arguments[i] + "' is " + (literal ? std::string("a literal") : argument.first),
-                                                   message.location, op.id));
+                                                   message.location, op.id),
+                     {resolver_->resolveTypeText(parameters[i].type, scope),  // the types it names, where they are declared
+                      literal ? std::string() : resolver_->resolveTypeText(argument.first, argument.second)});
   }
 }
 
@@ -637,14 +674,18 @@ void BehaviourTyping::checkEvent(const bind::Event& event) {
   }
   if (entity->kind == model::Kind::Interface) return;  // a jump with nothing behind it is a label of the navigation
   if (event.action) {
-    context_->report(context_->metamodel().finding(
-        model::Code::W_ACTION_UNDECLARED, "state " + event.state + " runs '" + event.event + "', which is not an operation of " + type,
-        event.location, context_->current(event.state)));
+    context_->report(
+        context_->metamodel().finding(model::Code::W_ACTION_UNDECLARED,
+                                      "state " + event.state + " runs '" + event.event + "', which is not an operation of " + type,
+                                      event.location, context_->current(event.state)),
+        {type});
     return;
   }
-  context_->report(context_->metamodel().finding(
-      model::Code::W_EVENT_UNDECLARED, "state " + event.state + " reacts to '" + event.event + "', which is not an operation of " + type,
-      event.location, context_->current(event.state)));
+  context_->report(
+      context_->metamodel().finding(model::Code::W_EVENT_UNDECLARED,
+                                    "state " + event.state + " reacts to '" + event.event + "', which is not an operation of " + type,
+                                    event.location, context_->current(event.state)),
+      {type});
 }
 
 }  // namespace check

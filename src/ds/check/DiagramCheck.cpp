@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "Shared.hpp"
+#include "drift/ds/check/DiagramChecks.hpp"
 #include "drift/ds/check/Evaluator.hpp"
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/machine/Machine.hpp"
@@ -33,6 +34,7 @@ DiagramCheck::DiagramCheck(const Context& context)
 std::vector<drift::core::finding::Finding> DiagramCheck::check() {
   found_.clear();
   checkDiagrams();
+  DiagramChecks::run(*context_, found_);  // W-DIAGRAM-DEPTH: generated from the driftspec domain (DS-596)
   std::vector<drift::core::finding::Finding> out;
   out.swap(found_);
   return out;
@@ -78,6 +80,7 @@ void DiagramCheck::checkDiagrams() {
         found_.push_back(context_->metamodel().finding(model::Code::W_SCENARIO_UNDECLARED,
                                                        pair.second.name + " asks for " + pattern + ", a scenario nobody declares",
                                                        pair.second.location, pair.second.id));
+        found_.back() = context_->bound(std::move(found_.back()), {behaviour});  // the behaviour it has no such scenario (DS-1121)
       }
     }
     // a pattern that names what nothing declares is a broken reference, as in the model (DS-212); a box that
@@ -103,18 +106,7 @@ void DiagramCheck::checkDiagrams() {
                                         pair.second.name + " takes the cut of " + lender + ", a diagram the workspace declares nowhere",
                                         pair.second.location, pair.second.id));
     }
-    // a number field too large for an int is no number either, and a finding where it used to abort (DS-337);
-    // neighbours: is read as depth: is, with no * of its own, and each has a code of its own (DS-362)
-    for (const char* key : {"depth", "neighbours"}) {
-      const bool depth = key == std::string("depth");
-      const auto written = pair.second.fields.find(key);
-      int read = 0;
-      if (written == pair.second.fields.end() || (depth && written->second == "*") || pair.second.number(key, read)) continue;
-      found_.push_back(context_->metamodel().finding(depth ? model::Code::W_DIAGRAM_DEPTH : model::Code::W_DIAGRAM_NEIGHBOURS,
-                                                     pair.second.name + " asks for " + key + " '" + written->second +
-                                                         "': " + (depth ? "a number, or * for every level" : "a number of steps"),
-                                                     pair.second.location, pair.second.id));
-    }
+    // depth: and neighbours: are DiagramChecks', generated (DS-596, DS-1107)
   }
 }
 

@@ -15,12 +15,14 @@ include:
 variables:
   # The runners share one host: every job that compiles (cmake --build --parallel, the wheel's
   # scikit-build, the Emscripten build) takes at most two processes, so the jobs of a pipeline
-  # running side by side do not take every core between them.
+  # running side by side do not take every core between them. A runner with cores to spare sets
+  # RUNNER_JOBS in its config.toml, and it wins, identity's jobs too (DS-1114).
   CMAKE_BUILD_PARALLEL_LEVEL: "2"
   # The grammar's manifest carries the version of the whole tool.
   VERSION_MANIFEST: grammar/tree-sitter.json
-  # prueba's version whose instruction counter the budgets use (.prueba below, DDEV-1655)
-  PRUEBA_VERSION: "0.0.59"
+  # prueba's version whose instruction counter the budgets use (.prueba below, DDEV-1655); 0.0.62 counts every kind of
+  # core on a hybrid processor, as the laptop runners are, where 0.0.59 read 0 on the efficiency cores (DS-1130)
+  PRUEBA_VERSION: "0.0.62"
   # A merge request bumps the version one step over main in its own branch, in this manifest and
   # in pyproject.toml at par with it (DDEV-1614; the bump on merge of DDEV-1548 is deprecated), and
   # version-bump checks it. The merge queue resolves the clash between merge requests in flight:
@@ -96,22 +98,35 @@ cpp-evidence:
 cpp-test:
   extends: [.ccache]
   variables:
+    # cpp.yml's list of test binaries, declared: a pattern that matches none fails the job, where the default only
+    # warns, so a renamed or unbuilt suite cannot pass green with no test run (DS-1128)
+    TEST_BINARIES: "test_*"
     DS_JSON_CHECK: "1"
     # how many test programs run at once (DS-871): one after another, they took 63 s of the job's 83 s
     TEST_JOBS: "2"
+    # then each test program in 50 fresh processes, each in a shuffled order of its own (ci-templates'
+    # .cpp-shuffle-tests, DS-1116): an order-dependent defect like driftdomain's DS-1113 passes the written order; 50
+    # seeds caught that one in 20 of 20 runs. The ten programs over a second a pass (budget's counts among them) run
+    # in the written order only: the other 28 take about 1.9 s a pass, about 12 s for 50 seeds eight at a time on a
+    # laptop runner (RUNNER_JOBS=8); a runner that sets no RUNNER_JOBS skips them and says so (ci-templates !113).
+    SHUFFLE_SEEDS: "50"
+    SHUFFLE_SKIP: "^test_(integration_drift_ds_(api|check|check_budget|emit|exporter|model|scene|service)|jobs_cli|qualification)$"
   # ci-templates' script with its one loop run TEST_JOBS at a time (DS-871). test_integration_drift_ds_check is split
   # in two halves (gtest's own sharding): it took 29 s alone, each of about 100 tests checking the whole design again.
   # Each program writes its own log; they are printed in order after, and the job fails if any failed.
   script:
     - !reference [.prueba, script]
     - cmake -S "$CMAKE_SOURCE_DIR" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release -DPRUEBA_INCLUDE_DIR="${PRUEBA_INCLUDE_DIR:-}"
-    - cmake --build "$BUILD_DIR" --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
+    - echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
+    - cmake --build "$BUILD_DIR" --parallel "${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}"
     - |
       set -euo pipefail
-      runs="$BUILD_DIR/test-runs.txt" failed="$BUILD_DIR/test-failed.txt"
+      runs="$BUILD_DIR/test-runs.txt" failed="$BUILD_DIR/tests-failed.txt"
       : > "$runs"; : > "$failed"
-      for test_bin in "$BUILD_DIR"/test_*; do
-        [ -x "$test_bin" ] && [ -f "$test_bin" ] || continue
+    # the same selection of test programs as the shuffled runs (ci-templates' .cpp-test-binaries, DS-1128)
+    - !reference [.cpp-test-binaries, script]
+    - |
+      for test_bin in "${test_binaries[@]}"; do
         if [ "$(basename "$test_bin")" = test_integration_drift_ds_check ]; then
           printf '%s 0 2\n%s 1 2\n' "$test_bin" "$test_bin" >> "$runs"
         else
@@ -126,7 +141,8 @@ cpp-test:
       export -f run; export BUILD_DIR FAILED="$failed"
       xargs -P "$TEST_JOBS" -L 1 bash -c 'run "$@"' _ < "$runs"
       while read -r test_bin index total; do cat "$BUILD_DIR/$(basename "$test_bin")-$index.log"; done < "$runs"
-      [ ! -s "$failed" ] || { echo "failed:"; cat "$failed"; exit 1; }
+    # the shuffled runs, then what failed in either, listed, and the job failed (DS-1116)
+    - !reference [.cpp-shuffle-tests, script]
   artifacts:
     when: always
     paths:
@@ -154,7 +170,8 @@ cpp-pinned:
       cmake -S . -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release > "$BUILD_DIR.configure.log" 2>&1 || { tail -40 "$BUILD_DIR.configure.log"; exit 1; }
       grep -E "fleet:" "$BUILD_DIR.configure.log"
       grep -q "fleet: driftcore from .* (pinned)" "$BUILD_DIR.configure.log"
-      cmake --build "$BUILD_DIR" --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
+      echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
+      cmake --build "$BUILD_DIR" --parallel "${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}"
 
 # Every C++ test under AddressSanitizer and UndefinedBehaviorSanitizer (DS-812): the parser, the binder, the checks and
 # the drawings read every user's file, and no other job sees an access outside their memory.
@@ -186,7 +203,8 @@ cpp-sanitized:
       -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined -DDS_EVIDENCE_BUILD"
       -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined"
       -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
-    - cmake --build build-san --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
+    - echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
+    - cmake --build build-san --parallel "${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}"
     - |
       set -uo pipefail
       failed=""
@@ -231,7 +249,8 @@ python:
       [ -n "${PIP_INDEX_URL:-}" ] && pip install -q --no-deps --index-url "$PIP_INDEX_URL" "prueba==$PRUEBA_VERSION" ||
         echo "budgets: prueba $PRUEBA_VERSION could not be installed; the instruction budget skips naming the reason"
     - cmake -S . -B build-py -DCMAKE_BUILD_TYPE=Release -DDS_PYTHON=ON -DPython_EXECUTABLE="$PWD/.python/bin/python"
-    - cmake --build build-py --parallel --target driftspec_python ds_browser ds
+    - echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
+    - cmake --build build-py --parallel "${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}" --target driftspec_python ds_browser ds
     # prueba is here for its instruction counter only: its pytest plugin (the fleet's system-test boundaries) is off.
     # DS: the binary the system tests run; without it the manual's and the README's commands skip, as they did until a
     # chapter fell behind the model's relation order unnoticed (DS-349)
@@ -266,7 +285,8 @@ wasm:
     - .emsdk/emsdk install "$EMSDK_VERSION" && .emsdk/emsdk activate "$EMSDK_VERSION"
     - . .emsdk/emsdk_env.sh
     - emcmake cmake -S . -B build-wasm -DCMAKE_BUILD_TYPE=Release
-    - cmake --build build-wasm --parallel
+    - echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
+    - cmake --build build-wasm --parallel "${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}"
     - ls -l build-wasm/ds.js build-wasm/ds.wasm build-wasm/tree-sitter-driftspec.wasm
   artifacts:
     # the engine and the grammar the page's editor is coloured by (DS-269)
@@ -323,6 +343,20 @@ regenerate:
         - src/ds/check/ArtefactChecks.cpp
         - include/drift/ds/check/RuleChecks.hpp
         - src/ds/check/RuleChecks.cpp
+        - include/drift/ds/check/DiagramChecks.hpp
+        - src/ds/check/DiagramChecks.cpp
+        - include/drift/ds/check/WalkthroughChecks.hpp
+        - src/ds/check/WalkthroughChecks.cpp
+        - include/drift/ds/check/StructureChecks.hpp
+        - src/ds/check/StructureChecks.cpp
+        - include/drift/ds/check/UseCaseChecks.hpp
+        - src/ds/check/UseCaseChecks.cpp
+        - include/drift/ds/check/LanguageChecks.hpp
+        - src/ds/check/LanguageChecks.cpp
+        - include/drift/ds/check/BehaviourChecks.hpp
+        - src/ds/check/BehaviourChecks.cpp
+        - include/drift/ds/check/FieldChecks.hpp
+        - src/ds/check/FieldChecks.cpp
         - tools/regenerate.py
         - tests/integration/python/test_regenerate.py
         - .clang-format  # the style the files are formatted in
@@ -357,7 +391,8 @@ python-wheel:
     - set -euo pipefail
     - rm -rf .wheel dist && python3 -m venv .wheel && . .wheel/bin/activate
     - pip install -q build
-    - python -m build --wheel
+    - echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
+    - CMAKE_BUILD_PARALLEL_LEVEL="${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}" python -m build --wheel  # scikit-build reads it
     - ls -l dist/
   artifacts:
     paths: [dist/]
@@ -416,8 +451,9 @@ golden:
   script:
     - python3 -m venv .golden && . .golden/bin/activate
     - pip install -q pytest
-    - DS="$CI_PROJECT_DIR/build-ci/ds" python -m pytest -q -p no:cacheprovider tests/system/python/test_golden.py
-      --junitxml=golden.junit.xml
+    # with ds's metamodel marks against driftdomain's recording of them, at the pinned revision (DS-1098)
+    - DS="$CI_PROJECT_DIR/build-ci/ds" python -m pytest -q -p no:cacheprovider -rs tests/system/python/test_golden.py
+      tests/system/python/test_marks_parity.py --junitxml=golden.junit.xml
   artifacts:
     when: always
     reports:
@@ -428,8 +464,9 @@ golden:
 # and the commands' help (tools/identity.py, as tools/same.sh runs it locally). A change that changes what a user gets
 # fails it unless it is declared, each output meant to differ with why, in identity.d/<KEY>.identity: the job passes
 # only when the outputs that differ are exactly the declared ones (identity.d/README.md); a refactor declares none.
-# The base is built in a worktree of its own whose objects are those of main's builds, so ccache serves it; it takes
-# driftcore's main, where this merge request's ds takes the same change's branch when there is one (FLEET_CHANGE).
+# The base is built in a worktree of its own whose objects are those of main's builds, so ccache serves it. Each side
+# takes the driftcore it ships (tools/identity_core.py, DS-1125): the base main's pin; this merge request the same
+# change's driftcore branch when there is one (FLEET_CHANGE), else its own pin, so a pin move shows what it changes.
 # Only on a merge request that changes what ds is built from, the gate itself, or a declaration.
 identity:
   extends: [.ccache]
@@ -443,7 +480,7 @@ identity:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         paths: [src/**/*, include/**/*, app/**/*, cmake/**/*, CMakeLists.txt, grammar/**/*, doc/manual/**/*,
-                tools/identity.py, tools/same.sh, tests/identity/**/*, identity.d/*.identity]
+                tools/identity.py, tools/identity_core.py, tools/same.sh, tests/identity/**/*, identity.d/*.identity]
         compare_to: refs/heads/main
   variables:
     DS_JSON_CHECK: "1"  # every document either ds writes, checked as it is written (DS-461)
@@ -459,18 +496,23 @@ identity:
       version=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml | head -n1)
       sed -i "0,/^version = \".*\"$/s//version = \"$version\"/" "$wt/pyproject.toml"
       (
-        unset FLEET_CHANGE CI_MERGE_REQUEST_SOURCE_BRANCH_NAME  # the base takes the main of driftcore (cmake/fleet.cmake)
+        unset FLEET_CHANGE CI_MERGE_REQUEST_SOURCE_BRANCH_NAME  # the base is no change: driftcore at main's pin
         export CCACHE_BASEDIR="$wt" CFLAGS="-ffile-prefix-map=$wt/=" CXXFLAGS="-ffile-prefix-map=$wt/="
-        cmake -S "$wt" -B "$wt/build-ci" -DCMAKE_BUILD_TYPE=Release
-        cmake --build "$wt/build-ci" --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}" --target ds
+        # shellcheck disable=SC2046  # the arguments, split
+        cmake -S "$wt" -B "$wt/build-ci" -DCMAKE_BUILD_TYPE=Release $(python3 tools/identity_core.py base)
+        echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
+        cmake --build "$wt/build-ci" --parallel "${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}" --target ds
       )
       # the outputs this merge request declares meant to differ: the declarations it adds or changes
       declared=()
       for f in $(git diff --name-only --diff-filter=AMR "$base" HEAD -- 'identity.d/*.identity'); do declared+=(--declared "$f"); done
-      cmake -S . -B build-ci -DCMAKE_BUILD_TYPE=Release
-      cmake --build build-ci --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}" --target ds
+      # shellcheck disable=SC2046  # the arguments, split
+      cmake -S . -B build-ci -DCMAKE_BUILD_TYPE=Release $(python3 tools/identity_core.py change)
+      echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
+      cmake --build build-ci --parallel "${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}" --target ds
       # two at a time, as the host's other jobs (the top of this file): four took no less on the shared runners (DS-871)
-      IDENTITY_JOBS=2 python3 tools/identity.py "$wt/build-ci/ds" "$CI_PROJECT_DIR/build-ci/ds" --report identity.json "${declared[@]}"
+      echo "identity jobs = ${RUNNER_JOBS:-2}"
+      IDENTITY_JOBS="${RUNNER_JOBS:-2}" python3 tools/identity.py "$wt/build-ci/ds" "$CI_PROJECT_DIR/build-ci/ds" --report identity.json "${declared[@]}"
   after_script:
     - git worktree remove --force "$CI_PROJECT_DIR/../identity-base-$CI_JOB_ID" || true
     - CCACHE_STATSLOG="$CI_PROJECT_DIR/ccache-stats.log" "$HOME/.cache/ccache-4.10.2/ccache" --show-log-stats || true

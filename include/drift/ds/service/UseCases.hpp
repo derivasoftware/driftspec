@@ -59,6 +59,8 @@ class SeeDesign : public IUseCase {
   /// The report (DS-197): one page with every requirement and every diagram drawn, in the viewer's look, titled as asked
   /// or after the workspace, with a reader's stylesheet over it.
   Outcome report(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const;
+  /// The requirements of a selection as CSV or a Markdown table (DS-195): no-diagram when the diagram asked is none.
+  Outcome table(const model::Model& model, const std::string& format, const Request& request, drift::core::emit::ISink& sink) const;
   /// One diagram in the format asked: its IR, layout and cells described into the sink, its drawing in svg or text
   /// handed to it as a verbatim text. Asked whole, one that reads a file that did not read whole is not drawn (DS-433).
   Outcome drawn(const model::Model& model, const std::string& format, const Request& request, drift::core::emit::ISink& sink) const;

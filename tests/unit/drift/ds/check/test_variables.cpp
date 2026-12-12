@@ -25,8 +25,10 @@ class TestVariables : public ::testing::Test {
   drift::ds::model::Formula formula() const {
     drift::ds::model::Formula f;
     f.ranges.push_back({"class", "c", "", {}});
-    f.where.push_back(literal(LiteralForm::Relation, "inherits", {{"c", true}, {"b", true}}));
-    f.claims.push_back({literal(LiteralForm::In, "", {{"c", true}, {"p", false}})});
+    f.where.push_back(literal(LiteralForm::Relation, "inherits",
+                              {{"c", drift::ds::model::TermKind::Variable}, {"b", drift::ds::model::TermKind::Variable}}));
+    f.claims.push_back(
+        {literal(LiteralForm::In, "", {{"c", drift::ds::model::TermKind::Variable}, {"p", drift::ds::model::TermKind::Entity}})});
     return f;
   }
   const std::string a = "A", z = "Z";
@@ -49,6 +51,20 @@ TEST_F(TestVariables, BindingsAreOrderedAsAMapOfNameToTextWouldBe) {
   EXPECT_TRUE(variables.before(bothA, bZ));      // same name, A before Z
   EXPECT_FALSE(variables.before(bothA, bothA));  // equal is not before
   EXPECT_EQ(variables.pairs(bZ), (std::vector<std::pair<std::string, std::string>>{{"b", "Z"}, {"c", "A"}}));
+}
+
+/// DS-1116: the slots of a body are kept by its address, and a body freed leaves its address to the next. A body
+/// written where another was gets its own slots: the address made the same on purpose, one body assigned over the
+/// other, so no allocator decides whether the test sees the reuse.
+TEST_F(TestVariables, ABodyWrittenWhereAnotherWasGetsItsOwnSlots) {
+  const drift::ds::model::Formula f = formula();
+  const drift::ds::check::Variables variables(f);
+  const drift::ds::model::Term b{"b", drift::ds::model::TermKind::Variable};
+  const drift::ds::model::Term c{"c", drift::ds::model::TermKind::Variable};
+  std::vector<drift::ds::model::Literal> body{literal(LiteralForm::Kind, "class", {c})};  // the one place both are written
+  EXPECT_EQ(variables.slotsOf(body), (drift::ds::check::Variables::Slots{{1}}));
+  body = {literal(LiteralForm::Relation, "inherits", {b, c}), literal(LiteralForm::Kind, "class", {b})};
+  EXPECT_EQ(variables.slotsOf(body), (drift::ds::check::Variables::Slots{{0, 1}, {0}}));
 }
 
 }  // namespace

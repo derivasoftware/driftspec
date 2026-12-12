@@ -1,19 +1,20 @@
-#include <algorithm>
-#include <cctype>
 #include <functional>
 #include <map>
 #include <regex>
 #include <set>
 #include <sstream>
+#include <utility>
 #include <vector>
 
 #include "Shared.hpp"
 #include "drift/ds/check/Evaluator.hpp"
 #include "drift/ds/check/Steps.hpp"
+#include "drift/ds/check/UseCaseChecks.hpp"
 #include "drift/ds/machine/Machine.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 #include "drift/ds/model/Paths.hpp"
+#include "drift/ds/model/WrittenType.hpp"
 
 namespace drift {
 namespace ds {
@@ -57,16 +58,20 @@ void UseCaseContracts::checkUseCases() {
       if (isUseCase(r.to))
         base[r.from] = r.to;
       else
-        found_.push_back(context_->metamodel().finding(model::Code::W_USECASE_UNDECLARED,
-                                                       r.from + " specialises '" + r.to + "', which is not a use case of the workspace",
-                                                       r.location, r.from));
+        found_.push_back(
+            context_->bound(context_->metamodel().finding(model::Code::W_USECASE_UNDECLARED,
+                                                          r.from + " specialises '" + r.to + "', which is not a use case of the workspace",
+                                                          r.location, r.from),
+                            {r.to}));  // what it names, when declared as another kind (DS-1121)
     } else if (r.kind == "realises" && from->kind == model::Kind::Operation) {
       if (isUseCase(r.to))
         realisedBy[r.to].push_back(r);
       else
-        found_.push_back(context_->metamodel().finding(model::Code::W_USECASE_UNDECLARED,
-                                                       r.from + " realises '" + r.to + "', which is not a use case of the workspace",
-                                                       r.location, r.from));
+        found_.push_back(
+            context_->bound(context_->metamodel().finding(model::Code::W_USECASE_UNDECLARED,
+                                                          r.from + " realises '" + r.to + "', which is not a use case of the workspace",
+                                                          r.location, r.from),
+                            {r.to}));  // what it names, when declared as another kind (DS-1121)
     }
   });
   // the chain of a use case up to its most generic, never round a cycle
@@ -92,11 +97,14 @@ void UseCaseContracts::checkUseCases() {
     }
     return nullptr;
   };
-  const auto signature = [](const model::Entity& e) {
+  // a type as the idea it commits to, as W-INTERFACE-SIGNATURE reads it: the whole written type, never the name after
+  // its last :: (DS-1105: vector<string> and set<string> both read "string>")
+  const auto idea = [](const std::string& text) { return model::WrittenType(text).idea(); };
+  const auto signature = [&idea](const model::Entity& e) {
     std::string out = "(";
-    for (size_t i = 0; i < e.params.size(); ++i) out += (i ? ", " : "") + model::Identity(e.params[i].type).lastName();
+    for (size_t i = 0; i < e.params.size(); ++i) out += (i ? ", " : "") + idea(e.params[i].type);
     const auto returns = e.fields.find("returns");
-    return out + ")" + (returns == e.fields.end() ? std::string() : " -> " + model::Identity(returns->second).lastName());
+    return out + ")" + (returns == e.fields.end() ? std::string() : " -> " + idea(returns->second));
   };
   for (const auto& pair : base) {  // a specific use case keeps the contract of its base
     const model::Entity* own = model_->find(pair.first);
@@ -106,9 +114,9 @@ void UseCaseContracts::checkUseCases() {
           model::Code::W_USECASE_SIGNATURE,
           pair.first + " specialises " + pair.second + " but takes and gives " + signature(*own) + ", not " + signature(*inherited),
           own->location, pair.first));
+      found_.back() = context_->bound(std::move(found_.back()), {pair.second});  // the base whose contract it breaks (DS-1121)
     }
   }
-  std::set<std::string> realised;
   // every frame by the subject of the sequence it lies in, and every scenario written apart by its behaviour: one walk
   // of the model, not two per realising operation (DS-927); the model's order is identity order, kept in each list
   std::map<std::string, std::vector<const model::Entity*>> framesOf;
@@ -124,7 +132,6 @@ void UseCaseContracts::checkUseCases() {
     }
   }
   for (const auto& pair : realisedBy) {
-    for (const auto& uc : chain(pair.first)) realised.insert(uc);
     const model::Entity* promised = contract(pair.first);
     const std::set<std::string> ends = outcomes(pair.first);
     for (const model::Relation& r : pair.second) {
@@ -134,6 +141,7 @@ void UseCaseContracts::checkUseCases() {
             model::Code::W_USECASE_SIGNATURE,
             op->id + " realises " + pair.first + " but takes and gives " + signature(*op) + ", not " + signature(*promised), r.location,
             op->id));
+        found_.back() = context_->bound(std::move(found_.back()), {pair.first});  // the use case it realises (DS-1121)
       }
       const std::string behaviour = model::Identity(op->id).sequence().text();
       for (const auto& end : ends) {
@@ -158,6 +166,7 @@ void UseCaseContracts::checkUseCases() {
         found_.push_back(context_->metamodel().finding(model::Code::W_SCENARIO_NO_OUTCOME,
                                                        op->id + " handles '" + scenario + "', and " + pair.first + " names no such outcome",
                                                        f.location, op->id));
+        found_.back() = context_->bound(std::move(found_.back()), {pair.first});  // the use case with no such outcome (DS-1121)
       }
       for (const model::Entity* s : scenarios) {  // a scenario written apart that no outcome names
         const std::string scenario = s->id.substr(behaviour.size() + 1);
@@ -165,17 +174,12 @@ void UseCaseContracts::checkUseCases() {
           found_.push_back(context_->metamodel().finding(
               model::Code::W_SCENARIO_NO_OUTCOME, op->id + " handles '" + scenario + "', and " + pair.first + " names no such outcome",
               s->location, op->id));
+          found_.back() = context_->bound(std::move(found_.back()), {pair.first, s->id});  // the use case, the scenario (DS-1121)
         }
       }
     }
   }
-  for (const auto& pair : model_->entities()) {
-    const model::Entity& e = pair.second;
-    if (e.kind != model::Kind::UseCase || e.expected || realised.count(e.id)) continue;
-    found_.push_back(context_->metamodel().finding(model::Code::W_USECASE_UNREALISED,
-                                                   e.id + " is realised by no interface operation, nor is any use case that specialises it",
-                                                   e.location, e.id));
-  }
+  UseCaseChecks::run(*context_, found_);  // W-USECASE-UNREALISED: generated from the driftspec domain (DS-596)
 }
 
 }  // namespace check

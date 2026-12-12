@@ -62,6 +62,37 @@ TEST_F(TestQuery, TheEntitiesOfAScope) {
   EXPECT_FALSE(names(module, "iris", "package"));
 }
 
+/// An entity's detail is its title, and its note after it marked note:, so neither is read for the other (REQ-00003-2,
+/// DS-255); one with neither has none.
+TEST_F(TestQuery, TheEntitiesOfAScopeShowTheirTitleAndTheirNote) {
+  drift::ds::model::Model noted{metamodel};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(noted, metamodel);
+  binder.bind(parser.parseText("a.ds",
+                               "package p {\n"
+                               "  requirement REQ-00001-1 {\n"
+                               "    title: The tool shall do one thing\n"
+                               "    note: asked twice\n"
+                               "  }\n"
+                               "  module m {\n"
+                               "    class A {\n"
+                               "      note: kept for the old format\n"
+                               "    }\n"
+                               "    class B {\n"
+                               "    }\n"
+                               "  }\n"
+                               "}\n"));
+  drift::ds::check::CheckerFactory::make(noted, metamodel)->run(binder.notes());
+  const auto detail = [&](const std::string& scope, const std::string& id) {
+    for (const auto& a : drift::ds::query::Query(noted, metamodel).ask("entities", scope))
+      if (a.id == id) return a.detail;
+    return std::string("(not answered)");
+  };
+  EXPECT_EQ(detail("p", "REQ-00001-1"), "The tool shall do one thing \u00b7 note: asked twice");
+  EXPECT_EQ(detail("p@m", "p@m::A"), "note: kept for the old format");
+  EXPECT_EQ(detail("p@m", "p@m::B"), "");
+}
+
 TEST_F(TestQuery, TheRelationsOfAnEntityInBothDirections) {
   const auto answers = drift::ds::query::Query(model, metamodel).ask("relations", "SREQ-00001-2");
   bool refinedBy = false, verifiedBy = false;

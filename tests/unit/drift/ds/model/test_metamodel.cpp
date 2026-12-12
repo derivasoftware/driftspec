@@ -13,10 +13,11 @@ namespace {
 
 using drift::ds::model::Kind;
 
-const Kind kAllKinds[] = {Kind::Package,   Kind::Module,     Kind::Requirement, Kind::Verification, Kind::Interface,  Kind::Operation,
-                          Kind::View,      Kind::Constraint, Kind::Class,       Kind::Enum,         Kind::Function,   Kind::Method,
-                          Kind::Attribute, Kind::Operator,   Kind::Sequence,    Kind::Message,      Kind::Frame,      Kind::State,
-                          Kind::Diagram,   Kind::UseCase,    Kind::Outcome,     Kind::Rule,         Kind::Definition, Kind::Step};
+const Kind kAllKinds[] = {Kind::Package,   Kind::Module, Kind::Requirement, Kind::Verification, Kind::Interface,
+                          Kind::Operation, Kind::View,   Kind::Constraint,  Kind::Class,        Kind::Enum,
+                          Kind::Function,  Kind::Method, Kind::Attribute,   Kind::Operator,     Kind::Sequence,
+                          Kind::Message,   Kind::Frame,  Kind::State,       Kind::Diagram,      Kind::UseCase,
+                          Kind::Outcome,   Kind::Rule,   Kind::Definition,  Kind::Step,         Kind::Deployment};
 
 /// One metamodel, made for each test as the engine makes one where it starts (DS-341).
 class Metamodelled : public ::testing::Test {
@@ -40,7 +41,8 @@ TEST_F(TestKindSpec, EachKindIsPartOfTheCategoryTheOwnerGaveIt) {
       {"attribute", "structure"}, {"operator", "structure"}, {"requirement", "artefact"}, {"verification", "artefact"},
       {"constraint", "artefact"}, {"usecase", "artefact"},   {"outcome", "artefact"},     {"sequence", "behaviour"},
       {"message", "behaviour"},   {"frame", "behaviour"},    {"view", "behaviour"},       {"rule", "logic"},
-      {"definition", "logic"},    {"state", "logic"},        {"diagram", "view"},         {"step", "view"}};
+      {"definition", "logic"},    {"state", "logic"},        {"diagram", "view"},         {"step", "view"},
+      {"deployment", "structure"}};  // what is built and shipped holds structure (DS-950; the Owner's call, Q5)
   ASSERT_EQ(metamodel.kinds().size(), owner.size());
   for (const auto& k : metamodel.kinds()) {
     const std::string name = metamodel.nameOf(k.kind);
@@ -271,8 +273,10 @@ TEST_F(TestArtefactFields, EveryArtefactCarriesTheSameSixFieldsFirstWithAClosedS
     EXPECT_EQ(names, (std::vector<std::string>{"title", "text", "rationale", "status", "tags", "owner"})) << metamodel.nameOf(k);
     EXPECT_EQ(fields[3].values, (std::vector<std::string>{"draft", "approved", "obsolete"})) << metamodel.nameOf(k);
   }
-  // what a kind adds comes after the six: a requirement's parent
-  EXPECT_EQ(metamodel.specOf(Kind::Requirement).fields.back().name, "parent");
+  // what a kind adds comes after the six: a requirement's parent; then the note every kind declares (DS-255)
+  const auto& requirement = metamodel.specOf(Kind::Requirement).fields;
+  EXPECT_EQ(requirement[requirement.size() - 2].name, "parent");
+  EXPECT_EQ(requirement.back().name, "note");
 }
 
 TEST_F(TestBuild, DeclaresThePackageFirstAndAtTheTopEachKindWithHowItIsWritten) {

@@ -218,18 +218,20 @@ module ds {
         tests/integration/drift/ds/query/test_query.cpp::TestQueryOfTheDesign.CouplingAnswersWhatEachBehaviourTouchesOutsideItsModule
     }
 
-    verification VER-00003-7 {
-      status: approved
+    verification VER-00003-8 {
+      status: draft
       @requirement REQ-00003-2
       title: Integration tests cover the seven questions, the unknown question, both answer forms and the filter of each kind of diagram; revision 3 adds that a class answers its machine and its operations' sequences (DS-53)
       text:
         Revision 4 (DS-185) names the test of the filter of each kind after filterFor, the one it covers. Revision 5 (DS-137) registers the filters where they are tested: over a design read by the real steps.
         Revision 6 (DS-362): the neighbours of a class diagram past what its selection reaches take the reach, and the walk ends at the first step that adds nothing; neighbours: 2000000000 over three classes draws them at once.
         Revision 7 (DS-385): the filter of each kind is named by Filters, so its test is TestFilters'; and every form of a pattern, read once by Pattern, takes in a class diagram what it names.
+        Revision 8 (DS-255): an entity's detail is its title, then its note marked note:, so neither is read for the other.
       method: test
       tests:
         tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheDiagramsAWorkspaceDeclaresWithTheirKind
         tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheEntitiesOfAScope
+        tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheEntitiesOfAScopeShowTheirTitleAndTheirNote
         tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheRelationsOfAnEntityInBothDirections
         tests/integration/drift/ds/query/test_query.cpp::TestQuery.WhatAClassRealisesAndWhatProvesIt
         tests/integration/drift/ds/query/test_query.cpp::TestQuery.WhatADiagramShows
@@ -321,6 +323,7 @@ module ds {
       + static isContainer(entity: model::Entity) -> bool         // a module, or a package below the system
       + static drawable(entity: model::Entity) -> bool            // a box, or a box that holds others
       + static drawnAsEdge(relation: std::string) -> bool         // the relations the neighbours follow
+      + static edgeKind(relation: std::string) -> std::string     // the edge each is drawn as, its kind kept (DS-950)
     }
 
     class ClassFilter : IFilter {
@@ -625,6 +628,7 @@ module ds {
       - known(id: std::string) -> bool                       // an entity, or a scope something is declared in
       - nearTo(name: std::string) -> std::vector<std::string> // the identities ending in a name: the hint of an unknown one
       - entityAnswer(entity: model::Entity, detail: std::string) -> Answer
+      - static titleAndNote(entity: model::Entity) -> std::string   // its title, then its note marked note: (REQ-00003-2)
       - static namesFile(file: std::string, asked: std::string) -> bool   // the file asked, with / or \\ (DS-917)
       - static endsWith(text: std::string, suffix: std::string) -> bool   // a finding's file ends in the one asked
       - refused(question: model::Question, subject: std::string) -> std::string {   // why a subject is of no kind the question takes

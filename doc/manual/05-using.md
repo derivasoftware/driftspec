@@ -110,6 +110,7 @@ ds check library                         # the findings, then the counts of the 
 ds render library -o library.html        # the whole design in the viewer, one HTML file
 ds render library CL_Library -f svg      # one diagram drawn: svg, or text for a terminal
 ds render library -f report -o r.html    # the report: every requirement and every diagram, one page
+ds render library CL_Library -f csv      # the requirements a diagram shows, as CSV; -f md for a Markdown table
 ds query library coverage                # ask the model: what is still open, and more (below)
 ds export library                        # the model as JSON, for another tool
 ds history library -o history.html       # its versions from git: the last one's page, every box ever, replayed
@@ -367,6 +368,8 @@ again. An error shows as an error and a warning as a warning.
 The language is a tree-sitter grammar (`grammar/`), with its queries for highlighting and
 folding (`grammar/queries/`). An editor with tree-sitter, such as Neovim, loads it as any other language, and the
 playground colours its editor with the same grammar, compiled to WebAssembly.
+
+What that grammar accepts, all of it, rule by rule: `ds manual syntax`, made from the grammar itself.
 
 ## From Python
 

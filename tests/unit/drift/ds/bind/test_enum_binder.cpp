@@ -40,7 +40,7 @@ class TestEnumBinder : public ::testing::Test {
   const drift::ds::bind::FormulaBinder formulas{};
   const drift::ds::bind::PackageBinder packages{fields, annotations};
   const drift::ds::bind::ModuleBinder modules{fields, annotations};
-  const drift::ds::bind::EnumBinder enums{annotations};
+  const drift::ds::bind::EnumBinder enums{fields, annotations};
   const drift::ds::bind::Dispatch dispatch{parser.language(), {&packages, &modules, &enums}};
   drift::core::parse::ParsedFile file;
 

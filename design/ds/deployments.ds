@@ -1,0 +1,54 @@
+// What driftspec builds and ships (DS-894 slice 4, DS-950): each deployment holds the modules it is built from, as
+// @contains, and they keep their home in the package that declares them. driftcore's modules are captured from its own
+// design; read alone, without driftcore, that capture says nothing.
+package driftspec {
+  deployment libdriftspec {                  // the engine: every module of drift::ds but the command line
+    kind: library
+    @contains driftspec@drift@ds::api
+    @contains driftspec@drift@ds::axis
+    @contains driftspec@drift@ds::bind
+    @contains driftspec@drift@ds::check
+    @contains driftspec@drift@ds::exporter
+    @contains driftspec@drift@ds::format
+    @contains driftspec@drift@ds::machine
+    @contains driftspec@drift@ds::model
+    @contains driftspec@drift@ds::parse
+    @contains driftspec@drift@ds::query
+    @contains driftspec@drift@ds::render
+    @contains driftspec@drift@ds::scene
+    @contains driftspec@drift@ds::service
+    @contains driftspec@drift@ds::theme
+    @contains driftcore@drift@core::*        // drift::core's modules, its direct children (DS-950 Q2), until driftcore declares libdriftcore
+  }
+
+  deployment ds {                            // the command line
+    kind: executable
+    @contains driftspec@drift@ds::app
+    @contains driftspec@libdriftspec
+  }
+
+  deployment _native {                       // the engine for Python
+    kind: library
+    @contains driftspec@driftspec@_native
+    @contains driftspec@libdriftspec
+  }
+
+  deployment wheel {                         // the driftspec wheel: the Python package and its native module
+    kind: bundle
+    @contains driftspec@_native
+    @contains driftspec@driftspec@driftspec
+    @contains driftspec@driftspec@browser
+    @contains driftspec@driftspec@live
+    @contains driftspec@driftspec@live_contract
+    @contains driftspec@driftspec@live_http
+    @contains driftspec@driftspec@live_mcp
+    @contains driftspec@driftspec@live_page
+    @contains driftspec@driftspec@live_session
+    @contains driftspec@driftspec@lsp
+  }
+}
+
+diagram what-ships {                         // what is built, and what it is built from: core::memory in ds through libdriftspec
+  kind: deployment
+  include: driftspec@ds
+}

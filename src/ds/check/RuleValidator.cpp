@@ -65,7 +65,8 @@ bool RuleValidator::validate(const std::string& id, const model::Formula& formul
   std::vector<std::string> named = ranged;
   all.push_back(formula.where);
   for (const auto& column : formula.columns) {
-    if (column.form != "field" && column.form != "property") all.push_back(column.body);  // theirs is in the where already
+    if (column.form != model::ColumnForm::Field && column.form != model::ColumnForm::Property)
+      all.push_back(column.body);  // theirs is in the where already
     named.push_back(column.variable);
   }
   if (kind == model::Kind::Diagram) {
@@ -73,7 +74,8 @@ bool RuleValidator::validate(const std::string& id, const model::Formula& formul
     for (const auto& column : formula.columns) {
       std::set<std::string> inColumn = bound;
       std::set<std::string> toldInColumn = told;
-      if (column.form != "field" && column.form != "property")  // a field column says what it is in the where
+      if (column.form != model::ColumnForm::Field &&
+          column.form != model::ColumnForm::Property)  // a field column says what it is in the where
         ok = validateBody(id, column.body, usedAgain({formula.where, column.body}, {column.variable}), inColumn, toldInColumn,
                           out_resolved) &&
              ok;
@@ -112,7 +114,7 @@ bool RuleValidator::validate(const std::string& id, const model::Formula& formul
 bool RuleValidator::validatePattern(const std::string& id, const model::Literal& l) {
   const model::Term& pattern = l.terms[1];
   const std::string& written = pattern.text;
-  if (!pattern.value || written.size() < 2 || written.front() != '"' || written.back() != '"') {
+  if (pattern.kind != model::TermKind::Value || written.size() < 2 || written.front() != '"' || written.back() != '"') {
     report(model::Code::E_RULE_PATTERN, id, "matches against '" + written + "', which is no string: write the pattern in quotes",
            l.location);
     return false;
@@ -146,7 +148,7 @@ void RuleValidator::checkVacuity(const std::string& id, const model::Formula& fo
   for (const auto& c : formula.claims) bodies.push_back(&c);
   const auto learn = [&](const std::vector<model::Literal>& body) {
     for (const auto& l : body)
-      if (l.form == Form::Kind && !l.negated && !l.terms.empty() && l.terms[0].variable)
+      if (l.form == Form::Kind && !l.negated && !l.terms.empty() && l.terms[0].kind == model::TermKind::Variable)
         if (const model::KindSpec* k = metamodel_.specNamed(l.name)) kindOf.emplace(l.terms[0].text, k->kind);
   };
   for (const auto* body : bodies) learn(*body);
@@ -155,8 +157,8 @@ void RuleValidator::checkVacuity(const std::string& id, const model::Formula& fo
   for (const auto& c : formula.cases) bodies.push_back(&c);
   const std::string scope = facts_.scopeOf(id);
   const auto kindOfTerm = [&](const model::Term& t, model::Kind* out) {
-    if (t.value) return false;
-    if (t.variable) {
+    if (t.kind == model::TermKind::Value) return false;
+    if (t.kind == model::TermKind::Variable) {
       const auto it = kindOf.find(t.text);
       if (it == kindOf.end()) return false;
       *out = it->second;
@@ -212,7 +214,7 @@ bool RuleValidator::validateRead(const std::string& id, const model::Literal& l)
     ok = false;
   };
   for (const auto& t : l.terms) {
-    if (!t.variable || (t.field.empty() && t.property != "kind")) continue;
+    if (t.kind != model::TermKind::Variable || (t.field.empty() && t.property != "kind")) continue;
     bool declared = t.field == "name" || t.field == "id";
     bool closed = !declared;  // every kind that declares the field closes it
     std::set<std::string> values;
@@ -238,7 +240,7 @@ bool RuleValidator::validateRead(const std::string& id, const model::Literal& l)
     }
     if (!closed || (l.form != Form::Equal && l.form != Form::NotEqual)) continue;
     for (const auto& other : l.terms) {
-      if (!other.value || other.text.size() < 3 || other.text.front() != '"') continue;
+      if (other.kind != model::TermKind::Value || other.text.size() < 3 || other.text.front() != '"') continue;
       const std::string value = other.text.substr(1, other.text.size() - 2);
       if (!values.count(value) && !facts_.written(t.field, value))  // a value the design writes can be, closed or not
         tell("compares " + (t.field.empty() ? "kind(" + t.text + ")" : t.text + "." + t.field) + " with \"" + value +
@@ -256,7 +258,7 @@ std::set<std::string> RuleValidator::usedAgain(const std::vector<std::vector<mod
     for (const auto& l : body) {
       std::set<std::string> here;
       for (const auto& t : l.terms)
-        if (t.variable) here.insert(t.text);
+        if (t.kind == model::TermKind::Variable) here.insert(t.text);
       for (const auto& name : here) ++uses[name];
     }
   std::set<std::string> out;
@@ -291,13 +293,14 @@ bool RuleValidator::validateBody(const std::string& id, const std::vector<model:
         if (arity != l.terms.size()) {
           report(model::Code::E_RULE_ARITY, id,
                  "applies " + d + " to " + std::to_string(l.terms.size()) + " arguments; it takes " + std::to_string(arity), l.location);
+          found_.back().bound = {d};  // the definition; RuleCheck keeps the declared (DS-1121)
           ok = false;
         }
       }
     }
     ok = validateRead(id, l) && ok;
     for (const auto& t : l.terms) {
-      if (t.variable || t.value) continue;
+      if (t.kind != model::TermKind::Entity) continue;
       const std::string entity = resolver_.resolve(t.text, scope);
       if (entity.empty() || (Facts::idShaped(t.text) && !facts_.declared(entity))) {
         // a name of a spec that was not read: the rule cannot be decided, and says nothing (REQ-00961-1)
@@ -309,7 +312,7 @@ bool RuleValidator::validateBody(const std::string& id, const std::vector<model:
     }
   }
   // safety: what positive literals bind, to a fixpoint; any variable left is never out_bound
-  const auto known = [&](const model::Term& t) { return !t.variable || out_bound.count(t.text); };
+  const auto known = [&](const model::Term& t) { return t.kind != model::TermKind::Variable || out_bound.count(t.text); };
   // r.status and name(x) read a text: a word that an = compares with one and nothing else uses is no variable, but a
   // text without its quotes (REQ-00750-1)
   const auto reads = [](const model::Term& t) { return !t.field.empty() || !t.property.empty(); };
@@ -323,7 +326,8 @@ bool RuleValidator::validateBody(const std::string& id, const std::vector<model:
       const bool text = l.form == Form::Equal && std::any_of(l.terms.begin(), l.terms.end(), reads);
       // name(x) and x.field read what x is bound to and never bind x: the entity comes from a positive literal (DS-403, REQ-00349-1)
       for (const auto& t : l.terms)
-        if (t.variable && t.property.empty() && t.field.empty() && (!text || again.count(t.text)) && out_bound.insert(t.text).second)
+        if (t.kind == model::TermKind::Variable && t.property.empty() && t.field.empty() && (!text || again.count(t.text)) &&
+            out_bound.insert(t.text).second)
           changed = true;
     }
   }

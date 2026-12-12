@@ -183,9 +183,9 @@ void RenderCommand::declare(CLI::App& sub) {
       ->check(Jobs::validator());
   sub.add_option("diagram", diagram_, "a diagram: the viewer opens framed on it, or it is drawn alone");
   sub.add_option("-f,--format", format_,
-                 "html: the viewer · report: every requirement and diagram in one page · json: its scene · svg, text, cells: a diagram "
-                 "drawn · ir, layout: its data")
-      ->check(CLI::IsMember({"html", "report", "json", "svg", "text", "cells", "ir", "layout"}))
+                 "html: the viewer · report: every requirement and diagram in one page · csv, md: the requirements a diagram shows, "
+                 "or all, as CSV or a Markdown table · json: its scene · svg, text, cells: a diagram drawn · ir, layout: its data")
+      ->check(CLI::IsMember({"html", "report", "csv", "md", "json", "svg", "text", "cells", "ir", "layout"}))
       ->capture_default_str();
   sub.add_option("-w,--width", width_, "wrap the drawing: columns for text and cells, pixels for svg")->check(CLI::PositiveNumber);
   sub.add_option("-o,--output", output_, "write to this file instead of stdout");
@@ -203,7 +203,8 @@ service::Outcome RenderCommand::run() const {
   const std::string why = Disk::whyNotWorkspaces(specs);
   if (!why.empty()) return {"no-workspace", why};
   // the viewer shows the findings and what every step derives; a drawing, only what it draws (DS-376)
-  const bool viewer = format_ == "html" || format_ == "json" || format_ == "report";  // the report reads the whole as well (DS-197)
+  // the report and its tables read the whole as well (DS-197, DS-195)
+  const bool viewer = format_ == "html" || format_ == "json" || format_ == "report" || format_ == "csv" || format_ == "md";
   api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::filesOf(specs), viewer ? api::Output::Viewer : api::Output::Drawing,
                                                      diagram_, jobs_, input_, "", specs);
   if (!viewer && diagram_.empty()) return {"bad-usage", "which diagram? ds query " + input_ + " diagrams lists them"};
@@ -238,9 +239,10 @@ service::Outcome RenderCommand::document() const {
   const std::string doc = Disk::read(input_);
   if (format_ == "html" || format_ == "json")
     return {"bad-usage", "a render-IR document draws as svg, text, cells or layout; the viewer needs a workspace"};
-  if (format_ == "report")
-    return {"bad-usage", "a render-IR document draws as svg, text, cells or layout; the report needs a workspace"};  // DS-197
-  if (format_ == "ir") return written(doc, "", {"default"});                                                         // the IR as it came
+  if (format_ == "report" || format_ == "csv" || format_ == "md")  // DS-197, DS-195
+    return {"bad-usage", "a render-IR document draws as svg, text, cells or layout; the " +
+                             std::string(format_ == "report" ? "report" : "requirements table") + " needs a workspace"};
+  if (format_ == "ir") return written(doc, "", {"default"});  // the IR as it came
   // read once, here where the text arrives (DS-458): what draws it is handed the document
   return written(draw(drift::core::render::IrDocument::parse(doc)), "", {"default"});
 }

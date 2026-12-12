@@ -20,7 +20,7 @@ std::vector<drift::core::finding::Finding> StateRules::check() {
     const model::Entity& e = pair.second;
     if (e.kind != model::Kind::State || e.rules.empty()) continue;
     for (const drift::core::finding::Finding& fault : machine::Machine(context_->model(), e).faults(context_->metamodel()))
-      found.push_back(fault);
+      found.push_back(context_->declared(fault));  // the declared ones of what it names (DS-1121)
   }
   return found;
 }

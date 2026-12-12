@@ -171,13 +171,14 @@ void JsonExport::metamodel(drift::core::emit::ISink& out_sink) const {
     }
     out_sink.endList().field("flags");
     texts(k.flags, out_sink);
-    out_sink.field("kind").value(metamodel_.nameOf(k.kind)).field("meaning").value(k.meaning).field("parents");
+    out_sink.field("kind").value(metamodel_.nameOf(k.kind)).field("meaning").value(k.meaning);
+    out_sink.field("ordered").boolean(k.ordered).field("parents");  // its children known by their place (DS-1058, DS-1094)
     kindNames(k.parents, out_sink);
     out_sink.field("top").boolean(k.top).endRecord();
   }
   out_sink.endList().field("relations").beginList();
   for (const auto& r : metamodel_.relations()) {
-    out_sink.beginRecord().field("from");
+    out_sink.beginRecord().field("derived").boolean(r.derived).field("from");  // ds makes it, no file writes it (DS-1094)
     kindNames(r.from, out_sink);
     out_sink.field("kind").value(r.kind).field("meaning").value(r.meaning);
     if (!r.pairs.empty()) {  // the pairs of kinds it may join, when it says them

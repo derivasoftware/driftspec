@@ -28,7 +28,6 @@ class ClassProjector : public IProjector {
   /// What a box is drawn as, the word its badge is read from: the same for a box of its own and for a row of the
   /// closed box that holds it (DS-244).
   static std::string classifierOf(const model::Entity& e);
-  static std::string edgeKind(const std::string& relation);
 
   const model::Model& model_;
   const model::Metamodel& metamodel_;

@@ -97,10 +97,10 @@ TEST_F(TestRules, ARuleIsADesignPieceInTheBoxItAppliesTo) {
   ASSERT_EQ(f.claims.size(), 1u);
   EXPECT_TRUE(f.never);
   EXPECT_EQ(f.claims[0][0].name, "uses");
-  EXPECT_TRUE(f.claims[0][0].terms[1].variable);                       // a bare name is a variable
-  EXPECT_FALSE(f.claims[0][1].terms[1].variable);                      // a qualified name is an entity
-  EXPECT_EQ(field("p@core-blind", "never"), "m uses x, x in p@face");  // the card shows it as written
-  EXPECT_NE(model.find("p@core::Checker::named"), nullptr);            // a class's rule is named under it
+  EXPECT_TRUE(f.claims[0][0].terms[1].kind == drift::ds::model::TermKind::Variable);   // a bare name is a variable
+  EXPECT_FALSE(f.claims[0][1].terms[1].kind == drift::ds::model::TermKind::Variable);  // a qualified name is an entity
+  EXPECT_EQ(field("p@core-blind", "never"), "m uses x, x in p@face");                  // the card shows it as written
+  EXPECT_NE(model.find("p@core::Checker::named"), nullptr);                            // a class's rule is named under it
   EXPECT_TRUE(answersTo("p@core-blind", "REQ-00001-1"));
   EXPECT_TRUE(answersTo("p@core::Checker::named", "REQ-00001-1"));
   EXPECT_TRUE(codes("W-RULE").empty());
@@ -185,7 +185,7 @@ TEST_F(TestRules, ARuleOfAMemberIsNamedUnderIt) {
   EXPECT_EQ(f.where[1].name, "msg");  // the parameter, by name
   ASSERT_EQ(f.claims.size(), 1u);
   EXPECT_EQ(f.claims[0][0].form, drift::ds::model::LiteralForm::Greater);
-  EXPECT_TRUE(f.claims[0][0].terms[1].value);  // 0 is a value, not a name
+  EXPECT_TRUE(f.claims[0][0].terms[1].kind == drift::ds::model::TermKind::Value);  // 0 is a value, not a name
   EXPECT_EQ(f.claims[0][1].form, drift::ds::model::LiteralForm::LessEqual);
   EXPECT_TRUE(codes("RULE").empty());
 }

@@ -36,6 +36,7 @@ void EnumBinder::bind(TSNode node, const BindContext& ctx) const {
     if (TreeReader::is(v, "enum_value")) values.push_back(std::string(drift::core::text::trimWhitespace(ctx.reader.textOf(v))));
   }
   e.fields["values"] = join(values, ", ");
+  fields_.bind(node, ctx, e);  // a note, as any entity's body opens with fields (REQ-00032-2)
   ctx.declare(e);
   if (!owner.empty()) ctx.relate({"contains", owner, e.id, loc, ""});
   annotations_.bind(node, ctx, e.id, scope);  // an enum realises requirements like a class

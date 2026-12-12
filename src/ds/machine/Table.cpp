@@ -19,7 +19,8 @@ Table::Table(const model::Model& model, const model::Entity& machine) {
   subject_ = subject ? subject->name : machine.name;
   states_ = written.states();
   for (const std::string& event : written.events()) {
-    Row row{event, {}, {}};
+    Row row{event, {}, {}, {}};
+    if (subject && model.find(subject->id + "::" + event)) row.operation = subject->id + "::" + event;
     for (const std::string& state : states_) {
       Cell cell;
       for (const std::string& to : written.targets(event, state)) cell.to += (cell.to.empty() ? "" : " / ") + to;
