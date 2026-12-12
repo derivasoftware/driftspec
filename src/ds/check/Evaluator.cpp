@@ -532,6 +532,8 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
     // the finding sits on what breaks the rule, the first thing it ranges over (a call in its sequence,
     // a class in its file), so the reader lands there; the message names the rule
     report(model::Code::E_RULE_BROKEN, id, message, at);
+    for (const auto* pairs : {&named, &beyond})  // what breaks it; RuleCheck keeps the declared (DS-1121)
+      for (const auto& p : *pairs) found_.back().bound.push_back(p.second);
   }
   if (broken > kReportsPerRule)
     report(model::Code::E_RULE_BROKEN, id, "is broken " + std::to_string(broken - kReportsPerRule) + " more times", ruleAt);

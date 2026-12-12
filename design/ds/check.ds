@@ -1295,6 +1295,7 @@ module ds {
       + report(finding: driftcore@drift@core::finding::Finding) -> void
       + report(finding: driftcore@drift@core::finding::Finding, reads: std::vector<std::string>) -> void   // binds the declared ones, subject and repeats out (DS-1121)
       + bound(finding: driftcore@drift@core::finding::Finding, reads: std::vector<std::string>) -> driftcore@drift@core::finding::Finding   // the same binding, for a step that keeps its own list
+      + declared(finding: driftcore@drift@core::finding::Finding) -> driftcore@drift@core::finding::Finding   // keeps the declared ones of what a finding made without a Context names in its bound
       + take() -> std::vector<driftcore@drift@core::finding::Finding>
       + checkVisibility(from: std::string, target: std::string, location: driftcore@drift@core::finding::Location) -> void {
         @requirement REQ-00063-1
@@ -1641,7 +1642,7 @@ module ds {
       - checkStep(step: model::Entity) -> void
       - drawn(id: std::string, shown: std::set<std::string>) -> bool    // a box taken, or a member in the box taken
       - rowsOf(table: model::Entity) -> std::set<std::string>          // what a table's rows stand for (DS-921)
-      - report(code: model::Code, step: model::Entity, message: std::string) -> void
+      - report(code: model::Code, step: model::Entity, message: std::string, reads: std::vector<std::string>) -> void   // binds the declared ones of reads (DS-1121)
     }
 
     sequence WalkthroughCheck::checkStep {

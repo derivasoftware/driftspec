@@ -220,7 +220,7 @@ class WalkthroughCheck : public ACheck {
   bool drawn(const std::string& id, const std::set<std::string>& shown) const;
   /// What a table's rows stand for (DS-921): a written table's, each its first for's entity; a machine's, its operations.
   std::set<std::string> rowsOf(const model::Entity& table) const;
-  void report(model::Code code, const model::Entity& step, const std::string& message);
+  void report(model::Code code, const model::Entity& step, const std::string& message, const std::vector<std::string>& reads = {});
   const Context* context_ = nullptr;
   const model::Model* model_ = nullptr;
   const model::Metamodel* metamodel_ = nullptr;

@@ -153,4 +153,34 @@ TEST(TestFindingsBindWhatTheyName, AContractsFindingsBindWhatTheyName) {
   });
 }
 
+/// A rule's, a walkthrough's and a machine's findings bind what their message names besides their subject: the
+/// definition a rule applies, what breaks a rule, the behaviour or diagram a scenario is asked of, what a step lights
+/// or points at, the attribute a machine's rule reads, the machine and operation a call misfits, and
+/// nothing for what names only a machine's states, which are no entities (DS-1121, family 4).
+TEST(TestFindingsBindWhatTheyName, ARulesAndAMachinesFindingsBindWhatTheyName) {
+  bindsWhatItNames({
+      {"",
+       "package p {\n  requirement REQ-00001-1: The core shall not depend on render\n  module core {\n"
+       "    class Model { }\n    definition depends(a, b) {\n      if m in a, m owns b\n    }\n"
+       "    rule wrong {\n      @requirement REQ-00001-1\n      for class c in p@core\n      holds depends(c)\n    }\n  }\n}\n",
+       "E-RULE-ARITY", "p@core::depends"},
+      {"tests/corpus/audit", "", "E-RULE-BROKEN", "e60shop@web::Page"},
+      {"tests/corpus/branches", "", "W-SCENARIO-UNDECLARED", "bank@core::Desk::withdraw::sequence"},
+      {"tests/identity/probe-walk-table", "", "W-WALK-NOT-SHOWN", "diagram:TB_Order"},
+      {"",
+       "package shop {\n  module desk {\n    class Desk {\n      + sell(item: string) -> int\n    }\n  }\n}\n"
+       "diagram CL_Shop {\n  kind: class\n  include: shop@*\n}\n"
+       "diagram WALK_Shop {\n  kind: walkthrough\n  step Pointing away {\n    show: CL_Shop\n"
+       "    focus: shop@desk::Desk::sell\n    at: shop@desk::Desk\n    text: It points at the class.\n  }\n}\n",
+       "W-WALK-AT", "shop@desk::Desk"},
+      {"tests/corpus/states", "", "W-STATE-VALUE", "shop@faults::Door::lever"},
+      {"tests/corpus/groups", "", "W-STATE-ORDER", "shop@store::Order::state"},
+      // a state is a name of its machine, no entity: what names only states and the class around binds nothing
+      {"tests/corpus/states", "", "W-STATE-IMPOSSIBLE", ""},
+      {"tests/corpus/states", "", "W-STATE-OVERLAP", ""},
+      {"tests/corpus/states", "", "W-STATE-UNREACHABLE", ""},
+      {"tests/corpus/states", "", "W-STATE-LEAVES-FINAL", ""},
+  });
+}
+
 }  // namespace

@@ -61,6 +61,12 @@ void Context::report(drift::core::finding::Finding finding, const std::vector<st
   found_.push_back(bound(std::move(finding), reads));
 }
 
+drift::core::finding::Finding Context::declared(drift::core::finding::Finding finding) const {
+  std::vector<std::string> reads;
+  reads.swap(finding.bound);
+  return bound(std::move(finding), reads);
+}
+
 drift::core::finding::Finding Context::bound(drift::core::finding::Finding finding, const std::vector<std::string>& reads) const {
   for (const std::string& id : reads) {
     if (id == finding.subject || std::find(finding.bound.begin(), finding.bound.end(), id) != finding.bound.end()) continue;
