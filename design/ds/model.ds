@@ -1661,14 +1661,17 @@ module ds {
     // The model's entities by identity in constant time (DS-703): views of the map's own keys, never a copy of them;
     // the map stays the one store and its order every reader's. Built when first asked, kept in step as entities
     // enter, dropped when identities move, built again when asked about another map (a copied or moved model).
-    class EntityLookup {
+    class EntityLookup <<=>> {
       @requirement REQ-00001-1
       @requirement REQ-00360-1
       @requirement REQ-00361-1
       @requirement REQ-00362-1
       @constraint CST-00020-1
       - byId_: std::unordered_map<std::string_view, Entity*>
-      - source_: std::uintptr_t   // the address of the map it was built from: a tag compared, never followed; a lookup copied or moved is not built (DS-1116)
+      - source_: std::uintptr_t   // the address of the map it was built from: a tag compared, never followed
+      + EntityLookup()                                       // not built
+      + EntityLookup(other: EntityLookup)                    // a copy is not built: the next find builds it (DS-1116)
+      operator =(other: EntityLookup) -> EntityLookup        // assigned, it is not built: the next find builds it (DS-1116)
       + find(entities: std::map<std::string, Entity>, id: std::string_view) -> Entity
       + entered(entities: std::map<std::string, Entity>, key: std::string, entity: Entity) -> void
       + forget() -> void

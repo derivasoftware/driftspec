@@ -52,7 +52,7 @@ class Variables {
   std::vector<std::string> names_;  ///< sorted, each once
   /// The compiled bodies by the body's address, each kept with the body it was compiled from: a body freed leaves its
   /// address to the next, and another body written there is compiled again in its place (DS-1116)
-  mutable std::unordered_map<const void*, std::pair<std::vector<model::Literal>, Slots>> bodies_;
+  mutable std::unordered_map<const void*, std::pair<std::vector<drift::ds::model::Literal>, Slots>> bodies_;
 };
 
 }  // namespace check

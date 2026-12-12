@@ -17,9 +17,9 @@ namespace check {
 class Extension;
 
 struct CompiledBody {
-  std::string owner;                    ///< the formula it was compiled for: its constants are that owner's (DS-1116)
-  std::vector<model::Literal> body;     ///< the body it was compiled from: no other body is answered with it (DS-1116)
-  std::vector<std::vector<int>> slots;  ///< per literal and term: its slot, as Variables compiled it
+  std::string owner;                            ///< the formula it was compiled for: its constants are that owner's (DS-1116)
+  std::vector<drift::ds::model::Literal> body;  ///< the body it was compiled from: no other body is answered with it (DS-1116)
+  std::vector<std::vector<int>> slots;          ///< per literal and term: its slot, as Variables compiled it
   /// per literal and term: what a constant stands for ("" when it names nothing), or the value's text among the solver's
   /// own (DS-885); null for a variable
   std::vector<std::vector<const std::string*>> constants;
