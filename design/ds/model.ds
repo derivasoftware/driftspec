@@ -985,6 +985,7 @@ module ds {
       @requirement REQ-00174-1
       @requirement REQ-00066-2
       @requirement REQ-00079-2
+      @requirement REQ-01603-1      // the deployment's kind, a closed list (DS-950 Q4)
       - owns many names_: std::vector<std::string>                          // each kind's name, by its place in Kind
       - owns forms_: std::map<Kind, std::pair<std::string, std::string>>   // how each kind is written, and its example
       - owns many kinds_: std::vector<KindSpec>
