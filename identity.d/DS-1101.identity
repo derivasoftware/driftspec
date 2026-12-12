@@ -1,0 +1,943 @@
+# DS-1101: an edge whose one jog passes a box goes round it by a second jog down a free column, when one is free
+# (SecondJog, at most two jogs; driftcore REQ-01545-1), over DS-352's and DS-1086's drawings; nothing but drawings
+# changes. Gate (bench w1-b, job w2-p2C-696b): ds main 2fcd9c6 at its pin (driftcore 7b5660b) vs the same ds at
+# driftcore !143 (2df65c6; its later commits change no output): 938 of 12,497 outputs differ (cells 278, layout 275, text 200, svg 185).
+
+design doors-and-use-cases -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design doors-and-use-cases -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design doors-and-use-cases -f layout  # an edge goes round a box by a second jog: routes move
+design doors-and-use-cases -f layout -o  # an edge goes round a box by a second jog: routes move
+design doors-and-use-cases -f layout -w 60  # an edge goes round a box by a second jog: routes move
+design doors-and-use-cases -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design doors-and-use-cases -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design doors-and-use-cases -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design doors-and-use-cases -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design doors-and-use-cases from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design doors-and-use-cases from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design doors-and-use-cases from its IR -f layout  # an edge goes round a box by a second jog: routes move
+design doors-and-use-cases from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design doors-and-use-cases from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-name-binds -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-name-binds -f layout  # an edge goes round a box by a second jog: routes move
+design how-a-name-binds -f layout -o  # an edge goes round a box by a second jog: routes move
+design how-a-name-binds -f layout -w 60  # an edge goes round a box by a second jog: routes move
+design how-a-name-binds -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-name-binds -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-name-binds -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-name-binds from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-name-binds from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-name-binds from its IR -f layout  # an edge goes round a box by a second jog: routes move
+design how-a-name-binds from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-name-binds from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-rule-is-checked -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-rule-is-checked -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-rule-is-checked -f layout  # an edge goes round a box by a second jog: routes move
+design how-a-rule-is-checked -f layout -o  # an edge goes round a box by a second jog: routes move
+design how-a-rule-is-checked -f layout -w 60  # an edge goes round a box by a second jog: routes move
+design how-a-rule-is-checked -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-rule-is-checked -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-rule-is-checked -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-rule-is-checked -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-rule-is-checked from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-rule-is-checked from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-rule-is-checked from its IR -f layout  # an edge goes round a box by a second jog: routes move
+design how-a-rule-is-checked from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-rule-is-checked from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-state-machine-is-read -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-state-machine-is-read -f layout -w 60  # an edge goes round a box by a second jog: routes move
+design how-a-state-machine-is-read -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-a-state-machine-is-read from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-the-live-viewer-follows-the-files -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-the-live-viewer-follows-the-files -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-the-live-viewer-follows-the-files -f layout  # an edge goes round a box by a second jog: routes move
+design how-the-live-viewer-follows-the-files -f layout -o  # an edge goes round a box by a second jog: routes move
+design how-the-live-viewer-follows-the-files -f layout -w 60  # an edge goes round a box by a second jog: routes move
+design how-the-live-viewer-follows-the-files -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-the-live-viewer-follows-the-files -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-the-live-viewer-follows-the-files -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-the-live-viewer-follows-the-files -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-the-live-viewer-follows-the-files from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-the-live-viewer-follows-the-files from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-the-live-viewer-follows-the-files from its IR -f layout  # an edge goes round a box by a second jog: routes move
+design how-the-live-viewer-follows-the-files from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design how-the-live-viewer-follows-the-files from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships -f layout  # an edge goes round a box by a second jog: routes move
+design what-ships -f layout -o  # an edge goes round a box by a second jog: routes move
+design what-ships -f layout -w 60  # an edge goes round a box by a second jog: routes move
+design what-ships -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships from its IR -f layout  # an edge goes round a box by a second jog: routes move
+design what-ships from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-ships from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-the-model-holds -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-the-model-holds -f layout -w 60  # an edge goes round a box by a second jog: routes move
+design what-the-model-holds -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-the-model-holds -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+design what-the-model-holds from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/hola CL_Hola -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/hola CL_Hola -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/hola CL_Hola -f layout  # an edge goes round a box by a second jog: routes move
+examples/hola CL_Hola -f layout -o  # an edge goes round a box by a second jog: routes move
+examples/hola CL_Hola -f layout -w 60  # an edge goes round a box by a second jog: routes move
+examples/hola CL_Hola -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/hola CL_Hola -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/hola CL_Hola -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/hola CL_Hola -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/hola CL_Hola from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/hola CL_Hola from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/hola CL_Hola from its IR -f layout  # an edge goes round a box by a second jog: routes move
+examples/hola CL_Hola from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/hola CL_Hola from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/hola HLD_App -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/hola HLD_App -f layout  # an edge goes round a box by a second jog: routes move
+examples/hola HLD_App -f layout -o  # an edge goes round a box by a second jog: routes move
+examples/hola HLD_App -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/hola HLD_App -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/hola HLD_App from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/hola HLD_App from its IR -f layout  # an edge goes round a box by a second jog: routes move
+examples/hola HLD_App from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/hola HLD_App from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/states ST_Link -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/states ST_Link -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/states ST_Link -f layout  # an edge goes round a box by a second jog: routes move
+examples/states ST_Link -f layout -o  # an edge goes round a box by a second jog: routes move
+examples/states ST_Link -f layout -w 60  # an edge goes round a box by a second jog: routes move
+examples/states ST_Link -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/states ST_Link -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/states ST_Link from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/states ST_Link from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+examples/states ST_Link from its IR -f layout  # an edge goes round a box by a second jog: routes move
+examples/states ST_Link from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+generated/sparse-3200 CL_All -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+generated/sparse-3200 CL_All -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+generated/sparse-3200 CL_All -f layout  # an edge goes round a box by a second jog: routes move
+generated/sparse-3200 CL_All -f layout -o  # an edge goes round a box by a second jog: routes move
+generated/sparse-3200 CL_All -f layout -w 60  # an edge goes round a box by a second jog: routes move
+generated/sparse-3200 CL_All -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+generated/sparse-3200 CL_All -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+generated/sparse-3200 CL_All -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+generated/sparse-3200 CL_All -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+generated/sparse-3200 CL_All from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+generated/sparse-3200 CL_All from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+generated/sparse-3200 CL_All from its IR -f layout  # an edge goes round a box by a second jog: routes move
+generated/sparse-3200 CL_All from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+generated/sparse-3200 CL_All from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/design CL_Engine -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/design CL_Engine -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/design CL_Engine -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/design CL_Engine -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/design CL_Engine from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/design CL_Lessons -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/design CL_Lessons -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/design CL_Lessons -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/design CL_Lessons -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/design CL_Lessons from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/design CL_Page -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/design CL_Page -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/design CL_Page -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/design CL_Page -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/design CL_Page from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/03-relations CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/03-relations CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/03-relations CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/03-relations CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/03-relations CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/05-one-file-per-class CL_Shop -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/05-one-file-per-class CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/05-one-file-per-class CL_Shop -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/05-one-file-per-class CL_Shop -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/05-one-file-per-class CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/05-one-file-per-class CL_Shop -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/05-one-file-per-class CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/05-one-file-per-class CL_Shop -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/05-one-file-per-class CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/05-one-file-per-class CL_Shop from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/05-one-file-per-class CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/05-one-file-per-class CL_Shop from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/05-one-file-per-class CL_Shop from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/05-one-file-per-class CL_Shop from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/06-sequence CL_Shop -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/06-sequence CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/06-sequence CL_Shop -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/06-sequence CL_Shop -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/06-sequence CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/06-sequence CL_Shop -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/06-sequence CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/06-sequence CL_Shop -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/06-sequence CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/06-sequence CL_Shop from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/06-sequence CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/06-sequence CL_Shop from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/06-sequence CL_Shop from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/06-sequence CL_Shop from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/07-branches CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/07-branches CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/07-branches CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/07-branches CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/07-branches CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/07-branches CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/07-branches CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/07-branches CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/07-branches CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/07-branches CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/08-states CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/08-states CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/08-states CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/08-states CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/08-states CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/08-states CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/08-states CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/08-states CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/08-states CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/08-states CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/09-functions CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/09-functions CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/09-functions CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/09-functions CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/09-functions CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/09-functions CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/09-functions CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/09-functions CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/09-functions CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/09-functions CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/10-interfaces CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/10-interfaces CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/10-interfaces CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/10-interfaces CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/10-interfaces CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/10-interfaces CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/10-interfaces CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/10-interfaces CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/10-interfaces CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/10-interfaces CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements CL_Shop -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements CL_Shop -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/11-requirements CL_Shop -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/11-requirements CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/11-requirements CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements CL_Shop -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements CL_Shop from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements CL_Shop from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/11-requirements CL_Shop from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/11-requirements CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements HLD_Store -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements HLD_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements HLD_Store -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/11-requirements HLD_Store -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/11-requirements HLD_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/11-requirements HLD_Store -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements HLD_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements HLD_Store -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements HLD_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements HLD_Store from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements HLD_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements HLD_Store from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/11-requirements HLD_Store from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/11-requirements HLD_Store from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications CL_Shop -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications CL_Shop -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/12-verifications CL_Shop -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/12-verifications CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/12-verifications CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications CL_Shop -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications CL_Shop from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications CL_Shop from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/12-verifications CL_Shop from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/12-verifications CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications HLD_Store -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications HLD_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications HLD_Store -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/12-verifications HLD_Store -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/12-verifications HLD_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/12-verifications HLD_Store -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications HLD_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications HLD_Store -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications HLD_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications HLD_Store from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications HLD_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications HLD_Store from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/12-verifications HLD_Store from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/12-verifications HLD_Store from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures CL_Shop -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures CL_Shop -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/13-failures CL_Shop -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/13-failures CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/13-failures CL_Shop -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures CL_Shop -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures CL_Shop from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures CL_Shop from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/13-failures CL_Shop from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures CL_Shop from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/13-failures CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures HLD_Store -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures HLD_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures HLD_Store -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/13-failures HLD_Store -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/13-failures HLD_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/13-failures HLD_Store -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures HLD_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures HLD_Store -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures HLD_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures HLD_Store from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures HLD_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures HLD_Store from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/13-failures HLD_Store from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/13-failures HLD_Store from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules CL_Shop -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules CL_Shop -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/14-rules CL_Shop -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/14-rules CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/14-rules CL_Shop -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules CL_Shop -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules CL_Shop from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules CL_Shop from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/14-rules CL_Shop from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules CL_Shop from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/14-rules CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules HLD_Store -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules HLD_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules HLD_Store -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/14-rules HLD_Store -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/14-rules HLD_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/14-rules HLD_Store -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules HLD_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules HLD_Store -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules HLD_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules HLD_Store from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules HLD_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules HLD_Store from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/14-rules HLD_Store from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/14-rules HLD_Store from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth CL_Shop -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth CL_Shop -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/15-depth CL_Shop -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/15-depth CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/15-depth CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth CL_Shop -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth CL_Shop from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth CL_Shop from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/15-depth CL_Shop from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/15-depth CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth HLD_Store -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth HLD_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth HLD_Store -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/15-depth HLD_Store -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/15-depth HLD_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/15-depth HLD_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth HLD_Store -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth HLD_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth HLD_Store from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth HLD_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/15-depth HLD_Store from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/15-depth HLD_Store from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels CL_Shop -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels CL_Shop -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/16-levels CL_Shop -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/16-levels CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/16-levels CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels CL_Shop -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels CL_Shop from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels CL_Shop from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/16-levels CL_Shop from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/16-levels CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels HLD_Store -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels HLD_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels HLD_Store -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/16-levels HLD_Store -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/16-levels HLD_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/16-levels HLD_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels HLD_Store -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels HLD_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels HLD_Store from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels HLD_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/16-levels HLD_Store from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/16-levels HLD_Store from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut CL_Shop -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut CL_Shop -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/17-the-cut CL_Shop -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/17-the-cut CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/17-the-cut CL_Shop -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut CL_Shop -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut CL_Shop from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut CL_Shop from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/17-the-cut CL_Shop from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut CL_Shop from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/17-the-cut CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Levels -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Levels -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Levels -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/17-the-cut HLD_Levels -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/17-the-cut HLD_Levels -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/17-the-cut HLD_Levels -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Levels -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Levels -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Levels -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Levels from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Levels from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/17-the-cut HLD_Levels from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Levels from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Store -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Store -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/17-the-cut HLD_Store -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/17-the-cut HLD_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/17-the-cut HLD_Store -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Store -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Store from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Store from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/17-the-cut HLD_Store from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/17-the-cut HLD_Store from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels CL_Shop -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels CL_Shop -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/18-two-levels CL_Shop -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/18-two-levels CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/18-two-levels CL_Shop -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels CL_Shop -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels CL_Shop from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels CL_Shop from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/18-two-levels CL_Shop from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels CL_Shop from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/18-two-levels CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Levels -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Levels -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Levels -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/18-two-levels HLD_Levels -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/18-two-levels HLD_Levels -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/18-two-levels HLD_Levels -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Levels -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Levels -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Levels -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Levels from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Levels from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/18-two-levels HLD_Levels from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Levels from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Store -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Store -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/18-two-levels HLD_Store -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/18-two-levels HLD_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/18-two-levels HLD_Store -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Store -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Store from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Store from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/18-two-levels HLD_Store from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/18-two-levels HLD_Store from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked CL_Shop -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked CL_Shop -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/19-a-machine-checked CL_Shop -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/19-a-machine-checked CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/19-a-machine-checked CL_Shop -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked CL_Shop -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked CL_Shop from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked CL_Shop from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/19-a-machine-checked CL_Shop from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked CL_Shop from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/19-a-machine-checked CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Levels -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Levels -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Levels -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/19-a-machine-checked HLD_Levels -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/19-a-machine-checked HLD_Levels -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/19-a-machine-checked HLD_Levels -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Levels -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Levels -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Levels -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Levels from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Levels from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/19-a-machine-checked HLD_Levels from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Levels from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Store -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Store -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/19-a-machine-checked HLD_Store -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/19-a-machine-checked HLD_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/19-a-machine-checked HLD_Store -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Store -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Store from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Store from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/19-a-machine-checked HLD_Store from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/19-a-machine-checked HLD_Store from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends CL_Shop -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends CL_Shop -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/20-a-machine-that-ends CL_Shop -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/20-a-machine-that-ends CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/20-a-machine-that-ends CL_Shop -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends CL_Shop -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends CL_Shop from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends CL_Shop from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/20-a-machine-that-ends CL_Shop from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends CL_Shop from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/20-a-machine-that-ends CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Levels -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Levels -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Levels -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/20-a-machine-that-ends HLD_Levels -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/20-a-machine-that-ends HLD_Levels -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/20-a-machine-that-ends HLD_Levels -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Levels -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Levels -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Levels -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Levels from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Levels from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/20-a-machine-that-ends HLD_Levels from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Levels from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Store -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Store -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/20-a-machine-that-ends HLD_Store -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/20-a-machine-that-ends HLD_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/20-a-machine-that-ends HLD_Store -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Store -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Store from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Store from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/20-a-machine-that-ends HLD_Store from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/20-a-machine-that-ends HLD_Store from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails CL_Shop -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails CL_Shop -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/21-an-outcome-that-fails CL_Shop -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/21-an-outcome-that-fails CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/21-an-outcome-that-fails CL_Shop -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails CL_Shop -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails CL_Shop from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails CL_Shop from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/21-an-outcome-that-fails CL_Shop from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails CL_Shop from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/21-an-outcome-that-fails CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Levels -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Levels -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Levels -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/21-an-outcome-that-fails HLD_Levels -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/21-an-outcome-that-fails HLD_Levels -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/21-an-outcome-that-fails HLD_Levels -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Levels -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Levels -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Levels -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Levels from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Levels from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/21-an-outcome-that-fails HLD_Levels from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Levels from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Store -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Store -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/21-an-outcome-that-fails HLD_Store -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/21-an-outcome-that-fails HLD_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/21-an-outcome-that-fails HLD_Store -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Store -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Store from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Store from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/21-an-outcome-that-fails HLD_Store from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/21-an-outcome-that-fails HLD_Store from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations CL_Shop -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations CL_Shop -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/22-one-name-several-operations CL_Shop -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/22-one-name-several-operations CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/22-one-name-several-operations CL_Shop -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations CL_Shop -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations CL_Shop from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations CL_Shop from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/22-one-name-several-operations CL_Shop from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations CL_Shop from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/22-one-name-several-operations CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Levels -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Levels -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Levels -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/22-one-name-several-operations HLD_Levels -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/22-one-name-several-operations HLD_Levels -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/22-one-name-several-operations HLD_Levels -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Levels -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Levels -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Levels -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Levels from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Levels from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/22-one-name-several-operations HLD_Levels from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Levels from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Store -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Store -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/22-one-name-several-operations HLD_Store -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/22-one-name-several-operations HLD_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/22-one-name-several-operations HLD_Store -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Store -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Store from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Store from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/22-one-name-several-operations HLD_Store from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/22-one-name-several-operations HLD_Store from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare CL_Shop -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare CL_Shop -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/23-rules-that-compare CL_Shop -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/23-rules-that-compare CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/23-rules-that-compare CL_Shop -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare CL_Shop -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare CL_Shop from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare CL_Shop from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/23-rules-that-compare CL_Shop from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare CL_Shop from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/23-rules-that-compare CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Levels -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Levels -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Levels -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/23-rules-that-compare HLD_Levels -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/23-rules-that-compare HLD_Levels -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/23-rules-that-compare HLD_Levels -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Levels -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Levels -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Levels -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Levels from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Levels from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/23-rules-that-compare HLD_Levels from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Levels from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Store -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Store -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/23-rules-that-compare HLD_Store -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/23-rules-that-compare HLD_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/23-rules-that-compare HLD_Store -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Store -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Store from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Store from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/23-rules-that-compare HLD_Store from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/23-rules-that-compare HLD_Store from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough CL_Shop -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough CL_Shop -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough CL_Shop -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/24-a-walkthrough CL_Shop -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/24-a-walkthrough CL_Shop -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/24-a-walkthrough CL_Shop -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough CL_Shop -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough CL_Shop -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough CL_Shop -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough CL_Shop from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough CL_Shop from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough CL_Shop from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/24-a-walkthrough CL_Shop from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough CL_Shop from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough CL_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough CL_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/24-a-walkthrough CL_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough CL_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough CL_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Levels -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Levels -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Levels -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/24-a-walkthrough HLD_Levels -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/24-a-walkthrough HLD_Levels -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/24-a-walkthrough HLD_Levels -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Levels -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Levels -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Levels -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Levels from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Levels from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/24-a-walkthrough HLD_Levels from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Levels from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Store -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Store -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/24-a-walkthrough HLD_Store -f layout -o  # an edge goes round a box by a second jog: routes move
+playground/lessons/24-a-walkthrough HLD_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+playground/lessons/24-a-walkthrough HLD_Store -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Store -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Store from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Store from its IR -f layout  # an edge goes round a box by a second jog: routes move
+playground/lessons/24-a-walkthrough HLD_Store from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+playground/lessons/24-a-walkthrough HLD_Store from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut CL_Everything -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut CL_Everything -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut CL_Everything -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut CL_Everything -f layout -o  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut CL_Everything -f layout -w 60  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut CL_Everything -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut CL_Everything -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut CL_Everything -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut CL_Everything -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut CL_Everything from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut CL_Everything from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut CL_Everything from its IR -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut CL_Everything from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut CL_Everything from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Borrowed -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Borrowed -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Borrowed -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Borrowed -f layout -o  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Borrowed -f layout -w 60  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Borrowed -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Borrowed -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Borrowed -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Borrowed -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Borrowed from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Borrowed from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Borrowed from its IR -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Borrowed from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Borrowed from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_BorrowedAndMore -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_BorrowedAndMore -f layout -w 60  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_BorrowedAndMore -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_BorrowedAndMore -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_BorrowedAndMore from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Cellar -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Cellar -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Cellar -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Cellar -f layout -o  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Cellar -f layout -w 60  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Cellar -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Cellar -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Cellar -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Cellar -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Cellar from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Cellar from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Cellar from its IR -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Cellar from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Cellar from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Close -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Close -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Close -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Close -f layout -o  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Close -f layout -w 60  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Close -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Close -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Close -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Close -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Close from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Close from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Close from its IR -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Close from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Close from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Lost -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Lost -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Lost -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Lost -f layout -o  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Lost -f layout -w 60  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Lost -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Lost -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Lost -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Lost -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Lost from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Lost from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Lost from its IR -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Lost from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Lost from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Modules from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Open -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Open -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Open -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Open -f layout -o  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Open -f layout -w 60  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Open -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Open -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Open -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Open -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Open from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Open from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Open from its IR -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Open from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Open from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Till -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Till -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Till -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Till -f layout -o  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Till -f layout -w 60  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Till -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Till -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Till -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Till -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Till from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Till from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Till from its IR -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut HLD_Till from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut HLD_Till from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/cut SEQ_Borrowed -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut SEQ_Borrowed -f layout -o  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut SEQ_Borrowed -f layout -w 60  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut SEQ_Borrowed from its IR -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut SEQ_Classes -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut SEQ_Classes -f layout -o  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut SEQ_Classes -f layout -w 60  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut SEQ_Classes from its IR -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut SEQ_Modules -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut SEQ_Modules -f layout -o  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut SEQ_Modules -f layout -w 60  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut SEQ_Modules from its IR -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut SEQ_Open -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut SEQ_Open -f layout -o  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut SEQ_Open -f layout -w 60  # an edge goes round a box by a second jog: routes move
+tests/corpus/cut SEQ_Open from its IR -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/static CL_Around_Model -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Around_Model -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Around_Model -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/static CL_Around_Model -f layout -o  # an edge goes round a box by a second jog: routes move
+tests/corpus/static CL_Around_Model -f layout -w 60  # an edge goes round a box by a second jog: routes move
+tests/corpus/static CL_Around_Model -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Around_Model -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Around_Model -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Around_Model -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Around_Model from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Around_Model from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Around_Model from its IR -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/static CL_Around_Model from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Around_Model from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Model -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Model -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/static CL_Model -f layout -o  # an edge goes round a box by a second jog: routes move
+tests/corpus/static CL_Model -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Model -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Model from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Model from its IR -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/static CL_Model from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Model from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Package_ds -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Package_ds -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Package_ds -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/static CL_Package_ds -f layout -o  # an edge goes round a box by a second jog: routes move
+tests/corpus/static CL_Package_ds -f layout -w 60  # an edge goes round a box by a second jog: routes move
+tests/corpus/static CL_Package_ds -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Package_ds -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Package_ds -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Package_ds -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Package_ds from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Package_ds from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Package_ds from its IR -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/static CL_Package_ds from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/static CL_Package_ds from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/visibility HLD_Store -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/visibility HLD_Store -f cells -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/visibility HLD_Store -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/visibility HLD_Store -f layout -o  # an edge goes round a box by a second jog: routes move
+tests/corpus/visibility HLD_Store -f layout -w 60  # an edge goes round a box by a second jog: routes move
+tests/corpus/visibility HLD_Store -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/visibility HLD_Store -f svg -w 480  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/visibility HLD_Store -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/visibility HLD_Store -f text -w 60  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/visibility HLD_Store from its IR -f cells  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/visibility HLD_Store from its IR -f cells -w 40  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/visibility HLD_Store from its IR -f layout  # an edge goes round a box by a second jog: routes move
+tests/corpus/visibility HLD_Store from its IR -f svg  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
+tests/corpus/visibility HLD_Store from its IR -f text  # drawn with an edge whose one jog passes a box going round it by a second jog down a free column
