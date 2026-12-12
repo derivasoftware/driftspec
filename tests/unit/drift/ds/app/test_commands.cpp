@@ -12,6 +12,7 @@
 #include "drift/core/emit/NotImplemented.hpp"
 #include "drift/core/theme/Theme.hpp"
 #include "drift/ds/app/CommandFactory.hpp"
+#include "drift/ds/app/Commands.hpp"
 #include "drift/ds/app/ICommand.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/render/Look.hpp"
@@ -51,7 +52,7 @@ class TestCommandFactory : public Commands {};
 
 TEST_F(TestCommandFactory, TheFactoryNamesEveryVerbInTheOrderOfTheHelpAndAnyOtherIsNotImplemented) {
   EXPECT_EQ(drift::ds::app::CommandFactory::names(),
-            (std::vector<std::string>{"check", "export", "delta", "render", "query", "manual", "skill"}));
+            (std::vector<std::string>{"check", "export", "delta", "history", "render", "query", "manual", "skill"}));
   for (const auto& name : drift::ds::app::CommandFactory::names()) {
     EXPECT_EQ(factory.of(name)->name(), name);
     EXPECT_FALSE(factory.of(name)->summary().empty()) << name;
@@ -186,6 +187,19 @@ TEST_F(TestSkillCommand, PrintWritesTheSkillPageAndInstallWritesItWhereDirSays) 
   const Ended unwritten = run({"skill", "install", "--dir", (dir / "a-file" / "under").string()});
   EXPECT_EQ(unwritten.outcome.name, "unwritten");
   EXPECT_EQ(unwritten.out, "");
+}
+
+/// ds history (DS-1082): its verb, its line in --help, and a workspace that is none ends before git is asked.
+TEST(TestHistoryCommand, IsTheHistoryVerbAndRefusesAPathWithNoWorkspace) {
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::app::HistoryCommand command(metamodel);
+  EXPECT_EQ(command.name(), "history");
+  EXPECT_NE(command.summary().find("history"), std::string::npos);
+  CLI::App app;
+  CLI::App* sub = app.add_subcommand("history");
+  command.declare(*sub);
+  app.parse("history -f json /no/such/workspace", false);
+  EXPECT_EQ(command.run().name, "no-workspace");
 }
 
 }  // namespace

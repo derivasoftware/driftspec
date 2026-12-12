@@ -86,8 +86,8 @@ int CommandLine::execute(const std::vector<std::string>& argv) const {
 int CommandLine::exitOf(const service::Outcome& outcome) {
   // the exit table of design/ds/cli.ds: 0 when it went well, 1 for an end of the use case, 2 for bad usage
   static const std::map<std::string, int> codes = {
-      {"default", 0},  {"errors", 1},    {"no-diagram", 1}, {"unknown-question", 1},
-      {"no-topic", 1}, {"unwritten", 1}, {"bad-usage", 2},  {"no-workspace", 2},
+      {"default", 0},   {"errors", 1},     {"no-diagram", 1}, {"unknown-question", 1}, {"no-topic", 1},
+      {"unwritten", 1}, {"no-history", 1}, {"bad-usage", 2},  {"no-workspace", 2},
   };
   const auto code = codes.find(outcome.name);
   return code == codes.end() ? 2 : code->second;

@@ -1,5 +1,11 @@
 #include "drift/ds/app/Commands.hpp"
 
+#include <iostream>
+
+#include "drift/ds/api/History.hpp"
+#include "drift/ds/app/GitVersions.hpp"
+#include "drift/ds/app/Revision.hpp"
+
 #ifdef _WIN32
 #include <io.h>
 #define DS_ISATTY(fd) (_isatty(fd) != 0)
@@ -100,6 +106,69 @@ service::Outcome DeltaCommand::run() const {
   const api::Workspace after = api::Workspace::madeFor(metamodel_, Disk::filesOf(now), api::Output::Model, "", jobs_, "", "", now);
   Output().write(after.matchedFrom(before), "\n");
   return {"default"};
+}
+
+// ---- history (DS-1082) -----------------------------------------------------------------------------------------
+
+std::string HistoryCommand::summary() const {
+  return "the design's history from git: one page with every box it ever held and its steps replayed, or JSON";
+}
+
+void HistoryCommand::declare(CLI::App& sub) {
+  sub.add_option("workspace", workspace_, "a directory of .ds files inside a git work tree")->required();
+  sub.add_option("range", range_, "<from>..<to>, <from>.. or <to>: the versions read, along the first-parent line (default: all to HEAD)");
+  sub.add_option("-f,--format", format_, "html: the last version's viewer with the global map and the replay · json: the lives and ticks")
+      ->check(CLI::IsMember({"html", "json"}))
+      ->capture_default_str();
+  sub.add_option("-o,--output", output_, "write to this file instead of stdout");
+  sub.add_option("-j,--jobs", jobs_,
+                 "parse this many files and match this many entities at once (default 1, at most the machine's hardware threads); "
+                 "the output is the same")
+      ->check(Jobs::validator());
+}
+
+service::Outcome HistoryCommand::run() const {
+  const std::string why = Disk::whyNoWorkspace(workspace_);
+  if (!why.empty()) return {"no-workspace", why};
+  const GitVersions git(workspace_);
+  if (!git.why().empty()) return {"no-history", git.why()};
+  std::string from, to = range_;
+  if (const size_t dots = range_.find(".."); dots != std::string::npos) {
+    from = range_.substr(0, dots);
+    to = range_.substr(dots + 2);
+  }
+  std::vector<Revision> line;
+  try {
+    line = git.line(from, to);
+  } catch (const std::invalid_argument& e) {
+    return {"bad-usage", e.what()};
+  }
+  api::History history(metamodel_, jobs_);
+  for (const Revision& revision : line) {
+    const api::LeftOut left =
+        history.add(revision.id, revision.title, revision.author, revision.date, git.filesAt(revision.id), {workspace_});
+    // a version that changes nothing in the design is no news; one that holds none or does not read is named
+    if (left == api::LeftOut::NoFiles)
+      std::cerr << "left out " << revision.id.substr(0, 10) << " " << revision.title << ": it holds no .ds file\n";
+    if (left == api::LeftOut::Unread)
+      std::cerr << "left out " << revision.id.substr(0, 10) << " " << revision.title << ": it does not read: " << history.why() << "\n";
+  }
+  if (history.steps() == 0) return {"no-history", "no version of " + workspace_ + " in that range reads"};
+  if (format_ == "json") {
+    const Output output(output_);
+    if (!output.write(history.json(), "\n")) return {"unwritten", "cannot write " + output_};
+    return {"default"};
+  }
+  // the last version's page, as ds render writes it, carrying the boxes' lives: the global map and the replay
+  api::Workspace last = api::Workspace::madeFor(metamodel_, history.last(), api::Output::Viewer, "", jobs_, workspace_, "", {workspace_});
+  service::Request asked{
+      {{"format", "html"}, {"workspace", workspace_}, {"title", Disk::titleOf(workspace_) + " · history"}, {"lives", history.lives()}}};
+  const auto sink = drift::core::emit::SinkFactory::of("text", false);
+  const service::Outcome outcome = last.run("see-design", asked, *sink);
+  if (outcome.name != "default") return outcome;
+  const Output output(output_);
+  if (!output.write(sink->result(), "")) return {"unwritten", "cannot write " + output_};
+  return outcome;
 }
 
 // ---- render (UC-00002-2) ---------------------------------------------------------------------------------------

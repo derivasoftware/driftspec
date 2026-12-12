@@ -293,7 +293,21 @@ module ds {
     }
 
     // What only ds knows when driftcore's ladder matches two versions (DS-1037), learnt from their models.
-    class MatchHints : driftcore@drift@core::delta::IMatchHints {
+    // the hints the ladder asks, learnt from each version's model as a history reads it (DS-1082)
+    class ILearntHints {
+      @requirement REQ-01510-1
+      + ~ILearntHints()
+      + abstract add(model: model::Model) -> void
+      + abstract asked() -> driftcore@drift@core::delta::IMatchHints   // what it has learnt, as the ladder asks it
+    }
+
+    // where ds's ladder hints are made: what learns them is reached through ILearntHints (DS-1082)
+    class HintsFactory {
+      @requirement REQ-01510-1
+      + static of() -> std::unique_ptr<ILearntHints>
+    }
+
+    class MatchHints : driftcore@drift@core::delta::IMatchHints, ILearntHints {
       @requirement REQ-01477-1
       - beforeNames_: std::map<std::string, std::string>      // the version before's, by entity id: the name it was declared with
       - beforeLineages_: std::map<std::string, std::string>   // by entity id: its artefact name, revision dropped
@@ -301,6 +315,7 @@ module ds {
       - afterLineages_: std::map<std::string, std::string>
       - parents_: std::map<std::string, std::vector<std::string>>   // the version after's: what each class inherits from
       + add(model: model::Model) -> void                     // the version after; the one after until now becomes the one before (DS-1089)
+      + asked() -> driftcore@drift@core::delta::IMatchHints
       + name(key: std::string_view, kind: std::string_view) -> std::string
       + lineage(key: std::string_view, kind: std::string_view) -> std::string
       + name(side: driftcore@drift@core::delta::Side, key: std::string_view, kind: std::string_view) -> std::string

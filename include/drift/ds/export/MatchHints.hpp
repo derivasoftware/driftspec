@@ -8,6 +8,7 @@
 
 #include "drift/core/delta/IMatchHints.hpp"
 #include "drift/core/delta/Side.hpp"
+#include "drift/ds/export/ILearntHints.hpp"
 #include "drift/ds/model/Model.hpp"
 
 namespace drift {
@@ -22,10 +23,11 @@ namespace exporter {
 /// after and the one after the one before, so the ladder is told each key as its own version names it (DS-1089), a
 /// step keyed by its place most of all. Which class of the version after derives from which is its inherits relations,
 /// followed up: what driftcore's lift asks of the tool (REQ-01496-1).
-class MatchHints : public drift::core::delta::IMatchHints {
+class MatchHints : public drift::core::delta::IMatchHints, public ILearntHints {
  public:
   /// Learns `model`'s names, lineages and inherits as the version after; the one after until now becomes the one before.
-  void add(const model::Model& model);
+  void add(const model::Model& model) override;
+  const drift::core::delta::IMatchHints& asked() const override { return *this; }
   /// As the version after names it, else the one before; the key itself when neither holds it.
   std::string name(std::string_view key, std::string_view kind) const override;
   std::string lineage(std::string_view key, std::string_view kind) const override;  ///< the same; "" for none

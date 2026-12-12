@@ -20,7 +20,8 @@ def run(command: str, cwd: pathlib.Path) -> subprocess.CompletedProcess[str]:
 
 def checkout(tmp_path: pathlib.Path) -> pathlib.Path:
     """A folder with driftspec's examples, the first design as library/library.ds (DS-898), and the design of the
-    coverage section as design/shop.ds."""
+    coverage section as design/shop.ds; a git work tree holding it all in one commit, so ds history has a version to
+    read (DS-1082)."""
     shutil.copytree(ROOT / "examples", tmp_path / "examples")
     first = CHAPTER[CHAPTER.index("## A first design") :]
     (tmp_path / "library").mkdir()
@@ -28,6 +29,10 @@ def checkout(tmp_path: pathlib.Path) -> pathlib.Path:
     section = CHAPTER[CHAPTER.index("## What is still open: coverage") :]
     (tmp_path / "design").mkdir()
     (tmp_path / "design/shop.ds").write_text(re.search(r"```ds\n(.*?)```", section, re.S).group(1), encoding="utf-8")
+    git = ["git", "-c", "user.name=ds", "-c", "user.email=ds@example.invalid", "-c", "commit.gpgsign=false", "-C", str(tmp_path)]
+    subprocess.run([*git, "init", "-q"], check=True)
+    subprocess.run([*git, "add", "-A"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "the manual's folder"], check=True)
     return tmp_path
 
 
@@ -36,7 +41,7 @@ class TestManualCommands:
         cwd = checkout(tmp_path)
         listed = re.search(r"## The commands.*?```bash\n(.*?)```", CHAPTER, re.S).group(1)
         commands = [line.split("#")[0].strip() for line in listed.splitlines()]
-        assert len(commands) == 9  # ds skill print, not install: a test writes nothing in the home folder (DS-898)
+        assert len(commands) == 10  # ds skill print, not install: a test writes nothing in the home folder (DS-898)
         for command in commands:
             done = run(command, cwd)
             assert done.returncode == 0, command + "\n" + done.stderr
