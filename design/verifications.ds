@@ -176,6 +176,19 @@ package driftspec {
       tests/system/ds/test_delta_cli.cpp::TestDeltaCli.APathWithoutAWorkspaceIsNoWorkspace
   }
 
+  verification SVER-01499-1 {
+    status: draft
+    @requirement SREQ-00006-1
+    title: System tests confirm the metamodel ds exports marks the relations ds makes and the kinds that keep their children's order as driftdomain records them
+    text:
+      Run as CI's golden job runs it: ds export's metamodel, its derived relations and ordered kinds, against
+      driftdomain's recording of them at the revision ds's generated files pin; skipped before driftdomain 0.1.78,
+      which first holds the recording.
+    method: test
+    tests:
+      tests/system/python/test_marks_parity.py::test_ds_marks_equal_driftdomains_recording
+  }
+
   verification SVER-00008-1 {
     status: approved
     @requirement SREQ-00008-1
@@ -294,6 +307,18 @@ package driftspec {
     tests:
       tests/system/ds/test_qualification.cpp::TestQualification.AQuestionAboutTheModelIsAnsweredByIdentity
       tests/system/ds/test_qualification.cpp::TestQualification.AnIdentityTheModelDoesNotDeclareIsAnError
+  }
+
+  verification SVER-01561-1 {
+    status: draft
+    @requirement SREQ-01560-1
+    title: System tests confirm the manual's syntax page is what the grammar makes, gives each of its rules one production, is what ds manual syntax prints, and is listed in the index and pointed at by the skill
+    method: test
+    tests:
+      tests/system/python/test_syntax_page.py::test_the_syntax_page_is_what_the_grammar_makes
+      tests/system/python/test_syntax_page.py::test_every_rule_of_the_grammar_is_one_production_of_the_page
+      tests/system/python/test_syntax_page.py::test_ds_manual_syntax_prints_the_page_and_the_index_lists_it
+      tests/system/python/test_syntax_page.py::test_the_skill_points_at_the_syntax
   }
 
   verification SVER-00018-1 {
@@ -425,10 +450,10 @@ package driftspec {
   }
 
 
-  verification VER-00403-1 {
-    status: approved
+  verification VER-00403-2 {
+    status: draft
     @constraint CST-00013-1
-    title: System tests confirm the identity gate fails an undeclared difference and names the line to declare it, passes the declared one, fails a declared output that does not differ, and reads only a declaration that says why
+    title: System tests confirm the identity gate fails an undeclared difference and names the line to declare it, passes the declared one, fails a declared output that does not differ, reads only a declaration that says why, and builds each side with the driftcore it ships: main at its pin, the change at its driftcore branch when one has its name, else at its pin
     method: test
     tests:
       tests/system/python/test_identity_declared.py::TestIdentityDeclared::test_an_undeclared_difference_fails_and_says_the_line_to_declare_it
@@ -437,6 +462,10 @@ package driftspec {
       tests/system/python/test_identity_declared.py::TestIdentityDeclared::test_a_declaration_says_why_and_comments_are_skipped
       tests/system/python/test_identity_declared.py::TestTheOrderUnitsRunIn::test_the_large_workspace_runs_first_then_design_then_the_rest_as_written
       tests/system/python/test_identity_declared.py::TestTheOrderUnitsRunIn::test_with_no_large_workspace_design_runs_first
+      tests/system/python/test_identity_core.py::TestIdentityCore::test_mains_side_is_built_at_its_pin_whatever_the_change
+      tests/system/python/test_identity_core.py::TestIdentityCore::test_a_change_whose_driftcore_branch_has_its_name_is_built_on_that_branch
+      tests/system/python/test_identity_core.py::TestIdentityCore::test_a_change_with_no_driftcore_branch_is_built_at_its_pin
+      tests/system/python/test_identity_core.py::TestIdentityCore::test_the_change_and_the_repository_come_from_fleets_environment
   }
 
   verification VER-00641-1 {

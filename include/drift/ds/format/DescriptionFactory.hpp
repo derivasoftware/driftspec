@@ -7,10 +7,10 @@
 
 #include "drift/core/format/Description.hpp"
 #include "drift/core/render/Ir.hpp"
+#include "drift/core/scene/SceneDocument.hpp"
 #include "drift/ds/check/Report.hpp"
 #include "drift/ds/query/Query.hpp"
 #include "drift/ds/render/Look.hpp"
-#include "drift/ds/scene/Document.hpp"
 
 namespace drift {
 namespace ds {
@@ -22,7 +22,7 @@ namespace format {
 class DescriptionFactory {
  public:
   /// The scene, for the viewer.
-  static std::unique_ptr<drift::core::format::ADescription> scene(const scene::SceneDocument& document);
+  static std::unique_ptr<drift::core::format::ADescription> scene(const drift::core::scene::SceneDocument& document);
   /// A check's report: its findings, its coverage and its counts; `workspace` is the workspace as it was given,
   /// which the report names where it says its open coverage is listed ("<workspace>" when empty).
   static std::unique_ptr<drift::core::format::ADescription> report(const check::Report& report, const std::string& workspace = "");

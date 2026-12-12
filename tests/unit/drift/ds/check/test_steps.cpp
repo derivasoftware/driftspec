@@ -141,7 +141,8 @@ TEST(TestSteps, AStepChosenBringsEveryStepItNeeds) {
   EXPECT_EQ(keysOf(Selection::of({Step::Interfaces})), (Keys{"behaviour", "failures", "interfaces", "linker"}));
   EXPECT_EQ(keysOf(Selection::of({Step::FailureChecks})), (Keys{"behaviour", "failure-check", "failures", "linker"}));
   EXPECT_EQ(keysOf(Selection::of({Step::Order})), (Keys{"behaviour", "linker", "order"}));
-  EXPECT_EQ(keysOf(Selection::of({Step::Walkthroughs})), (Keys{"linker", "walkthroughs"}));
+  // a walkthrough's step on a written table reads its rows, which the rules write (DS-921)
+  EXPECT_EQ(keysOf(Selection::of({Step::Walkthroughs})), (Keys{"behaviour", "derivation", "linker", "rules", "walkthroughs"}));
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
   const auto drawing = drift::ds::check::StepFactory::of(sharedContext(), Selection::of({Step::Derivation, Step::Behaviour}));

@@ -746,3 +746,47 @@ package ops {
             (default_value
               (string))))
         (type)))))
+
+================================================================================
+A deployment nests a module and a deployment and captures from outside (DS-950)
+================================================================================
+
+package shop {
+  deployment server {
+    kind: executable
+    version: 1.2.0
+    @contains shop@core::orders
+    module main {
+    }
+    deployment plugins {
+      kind: library
+    }
+  }
+}
+
+---
+
+(source_file
+  (package
+    (name)
+    (deployment
+      (name)
+      (field
+        (name)
+        (line_text))
+      (field
+        (name)
+        (line_text))
+      (annotation
+        (name)
+        (qualified_name
+          (package_prefix)
+          (name)
+          (name)))
+      (module
+        (name))
+      (deployment
+        (name)
+        (field
+          (name)
+          (line_text))))))

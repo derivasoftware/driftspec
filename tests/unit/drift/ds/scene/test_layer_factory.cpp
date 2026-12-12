@@ -1,9 +1,10 @@
 #include <gtest/gtest.h>
 
+#include "drift/core/scene/Map.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 #include "drift/ds/scene/Layers.hpp"
-#include "drift/ds/scene/Map.hpp"
+#include "drift/ds/scene/ModelIdentities.hpp"
 
 namespace {
 
@@ -12,7 +13,7 @@ namespace {
 TEST(TestLayerFactory, ItMakesEveryLayerInTheOrderTheyDecorate) {
   const drift::ds::model::Metamodel metamodel;
   const drift::ds::model::Model model{metamodel};
-  const drift::ds::scene::Map map({});
+  const drift::core::scene::Map map({}, drift::ds::scene::ModelIdentities::shared());
   const auto first = drift::ds::scene::LayerFactory::of(model, metamodel, map);
   ASSERT_EQ(first.size(), 5u);
   EXPECT_NE(dynamic_cast<drift::ds::scene::StructureLayer*>(first[0].get()), nullptr);

@@ -12,8 +12,18 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 spec = importlib.util.spec_from_file_location("identity", ROOT / "tools" / "identity.py")
 identity = importlib.util.module_from_spec(spec)
-sys.modules["identity"] = identity  # its process pool hands its units by the module's name
+sys.modules["identity"] = identity
 spec.loader.exec_module(identity)
+
+
+@pytest.fixture(autouse=True)
+def tools_first(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Its process pool hands each unit by the module's name. A forked worker finds the module this process registered;
+    a worker started afresh (forkserver, Python 3.14's default, or spawn) imports it by that name on the path this
+    process hands it when the pool starts, where tests/identity/ is a folder of the same name: tools/ goes first for
+    each test, and only for it, so the name finds the tool (DS-1124)."""
+    monkeypatch.syspath_prepend(str(ROOT / "tools"))
+
 
 WORKSPACE = "examples/hola"
 STANDIN = """#!/usr/bin/env python3

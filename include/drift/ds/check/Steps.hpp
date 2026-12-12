@@ -45,6 +45,14 @@ class Linker : public IStep {
 
  private:
   void resolveReference(const bind::Reference& reference, const std::string& resolved);
+  /// A deployment's captures (@contains, DS-950), before any other reference, so that a path written through one
+  /// resolves: each one's box, or with ::* the modules and deployments its box nests; E-CAPTURE-UNKNOWN for none,
+  /// W-CAPTURE-REPEATED for a box held twice, then E-CONTAINS-CYCLE once for each set of deployments that hold each other.
+  void linkCaptures(const std::vector<const bind::Reference*>& captures);
+  /// One capture of `held` by the reference's deployment: related unless it is held already or of another kind.
+  void capture(const bind::Reference& reference, const std::string& held, std::set<std::pair<std::string, std::string>>& holding);
+  /// E-CONTAINS-CYCLE for each set of deployments that hold each other through captures and nesting.
+  void reportCaptureCycles();
   /// The declared name a reference nobody declares most likely meant: of the kind it expects, in other capitals or one
   /// letter off, the nearest to where it stands; "" when none is (DS-906).
   std::string nearestDeclared(const bind::Reference& reference, const model::Entity& expected) const;
@@ -82,6 +90,8 @@ class BehaviourTyping : public IStep {
   void call(const model::Entity& msg, const model::Entity& op, const bind::Message& message);
   /// A call two overloads of its name could be a call of, by its arguments (DS-455): W-NAME-AMBIGUOUS, and true.
   bool reportOverloads(const model::Entity& seq, const std::string& typeId, const bind::Message& message);
+  bool callable(const model::Entity& e) const;
+  bool reportNotCallable(const model::Entity& seq, const model::Entity& member, const std::string& typeId, const bind::Message& message);
   void expand(const model::Entity& msg, const model::Entity& op, const bind::Message& message);
   void checkReturn(const bind::Message& message);
   void checkMessage(const bind::Message& message);
@@ -144,8 +154,6 @@ class InterfaceContracts : public ACheck {
   /// The literal a behaviour ends in, following the scenarios its calls enter; empty when it cannot be told.
   std::string outcomeOf(const std::string& sequence, const std::string& path, std::set<std::string>* seen) const;
   void checkInterfaces();
-  /// A class's method against the operation of the interface it realises, when the class declares it.
-  void checkRealisations();
   void checkViews(const model::Entity& state);
   /// A state of a class's machine that no transition leads to from the initial one.
   void checkStates(const model::Entity& state);
@@ -153,7 +161,6 @@ class InterfaceContracts : public ACheck {
   const model::Model* model_ = nullptr;
   const model::Metamodel* metamodel_ = nullptr;
   std::vector<drift::core::finding::Finding> found_;
-  const Resolver* resolver_ = nullptr;
 };
 
 /// A use case as a contract its operations realise, outcome by outcome (DS-77, DS-382).
@@ -211,7 +218,9 @@ class WalkthroughCheck : public ACheck {
   void checkStep(const model::Entity& step);
   /// Whether `id`, or a box that holds it, is among what a diagram draws.
   bool drawn(const std::string& id, const std::set<std::string>& shown) const;
-  void report(model::Code code, const model::Entity& step, const std::string& message);
+  /// What a table's rows stand for (DS-921): a written table's, each its first for's entity; a machine's, its operations.
+  std::set<std::string> rowsOf(const model::Entity& table) const;
+  void report(model::Code code, const model::Entity& step, const std::string& message, const std::vector<std::string>& reads = {});
   const Context* context_ = nullptr;
   const model::Model* model_ = nullptr;
   const model::Metamodel* metamodel_ = nullptr;
@@ -275,17 +284,9 @@ class Derivation : public IStep {
   std::vector<std::string> needs() const override;
   std::vector<drift::core::finding::Finding> run() override;
 
-  /// Why a box's language is worth a finding: "" for any well-formed name, also one ds does not read yet; a reason
-  /// for a name no language has, or one a letter off a well-known language (DS-584).
-  static std::string unknownLanguage(const std::string& name);
-
  private:
   void fillLanguages();  // what each package and module is written in, held down by containment (DS-86)
   void classify();
-  /// The languages a design names often: the five argos reads first, then the others (DS-584).
-  static const std::vector<std::string>& wellKnownLanguages();
-  /// Whether a name is one lowercase word: letters, then letters, digits or + # . _ - (c++, objective-c, python3).
-  static bool wellFormedLanguage(const std::string& name);
   Context* context_ = nullptr;
   model::Model* model_ = nullptr;
   const Resolver* resolver_ = nullptr;
@@ -406,8 +407,6 @@ class StructureCheck : public ACheck {
  private:
   std::vector<drift::core::finding::Finding> check() override;
   void checkOwnershipCycles();
-  /// A chain of one relation that comes back to where it starts (refines, inherits).
-  void checkCycles(const std::string& relation, model::Code code, const std::string& verb);
   /// A requirement that refines one written inside its own box.
   void checkRefinesUpward();
   void checkSatisfiesHome();

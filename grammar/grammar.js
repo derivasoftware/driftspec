@@ -39,7 +39,10 @@ module.exports = grammar({
     // (`package app@render {`); every package level adds its name with @ (decided 2026-10-26)
     package: $ => seq(optional(field('visibility', $.visibility)), 'package', repeat(field('prefix', $.package_prefix)), field('name', $.name), '{', repeat($._package_item), '}'),
     // a package is annotated like a class: @requirement for what the box realises, @constraint for what binds it (HLD, 2026-10-26)
-    _package_item: $ => choice($.field, $.annotation, $.requirement, $.constraint, $.verification, $.usecase, $.rule, $.definition, $.interface, $.package, $.module, $.sequence, $.state),
+    _package_item: $ => choice($.field, $.annotation, $.requirement, $.constraint, $.verification, $.usecase, $.rule, $.definition, $.interface, $.package, $.module, $.deployment, $.sequence, $.state),
+    // a deployment is what is built and shipped: a library, an executable or a bundle, with its kind and an optional version
+    // as fields; it nests modules and deployments, and captures from outside with @contains (DS-894 D1 and C1, DS-950)
+    deployment: $ => seq('deployment', field('name', $.name), '{', repeat(choice($.field, $.annotation, $.module, $.deployment)), '}'),
 
     // a name nobody designs is text, so nothing outside the design is declared: there is no extern module (DS-18)
     module: $ => seq(optional(field('visibility', $.visibility)), 'module', field('name', $.name), '{', repeat($._module_item), '}'),
@@ -106,7 +109,8 @@ module.exports = grammar({
     call_atom: $ => seq(field('definition', $.qualified_name), '(', $.qualified_name, repeat(seq(',', $.qualified_name)), ')'),
     // the kinds the language spells with a keyword are still kind names here
     _kind_word: $ => choice($.name, alias(choice('package', 'module', 'class', 'interface', 'enum', 'function', 'requirement', 'verification',
-      'constraint', 'usecase', 'rule', 'definition', 'sequence', 'state', 'operation', 'diagram', 'outcome', 'view', 'operator'), $.name)),
+      'constraint', 'usecase', 'rule', 'definition', 'sequence', 'state', 'operation', 'diagram', 'outcome', 'view', 'operator',
+      'deployment'), $.name)),
     // a constraint is a requirement-like claim; the one-line form carries only its title (R18)
     constraint: $ => choice(
       seq('constraint', field('id', $.name), ':', field('title', $.line_text)),
@@ -207,7 +211,7 @@ module.exports = grammar({
     guard_body: $ => /[^\]\n]+/,
 
     // an enum is annotated like a class (@requirement before its values), decided 2026-10-26
-    enum: $ => seq(optional(field('visibility', $.visibility)), 'enum', field('name', $.name), '{', repeat($.annotation), optional(seq($.enum_value, repeat(seq(',', $.enum_value)), optional(','))), '}'),
+    enum: $ => seq(optional(field('visibility', $.visibility)), 'enum', field('name', $.name), '{', repeat(choice($.field, $.annotation)), optional(seq($.enum_value, repeat(seq(',', $.enum_value)), optional(','))), '}'),
     enum_value: $ => seq(field('name', $.name), optional(seq('=', field('value', $.number)))),
 
     // ---- white box: dynamic (block 3) --------------------------------------

@@ -918,6 +918,44 @@
     }
   },
   {
+    "type": "deployment",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "name",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "annotation",
+          "named": true
+        },
+        {
+          "type": "deployment",
+          "named": true
+        },
+        {
+          "type": "field",
+          "named": true
+        },
+        {
+          "type": "module",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "diagram",
     "named": true,
     "fields": {
@@ -1078,6 +1116,10 @@
         },
         {
           "type": "enum_value",
+          "named": true
+        },
+        {
+          "type": "field",
           "named": true
         }
       ]
@@ -2382,6 +2424,10 @@
           "named": true
         },
         {
+          "type": "deployment",
+          "named": true
+        },
+        {
           "type": "field",
           "named": true
         },
@@ -3510,6 +3556,10 @@
   },
   {
     "type": "definition",
+    "named": false
+  },
+  {
+    "type": "deployment",
     "named": false
   },
   {

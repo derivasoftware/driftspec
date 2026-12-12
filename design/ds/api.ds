@@ -59,6 +59,43 @@ module ds {
   }
 
   // ---- delta match: two versions of a design, which element is which (DS-1037) ----------------------------------
+  requirement REQ-01510-1 {
+    status: draft
+    @refines SREQ-00006-1
+    title: ds history shall read a workspace's versions along its git first-parent line and write them once, as the last version's page with the global map and the replay, or as JSON with the boxes' lives and one tick per step
+    text:
+      ds history <workspace> [<from>..<to>] reads, from the git work tree the workspace is in and without touching it,
+      each commit of the first-parent line that touched the folder, oldest first (from <from>, itself the first, to
+      <to>, HEAD by default), as the folder's .ds files named as on the disk. Each version is checked as a workspace,
+      written as facts and appended to driftcore's timeline, matched with the one before by the ladder and ds's hints;
+      a version that does not read is left out and named on stderr, one equal to the last adds no step. Its boxes are
+      the metamodel's kinds of the structure another kind of the structure may be declared inside, and the enum, which
+      holds its values as a field but is a card in the viewer. -f html (the default) writes the last version's page as ds render
+      does, carrying the boxes' lives (the global map and the replay, REQ-01318-1, REQ-01319-1); -f json writes one
+      record: lives (driftcore's Lives, where a renamed box says what it was: each earlier key with the step that
+      renamed it) and ticks, one per step, each its revision, title, author, date and what the
+      step did to the boxes, counted. A path with no workspace is no-workspace (exit 2); a folder outside a git work
+      tree, or a range where no version reads, is no-history (exit 1); a range git does not know is bad-usage (exit 2).
+      With -j it parses and matches that many at once and writes the same.
+    rationale:
+      Owner via code-f3, 2026-12-11 (DS-1082, slice 4 of step 9 in driftcore-delta-roadmap.md): the replay sketch's
+      film and map, from ds, on any workspace's own history, in one walk. Written once for both steps 8 and 9: the
+      strip of DS-1081 consumes its ticks. Git is read by the git on the PATH, read-only (decision 4: the caller hands file sets).
+    tags: delta, cli, history
+  }
+
+  verification VER-01510-1 {
+    status: draft
+    @requirement REQ-01510-1
+    title: Integration tests make a git repository of three commits, a class renamed in the second and one that does not read in the third, and read its history as one box renamed, two steps with their ticks, the page carrying the lives, and a folder outside git as no-history
+    method: test
+    tests:
+      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.ReadsAGitLineAsStepsWithTicksAndOneRenamedBox
+      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.WritesTheLastVersionsPageWithTheLives
+      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.ReadsWhatGitHoldsNotWhatItWouldExport
+      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.AFolderOutsideGitHasNoHistory
+  }
+
   requirement REQ-01478-1 {
     status: draft
     @refines SREQ-00006-1
@@ -339,6 +376,43 @@ module ds {
       - static answers(answers: std::vector<query::Answer>) -> std::string   // their description in the JSON sink (DS-398)
       // see-design over the model it holds, for render and page (DS-474); a BadRequest is said as NotImplemented
       - seen(request: service::Request, sink: driftcore@drift@core::emit::ISink) -> service::Outcome fails NotImplemented
+    }
+
+    // a design's versions along a line, appended to driftcore's timeline with the ladder and ds's hints (DS-1082)
+    class History {
+      @requirement REQ-01510-1
+      - refs metamodel_: model::Metamodel
+      - jobs_: std::size_t
+      - owns executor_: std::unique_ptr<driftcore@drift@core::exec::IExecutor>
+      - owns hints_: std::unique_ptr<exporter::ILearntHints>   // made by exporter::HintsFactory
+      - ladder_: driftcore@drift@core::delta::Ladder
+      - timeline_: driftcore@drift@core::delta::Timeline
+      - many ticks_: std::vector<Tick>
+      - last_: Files
+      - why_: std::string
+      + History(metamodel: model::Metamodel, jobs: std::size_t)
+      + add(revision: std::string, title: std::string, author: std::string, date: std::string, files: Files, specs: std::vector<std::string>) -> LeftOut   // No when it adds a step
+      + steps() -> std::uint32_t
+      + last() -> Files
+      + why() -> std::string                     // why the last version handed did not read
+      + lives() -> std::string                   // driftcore's Lives as JSON, ds's box kinds
+      + json() -> std::string                    // lives, and ticks: one per step
+      + boxKinds() -> std::vector<std::string>   // the metamodel's holders of the structure, and the enum
+    }
+
+    // why a version a history is handed adds no step (DS-1082)
+    enum LeftOut {
+      @requirement REQ-01510-1
+      No, NoFiles, Unread, Same
+    }
+
+    // one step of a design's history as a strip shows it (DS-1082)
+    dataclass Tick {
+      @requirement REQ-01510-1
+      + revision: std::string
+      + title: std::string
+      + author: std::string
+      + date: std::string
     }
 
     // How an identity is written (model/Identity), asked by another language rather than copied into it.
@@ -753,6 +827,7 @@ module ds {
   requirement REQ-00085-2 {
     status: approved
     @refines SREQ-00015-1
+    @method driftcore@drift@core::parse::Parser::expectedAt
     title: The engine shall take a workspace as text, the buffers an editor holds included, and give back the JSON of the command line
     text:
       A workspace is a map from each file's path to its text, saved or not. check gives
@@ -869,10 +944,16 @@ module ds {
     tags: api, delta
     verification VER-01482-1 {
       status: draft
-      title: Integration tests confirm a finding only a later engine reports is put down to the engine with no key, and a finding an edit brings to a reloaded workspace is put down to the facts it binds
+      title: Integration tests confirm a finding only a later engine reports is put down to the engine with no key, and a finding an edit brings to a reloaded workspace is put down to the facts it binds, and an ambiguous name or call changes for a cause its candidates give, and a finding binds the declared entities its message names
       method: test
       tests:
         tests/integration/drift/ds/exporter/test_finding_causes.cpp::TestFindingCauses.AFindingOnlyAnotherEngineReportsIsPutDownToTheEngine
+        tests/integration/drift/ds/exporter/test_finding_causes.cpp::TestFindingCauses.AnAmbiguousNameChangesForTheCandidateItReads
+        tests/integration/drift/ds/exporter/test_finding_causes.cpp::TestFindingCauses.AnAmbiguousCallChangesForTheOverloadItReads
+        tests/integration/drift/ds/check/test_findings_bind_what_they_name.cpp::TestFindingsBindWhatTheyName.AMessagesFindingsBindWhatTheyName
+        tests/integration/drift/ds/check/test_findings_bind_what_they_name.cpp::TestFindingsBindWhatTheyName.AStructuresFindingsBindWhatTheyName
+        tests/integration/drift/ds/check/test_findings_bind_what_they_name.cpp::TestFindingsBindWhatTheyName.AContractsFindingsBindWhatTheyName
+        tests/integration/drift/ds/check/test_findings_bind_what_they_name.cpp::TestFindingsBindWhatTheyName.ARulesAndAMachinesFindingsBindWhatTheyName
         tests/integration/python/test_workspace.py::TestWorkspaceReloadDelta::test_a_finding_an_edit_brings_is_put_down_to_the_facts_it_binds
     }
   }
@@ -1209,25 +1290,4 @@ module ds {
   }
 
 }
-}
-
-// The part of driftcore's exec (drift::core::exec) that driftspec names: the executor a workspace parses its files
-// through, and the factory that makes it. The design of exec is driftcore's; check_core_surface keeps these names in it.
-package driftcore {
-  package drift {
-    module core {
-      module exec {
-        class IExecutor {
-          + abstract forEach(n: std::size_t, unit: IUnit) -> void
-          + abstract jobs() -> std::size_t
-        }
-        class IUnit {
-          + abstract run(i: std::size_t, worker: std::size_t) -> void
-        }
-        class ExecutorFactory {
-          + static of(jobs: std::size_t) -> std::unique_ptr<IExecutor>
-        }
-      }
-    }
-  }
 }

@@ -31,7 +31,7 @@ Projection::Projection(const model::Model& model, const model::Metamodel& metamo
 
 const drift::core::layout::Frame& Projection::root() const { return root_; }
 
-const std::map<std::string, Node>& Projection::nodes() const { return nodes_; }
+const std::map<std::string, drift::core::scene::Node>& Projection::nodes() const { return nodes_; }
 
 drift::core::layout::Frame Projection::package(const model::Entity& e, const std::string& parent) {
   drift::core::layout::Frame f;
@@ -292,9 +292,10 @@ const std::vector<const model::Entity*>& Projection::children(const std::string&
   return it == byScope_.end() ? none : it->second;
 }
 
-Node& Projection::node(const std::string& id, const std::string& kind, const std::string& parent, const std::string& label,
-                       const std::string& stereotype, const std::string& vis, const std::string& linkedFrom) {
-  Node& n = nodes_[id];
+drift::core::scene::Node& Projection::node(const std::string& id, const std::string& kind, const std::string& parent,
+                                           const std::string& label, const std::string& stereotype, const std::string& vis,
+                                           const std::string& linkedFrom) {
+  drift::core::scene::Node& n = nodes_[id];
   n.id = id;
   n.kind = kind;
   n.parent = parent;

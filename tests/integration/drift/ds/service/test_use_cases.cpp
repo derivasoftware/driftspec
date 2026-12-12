@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <nlohmann/json.hpp>
 #include <regex>
 #include <set>
 #include <sstream>
@@ -199,6 +200,36 @@ TEST_F(TestUseCases, EachUseCaseEndsInAnOutcomeItsUseCaseDeclares) {
   for (const std::string reached :
        {"check-design:default", "check-design:errors", "see-design:no-diagram", "ask-model:unknown-question", "learn-language:no-topic"})
     EXPECT_TRUE(seen.count(reached)) << reached;
+}
+
+/// The playground's table receives its rows ordered (DS-270, REQ-01550-1): each after the one it sits under and one deeper,
+/// the tops use cases first, then requirements, then constraints, each once.
+TEST_F(TestUseCases, PlayDesignListsTheRequirementsInTheReportsOrderEachWithItsDepth) {
+  const std::map<std::string, int> rank{{"usecase", 0}, {"requirement", 1}, {"constraint", 2}};
+  std::size_t listed = 0, nested = 0;
+  for (const std::string ws : {"design", "kinds", "small"}) {
+    const auto rows =
+        nlohmann::json::parse(described("play-design", load(ws, drift::ds::api::Output::Model), Request{{}}, false))["artefacts"];
+    std::map<std::string, int> depth;
+    int lastTop = -1;
+    for (const auto& r : rows) {
+      const std::string id = r["id"], kind = r["kind"], parent = r["parent"];
+      EXPECT_FALSE(depth.count(id)) << ws << " " << id;
+      if (r["depth"] == 0) {
+        const int at = rank.count(kind) ? rank.at(kind) : 3;
+        EXPECT_GE(at, lastTop) << ws << " " << id;
+        lastTop = at;
+      } else {
+        ASSERT_TRUE(depth.count(parent)) << ws << " " << id;
+        EXPECT_EQ(r["depth"].get<int>(), depth.at(parent) + 1) << ws << " " << id;
+        ++nested;
+      }
+      depth[id] = r["depth"].get<int>();
+      ++listed;
+    }
+  }
+  EXPECT_GT(listed, 40u);
+  EXPECT_GT(nested, 10u);  // trees, not a flat list
 }
 
 TEST_F(TestUseCases, TheFactoryNamesEveryUseCaseAndAnyOtherNameIsNotImplemented) {

@@ -102,6 +102,9 @@ enum class Code : std::size_t {
   E_STORY_NO_SENDER,          ///< a message of a requirement's story names no sender: a story has no self (DDEV-1700)
   E_REF_UNKNOWN,              ///< a ref names a story nobody tells, or stands over a name its sequence does not know (DDEV-1701)
   E_STORY_NO_RECEIVER,        ///< a message of a requirement's story names no box it reaches: a story has no self to call (DDEV-1707)
+  E_CAPTURE_UNKNOWN,          ///< a deployment's @contains names nothing declared, or a pattern no box matches (DS-950)
+  E_CONTAINS_CYCLE,           ///< deployments hold each other through @contains, at any depth (DS-950)
+  W_CAPTURE_REPEATED,         ///< a deployment holds one box twice: captured again, or captured and nested (DS-950)
   W_REVISION_STALE,           ///< an approved artefact whose claim changed between two versions under one revision (DS-1099)
   last_ = W_REVISION_STALE    ///< the last code, as driftcore's catalogue checks one row per code (DS-604)
 };

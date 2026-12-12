@@ -5,8 +5,8 @@
 
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/format/Format.hpp"
+#include "drift/core/scene/SceneDocument.hpp"
 #include "drift/ds/format/FormatFactory.hpp"
-#include "drift/ds/scene/Document.hpp"
 
 namespace {
 
@@ -14,18 +14,18 @@ namespace {
 /// every diagram drawn, each with the requirements it shows, in the look it is handed. Written from a scene made here.
 class TestReportPage : public ::testing::Test {
  protected:
-  drift::ds::scene::SceneDocument document;
+  drift::core::scene::SceneDocument document;
   drift::core::format::FormatOptions options;
 
   void SetUp() override {
-    drift::ds::scene::Node box, row;
+    drift::core::scene::Node box, row;
     box.id = "p@m::C";
     box.kind = "unit";
     row.id = "p@m::C::run";
     row.kind = "row";
     row.parent = "p@m::C";
     document.nodes = {box, row};
-    drift::ds::scene::Requirement uc, top, child, orphan;
+    drift::core::scene::Requirement uc, top, child, orphan;
     uc.id = "UC-00001-1";
     uc.kind = "usecase";
     uc.title = "Run it";
@@ -44,7 +44,7 @@ class TestReportPage : public ::testing::Test {
     orphan.title = "It refines what the scene does not carry";
     orphan.parent = "REQ-09999-1";
     document.requirements = {child, orphan, top, uc};
-    drift::ds::scene::Verification v;
+    drift::core::scene::Verification v;
     v.id = "VER-00001-1";
     v.title = "Tests confirm C runs";
     v.method = "test";
@@ -77,6 +77,8 @@ TEST_F(TestReportPage, EveryRequirementIsWrittenOnceInItsTreeUseCasesFirstAndOne
   const std::size_t top = h.find("id=\"r-SREQ-00001-1\""), child = h.find("id=\"r-REQ-00001-1\"");
   EXPECT_LT(top, child);
   EXPECT_NE(h.substr(top, child - top).find("class=\"children\""), std::string::npos);  // nested in what it refines
+  EXPECT_EQ(count(h, "<article "), count(h, "</article>"));                             // each closed, its children inside (DS-270)
+  EXPECT_EQ(count(h, "<div class=\"children\">"), count(h, "</div></article>"));
 }
 
 TEST_F(TestReportPage, ARequirementSaysWhatVerifiesItAndLinksTheDiagramsThatShowItAMemberCountingForItsBox) {

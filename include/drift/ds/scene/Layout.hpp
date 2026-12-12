@@ -3,9 +3,9 @@
 
 #include <vector>
 
+#include "drift/core/scene/SceneDocument.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
-#include "drift/ds/scene/Document.hpp"
 
 namespace drift {
 namespace ds {
@@ -17,11 +17,11 @@ class Layout {
  public:
   /// Places the boxes of `model`, written in `metamodel`, which names the kind of each (DS-351).
   Layout(const model::Model& model, const model::Metamodel& metamodel);
-  SceneDocument place() const;
+  drift::core::scene::SceneDocument place() const;
 
  private:
   /// The rectangle that holds every node, or every node with a lean place.
-  static drift::core::layout::Box bounds(const std::vector<Node>& nodes, bool lean);
+  static drift::core::layout::Box bounds(const std::vector<drift::core::scene::Node>& nodes, bool lean);
 
   const model::Model& model_;
   const model::Metamodel& metamodel_;

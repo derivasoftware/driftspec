@@ -18,7 +18,7 @@ Layout::Layout(const model::Model& model, const model::Metamodel& metamodel) : m
 // The model is projected and packed twice, once per variant; the full one's order is kept, the lean one fills its
 // shelves no wider than the full one came out, so hiding private members never widens a box, only shortens it, and
 // every node that has a lean place gets it.
-SceneDocument Layout::place() const {
+drift::core::scene::SceneDocument Layout::place() const {
   const std::unique_ptr<drift::core::layout::IEngine> engine = drift::core::layout::EngineFactory::packing();
   const Projection full(model_, metamodel_, false);
   drift::core::layout::Graph fullGraph;
@@ -42,7 +42,7 @@ SceneDocument Layout::place() const {
   const auto at = [](const drift::core::layout::Placement& placed, std::size_t number) {
     return number < placed.boxes.size() ? placed.boxes[number] : drift::core::layout::Box{};
   };
-  SceneDocument doc;
+  drift::core::scene::SceneDocument doc;
   // nodes in drawing order: parents before children, as the full projection reads them, which is the order its
   // frames are numbered in (the root is 0)
   std::size_t fullNext = 1;
@@ -50,7 +50,7 @@ SceneDocument Layout::place() const {
     const std::size_t number = fullNext++;
     const auto n = full.nodes().find(f.id);
     if (n != full.nodes().end()) {  // a tree of a taxonomy groups units without being drawn
-      Node node = n->second;
+      drift::core::scene::Node node = n->second;
       node.full = at(fullPlaced, number);
       if (lean.nodes().count(f.id)) {
         node.lean = true;
@@ -68,7 +68,7 @@ SceneDocument Layout::place() const {
   return doc;
 }
 
-drift::core::layout::Box Layout::bounds(const std::vector<Node>& nodes, bool lean) {
+drift::core::layout::Box Layout::bounds(const std::vector<drift::core::scene::Node>& nodes, bool lean) {
   bool any = false;
   double x0 = 0, y0 = 0, x1 = 0, y1 = 0;
   for (const auto& n : nodes) {

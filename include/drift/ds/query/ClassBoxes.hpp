@@ -23,6 +23,9 @@ class ClassBoxes {
   static bool drawable(const model::Entity& entity);
   /// The relations drawn as edges, the ones the neighbours follow.
   static bool drawnAsEdge(const std::string& relation);
+  /// The edge a relation is drawn as, its kind kept ("" for one not drawn): a class diagram's, and a deployment
+  /// diagram's lifted onto its modules (DS-950).
+  static std::string edgeKind(const std::string& relation);
   /// The box a class diagram draws a relation of `entity` from (DS-219): a box, a module or a package is itself; a
   /// member is its class; a behaviour is its subject's box (a method's class, a function, an operation's interface),
   /// not the module it is written in; anything else is its scope.

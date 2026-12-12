@@ -19,6 +19,14 @@ class TestThemes : public ::testing::Test {
     return s.str();
   }
 
+  /// A file of the viewer, driftcore's since DS-1072.
+  static std::string viewerFile(const std::string& path) {
+    std::ifstream in(std::string(DRIFTCORE_VIEWER_DIR) + "/" + path);
+    std::stringstream s;
+    s << in.rdbuf();
+    return s.str();
+  }
+
   static std::set<std::string> defined(const std::string& css) {  // every --name: set in a block
     std::set<std::string> out;
     const std::regex var("(--[a-z][a-z0-9-]*)\\s*:");
@@ -28,20 +36,20 @@ class TestThemes : public ::testing::Test {
 
   // the viewer's own colours: its first :root block, the light theme every other theme redefines
   std::set<std::string> viewer() const {
-    const std::string page = read("viewer/scene.html");
+    const std::string page = viewerFile("scene.html");
     const auto at = page.find(":root{");
     return defined(page.substr(at, page.find('}', at) - at));
   }
 };
 
 TEST_F(TestThemes, TheNightThemeSetsEveryVariableTheViewerDrawsWith) {
-  const std::set<std::string> night = defined(read("viewer/themes/night.css"));
+  const std::set<std::string> night = defined(viewerFile("themes/night.css"));
   ASSERT_FALSE(viewer().empty());
   for (const auto& v : viewer()) EXPECT_TRUE(night.count(v)) << v << " is not set by the night theme";
 }
 
 TEST_F(TestThemes, TheNoteToThemeAuthorsNamesEveryVariable) {
-  const std::string page = read("viewer/scene.html");
+  const std::string page = viewerFile("scene.html");
   const auto at = page.find("The viewer draws with these variables:");
   ASSERT_NE(at, std::string::npos);
   const std::string note = page.substr(at, page.find("*/", at) - at);

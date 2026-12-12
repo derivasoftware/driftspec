@@ -47,7 +47,8 @@ enum class Kind {
   Outcome,
   Rule,
   Definition,
-  Step  ///< one step of a walkthrough (DS-468)
+  Step,       ///< one step of a walkthrough (DS-468)
+  Deployment  ///< what is built and shipped: a library, an executable or a bundle (DS-894 D1, DS-950)
 };
 
 class Metamodel;
@@ -124,6 +125,9 @@ struct Relation {
   std::string to;
   drift::core::finding::Location location;
   std::string multiplicity;  ///< for owns/refs/shares: "1", "0..1" or "*" (R16); empty otherwise
+  /// a contains written with @contains (DS-894 C1, DS-950): the container holds a box whose home is elsewhere. It is
+  /// the same contains to every reader; the tree alone tells it from a home, so a box has one parent there (I2)
+  bool capture = false;
 };
 
 /// One binding that breaks a rule (DS-108): its ranges and where as bound, and for a never the answer
@@ -134,12 +138,15 @@ struct Breach {
   drift::core::finding::Location location;
 };
 
+/// What a term of a literal is (DS-347): an entity (a qualified name), a variable (a bare name) or a value (a number or
+/// a string), one of the three.
+enum class TermKind { Entity, Variable, Value };
+
 /// One term of a literal: a variable (a bare name), an entity (a qualified name) or a value (a number
 /// or a string), as written.
 struct Term {
   std::string text;
-  bool variable = false;
-  bool value = false;
+  TermKind kind = TermKind::Entity;
   std::string field = {};     ///< the field read of what the variable is bound to (`r.status`); "" for the entity itself
   std::string property = {};  ///< what the entity bound is, read as a function: name, id or kind (DS-403); "" for none
 };
@@ -166,10 +173,14 @@ struct Range {
   drift::core::finding::Location location;
 };
 
+/// How a column of a table reads its cell (DS-347): a field of the row, what the row is (name, id or kind), what is
+/// related to it, or whether it holds.
+enum class ColumnForm { Field, Property, Related, Holds };
+
 /// One column of a table (DS-268): a field of the row, what is related to the row, or a yes/no.
 struct Column {
   std::string name;
-  std::string form;      ///< "field", "property", "related" or "holds"
+  ColumnForm form = ColumnForm::Field;
   std::string variable;  ///< the row's variable (field, property) or the one shown (related)
   std::string field;     ///< the field read
   std::string property;  ///< what is read of the entity, as a rule reads it: name, id or kind (DS-437)
@@ -182,6 +193,7 @@ struct Tabulated {
   std::vector<std::string> columns;
   std::vector<std::vector<std::string>> rows;
   std::vector<std::vector<std::string>> kinds;  ///< how each cell reads: "" plain, "against" a no, "none" empty
+  std::vector<std::string> ids;                 ///< what each row stands for: its first for's entity (DS-921)
 };
 
 /// One clause line of a rule or a definition as written (DS-1019): its key (for, where, holds, never, if), where the

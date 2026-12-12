@@ -12,13 +12,13 @@
 #include "drift/core/emit/NotImplemented.hpp"
 #include "drift/core/emit/Sink.hpp"
 #include "drift/core/emit/SinkFactory.hpp"
+#include "drift/core/scene/SceneDocument.hpp"
 #include "drift/core/theme/Theme.hpp"
 #include "drift/ds/check/Report.hpp"
 #include "drift/ds/format/DescriptionFactory.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/query/Query.hpp"
 #include "drift/ds/render/Look.hpp"
-#include "drift/ds/scene/Document.hpp"
 
 namespace {
 
@@ -81,12 +81,12 @@ class TestDescriptionFactory : public ::testing::Test {
       R"("edges":[{"from":"p@m::A","to":"p@m::B","kind":"dependency"}]})");
   const std::vector<drift::ds::query::Answer> answers{{"class", "p@m::A", "a class"}};
   drift::ds::check::Report report;
-  drift::ds::scene::SceneDocument scene;
+  drift::core::scene::SceneDocument scene;
 
   void SetUp() override {
     report.severities = drift::ds::model::Metamodel().severities();
     report.entities = 2;
-    drift::ds::scene::Node n;
+    drift::core::scene::Node n;
     n.id = "p";
     n.kind = "package";
     scene.nodes.push_back(n);

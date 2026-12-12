@@ -12,7 +12,18 @@ tags:
 Some of ds's code is written by a generator from a domain: today the artefact kinds
 (`src/ds/model/MetamodelArtefacts.cpp`) and their checks (`include/drift/ds/check/ArtefactChecks.hpp`,
 `src/ds/check/ArtefactChecks.cpp`), from the driftspec domain in driftdomain (DS-965), and the checks of definitions
-(`include/drift/ds/check/RuleChecks.hpp`, `src/ds/check/RuleChecks.cpp`, DS-1087). Each generated class runs inside a
+and rules (`include/drift/ds/check/RuleChecks.hpp`, `src/ds/check/RuleChecks.cpp`, DS-1087, DS-1088), and the
+depth a diagram asks for (`include/drift/ds/check/DiagramChecks.hpp`, `src/ds/check/DiagramChecks.cpp`, DS-596), and
+walkthroughs and steps that say nothing (`include/drift/ds/check/WalkthroughChecks.hpp`,
+`src/ds/check/WalkthroughChecks.cpp`, DS-596, DS-1096), and the cycles of refines and inherits (in ArtefactChecks
+for requirements and use cases, `include/drift/ds/check/StructureChecks.hpp`, `src/ds/check/StructureChecks.cpp`
+for classes, DS-596), and the use cases nothing realises (`include/drift/ds/check/UseCaseChecks.hpp`,
+`src/ds/check/UseCaseChecks.cpp`, DS-596), and the language a box writes (`include/drift/ds/check/LanguageChecks.hpp`,
+`src/ds/check/LanguageChecks.cpp`, DS-596, judged in Derivation before the fill-down), and the count a call passes
+(`include/drift/ds/check/BehaviourChecks.hpp`, `src/ds/check/BehaviourChecks.cpp`, DS-596, run at the end of BehaviourTyping), and the fields a kind does not declare
+(`include/drift/ds/check/FieldChecks.hpp`, `src/ds/check/FieldChecks.cpp`, DS-596, generated with `--only all` over
+every module's kinds, DS-1106, run in StructureCheck beside W-FIELD-VALUE, which the domain does not hold and stays
+hand-written). Each generated class runs inside a
 step of the check, its host, and says in `needs()` the steps that make what it reads: the host must bring them
 (`TestGeneratedHosts`). `tools/regenerate.py` lists each generation with its module, class and codes. The file is
 checked in, so a build of ds needs neither the generator nor the domain.
