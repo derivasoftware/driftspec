@@ -20,8 +20,9 @@ variables:
   CMAKE_BUILD_PARALLEL_LEVEL: "2"
   # The grammar's manifest carries the version of the whole tool.
   VERSION_MANIFEST: grammar/tree-sitter.json
-  # prueba's version whose instruction counter the budgets use (.prueba below, DDEV-1655)
-  PRUEBA_VERSION: "0.0.59"
+  # prueba's version whose instruction counter the budgets use (.prueba below, DDEV-1655); 0.0.62 counts every kind of
+  # core on a hybrid processor, as the laptop runners are, where 0.0.59 read 0 on the efficiency cores (DS-1130)
+  PRUEBA_VERSION: "0.0.62"
   # A merge request bumps the version one step over main in its own branch, in this manifest and
   # in pyproject.toml at par with it (DDEV-1614; the bump on merge of DDEV-1548 is deprecated), and
   # version-bump checks it. The merge queue resolves the clash between merge requests in flight:
