@@ -163,6 +163,19 @@ package driftspec {
       tests/system/ds/test_delta_cli.cpp::TestDeltaCli.APathWithoutAWorkspaceIsNoWorkspace
   }
 
+  verification SVER-01544-1 {
+    status: draft
+    @requirement SREQ-00006-1
+    title: System tests confirm ds delta changes reads two folders as two versions of a design and writes what changed, a renamed class as one mark, with no finding when no approved artefact changed, the same at one and eight jobs
+    text:
+      Run as a user runs it: two folders, a class renamed between them, the changes as JSON; -j8 writes what -j1
+      writes; a path that holds no workspace is no-workspace (exit 2).
+    method: test
+    tests:
+      tests/system/ds/test_delta_cli.cpp::TestDeltaCli.WritesWhatChangedBetweenTwoVersions
+      tests/system/ds/test_delta_cli.cpp::TestDeltaCli.APathWithoutAWorkspaceIsNoWorkspace
+  }
+
   verification SVER-01499-1 {
     status: draft
     @requirement SREQ-00006-1

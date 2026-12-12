@@ -28,6 +28,10 @@ class JsonExport {
   /// Relations, as the export writes them, in the order given.
   void relations(const std::vector<model::Relation>& relations, drift::core::emit::ISink& out_sink) const;
 
+  /// Findings or coverage: code, location, message and severity; as the export writes them, so another document lists
+  /// findings in the one shape (ds delta changes, DS-1099).
+  void findings(const std::vector<drift::core::finding::Finding>& findings, drift::core::emit::ISink& out_sink) const;
+
  private:
   /// Where a model element is written, and where it ends when known: the place right after its last character (DS-172).
   static void location(const drift::core::finding::Location& l, drift::core::emit::ISink& out_sink);
@@ -43,8 +47,6 @@ class JsonExport {
   /// its key (for, where, holds, never, if), the line's place and the place of each part, a range of for or a literal
   /// of the others: where ds places a finding about it, so another reader of the rule places its own there too.
   static void clauses(const model::Formula& formula, drift::core::emit::ISink& out_sink);
-  /// Findings or coverage: code, location, message and severity.
-  void findings(const std::vector<drift::core::finding::Finding>& findings, drift::core::emit::ISink& out_sink) const;
   /// What breaks each rule, structured (DS-108): its bindings, its witness and where.
   static void breaches(const model::Model& model, drift::core::emit::ISink& out_sink);
   /// The names of kinds, in the order given.

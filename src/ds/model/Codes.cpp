@@ -319,6 +319,13 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
        "A deployment holds one box twice: it captures it twice, by its path and by a pattern, or captures what it already "
        "nests. The box is held once.",
        "Leave one: the nesting, or one @contains."},
+      {Code::W_REVISION_STALE, "W-REVISION-STALE", Severity::warning,
+       "ds delta changes: an artefact approved in the version before says something else in the version after under the "
+       "same revision: its title, text, rationale, a verification's method or tests, a constraint's bok, a use case's "
+       "signature, or its refines and verifies links. A link that follows its target to the target's next revision is "
+       "no change; a draft, and a status alone, never are.",
+       "Write it as the next revision, <ID>-(N+1), for the Owner to approve, and remove <ID>-N in the same commit, its "
+       "references moved to the new one (CST-00022-2)."},
   };
   // a finding is made by its slot: a row out of the order of Code, or a Code with no row, would give another code
   for (std::size_t i = 0; i < out.size(); ++i)

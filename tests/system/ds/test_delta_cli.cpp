@@ -1,5 +1,5 @@
-// ds delta match (REQ-01478-1), run as a user runs it: two folders, two versions of one design, the correspondence as
-// JSON, the same at one and eight jobs; a path without a workspace is no-workspace.
+// ds delta match (REQ-01478-1) and changes (REQ-01540-1), run as a user runs it: two folders, two versions of one design, the
+// correspondence as JSON, the same at one and eight jobs; a path without a workspace is no-workspace.
 #include <gtest/gtest.h>
 
 #include <cstdio>
@@ -63,8 +63,19 @@ TEST_F(TestDeltaCli, MatchesTwoVersionsAndSaysWhatFoundEachPair) {
   EXPECT_EQ(ds(args + " -j8"), one);
 }
 
+TEST_F(TestDeltaCli, WritesWhatChangedBetweenTwoVersions) {
+  const std::string args = "delta changes " + (root / "before").string() + " " + (root / "after").string();
+  const std::string one = ds(args);
+  EXPECT_NE(one.find("\"mark\": \"renamed\""), std::string::npos) << one;
+  EXPECT_NE(one.find("\"key\": \"shop@store::Basket\""), std::string::npos) << one;
+  EXPECT_NE(one.find("\"findings\": []"), std::string::npos) << one;
+  EXPECT_NE(one.find("exit 0"), std::string::npos) << one;
+  EXPECT_EQ(ds(args + " -j8"), one);
+}
+
 TEST_F(TestDeltaCli, APathWithoutAWorkspaceIsNoWorkspace) {
   EXPECT_NE(ds("delta match " + (root / "nowhere").string() + " " + (root / "after").string()).find("exit 2"), std::string::npos);
+  EXPECT_NE(ds("delta changes " + (root / "nowhere").string() + " " + (root / "after").string()).find("exit 2"), std::string::npos);
   EXPECT_NE(ds("delta compare " + (root / "before").string() + " " + (root / "after").string()).find("exit 2"), std::string::npos);
 }
 

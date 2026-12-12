@@ -80,14 +80,18 @@ service::Outcome ExportCommand::run() const {
   return outcome;
 }
 
-// ---- delta match (DS-1037) -----------------------------------------------------------------------------------
+// ---- delta match (DS-1037), changes (DS-1099) -----------------------------------------------------------------------------------
 
-std::string DeltaCommand::summary() const { return "compare two versions of a design: which element of one is which of the other"; }
+std::string DeltaCommand::summary() const {
+  return "compare two versions of a design: which element of one is which of the other, and what changed";
+}
 
 void DeltaCommand::declare(CLI::App& sub) {
-  sub.add_option("action", action_, "match: pair each element of the version before with the one it became")
+  sub.add_option("action", action_,
+                 "match: pair each element of the version before with the one it became; changes: what changed between them, "
+                 "and W-REVISION-STALE on an approved artefact changed under its revision")
       ->required()
-      ->check(CLI::IsMember({"match"}));
+      ->check(CLI::IsMember({"match", "changes"}));
   sub.add_option("before", before_, "the folder of the version before")->required();
   sub.add_option("after", after_, "the folder of the version after")->required();
   sub.add_option("-j,--jobs", jobs_,
@@ -104,7 +108,7 @@ service::Outcome DeltaCommand::run() const {
   }
   const api::Workspace before = api::Workspace::madeFor(metamodel_, Disk::filesOf(was), api::Output::Model, "", jobs_, "", "", was);
   const api::Workspace after = api::Workspace::madeFor(metamodel_, Disk::filesOf(now), api::Output::Model, "", jobs_, "", "", now);
-  Output().write(after.matchedFrom(before), "\n");
+  Output().write(action_ == "changes" ? after.changesFrom(before, before_, after_) : after.matchedFrom(before), "\n");
   return {"default"};
 }
 
