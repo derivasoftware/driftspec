@@ -47,7 +47,8 @@ void Context::checkLeak(const std::string& from, const std::string& target, cons
     const auto visibility = e->fields.find("visibility");
     if (visibility != e->fields.end() && visibility->second == "-") return;
   }
-  report(metamodel_.finding(model::Code::W_PRIVATE_LEAK, from + " is public and shows " + target + ", which is private", location, from));
+  report(metamodel_.finding(model::Code::W_PRIVATE_LEAK, from + " is public and shows " + target + ", which is private", location, from),
+         {target});  // the private member it shows (DS-1121)
 }
 
 std::vector<drift::core::finding::Finding> Context::take() {
@@ -57,12 +58,16 @@ std::vector<drift::core::finding::Finding> Context::take() {
 }
 
 void Context::report(drift::core::finding::Finding finding, const std::vector<std::string>& reads) {
+  found_.push_back(bound(std::move(finding), reads));
+}
+
+drift::core::finding::Finding Context::bound(drift::core::finding::Finding finding, const std::vector<std::string>& reads) const {
   for (const std::string& id : reads) {
     if (id == finding.subject || std::find(finding.bound.begin(), finding.bound.end(), id) != finding.bound.end()) continue;
     const model::Entity* e = model_.find(id);
     if (e != nullptr && !e->expected) finding.bound.push_back(id);
   }
-  found_.push_back(std::move(finding));
+  return finding;
 }
 
 }  // namespace check
