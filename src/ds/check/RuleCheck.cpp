@@ -41,7 +41,8 @@ void RuleCheck::checkRules() {
   std::vector<drift::core::finding::Finding> generated;
   RuleChecks::run(*context_, generated);
   for (auto& f : generated) context_->report(std::move(f));
-  for (const auto& f : Evaluator(*model_, *metamodel_, *resolver_).run()) context_->report(f);
+  // what a rule's evaluation names, in its findings' bound, kept where declared (DS-1121)
+  for (auto& f : Evaluator(*model_, *metamodel_, *resolver_).run()) context_->report(context_->declared(std::move(f)));
 }
 
 }  // namespace check

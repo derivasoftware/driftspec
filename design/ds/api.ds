@@ -846,6 +846,7 @@ module ds {
         tests/integration/drift/ds/check/test_findings_bind_what_they_name.cpp::TestFindingsBindWhatTheyName.AMessagesFindingsBindWhatTheyName
         tests/integration/drift/ds/check/test_findings_bind_what_they_name.cpp::TestFindingsBindWhatTheyName.AStructuresFindingsBindWhatTheyName
         tests/integration/drift/ds/check/test_findings_bind_what_they_name.cpp::TestFindingsBindWhatTheyName.AContractsFindingsBindWhatTheyName
+        tests/integration/drift/ds/check/test_findings_bind_what_they_name.cpp::TestFindingsBindWhatTheyName.ARulesAndAMachinesFindingsBindWhatTheyName
         tests/integration/python/test_workspace.py::TestWorkspaceReloadDelta::test_a_finding_an_edit_brings_is_put_down_to_the_facts_it_binds
     }
   }
