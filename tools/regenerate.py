@@ -40,7 +40,7 @@ class Regenerate:
          ("include/drift/ds/check/BehaviourChecks.hpp", "src/ds/check/BehaviourChecks.cpp")),
         (["--only", "structure", "--class", "LanguageChecks", "--codes", "W-LANGUAGE-UNKNOWN"],  # DS-596
          ("include/drift/ds/check/LanguageChecks.hpp", "src/ds/check/LanguageChecks.cpp")),
-        (["--only", "structure", "--class", "StructureChecks", "--codes", "E-INHERITANCE-CYCLE,E-DATACLASS-ABSTRACT,W-OPERATION-NO-BEHAVIOUR"],  # DS-596, DS-1110
+        (["--only", "structure", "--class", "StructureChecks", "--codes", "E-INHERITANCE-CYCLE,E-DATACLASS-ABSTRACT,W-OPERATION-NO-BEHAVIOUR,W-INTERFACE-SIGNATURE"],  # DS-596, DS-1110, DS-958
          ("include/drift/ds/check/StructureChecks.hpp", "src/ds/check/StructureChecks.cpp")),
         (["--only", "all", "--class", "FieldChecks", "--codes", "W-FIELD-UNKNOWN"],  # DS-596, DS-1106: every module's kinds
          ("include/drift/ds/check/FieldChecks.hpp", "src/ds/check/FieldChecks.cpp")),

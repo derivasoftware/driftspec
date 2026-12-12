@@ -1546,17 +1546,15 @@ module ds {
       }
     }
 
-    class InterfaceContracts : ACheck {    // an interface's operations, its navigation, a machine's reachable states, a method against its operation (DS-382)
+    class InterfaceContracts : ACheck {    // an interface's operations, its navigation, a machine's reachable states (DS-382); a method against its operation is StructureChecks' (DS-958)
       @requirement REQ-00060-1
       @requirement REQ-00061-1
       @requirement REQ-00109-2
       @requirement REQ-00233-1               // a transition out of a final state (DS-442)
-      @requirement REQ-00119-2
       + InterfaceContracts(context: Context)                 // given what it reads once, when it is made (DS-425)
       - refs context_: Context
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
-      - refs resolver_: Resolver
       - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       + name() -> std::string
       + needs() -> std::vector<std::string>
@@ -1566,9 +1564,6 @@ module ds {
       }
       - checkInterfaces() -> void {
         @requirement REQ-00060-1
-      }
-      - checkRealisations() -> void {
-        @requirement REQ-00119-2
       }
       - checkViews(state: model::Entity) -> void {
         @requirement REQ-00061-1
@@ -1797,7 +1792,7 @@ module ds {
       - static fieldUnknown12(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
     }
 
-    // E-INHERITANCE-CYCLE of classes, E-DATACLASS-ABSTRACT and W-OPERATION-NO-BEHAVIOUR, generated from the driftspec domain's structure module (DS-596, DS-1110), run by
+    // E-INHERITANCE-CYCLE of classes, E-DATACLASS-ABSTRACT, W-OPERATION-NO-BEHAVIOUR and W-INTERFACE-SIGNATURE, generated from the driftspec domain's structure module (DS-596, DS-1110, DS-958), run by
     // StructureCheck; a requirement's and a use case's cycles are ArtefactChecks'
     class StructureChecks {
       @requirement REQ-00118-1
@@ -1814,6 +1809,12 @@ module ds {
       - static operationNoBehaviour(context: Context, behaviour_one: std::unordered_set<std::string_view>, o: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
         @requirement REQ-00060-1
       }
+      // W-INTERFACE-SIGNATURE: a class's method against the operation of an interface it realises, bound to both (DS-958, DS-1126)
+      - static interfaceSignature(context: Context, operations_held: std::unordered_map<std::string_view, std::vector<const model::Entity*>>, realises_held: std::unordered_map<std::string_view, std::vector<const model::Entity*>>, c: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
+        @requirement REQ-00119-2
+      }
+      - static idea(t: std::string) -> std::string
+      - static types(params: std::vector<model::Param>, sep: std::string_view) -> std::string
     }
 
     // W-DEFINITION-NO-CASE, W-RULE-NO-CLAIM and W-RULE-NO-REQUIREMENT, generated from the driftspec domain's logic module (DS-596, DS-1087,
@@ -2172,7 +2173,6 @@ module ds {
 
     sequence InterfaceContracts::check {
       -> checkInterfaces()
-      -> checkRealisations()
     }
 
     sequence UseCaseContracts::check {
