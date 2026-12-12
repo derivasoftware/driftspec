@@ -4,6 +4,7 @@
 #include <map>
 #include <set>
 #include <sstream>
+#include <utility>
 #include <vector>
 
 #include "Shared.hpp"
@@ -98,9 +99,11 @@ void DependencyCheck::checkDependencies() {
       }
       const auto offered = offeredBy.find(iface);
       if (declares || inside(subject, iface) || (offered != offeredBy.end() && inside(subject, offered->second))) continue;
-      found_.push_back(context_->metamodel().finding(model::Code::W_CONSUMES_UNDECLARED,
-                                                     subject + " calls " + op->id + ", and nothing it lives in declares @consumes " + iface,
-                                                     location, subject));
+      found_.push_back(context_->bound(
+          context_->metamodel().finding(model::Code::W_CONSUMES_UNDECLARED,
+                                        subject + " calls " + op->id + ", and nothing it lives in declares @consumes " + iface, location,
+                                        subject),
+          {op->id, iface}));  // the operation and its interface (DS-1121)
     } else if (op->kind == model::Kind::Method) {
       const auto r2 = realised.find(op->scope);
       const model::Entity* cls = model_->find(op->scope);
@@ -121,6 +124,7 @@ void DependencyCheck::checkDependencies() {
                                                          ": call the interface (a local or a parameter typed " + iface +
                                                          ") and declare @consumes " + iface,
                                                      location, subject));
+      found_.back() = context_->bound(std::move(found_.back()), {op->id, cls->id, iface});  // method, class, interface (DS-1121)
     }
   }
   for (const auto& d : declared) {

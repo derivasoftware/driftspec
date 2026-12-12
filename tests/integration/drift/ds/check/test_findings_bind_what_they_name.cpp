@@ -115,4 +115,42 @@ TEST(TestFindingsBindWhatTheyName, AStructuresFindingsBindWhatTheyName) {
   });
 }
 
+/// A contract's findings bind what their message names besides their subject: the operation, interface and class a
+/// call goes to or around, both outcomes and the failure they end, the scenario a trace or a name reads, the operation
+/// a method answers, the use case a signature or a scenario is held to, and the boxes, operation and behaviour below a
+/// level's crossing (DS-1121, family 3).
+TEST(TestFindingsBindWhatTheyName, AContractsFindingsBindWhatTheyName) {
+  bindsWhatItNames({
+      {"tests/corpus/levels", "", "W-CONSUMES-UNDECLARED", "shop@warehouse@counter"},
+      {"",
+       "package p {\n  interface engine {\n    kind: library\n    operation check(text: string) -> string\n  }\n"
+       "  sequence engine::check {\n    local api: core::Api\n    -> api.check(text) -> json\n    return json\n  }\n"
+       "  module core {\n    class Api {\n      @interface engine\n      + check(text: string) -> string\n    }\n  }\n}\n"
+       "package q {\n  module face {\n    function check(text: string) -> string\n    sequence check {\n"
+       "      local api: p@core::Api\n      -> api.check(text) -> json\n      return json\n    }\n  }\n}\n",
+       "W-CONSUMES-BYPASS", "p@engine"},
+      {"tests/corpus/failures", "", "W-OUTCOME-FAILURE-TWICE", "UC-00005-1::late"},
+      {"tests/corpus/interfaces", "", "W-OUTCOME-MISMATCH", "shop@shell::price::sequence"},
+      {"tests/corpus/audit", "", "W-INTERFACE-SIGNATURE", "e10zoo@keeper::feed"},
+      {"",
+       "package p {\n  usecase UC-00001-1 greet(name: string) -> int {\n    title: Greet by name\n"
+       "    outcome default: a greeting\n    outcome empty-name: nobody is greeted\n  }\n"
+       "  interface shell {\n    kind: cli\n    operation greet(name: string) -> string : UC-00001-1\n  }\n"
+       "  sequence shell::greet {\n    return 0\n  }\n  sequence shell::greet / empty-name {\n    return 2\n  }\n"
+       "  sequence shell::greet / lost {\n    return 3\n  }\n}\n",
+       "W-USECASE-SIGNATURE", "UC-00001-1"},
+      {"",
+       "package p {\n  usecase UC-00001-1 greet(name: string) -> int {\n    title: Greet by name\n"
+       "    outcome default: a greeting\n    outcome empty-name: nobody is greeted\n  }\n"
+       "  interface shell {\n    kind: cli\n    operation greet(name: string) -> string : UC-00001-1\n  }\n"
+       "  sequence shell::greet {\n    return 0\n  }\n  sequence shell::greet / empty-name {\n    return 2\n  }\n"
+       "  sequence shell::greet / lost {\n    return 3\n  }\n}\n",
+       "W-SCENARIO-NO-OUTCOME", "p@shell::greet::sequence/lost"},
+      {"tests/corpus/branches", "", "W-SCENARIO-TWICE", "bank@core::Desk::close::sequence/idle"},
+      {"tests/corpus/levels", "", "W-LEVEL-NOT-BELOW", "shop@sales"},  // coverage: the sender is not all written below
+      {"tests/corpus/levels", "", "W-LEVEL-ORDER", "shop@shell::restock"},
+      {"tests/corpus/levels", "", "W-LEVEL-NO-CROSSING", "shop@bank@gateway::pay"},
+  });
+}
+
 }  // namespace
