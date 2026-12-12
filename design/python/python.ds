@@ -482,6 +482,7 @@ package driftspec@driftspec {
     tags: live, viewer, theme
     status: approved
     @refines SREQ-00017-1
+    @method driftcore@drift_core@live::live_http::Handler::page
     @function driftcore@drift_core@live::live_page::shell
     @module driftcore@drift_core@live::live_page
     title: The live viewer shall have a light or dark switch that opens as the system is and remembers the reader's choice
