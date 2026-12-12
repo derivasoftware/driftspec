@@ -80,6 +80,7 @@ void DiagramCheck::checkDiagrams() {
         found_.push_back(context_->metamodel().finding(model::Code::W_SCENARIO_UNDECLARED,
                                                        pair.second.name + " asks for " + pattern + ", a scenario nobody declares",
                                                        pair.second.location, pair.second.id));
+        found_.back() = context_->bound(std::move(found_.back()), {behaviour});  // the behaviour it has no such scenario (DS-1121)
       }
     }
     // a pattern that names what nothing declares is a broken reference, as in the model (DS-212); a box that

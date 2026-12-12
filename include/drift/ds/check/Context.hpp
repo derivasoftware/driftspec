@@ -54,6 +54,9 @@ class Context {
   /// `finding` binding the declared entities of `reads`, as report binds them: for a step that keeps its findings in a
   /// list of its own before it hands them over.
   drift::core::finding::Finding bound(drift::core::finding::Finding finding, const std::vector<std::string>& reads) const;
+  /// `finding` keeping, of what it binds, the entities bound keeps of reads: for a finding made where no Context is (a
+  /// machine, a rule's evaluation), which names what it reads in its bound (DS-1121).
+  drift::core::finding::Finding declared(drift::core::finding::Finding finding) const;
   std::vector<drift::core::finding::Finding> take();
   /// A reach from `from` down to `target` that crosses something private (W-NOT-VISIBLE).
   void checkVisibility(const std::string& from, const std::string& target, const drift::core::finding::Location& location);
