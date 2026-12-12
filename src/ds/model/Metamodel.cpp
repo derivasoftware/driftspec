@@ -143,15 +143,16 @@ std::vector<KindSpec> Metamodel::build() {
   // a deployment nests modules as a package does, and they are its own; one it captures with @contains is not (DS-950)
   k.push_back(
       {M, "a namespace of the code inside a package; modules nest and reopen", {kVisibility, kLanguage}, {}, {P, M, Kind::Deployment}});
-  // what is built and shipped (DS-894 D1, DS-950): one keyword, its kind a value it draws and no rule reads; a version only
-  // when written, which the release tooling may write and argos compares with the build, never ds
+  // what is built and shipped (DS-894 D1, DS-950): one keyword, its kind one of three (DS-950 Q4), which it draws; a
+  // version only when written, which the release tooling may write and argos compares with the build, never ds
   k.push_back(
       {Kind::Deployment,
        "what is built and shipped: a library, an executable or a bundle; it nests modules and deployments, and holds one "
        "declared elsewhere with @contains",
-       {writtenField("kind", FieldType::Name,
-                     "library (linked into another deployment), executable (run as a process) or bundle (shipped as one "
-                     "thing that holds other deployments)"),
+       {closed("kind", FieldType::Name,
+               "library (linked into another deployment), executable (run as a process) or bundle (shipped as one "
+               "thing that holds other deployments)",
+               {"library", "executable", "bundle"}),
         writtenField("version", FieldType::Name, "its version, when written"), writtenField("title", FieldType::Text, "what it is")},
        {},
        {P, Kind::Deployment}});
@@ -258,8 +259,9 @@ std::vector<KindSpec> Metamodel::build() {
       {Kind::Diagram,
        "a view asked of the model",
        {closed("kind", FieldType::Name,
-               "class, sequence, state, table, requirement, interface, tour, walkthrough, calls, calltree or callers",
-               {"class", "sequence", "state", "table", "requirement", "interface", "tour", "walkthrough", "calls", "calltree", "callers"}),
+               "class, sequence, state, table, requirement, interface, tour, walkthrough, calls, calltree, callers or deployment",
+               {"class", "sequence", "state", "table", "requirement", "interface", "tour", "walkthrough", "calls", "calltree", "callers",
+                "deployment"}),
         writtenField("title", FieldType::Text, "what a walkthrough is about, in one line"),
         writtenField("include", FieldType::Patterns, "what it shows"), writtenField("exclude", FieldType::Patterns, "what it leaves out"),
         writtenField("open", FieldType::Patterns, "the boxes it keeps open, and the way to each; alone, every other box closes"),

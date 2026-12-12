@@ -111,7 +111,7 @@ TEST_F(TestDeployments, APathThroughCapturesNamesTheOneEntity) {
   EXPECT_TRUE(model.findings().empty()) << model.findings().front().message;
 }
 
-TEST_F(TestDeployments, ACaptureOfWhatNobodyDeclaresIsSaidWithTheUnresolvedNameCode) {
+TEST_F(TestDeployments, ACaptureOfWhatNobodyDeclaresIsSaid) {
   load(
       "package p {\n"
       "  deployment d {\n"
@@ -119,9 +119,11 @@ TEST_F(TestDeployments, ACaptureOfWhatNobodyDeclaresIsSaidWithTheUnresolvedNameC
       "    @contains p@nowhere\n"
       "  }\n"
       "}\n");
-  const auto said = messages("W-REF-UNDECLARED");
+  const auto said = messages("E-CAPTURE-UNKNOWN");
   ASSERT_EQ(said.size(), 1u);
-  EXPECT_NE(said[0].find("p@nowhere is referenced by p@d"), std::string::npos) << said[0];
+  EXPECT_NE(said[0].find("p@nowhere, which p@d holds with @contains, is declared nowhere"), std::string::npos) << said[0];
+  EXPECT_TRUE(messages("W-REF-UNDECLARED").empty());
+  EXPECT_EQ(model.find("p@nowhere"), nullptr);  // nothing expected in its place: a deployment ships what is designed
 }
 
 TEST_F(TestDeployments, ADeploymentCapturesModulesAndDeploymentsAndNoClass) {
@@ -142,7 +144,7 @@ TEST_F(TestDeployments, ADeploymentCapturesModulesAndDeploymentsAndNoClass) {
 }
 
 TEST_F(TestDeployments, OnlyADeploymentCapturesInThisSlice) {
-  // a package or a module that captures is slice 5 (DS-894) and the Owner's (DS-950 Q5)
+  // only a deployment captures in this slice (DS-950 Q5); a package's captures are DS-894 slice 5
   load(
       "package p {\n"
       "  module a { }\n"
@@ -175,23 +177,118 @@ TEST_F(TestDeployments, CapturesThatHoldEachOtherEndEveryWalk) {
   EXPECT_EQ(model.index().parent("p@b"), "p");
 }
 
-// The cases below need a word the Owner has not given yet (DS-950, open questions for the Owner): each waits, skipped,
-// with the question it waits on.
-
-TEST_F(TestDeployments, TodoQ3_CapturesThatHoldEachOtherAreSaid) {
-  GTEST_SKIP() << "DS-950 Q3: a capture cycle needs a finding code of its own (E-CONTAINS-CYCLE proposed)";
+TEST_F(TestDeployments, CapturesThatHoldEachOtherAreSaidOnce) {
+  load(
+      "package p {\n"
+      "  deployment a {\n"
+      "    kind: bundle\n"
+      "    @contains p@b\n"
+      "  }\n"
+      "  deployment b {\n"
+      "    kind: bundle\n"
+      "    @contains p@c\n"
+      "  }\n"
+      "  deployment c {\n"
+      "    kind: bundle\n"
+      "    @contains p@a\n"
+      "  }\n"
+      "  deployment alone {\n"
+      "    kind: bundle\n"
+      "    @contains p@alone\n"
+      "  }\n"
+      "}\n");
+  const auto said = messages("E-CONTAINS-CYCLE");
+  ASSERT_EQ(said.size(), 2u);
+  EXPECT_EQ(said[0], "p@a holds p@b holds p@c holds p@a: a deployment cannot hold what holds it") << said[0];
+  EXPECT_EQ(said[1], "p@alone holds p@alone: a deployment cannot hold what holds it") << said[1];
 }
 
-TEST_F(TestDeployments, TodoQ3_ABoxCapturedTwiceByOneDeploymentIsSaid) {
-  GTEST_SKIP() << "DS-950 Q3: a repeated capture needs a finding code of its own (W-CAPTURE-REPEATED proposed)";
+TEST_F(TestDeployments, ABoxCapturedTwiceByOneDeploymentIsSaidAndHeldOnce) {
+  load(
+      "package p {\n"
+      "  module m { }\n"
+      "  deployment d {\n"
+      "    kind: library\n"
+      "    @contains p@m\n"
+      "    @contains p@m\n"
+      "    module own { }\n"
+      "    @contains p@d::own\n"
+      "  }\n"
+      "}\n");
+  const auto said = messages("W-CAPTURE-REPEATED");
+  ASSERT_EQ(said.size(), 2u);
+  EXPECT_NE(said[0].find("p@d already holds p@m"), std::string::npos) << said[0];       // written twice
+  EXPECT_NE(said[1].find("p@d already holds p@d::own"), std::string::npos) << said[1];  // it nests it
+  int held = 0;
+  for (const auto& r : model.index().fromOfKind("p@d", "contains")) held += r.to == "p@m";
+  EXPECT_EQ(held, 1);
 }
 
-TEST_F(TestDeployments, TodoQ4_AKindOutsideLibraryExecutableAndBundleIsSaid) {
-  GTEST_SKIP() << "DS-950 Q4: kind: is an open label today; closed, another word would be W-FIELD-VALUE";
+TEST_F(TestDeployments, AKindOutsideLibraryExecutableAndBundleIsSaid) {
+  load(
+      "package p {\n"
+      "  deployment d {\n"
+      "    kind: service\n"
+      "  }\n"
+      "}\n");
+  const auto said = messages("W-FIELD-VALUE");
+  ASSERT_EQ(said.size(), 1u);
+  EXPECT_NE(said[0].find("has kind: service, which is none of library, executable, bundle"), std::string::npos) << said[0];
 }
 
-TEST_F(TestDeployments, TodoQ2_ACapturePatternHoldsEveryModuleItMatches) {
-  GTEST_SKIP() << "DS-950 Q2: @contains takes exact paths; patterns (core@*) and their depth are the Owner's";
+TEST_F(TestDeployments, ACapturePatternHoldsTheModulesAndDeploymentsItsBoxNestsAndNoDeeper) {
+  load(
+      "package core {\n"
+      "  module memory {\n"
+      "    module pool { }\n"
+      "    module arena {\n"
+      "      module deep { }\n"
+      "    }\n"
+      "    class Region { }\n"
+      "  }\n"
+      "  deployment shelf {\n"
+      "    kind: bundle\n"
+      "    deployment parts {\n"
+      "      kind: library\n"
+      "    }\n"
+      "    module tools { }\n"
+      "  }\n"
+      "}\n"
+      "package app {\n"
+      "  deployment tool {\n"
+      "    kind: executable\n"
+      "    @contains core@memory::*\n"
+      "    @contains core@shelf::*\n"
+      "  }\n"
+      "}\n");
+  EXPECT_TRUE(holds("app@tool", "core@memory::pool"));
+  EXPECT_TRUE(holds("app@tool", "core@memory::arena"));
+  EXPECT_FALSE(holds("app@tool", "core@memory::arena::deep"));  // its direct children only (Q2)
+  EXPECT_FALSE(holds("app@tool", "core@memory::Region"));       // modules and deployments only (Q5)
+  EXPECT_TRUE(holds("app@tool", "core@shelf::parts"));          // a deployment's: its deployments and modules
+  EXPECT_TRUE(holds("app@tool", "core@shelf::tools"));
+  EXPECT_FALSE(holds("app@tool", "core@shelf"));
+  EXPECT_TRUE(model.findings().empty()) << model.findings().front().message;
+}
+
+TEST_F(TestDeployments, APatternThatMatchesNothingIsSaid) {
+  load(
+      "package core {\n"
+      "  module empty {\n"
+      "    class C { }\n"
+      "  }\n"
+      "  deployment d {\n"
+      "    kind: library\n"
+      "    @contains core@empty::*\n"
+      "    @contains core@nothing::*\n"
+      "  }\n"
+      "}\n");
+  const auto said = messages("E-CAPTURE-UNKNOWN");
+  ASSERT_EQ(said.size(), 2u);
+  EXPECT_NE(said[0].find("core@empty::*, which core@d holds with @contains, matches nothing: core@empty nests no module or deployment"),
+            std::string::npos)
+      << said[0];
+  EXPECT_NE(said[1].find("core@nothing, which core@d holds with @contains, is declared nowhere"), std::string::npos) << said[1];
 }
 
 }  // namespace

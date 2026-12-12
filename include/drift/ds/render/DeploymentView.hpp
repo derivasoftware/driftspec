@@ -9,21 +9,24 @@
 
 #include "drift/core/render/Ir.hpp"
 #include "drift/ds/model/Model.hpp"
+#include "drift/ds/render/IProjector.hpp"
 
 namespace drift {
 namespace ds {
 namespace render {
 
-/// A class diagram whose every include names a deployment (DS-894 slice 4, DS-950): the deployments drawn as
+/// A deployment diagram (kind: deployment; DS-894 slice 4, DS-950 Q1): the deployments it includes drawn as
 /// containers, each holding the modules and deployments it nests or captures. A box held by several containers the
-/// drawing shows is drawn in each (I2), the copy outside its home named by the path of its capture; the modules'
-/// relations are lifted onto the modules, each keeping its kind, and drawn once: between the copies a deployment holds
-/// together, else from the copy in the box's home (§2.1).
-class DeploymentView {
+/// drawing shows is drawn in each (I2); a copy outside its home is named by the path of its capture, drawn with a
+/// dashed outline, and its home's path is its hover (Q7). The modules' relations are lifted onto the modules, each
+/// keeping its kind, and drawn once: between the copies a deployment holds together, else from the copy in the box's
+/// home (§2.1).
+class DeploymentView : public IProjector {
  public:
   explicit DeploymentView(const model::Model& model) : model_(model) {}
-  /// The deployments the diagram's includes name, each written as its identity or with ::*; one in a spec not read is
-  /// left out. Empty when any include names something else, and the diagram is then a class diagram as before.
+  drift::core::render::IrDocument project(const model::Entity& diagram) const override;
+  /// The deployments the diagram's includes name, each written as its identity or with ::*; what names anything else,
+  /// or is in a spec not read, is left out.
   std::vector<std::string> deploymentsOf(const model::Entity& diagram) const;
   /// The drawing of those deployments, and of the relations between the modules they hold.
   drift::core::render::IrDocument project(const std::vector<std::string>& deployments) const;

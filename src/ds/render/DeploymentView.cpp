@@ -3,7 +3,6 @@
 #include "drift/core/text/Text.hpp"
 #include "drift/ds/axis/Cut.hpp"
 #include "drift/ds/query/ClassBoxes.hpp"
-#include "drift/ds/render/ClassProjector.hpp"
 
 namespace drift {
 namespace ds {
@@ -16,11 +15,20 @@ std::vector<std::string> DeploymentView::deploymentsOf(const model::Entity& diag
   for (std::string written : splitTrimmed(diagram.field("include"), ',')) {
     if (written.size() > 3 && written.compare(written.size() - 3, 3, "::*") == 0) written.resize(written.size() - 3);
     const model::Entity* e = model_.find(written);
-    if (!e && model_.specs().namesUnread(written)) continue;  // in a spec not read: it says nothing (REQ-00908-1)
-    if (!e || e->expected || e->kind != model::Kind::Deployment) return {};
+    if (!e || e->expected || e->kind != model::Kind::Deployment) continue;  // a deployment diagram draws deployments
     out.push_back(e->id);
   }
   return out;
+}
+
+drift::core::render::IrDocument DeploymentView::project(const model::Entity& diagram) const {
+  const std::vector<std::string> deployments = deploymentsOf(diagram);
+  if (deployments.empty()) {
+    drift::core::render::IrDocument out;
+    out.notice = "No deployment selected: include names a deployment (core@libcore)";
+    return out;
+  }
+  return project(deployments);
 }
 
 drift::core::render::IrDocument DeploymentView::project(const std::vector<std::string>& deployments) const {
@@ -37,7 +45,7 @@ drift::core::render::IrDocument DeploymentView::project(const std::vector<std::s
     if (!query::ClassBoxes::drawnAsEdge(r.kind)) return;
     const std::string a = moduleOf(r.from), b = moduleOf(r.to);
     if (a.empty() || b.empty() || a == b) return;
-    const std::string kind = ClassProjector::edgeKind(r.kind);  // each relation's kind kept: never one "depends"
+    const std::string kind = query::ClassBoxes::edgeKind(r.kind);  // each relation's kind kept: never one "depends"
     if (kind.empty()) return;
     const auto [from, to] = ends(a, b);
     if (from.empty() || !drawn.insert(from + "|" + to + "|" + kind).second) return;
@@ -59,7 +67,10 @@ void DeploymentView::place(const std::string& deployment, const std::string& nod
   const std::string kind = d->field("kind");
   container.label = kind.empty() ? d->name : d->name + " \xC2\xAB" + kind + "\xC2\xBB";
   container.parent = parent;
-  if (node != deployment) container.refs["home"] = deployment;
+  if (node != deployment) {  // a copy outside its home: dashed, its home's path on hover (Q7)
+    container.refs["home"] = deployment;
+    container.title = deployment;
+  }
   out.nodes.push_back(container);
   for (const model::Relation& r : model_.index().fromOfKind(deployment, "contains")) {
     const model::Entity* held = model_.find(r.to);
@@ -77,7 +88,10 @@ void DeploymentView::place(const std::string& deployment, const std::string& nod
     box.classifier = "namespace";
     box.label = held->name;
     box.parent = node;
-    if (id != held->id) box.refs["home"] = held->id;
+    if (id != held->id) {
+      box.refs["home"] = held->id;
+      box.title = held->id;
+    }
     out.nodes.push_back(box);
     copies_[held->id].push_back(id);
     topOf_[id] = top;
@@ -111,7 +125,7 @@ std::pair<std::string, std::string> DeploymentView::ends(const std::string& a, c
   };
   keep(true, a);
   keep(false, b);
-  // still several: §2.1 does not say which, and the Owner decides (DS-950 Q7): not drawn
+  // still several, none of them the home: §2.1 does not choose, and no copy is drawn as the one (DS-950 Q7, §7.7 open)
   if (pairs.size() != 1) return {"", ""};
   return pairs.front();
 }

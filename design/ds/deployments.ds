@@ -49,6 +49,6 @@ package driftspec {
 }
 
 diagram what-ships {                         // what is built, and what it is built from: core::memory in libdriftcore and in ds at once
-  kind: class
+  kind: deployment
   include: driftspec@ds, driftcore@libdriftcore
 }

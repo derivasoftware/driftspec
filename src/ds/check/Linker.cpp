@@ -31,10 +31,10 @@ std::vector<drift::core::finding::Finding> Linker::run() {
   // what a behaviour is of that nothing declares waits for the end: by then every other reference has declared what it
   // expects, so a story's requirement cited by an @requirement is that requirement, whichever file is read first, and
   // not a class its story expects; one that resolves keeps its place (DDEV-1707)
-  std::vector<const bind::Reference*> every, waiting;
-  for (const auto& r : context_->notes().references) every.push_back(&r);
+  std::vector<const bind::Reference*> every, waiting, captures;
+  for (const auto& r : context_->notes().references) (r.relation == "contains" ? captures : every).push_back(&r);
   // the captures first (@contains, DS-950): a path written through one resolves once it is known, whatever the order read
-  std::stable_partition(every.begin(), every.end(), [](const bind::Reference* r) { return r->relation == "contains"; });
+  linkCaptures(captures);
   for (const bool last : {false, true})
     for (const bind::Reference* at : last ? waiting : every) {
       const bind::Reference& r = *at;
@@ -62,6 +62,119 @@ std::vector<drift::core::finding::Finding> Linker::run() {
   unifyBehaviours();
   for (const auto& r : context_->notes().references) checkTemplateBound(r);
   return context_->take();
+}
+
+void Linker::linkCaptures(const std::vector<const bind::Reference*>& captures) {
+  std::set<std::pair<std::string, std::string>> holding;  // (deployment, box): what each one holds, nested or captured
+  std::set<std::string> nestsRead;                        // the deployments whose nesting is in `holding`
+  for (const bind::Reference* at : captures) {
+    const bind::Reference& r = *at;
+    const model::Entity* container = model_->find(r.from);
+    if (container && container->kind != model::Kind::Deployment) {
+      // only a deployment captures in this slice (DS-950 Q5; a package's captures are DS-894 slice 5): said with the
+      // code a relation between kinds the language does not join takes, and related to nothing
+      context_->report(context_->metamodel().finding(model::Code::E_RELATION_KIND,
+                                                     r.from + " is a " + metamodel_->nameOf(container->kind) +
+                                                         ": only a deployment holds with @contains what is declared elsewhere; nest " +
+                                                         r.target + " in it, or capture it in a deployment",
+                                                     r.location, r.from));
+      continue;
+    }
+    if (nestsRead.insert(r.from).second)  // what it nests, held before any capture
+      for (const model::Relation& n : model_->index().fromOfKind(r.from, "contains")) holding.insert({r.from, n.to});
+    // core@memory::* : the modules and deployments its box nests, its direct children only (DS-950 Q2)
+    const bool pattern = r.target.size() > 3 && r.target.compare(r.target.size() - 3, 3, "::*") == 0;
+    const std::string written = pattern ? r.target.substr(0, r.target.size() - 3) : r.target;
+    const model::NameForm form = model::NameForm::of(written);
+    // a box written whole is that box (a package's path names no class to resolve); else the name as references resolve
+    const std::string resolved = model_->find(written) ? written : resolver_->resolve(written, r.scope, form);
+    if (resolved.empty() && model_->specs().namesUnread(written)) continue;  // in a spec not read: it says nothing (REQ-00908-1)
+    if (!pattern && reportAmbiguous(r, resolved, form)) continue;
+    const model::Entity* box = resolved.empty() ? nullptr : model_->find(resolved);
+    if (!box || box->expected) {
+      context_->report(context_->metamodel().finding(
+          model::Code::E_CAPTURE_UNKNOWN, written + ", which " + r.from + " holds with @contains, is declared nowhere in the workspace",
+          r.location, r.from));
+      continue;
+    }
+    if (!pattern) {
+      capture(r, box->id, holding);
+      continue;
+    }
+    std::vector<std::string> children;
+    for (const model::Relation& n : model_->index().fromOfKind(box->id, "contains")) {
+      const model::Entity* child = n.capture ? nullptr : model_->find(n.to);
+      if (child && !child->expected && (child->kind == model::Kind::Module || child->kind == model::Kind::Deployment))
+        children.push_back(child->id);
+    }
+    if (children.empty()) {
+      context_->report(context_->metamodel().finding(
+          model::Code::E_CAPTURE_UNKNOWN,
+          r.target + ", which " + r.from + " holds with @contains, matches nothing: " + box->id + " nests no module or deployment",
+          r.location, r.from));
+      continue;
+    }
+    for (const std::string& child : children) capture(r, child, holding);
+  }
+  reportCaptureCycles();
+}
+
+void Linker::capture(const bind::Reference& reference, const std::string& held, std::set<std::pair<std::string, std::string>>& holding) {
+  if (!kindAllowed(reference, held)) return;
+  if (!holding.insert({reference.from, held}).second) {
+    context_->report(context_->metamodel().finding(
+        model::Code::W_CAPTURE_REPEATED,
+        reference.from + " already holds " + held + ": it is held once, " + reference.target + " adds nothing", reference.location,
+        reference.from));
+    return;
+  }
+  model::Relation made{"contains", reference.from, held, reference.location, reference.multiplicity};
+  made.capture = true;  // only @contains refers by contains: nesting relates in the binder (DS-950)
+  model_->relate(std::move(made));
+}
+
+void Linker::reportCaptureCycles() {
+  // the deployments, and the deployments each holds; a set that holds each other is said once, from its first name
+  std::map<std::string, std::vector<const model::Relation*>> holds;
+  const model::Index index = model_->index();
+  bool captured = false;
+  index.visitAll([&](const model::Relation& r) {
+    if (r.kind != "contains") return;
+    const model::Entity* from = model_->find(r.from);
+    const model::Entity* to = model_->find(r.to);
+    if (!from || !to || from->kind != model::Kind::Deployment || to->kind != model::Kind::Deployment) return;
+    holds[r.from].push_back(&r);
+    captured = captured || r.capture;
+  });
+  if (!captured) return;  // nesting alone is a tree
+  std::set<std::string> said;
+  for (const auto& start : holds) {
+    if (said.count(start.first)) continue;
+    // the way back to `start`, if any: depth first, each deployment once
+    std::vector<const model::Relation*> way;
+    std::set<std::string> seen;
+    const std::function<bool(const std::string&)> back = [&](const std::string& at) -> bool {
+      const auto out = holds.find(at);
+      if (out == holds.end()) return false;
+      for (const model::Relation* r : out->second) {
+        way.push_back(r);
+        if (r->to == start.first) return true;
+        if (seen.insert(r->to).second && back(r->to)) return true;
+        way.pop_back();
+      }
+      return false;
+    };
+    if (!back(start.first)) continue;
+    std::string chain = start.first;
+    const model::Relation* closing = way.front();
+    for (const model::Relation* r : way) {
+      chain += " holds " + r->to;
+      said.insert(r->to);
+      if (r->capture) closing = r;  // said where a capture closes it: nesting alone never does
+    }
+    context_->report(context_->metamodel().finding(model::Code::E_CONTAINS_CYCLE, chain + ": a deployment cannot hold what holds it",
+                                                   closing->location, closing->from));
+  }
 }
 
 // a bare name two classes of its package share relates nothing, and is said once for each place it is
@@ -242,26 +355,11 @@ void Linker::resolveReference(const bind::Reference& reference, const std::strin
     }
   }
   if (!kindAllowed(reference, target)) return;
-  if (reference.relation == "contains") {  // @contains: a deployment holds what is declared elsewhere (DS-950)
-    const model::Entity* container = model_->find(reference.from);
-    if (container && container->kind != model::Kind::Deployment) {
-      // a package or a module that captures is not decided (DS-894 slice 5, DS-950 Q5): said with the code a
-      // relation between kinds the language does not join takes, and related to nothing
-      context_->report(context_->metamodel().finding(model::Code::E_RELATION_KIND,
-                                                     reference.from + " is a " + metamodel_->nameOf(container->kind) +
-                                                         ": only a deployment holds with @contains what is declared " + "elsewhere; nest " +
-                                                         reference.target + " in it, or capture it in a deployment",
-                                                     reference.location, reference.from));
-      return;
-    }
-  }
   if (reference.reversed) {  // @class X in a requirement: the entity named is the relation's start (REQ-00960-1)
     model_->relate({reference.relation, target, reference.from, reference.location, reference.multiplicity});
     return;
   }
-  model::Relation made{reference.relation, reference.from, target, reference.location, reference.multiplicity};
-  made.capture = reference.relation == "contains";  // only @contains refers by contains: nesting relates in the binder (DS-950)
-  model_->relate(std::move(made));
+  model_->relate({reference.relation, reference.from, target, reference.location, reference.multiplicity});
   const std::string& r = reference.relation;
   if (r == "uses" || r == "owns" || r == "refs" || r == "shares" || r == "inherits" || r == "bounded-by") {
     context_->checkVisibility(reference.from, target, reference.location);

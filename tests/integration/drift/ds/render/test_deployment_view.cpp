@@ -17,8 +17,9 @@
 
 namespace {
 
-/// A class diagram that includes deployments draws them (DS-894 slice 4, DS-950): a box held by several deployments
-/// drawn in each, and the modules' relations lifted onto the modules, their kinds kept, by §2.1 of the plan.
+/// A deployment diagram draws the deployments it includes (DS-894 slice 4, DS-950 Q1): a box held by several
+/// deployments drawn in each, a copy outside its home dashed with its home on hover, and the modules' relations lifted
+/// onto the modules, their kinds kept, by §2.1 of the plan (Q7).
 class TestDeploymentView : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
@@ -83,7 +84,7 @@ class TestDeploymentView : public ::testing::Test {
 };
 
 TEST_F(TestDeploymentView, ADeploymentIsDrawnAsAContainerWithItsKind) {
-  load(std::string(kCore) + "diagram shipped {\n  kind: class\n  include: core@libcore\n}\n");
+  load(std::string(kCore) + "diagram shipped {\n  kind: deployment\n  include: core@libcore\n}\n");
   const auto ir = diagram("shipped");
   const auto* lib = node(ir, "core@libcore");
   ASSERT_NE(lib, nullptr);
@@ -98,8 +99,24 @@ TEST_F(TestDeploymentView, ADeploymentIsDrawnAsAContainerWithItsKind) {
   EXPECT_EQ((*memory)["refs"]["home"], "core@memory");
 }
 
+TEST_F(TestDeploymentView, ACopyOutsideItsHomeIsDashedWithItsHomeOnHover) {
+  load(std::string(kCore) + "diagram shipped {\n  kind: deployment\n  include: app@tool\n}\n");
+  const auto ir = diagram("shipped");
+  const auto* lib = node(ir, "app@tool::libcore");  // a deployment captured: outside its home too
+  ASSERT_NE(lib, nullptr);
+  EXPECT_EQ((*lib)["refs"]["home"], "core@libcore");  // data-ref-home: the drawing's stylesheet dashes its outline
+  EXPECT_EQ((*lib)["title"], "core@libcore");         // its tooltip
+  const auto* memory = node(ir, "app@tool::libcore::memory");
+  ASSERT_NE(memory, nullptr);
+  EXPECT_EQ((*memory)["title"], "core@memory");
+  const auto* tool = node(ir, "app@tool");  // in its home: plain, no hover
+  ASSERT_NE(tool, nullptr);
+  EXPECT_FALSE(tool->contains("title"));
+  EXPECT_FALSE(tool->contains("refs") && (*tool)["refs"].contains("home"));
+}
+
 TEST_F(TestDeploymentView, TheSameModuleIsDrawnInEveryDeploymentThatHoldsIt) {
-  load(std::string(kCore) + "diagram shipped {\n  kind: class\n  include: app@tool, app@browser\n}\n");
+  load(std::string(kCore) + "diagram shipped {\n  kind: deployment\n  include: app@tool, app@browser\n}\n");
   const auto ir = diagram("shipped");
   EXPECT_NE(node(ir, "app@tool::libcore::memory"), nullptr);  // in libcore, inside tool
   EXPECT_NE(node(ir, "app@browser::memory"), nullptr);
@@ -108,7 +125,7 @@ TEST_F(TestDeploymentView, TheSameModuleIsDrawnInEveryDeploymentThatHoldsIt) {
 }
 
 TEST_F(TestDeploymentView, ARelationIsDrawnOnceBetweenTheCopiesOneDeploymentHoldsWithItsKindKept) {
-  load(std::string(kCore) + "diagram shipped {\n  kind: class\n  include: app@tool, app@browser\n}\n");
+  load(std::string(kCore) + "diagram shipped {\n  kind: deployment\n  include: app@tool, app@browser\n}\n");
   const auto list = edges(diagram("shipped"));
   const std::set<std::string> drawn(list.begin(), list.end());
   EXPECT_EQ(list.size(), drawn.size());
@@ -117,20 +134,41 @@ TEST_F(TestDeploymentView, ARelationIsDrawnOnceBetweenTheCopiesOneDeploymentHold
                                           "app@tool::libcore::parse -> app@tool::libcore::memory aggregation"}));
 }
 
-TEST_F(TestDeploymentView, ADiagramThatIncludesAnythingElseIsAClassDiagramAsBefore) {
+TEST_F(TestDeploymentView, AClassDiagramDrawsNoDeploymentAsOne) {
   load(std::string(kCore) + "diagram mixed {\n  kind: class\n  include: core@libcore, app@main::*\n}\n");
   const auto ir = diagram("mixed");
   EXPECT_NE(node(ir, "app@main::Cli"), nullptr);
   EXPECT_EQ(node(ir, "core@libcore::memory"), nullptr);
 }
 
-TEST_F(TestDeploymentView, TodoQ7_ARelationBetweenCopiesNoRuleChoosesIsDrawn) {
-  GTEST_SKIP() << "DS-950 Q7: two deployments that each hold both ends, neither of them the home: §2.1 does not say "
-                  "which copy the relation leaves; not drawn until the Owner says";
+TEST_F(TestDeploymentView, ADeploymentDiagramLeavesOutWhatIsNoDeployment) {
+  load(std::string(kCore) + "diagram mixed {\n  kind: deployment\n  include: core@libcore, app@main::*\n}\n");
+  const auto ir = diagram("mixed");
+  EXPECT_NE(node(ir, "core@libcore::memory"), nullptr);
+  EXPECT_EQ(node(ir, "app@main::Cli"), nullptr);
 }
 
-TEST_F(TestDeploymentView, TodoQ7_ACaptureOutsideItsHomeIsMarked) {
-  GTEST_SKIP() << "DS-950 Q7: how a capture outside its home is marked (dashed outline proposed) is the Owner's";
+TEST_F(TestDeploymentView, ADeploymentDiagramOfNoDeploymentSaysSo) {
+  load(std::string(kCore) + "diagram none {\n  kind: deployment\n  include: app@main\n}\n");
+  const auto ir = diagram("none");
+  EXPECT_TRUE(ir["nodes"].empty());
+  EXPECT_NE(ir.value("notice", "").find("No deployment selected"), std::string::npos) << ir.dump();
+}
+
+TEST_F(TestDeploymentView, ARelationBetweenCopiesNoRuleChoosesIsNotDrawn) {
+  // two deployments each hold both ends, neither of them in its home: §2.1 as written chooses none (DS-950 Q7; the
+  // one-visual-option question, §7.7, is still open)
+  load(
+      "package core {\n"
+      "  module a {\n    class A {\n      - refs b_: core@b::B\n    }\n  }\n"
+      "  module b {\n    class B { }\n  }\n"
+      "}\n"
+      "package app {\n"
+      "  deployment one {\n    kind: library\n    @contains core@a\n    @contains core@b\n  }\n"
+      "  deployment two {\n    kind: library\n    @contains core@a\n    @contains core@b\n  }\n"
+      "}\n"
+      "diagram both {\n  kind: deployment\n  include: app@one, app@two\n}\n");
+  EXPECT_TRUE(edges(diagram("both")).empty());
 }
 
 }  // namespace

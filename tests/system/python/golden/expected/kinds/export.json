@@ -2875,7 +2875,11 @@
             "name": "kind",
             "source": "written",
             "type": "name",
-            "values": []
+            "values": [
+              "library",
+              "executable",
+              "bundle"
+            ]
           },
           {
             "meaning": "its version, when written",
@@ -4154,7 +4158,7 @@
         "category": "view",
         "fields": [
           {
-            "meaning": "class, sequence, state, table, requirement, interface, tour, walkthrough, calls, calltree or callers",
+            "meaning": "class, sequence, state, table, requirement, interface, tour, walkthrough, calls, calltree, callers or deployment",
             "name": "kind",
             "source": "written",
             "type": "name",
@@ -4169,7 +4173,8 @@
               "walkthrough",
               "calls",
               "calltree",
-              "callers"
+              "callers",
+              "deployment"
             ]
           },
           {

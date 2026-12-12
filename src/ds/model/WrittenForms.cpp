@@ -102,7 +102,8 @@ std::map<Kind, std::pair<std::string, std::string>> Metamodel::writtenForms() {
         "package shop {\n  language: cpp\n  module store {\n    module pricing { }\n  }\n  module web {\n    language: python\n  }\n}\n"}},
       {Kind::Deployment,
        {"deployment <name> {\n  kind: library | executable | bundle\n  version: <version>     only when written\n  @contains <module or "
-        "deployment>   one declared elsewhere, held here too; it keeps its home where it is declared\n  module <name> { ... }   "
+        "deployment>   one declared elsewhere, held here too; it keeps its home where it is declared\n  @contains <box>::*      "
+        "the modules and deployments that box nests, its direct children\n  module <name> { ... }   "
         "or a deployment: nested, its home is here\n}",
         "package shop {\n  module store { }\n  deployment server {\n    kind: executable\n    @contains shop@store\n    module main { }\n"
         "  }\n}\n"}},
@@ -230,7 +231,8 @@ std::map<Kind, std::pair<std::string, std::string>> Metamodel::writtenForms() {
         kShopUseCase}},
       {Kind::Diagram,
        {"diagram <Name> {            at the top of a file, outside any package\n  kind: class | sequence | state | table | requirement | "
-        "interface | tour | walkthrough | calls | calltree | callers\n  include: <patterns>      shop@*, shop@store::*, shop@store::Cart\n "
+        "interface | tour | walkthrough | calls | calltree | callers | deployment\n  include: <patterns>      shop@*, shop@store::*, "
+        "shop@store::Cart\n "
         " exclude, open, "
         "depth, show, "
         "hide: ...\n}",
