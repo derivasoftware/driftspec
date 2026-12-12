@@ -107,6 +107,7 @@ module ds {
     // goes, so DriftSpec's look keeps one source (CST-00012-1); its five pages' stylesheets and each kind's terminal badge.
     class DrawingPalette {
       @requirement REQ-00231-1
+      @requirement REQ-00871-1                 // the live page's light and dark values and the data-theme selectors its switch turns (kLivePage, DS-1072)
       @requirement REQ-00332-1                 // a drawing's tokens are the playground's colours its rules give them (DS-490)
       @requirement REQ-00333-1                 // the viewer's tokens are the playground's for the same role (DS-495)
       - palette_: drift::core::theme::Palette
