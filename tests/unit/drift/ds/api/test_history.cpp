@@ -47,12 +47,13 @@ TEST_F(TestHistory, ItIsWrittenAsTheLivesAndOneTickPerStep) {
 }
 
 /// The boxes are read from the metamodel, the kinds of the structure another of the structure may be declared inside,
-/// and the enum, which the viewer draws as a card though it holds its values as a field.
+/// and the enum, which the viewer draws as a card though it holds its values as a field. A deployment holds what it
+/// contains (DS-950), so it is one.
 TEST_F(TestHistory, ItsBoxesAreTheMetamodelsHoldersAndTheEnum) {
   const drift::ds::api::History history(metamodel);
   auto kinds = history.boxKinds();
   std::sort(kinds.begin(), kinds.end());
-  EXPECT_EQ(kinds, (std::vector<std::string>{"class", "enum", "interface", "module", "package"}));
+  EXPECT_EQ(kinds, (std::vector<std::string>{"class", "deployment", "enum", "interface", "module", "package"}));
 }
 
 }  // namespace
