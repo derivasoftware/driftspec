@@ -97,4 +97,42 @@ TEST_F(TestFactsExportOrder, EntitiesComeByFileThenPlaceAndWhatIsWrittenNowhereL
   EXPECT_EQ(order, "EDCBA");
 }
 
+/// A place is said inside the folder its workspace was read from: the same version read under two paths writes the
+/// same places, entities' and findings' alike, so a delta between them sees nothing moved; a file under no folder
+/// given keeps the path it was read with (DS-1155, REQ-01540-1).
+class TestFactsExportPlaces : public ::testing::Test {
+ protected:
+  const drift::ds::model::Metamodel metamodel;
+
+  FactBase readUnder(const std::string& root, const std::string& outside) const {
+    drift::ds::model::Model model{metamodel};
+    drift::ds::model::Entity e;
+    e.kind = drift::ds::model::Kind::Class;
+    e.id = "p@m::A";
+    e.name = "A";
+    e.location = {root + "/ds/hld.ds", 3, 5};
+    model.declare(e);
+    drift::ds::model::Entity elsewhere;
+    elsewhere.kind = drift::ds::model::Kind::Class;
+    elsewhere.id = "p@m::B";
+    elsewhere.name = "B";
+    elsewhere.location = {outside, 1, 1};
+    model.declare(elsewhere);
+    model.report({"W-REF-UNDECLARED", drift::ds::model::Severity::warning, "C is declared nowhere", {root + "/ds/hld.ds", 4, 1}});
+    FactBase facts;
+    drift::ds::exporter::FactsExport(metamodel).fill(model, {root}, facts);
+    return facts;
+  }
+};
+
+TEST_F(TestFactsExportPlaces, AFileIsSaidInsideItsWorkspacesFolderAndOneOutsideAsRead) {
+  const FactBase one = readUnder("/checkouts/one/design", "/elsewhere/b.ds");
+  const FactBase two = readUnder("/checkouts/two/copy/design", "/elsewhere/b.ds");
+  EXPECT_EQ(one.valueOf(one.entityOf("p@m::A"), "@location"), std::string_view("ds/hld.ds:3:5"));
+  EXPECT_EQ(two.valueOf(two.entityOf("p@m::A"), "@location"), std::string_view("ds/hld.ds:3:5"));
+  EXPECT_EQ(one.place(0), "ds/hld.ds:4:1");
+  EXPECT_EQ(two.place(0), "ds/hld.ds:4:1");
+  EXPECT_EQ(one.valueOf(one.entityOf("p@m::B"), "@location"), std::string_view("/elsewhere/b.ds:1:1"));
+}
+
 }  // namespace

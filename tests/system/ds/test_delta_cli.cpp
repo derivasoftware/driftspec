@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <random>
 #include <string>
 
 namespace {
@@ -77,6 +78,22 @@ TEST_F(TestDeltaCli, APathWithoutAWorkspaceIsNoWorkspace) {
   EXPECT_NE(ds("delta match " + (root / "nowhere").string() + " " + (root / "after").string()).find("exit 2"), std::string::npos);
   EXPECT_NE(ds("delta changes " + (root / "nowhere").string() + " " + (root / "after").string()).find("exit 2"), std::string::npos);
   EXPECT_NE(ds("delta compare " + (root / "before").string() + " " + (root / "after").string()).find("exit 2"), std::string::npos);
+}
+
+/// The same version read from two checkouts at different paths is one version: nothing moved, nothing at all changed
+/// (DS-1155). Its folder is its own, named at random, so no other run of it shares or leaves it (DS-1156).
+TEST(TestDeltaCliSameVersion, TheSameVersionUnderTwoPathsChangesNothing) {
+  const std::filesystem::path root = std::filesystem::temp_directory_path() / ("ds-delta-same-" + std::to_string(std::random_device{}()));
+  for (const char* folder : {"one/design", "two/copy/design"}) {
+    std::filesystem::create_directories(root / folder);
+    std::ofstream(root / folder / "shop.ds") << "package shop {\n  module store {\n    class Cart {\n      - lines: int\n"
+                                                "      + total() -> int\n    }\n  }\n}\n";
+  }
+  const std::string out = ds("delta changes " + (root / "one/design").string() + " " + (root / "two/copy/design").string());
+  std::filesystem::remove_all(root);
+  EXPECT_NE(out.find("\"marks\": []"), std::string::npos) << out;
+  EXPECT_EQ(out.find("\"mark\": \"moved\""), std::string::npos) << out;
+  EXPECT_NE(out.find("exit 0"), std::string::npos) << out;
 }
 
 }  // namespace
