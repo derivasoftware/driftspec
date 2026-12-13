@@ -114,7 +114,9 @@ module ds {
       boxes that held what changed (a class, interface, enum or dataclass: the element itself or the nearest one above
       it), the eight most touched drawn by ds as one class diagram in svg, each with its own mark and its rows' marks
       by name; and driftcore's overlay of the step, for the marks over the whole design. The changes are those of
-      ds delta changes between the two versions (REQ-01540-1), as driftcore gives them.
+      ds delta changes between the two versions (REQ-01540-1), as driftcore gives them. In Python, driftspec.line(workspace)
+      reads the same lines by the ds command, the live session's hook for its Delta tab (driftcore's REQ-01608-1), and
+      a workspace's page(title, focus, line=True) carries the tab.
     rationale:
       Owner, 2026-12-12 and 2026-12-13 (DS-1153, "consolida"): the Delta tab in the live viewer, from w2:p2C's mock
       (spike 2d6e44a), whose data a script made from ds's own commands, one version at a time; one walk of the line
@@ -131,6 +133,9 @@ module ds {
       tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.WritesTheLineIndexAndAStepPerVersion
       tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.AStepSaysEachChangeWithItsFieldsAndDrawsTheBoxesItTouched
       tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.AMergeCommitNamesItsMergeRequest
+      tests/integration/python/test_line.py::TestLine::test_the_hook_reads_the_line_as_ds_history_writes_it
+      tests/integration/python/test_line.py::TestLine::test_a_folder_outside_git_has_no_line
+      tests/integration/python/test_line.py::TestLine::test_a_page_asked_for_the_line_carries_more_than_one_not_asked
   }
 
   requirement REQ-01478-1 {
@@ -412,7 +417,7 @@ module ds {
       // the viewer's page is see-design's too, through seen, framed on the identities given, one a line, written as it
       // is into the text sink. It promises no failure, so it is written with no behaviour: what seen may fail with
       // cannot happen for the request it builds (DS-474)
-      + page(title: std::string, focus: std::vector<std::string>) -> std::string
+      + page(title: std::string, focus: std::vector<std::string>, line: bool) -> std::string   // with line, carrying the live Delta tab (DS-1153)
       // each answer is written by a JSON sink asked for here, at the engine's edge, and taken whole (DS-397)
       - static texts(list: std::vector<std::string>) -> std::string
       - static text(value: std::string) -> std::string
@@ -920,7 +925,7 @@ module ds {
 
     sequence Api::page {
       local workspace: Workspace
-      -> workspace.page(title, focus) -> page
+      -> workspace.page(title, focus, line) -> page
       return page
     }
   }
@@ -1179,7 +1184,7 @@ module ds {
     operation ask(question: std::string, subject: std::string) -> std::string fails NotImplemented
     operation shows(diagram: std::string) -> std::string fails NotImplemented
     operation render(diagram: std::string, format: std::string, width: int) -> std::string fails NotImplemented   // a format that is none of the five (DS-398)
-    operation page(title: std::string, focus: std::vector<std::string>) -> std::string
+    operation page(title: std::string, focus: std::vector<std::string>, line: bool) -> std::string
   }
 
   // The engine for a page in a browser (DS-203): one call per edit, the whole of what the page shows
@@ -1392,7 +1397,7 @@ module ds {
 
   sequence workspace::page {
     local loaded: api::Workspace
-    -> loaded.page(title, focus) -> json
+    -> loaded.page(title, focus, line) -> json
     return json
   }
 

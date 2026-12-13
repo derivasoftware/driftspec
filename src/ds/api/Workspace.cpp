@@ -338,13 +338,16 @@ service::Outcome Workspace::seen(const service::Request& request, drift::core::e
   }
 }
 
-std::string Workspace::page(const std::string& title, const std::vector<std::string>& focus) const {
+std::string Workspace::page(const std::string& title, const std::vector<std::string>& focus, bool line) const {
   // the viewer's page is see-design's (DS-474), written as it is into the text sink: the identities it opens framed
   // on travel one a line
   std::string framed;
   for (const auto& id : focus) framed += id + "\n";
   const auto sink = drift::core::emit::SinkFactory::text();
-  seen({{{"format", "html"}, {"title", title}, {"focus", framed}}}, *sink);
+  // with line, the page carries the live session's Delta tab, which reads the line from the session (DS-1153)
+  std::map<std::string, std::string> asked{{"format", "html"}, {"title", title}, {"focus", framed}};
+  if (line) asked["line"] = "true";
+  seen({asked}, *sink);
   return sink->result();
 }
 

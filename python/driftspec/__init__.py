@@ -416,8 +416,9 @@ class Workspace:
         except NotImplementedError as failure:  # the engine's NotImplemented: its message, document and technology
             raise NotImplemented(*failure.args) from None
 
-    def page(self, title: str, focus: list[str] | tuple[str, ...] = ()) -> str:
-        return self._native.page(title, list(focus))
+    def page(self, title: str, focus: list[str] | tuple[str, ...] = (), line: bool = False) -> str:
+        """The viewer, framed on the identities given; with line, carrying the live session's Delta tab (DS-1153)."""
+        return self._native.page(title, list(focus), line)
 
 
 
@@ -457,6 +458,26 @@ behaviour_of = _native.behaviour_of
 subject_of = _native.subject_of
 scenario_of = _native.scenario_of
 without_revision = _native.without_revision
+
+
+def line(workspace: Union[str, os.PathLike]) -> list[str]:
+    """The workspace's line for the live session's Delta tab (DS-1153, REQ-01605-1), as `ds history <workspace> -f line`
+    writes it: JSON lines, the index first and then one record per step. Read by the ds command the package installs
+    beside itself, else the one on the PATH; RuntimeError, with what ds said, when it reads none (a folder outside
+    git: no-history)."""
+    import shutil
+    import subprocess
+    import sysconfig
+
+    here = os.path.join(sysconfig.get_path("scripts"), "ds.exe" if os.name == "nt" else "ds")
+    command = here if os.path.isfile(here) else shutil.which("ds")
+    if not command:
+        raise RuntimeError("no ds command beside the package or on the PATH")
+    ran = subprocess.run([command, "history", os.fspath(workspace), "-f", "line"], capture_output=True, text=True,
+                         encoding="utf-8")
+    if ran.returncode != 0:
+        raise RuntimeError(ran.stderr.strip() or f"ds history exited {ran.returncode}")
+    return ran.stdout.splitlines()
 
 
 def severities() -> list[dict]:

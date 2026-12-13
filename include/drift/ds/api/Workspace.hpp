@@ -133,7 +133,7 @@ class Workspace {
   /// when none is given or none is drawn.
   std::string drawnBoxes(const std::vector<std::string>& boxes, int width) const;
   /// The viewer as one page, framed on the identities given, as see-design writes it (DS-474).
-  std::string page(const std::string& title, const std::vector<std::string>& focus) const;
+  std::string page(const std::string& title, const std::vector<std::string>& focus, bool line = false) const;
 
  private:
   /// This version compared with `before`, for changesFrom and overlayFrom.
