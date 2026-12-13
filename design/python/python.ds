@@ -922,7 +922,7 @@ package driftspec@driftspec {
       + ask(question: std::string, subject: std::string) -> std::string
       + shows(diagram: std::string) -> std::string
       + render(diagram: std::string, format: std::string, width: int) -> std::string fails NotImplementedError
-      + page(title: std::string, focus: std::vector<std::string>) -> std::string
+      + page(title: std::string, focus: std::vector<std::string>, line: bool) -> std::string
       // a use case run, described as Python objects (DS-459): loaded with the GIL released, described holding it;
       // handed as (outcome, object, message), the message what the outcome says (DS-479)
       + run(name: std::string, request: std::map<std::string, std::string>) -> object fails ValueError, NotImplementedError {
@@ -1085,7 +1085,7 @@ package driftspec@driftspec {
 
     sequence Workspace::page {
       local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
-      -> loaded.page(title, focus) -> json
+      -> loaded.page(title, focus, line) -> json
       return json
     }
 
@@ -1264,7 +1264,7 @@ package driftspec@driftspec {
       + ask(question: str, subject: str) -> list[Answer]
       + shows(diagram: str) -> list[Answer]
       + render(diagram: str, format: str, width: int) -> str fails NotImplemented   // a format that is none of the five (DS-398)
-      + page(title: str, focus: list[str] | tuple[str, ...]) -> str
+      + page(title: str, focus: list[str] | tuple[str, ...], line: bool) -> str
     }
 
     // A document asked in a technology the engine does not write it in (DS-398): a NotImplementedError, so a caller
@@ -1305,6 +1305,7 @@ package driftspec@driftspec {
     function render(source: Source, diagram: str, format: str, width: int) -> str fails NotImplemented
     function page(source: Source, title: str, focus: list[str] | tuple[str, ...]) -> str
     function expected_at(text: str, line: int, column: int) -> list[str]
+    function line(workspace: Union[str, os.PathLike]) -> list[str] fails RuntimeError   // the live Delta tab's line, as ds history -f line writes it (DS-1153)
     function severities() -> list[dict]        // the severity table as the engine writes it: a door reads a severity here, never by name
     // the engine's JSON read into the types above, one shape each
     - function _location(d: Mapping) -> Location
@@ -1493,7 +1494,7 @@ package driftspec@driftspec {
       -> optional(rest) -> options
       -> editor_of(ls, uri) -> editor
       -> subject_at(ls, editor, uri, line, character, typed) -> subject
-      -> workspace.page(title, focus) -> html
+      -> workspace.page(title, focus, line) -> html
       -> driftcore@drift_core@live::browser::open_in_browser(target)
       return answer
     }

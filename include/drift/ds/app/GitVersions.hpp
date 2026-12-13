@@ -32,6 +32,9 @@ class GitVersions {
  private:
   /// What a git command writes on its standard output, and whether it ended well.
   static bool run(const std::string& command, std::string& out_text);
+  /// A merge commit's merge request, read from its body into `out_revision` (DS-1153): the number GitLab's "See merge
+  /// request <path>!<n>" names and the title on the body's first line; nothing for a body that names none.
+  static void mergeRequestOf(const std::string& body, Revision& out_revision);
   static std::string quoted(const std::string& text);
   static void checked(const std::string& revision);
 

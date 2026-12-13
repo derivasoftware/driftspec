@@ -5,9 +5,9 @@ import os
 import pytest
 
 import driftspec
-from driftspec import Workspace, check, expected_at, files, load, page, read, render, severities
+from driftspec import Workspace, check, expected_at, files, line, load, page, read, render, severities
 
-__covers__ = (files, read, load, check, render, page, expected_at, severities, Workspace, driftspec.NotImplemented)
+__covers__ = (files, read, load, check, render, page, expected_at, severities, line, Workspace, driftspec.NotImplemented)
 
 DESIGN = (
     "package p {\n"
@@ -166,3 +166,43 @@ class TestWorkspace:
 
 def test_the_package_says_the_engines_version():
     assert driftspec.__version__
+
+
+class TestLine:
+    """The hook that reads the Delta tab's line: which ds it runs and what it gives back, the command doubled."""
+
+    @pytest.fixture
+    def ran(self, monkeypatch):
+        import shutil
+        import subprocess
+        import sysconfig
+
+        calls = []
+        answer = {"returncode": 0, "stdout": '{"entries": []}\n{"title": "t"}\n', "stderr": ""}
+        monkeypatch.setattr(sysconfig, "get_path", lambda name: "/nowhere")
+        monkeypatch.setattr(shutil, "which", lambda name: "/bin/ds" if name == "ds" else None)
+
+        def run(command, **_):
+            calls.append(command)
+            return subprocess.CompletedProcess(command, answer["returncode"], answer["stdout"], answer["stderr"])
+
+        monkeypatch.setattr(subprocess, "run", run)
+        return calls, answer
+
+    def test_it_runs_ds_history_as_line_and_gives_its_lines(self, ran, tmp_path):
+        calls, _ = ran
+        assert line(tmp_path) == ['{"entries": []}', '{"title": "t"}']
+        assert calls == [["/bin/ds", "history", str(tmp_path), "-f", "line"]]
+
+    def test_what_ds_says_when_it_fails_is_the_error(self, ran, tmp_path):
+        _, answer = ran
+        answer.update(returncode=2, stdout="", stderr="no-history: not in git\n")
+        with pytest.raises(RuntimeError, match="no-history: not in git"):
+            line(tmp_path)
+
+    def test_no_ds_anywhere_is_an_error(self, ran, monkeypatch, tmp_path):
+        import shutil
+
+        monkeypatch.setattr(shutil, "which", lambda name: None)
+        with pytest.raises(RuntimeError, match="no ds command"):
+            line(tmp_path)

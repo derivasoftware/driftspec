@@ -4,6 +4,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -12,6 +13,8 @@
 #include "drift/core/exec/ExecutorFactory.hpp"
 #include "drift/core/exec/IExecutor.hpp"
 #include "drift/core/parse/Parser.hpp"
+#include "drift/core/viewer/DeltaOverlay.hpp"
+#include "drift/ds/api/Comparison.hpp"
 #include "drift/ds/check/Selection.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
@@ -76,6 +79,9 @@ class Workspace {
   /// each with its cause), its two ticks naming `beforeName` and `afterName`; and "findings", W-REVISION-STALE on each
   /// approved artefact whose claim changed under its revision (REQ-01542-1).
   std::string changesFrom(const Workspace& before, const std::string& beforeName, const std::string& afterName) const;
+  /// The same changes as driftcore's DeltaOverlay itself, for a caller that reads its marks (DS-1153, REQ-01610-1): a
+  /// design's line reads each step's marks to say what changed and to draw the boxes it touched.
+  drift::core::viewer::DeltaOverlay overlayFrom(const Workspace& before, const std::string& beforeName, const std::string& afterName) const;
   /// Run the use case of that name over the design it holds (DS-408), describing into the sink it is lent: the model is
   /// bound once per reload and checked with every step the use cases asked of it so far (a load cannot take more steps
   /// once checked, so one that needs more is bound again from the parsed files, never parsed again).
@@ -122,10 +128,30 @@ class Workspace {
   /// and the format (DS-398). With page, the surface of a workspace made with madeFor: see-design over the model it
   /// holds, with no prepare, so a long-lived one, whose model is stale until a use case runs, asks run instead.
   std::string render(const std::string& diagram, const std::string& format, int width) const;
+  /// The boxes given (identities of classes, interfaces, enums, dataclasses) drawn by ds as one class diagram in svg, at
+  /// that width, as see-design draws a diagram that includes them (DS-1153, REQ-01610-1): over a copy of the model with
+  /// that diagram declared in it, so the workspace is checked once and holds no diagram it was not written with; ""
+  /// when none is given or none is drawn.
+  std::string drawnBoxes(const std::vector<std::string>& boxes, int width) const;
+  /// For a step of a design's line (DS-1153, REQ-01610-1), the model's answers a door may not read for itself: the box
+  /// an entity is drawn in (itself when its kind is one of `boxKinds`, else the nearest such one above it; "" when none
+  /// holds it), ...
+  std::string boxOf(const std::string& key, const std::set<std::string>& boxKinds) const;
+  /// ... a field of an entity as the Delta tab shows it, its parent, kind, name and flags beside its own fields
+  /// (`out_found` false when the entity or the field is not there), ...
+  std::string fieldOf(const std::string& key, const std::string& field, bool& out_found) const;
+  /// ... an entity's simple name ("" when there is none), and how many entities the model holds.
+  std::string nameOf(const std::string& key) const;
+  std::size_t entityCount() const;
+  /// Whether an entity's field is a list in the language (names or patterns separated by commas, an enum's values),
+  /// rather than prose that happens to hold commas.
+  bool listsField(const std::string& key, const std::string& field) const;
   /// The viewer as one page, framed on the identities given, as see-design writes it (DS-474).
-  std::string page(const std::string& title, const std::vector<std::string>& focus) const;
+  std::string page(const std::string& title, const std::vector<std::string>& focus, bool line = false) const;
 
  private:
+  /// This version compared with `before`, for changesFrom and overlayFrom.
+  Comparison compared(const Workspace& before) const;
   /// The files given parsed, each one the workspace holds with the same text kept as it was parsed (DS-420).
   void parse(const Files& files);
   /// The model it holds, written as facts and printed (DS-1036).

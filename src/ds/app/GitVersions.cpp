@@ -47,8 +47,9 @@ std::vector<Revision> GitVersions::line(const std::string& from, const std::stri
   const std::string last = to.empty() ? "HEAD" : to;
   checked(last);
   if (!from.empty()) checked(from);
-  // tab-separated: id, author, day, subject; the subject last, so a tab in it stays in it
-  const std::string format = " --format=%H%x09%an%x09%ad%x09%s --date=short ";
+  // one record per commit, ended by RS: tab-separated id, author, day and subject, the subject last so a tab in it
+  // stays in it, then US and the body, whose merge request a merge commit names (DS-1153)
+  const std::string format = " --format=%H%x09%an%x09%ad%x09%s%x1f%b%x1e --date=short ";
   const std::string range = from.empty() ? quoted(last) : quoted(from + ".." + last);
   std::string text;
   if (!run("git -C " + quoted(root_) + " log --first-parent --reverse" + format + range + " -- " + quoted(prefix_.empty() ? "." : prefix_),
@@ -62,13 +63,19 @@ std::vector<Revision> GitVersions::line(const std::string& from, const std::stri
   }
   size_t start = 0;
   while (start < text.size()) {
-    size_t end = text.find('\n', start);
+    size_t end = text.find('\x1e', start);
     if (end == std::string::npos) end = text.size();
-    const std::string row = text.substr(start, end - start);
+    std::string record = text.substr(start, end - start);
     start = end + 1;
+    while (!record.empty() && (record.front() == '\n' || record.front() == '\r')) record.erase(0, 1);
+    const size_t us = record.find('\x1f');
+    const std::string row = record.substr(0, us);
+    const std::string body = us == std::string::npos ? "" : record.substr(us + 1);
     const size_t a = row.find('\t'), b = row.find('\t', a + 1), c = row.find('\t', b + 1);
     if (a == std::string::npos || b == std::string::npos || c == std::string::npos) continue;
-    out.push_back({row.substr(0, a), row.substr(c + 1), row.substr(a + 1, b - a - 1), row.substr(b + 1, c - b - 1)});
+    Revision revision{row.substr(0, a), row.substr(c + 1), row.substr(a + 1, b - a - 1), row.substr(b + 1, c - b - 1), 0, ""};
+    mergeRequestOf(body, revision);
+    out.push_back(std::move(revision));
   }
   return out;
 }
@@ -130,6 +137,25 @@ bool GitVersions::run(const std::string& command, std::string& out_text) {
   char buffer[65536];
   for (size_t n; (n = std::fread(buffer, 1, sizeof buffer, pipe.get())) > 0;) out_text.append(buffer, n);
   return DS_PCLOSE(pipe.release()) == 0;
+}
+
+void GitVersions::mergeRequestOf(const std::string& body, Revision& out_revision) {
+  // GitLab's merge commit: the merge request's title on the body's first line, "See merge request <path>!<n>" last
+  static const std::string kSee = "See merge request ";
+  const size_t see = body.rfind(kSee);
+  if (see == std::string::npos) return;
+  const size_t bang = body.find('!', see + kSee.size());
+  const size_t line = body.find('\n', see);
+  if (bang == std::string::npos || (line != std::string::npos && bang > line)) return;
+  std::int64_t number = 0;
+  size_t at = bang + 1;
+  for (; at < body.size() && body[at] >= '0' && body[at] <= '9'; ++at) number = number * 10 + (body[at] - '0');
+  if (at == bang + 1) return;
+  out_revision.mr = number;
+  size_t first = body.find_first_not_of("\r\n");
+  if (first == std::string::npos || first >= see) return;
+  const size_t eol = body.find_first_of("\r\n", first);
+  out_revision.about = body.substr(first, (eol == std::string::npos ? body.size() : eol) - first);
 }
 
 std::string GitVersions::quoted(const std::string& text) {

@@ -87,7 +87,7 @@ std::string Workspace::matchedFrom(const Workspace& before) const {
   return sink->result();
 }
 
-std::string Workspace::changesFrom(const Workspace& before, const std::string& beforeName, const std::string& afterName) const {
+Comparison Workspace::compared(const Workspace& before) const {
   drift::core::facts::FactBase was;
   drift::core::facts::FactBase now;
   exporter::FactsExport(before.metamodel_).fill(before.model_, before.specs_, was);
@@ -95,21 +95,36 @@ std::string Workspace::changesFrom(const Workspace& before, const std::string& b
   exporter::MatchHints hints;
   hints.add(before.model_);
   hints.add(model_);
-  const drift::core::delta::Correspondence pairs = drift::core::delta::Ladder(*executor_, hints).match(was, now);
-  const drift::core::delta::ModelDelta delta =
+  drift::core::delta::Correspondence pairs = drift::core::delta::Ladder(*executor_, hints).match(was, now);
+  drift::core::delta::ModelDelta delta =
       drift::core::delta::Print::diff(drift::core::delta::Print(was), drift::core::delta::Print(now), pairs);
+  return Comparison{std::move(was), std::move(now), std::move(pairs), std::move(delta)};
+}
+
+drift::core::viewer::DeltaOverlay Workspace::overlayFrom(const Workspace& before, const std::string& beforeName,
+                                                         const std::string& afterName) const {
+  const Comparison c = compared(before);
   drift::core::delta::Tick from;
   from.revision = beforeName;
   drift::core::delta::Tick to;
   to.revision = afterName;
   // "@name": the field ds's FactsExport writes an entity's name in, never one of a rename's changed fields
-  const auto overlay = drift::core::viewer::DeltaOverlay::of(was, now, delta, &pairs, std::move(from), std::move(to), "@name");
+  return drift::core::viewer::DeltaOverlay::of(c.was, c.now, c.delta, &c.pairs, std::move(from), std::move(to), "@name");
+}
+
+std::string Workspace::changesFrom(const Workspace& before, const std::string& beforeName, const std::string& afterName) const {
+  const Comparison c = compared(before);
+  drift::core::delta::Tick from;
+  from.revision = beforeName;
+  drift::core::delta::Tick to;
+  to.revision = afterName;
+  const auto overlay = drift::core::viewer::DeltaOverlay::of(c.was, c.now, c.delta, &c.pairs, std::move(from), std::move(to), "@name");
   const auto sink = drift::core::emit::SinkFactory::json(true);  // indented, as ds delta match prints the pairs
   sink->beginRecord();
   sink->field("changes");
   overlay.emit(*sink);
   sink->field("findings");
-  exporter::JsonExport(metamodel_).findings(exporter::StaleRevisions::of(metamodel_, before.model_, model_, delta, pairs), *sink);
+  exporter::JsonExport(metamodel_).findings(exporter::StaleRevisions::of(metamodel_, before.model_, model_, c.delta, c.pairs), *sink);
   sink->endRecord();
   sink->described("model changes");
   return sink->result();
@@ -277,6 +292,25 @@ std::string Workspace::shows(const std::string& diagram) const { return ask("sho
 // render and page are the surface of a workspace made with madeFor (DS-474): see-design run over the model it holds,
 // with no prepare, since madeFor checked it for what it gives. A long-lived workspace made over its use cases holds a
 // stale model until a use case runs, so it asks run, never these.
+std::string Workspace::drawnBoxes(const std::vector<std::string>& boxes, int width) const {
+  if (boxes.empty()) return "";
+  model::Model drawing = model_;  // a copy: the diagram is the drawing's, never the design's (DS-1116 keeps it sound)
+  model::Entity diagram;
+  diagram.kind = model::Kind::Diagram;
+  diagram.name = "DS_Delta_Boxes";
+  diagram.id = model::Identity::ofDiagram(diagram.name).text();
+  diagram.fields["kind"] = "class";
+  std::string include;
+  for (const std::string& box : boxes) include += (include.empty() ? "" : ", ") + box;
+  diagram.fields["include"] = include;
+  drawing.declare(std::move(diagram));
+  service::Request asked{{{"format", "svg"}, {"diagram", "DS_Delta_Boxes"}, {"width", std::to_string(width)}}};
+  if (!folder_.empty()) asked.arguments["workspace"] = folder_;
+  const auto sink = drift::core::emit::SinkFactory::of("text", false);
+  if (useCases_.of("see-design")->run(drawing, asked, *sink).name != "default") return "";
+  return sink->result();
+}
+
 std::string Workspace::render(const std::string& diagram, const std::string& format, int width) const {
   // a diagram is its IR: the IR, its layout and its cells are described in compact JSON, the layout and the cells a
   // line after (DS-398); a drawing in svg or text is see-design's, written as it is into the text sink (DS-474); a
@@ -304,13 +338,58 @@ service::Outcome Workspace::seen(const service::Request& request, drift::core::e
   }
 }
 
-std::string Workspace::page(const std::string& title, const std::vector<std::string>& focus) const {
+std::string Workspace::boxOf(const std::string& key, const std::set<std::string>& boxKinds) const {
+  std::string at = key;
+  for (int depth = 0; depth < 32 && !at.empty(); ++depth) {  // a box is never deeper than that; a cycle ends there
+    const model::Entity* e = model_.find(at);
+    if (!e) return "";
+    if (boxKinds.count(metamodel_.nameOf(e->kind))) return at;
+    at = e->scope;
+  }
+  return "";
+}
+
+std::string Workspace::fieldOf(const std::string& key, const std::string& field, bool& out_found) const {
+  const model::Entity* e = model_.find(key);
+  out_found = e != nullptr;
+  if (!e) return "";
+  if (field == "parent") return e->scope;
+  if (field == "kind") return metamodel_.nameOf(e->kind);
+  if (field == "@name" || field == "name") return e->name;
+  if (field == "@flags") {
+    std::string flags;
+    for (const auto& flag : e->flags) flags += (flags.empty() ? "" : ",") + flag;
+    return flags;
+  }
+  const auto found = e->fields.find(field);
+  out_found = found != e->fields.end();
+  return out_found ? found->second : "";
+}
+
+std::string Workspace::nameOf(const std::string& key) const {
+  const model::Entity* e = model_.find(key);
+  return e ? e->name : "";
+}
+
+std::size_t Workspace::entityCount() const { return model_.entities().size(); }
+
+bool Workspace::listsField(const std::string& key, const std::string& field) const {
+  const model::Entity* e = model_.find(key);
+  if (!e) return false;
+  const model::FieldSpec* spec = metamodel_.fieldOf(e->kind, field);
+  return spec != nullptr && (spec->type == model::FieldType::Names || spec->type == model::FieldType::Patterns);
+}
+
+std::string Workspace::page(const std::string& title, const std::vector<std::string>& focus, bool line) const {
   // the viewer's page is see-design's (DS-474), written as it is into the text sink: the identities it opens framed
   // on travel one a line
   std::string framed;
   for (const auto& id : focus) framed += id + "\n";
   const auto sink = drift::core::emit::SinkFactory::text();
-  seen({{{"format", "html"}, {"title", title}, {"focus", framed}}}, *sink);
+  // with line, the page carries the live session's Delta tab, which reads the line from the session (DS-1153)
+  std::map<std::string, std::string> asked{{"format", "html"}, {"title", title}, {"focus", framed}};
+  if (line) asked["line"] = "true";
+  seen({asked}, *sink);
   return sink->result();
 }
 

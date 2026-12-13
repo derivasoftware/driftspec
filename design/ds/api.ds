@@ -96,6 +96,49 @@ module ds {
       tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.AFolderOutsideGitHasNoHistory
   }
 
+  // ---- the line: what each MR changed, for the viewer's Delta tab (DS-1153) --------------------------------------
+  requirement REQ-01610-1 {
+    status: draft
+    @refines SREQ-00006-1
+    title: ds history -f line shall write a design's line for the viewer's Delta tab, an index of every version and one record per step with what it changed, its fields before and after and the boxes it touched drawn by ds
+    text:
+      ds history <workspace> [<from>..<to>] -f line reads the versions as -f json does (REQ-01510-1) and writes JSON
+      lines: first the index, one record with the boxes' lives and one entry per version, oldest first, each its
+      revision, title, author and date, and for a merge request's merge commit its number and its own title, as
+      GitLab's message names them; for a step, which step it is, how many elements each kind of change marks (added,
+      changed, moved, renamed, revised, merged, removed) and the entities before and after; for a version that does not
+      read, why, a gap in the line. Then one record per step: its tick and counts; every element it changed, the first
+      600 listed and the rest counted, each with its change, kind and key, what it was (a rename, a revision or a
+      merge), whether the pair waits for a person, and for a change each field before and after (a field that lists,
+      a list in the language, an enum's values, as the items it gained and lost and how many it holds; prose as it was,
+      commas and all); on each side, before and after, the
+      boxes that held what changed (a class, interface, enum or dataclass: the element itself or the nearest one above
+      it), the eight most touched drawn by ds as one class diagram in svg, each with its own mark and its rows' marks
+      by name; and driftcore's overlay of the step, for the marks over the whole design. The changes are those of
+      ds delta changes between the two versions (REQ-01540-1), as driftcore gives them. In Python, driftspec.line(workspace)
+      reads the same lines by the ds command, the live session's hook for its Delta tab (driftcore's REQ-01613-1), and
+      a workspace's page(title, focus, line=True) carries the tab.
+    rationale:
+      Owner, 2026-12-12 and 2026-12-13 (DS-1153, "consolida"): the Delta tab in the live viewer, from w2:p2C's mock
+      (spike 2d6e44a), whose data a script made from ds's own commands, one version at a time; one walk of the line
+      now makes all of it while each version's model is at hand.
+    tags: delta, cli, history
+  }
+
+  verification VER-01611-1 {
+    status: draft
+    @requirement REQ-01610-1
+    title: Integration tests read a git line of a merge request's merge, a class renamed, a field and an enum changed and a version that does not read as the line's index and steps, each change with its fields, the boxes drawn and the gap said why
+    method: test
+    tests:
+      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.WritesTheLineIndexAndAStepPerVersion
+      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.AStepSaysEachChangeWithItsFieldsAndDrawsTheBoxesItTouched
+      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.AMergeCommitNamesItsMergeRequest
+      tests/integration/python/test_line.py::TestLine::test_the_hook_reads_the_line_as_ds_history_writes_it
+      tests/integration/python/test_line.py::TestLine::test_a_folder_outside_git_has_no_line
+      tests/integration/python/test_line.py::TestLine::test_a_page_asked_for_the_line_carries_more_than_one_not_asked
+  }
+
   requirement REQ-01478-1 {
     status: draft
     @refines SREQ-00006-1
@@ -333,6 +376,24 @@ module ds {
       + changesFrom(before: Workspace, beforeName: std::string, afterName: std::string) -> std::string {   // what changed from another version to this one (DS-1099)
         @requirement REQ-01540-1
       }
+      + overlayFrom(before: Workspace, beforeName: std::string, afterName: std::string) -> driftcore@drift@core::viewer::DeltaOverlay {   // the same changes as driftcore's overlay itself (DS-1153)
+        @requirement REQ-01610-1
+      }
+      + drawnBoxes(boxes: std::vector<std::string>, width: int) -> std::string {   // the boxes drawn as one class diagram in svg, over a copy of the model (DS-1153)
+        @requirement REQ-01610-1
+      }
+      + boxOf(key: std::string, boxKinds: std::set<std::string>) -> std::string {   // the box an entity is drawn in, for a step of the line (DS-1153)
+        @requirement REQ-01610-1
+      }
+      + fieldOf(key: std::string, field: std::string, out_found: bool) -> std::string {   // a field as the Delta tab shows it
+        @requirement REQ-01610-1
+      }
+      + nameOf(key: std::string) -> std::string
+      + entityCount() -> std::size_t
+      + listsField(key: std::string, field: std::string) -> bool {   // a field that is a list in the language, not prose with commas (DS-1153)
+        @requirement REQ-01610-1
+      }
+      - compared(before: Workspace) -> Comparison   // both versions as facts, the ladder's pairs and the delta
       - printed() -> driftcore@drift@core::delta::Print   // the model it holds, written as facts and printed
       + run(name: std::string, request: service::Request, sink: driftcore@drift@core::emit::ISink) -> service::Outcome fails BadRequest, driftcore@drift@core::emit::NotImplemented {
         @requirement REQ-00262-1
@@ -368,7 +429,7 @@ module ds {
       // the viewer's page is see-design's too, through seen, framed on the identities given, one a line, written as it
       // is into the text sink. It promises no failure, so it is written with no behaviour: what seen may fail with
       // cannot happen for the request it builds (DS-474)
-      + page(title: std::string, focus: std::vector<std::string>) -> std::string
+      + page(title: std::string, focus: std::vector<std::string>, line: bool) -> std::string   // with line, carrying the live Delta tab (DS-1153)
       // each answer is written by a JSON sink asked for here, at the engine's edge, and taken whole (DS-397)
       - static texts(list: std::vector<std::string>) -> std::string
       - static text(value: std::string) -> std::string
@@ -390,14 +451,77 @@ module ds {
       - many ticks_: std::vector<Tick>
       - last_: Files
       - why_: std::string
-      + History(metamodel: model::Metamodel, jobs: std::size_t)
-      + add(revision: std::string, title: std::string, author: std::string, date: std::string, files: Files, specs: std::vector<std::string>) -> LeftOut   // No when it adds a step
+      - line_: bool                              // whether each step keeps its LineStep (DS-1153)
+      - owns before_: std::unique_ptr<Workspace> // the version before, what the next step is read against
+      - many entries_: std::vector<LineEntry>
+      - many lineSteps_: std::vector<std::string>
+      + History(metamodel: model::Metamodel, jobs: std::size_t, line: bool)
+      + add(revision: std::string, title: std::string, author: std::string, date: std::string, files: Files, specs: std::vector<std::string>, mr: std::int64_t, about: std::string) -> LeftOut   // No when it adds a step
       + steps() -> std::uint32_t
       + last() -> Files
       + why() -> std::string                     // why the last version handed did not read
       + lives() -> std::string                   // driftcore's Lives as JSON, ds's box kinds
       + json() -> std::string                    // lives, and ticks: one per step
       + boxKinds() -> std::vector<std::string>   // the metamodel's holders of the structure, and the enum
+      + lineIndex() -> std::string {             // the line's index: lives and one entry per version (DS-1153)
+        @requirement REQ-01610-1
+      }
+      + lineSteps() -> std::vector<std::string> {   // each step's record (DS-1153)
+        @requirement REQ-01610-1
+      }
+    }
+
+    // one step of a design's line: what an MR changed, as the viewer's Delta tab reads it (DS-1153)
+    class LineStep {
+      @requirement REQ-01610-1
+      - refs before_: Workspace                // read only through what it answers: a door holds no model
+      - refs after_: Workspace
+      - refs overlay_: driftcore@drift@core::viewer::DeltaOverlay
+      - boxKinds_: std::set<std::string>
+      - counts_: std::map<std::string, std::int64_t>
+      - sides_: std::map<std::string, std::map<std::string, Touched>>
+      - drawn_: std::map<std::string, std::string>
+      - shown_: std::map<std::string, std::vector<std::string>>
+      - entitiesBefore_: std::size_t
+      - entitiesAfter_: std::size_t
+      + kListed: std::size_t   // elements listed; the rest are counted
+      + kDrawn: std::size_t    // boxes drawn per side, the most touched first
+      + kWidth: int            // the drawings' width
+      + LineStep(before: Workspace, after: Workspace, overlay: driftcore@drift@core::viewer::DeltaOverlay, boxKinds: std::vector<std::string>)
+      + counts() -> std::map<std::string, std::int64_t>
+      + json(tick: Tick) -> std::string
+      - item(mark: driftcore@drift@core::viewer::Mark, sink: driftcore@drift@core::emit::ISink) -> void
+      - side(name: std::string, sink: driftcore@drift@core::emit::ISink) -> void
+      - static codeOf(mark: driftcore@drift@core::viewer::Mark) -> std::string
+      - static rankOf(mark: std::string) -> std::size_t
+      - static itemsOf(text: std::string) -> std::vector<std::string>
+    }
+
+    // what one side of a step touched in one box: the box's own mark and its rows' by name (DS-1153)
+    dataclass Touched {
+      @requirement REQ-01610-1
+      + box: std::string
+      + rows: std::map<std::string, std::string>
+    }
+
+    // one version of a design's line as its chart shows it (DS-1153)
+    dataclass LineEntry {
+      @requirement REQ-01610-1
+      + tick: Tick
+      + step: std::int64_t
+      + counts: std::map<std::string, std::int64_t>
+      + entitiesBefore: std::int64_t
+      + entitiesAfter: std::int64_t
+      + why: std::string
+    }
+
+    // two versions of a design compared: both as facts, the ladder's pairs and the delta (DS-1153)
+    dataclass Comparison {
+      @requirement REQ-01610-1
+      + was: driftcore@drift@core::facts::FactBase
+      + now: driftcore@drift@core::facts::FactBase
+      + pairs: driftcore@drift@core::delta::Correspondence
+      + delta: driftcore@drift@core::delta::ModelDelta
     }
 
     // why a version a history is handed adds no step (DS-1082)
@@ -413,6 +537,8 @@ module ds {
       + title: std::string
       + author: std::string
       + date: std::string
+      + mr: std::int64_t                        // a merge request's merge: its number (DS-1153)
+      + about: std::string                      // and its own title
     }
 
     // How an identity is written (model/Identity), asked by another language rather than copied into it.
@@ -813,7 +939,7 @@ module ds {
 
     sequence Api::page {
       local workspace: Workspace
-      -> workspace.page(title, focus) -> page
+      -> workspace.page(title, focus, line) -> page
       return page
     }
   }
@@ -1072,7 +1198,7 @@ module ds {
     operation ask(question: std::string, subject: std::string) -> std::string fails NotImplemented
     operation shows(diagram: std::string) -> std::string fails NotImplemented
     operation render(diagram: std::string, format: std::string, width: int) -> std::string fails NotImplemented   // a format that is none of the five (DS-398)
-    operation page(title: std::string, focus: std::vector<std::string>) -> std::string
+    operation page(title: std::string, focus: std::vector<std::string>, line: bool) -> std::string
   }
 
   // The engine for a page in a browser (DS-203): one call per edit, the whole of what the page shows
@@ -1285,7 +1411,7 @@ module ds {
 
   sequence workspace::page {
     local loaded: api::Workspace
-    -> loaded.page(title, focus) -> json
+    -> loaded.page(title, focus, line) -> json
     return json
   }
 

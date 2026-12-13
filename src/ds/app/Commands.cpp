@@ -121,8 +121,10 @@ std::string HistoryCommand::summary() const {
 void HistoryCommand::declare(CLI::App& sub) {
   sub.add_option("workspace", workspace_, "a directory of .ds files inside a git work tree")->required();
   sub.add_option("range", range_, "<from>..<to>, <from>.. or <to>: the versions read, along the first-parent line (default: all to HEAD)");
-  sub.add_option("-f,--format", format_, "html: the last version's viewer with the global map and the replay · json: the lives and ticks")
-      ->check(CLI::IsMember({"html", "json"}))
+  sub.add_option("-f,--format", format_,
+                 "html: the last version's viewer with the global map and the replay · json: the lives and ticks · line: the "
+                 "viewer's Delta tab's data, JSON lines (the index, then one record per step)")
+      ->check(CLI::IsMember({"html", "json", "line"}))
       ->capture_default_str();
   sub.add_option("-o,--output", output_, "write to this file instead of stdout");
   sub.add_option("-j,--jobs", jobs_,
@@ -147,10 +149,10 @@ service::Outcome HistoryCommand::run() const {
   } catch (const std::invalid_argument& e) {
     return {"bad-usage", e.what()};
   }
-  api::History history(metamodel_, jobs_);
+  api::History history(metamodel_, jobs_, format_ == "line");
   for (const Revision& revision : line) {
-    const api::LeftOut left =
-        history.add(revision.id, revision.title, revision.author, revision.date, git.filesAt(revision.id), {workspace_});
+    const api::LeftOut left = history.add(revision.id, revision.title, revision.author, revision.date, git.filesAt(revision.id),
+                                          {workspace_}, revision.mr, revision.about);
     // a version that changes nothing in the design is no news; one that holds none or does not read is named
     if (left == api::LeftOut::NoFiles)
       std::cerr << "left out " << revision.id.substr(0, 10) << " " << revision.title << ": it holds no .ds file\n";
@@ -161,6 +163,13 @@ service::Outcome HistoryCommand::run() const {
   if (format_ == "json") {
     const Output output(output_);
     if (!output.write(history.json(), "\n")) return {"unwritten", "cannot write " + output_};
+    return {"default"};
+  }
+  if (format_ == "line") {  // the index on the first line, then each step's record on its own (DS-1153)
+    std::string text = history.lineIndex() + "\n";
+    for (const std::string& step : history.lineSteps()) text += step + "\n";
+    const Output output(output_);
+    if (!output.write(text, "")) return {"unwritten", "cannot write " + output_};
     return {"default"};
   }
   // the last version's page, as ds render writes it, carrying the boxes' lives: the global map and the replay

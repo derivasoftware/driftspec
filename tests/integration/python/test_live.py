@@ -98,11 +98,12 @@ class TestLiveSession:
         _, live = session
         contract = get(live, "/contract")
         state = get(live, "/state")
-        assert contract["version"] == state["contract"] == 5
+        assert contract["version"] == state["contract"] == 6  # 6: the Delta tab's line (DS-1153)
         assert list(state) == contract["state"]  # the state is exactly what the contract says (DS-123)
         assert ", ".join(contract["state"]) in contract["routes"]["GET /state"]
-        for route in ("GET /state", "GET /events", "POST /focus", "POST /note", "POST /highlight", "POST /clear", "POST /selection",
-                      "POST /seen", "POST /comment", "POST /unread", "POST /isolate"):
+        for route in ("GET /state", "GET /events", "GET /delta/index", "GET /delta/step/<k>", "POST /focus", "POST /note",
+                      "POST /highlight", "POST /clear", "POST /selection", "POST /seen", "POST /comment", "POST /unread",
+                      "POST /isolate"):
             assert route in contract["routes"]
         assert "POST /baseline" not in contract["routes"]  # left with ds diff (DS-277)
 

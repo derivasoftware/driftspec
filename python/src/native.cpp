@@ -479,10 +479,11 @@ PyObject* workspaceReload(PyObject* self, PyObject* args, PyObject* kwargs) {
 PyObject* workspacePage(PyObject* self, PyObject* args) {
   const char* title = nullptr;
   PyObject* ids = nullptr;
+  int line = 0;  // the page carries the Delta tab (DS-1153)
   std::vector<std::string> focus;
-  if (!PyArg_ParseTuple(args, "sO", &title, &ids) || !stringsOf(ids, &focus)) return nullptr;
+  if (!PyArg_ParseTuple(args, "sO|p", &title, &ids, &line) || !stringsOf(ids, &focus)) return nullptr;
   const std::string t(title);
-  return asked(self, [&t, &focus](const drift::ds::api::Workspace& w) { return w.page(t, focus); });
+  return asked(self, [&t, &focus, line](const drift::ds::api::Workspace& w) { return w.page(t, focus, line != 0); });
 }
 
 PyMethodDef kWorkspaceMethods[] = {
@@ -503,7 +504,8 @@ PyMethodDef kWorkspaceMethods[] = {
     {"ask", ask2<&drift::ds::api::Workspace::ask>, METH_VARARGS, "ask(question, subject) -> str: as ds query --json"},
     {"shows", ask1<&drift::ds::api::Workspace::shows>, METH_VARARGS, "shows(diagram) -> str: what a diagram takes"},
     {"render", ask3<&drift::ds::api::Workspace::render>, METH_VARARGS, "render(diagram, format, width) -> str: '' when none"},
-    {"page", workspacePage, METH_VARARGS, "page(title, focus) -> str: the viewer, framed on the identities given"},
+    {"page", workspacePage, METH_VARARGS,
+     "page(title, focus, line=False) -> str: the viewer, framed on the identities given; with line, carrying the Delta tab"},
     {"reload", reinterpret_cast<PyCFunction>(reinterpret_cast<void (*)()>(workspaceReload)), METH_VARARGS | METH_KEYWORDS,
      "reload(files, delta=True) -> str | None: loaded again from the files given, in place; with delta, what changed in "
      "the model since the model it held, as JSON (entities added, changed, moved and removed; relations and findings "

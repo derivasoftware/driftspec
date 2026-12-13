@@ -1,6 +1,7 @@
 #ifndef DRIFTSPEC_APP_REVISION_HPP
 #define DRIFTSPEC_APP_REVISION_HPP
 
+#include <cstdint>
 #include <string>
 
 namespace drift {
@@ -14,6 +15,8 @@ struct Revision {
   std::string title;
   std::string author;
   std::string date;
+  std::int64_t mr = 0;  ///< the merge request a merge commit names (DS-1153); 0 for any other commit
+  std::string about;    ///< that merge request's own title, as the merge's message carries it
 };
 
 }  // namespace app

@@ -479,6 +479,9 @@ module ds {
       + line(from: std::string, to: std::string) -> std::vector<Revision> fails std::invalid_argument   // first-parent, oldest first
       + filesAt(revision: std::string) -> api::Files fails std::invalid_argument
       - static run(command: std::string, out_text: std::string) -> bool
+      - static mergeRequestOf(body: std::string, out_revision: Revision) -> void {   // a merge commit's MR number and title (DS-1153)
+        @requirement REQ-01610-1
+      }
       - static quoted(text: std::string) -> std::string
       - static checked(revision: std::string) -> void fails std::invalid_argument
     }
@@ -490,6 +493,8 @@ module ds {
       + title: std::string
       + author: std::string
       + date: std::string
+      + mr: std::int64_t                        // the merge request a merge commit names (DS-1153)
+      + about: std::string                      // its own title
     }
 
     class Disk {

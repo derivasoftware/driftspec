@@ -8,6 +8,7 @@
 #include "drift/core/emit/JsonSink.hpp"
 #include "drift/core/exec/ExecutorFactory.hpp"
 #include "drift/core/facts/FactBase.hpp"
+#include "drift/ds/api/LineStep.hpp"
 #include "drift/ds/export/FactsExport.hpp"
 #include "drift/ds/export/HintsFactory.hpp"
 
@@ -15,32 +16,71 @@ namespace drift {
 namespace ds {
 namespace api {
 
-History::History(const model::Metamodel& metamodel, std::size_t jobs)
+History::History(const model::Metamodel& metamodel, std::size_t jobs, bool line)
     : metamodel_(metamodel),
       jobs_(jobs),
       executor_(drift::core::exec::ExecutorFactory::of(jobs)),
       hints_(exporter::HintsFactory::of()),
       ladder_(*executor_, hints_->asked()),
-      timeline_(ladder_) {}
+      timeline_(ladder_),
+      line_(line) {}
 
 LeftOut History::add(const std::string& revision, const std::string& title, const std::string& author, const std::string& date,
-                     const Files& files, const std::vector<std::string>& specs) {
+                     const Files& files, const std::vector<std::string>& specs, std::int64_t mr, const std::string& about) {
   why_.clear();
   if (files.empty()) return LeftOut::NoFiles;
-  const Workspace workspace =
-      Workspace::madeFor(metamodel_, files, Output::Model, "", jobs_, specs.empty() ? "" : specs.front(), "", specs);
+  const Tick tick{revision, title, author, date, mr, about};
+  Workspace workspace = Workspace::madeFor(metamodel_, files, Output::Model, "", jobs_, specs.empty() ? "" : specs.front(), "", specs);
   for (const auto& finding : workspace.model().findings())
     if (finding.code == "E-SYNTAX") {
       why_ = finding.message;
+      if (line_) entries_.push_back({tick, -1, {}, 0, 0, why_});  // a gap in the chart, said why
       return LeftOut::Unread;
     }
   hints_->add(workspace.model());
   drift::core::facts::FactBase facts;
   exporter::FactsExport(metamodel_).fill(workspace.model(), specs, facts);
   if (!timeline_.append(revision, std::move(facts))) return LeftOut::Same;
-  ticks_.push_back({revision, title, author, date});
+  ticks_.push_back(tick);
   last_ = files;
+  if (line_) {
+    if (before_) {  // what this step changed, read while the version before is at hand (DS-1153)
+      const auto overlay = workspace.overlayFrom(*before_, ticks_[ticks_.size() - 2].revision, revision);
+      const LineStep step(*before_, workspace, overlay, boxKinds());
+      entries_.push_back({tick, static_cast<std::int64_t>(lineSteps_.size()), step.counts(),
+                          static_cast<std::int64_t>(before_->entityCount()), static_cast<std::int64_t>(workspace.entityCount()), ""});
+      lineSteps_.push_back(step.json(tick));
+    }
+    before_ = std::make_unique<Workspace>(std::move(workspace));
+  }
   return LeftOut::No;
+}
+
+std::string History::lineIndex() const {
+  drift::core::emit::JsonSink sink(false);
+  sink.beginRecord();  // fields in byte order
+  sink.field("entries").beginList();
+  for (const LineEntry& e : entries_) {
+    sink.beginRecord();
+    sink.field("about").value(e.tick.about);
+    sink.field("author").value(e.tick.author);
+    sink.field("counts").beginRecord();
+    for (const auto& [mark, count] : e.counts) sink.field(mark).integer(count);
+    sink.endRecord();
+    sink.field("date").value(e.tick.date);
+    sink.field("entities").beginList().integer(e.entitiesBefore).integer(e.entitiesAfter).endList();
+    sink.field("mr").integer(e.tick.mr);
+    sink.field("revision").value(e.tick.revision);
+    sink.field("step").integer(e.step);
+    sink.field("title").value(e.tick.title);
+    sink.field("why").value(e.why);
+    sink.endRecord();
+  }
+  sink.endList();
+  sink.field("lives");
+  timeline_.lives(boxKinds()).write(sink);
+  sink.endRecord();
+  return sink.result();
 }
 
 std::string History::lives() const {
