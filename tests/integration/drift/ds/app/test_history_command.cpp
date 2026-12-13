@@ -137,8 +137,9 @@ TEST_F(TestHistoryCommand, AFolderOutsideGitHasNoHistory) {
 }
 
 /// The design with a till that may close and an enum of colours, for the line's steps.
-std::string withColours(const std::string& colours, bool closes) {
-  return "package shop {\n  module store {\n    class Basket {\n      - lines: int\n      - owner: int\n      + total() -> int\n"
+std::string withColours(const std::string& colours, bool closes, const std::string& why = "it pays, it opens, it counts, it closes") {
+  return "package shop {\n  module store {\n    requirement REQ-00001-1 {\n      title: the till\n      text: " + why +
+         "\n    }\n    class Basket {\n      - lines: int\n      - owner: int\n      + total() -> int\n"
          "      + add(x: int) -> int\n    }\n    class Till {\n      + pay(x: int) -> int\n      + open() -> int\n" +
          std::string(closes ? "      + close() -> int\n" : "") + "    }\n    enum Colour {\n      " + colours + "\n    }\n  }\n}\n";
 }
@@ -184,21 +185,27 @@ TEST_F(TestHistoryCommand, WritesTheLineIndexAndAStepPerVersion) {
 /// and draws the boxes it touched on the side after, the till with its new row marked added (DS-1153, REQ-01605-1).
 TEST_F(TestHistoryCommand, AStepSaysEachChangeWithItsFieldsAndDrawsTheBoxesItTouched) {
   commit(withColours("Red, Green, Blue, Black", false), "colours");
-  commit(withColours("Red, Green, Blue, Black, White", true), "white, and a till that closes");
+  commit(withColours("Red, Green, Blue, Black, White", true, "it pays, it opens, it counts, it closes, at night"),
+         "white, and a till that closes");
   const Ran ran = run({"ds", "history", (root / "design").string(), "-f", "line"});
   ASSERT_EQ(ran.code, 0) << ran.err;
   const std::vector<nlohmann::json> lines = linesOf(ran.out);
   ASSERT_GE(lines.size(), 2u) << ran.out;
   const nlohmann::json& step = lines.back();
   ASSERT_EQ(step["title"], "white, and a till that closes");
-  bool closes = false, white = false;
+  bool closes = false, white = false, prose = false;
   for (const auto& item : step["items"]) {
     if (item["key"] == "shop@store::Till::close" && item["change"] == "added") closes = true;
     if (item["key"] == "shop@store::Colour" && item["change"] == "changed")
       for (const auto& field : item["fields"])
         if (field.is_object() && field["plus"] == nlohmann::json::parse(R"(["White"])") && field["of"] == 5) white = true;
+    // prose with commas in it is prose: its text before and after, not a list of what it gained (DS-1153)
+    if (item["key"] == "REQ-00001-1" && item["change"] == "changed")
+      prose = item["fields"]["text"] ==
+              nlohmann::json::parse(R"(["it pays, it opens, it counts, it closes", "it pays, it opens, it counts, it closes, at night"])");
   }
   EXPECT_TRUE(closes) << step["items"];
+  EXPECT_TRUE(prose) << step["items"];
   EXPECT_TRUE(white) << step["items"];
   const auto& after = step["drawn"]["after"];
   ASSERT_TRUE(after["marks"].contains("shop@store::Till")) << after["marks"];

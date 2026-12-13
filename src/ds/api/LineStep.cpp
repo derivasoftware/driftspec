@@ -18,13 +18,6 @@ std::size_t rankOf(const std::string& mark) {
   return static_cast<std::size_t>(at - kOrder.begin());
 }
 
-// a field that lists (an enum's values, written comma-separated): three commas at least on one side
-bool lists(const std::string& text) {
-  std::size_t commas = 0;
-  for (std::size_t at = text.find(", "); at != std::string::npos; at = text.find(", ", at + 2)) ++commas;
-  return commas >= 3;
-}
-
 std::vector<std::string> itemsOf(const std::string& text) {
   std::vector<std::string> out;
   std::size_t start = 0;
@@ -101,7 +94,8 @@ void LineStep::item(const drift::core::viewer::Mark& mark, drift::core::emit::IS
       const std::string was = before_.fieldOf(beforeKey, name, wasThere);
       const std::string is = after_.fieldOf(mark.key, name, isThere);
       sink.field(name);
-      if (lists(was) || lists(is)) {  // a list as what it gained and lost, and how many it holds
+      // a list in the language (an enum's values) as what it gained and lost, and how many it holds; prose as it was
+      if (before_.listsField(beforeKey, name) || after_.listsField(mark.key, name)) {
         const std::vector<std::string> a = itemsOf(was), b = itemsOf(is);
         sink.beginRecord();
         sink.field("minus").beginList();

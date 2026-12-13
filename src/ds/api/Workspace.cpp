@@ -373,6 +373,13 @@ std::string Workspace::nameOf(const std::string& key) const {
 
 std::size_t Workspace::entityCount() const { return model_.entities().size(); }
 
+bool Workspace::listsField(const std::string& key, const std::string& field) const {
+  const model::Entity* e = model_.find(key);
+  if (!e) return false;
+  const model::FieldSpec* spec = metamodel_.fieldOf(e->kind, field);
+  return spec != nullptr && (spec->type == model::FieldType::Names || spec->type == model::FieldType::Patterns);
+}
+
 std::string Workspace::page(const std::string& title, const std::vector<std::string>& focus, bool line) const {
   // the viewer's page is see-design's (DS-474), written as it is into the text sink: the identities it opens framed
   // on travel one a line

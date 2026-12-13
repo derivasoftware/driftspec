@@ -110,7 +110,8 @@ module ds {
       read, why, a gap in the line. Then one record per step: its tick and counts; every element it changed, the first
       600 listed and the rest counted, each with its change, kind and key, what it was (a rename, a revision or a
       merge), whether the pair waits for a person, and for a change each field before and after (a field that lists,
-      an enum's values, as the items it gained and lost and how many it holds); on each side, before and after, the
+      a list in the language, an enum's values, as the items it gained and lost and how many it holds; prose as it was,
+      commas and all); on each side, before and after, the
       boxes that held what changed (a class, interface, enum or dataclass: the element itself or the nearest one above
       it), the eight most touched drawn by ds as one class diagram in svg, each with its own mark and its rows' marks
       by name; and driftcore's overlay of the step, for the marks over the whole design. The changes are those of
@@ -389,6 +390,9 @@ module ds {
       }
       + nameOf(key: std::string) -> std::string
       + entityCount() -> std::size_t
+      + listsField(key: std::string, field: std::string) -> bool {   // a field that is a list in the language, not prose with commas (DS-1153)
+        @requirement REQ-01605-1
+      }
       - compared(before: Workspace) -> Comparison   // both versions as facts, the ladder's pairs and the delta
       - printed() -> driftcore@drift@core::delta::Print   // the model it holds, written as facts and printed
       + run(name: std::string, request: service::Request, sink: driftcore@drift@core::emit::ISink) -> service::Outcome fails BadRequest, driftcore@drift@core::emit::NotImplemented {

@@ -143,6 +143,9 @@ class Workspace {
   /// ... an entity's simple name ("" when there is none), and how many entities the model holds.
   std::string nameOf(const std::string& key) const;
   std::size_t entityCount() const;
+  /// Whether an entity's field is a list in the language (names or patterns separated by commas, an enum's values),
+  /// rather than prose that happens to hold commas.
+  bool listsField(const std::string& key, const std::string& field) const;
   /// The viewer as one page, framed on the identities given, as see-design writes it (DS-474).
   std::string page(const std::string& title, const std::vector<std::string>& focus, bool line = false) const;
 
