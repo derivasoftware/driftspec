@@ -49,8 +49,9 @@ TEST_F(TestLineStep, ItsRecordCarriesTheTickBesideWhatChanged) {
 }
 
 TEST_F(TestLineStep, ItListsTheChangesInTheOrderOfTheirKinds) {
+  const nlohmann::json s = step();  // kept: a range-for over step()["items"] would walk a temporary already gone
   std::vector<std::string> changes;
-  for (const nlohmann::json& item : step()["items"]) changes.push_back(item["change"]);
+  for (const nlohmann::json& item : s["items"]) changes.push_back(item["change"]);
   const std::vector<std::string> order = {"added", "changed", "renamed", "revised", "merged", "moved", "removed"};
   std::size_t last = 0;
   for (const std::string& change : changes) {
@@ -58,7 +59,7 @@ TEST_F(TestLineStep, ItListsTheChangesInTheOrderOfTheirKinds) {
     EXPECT_LE(last, at) << change << " after a later kind";
     last = at;
   }
-  EXPECT_FALSE(changes.empty());
+  EXPECT_EQ(changes, (std::vector<std::string>{"added", "changed", "changed", "removed"}));
 }
 
 TEST_F(TestLineStep, AnEnumsValuesAreTheItemsTheyGainedAndHowManyTheyHold) {
