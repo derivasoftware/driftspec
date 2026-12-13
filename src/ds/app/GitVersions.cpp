@@ -73,7 +73,7 @@ std::vector<Revision> GitVersions::line(const std::string& from, const std::stri
     const std::string body = us == std::string::npos ? "" : record.substr(us + 1);
     const size_t a = row.find('\t'), b = row.find('\t', a + 1), c = row.find('\t', b + 1);
     if (a == std::string::npos || b == std::string::npos || c == std::string::npos) continue;
-    Revision revision{row.substr(0, a), row.substr(c + 1), row.substr(a + 1, b - a - 1), row.substr(b + 1, c - b - 1)};
+    Revision revision{row.substr(0, a), row.substr(c + 1), row.substr(a + 1, b - a - 1), row.substr(b + 1, c - b - 1), 0, ""};
     mergeRequestOf(body, revision);
     out.push_back(std::move(revision));
   }
