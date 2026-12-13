@@ -11,6 +11,7 @@
 #include "drift/core/delta/Timeline.hpp"
 #include "drift/core/exec/IExecutor.hpp"
 #include "drift/ds/api/LeftOut.hpp"
+#include "drift/ds/api/LineEntry.hpp"
 #include "drift/ds/api/Tick.hpp"
 #include "drift/ds/api/Workspace.hpp"
 #include "drift/ds/export/ILearntHints.hpp"
@@ -28,12 +29,15 @@ namespace api {
 /// what the step did to the boxes, counted. It owns its executor, so it is not copied.
 class History {
  public:
-  explicit History(const model::Metamodel& metamodel, std::size_t jobs = 1);
+  /// With `line`, each step also keeps what the viewer's Delta tab reads of it (DS-1153): its LineStep, made while
+  /// the version before is at hand, and a version that does not read is kept as a gap. Without it, nothing more is
+  /// kept than the timeline and the ticks.
+  explicit History(const model::Metamodel& metamodel, std::size_t jobs = 1, bool line = false);
 
   /// The next version, its files read from `specs`, the folders they come from, its own first; whether it is left out:
   /// it holds no .ds file, does not read (why() says how), or equals the last. No when it adds a step.
   LeftOut add(const std::string& revision, const std::string& title, const std::string& author, const std::string& date, const Files& files,
-              const std::vector<std::string>& specs);
+              const std::vector<std::string>& specs, std::int64_t mr = 0, const std::string& about = "");
   std::uint32_t steps() const noexcept { return timeline_.steps(); }
   /// The last version added that read; empty before one did.
   const Files& last() const noexcept { return last_; }
@@ -43,6 +47,12 @@ class History {
   std::string lives() const;
   /// The whole as one JSON record: lives, and ticks (revision, title, author, date, counts), one per step.
   std::string json() const;
+  /// The line's index as one JSON record (DS-1153): the boxes' lives and one entry per version, oldest first, each
+  /// its tick, its MR and, for a step, its counts by kind of change and the entities before and after, or for a
+  /// version that does not read, why. Empty entries without `line`.
+  std::string lineIndex() const;
+  /// Each step's record as one JSON record (LineStep::json), oldest first; none without `line`.
+  const std::vector<std::string>& lineSteps() const noexcept { return lineSteps_; }
   /// The kinds ds draws as boxes: those of the structure another kind of the structure may be declared inside, and the
   /// enum, a card in the viewer.
   std::vector<std::string> boxKinds() const;
@@ -55,6 +65,10 @@ class History {
   drift::core::delta::Ladder ladder_;
   drift::core::delta::Timeline timeline_;
   std::vector<Tick> ticks_;
+  bool line_ = false;
+  std::unique_ptr<Workspace> before_;  ///< the version before, with `line`: what the next step is read against
+  std::vector<LineEntry> entries_;
+  std::vector<std::string> lineSteps_;
   Files last_;
   std::string why_;
 };
