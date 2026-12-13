@@ -338,6 +338,41 @@ service::Outcome Workspace::seen(const service::Request& request, drift::core::e
   }
 }
 
+std::string Workspace::boxOf(const std::string& key, const std::set<std::string>& boxKinds) const {
+  std::string at = key;
+  for (int depth = 0; depth < 32 && !at.empty(); ++depth) {  // a box is never deeper than that; a cycle ends there
+    const model::Entity* e = model_.find(at);
+    if (!e) return "";
+    if (boxKinds.count(metamodel_.nameOf(e->kind))) return at;
+    at = e->scope;
+  }
+  return "";
+}
+
+std::string Workspace::fieldOf(const std::string& key, const std::string& field, bool& out_found) const {
+  const model::Entity* e = model_.find(key);
+  out_found = e != nullptr;
+  if (!e) return "";
+  if (field == "parent") return e->scope;
+  if (field == "kind") return metamodel_.nameOf(e->kind);
+  if (field == "@name" || field == "name") return e->name;
+  if (field == "@flags") {
+    std::string flags;
+    for (const auto& flag : e->flags) flags += (flags.empty() ? "" : ",") + flag;
+    return flags;
+  }
+  const auto found = e->fields.find(field);
+  out_found = found != e->fields.end();
+  return out_found ? found->second : "";
+}
+
+std::string Workspace::nameOf(const std::string& key) const {
+  const model::Entity* e = model_.find(key);
+  return e ? e->name : "";
+}
+
+std::size_t Workspace::entityCount() const { return model_.entities().size(); }
+
 std::string Workspace::page(const std::string& title, const std::vector<std::string>& focus, bool line) const {
   // the viewer's page is see-design's (DS-474), written as it is into the text sink: the identities it opens framed
   // on travel one a line

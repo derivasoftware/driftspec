@@ -4,6 +4,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -132,6 +133,16 @@ class Workspace {
   /// that diagram declared in it, so the workspace is checked once and holds no diagram it was not written with; ""
   /// when none is given or none is drawn.
   std::string drawnBoxes(const std::vector<std::string>& boxes, int width) const;
+  /// For a step of a design's line (DS-1153, REQ-01605-1), the model's answers a door may not read for itself: the box
+  /// an entity is drawn in (itself when its kind is one of `boxKinds`, else the nearest such one above it; "" when none
+  /// holds it), ...
+  std::string boxOf(const std::string& key, const std::set<std::string>& boxKinds) const;
+  /// ... a field of an entity as the Delta tab shows it, its parent, kind, name and flags beside its own fields
+  /// (`out_found` false when the entity or the field is not there), ...
+  std::string fieldOf(const std::string& key, const std::string& field, bool& out_found) const;
+  /// ... an entity's simple name ("" when there is none), and how many entities the model holds.
+  std::string nameOf(const std::string& key) const;
+  std::size_t entityCount() const;
   /// The viewer as one page, framed on the identities given, as see-design writes it (DS-474).
   std::string page(const std::string& title, const std::vector<std::string>& focus, bool line = false) const;
 

@@ -42,29 +42,29 @@ std::vector<std::string> itemsOf(const std::string& text) {
 
 }  // namespace
 
-LineStep::LineStep(const model::Metamodel& metamodel, const Workspace& before, const Workspace& after,
-                   const drift::core::viewer::DeltaOverlay& overlay, const std::vector<std::string>& boxKinds)
-    : metamodel_(metamodel), before_(before), after_(after), overlay_(overlay), boxKinds_(boxKinds.begin(), boxKinds.end()) {
+LineStep::LineStep(const Workspace& before, const Workspace& after, const drift::core::viewer::DeltaOverlay& overlay,
+                   const std::vector<std::string>& boxKinds)
+    : before_(before), after_(after), overlay_(overlay), boxKinds_(boxKinds.begin(), boxKinds.end()) {
   // a box is a card the drawing holds rows in: not a package or a module, which hold boxes
   boxKinds_.erase("package");
   boxKinds_.erase("module");
-  entitiesBefore_ = before_.model().entities().size();
-  entitiesAfter_ = after_.model().entities().size();
+  entitiesBefore_ = before_.entityCount();
+  entitiesAfter_ = after_.entityCount();
   for (const auto& mark : overlay_.marks()) {
     ++counts_[mark.mark];
     const std::string code = codeOf(mark);
     const std::string beforeKey = mark.was.empty() ? mark.key : mark.was.front();
-    std::vector<std::pair<std::string, std::pair<const model::Model*, std::string>>> places;
-    if (mark.mark != "added") places.push_back({"before", {&before_.model(), beforeKey}});
-    if (mark.mark != "removed") places.push_back({"after", {&after_.model(), mark.key}});
+    std::vector<std::pair<std::string, std::pair<const Workspace*, std::string>>> places;
+    if (mark.mark != "added") places.push_back({"before", {&before_, beforeKey}});
+    if (mark.mark != "removed") places.push_back({"after", {&after_, mark.key}});
     for (const auto& [side, at] : places) {
-      const std::string box = boxOf(*at.first, at.second);
+      const std::string box = at.first->boxOf(at.second, boxKinds_);
       if (box.empty()) continue;
       Touched& touched = sides_[side][box];
       if (box == at.second) {
         touched.box = code;
-      } else if (const model::Entity* e = at.first->find(at.second)) {
-        touched.rows[e->name] = code;
+      } else if (const std::string row = at.first->nameOf(at.second); !row.empty()) {
+        touched.rows[row] = code;
       }
     }
   }
@@ -79,34 +79,6 @@ LineStep::LineStep(const model::Metamodel& metamodel, const Workspace& before, c
     }
     drawn_[side] = (std::string(side) == "before" ? before_ : after_).drawnBoxes(shown, kWidth);
   }
-}
-
-std::string LineStep::boxOf(const model::Model& model, const std::string& key) const {
-  std::string at = key;
-  for (int depth = 0; depth < 32 && !at.empty(); ++depth) {
-    const model::Entity* e = model.find(at);
-    if (!e) return "";
-    if (boxKinds_.count(metamodel_.nameOf(e->kind))) return at;
-    at = e->scope;
-  }
-  return "";
-}
-
-std::string LineStep::valueOf(const model::Model& model, const std::string& key, const std::string& field, bool& out_found) const {
-  const model::Entity* e = model.find(key);
-  out_found = e != nullptr;
-  if (!e) return "";
-  if (field == "parent") return e->scope;
-  if (field == "kind") return metamodel_.nameOf(e->kind);
-  if (field == "@name" || field == "name") return e->name;
-  if (field == "@flags") {
-    std::string flags;
-    for (const auto& flag : e->flags) flags += (flags.empty() ? "" : ",") + flag;
-    return flags;
-  }
-  const auto found = e->fields.find(field);
-  out_found = found != e->fields.end();
-  return out_found ? found->second : "";
 }
 
 std::string LineStep::codeOf(const drift::core::viewer::Mark& mark) {
@@ -126,8 +98,8 @@ void LineStep::item(const drift::core::viewer::Mark& mark, drift::core::emit::IS
     std::sort(names.begin(), names.end());
     for (const std::string& name : names) {
       bool wasThere = false, isThere = false;
-      const std::string was = valueOf(before_.model(), beforeKey, name, wasThere);
-      const std::string is = valueOf(after_.model(), mark.key, name, isThere);
+      const std::string was = before_.fieldOf(beforeKey, name, wasThere);
+      const std::string is = after_.fieldOf(mark.key, name, isThere);
       sink.field(name);
       if (lists(was) || lists(is)) {  // a list as what it gained and lost, and how many it holds
         const std::vector<std::string> a = itemsOf(was), b = itemsOf(is);

@@ -46,10 +46,9 @@ LeftOut History::add(const std::string& revision, const std::string& title, cons
   if (line_) {
     if (before_) {  // what this step changed, read while the version before is at hand (DS-1153)
       const auto overlay = workspace.overlayFrom(*before_, ticks_[ticks_.size() - 2].revision, revision);
-      const LineStep step(metamodel_, *before_, workspace, overlay, boxKinds());
+      const LineStep step(*before_, workspace, overlay, boxKinds());
       entries_.push_back({tick, static_cast<std::int64_t>(lineSteps_.size()), step.counts(),
-                          static_cast<std::int64_t>(before_->model().entities().size()),
-                          static_cast<std::int64_t>(workspace.model().entities().size()), ""});
+                          static_cast<std::int64_t>(before_->entityCount()), static_cast<std::int64_t>(workspace.entityCount()), ""});
       lineSteps_.push_back(step.json(tick));
     }
     before_ = std::make_unique<Workspace>(std::move(workspace));

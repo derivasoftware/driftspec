@@ -168,7 +168,8 @@ TEST_F(TestHistoryCommand, WritesTheLineIndexAndAStepPerVersion) {
   ASSERT_EQ(entries.size(), 2u) << lines[0];
   EXPECT_EQ(entries[0]["title"], "Cart is a basket");
   EXPECT_EQ(entries[0]["step"], 0);
-  EXPECT_GE(entries[0]["counts"].value("renamed", 0), 1) << entries[0];  // the class, and its members with it if the overlay marks them
+  // the class and its four members, each a pair of the ladder the overlay marks renamed, as ds delta changes counts them
+  EXPECT_EQ(entries[0]["counts"]["renamed"], 5) << entries[0];
   EXPECT_GT(entries[0]["entities"][0].get<int>(), 0);
   EXPECT_EQ(entries[1]["title"], "half a file");
   EXPECT_EQ(entries[1]["step"], -1);
@@ -218,7 +219,9 @@ TEST_F(TestHistoryCommand, AMergeCommitNamesItsMergeRequest) {
   git("commit -q -m \"Merge branch 'dev/till' into 'main'\" -m \"The till closes\" -m \"See merge request deriva/drift/driftspec!42\"");
   const Ran ran = run({"ds", "history", (root / "design").string(), "-f", "line"});
   ASSERT_EQ(ran.code, 0) << ran.err;
-  const auto& entries = linesOf(ran.out)[0]["entries"];
+  const std::vector<nlohmann::json> lines = linesOf(ran.out);  // kept: the entries are read from it
+  ASSERT_FALSE(lines.empty()) << ran.out;
+  const auto& entries = lines[0]["entries"];
   const auto& merged = entries[entries.size() - 1];
   EXPECT_EQ(merged["title"], "Merge branch 'dev/till' into 'main'");
   EXPECT_EQ(merged["mr"], 42);
