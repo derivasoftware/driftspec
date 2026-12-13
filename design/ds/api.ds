@@ -484,12 +484,17 @@ module ds {
       - shown_: std::map<std::string, std::vector<std::string>>
       - entitiesBefore_: std::size_t
       - entitiesAfter_: std::size_t
+      + kListed: std::size_t   // elements listed; the rest are counted
+      + kDrawn: std::size_t    // boxes drawn per side, the most touched first
+      + kWidth: int            // the drawings' width
       + LineStep(before: Workspace, after: Workspace, overlay: driftcore@drift@core::viewer::DeltaOverlay, boxKinds: std::vector<std::string>)
       + counts() -> std::map<std::string, std::int64_t>
       + json(tick: Tick) -> std::string
       - item(mark: driftcore@drift@core::viewer::Mark, sink: driftcore@drift@core::emit::ISink) -> void
       - side(name: std::string, sink: driftcore@drift@core::emit::ISink) -> void
       - static codeOf(mark: driftcore@drift@core::viewer::Mark) -> std::string
+      - static rankOf(mark: std::string) -> std::size_t
+      - static itemsOf(text: std::string) -> std::vector<std::string>
     }
 
     // what one side of a step touched in one box: the box's own mark and its rows' by name (DS-1153)

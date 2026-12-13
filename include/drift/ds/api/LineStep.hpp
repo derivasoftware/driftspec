@@ -43,6 +43,10 @@ class LineStep {
   void side(const std::string& name, drift::core::emit::ISink& sink) const;
   /// A change's one-letter code (a, c, m, n, v, x, r), "?" after it when the pair waits for a person.
   static std::string codeOf(const drift::core::viewer::Mark& mark);
+  /// Where a change sorts among the kinds of change: added, changed, renamed, revised, merged, moved, removed; any other last.
+  static std::size_t rankOf(const std::string& mark);
+  /// A list field's items, as written between its commas, trimmed; empty ones dropped.
+  static std::vector<std::string> itemsOf(const std::string& text);
 
   const Workspace& before_;
   const Workspace& after_;

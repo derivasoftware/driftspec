@@ -9,16 +9,13 @@ namespace drift {
 namespace ds {
 namespace api {
 
-namespace {
-
-const std::vector<std::string> kOrder = {"added", "changed", "renamed", "revised", "merged", "moved", "removed"};
-
-std::size_t rankOf(const std::string& mark) {
-  const auto at = std::find(kOrder.begin(), kOrder.end(), mark);
-  return static_cast<std::size_t>(at - kOrder.begin());
+std::size_t LineStep::rankOf(const std::string& mark) {
+  static const std::vector<std::string> order = {"added", "changed", "renamed", "revised", "merged", "moved", "removed"};
+  const auto at = std::find(order.begin(), order.end(), mark);
+  return static_cast<std::size_t>(at - order.begin());
 }
 
-std::vector<std::string> itemsOf(const std::string& text) {
+std::vector<std::string> LineStep::itemsOf(const std::string& text) {
   std::vector<std::string> out;
   std::size_t start = 0;
   while (start <= text.size()) {
@@ -32,8 +29,6 @@ std::vector<std::string> itemsOf(const std::string& text) {
   }
   return out;
 }
-
-}  // namespace
 
 LineStep::LineStep(const Workspace& before, const Workspace& after, const drift::core::viewer::DeltaOverlay& overlay,
                    const std::vector<std::string>& boxKinds)

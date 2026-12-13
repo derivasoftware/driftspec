@@ -17,6 +17,13 @@ def git(root, *words):
                    capture_output=True)
 
 
+@pytest.fixture(autouse=True)
+def built_ds(monkeypatch):
+    """The ds a build hands over as $DS (CI's build-py/ds), found as the hook finds it: on the PATH."""
+    if os.environ.get("DS"):
+        monkeypatch.setenv("PATH", os.path.dirname(os.path.abspath(os.environ["DS"])) + os.pathsep + os.environ["PATH"])
+
+
 @pytest.fixture
 def repo(tmp_path):
     """A git repository of two commits of one workspace: Cart, then Cart renamed Basket."""
