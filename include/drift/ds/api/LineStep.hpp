@@ -17,7 +17,7 @@ namespace drift {
 namespace ds {
 namespace api {
 
-/// One step of a design's line (DS-1153, REQ-01605-1): what an MR changed between the version before and its own, as
+/// One step of a design's line (DS-1153, REQ-01610-1): what an MR changed between the version before and its own, as
 /// the viewer's Delta tab reads it. Every element it changed, by kind of change, each change with its fields before
 /// and after; the boxes each side touched, the most touched first, drawn by ds with the rows marked; and driftcore's
 /// overlay of the step, for the marks over the whole design. It reads the two versions only while it is made, and only through what their

@@ -11,7 +11,7 @@ namespace drift {
 namespace ds {
 namespace api {
 
-/// One version of a design's line as its chart shows it (DS-1153, REQ-01605-1): its tick; for a step, which step it
+/// One version of a design's line as its chart shows it (DS-1153, REQ-01610-1): its tick; for a step, which step it
 /// is, how many elements each kind of change marks and the entities before and after; for a version that does not
 /// read, why, a gap in the chart.
 struct LineEntry {

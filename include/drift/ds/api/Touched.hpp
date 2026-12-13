@@ -8,7 +8,7 @@ namespace drift {
 namespace ds {
 namespace api {
 
-/// What one side of a step of a design's line touched in one box (DS-1153, REQ-01605-1): the box's own change, by its
+/// What one side of a step of a design's line touched in one box (DS-1153, REQ-01610-1): the box's own change, by its
 /// code ("" when only its rows changed), and its rows' changes by the row's name.
 struct Touched {
   std::string box;

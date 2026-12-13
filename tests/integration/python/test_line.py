@@ -1,4 +1,4 @@
-"""The live session's Delta tab from Python (DS-1153, REQ-01605-1): the line ds history writes, read by the hook the
+"""The live session's Delta tab from Python (DS-1153, REQ-01610-1): the line ds history writes, read by the hook the
 session asks (driftspec.line), and a page that carries the tab."""
 
 import json

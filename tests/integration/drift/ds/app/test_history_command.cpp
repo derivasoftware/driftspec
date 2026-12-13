@@ -159,7 +159,7 @@ std::vector<nlohmann::json> linesOf(const std::string& out) {
 
 /// The line's index has one entry per version after the first: the renamed class's step, with its counts and the
 /// entities on each side, and the version that does not read as a gap that says why; then the step's own record
-/// (DS-1153, REQ-01605-1).
+/// (DS-1153, REQ-01610-1).
 TEST_F(TestHistoryCommand, WritesTheLineIndexAndAStepPerVersion) {
   const Ran ran = run({"ds", "history", (root / "design").string(), "-f", "line"});
   ASSERT_EQ(ran.code, 0) << ran.err;
@@ -182,7 +182,7 @@ TEST_F(TestHistoryCommand, WritesTheLineIndexAndAStepPerVersion) {
 }
 
 /// A step lists each element it changed with its kind of change, a changed enum's values as the items they gained,
-/// and draws the boxes it touched on the side after, the till with its new row marked added (DS-1153, REQ-01605-1).
+/// and draws the boxes it touched on the side after, the till with its new row marked added (DS-1153, REQ-01610-1).
 TEST_F(TestHistoryCommand, AStepSaysEachChangeWithItsFieldsAndDrawsTheBoxesItTouched) {
   commit(withColours("Red, Green, Blue, Black", false), "colours");
   commit(withColours("Red, Green, Blue, Black, White", true, "it pays, it opens, it counts, it closes, at night"),
@@ -219,7 +219,7 @@ TEST_F(TestHistoryCommand, AStepSaysEachChangeWithItsFieldsAndDrawsTheBoxesItTou
 }
 
 /// A merge request's merge commit, as GitLab writes it, names the merge request: its number and its own title stand
-/// beside the merge's subject in the line's index (DS-1153, REQ-01605-1).
+/// beside the merge's subject in the line's index (DS-1153, REQ-01610-1).
 TEST_F(TestHistoryCommand, AMergeCommitNamesItsMergeRequest) {
   std::ofstream(root / "design" / "shop.ds", std::ios::binary | std::ios::trunc) << withColours("Red, Green, Blue, Black", true);
   git("add -A");

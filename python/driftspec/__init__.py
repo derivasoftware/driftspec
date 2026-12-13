@@ -461,7 +461,7 @@ without_revision = _native.without_revision
 
 
 def line(workspace: Union[str, os.PathLike]) -> list[str]:
-    """The workspace's line for the live session's Delta tab (DS-1153, REQ-01605-1), as `ds history <workspace> -f line`
+    """The workspace's line for the live session's Delta tab (DS-1153, REQ-01610-1), as `ds history <workspace> -f line`
     writes it: JSON lines, the index first and then one record per step. Read by the ds command the package installs
     beside itself, else the one on the PATH; RuntimeError, with what ds said, when it reads none (a folder outside
     git: no-history)."""

@@ -480,7 +480,7 @@ module ds {
       + filesAt(revision: std::string) -> api::Files fails std::invalid_argument
       - static run(command: std::string, out_text: std::string) -> bool
       - static mergeRequestOf(body: std::string, out_revision: Revision) -> void {   // a merge commit's MR number and title (DS-1153)
-        @requirement REQ-01605-1
+        @requirement REQ-01610-1
       }
       - static quoted(text: std::string) -> std::string
       - static checked(revision: std::string) -> void fails std::invalid_argument

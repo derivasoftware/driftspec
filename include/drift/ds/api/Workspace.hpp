@@ -79,7 +79,7 @@ class Workspace {
   /// each with its cause), its two ticks naming `beforeName` and `afterName`; and "findings", W-REVISION-STALE on each
   /// approved artefact whose claim changed under its revision (REQ-01542-1).
   std::string changesFrom(const Workspace& before, const std::string& beforeName, const std::string& afterName) const;
-  /// The same changes as driftcore's DeltaOverlay itself, for a caller that reads its marks (DS-1153, REQ-01605-1): a
+  /// The same changes as driftcore's DeltaOverlay itself, for a caller that reads its marks (DS-1153, REQ-01610-1): a
   /// design's line reads each step's marks to say what changed and to draw the boxes it touched.
   drift::core::viewer::DeltaOverlay overlayFrom(const Workspace& before, const std::string& beforeName, const std::string& afterName) const;
   /// Run the use case of that name over the design it holds (DS-408), describing into the sink it is lent: the model is
@@ -129,11 +129,11 @@ class Workspace {
   /// holds, with no prepare, so a long-lived one, whose model is stale until a use case runs, asks run instead.
   std::string render(const std::string& diagram, const std::string& format, int width) const;
   /// The boxes given (identities of classes, interfaces, enums, dataclasses) drawn by ds as one class diagram in svg, at
-  /// that width, as see-design draws a diagram that includes them (DS-1153, REQ-01605-1): over a copy of the model with
+  /// that width, as see-design draws a diagram that includes them (DS-1153, REQ-01610-1): over a copy of the model with
   /// that diagram declared in it, so the workspace is checked once and holds no diagram it was not written with; ""
   /// when none is given or none is drawn.
   std::string drawnBoxes(const std::vector<std::string>& boxes, int width) const;
-  /// For a step of a design's line (DS-1153, REQ-01605-1), the model's answers a door may not read for itself: the box
+  /// For a step of a design's line (DS-1153, REQ-01610-1), the model's answers a door may not read for itself: the box
   /// an entity is drawn in (itself when its kind is one of `boxKinds`, else the nearest such one above it; "" when none
   /// holds it), ...
   std::string boxOf(const std::string& key, const std::set<std::string>& boxKinds) const;
