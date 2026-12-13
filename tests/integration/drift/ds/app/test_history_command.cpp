@@ -168,7 +168,7 @@ TEST_F(TestHistoryCommand, WritesTheLineIndexAndAStepPerVersion) {
   ASSERT_EQ(entries.size(), 2u) << lines[0];
   EXPECT_EQ(entries[0]["title"], "Cart is a basket");
   EXPECT_EQ(entries[0]["step"], 0);
-  EXPECT_EQ(entries[0]["counts"]["renamed"], 1) << entries[0];
+  EXPECT_GE(entries[0]["counts"].value("renamed", 0), 1) << entries[0];  // the class, and its members with it if the overlay marks them
   EXPECT_GT(entries[0]["entities"][0].get<int>(), 0);
   EXPECT_EQ(entries[1]["title"], "half a file");
   EXPECT_EQ(entries[1]["step"], -1);

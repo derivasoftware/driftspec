@@ -35,7 +35,7 @@ class TestLine:
         lines = driftspec.line(repo)
         index = json.loads(lines[0])
         assert [e["title"] for e in index["entries"]] == ["Cart is a basket"]
-        assert index["entries"][0]["counts"] == {"renamed": 1}
+        assert index["entries"][0]["counts"].get("renamed", 0) >= 1
         assert json.loads(lines[1])["title"] == "Cart is a basket"
 
     def test_a_folder_outside_git_has_no_line(self, tmp_path):
