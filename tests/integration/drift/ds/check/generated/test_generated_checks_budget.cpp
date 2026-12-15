@@ -8,6 +8,7 @@
 // and skips naming why.
 #include <gtest/gtest.h>
 
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <filesystem>
@@ -51,10 +52,12 @@ class TestGeneratedChecksBudget : public ::testing::Test {
 
   const drift::ds::model::Metamodel metamodel;  // made before the count, as the engine makes it once (DS-341)
 
-  /// CST-00001-3's workspace at `n` classes, the one TestQualification draws, in a directory of its own.
+  /// CST-00001-3's workspace at `n` classes, the one TestQualification draws, in a directory this run owns: stamped,
+  /// so a directory another user left in a shared /tmp is never in its way (a CI runner's, pipeline 25265).
   static std::string workspace(const std::string& name, int n) {
-    const std::filesystem::path dir = std::filesystem::temp_directory_path() / ("ds-generated-budget-" + name);
-    std::filesystem::remove_all(dir);
+    const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
+    const std::filesystem::path dir =
+        std::filesystem::temp_directory_path() / ("ds-generated-budget-" + name + "-" + std::to_string(stamp));
     std::filesystem::create_directories(dir);
     drift::ds::test::HundredClasses::write(dir / "big.ds", n);
     return dir.string();
@@ -92,8 +95,11 @@ TEST_F(TestGeneratedChecksBudget, TheGeneratedChecksOfAHundredClassesKeepTheirBu
 #ifdef DS_EVIDENCE_BUILD
   GTEST_SKIP() << "the evidence build counts no budget; cpp-test counts it";
 #endif
-  const BudgetCount one = generated(workspace("100", 100));
-  const BudgetCount two = generated(workspace("200", 200));
+  const std::string hundred = workspace("100", 100), twoHundred = workspace("200", 200);
+  const BudgetCount one = generated(hundred);
+  const BudgetCount two = generated(twoHundred);
+  std::filesystem::remove_all(hundred);
+  std::filesystem::remove_all(twoHundred);
   ASSERT_LT(one.seconds, Budget::kHangSeconds) << "the generated checks of a hundred classes hung";
   ASSERT_LT(two.seconds, Budget::kHangSeconds) << "the generated checks of two hundred classes hung";
   if (const std::string why = Budget::whyNot(one); !why.empty()) GTEST_SKIP() << why;
