@@ -51,7 +51,7 @@ module ds {
       text:
         Facts reads the model once into what a rule is evaluated over: the declared entities of each kind, every
         relation both ways, the names a formula writes resolved, and what each definition holds for; it is the
-        pieces' one reader of the model. The core's RuleValidator checks each formula before it is evaluated, Strata orders the
+        pieces' one reader of the model. RuleValidator checks each formula before it is evaluated, Strata orders the
         definitions, and Solver answers a body over the facts alone. Evaluator directs them: it records into the
         facts what the validator resolved and what the definitions derive, and writes the breaches and the tables
         into the model.
