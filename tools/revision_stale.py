@@ -1,4 +1,4 @@
-"""Each approved artefact a merge request changes under its own revision (DS-1100, CST-00944-1).
+"""Each approved artefact a merge request changes under its own revision (DS-1100, CST-01620-1).
 
 W-REVISION-STALE comes only from a comparison of two versions of the design (ds delta changes, DS-1099), so nobody sees
 it unless something runs that comparison on every merge request. This does, for CI's revision-stale job:

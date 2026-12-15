@@ -423,7 +423,7 @@ package driftspec {
       what changes and lets nothing else change unseen, where a waiver would pass anything.
     tags: identity, release
   }
-  constraint CST-00944-1 {
+  constraint CST-01620-1 {
     status: draft
     category: process
     bok: BOK-00006-1

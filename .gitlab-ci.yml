@@ -459,7 +459,7 @@ golden:
     reports:
       junit: golden.junit.xml
 
-# Each approved artefact a merge request changes under its own revision (DS-1100, CST-00944-1): W-REVISION-STALE
+# Each approved artefact a merge request changes under its own revision (DS-1100, CST-01620-1): W-REVISION-STALE
 # comes only from comparing two versions of the design (ds delta changes, DS-1099), so this job compares design/ as
 # committed at the merge request's merge-base with its head, with the ds cpp-test built (tools/revision_stale.py),
 # prints each finding with its place and the revision to write, and keeps them in revision-stale.json. A finding
@@ -469,7 +469,8 @@ revision-stale:
   extends: [.on-mr]
   stage: test
   needs: [cpp-test]
-  allow_failure: true
+  allow_failure:
+    exit_codes: [1]  # a finding; exit 2, the comparison not made, is red
   script:
     - git fetch -q --depth=1 origin "${CI_MERGE_REQUEST_DIFF_BASE_SHA:?no merge request base}"
     - python3 tools/revision_stale.py "$CI_PROJECT_DIR/build-ci/ds" "$CI_MERGE_REQUEST_DIFF_BASE_SHA" --report revision-stale.json

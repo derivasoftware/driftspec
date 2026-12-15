@@ -470,9 +470,9 @@ package driftspec {
       tests/system/python/test_identity_core.py::TestIdentityCore::test_the_change_and_the_repository_come_from_fleets_environment
   }
 
-  verification VER-00944-1 {
+  verification VER-01620-1 {
     status: draft
-    @constraint CST-00944-1
+    @constraint CST-01620-1
     title: System tests confirm the revision-stale job prints each approved artefact changed under its revision with its file and line and the revision to write, passes a design with none, keeps only W-REVISION-STALE, reads each side as committed and not the checkout, and says when the comparison cannot be made
     method: test
     text:

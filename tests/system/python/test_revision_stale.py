@@ -1,4 +1,4 @@
-"""CI's revision-stale job (DS-1100, CST-00944-1): the design as committed at a merge request's base and at its head,
+"""CI's revision-stale job (DS-1100, CST-01620-1): the design as committed at a merge request's base and at its head,
 compared by ds delta changes, and each W-REVISION-STALE shown with its place in the repository and the revision to write.
 
 A stand-in ds answers what the real one would, so the tool's own work is checked in a moment; one test runs the real
