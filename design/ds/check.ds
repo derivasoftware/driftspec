@@ -1766,6 +1766,7 @@ module ds {
     // one walk of the entities, each handed to its kind's checks
     class ArtefactChecks {
       @requirement REQ-00124-3
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       + static needs() -> std::vector<std::string> {   // the steps that make what it reads (DS-1087)
@@ -1798,6 +1799,7 @@ module ds {
     // over the calls it related: exactly the count, or a range when some parameters have a default
     class BehaviourChecks {
       @requirement REQ-00037-1
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
@@ -1810,6 +1812,7 @@ module ds {
     // its fill-down: what a box writes is judged, never what it holds from a container
     class LanguageChecks {
       @requirement REQ-00084-1
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
@@ -1823,6 +1826,7 @@ module ds {
     // W-USECASE-UNREALISED, generated from the driftspec domain's artefacts module (DS-596), run by UseCaseContracts
     class UseCaseChecks {
       @requirement REQ-00082-2
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
@@ -1834,6 +1838,7 @@ module ds {
     // StructureCheck before FieldValueChecks
     class FieldChecks {
       @requirement REQ-00067-1
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
@@ -1856,6 +1861,7 @@ module ds {
     // StructureCheck after FieldChecks, so its findings follow W-FIELD-UNKNOWN's as StructureCheck::checkFields' did
     class FieldValueChecks {
       @requirement REQ-00115-2
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @requirement REQ-01633-1
       @constraint CST-00943-1
@@ -1876,6 +1882,7 @@ module ds {
     // StructureCheck; a requirement's and a use case's cycles are ArtefactChecks'
     class StructureChecks {
       @requirement REQ-00118-1
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
@@ -1901,6 +1908,7 @@ module ds {
     // DS-1088), run by RuleCheck
     class RuleChecks {
       @requirement REQ-00095-2
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
@@ -1918,6 +1926,7 @@ module ds {
     // W-DIAGRAM-DEPTH, generated from the driftspec domain's views module (DS-596), run by DiagramCheck
     class DiagramChecks {
       @requirement REQ-00049-4
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
@@ -1930,6 +1939,7 @@ module ds {
     // W-WALK-EMPTY, generated from the driftspec domain's views module (DS-596, DS-1096), run by WalkthroughCheck
     class WalkthroughChecks {
       @requirement REQ-00242-1
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
