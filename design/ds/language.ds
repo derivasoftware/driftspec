@@ -2520,7 +2520,7 @@ module ds {
         `for function|method f in p` binds f to each function and to each method inside p, as two ranges over
         one kind each would and in one rule. A rule is broken by each such binding that breaks it, and a
         table lists a row for each, as for a range over one kind. Each kind written is a kind of the language;
-        one that is not is E-RULE-UNKNOWN, naming it. The range gives its variable one kind only when it
+        one that is not is E-RULE-UNKNOWN, naming it; a kind written twice is the same kind, each of its entities bound once. The range gives its variable one kind only when it
         names one, so a relation literal on a variable ranged over several kinds is not judged by
         W-RULE-NEVER-MATCHES from its range. A range over one kind is read, decided and written as before.
       rationale:
