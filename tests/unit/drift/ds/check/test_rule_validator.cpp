@@ -5,6 +5,10 @@
 #include <utility>
 #include <vector>
 
+#include "drift/ds/check/DsChecks.hpp"
+#include "drift/ds/check/DsDomain.hpp"
+#include "drift/ds/check/DsNames.hpp"
+#include "drift/ds/check/DsPlaces.hpp"
 #include "drift/ds/check/Facts.hpp"
 #include "drift/ds/check/Resolver.hpp"
 #include "drift/ds/check/RuleValidator.hpp"
@@ -56,7 +60,11 @@ class TestRuleValidator : public ::testing::Test {
 TEST_F(TestRuleValidator, AWellFormedRuleResolvesWhatItNames) {
   const drift::ds::check::Resolver resolver(model);
   const drift::ds::check::Facts facts(model, metamodel);
-  drift::ds::check::RuleValidator validator(metamodel, resolver, facts);
+  const drift::ds::check::DsDomain domain(metamodel, facts);
+  const drift::ds::check::DsNames names(resolver);
+  const drift::ds::check::DsPlaces places(facts);
+  const auto checks = drift::ds::check::DsChecks::of(metamodel);
+  drift::ds::check::RuleValidator validator(domain, names, places, facts, checks);
   drift::ds::model::Formula f;
   f.ranges.push_back({{"class"}, "c", "", {}});
   f.claims.push_back({literal(LiteralForm::Relation, "inherits",
@@ -70,7 +78,11 @@ TEST_F(TestRuleValidator, AWellFormedRuleResolvesWhatItNames) {
 TEST_F(TestRuleValidator, AnUnknownRelationAndAnUnboundVariableAreFindings) {
   const drift::ds::check::Resolver resolver(model);
   const drift::ds::check::Facts facts(model, metamodel);
-  drift::ds::check::RuleValidator validator(metamodel, resolver, facts);
+  const drift::ds::check::DsDomain domain(metamodel, facts);
+  const drift::ds::check::DsNames names(resolver);
+  const drift::ds::check::DsPlaces places(facts);
+  const auto checks = drift::ds::check::DsChecks::of(metamodel);
+  drift::ds::check::RuleValidator validator(domain, names, places, facts, checks);
   drift::ds::model::Formula f;
   f.ranges.push_back({{"class"}, "c", "", {}});
   f.claims.push_back({literal(LiteralForm::Relation, "befriends",
@@ -90,7 +102,11 @@ TEST_F(TestRuleValidator, AnUnknownRelationAndAnUnboundVariableAreFindings) {
 TEST_F(TestRuleValidator, HasReadsAListFieldOrOneNoKindDeclares) {
   const drift::ds::check::Resolver resolver(model);
   const drift::ds::check::Facts facts(model, metamodel);
-  drift::ds::check::RuleValidator validator(metamodel, resolver, facts);
+  const drift::ds::check::DsDomain domain(metamodel, facts);
+  const drift::ds::check::DsNames names(resolver);
+  const drift::ds::check::DsPlaces places(facts);
+  const auto checks = drift::ds::check::DsChecks::of(metamodel);
+  drift::ds::check::RuleValidator validator(domain, names, places, facts, checks);
   const auto has = [](const std::string& field) {
     drift::ds::model::Term list{"c", drift::ds::model::TermKind::Variable, field};
     return literal(LiteralForm::Has, "", {list, {"\"dict\"", drift::ds::model::TermKind::Value}});

@@ -1016,6 +1016,7 @@ module ds {
       + relationOf(kind: std::string) -> RelationSpec
       + joins(relation: RelationSpec, from: Kind, to: Kind) -> bool
       + codes() -> std::vector<driftcore@drift@core::finding::CodeRow<driftspec@drift@ds::model::Code>>
+      + catalogue() -> driftcore@drift@core::finding::Catalogue<driftspec@drift@ds::model::Code, driftcore@drift@core::finding::CodeRow<driftspec@drift@ds::model::Code>>   // lent to the core's rule engine (DS-1201)
       + codeOf(code: std::string) -> driftcore@drift@core::finding::CodeRow<driftspec@drift@ds::model::Code>                       // by its printed name, as a reader asks for it
       + rowOf(code: Code) -> driftcore@drift@core::finding::CodeRow<driftspec@drift@ds::model::Code> {                             // a code's row: one slot, by its place in Code (DS-379)
         @requirement REQ-00190-1
@@ -1521,6 +1522,7 @@ module ds {
       + many cases: std::vector<std::vector<Literal>>
       + owns many columns: std::vector<Column>
       + owns many written: std::vector<WrittenClause>        // every clause line in the order written (DS-1019)
+      + of: driftcore@drift@core::rules::FormulaOf              // a rule's, a definition's or a table's, set by the binder (DS-1201)
     }
 
     dataclass WrittenClause {                // one clause line of a rule or a definition as written: key, place, parts' places

@@ -7,9 +7,13 @@
 #include <utility>
 #include <vector>
 
+#include "drift/core/rules/Checks.hpp"
+#include "drift/core/rules/IDomain.hpp"
+#include "drift/core/rules/INames.hpp"
+#include "drift/core/rules/IPlaces.hpp"
+#include "drift/core/rules/RuleCode.hpp"
 #include "drift/ds/check/Facts.hpp"
-#include "drift/ds/check/Resolver.hpp"
-#include "drift/ds/model/Metamodel.hpp"
+#include "drift/ds/model/Code.hpp"
 #include "drift/ds/model/Model.hpp"
 
 namespace drift {
@@ -19,11 +23,13 @@ namespace check {
 /// Whether each rule, definition and table is well formed before it is evaluated (REQ-00097-1, DS-380): everything
 /// it names exists in the metamodel or the model, every definition it applies takes that many arguments, every
 /// variable is bound by a positive literal before anything tests it, and no relation literal can never match. It
-/// reads the facts, resolves names with the resolver and keeps what it finds for the evaluator to take.
+/// reads the language through the seams the core's rule engine reads a tool by (DS-1201 T4-0: the domain, names, places
+/// and checks), the facts for the model, and keeps what it finds for the evaluator to take.
 class RuleValidator {
  public:
-  RuleValidator(const model::Metamodel& metamodel, const Resolver& resolver, const Facts& facts)
-      : metamodel_(metamodel), resolver_(resolver), facts_(facts) {}
+  RuleValidator(const drift::core::rules::IDomain& domain, const drift::core::rules::INames& names,
+                const drift::core::rules::IPlaces& places, const Facts& facts, const drift::core::rules::Checks<model::Code>& checks)
+      : domain_(domain), names_(names), places_(places), facts_(facts), checks_(checks) {}
 
   /// Whether a formula is well formed; each name it writes and the identity it resolves to ("" when it names nothing)
   /// is added to `out_resolved` in the order it is read.
@@ -54,13 +60,14 @@ class RuleValidator {
   bool validatePattern(const std::string& id, const model::Literal& l);
   /// has(x.f, v) reads a field some kind declares a list of names, or one no kind declares (DS-1142).
   bool validateList(const std::string& id, const model::Literal& l);
-  void report(model::Code code, const std::string& owner, const std::string& message, const drift::core::finding::Location& at);
-  /// Whether a relation of the metamodel may leave (or reach) an entity of a kind.
-  static bool joinsAtEnd(const model::RelationSpec& spec, model::Kind kind, bool from);
+  void report(drift::core::rules::RuleCode code, const std::string& owner, const std::string& message,
+              const drift::core::finding::Location& at);
 
-  const model::Metamodel& metamodel_;
-  const Resolver& resolver_;
+  const drift::core::rules::IDomain& domain_;
+  const drift::core::rules::INames& names_;
+  const drift::core::rules::IPlaces& places_;
   const Facts& facts_;
+  const drift::core::rules::Checks<model::Code>& checks_;
   std::vector<drift::core::finding::Finding> found_;
   std::set<const void*>
       empty_;  ///< the bodies with a literal that matches nothing, by their address alone, never read through (DS-802, DS-901)
