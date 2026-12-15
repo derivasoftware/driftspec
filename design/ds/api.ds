@@ -192,10 +192,11 @@ module ds {
   verification VER-01541-1 {
     status: draft
     @requirement REQ-01540-1
-    title: Integration tests ask a workspace what changed from another version and read the renamed class as one mark with what it was, the added class, the reworded requirement with its field, the revised one as one mark with what it was, and the two ticks named by the versions
+    title: Integration tests ask a workspace what changed from another version and read the renamed class as one mark with what it was, the added class, the reworded requirement with its field, the revised one as one mark with what it was, the two ticks named by the versions, and a renamed parameter as a change of its params alone
     method: test
     tests:
       tests/integration/drift/ds/api/test_workspace_delta_changes.cpp::TestWorkspaceDeltaChanges.MarksEachEntityOnceWithWhatHappenedToIt
+      tests/integration/drift/ds/api/test_workspace_delta_changes.cpp::TestWorkspaceDeltaChanges.ARenamedParameterIsAChangeOfItsParamsAlone
   }
 
   requirement REQ-00729-1 {

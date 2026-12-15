@@ -162,4 +162,42 @@ TEST_F(TestFactsExportCaptures, ACaptureIsWrittenAsCapturesNotContains) {
   EXPECT_FALSE(held.empty());                                         // what it nests is contains, as before
 }
 
+/// An operation's parameters and a message's arguments are each a field a position, as the model holds them: a comma
+/// inside an item, a string "f(g(a, b))" or a type dict[str, int], cuts none, and the joined params and args stay (DS-1206).
+class TestFactsExportPositions : public ::testing::Test {
+ protected:
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+};
+
+TEST_F(TestFactsExportPositions, EachParameterAndArgumentIsItsOwnField) {
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  const auto file = parser.parseText("shop.ds",
+                                     "package shop {\n  module store {\n"
+                                     "    class Cart {\n      + put(prices: dict[str, int], n: int) -> int\n"
+                                     "      + total() -> int\n    }\n"
+                                     "    sequence Cart::total {\n        -> put(\"f(g(a, b))\", 2)\n    }\n  }\n}\n");
+  ASSERT_FALSE(file.hasSyntaxErrors) << file.errorDetail;
+  binder.bind(file);
+  drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  FactBase facts;
+  drift::ds::exporter::FactsExport(metamodel).fill(model, {"design"}, facts);  // sealed by fill
+  const std::uint32_t put = facts.entityOf("shop@store::Cart::put");
+  ASSERT_NE(put, FactBase::none());
+  EXPECT_EQ(facts.valueOf(put, "@param.0").value_or(""), "prices");
+  EXPECT_EQ(facts.valueOf(put, "@param.1").value_or(""), "n");
+  EXPECT_FALSE(facts.valueOf(put, "@param.2").has_value());
+  EXPECT_EQ(facts.valueOf(put, "params").value_or(""), "prices: dict[str, int], n: int");  // the joined text stays
+  std::uint32_t message = FactBase::none();
+  for (const std::uint32_t r : facts.incoming(facts.relationKindNamed("calls"), "shop@store::Cart::put"))
+    message = facts.entityOf(facts.from(r));
+  ASSERT_NE(message, FactBase::none());
+  EXPECT_EQ(facts.valueOf(message, "@arg.0").value_or(""), "\"f(g(a, b))\"");
+  EXPECT_EQ(facts.valueOf(message, "@arg.1").value_or(""), "2");
+  EXPECT_FALSE(facts.valueOf(message, "@arg.2").has_value());
+  EXPECT_EQ(facts.valueOf(message, "args").value_or(""), "\"f(g(a, b))\", 2");
+  EXPECT_EQ(facts.classOf(facts.fieldOf(facts.kindOf(put), "@param.0")), FieldClass::Restated);
+}
+
 }  // namespace

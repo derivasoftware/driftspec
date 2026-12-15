@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <map>
 #include <nlohmann/json.hpp>
 #include <string>
@@ -81,6 +82,26 @@ TEST_F(TestWorkspaceDeltaChanges, FindsTheApprovedArtefactChangedUnderItsRevisio
   EXPECT_EQ(doc["findings"][0]["code"], "W-REVISION-STALE");
   EXPECT_NE(doc["findings"][0]["message"].get<std::string>().find("REQ-00001-1"), std::string::npos);
   EXPECT_NE(doc["findings"][0]["message"].get<std::string>().find("write it as REQ-00001-2 and remove REQ-00001-1"), std::string::npos);
+}
+
+/// A parameter renamed is a change of the operation's params, and of nothing beside it: the facts tell each parameter
+/// again one field a position, restated, which the delta never names (DS-1206).
+TEST_F(TestWorkspaceDeltaChanges, ARenamedParameterIsAChangeOfItsParamsAlone) {
+  const auto version = [this](const char* parameter) {
+    return drift::ds::api::Workspace::madeFor(metamodel,
+                                              {{"shop.ds", std::string("package shop {\n  module store {\n    class Cart {\n      + add(") +
+                                                               parameter + ": int) -> int\n    }\n  }\n}\n"}},
+                                              drift::ds::api::Output::Model);
+  };
+  const auto before = version("x");
+  const auto after = version("y");
+  const nlohmann::json doc = nlohmann::json::parse(after.changesFrom(before, "v1", "v2"));
+  const auto m = marks(doc);
+  ASSERT_TRUE(m.count("shop@store::Cart::add")) << doc.dump(1);
+  EXPECT_EQ(m.at("shop@store::Cart::add")["mark"], "changed");
+  const nlohmann::json& fields = m.at("shop@store::Cart::add")["fields"];
+  EXPECT_NE(std::find(fields.begin(), fields.end(), "params"), fields.end()) << fields.dump();
+  for (const auto& field : fields) EXPECT_NE(field.get<std::string>().rfind("@param.", 0), 0u) << fields.dump();
 }
 
 }  // namespace
