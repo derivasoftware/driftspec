@@ -843,8 +843,9 @@ module ds {
       never depends(c, driftcore@drift@core::finding::SeverityRow)
     }
 
-    enum Code {                              // a finding code of the catalogue, in its order: E-SYNTAX is E_SYNTAX (DS-379)
+    enum Code {                              // a finding code of the catalogue, in its order: E-SYNTAX is E_SYNTAX (DS-379); generated: Code.hpp, from the domain's codes (DS-1183)
       @requirement REQ-00190-1
+      @constraint CST-00943-1
       E_SYNTAX, E_ENCODING, E_NAME_RESERVED, E_DUPLICATE_IDENTITY, E_MSG_ARITY, E_MODIFIER_CONFLICT, E_ANNOTATION_IN_TYPE, E_OPERATOR_UNDECLARED,
       E_OWNERSHIP_CYCLE, E_RELATION_KIND, E_REF_UNPINNED, E_REFINES_CYCLE, E_INHERITANCE_CYCLE, E_TEMPLATE_BOUND,
       E_DATACLASS_ABSTRACT, W_REF_UNDECLARED, W_NAME_AMBIGUOUS, W_REVISION_DRIFT, W_PARENT_IGNORED, W_FIELD_UNKNOWN,
@@ -1080,8 +1081,12 @@ module ds {
       - static among(kinds: std::vector<Kind>, kind: Kind) -> bool
       - static matches(name: std::string, key: std::string) -> bool
       - static writtenForms() -> std::map<Kind, std::pair<std::string, std::string>>
-      - static buildCodes() -> std::vector<driftcore@drift@core::finding::CodeRow<driftspec@drift@ds::model::Code>>
-      - static buildSeverities() -> std::vector<driftcore@drift@core::finding::SeverityRow>
+      - static buildCodes() -> std::vector<driftcore@drift@core::finding::CodeRow<driftspec@drift@ds::model::Code>> {   // generated: Codes.cpp, from the domain's codes (DS-1183)
+        @constraint CST-00943-1
+      }
+      - static buildSeverities() -> std::vector<driftcore@drift@core::finding::SeverityRow> {   // generated: Codes.cpp, from the domain's severity rows (DS-1183)
+        @constraint CST-00943-1
+      }
       - static buildKnownAnnotations() -> std::vector<AnnotationSpec>
       - static buildOtherAnnotation() -> AnnotationSpec
       - buildAnnotations() -> std::vector<AnnotationSpec>

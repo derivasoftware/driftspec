@@ -46,6 +46,8 @@ class Regenerate:
          ("include/drift/ds/check/FieldChecks.hpp", "src/ds/check/FieldChecks.cpp")),
         (["--only", "all", "--class", "FieldValueChecks", "--codes", "W-FIELD-VALUE"],  # DS-1109: was StructureCheck::checkFields
          ("include/drift/ds/check/FieldValueChecks.hpp", "src/ds/check/FieldValueChecks.cpp")),
+        (["--only", "codes"],  # DS-1183: the catalogue, its Code enum and its builders, from the domain's codes and severities
+         ("include/drift/ds/model/Code.hpp", "src/ds/model/Codes.cpp")),
     )
     FILES = tuple(f for _, files in GENERATIONS for f in files)
 
