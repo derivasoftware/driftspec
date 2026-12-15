@@ -30,7 +30,11 @@ namespace service {
 
 check::Report CheckDesign::report(const model::Model& model) const { return check::Report::of(model, metamodel_); }
 
-check::Selection CheckDesign::needs(const model::Model&, const Request&) const { return check::Selection::every(); }
+check::Selection CheckDesign::needs(const model::Model&, const Request& request) const {
+  // every step; with every-breach, each breach of a rule its own finding (DS-1140)
+  const check::Selection every = check::Selection::every();
+  return request.flag("every-breach") ? every.withEveryBreach() : every;
+}
 
 Outcome CheckDesign::run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const {
   const check::Report document = report(model);
