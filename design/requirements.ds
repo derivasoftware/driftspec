@@ -423,6 +423,24 @@ package driftspec {
       what changes and lets nothing else change unseen, where a waiver would pass anything.
     tags: identity, release
   }
+  constraint CST-01620-1 {
+    status: draft
+    category: process
+    bok: BOK-00006-1
+    title: Every merge request shall show each approved artefact whose design it changes under the same revision
+    text:
+      CI's revision-stale job compares design/ as committed at the merge request's merge-base with its head, by ds
+      delta changes with the merge request's own ds (tools/revision_stale.py), and prints each W-REVISION-STALE with
+      its file and line, what changed and the revision to write; the findings are kept in revision-stale.json. A
+      finding fails the job, allowed, so it shows as a warning on the merge request; whether it blocks is the
+      Owner's decision. The design is read as committed on each side, never the job's checkout.
+    rationale:
+      DS-1100, asked by w2:p23 in the review of driftspec !695 (DS-1099) and agreed by code-f3 on 2026-12-11:
+      W-REVISION-STALE comes only from comparing two versions, so nobody sees it unless something runs the
+      comparison on every merge request. Measured on main's history: 454 findings in 74 of 514 merges, about one in
+      seven, mostly a verification's test list renamed in a refactor.
+    tags: revision, release
+  }
 
 
   constraint CST-00061-2 {
