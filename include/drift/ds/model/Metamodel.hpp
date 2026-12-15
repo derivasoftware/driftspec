@@ -109,6 +109,8 @@ class Metamodel {
   /// Whether a relation of this kind may go from one kind to another.
   bool joins(const RelationSpec& relation, Kind from, Kind to) const;
   const std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>>& codes() const { return catalogue_.rows(); }
+  /// The catalogue itself, lent to the core's rule engine (DS-1201 T4-0).
+  const drift::core::finding::Catalogue<Code, drift::core::finding::CodeRow<Code>>& catalogue() const { return catalogue_; }
   /// A code as the catalogue describes it: one slot, by its place in Code.
   const drift::core::finding::CodeRow<drift::ds::model::Code>& rowOf(Code code) const { return catalogue_.rowOf(code); }
   /// A code by its printed name, as a reader asks for it (ds manual E-SYNTAX); nullptr when the catalogue lacks it.
