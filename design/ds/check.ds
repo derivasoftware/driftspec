@@ -58,22 +58,22 @@ module ds {
       rationale:
         Owner, 2026-11-24 (DS-378, DS-380): one class did five things; split, the solver can run over facts
         without a design, and each piece can be read and tested on its own.
-      verification VER-00212-1 {
-        status: approved
-        title: Integration tests confirm the design of ds keeps the solver on the facts, and is told when the solver depends on the model
-        method: test
-        tests:
-          tests/integration/drift/ds/check/test_evaluator_principles.cpp::TestEvaluatorPrinciples.TheDesignOfDsKeepsTheSolverOnTheFacts
-          tests/integration/drift/ds/check/test_evaluator_principles.cpp::TestEvaluatorPrinciples.ASolverThatReadsTheModelIsTold
+      verification VER-00212-2 {
+        status: draft
+        title: Analysis confirms the solver and the strata read the facts and never the model, the build failing when they would
+        method: analysis
+        evidence:
+          include/drift/ds/check/Evaluator.hpp
+          CMakeLists.txt
+        rationale:
+          code-f3, 2026-12-15 (DS-1202 slice 1): the search is driftcore's drift::core::rules::Solver<F> and Strata<F>.
+          Each static_asserts that F gives the facts surface (assertFactsSurface<F>), so Evaluator.hpp, which holds
+          Solver<Facts> and Strata<Facts>, stops compiling if ds's Facts stops being one. Neither can read ds's model:
+          driftcore's library target links nothing of driftspec (its CMakeLists.txt: tree-sitter, nlohmann_json,
+          Threads, miniz) and its deployment libdriftcore holds drift::core's modules alone (design/ds/deployments.ds,
+          @contains driftcore@drift@core::*); driftspec's CMakeLists.txt pins that library. Replaces VER-00212-1, whose
+          rule (the-solver-reads-facts over ds's own Solver) and tests went with ds's Solver.
       }
-    }
-
-    rule the-solver-reads-facts {
-      title: the solver reads facts and never the model, so the rule engine runs without a design
-      @requirement REQ-00192-1
-      for class c in driftspec@drift@ds::check
-      where c = driftspec@drift@ds::check::Solver
-      never depends(c, driftspec@drift@ds::model::Model)
     }
 
     // ---- the check as a runner of steps, as requirements and the rules that hold them (DS-383) ----------------
@@ -811,57 +811,62 @@ module ds {
       - owns checks_: driftcore@drift@core::rules::Checks<model::Code>
       - owns output_: std::unique_ptr<driftcore@drift@core::rules::IOutput>
       - owns validator_: RuleValidator
-      - owns strata_: Strata
-      - owns solver_: Solver
+      - owns strata_: driftcore@drift@core::rules::Strata<Facts>   // the core's: the order the definitions are computed in (DS-1202)
+      - owns solver_: driftcore@drift@core::rules::Solver<Facts>   // the core's: answers a body over the facts (DS-1202)
       - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       - owns invalid_: std::set<std::string>
-      - owns variables_: std::map<std::string, Variables>   // each formula's variables and their slots (DS-381)
-      - owns drives_: std::map<std::string, model::Formula>   // each never rule's ranges, where and claim as one body (DS-707)
+      - owns variables_: std::map<std::string, driftcore@drift@core::rules::Variables>   // each formula's variables and their slots (DS-381)
+      - owns drives_: std::map<std::string, driftcore@drift@core::rules::Formula>   // each never rule's ranges, where and claim as one body (DS-707)
       - owns equal_: std::map<std::tuple<std::string, std::string, std::string>, std::map<std::string, std::vector<const std::string*>>>   // (kind, scope, field) -> value -> entities, for a table's where (DS-940)
       - kReportsPerRule: std::size_t            // how many findings a broken rule gets; the rest are counted in one
       - reportsPerRule_: std::size_t            // kReportsPerRule, or no limit when every breach is asked for (DS-1140)
       + Evaluator(model: model::Model, metamodel: model::Metamodel, resolver: Resolver, everyBreach: bool)
-      + run() -> std::vector<driftcore@drift@core::finding::Finding>
-      + steps() -> std::size_t                // how many the solver took (DS-783)
+      + run() -> std::vector<driftcore@drift@core::finding::Finding> {
+        @constraint CST-00021-2                // what a check allocates, the core's search included (DS-1202)
+      }
+      + steps() -> std::size_t {              // how many the solver took (DS-783)
+        @constraint CST-00719-1
+      }
       - nameEntities() -> void {
         @requirement REQ-00751-1
       }
       - reachFixpoint(definitions: std::vector<std::string>) -> void {
         @requirement REQ-00755-1
       }
-      - deriveCase(definition: std::string, body: std::vector<model::Literal>, fresh: FreshRows) -> void
+      - deriveCase(definition: std::string, body: std::vector<driftcore@drift@core::rules::Literal>, fresh: driftcore@drift@core::rules::FreshRows) -> void
       - computeDefinitions() -> void {
         @requirement REQ-00720-1
         @requirement REQ-00721-1
         @constraint CST-00722-1
       }
-      - evaluateRule(id: std::string, formula: model::Formula) -> void {
+      - evaluateRule(id: std::string, formula: driftcore@drift@core::rules::Formula) -> void {
         @requirement REQ-00757-1
         @requirement REQ-00969-1               // what its ranges cover, kept as it walks them (DS-271)
       }
       // a never is broken only where its claim answers: found from the claim's side when that is cheaper (DS-707)
-      - claimDrives(id: std::string, formula: model::Formula) -> bool {
+      - claimDrives(id: std::string, formula: driftcore@drift@core::rules::Formula) -> bool {
         @constraint CST-00001-3
       }
-      - breakers(id: std::string, formula: model::Formula, variables: Variables) -> std::vector<std::vector<const std::string*>> {
+      - breakers(id: std::string, formula: driftcore@drift@core::rules::Formula, variables: driftcore@drift@core::rules::Variables) -> std::vector<std::vector<const std::string*>> {
         @constraint CST-00001-3
       }
       - decided(rule: std::string) -> bool {
         @requirement REQ-00753-1
       }
-      - matchesNothing(owner: std::string, body: std::vector<model::Literal>, asked: std::set<std::string>) -> bool {
+      - matchesNothing(owner: std::string, body: std::vector<driftcore@drift@core::rules::Literal>, asked: std::set<std::string>) -> bool {
         @requirement REQ-00753-1
       }
-      - tabulate(id: std::string, formula: model::Formula) -> void {
+      - tabulate(id: std::string, formula: driftcore@drift@core::rules::Formula) -> void {
         @requirement REQ-00754-1
         @requirement REQ-00154-1
+        @requirement REQ-00250-1               // a column reads name(x), id(x), kind(x) as a rule does
       }
       // what a table's range can bind when its where asks x.f = "text" of it: an index lookup, not every entity (DS-940)
-      - equalTo(range: model::Range, scope: std::string, filter: std::vector<model::Literal>) -> std::vector<const std::string*> {
+      - equalTo(range: driftcore@drift@core::rules::Range, scope: std::string, filter: std::vector<driftcore@drift@core::rules::Literal>) -> std::vector<const std::string*> {
         @requirement REQ-00154-1
       }
       - report(code: driftcore@drift@core::rules::RuleCode, owner: std::string, message: std::string, at: driftcore@drift@core::finding::Location) -> void
-      - through(owner: std::string, claim: std::vector<model::Literal>, variables: Variables, answer: std::vector<const std::string*>) -> std::string {
+      - through(owner: std::string, claim: std::vector<driftcore@drift@core::rules::Literal>, variables: driftcore@drift@core::rules::Variables, answer: std::vector<const std::string*>) -> std::string {
         @requirement REQ-00096-1
       }
       - static describe(bindings: std::vector<std::pair<std::string, std::string>>) -> std::string
@@ -923,7 +928,7 @@ module ds {
       + relationIndex(relation: std::string) -> int
       + pairs(relation: int) -> std::size_t
       + eachTarget<Visit>(relation: int, from: std::string, visit: Visit) -> bool
-      + eachRanged<Visit>(range: model::Range, scope: std::string, visit: Visit) -> void {   // each entity of each of a range's kinds, in the order written (DS-1143)
+      + eachRanged<Visit>(range: driftcore@drift@core::rules::Range, scope: std::string, visit: Visit) -> void {   // each entity of each of a range's kinds, in the order written (DS-1143)
         @requirement REQ-01632-1
       }
       + eachSource<Visit>(relation: int, to: std::string, visit: Visit) -> bool
@@ -945,7 +950,7 @@ module ds {
       + intoUnread(written: std::string) -> bool {   // a name into a spec that was not read
         @requirement REQ-00961-1
       }
-      + formulas() -> std::map<std::string, model::Formula>
+      + formulas() -> std::map<std::string, driftcore@drift@core::rules::Formula>
       + kindIs(id: std::string, kind: model::Kind) -> bool
       + kindOf(id: std::string, out_kind: model::Kind) -> bool
       + isOfKind(id: std::string, kind: std::string) -> bool
@@ -974,7 +979,9 @@ module ds {
       + parentOf(id: std::string) -> std::string                        // where the facts keep it; none at the top
       + eachChild<Visit>(id: std::string, visit: Visit) -> bool         // each it holds, where the facts keep it
       + heldCount(id: std::string) -> std::uint32_t
-      - countHeld() -> void
+      - countHeld() -> void {                 // what a box holds, counted: the core's solver estimates a containment by it
+        @requirement REQ-00718-1
+      }
       - indexCore() -> void                                                     // FactsExport fills a base, the core's facts read it (DS-1201 T3)
       - breachless(rule: std::string) -> bool                                   // what holds, lent to the core's facts
       - unread(written: std::string) -> bool
@@ -1050,14 +1057,6 @@ module ds {
       + restate(id: std::string, formula: driftcore@drift@core::rules::Formula) -> void
     }
 
-    class CoreFormula {                // a formula as ds keeps it and as the core reads it, copied both ways: a bridge DS-1202 deletes
-      @requirement REQ-00192-1
-      + static toCore(formula: model::Formula) -> driftcore@drift@core::rules::Formula
-      + static toDs(formula: driftcore@drift@core::rules::Formula) -> model::Formula
-      - static toCore(literal: model::Literal) -> driftcore@drift@core::rules::Literal
-      - static toDs(literal: driftcore@drift@core::rules::Literal) -> model::Literal
-    }
-
     class SeamFactory {                // the one place naming ds's answers to the seams: the evaluator holds them by the seams
       @requirement REQ-00192-1
       + static domain(metamodel: model::Metamodel, facts: Facts) -> std::unique_ptr<const driftcore@drift@core::rules::IDomain>
@@ -1082,95 +1081,36 @@ module ds {
       - owns many patterns_: std::vector<std::pair<std::string, std::regex>>      // compiled since the last takePatterns (DS-403)
       - empty_: std::set<const void*>   // the bodies with a literal that matches nothing, by their address alone, never read through (DS-802)
       + RuleValidator(domain: driftcore@drift@core::rules::IDomain, names: driftcore@drift@core::rules::INames, places: driftcore@drift@core::rules::IPlaces, facts: Facts, checks: driftcore@drift@core::rules::Checks<model::Code>)
-      + validate(id: std::string, formula: model::Formula, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
-      + checkVacuity(id: std::string, formula: model::Formula) -> void {
+      + validate(id: std::string, formula: driftcore@drift@core::rules::Formula, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
+      + checkVacuity(id: std::string, formula: driftcore@drift@core::rules::Formula) -> void {
         @requirement REQ-00117-1
       }
-      + matchesNothing(body: std::vector<model::Literal>) -> bool {
+      + matchesNothing(body: std::vector<driftcore@drift@core::rules::Literal>) -> bool {
         @requirement REQ-00753-1
       }
       + take() -> std::vector<driftcore@drift@core::finding::Finding>
       + takePatterns() -> std::vector<std::pair<std::string, std::regex>> {     // each compiled once (DS-403)
         @requirement REQ-00196-1
       }
-      - static usedAgain(bodies: std::vector<std::vector<model::Literal>>, named: std::vector<std::string>) -> std::set<std::string> {
+      - static usedAgain(bodies: std::vector<std::vector<driftcore@drift@core::rules::Literal>>, named: std::vector<std::string>) -> std::set<std::string> {
         @requirement REQ-00750-1
       }
-      - validateBody(id: std::string, body: std::vector<model::Literal>, again: std::set<std::string>, out_bound: std::set<std::string>, out_told: std::set<std::string>, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
+      - validateBody(id: std::string, body: std::vector<driftcore@drift@core::rules::Literal>, again: std::set<std::string>, out_bound: std::set<std::string>, out_told: std::set<std::string>, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
       - misspelt(field: std::string) -> std::string     // the field that exists one letter away, or ""
       - declaredElsewhere(name: std::string) -> std::string   // how to write a definition declared out of scope: its identity (DS-1144)
-      - validateRead(id: std::string, l: model::Literal) -> bool {
+      - validateRead(id: std::string, l: driftcore@drift@core::rules::Literal) -> bool {
         @requirement REQ-00752-1
       }
-      - validateBody(id: std::string, body: std::vector<model::Literal>, out_bound: std::set<std::string>, out_told: std::set<std::string>, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
-      - validatePattern(id: std::string, l: model::Literal) -> bool {          // a string that compiles (DS-403)
+      - validateBody(id: std::string, body: std::vector<driftcore@drift@core::rules::Literal>, out_bound: std::set<std::string>, out_told: std::set<std::string>, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
+      - validatePattern(id: std::string, l: driftcore@drift@core::rules::Literal) -> bool {          // a string that compiles (DS-403)
         @requirement REQ-00196-1
       }
-      - validateList(id: std::string, l: model::Literal) -> bool {             // has reads a list of names (DS-1142)
+      - validateList(id: std::string, l: driftcore@drift@core::rules::Literal) -> bool {             // has reads a list of names (DS-1142)
         @requirement REQ-01629-1
       }
       - report(code: driftcore@drift@core::rules::RuleCode, owner: std::string, message: std::string, at: driftcore@drift@core::finding::Location) -> void
     }
 
-    class Strata {                           // the order the definitions are computed in (DS-380)
-      @requirement REQ-00096-1
-      - refs facts_: Facts
-      - stratum_: std::map<std::string, int>
-      + Strata(facts: Facts)
-      + stratify(invalid: std::set<std::string>) -> std::vector<std::string>
-      + levels(invalid: std::set<std::string>) -> std::map<int, std::vector<std::string>>
-      + dependencyOrder(definitions: std::vector<std::string>) -> std::vector<std::string>  // a stratum in the order of what it applies; empty when it recurses (DS-338)
-    }
-
-    // A binding is a vector with one slot per variable of the formula, in the order Variables gives them: each slot
-    // points at the text its variable is bound to, in the facts or among the solver's texts, or is none while unbound
-    // (DS-381). A candidate copies a few pointers and never a string.
-    class Solver {                           // answers a body over the facts, never the model (DS-380)
-      @constraint CST-00719-1
-      @requirement REQ-00096-1
-      @requirement REQ-00348-1                 // solved selectively: the cheapest ready literal next (DS-707)
-      @requirement REQ-00349-1                 // a field read waits for its variable
-      @requirement REQ-00192-1
-      @constraint CST-00021-2
-      - refs facts_: Facts
-      - owns texts_: std::unordered_set<std::string>   // what it binds from outside the facts, each once; an element never moves (DS-381)
-      - empty_: std::string                     // the empty text among them, looked up once (DS-885)
-      - compiled_: std::unordered_map<const void*, CompiledBody>   // each body compiled once, by its address, kept with what it was compiled from (DS-507, DS-1116)
-      - steps_: std::size_t                     // counted, never read by a solve
-      + Solver(facts: Facts)
-      + solve(owner: std::string, body: std::vector<model::Literal>, variables: Variables, bindings: std::vector<const std::string*>, first: bool, selective: bool) -> std::vector<std::vector<const std::string*>>
-      + solveDistinct(owner: std::string, body: std::vector<model::Literal>, variables: Variables, out_answers: DistinctAnswers, fresh: FreshRows) -> void {   // kept where they are told apart (DS-885)
-        @requirement REQ-00755-1
-        @requirement REQ-00720-1
-      }
-      + static compares(form: model::LiteralForm) -> bool
-      + static holds(list: std::string_view, value: std::string_view) -> bool {   // a value among a list's names, each whole (DS-1142)
-        @requirement REQ-01629-1
-      }
-      + static number(text: std::string, out_number: double) -> bool
-      // how a field reads in a comparison: a number as it is, a text in quotes; the solver and the table index share it (DS-940)
-      + static asCompared(field: std::string) -> std::string
-      + steps() -> std::size_t                // how many steps its solves have taken (DS-783)
-      // one working binding, bound, continued and undone: nothing copied per answer (DS-401)
-      // each term read by the slot and the constant its body was compiled with, never by its name (DS-507)
-      - compiled(owner: std::string, body: std::vector<model::Literal>, variables: Variables) -> CompiledBody
-      - solveFrom(owner: std::string, body: std::vector<model::Literal>, compiled: CompiledBody, done: std::vector<bool>, work: std::vector<const std::string*>, first: bool, selective: bool, distinct: DistinctAnswers, fresh: FreshRows, out_answers: std::vector<std::vector<const std::string*>>) -> bool
-      // solved selectively, the cheapest ready literal next by the answers it makes, and a field read waits (DS-707)
-      - extent(literal: model::Literal, compiled: CompiledBody, at: std::size_t, bindings: std::vector<const std::string*>) -> std::size_t {
-        @requirement REQ-00718-1
-      }
-      - static ready(literal: model::Literal, slots: std::vector<int>, bindings: std::vector<const std::string*>) -> bool
-      - answers<Next>(owner: std::string, literal: model::Literal, compiled: CompiledBody, at: std::size_t, fresh: FreshRows, work: std::vector<const std::string*>, next: Next) -> bool
-      - value(term: model::Term, slot: int, constant: std::string, bindings: std::vector<const std::string*>) -> std::string
-      - extensionOf(compiled: CompiledBody, at: std::size_t) -> driftcore@drift@core::rules::Extension   // held once found (DS-885)
-      - unify(term: model::Term, slot: int, constant: std::string, entity: std::string, out_bindings: std::vector<const std::string*>) -> bool
-      - text(text: std::string) -> std::string
-      - static literal(text: std::string) -> bool
-      - static compare(form: model::LiteralForm, a: std::string, z: std::string) -> bool
-    }
-
-    // a body of a formula as the solver reads it (DS-507): each term's slot, as Variables compiled it, and what its
-    // constants stand for and the definition each call applies, resolved in the facts once, the first time it is solved
     // DS-706: the rule engine's allocations, held by a budget a test counts (PLAN-RULES-ALLOC, step 1)
     // DS-783: what deciding the rules searches, counted, so that a slower plan cannot come back unseen
     constraint CST-00719-1 {
@@ -1252,59 +1192,6 @@ module ds {
         tests/integration/drift/ds/check/budget/test_allocation_budget.cpp::TestAllocationBudget.ALargeDesignWithoutRulesAllocatesWithinItsBudgetPerEntity
     }
 
-    dataclass CompiledBody {
-      @requirement REQ-00096-1
-      + owner: std::string                                // the formula it was compiled for (DS-1116)
-      + body: std::vector<drift::ds::model::Literal>      // the body it was compiled from: no other is answered with it (DS-1116)
-      + slots: std::vector<std::vector<int>>              // per literal and term: its slot, as Variables compiled it
-      + constants: std::vector<std::vector<const std::string*>>   // per literal and term, a value's text too (DS-885); null for a variable
-      + calls: std::vector<const std::string*>                     // per literal; null for none
-      + extensions: std::vector<const driftcore@drift@core::rules::Extension*>                  // per literal: what its call's definition holds, held once the facts hold any (DS-885); points into the Facts the Solver reads, which outlive it
-      + relations: std::vector<int>                                // per literal: its relation's index; -1 for none (DS-765)
-      + kinds: std::vector<int>                                    // per literal: its kind's index; -1 for none (DS-765)
-      + patterns: std::vector<const std::regex*>                   // per literal: the pattern a match compiled to, looked up once (DS-706)
-    }
-
-
-    dataclass FreshRows {                    // what one call of a body reads in a pass of a recursive definition (DS-834)
-      @requirement REQ-00755-1
-      + literal: std::size_t
-      + from: std::size_t
-      + to: std::size_t
-    }
-
-    class DistinctAnswers {                  // what a solve has answered, told apart by some slots of a binding (DS-768)
-      @requirement REQ-00720-1
-      - slots_: std::vector<int>
-      - kept_: std::vector<const std::string*>   // each kept answer's slots, one after another: no block per answer (DS-885)
-      - table_: std::vector<std::uint32_t>       // row + 1 by hash, 0 for empty
-      - rows_: std::size_t
-      + DistinctAnswers(slots: std::vector<int>)
-      + bound(bindings: std::vector<const std::string*>) -> bool
-      + answered(bindings: std::vector<const std::string*>) -> bool
-      + keep(bindings: std::vector<const std::string*>) -> bool
-      + size() -> std::size_t
-      + row(k: std::size_t) -> const std::string* const*   // read where it is kept, never copied (DS-885)
-      - static mix(h: std::uint64_t, text: std::string) -> std::uint64_t
-      - probe(bindings: std::vector<const std::string*>) -> std::size_t
-      - grow() -> void
-    }
-
-    class Variables {                        // a formula's variables, each given a fixed slot once, in the order of their names (DS-381)
-      @requirement REQ-00096-1
-      - owns many names_: std::vector<std::string>
-      - bodies_: std::unordered_map<const void*, std::pair<std::vector<drift::ds::model::Literal>, Slots>>   // each body's slots by its address, kept with the body they were compiled from (DS-507, DS-1116)
-      + Variables(formula: model::Formula)    // its names sorted, then every body of the formula compiled once
-      + size() -> std::size_t
-      + slotOf(name: std::string) -> int
-      + name(slot: std::size_t) -> std::string
-      + before(a: std::vector<const std::string*>, b: std::vector<const std::string*>) -> bool   // as a map of name to text would sort them
-      + pairs(bindings: std::vector<const std::string*>) -> std::vector<std::pair<std::string, std::string>>
-      + slotsOf(body: std::vector<model::Literal>) -> Slots   // for each literal, each term's slot: -1 for no variable (DS-507)
-      + static same(a: std::vector<model::Literal>, b: std::vector<model::Literal>) -> bool   // written alike: what compiling reads of them (DS-1116)
-      - collect(body: std::vector<model::Literal>) -> void
-      - compile(body: std::vector<model::Literal>) -> Slots
-    }
 
     // Read-only questions about the model: what a name means where it is written, what a type inherits
     // and holds, what is private on a way down (DS-125). The checker and the evaluator ask it.

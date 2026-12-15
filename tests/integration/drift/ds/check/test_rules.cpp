@@ -25,7 +25,7 @@ class TestRules : public ::testing::Test {
     return !parser.parseText("a.ds", text).hasSyntaxErrors;
   }
 
-  const drift::ds::model::Formula& formula(const std::string& id) const { return model.formulas().at(id); }
+  const drift::core::rules::Formula& formula(const std::string& id) const { return model.formulas().at(id); }
 
   void load(const std::string& text) {
     drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
@@ -91,16 +91,16 @@ TEST_F(TestRules, ARuleIsADesignPieceInTheBoxItAppliesTo) {
   EXPECT_EQ(f.ranges[0].scope, "p@core");
   EXPECT_EQ(f.ranges[1].scope, "");
   ASSERT_EQ(f.where.size(), 2u);
-  EXPECT_EQ(f.where[0].form, drift::ds::model::LiteralForm::In);
+  EXPECT_EQ(f.where[0].form, drift::core::rules::LiteralForm::In);
   EXPECT_TRUE(f.where[1].negated);
-  EXPECT_EQ(f.where[1].form, drift::ds::model::LiteralForm::Kind);
+  EXPECT_EQ(f.where[1].form, drift::core::rules::LiteralForm::Kind);
   ASSERT_EQ(f.claims.size(), 1u);
   EXPECT_TRUE(f.never);
   EXPECT_EQ(f.claims[0][0].name, "uses");
-  EXPECT_TRUE(f.claims[0][0].terms[1].kind == drift::ds::model::TermKind::Variable);   // a bare name is a variable
-  EXPECT_FALSE(f.claims[0][1].terms[1].kind == drift::ds::model::TermKind::Variable);  // a qualified name is an entity
-  EXPECT_EQ(field("p@core-blind", "never"), "m uses x, x in p@face");                  // the card shows it as written
-  EXPECT_NE(model.find("p@core::Checker::named"), nullptr);                            // a class's rule is named under it
+  EXPECT_TRUE(f.claims[0][0].terms[1].kind == drift::core::rules::TermKind::Variable);   // a bare name is a variable
+  EXPECT_FALSE(f.claims[0][1].terms[1].kind == drift::core::rules::TermKind::Variable);  // a qualified name is an entity
+  EXPECT_EQ(field("p@core-blind", "never"), "m uses x, x in p@face");                    // the card shows it as written
+  EXPECT_NE(model.find("p@core::Checker::named"), nullptr);                              // a class's rule is named under it
   EXPECT_TRUE(answersTo("p@core-blind", "REQ-00001-1"));
   EXPECT_TRUE(answersTo("p@core::Checker::named", "REQ-00001-1"));
   EXPECT_TRUE(codes("W-RULE").empty());
@@ -120,7 +120,7 @@ TEST_F(TestRules, ADefinitionIsARelationWithTheCasesInWhichItHolds) {
   const auto& f = formula("p@reaches");
   EXPECT_EQ(f.parameters, (std::vector<std::string>{"a", "b"}));
   ASSERT_EQ(f.cases.size(), 2u);
-  EXPECT_EQ(f.cases[1][1].form, drift::ds::model::LiteralForm::Call);
+  EXPECT_EQ(f.cases[1][1].form, drift::core::rules::LiteralForm::Call);
   EXPECT_EQ(f.cases[1][1].name, "reaches");
   EXPECT_EQ(f.cases[1][1].terms.size(), 2u);
   EXPECT_TRUE(codes("W-DEFINITION").empty());
@@ -181,12 +181,12 @@ TEST_F(TestRules, ARuleOfAMemberIsNamedUnderIt) {
   EXPECT_TRUE(answersTo("p@m::Link::send::in-range", "REQ-00001-1"));
   const auto& f = formula("p@m::Link::send::in-range");
   ASSERT_EQ(f.where.size(), 2u);
-  EXPECT_EQ(f.where[1].form, drift::ds::model::LiteralForm::Arg);
+  EXPECT_EQ(f.where[1].form, drift::core::rules::LiteralForm::Arg);
   EXPECT_EQ(f.where[1].name, "msg");  // the parameter, by name
   ASSERT_EQ(f.claims.size(), 1u);
-  EXPECT_EQ(f.claims[0][0].form, drift::ds::model::LiteralForm::Greater);
-  EXPECT_TRUE(f.claims[0][0].terms[1].kind == drift::ds::model::TermKind::Value);  // 0 is a value, not a name
-  EXPECT_EQ(f.claims[0][1].form, drift::ds::model::LiteralForm::LessEqual);
+  EXPECT_EQ(f.claims[0][0].form, drift::core::rules::LiteralForm::Greater);
+  EXPECT_TRUE(f.claims[0][0].terms[1].kind == drift::core::rules::TermKind::Value);  // 0 is a value, not a name
+  EXPECT_EQ(f.claims[0][1].form, drift::core::rules::LiteralForm::LessEqual);
   EXPECT_TRUE(codes("RULE").empty());
 }
 

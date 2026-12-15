@@ -410,7 +410,7 @@ module ds {
         @requirement REQ-00958-1
       }
       + refine(later: model::Entity) -> void
-      + state(id: std::string, formula: model::Formula) -> void
+      + state(id: std::string, formula: driftcore@drift@core::rules::Formula) -> void
       + artefact(written: std::string, at: driftcore@drift@core::finding::Location) -> std::string {   // its identity in the specs read
         @requirement REQ-00907-1
       }
@@ -525,7 +525,7 @@ module ds {
         @requirement REQ-00095-2
         @requirement REQ-00914-1                      // a definition's parameters, a names field of it (DS-960)
       }
-      - static termOf(reader: driftcore@drift@core::parse::TreeReader, node: TSNode) -> model::Term
+      - static termOf(reader: driftcore@drift@core::parse::TreeReader, node: TSNode) -> driftcore@drift@core::rules::Term
       - static clauseText(reader: driftcore@drift@core::parse::TreeReader, clause: TSNode) -> std::string
     }
     class InterfaceBinder : INodeBinder {    // an interface of a box and its operations (DS-356)

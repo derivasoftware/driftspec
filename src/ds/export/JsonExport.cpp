@@ -25,9 +25,9 @@ void JsonExport::pairs(const std::vector<std::pair<std::string, std::string>>& p
   out_sink.endList();
 }
 
-void JsonExport::clauses(const model::Formula& formula, drift::core::emit::ISink& out_sink) {
+void JsonExport::clauses(const drift::core::rules::Formula& formula, drift::core::emit::ISink& out_sink) {
   out_sink.field("clauses").beginList();
-  for (const model::WrittenClause& c : formula.written) {
+  for (const drift::core::rules::WrittenClause& c : formula.written) {
     out_sink.beginRecord().field("key").value(c.key).field("location");
     location(c.location, out_sink);
     out_sink.field("parts").beginList();
