@@ -130,6 +130,11 @@ void Model::annotate(const std::string& id, const std::string& key, const std::s
   held(id).fields[key] = value;
 }
 
+void Model::unannotate(const std::string& id, const std::string& key) {
+  derived_.forget();
+  held(id).fields.erase(key);
+}
+
 void Model::addUp(const std::string& id, const std::string& key, const std::string& value) {
   const std::string kept = held(id).field(key);
   if (kept.empty())

@@ -229,6 +229,21 @@ TEST_F(TestModel, AnAnnotationWritesAFieldAndNothingAnEntityIsIndexedBy) {
   EXPECT_THROW(model.annotate("p@m::Nobody", "type", "x"), std::logic_error);  // a defect of ds, not of the design
 }
 
+// a derived field left with nothing to say is taken off, the rest of the entity as it was (DS-1193)
+TEST_F(TestModel, AFieldTakenOffLeavesTheRestOfTheEntityAsItWas) {
+  model.declare(entity(Kind::Class, "p@m::A", "p@m"));
+  model.annotate("p@m::A", "types", "U");
+  model.annotate("p@m::A", "stereotypes", "value");
+  model.unannotate("p@m::A", "types");
+  const Entity* a = model.find("p@m::A");
+  ASSERT_NE(a, nullptr);
+  EXPECT_EQ(a->fields.count("types"), 0u);
+  EXPECT_EQ(a->field("stereotypes"), "value");
+  model.unannotate("p@m::A", "types");  // nothing left to take: no change
+  EXPECT_EQ(model.index().members("p@m"), (std::vector<std::string>{"p@m::A"}));
+  EXPECT_THROW(model.unannotate("p@m::Nobody", "types"), std::logic_error);
+}
+
 TEST_F(TestModel, ARefinementJoinsFieldsAndFlagsAndMovesWhereTheEntityIsWritten) {
   Entity header = entity(Kind::Operator, "p@m::A::operator==", "p@m::A");
   header.fields["symbol"] = "==";

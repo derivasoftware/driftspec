@@ -349,7 +349,8 @@ name a signature writes is still kept, declared or not, in its `types` field: an
 an operator lists each name of its parameters' types and of what it gives back, and an attribute each name of its
 type, once each and in the order written. `links(id: str) -> list[dict]` has `types: str, list, dict`. A sequence
 lists the names its locals' and participants' types write, a frame's locals among them, so `for sequence s` with
-`never has(s.types, "dict")` asks that no behaviour hold a dict.
+`never has(s.types, "dict")` asks that no behaviour hold a dict. A template parameter of the method or function it
+is the behaviour of, `U` of `pick<U>`, is left out, as it is from that method's own `types`.
 
 `has(x.f, v)` holds when the list field `f` of what `x` is bound to holds `v` among its names, each name compared
 whole: `has(o.types, "dict")` holds for `list[dict]` and not for `Dictionary`. Like `matches`, it reads what a

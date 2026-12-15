@@ -125,6 +125,10 @@ class BehaviourTyping : public IStep {
   void checkArguments(const model::Entity& msg, const model::Entity& op, const bind::Message& message);
   void rememberResult(const bind::Message& message);
   void checkLocals();
+  /// A sequence's types without its subject's own template parameters (DS-1193): the binder writes every name its
+  /// locals and participants write, not knowing its subject; resolved, a templated method's or function's parameters
+  /// are no type it holds, as for a member (DS-1142).
+  void untypeTemplates();
   void checkEvent(const bind::Event& event);
   /// A ref (DDEV-1701): the story it names, which it expands to, and each lifeline it stands over, typed as a sender is;
   /// a story nobody tells, or a name its sequence neither types nor writes, is E-REF-UNKNOWN.

@@ -1868,6 +1868,7 @@ module ds {
       }
       + find(id: std::string_view) -> Entity      // read only, as declare's; by a view, so a stem is looked up in place (DS-734)
       + annotate(id: std::string, key: std::string, value: std::string) -> void   // one field; nothing an entity is indexed by (DS-346)
+      + unannotate(id: std::string, key: std::string) -> void   // a field taken off, a derived field with nothing to say (DS-1193)
       + addUp(id: std::string, key: std::string, value: std::string) -> void {    // a reopened box's field, added up (DS-989)
         @requirement REQ-00958-1
       }
