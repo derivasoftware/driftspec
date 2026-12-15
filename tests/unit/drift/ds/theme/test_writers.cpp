@@ -35,8 +35,8 @@ TEST(TestThemeWriterFactory, ItNamesEveryWriterByTheFormItWrites) {
   const drift::ds::render::Look look;
   const drift::core::theme::Theme& theme = look.theme();
   const auto writers = drift::core::theme::ThemeWriterFactory::of(theme);
-  EXPECT_EQ(writers.size(), 7u);
-  for (const char* page : {"viewer", "viewer-night", "live", "playground", "design-page"}) EXPECT_TRUE(writers.count(page)) << page;
+  EXPECT_EQ(writers.size(), 4u);  // the viewer's pages are driftcore's (DS-1186)
+  for (const char* page : {"playground", "design-page"}) EXPECT_TRUE(writers.count(page)) << page;
   EXPECT_EQ(writers.at("svg")->write(theme), drift::core::theme::SvgStyleSheet().write(theme));
   EXPECT_EQ(writers.at("sequence")->write(theme), drift::core::theme::SequenceStyleSheet().write(theme));
 }
@@ -59,14 +59,6 @@ void writesItsPage(const drift::core::theme::IThemeWriter& writer, const char* p
   }
   EXPECT_EQ(written.find("{{"), std::string::npos) << page << ": a placeholder left";
 }
-
-TEST(TestViewerVariables, ItWritesTheViewersTokensLightAndDark) { writesItsPage(drift::core::theme::PageVariables("viewer"), "viewer"); }
-
-TEST(TestViewerNightVariables, ItWritesTheNightThemesTokens) {
-  writesItsPage(drift::core::theme::PageVariables("viewer-night"), "viewer-night");
-}
-
-TEST(TestLivePageVariables, ItWritesTheLivePagesTokensLightAndDark) { writesItsPage(drift::core::theme::PageVariables("live"), "live"); }
 
 TEST(TestPlaygroundVariables, ItWritesThePlaygroundsTokensDarkFirst) {
   writesItsPage(drift::core::theme::PageVariables("playground"), "playground");

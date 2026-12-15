@@ -9,19 +9,20 @@
 
 namespace {
 
-/// DriftSpec's palette for driftcore (DS-613): its drawing tokens, its five pages with their tokens and stylesheets,
+/// DriftSpec's palette for driftcore (DS-613): its drawing tokens, its own two pages with their tokens and stylesheets
+/// (the viewer's are driftcore's, DS-1186),
 /// the stylesheet its drawings carry with a rule per kind, and a terminal badge for each kind, an abstract class's apart.
 TEST(TestDrawingPalette, ItHandsItsTokensPagesAndBadges) {
   const drift::ds::theme::DrawingPalette drawing;
   const auto& p = drawing.palette();
   EXPECT_FALSE(p.tokens().empty());
-  for (const char* page : {"viewer", "viewer-night", "live", "playground", "design-page"}) {
+  for (const char* page : {"playground", "design-page"}) {
     ASSERT_TRUE(p.pages().count(page)) << page;
     EXPECT_FALSE(p.pages().at(page).empty()) << page;
     ASSERT_TRUE(p.pageStyleSheets().count(page)) << page;
     EXPECT_NE(p.pageStyleSheets().at(page).find("{{"), std::string::npos) << page;
   }
-  EXPECT_EQ(p.pages().size(), 5u);
+  EXPECT_EQ(p.pages().size(), 2u);
   EXPECT_NE(p.drawingStyleSheet().find(".pr-classifier-requirement"), std::string::npos);
   EXPECT_EQ(p.badges().size(), 9u);
   EXPECT_EQ(p.abstractBadge(), "35");
@@ -60,12 +61,12 @@ TEST(TestDrawingPalette, ADrawingTakesThePlaygroundsColours) {
   }
 }
 
-/// The viewer's tokens are the playground's for the same role (DS-495), a soft tint mixed from it as the playground
-/// mixes them: accent is the brand, accent-soft the brand 18% over the panel.
+/// What the viewer's tokens must be is the playground's for the same role (DS-495), a soft tint mixed from it as the
+/// playground mixes them: accent is the brand, accent-soft the brand 18% over the panel.
 TEST(TestDrawingPalette, TheViewerTakesThePlaygroundsColoursAndMixesItsTints) {
   const drift::ds::theme::DrawingPalette drawing;
   const auto& playground = drawing.palette().pages().at("playground");
-  const auto& viewer = drawing.palette().pages().at("viewer");
+  const auto viewer = drift::ds::theme::DrawingPalette::viewerAsThePlayground();
   EXPECT_EQ(named(viewer, "accent").light, named(playground, "brand").light);
   EXPECT_EQ(named(viewer, "accent-soft").light, mix(named(playground, "brand").light, named(playground, "panel").light, .18));
   EXPECT_EQ(named(viewer, "accent-soft").dark, mix(named(playground, "brand").dark, named(playground, "panel").dark, .18));

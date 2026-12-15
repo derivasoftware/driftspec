@@ -1,7 +1,7 @@
 // ds_theme: what one writer of the theme writes (DS-393). Built from the theme's sources alone and never shipped; the
 // pages carry what it writes between their theme markers, and tools/theme.py checks or rewrites them with it. Since
 // DS-647 the writers are driftcore's, filled with driftspec's palette.
-//   ds_theme <form>     svg, sequence, viewer, viewer-night, live, playground, design-page
+//   ds_theme <form>     svg, sequence, playground, design-page (the viewer's pages are driftcore's, DS-1186)
 #include <iostream>
 #include <string>
 

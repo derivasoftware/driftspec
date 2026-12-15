@@ -392,7 +392,7 @@ module ds {
       + run(model: model::Model, request: Request, sink: driftcore@drift@core::emit::ISink) -> Outcome fails BadRequest, driftcore@drift@core::emit::NotImplemented, NotImplemented, std::invalid_argument, std::logic_error
       - page(model: model::Model, request: Request, sink: driftcore@drift@core::emit::ISink) -> Outcome fails BadRequest, NotImplemented, std::logic_error   // the viewer's page, a verbatim text
       - report(model: model::Model, request: Request, sink: driftcore@drift@core::emit::ISink) -> Outcome {   // the report, every diagram drawn (DS-197)
-        @requirement REQ-00971-1
+        @requirement REQ-00971-1   // the viewer's look from driftcore's viewer::ViewerPalette, the one writer of its colours (DS-1186)
       }
       - table(model: model::Model, format: std::string, request: Request, sink: driftcore@drift@core::emit::ISink) -> Outcome {   // csv or md: the requirements of a selection (DS-195)
         @requirement REQ-01512-1

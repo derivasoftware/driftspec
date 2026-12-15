@@ -540,7 +540,7 @@ if(DS_THEME_PYTHON3)
   add_test(
     NAME theme_pages
     COMMAND ${DS_THEME_PYTHON3} ${CMAKE_SOURCE_DIR}/tools/theme.py --ds-theme
-            $<TARGET_FILE:ds_theme> --viewer-dir ${DRIFTCORE_VIEWER_DIR} --check
+            $<TARGET_FILE:ds_theme> --check
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 else()
   add_test(NAME theme_pages COMMAND ${CMAKE_COMMAND} -E false)
