@@ -107,7 +107,7 @@ class Facts {
   /// Each entity a range covers, handed to `visit`: of its kind, or of each of its kinds in the order written (DS-1143),
   /// inside `scope` when it is not "", each kind's in ofKind's order.
   template <class Visit>
-  void eachRanged(const model::Range& range, const std::string& scope, Visit&& visit) const {
+  void eachRanged(const drift::core::rules::Range& range, const std::string& scope, Visit&& visit) const {
     for (const std::string& kind : range.kinds)
       for (const std::string* entity : scope.empty() ? ofKind(kind) : ofKindIn(kind, scope)) visit(entity);
   }
@@ -179,7 +179,7 @@ class Facts {
   /// Whether a name as a rule writes it points into a spec that was not read (REQ-00961-1).
   bool intoUnread(const std::string& written) const { return unread(written); }  // the domain's, never the core facts' (T4)
   /// The formulas of the model, by the identity of the rule, definition or table that writes each.
-  const std::map<std::string, model::Formula>& formulas() const { return model_.formulas(); }
+  const std::map<std::string, drift::core::rules::Formula>& formulas() const { return model_.formulas(); }
   /// Whether an entity is declared and of a kind of the language.
   bool kindIs(const std::string& id, model::Kind kind) const;
   /// The kind of an entity; false when the model holds none of that identity.

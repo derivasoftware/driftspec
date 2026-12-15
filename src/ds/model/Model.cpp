@@ -224,7 +224,7 @@ bool Model::rename(const std::string& from, const std::string& to) {
       id = to + id.substr(from.size());
   };
   // what a rule of a renamed class says moves with it
-  std::map<std::string, Formula> formulas;
+  std::map<std::string, drift::core::rules::Formula> formulas;
   for (auto& f : formulas_) {
     std::string id = f.first;
     translate(id);

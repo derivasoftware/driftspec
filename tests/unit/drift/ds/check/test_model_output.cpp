@@ -4,7 +4,6 @@
 #include <utility>
 #include <vector>
 
-#include "drift/ds/check/CoreFormula.hpp"
 #include "drift/ds/check/ModelOutput.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
@@ -23,10 +22,10 @@ TEST_F(TestModelOutput, BreachesTablesSpeechAndRestatedFormulasLandInTheModel) {
   output.breach("p@m::r", {{{"c", "p@m::A"}}, {{"x", "p@m::B"}}, {"/w/a.ds", 4}});
   output.speak("p@m::r", "p@m::A");
   output.tabulate("p@m::t", {{"name"}, {{"A"}}, {{""}}, {"p@m::A"}});
-  drift::ds::model::Formula f;
+  drift::core::rules::Formula f;
   f.parameters = {"x"};
   f.of = drift::core::rules::FormulaOf::Definition;
-  output.restate("p@m::d", drift::ds::check::CoreFormula::toCore(f));
+  output.restate("p@m::d", f);
 
   ASSERT_EQ(model.breaches().count("p@m::r"), 1u);
   const auto& breach = model.breaches().at("p@m::r").front();

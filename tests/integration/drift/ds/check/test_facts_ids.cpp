@@ -5,9 +5,9 @@
 #include <utility>
 #include <vector>
 
+#include "drift/core/rules/Solver.hpp"
+#include "drift/core/rules/Variables.hpp"
 #include "drift/ds/check/Facts.hpp"
-#include "drift/ds/check/Solver.hpp"
-#include "drift/ds/check/Variables.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 
@@ -198,29 +198,29 @@ TEST_F(TestFactsIds, AKnownBoxSmallerThanARelationIsWalkedFirst) {
     declare(Kind::Class, "p@w" + std::to_string(i), "p");
     inherits("p@w" + std::to_string(i), a);
   }
-  drift::ds::model::Formula formula;
-  const auto literal = [](drift::ds::model::LiteralForm form, const std::string& name, const std::string& second) {
-    drift::ds::model::Literal l;
+  drift::core::rules::Formula formula;
+  const auto literal = [](drift::core::rules::LiteralForm form, const std::string& name, const std::string& second) {
+    drift::core::rules::Literal l;
     l.form = form;
     l.name = name;
     for (const std::string& v : {std::string("x"), second}) {
-      drift::ds::model::Term t;
-      t.kind = drift::ds::model::TermKind::Variable;
+      drift::core::rules::Term t;
+      t.kind = drift::core::rules::TermKind::Variable;
       t.text = v;
       l.terms.push_back(t);
     }
     return l;
   };
-  formula.where = {literal(drift::ds::model::LiteralForm::Relation, "inherits", "y"),
-                   literal(drift::ds::model::LiteralForm::In, "in", "s")};
+  formula.where = {literal(drift::core::rules::LiteralForm::Relation, "inherits", "y"),
+                   literal(drift::core::rules::LiteralForm::In, "in", "s")};
   Facts facts(model, metamodel);
   facts.index();
-  const drift::ds::check::Variables variables(formula);
+  const drift::core::rules::Variables variables(formula);
   const std::string m = "p@m";
   std::vector<const std::string*> bound(variables.size(), nullptr);
   bound[static_cast<std::size_t>(variables.slotOf("s"))] = &m;
   Names found;
-  for (const auto& answer : drift::ds::check::Solver(facts).solve("r", formula.where, variables, bound, false, true))
+  for (const auto& answer : drift::core::rules::Solver<Facts>(facts, "message").solve("r", formula.where, variables, bound, false, true))
     found.push_back(*answer[static_cast<std::size_t>(variables.slotOf("x"))]);
   EXPECT_EQ(found, (Names{z, z, a}));  // as the module holds them; the pairs would come a first
 }

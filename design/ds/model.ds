@@ -1444,101 +1444,6 @@ module ds {
       + capture: bool                        // a contains written with @contains: the tree tells it from a home (DS-950)
     }
 
-    enum LiteralForm {                       // how a literal of a rule reads (DS-94)
-      @requirement REQ-00095-2
-      @requirement REQ-00196-1
-      @requirement REQ-01629-1
-      Relation, Kind, In, Equal, NotEqual, Less, LessEqual, Greater, GreaterEqual, Call, Arg, Matches, Flag, Has
-    }
-
-    enum TermKind {                          // what a term is, one of the three (DS-347)
-      @requirement REQ-00095-2
-      @requirement REQ-00196-1
-      Entity, Variable, Value
-    }
-
-    dataclass Term {                         // a variable (a bare name), an entity (a qualified name) or a value, as written
-      @requirement REQ-00095-2
-      @requirement REQ-00196-1
-      + text: std::string
-      + kind: TermKind
-      + field: std::string
-      + property: std::string                // name, id or kind: what the entity is, read as a function (DS-403)
-    }
-
-    dataclass Literal {                      // one literal of a rule or a definition
-      @requirement REQ-00095-2
-      + form: LiteralForm
-      + negated: bool
-      + name: std::string
-      + owns many terms: std::vector<Term>
-      + owns location: driftcore@drift@core::finding::Location
-    }
-
-    dataclass Range {                        // what a range of for binds: every entity of a kind, or of any of several, optionally inside a box
-      @requirement REQ-00095-2
-      @requirement REQ-01632-1
-      + many kinds: std::vector<std::string>   // as written, one or more: function|method (DS-1143)
-      + variable: std::string
-      + scope: std::string
-      + owns location: driftcore@drift@core::finding::Location
-    }
-
-    enum ColumnForm {                        // how a column reads its cell (DS-347)
-      @requirement REQ-00154-1
-      @requirement REQ-00250-1
-      Field, Property, Related, Holds
-    }
-
-    dataclass Column {                       // one column of a table: a field of the row, what it is, what is related to it, or a yes/no
-      @requirement REQ-00154-1
-      @requirement REQ-00250-1
-      + name: std::string
-      + form: ColumnForm
-      + variable: std::string
-      + field: std::string
-      + property: std::string                // name, id or kind, as a rule reads it (DS-437)
-      + owns many body: std::vector<Literal>
-      + owns location: driftcore@drift@core::finding::Location
-    }
-
-    dataclass Tabulated {                    // a table as the model answers it: the headings and, per row, a cell under each
-      @requirement REQ-00154-1
-      @requirement REQ-01572-1
-      + columns: std::vector<std::string>
-      + rows: std::vector<std::vector<std::string>>
-      + kinds: std::vector<std::vector<std::string>>
-      + ids: std::vector<std::string>           // what each row stands for: its first for's entity (DS-921)
-    }
-
-    dataclass Formula {                      // what a rule, a definition or a table says, read from its syntax
-      @requirement REQ-00095-2
-      + owns many ranges: std::vector<Range>
-      + owns many where: std::vector<Literal>
-      + owns many filter: std::vector<Literal>             // a table's where without those its columns say (DS-803)
-      + many claims: std::vector<std::vector<Literal>>
-      + never: bool
-      + parameters: std::vector<std::string>
-      + many cases: std::vector<std::vector<Literal>>
-      + owns many columns: std::vector<Column>
-      + owns many written: std::vector<WrittenClause>        // every clause line in the order written (DS-1019)
-      + of: driftcore@drift@core::rules::FormulaOf              // a rule's, a definition's or a table's, set by the binder (DS-1201)
-    }
-
-    dataclass WrittenClause {                // one clause line of a rule or a definition as written: key, place, parts' places
-      @requirement REQ-00095-2
-      + key: std::string
-      + owns location: driftcore@drift@core::finding::Location
-      + owns many parts: std::vector<driftcore@drift@core::finding::Location>
-    }
-
-    dataclass Breach {                       // one binding that breaks a rule, its answer, where it lands
-      @requirement REQ-00098-1
-      + bindings: std::vector<std::pair<std::string, std::string>>
-      + witness: std::vector<std::pair<std::string, std::string>>
-      + owns location: driftcore@drift@core::finding::Location
-    }
-
     dataclass Indexed {                      // what the model keeps so a question by identity needs no pass over it (DS-171)
       @requirement REQ-00001-1
       @constraint CST-00008-3
@@ -1825,10 +1730,10 @@ module ds {
       - owns many relations_: std::vector<Relation>
       - owns many findings_: std::vector<driftcore@drift@core::finding::Finding>
       - owns many coverage_: std::vector<driftcore@drift@core::finding::Finding>
-      - owns many formulas_: std::map<std::string, Formula>
-      - owns many breaches_: std::map<std::string, std::vector<Breach>>
+      - owns many formulas_: std::map<std::string, driftcore@drift@core::rules::Formula>   // the core's formula types (DS-1202)
+      - owns many breaches_: std::map<std::string, std::vector<driftcore@drift@core::rules::Breach>>
       - speaks_: std::map<std::string, std::set<std::string>>      // what each rule's ranges cover (DS-271)
-      - owns many tables_: std::map<std::string, Tabulated>
+      - owns many tables_: std::map<std::string, driftcore@drift@core::rules::Tabulated>
       - owns indexed_: Indexed
       - owns lookup_: EntityLookup              // entities_ by identity in constant time (DS-703)
       - owns specs_: Specs                      // the specs it was read from (REQ-00906-1)
@@ -1894,16 +1799,16 @@ module ds {
       + orderRelations() -> void {            // by what they leave; a package's or module's by where they go too: no order of the files (DS-349)
         @requirement REQ-01450-1
       }
-      + formulas() -> std::map<std::string, Formula> {
+      + formulas() -> std::map<std::string, driftcore@drift@core::rules::Formula> {
         @requirement REQ-00095-2
       }
-      + state(id: std::string, formula: Formula) -> void {
+      + state(id: std::string, formula: driftcore@drift@core::rules::Formula) -> void {
         @requirement REQ-00095-2
       }
-      + breaches() -> std::map<std::string, std::vector<Breach>> {
+      + breaches() -> std::map<std::string, std::vector<driftcore@drift@core::rules::Breach>> {
         @requirement REQ-00098-1
       }
-      + breach(rule: std::string, breach: Breach) -> void {
+      + breach(rule: std::string, breach: driftcore@drift@core::rules::Breach) -> void {
         @requirement REQ-00098-1
       }
       + speaks() -> std::map<std::string, std::set<std::string>> {   // what each rule speaks of (DS-271)
@@ -1912,10 +1817,10 @@ module ds {
       + speak(rule: std::string, entity: std::string) -> void {
         @requirement REQ-00969-1
       }
-      + tables() -> std::map<std::string, Tabulated> {
+      + tables() -> std::map<std::string, driftcore@drift@core::rules::Tabulated> {
         @requirement REQ-00154-1
       }
-      + tabulate(diagram: std::string, table: Tabulated) -> void {
+      + tabulate(diagram: std::string, table: driftcore@drift@core::rules::Tabulated) -> void {
         @requirement REQ-00154-1
       }
       - static behaviour(kind: Kind) -> bool
