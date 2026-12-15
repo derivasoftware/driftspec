@@ -16,6 +16,8 @@ namespace check {
 /// DriftSpec's language as the core's rule engine asks of it (DS-1201 T4-0): its kinds, relations and fields from the
 /// metamodel, by the names a rule writes, and what lies unread from the facts. Written by hand until DS-1203 generates
 /// it from DriftSpec's .dd. Each answer is the one ds's rule validator and evaluator gave reading the metamodel.
+/// One thread uses a DsDomain: values() fills its cache as fields are asked (a family's member, local.x, cannot be
+/// known before), so a check that validated rules in parallel would give each thread its own.
 class DsDomain : public drift::core::rules::IDomain {
  public:
   DsDomain(const model::Metamodel& metamodel, const Facts& facts);

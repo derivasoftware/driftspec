@@ -9,7 +9,8 @@ namespace ds {
 namespace check {
 
 /// A formula as DriftSpec's model keeps it and as the core's rule engine reads it (DS-1201 T4-0): the same parts, field
-/// for field, so each copies into the other and back unchanged.
+/// for field, so each copies into the other and back unchanged. A bridge while ds keeps its own formula types: DS-1202
+/// puts ds on the core's and deletes this class.
 class CoreFormula {
  public:
   static drift::core::rules::Formula toCore(const model::Formula& formula);
