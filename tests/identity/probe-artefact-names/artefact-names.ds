@@ -1,0 +1,26 @@
+// DS-1201 (DS-799): an id in a rule is that artefact, after = and != too, and one nothing declares is told, so identity
+// and the compare read them: a rule an id breaks, one it keeps, and one naming an id nobody declares
+package pa {
+  requirement REQ-64005-1: one
+  requirement REQ-64006-1: two
+  module m {
+    class A {
+      @requirement REQ-64006-1
+    }
+  }
+  rule not-two {
+    @requirement REQ-64005-1
+    for class c in pa
+    never c satisfies q, q = REQ-64006-1
+  }
+  rule not-one {
+    @requirement REQ-64005-1
+    for class c in pa
+    never c satisfies q, q = REQ-64005-1
+  }
+  rule not-ghost {
+    @requirement REQ-64005-1
+    for class c in pa
+    never c satisfies q, q = REQ-64099-1
+  }
+}

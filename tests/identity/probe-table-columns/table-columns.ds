@@ -1,0 +1,43 @@
+// DS-1201 (DS-803, DS-940): a table's columns and its where, so identity and the compare read them: a column whose where
+// finds nothing keeps its row, a where under a column filters the table, a where on a field's text, and a yes/no column
+package pt {
+  requirement REQ-64007-1: one
+  requirement REQ-64008-1: two
+  module m {
+    class A {
+      @requirement REQ-64007-1
+    }
+    class B {
+      @requirement REQ-64007-1
+    }
+  }
+}
+
+diagram TB_Kept {
+  kind: table
+  for requirement q in pt
+  column id: q.id
+  column by: x.id where x satisfies q
+}
+
+diagram TB_Filtered {
+  kind: table
+  for requirement q in pt
+  column id: q.id
+  column by: x.id
+  where x satisfies q
+}
+
+diagram TB_Titled {
+  kind: table
+  for requirement q in pt
+  column title: q.title
+  column id: q.id where q.title = "two"
+}
+
+diagram TB_Met {
+  kind: table
+  for requirement q in pt
+  column id: q.id
+  column met: holds y satisfies q, y.name = "A"
+}

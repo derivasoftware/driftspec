@@ -1,0 +1,30 @@
+// DS-1201 (DS-1143): a range over several kinds at once, in a rule and in a table, so identity and the compare read
+// one: a rule every function and method inside core breaks, one each holds, a kind written twice, and a table's rows
+package pk {
+  requirement REQ-64001-1: Functions and methods shall stay in their module
+  module core {
+    function load() -> int
+    class Reader {
+      + read() -> int
+    }
+  }
+  module other {
+    function save() -> int
+  }
+  rule inside {
+    @requirement REQ-64001-1
+    for function|method f in pk@core
+    never f in pk@core
+  }
+  rule outside-holds {
+    @requirement REQ-64001-1
+    for function|method|function f in pk@other
+    holds f in pk@other
+  }
+}
+
+diagram TB_Calls {
+  kind: table
+  for function|method f in pk@core
+  column name: f.name
+}
