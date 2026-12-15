@@ -104,7 +104,8 @@ module ds {
     }
 
     // What DriftSpec brings to driftcore's theme (DS-613): ds's theme as driftcore's palette, its values and where each
-    // goes, so DriftSpec's look keeps one source (CST-00012-1); its five pages' stylesheets and each kind's terminal badge.
+    // goes, so DriftSpec's look keeps one source (CST-00012-1); its own two pages' stylesheets and each kind's terminal
+    // badge. The viewer's pages are driftcore's (DS-1186): this says what their colours must be, and a test holds them.
     class DrawingPalette {
       @requirement REQ-00231-1
       @requirement REQ-00332-1                 // a drawing's tokens are the playground's colours its rules give them (DS-490)
@@ -117,7 +118,7 @@ module ds {
       - static pageTokens() -> std::map<std::string, std::vector<driftcore@drift@core::theme::Token>> // each page's tokens
       - static mixed(over: std::string, under: std::string, share: double) -> std::string   // CSS's color-mix(in srgb, over share%, under)
       - static drawnAsThePlayground(out_tokens: std::vector<driftcore@drift@core::theme::Token>, pages: std::map<std::string, std::vector<driftcore@drift@core::theme::Token>>) -> void   // DS-490
-      - static viewedAsThePlayground(out_pages: std::map<std::string, std::vector<driftcore@drift@core::theme::Token>>) -> void   // DS-495
+      + static viewerAsThePlayground() -> std::vector<driftcore@drift@core::theme::Token>   // what the viewer's tokens must be (DS-495); driftcore writes them (DS-1186)
     }
 
   }

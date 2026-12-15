@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <map>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -7,7 +8,9 @@
 
 #include "drift/core/theme/Theme.hpp"
 #include "drift/core/theme/Writers.hpp"
+#include "drift/core/viewer/ViewerPalette.hpp"
 #include "drift/ds/render/Look.hpp"
+#include "drift/ds/theme/DrawingPalette.hpp"
 
 namespace {
 
@@ -44,14 +47,21 @@ TEST(TestDrawnAsThePlayground, EachDrawingTokenIsThePlaygroundsColour) {
   EXPECT_EQ(theme.token("container-fill").dark, "#1b1b1b");   // #202020 45% over #171717
 }
 
+// The viewer's colours are driftcore's to write (viewer::ViewerPalette, DS-1186); ds holds them to the playground's,
+// role for role, light and dark (REQ-00333-1): a playground colour changed without driftcore's fails here.
 TEST(TestViewedAsThePlayground, EachViewerTokenIsThePlaygroundsColour) {
   const drift::ds::render::Look look;
   const drift::core::theme::Theme& theme = look.theme();
-  const auto on = [&theme](const std::string& page, const std::string& name) {
-    for (const auto& t : theme.page(page))
+  const std::map<std::string, std::vector<drift::core::theme::Token>> core = drift::core::viewer::ViewerPalette::pages();
+  const auto on = [&theme, &core](const std::string& page, const std::string& name) {
+    for (const auto& t : page == "viewer" ? core.at("viewer") : theme.page(page))
       if (t.name == name) return t;
     throw std::logic_error(name);
   };
+  for (const auto& want : drift::ds::theme::DrawingPalette::viewerAsThePlayground()) {  // every role, tints mixed
+    EXPECT_EQ(on("viewer", want.name).light, want.light) << want.name;
+    EXPECT_EQ(on("viewer", want.name).dark, want.dark) << want.name << " dark";
+  }
   for (const auto& [viewer, from] : std::vector<std::pair<std::string, std::string>>{{"bg", "bg"},
                                                                                      {"panel", "panel"},
                                                                                      {"fg", "fg"},

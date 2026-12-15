@@ -8,15 +8,14 @@
 
 #include "drift/core/emit/JsonSink.hpp"
 #include "drift/core/parse/Parser.hpp"
-#include "drift/core/theme/Theme.hpp"
 #include "drift/core/viewer/ViewerPage.hpp"
+#include "drift/core/viewer/ViewerPalette.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
-#include "drift/ds/render/Look.hpp"
 #include "drift/ds/scene/ModelIdentities.hpp"
 #include "drift/ds/scene/Scene.hpp"
 
@@ -149,11 +148,9 @@ TEST_F(TestSceneOfTheDesign, AReadersStylesheetLandsAfterTheViewersAndCannotClos
   ASSERT_NE(theme, std::string::npos);
   // the viewer's own styles travel packed and go in before the theme, which wins
   const auto at = page.find("const STYLE='") + std::string("const STYLE='").size();
-  // the viewer's own class colour, as its theme writes it (DS-393)
+  // the viewer's own class colour, as its theme writes it (DS-393): the viewer's colours are driftcore's (DS-1186)
   std::string own;
-  const drift::ds::render::Look look;
-  const drift::core::theme::Theme& style = look.theme();
-  for (const auto& t : style.page("viewer"))
+  for (const auto& t : drift::core::viewer::ViewerPalette::pages().at("viewer"))
     if (t.name == "k-class") own = "--k-class:" + t.light;
   ASSERT_FALSE(own.empty());
   EXPECT_NE(drift::core::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at)).find(own), std::string::npos);
