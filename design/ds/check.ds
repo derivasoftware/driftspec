@@ -840,6 +840,9 @@ module ds {
       + relationIndex(relation: std::string) -> int
       + pairs(relation: int) -> std::size_t
       + eachTarget<Visit>(relation: int, from: std::string, visit: Visit) -> bool
+      + eachRanged<Visit>(range: model::Range, scope: std::string, visit: Visit) -> void {   // each entity of each of a range's kinds, in the order written (DS-1143)
+        @requirement REQ-01632-1
+      }
       + eachSource<Visit>(relation: int, to: std::string, visit: Visit) -> bool
       + eachPair<Visit>(relation: int, visit: Visit) -> bool
       + record(owner: std::string, written: std::string, identity: std::string) -> void

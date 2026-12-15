@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <set>
 #include <sstream>
@@ -1091,6 +1092,43 @@ TEST_F(TestRuleEvaluation, ADefinitionOutOfScopeIsNamedByTheIdentityThatReachesI
   load(package + "diagram TB_Sources {\n  kind: table\n  for module m in p\n  column source: m where no-such(m)\n}\n");
   ASSERT_EQ(messages("E-RULE-UNKNOWN").size(), 1u);
   EXPECT_EQ(messages("E-RULE-UNKNOWN").front().find("declared as"), std::string::npos);  // declared nowhere: no hint
+}
+
+// DS-1143 (REQ-01632-1): a design with functions and methods inside the box a range names and outside it
+const char* const kFunctionsAndMethods =
+    "package p {\n  requirement REQ-00001-1: A thing shall be\n"
+    "  module core {\n    function load() -> int\n    class Reader {\n      + read() -> int\n    }\n  }\n"
+    "  module other {\n    function save() -> int\n  }\n";
+
+// a range over function|method binds each function and each method inside its box, and a rule is broken by each
+TEST_F(TestRuleEvaluation, ARangeOverSeveralKindsBindsEveryEntityOfAnyOfThem) {
+  load(std::string(kFunctionsAndMethods) +
+       "  rule inside {\n    @requirement REQ-00001-1\n    for function|method f in p@core\n    never f in p@core\n  }\n}\n");
+  EXPECT_TRUE(messages("E-RULE-UNKNOWN").empty());
+  const std::vector<std::string> broken = messages("E-RULE-BROKEN");
+  const std::set<std::string> told(broken.begin(), broken.end());
+  EXPECT_EQ(broken.size(), 2u);
+  EXPECT_EQ(told, (std::set<std::string>{"p@inside is broken for f = p@core::load", "p@inside is broken for f = p@core::Reader::read"}));
+}
+
+// a table ranges over several kinds as a rule does: a row for each function and each method inside its box
+TEST_F(TestRuleEvaluation, ATableRangesOverSeveralKindsAsARuleDoes) {
+  load(std::string(kFunctionsAndMethods) +
+       "}\n\ndiagram TB_Calls {\n  kind: table\n  for function|method f in p@core\n  column name: f.name\n}\n");
+  ASSERT_EQ(model.tables().size(), 1u);
+  std::vector<std::vector<std::string>> rows = model.tables().begin()->second.rows;
+  std::sort(rows.begin(), rows.end());
+  EXPECT_EQ(rows, (std::vector<std::vector<std::string>>{{"load"}, {"read"}}));
+}
+
+// each kind a range names is a kind of the language: the one that is not is named, the others are not
+TEST_F(TestRuleEvaluation, AKindOfARangeThatIsNoKindOfTheLanguageIsNamed) {
+  load(std::string(kFunctionsAndMethods) +
+       "  rule inside {\n    @requirement REQ-00001-1\n    for function|methd f\n    never f in p@core\n  }\n}\n");
+  const std::vector<std::string> unknown = messages("E-RULE-UNKNOWN");
+  ASSERT_EQ(unknown.size(), 1u);
+  EXPECT_NE(unknown.front().find("ranges over 'methd', which is no kind of the language"), std::string::npos) << unknown.front();
+  EXPECT_TRUE(messages("E-RULE-BROKEN").empty());  // not evaluated
 }
 
 }  // namespace

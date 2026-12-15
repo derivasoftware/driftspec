@@ -79,6 +79,13 @@ class Facts {
   bool eachTarget(int relation, const std::string* from, Visit&& visit) const {
     return relation < 0 || each(relations_[static_cast<std::size_t>(relation)].forward, from, visit);
   }
+  /// Each entity a range covers, handed to `visit`: of its kind, or of each of its kinds in the order written (DS-1143),
+  /// inside `scope` when it is not "", each kind's in ofKind's order.
+  template <class Visit>
+  void eachRanged(const model::Range& range, const std::string& scope, Visit&& visit) const {
+    for (const std::string& kind : range.kinds)
+      for (const std::string* entity : scope.empty() ? ofKind(kind) : ofKindIn(kind, scope)) visit(entity);
+  }
   /// Each source that reaches `to` by a relation, in the order the model states them.
   template <class Visit>
   bool eachSource(int relation, const std::string* to, Visit&& visit) const {

@@ -171,9 +171,11 @@ bool Evaluator::claimDrives(const std::string& id, const model::Formula& formula
   // walking the ranges binds their product; the claim's side starts from its fewest facts (DS-707)
   double walked = 1;
   for (const auto& r : formula.ranges) {
+    // a range over several kinds is no one kind literal the claim's side can start from: its ranges are walked (DS-1143)
+    if (r.kinds.size() != 1) return false;
     std::string scope;
     if (!r.scope.empty()) facts_.constant(id, r.scope, scope);
-    walked *= static_cast<double>(!scope.empty() ? facts_.ofKindIn(r.kind, scope).size() : facts_.ofKind(r.kind).size());
+    walked *= static_cast<double>(!scope.empty() ? facts_.ofKindIn(r.kinds.front(), scope).size() : facts_.ofKind(r.kinds.front()).size());
   }
   double fewest = -1;
   const auto consider = [&](const std::vector<model::Literal>& body) {
@@ -203,7 +205,7 @@ std::vector<Bindings> Evaluator::breakers(const std::string& id, const model::Fo
     for (const auto& r : formula.ranges) {
       model::Literal kind;
       kind.form = model::LiteralForm::Kind;
-      kind.name = r.kind;
+      kind.name = r.kinds.front();  // one kind: a range over several is walked, never driven (claimDrives)
       model::Term term;
       term.text = r.variable;
       term.kind = model::TermKind::Variable;
@@ -228,8 +230,7 @@ std::vector<Bindings> Evaluator::breakers(const std::string& id, const model::Fo
     std::string scope;
     facts_.constant(id, r.scope, scope);
     std::set<std::string> inside;
-    if (!scope.empty())
-      for (const std::string* entity : facts_.ofKindIn(r.kind, scope)) inside.insert(*entity);
+    if (!scope.empty()) facts_.eachRanged(r, scope, [&](const std::string* entity) { inside.insert(*entity); });
     scoped.push_back({variables.slotOf(r.variable), std::move(inside)});
   }
   std::vector<Bindings> out;
@@ -286,12 +287,15 @@ const std::vector<const std::string*>* Evaluator::equalTo(const model::Range& ra
       // a text, not a number: the two are equal exactly when the field reads as it is written (Solver::compare)
       double ignored = 0;
       if (Solver::number(written.text, ignored)) continue;
-      const auto key = std::make_tuple(range.kind, scope, read.field);
+      std::string kinds;  // the kinds as one key, joined as written (DS-1143)
+      for (const std::string& kind : range.kinds) kinds += (kinds.empty() ? "" : "|") + kind;
+      const auto key = std::make_tuple(kinds, scope, read.field);
       auto at = equal_.find(key);
       if (at == equal_.end()) {
         at = equal_.emplace(key, std::map<std::string, std::vector<const std::string*>>()).first;
-        for (const std::string* entity : scope.empty() ? facts_.ofKind(range.kind) : facts_.ofKindIn(range.kind, scope))
+        facts_.eachRanged(range, scope, [&](const std::string* entity) {
           at->second[Solver::asCompared(facts_.fieldOf(*entity, read.field))].push_back(entity);
+        });
       }
       const auto found = at->second.find(written.text);
       return found == at->second.end() ? &none : &found->second;
@@ -321,10 +325,8 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
     };
     if (const std::vector<const std::string*>* equal = equalTo(r, scope, formula.filter)) {
       for (const std::string* entity : *equal) bind(entity);  // only those its where can keep (DS-940)
-    } else if (!scope.empty()) {
-      for (const std::string* entity : facts_.ofKindIn(r.kind, scope)) bind(entity);
     } else {
-      for (const std::string* entity : facts_.ofKind(r.kind)) bind(entity);
+      facts_.eachRanged(r, scope, bind);
     }
   };
   range(0, Bindings(variables.size(), nullptr));
@@ -466,7 +468,7 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
   for (const model::Range& r : formula.ranges) {
     std::string scope;
     if (!r.scope.empty()) facts_.constant(id, r.scope, scope);
-    for (const std::string* entity : scope.empty() ? facts_.ofKind(r.kind) : facts_.ofKindIn(r.kind, scope)) model_.speak(id, *entity);
+    facts_.eachRanged(r, scope, [&](const std::string* entity) { model_.speak(id, *entity); });
   }
   if (formula.claims.size() != 1) return;  // the checker says so (W-RULE-NO-CLAIM)
   const drift::core::finding::Location ruleAt = facts_.locationOf(id);
@@ -503,11 +505,7 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
       next[slot] = entity;
       range(i + 1, next);
     };
-    if (!scope.empty()) {
-      for (const std::string* entity : facts_.ofKindIn(r.kind, scope)) bind(entity);
-    } else {
-      for (const std::string* entity : facts_.ofKind(r.kind)) bind(entity);
-    }
+    facts_.eachRanged(r, scope, bind);
   };
   if (!fromClaim) range(0, Bindings(variables.size(), nullptr));
   std::size_t broken = 0;

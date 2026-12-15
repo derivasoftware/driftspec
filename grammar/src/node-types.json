@@ -2612,7 +2612,7 @@
     "named": true,
     "fields": {
       "kind": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -3804,6 +3804,10 @@
   },
   {
     "type": "{",
+    "named": false
+  },
+  {
+    "type": "|",
     "named": false
   },
   {
