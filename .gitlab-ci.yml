@@ -459,6 +459,25 @@ golden:
     reports:
       junit: golden.junit.xml
 
+# Each approved artefact a merge request changes under its own revision (DS-1100, CST-00944-1): W-REVISION-STALE
+# comes only from comparing two versions of the design (ds delta changes, DS-1099), so this job compares design/ as
+# committed at the merge request's merge-base with its head, with the ds cpp-test built (tools/revision_stale.py),
+# prints each finding with its place and the revision to write, and keeps them in revision-stale.json. A finding
+# fails the job, allowed: a yellow, not a red, until the Owner decides it blocks. Measured on main's history: about one
+# merge in seven (454 findings in 74 of 514 merges, mostly a verification's test list renamed in a refactor).
+revision-stale:
+  extends: [.on-mr]
+  stage: test
+  needs: [cpp-test]
+  allow_failure: true
+  script:
+    - git fetch -q --depth=1 origin "${CI_MERGE_REQUEST_DIFF_BASE_SHA:?no merge request base}"
+    - python3 tools/revision_stale.py "$CI_PROJECT_DIR/build-ci/ds" "$CI_MERGE_REQUEST_DIFF_BASE_SHA" --report revision-stale.json
+  artifacts:
+    when: always
+    paths: [revision-stale.json]
+    expire_in: 1 week
+
 # The identity gate (DS-577, B6): every output of this merge request's ds against the ds of main at the merge request's
 # base, byte for byte, over every workspace of the repository, its probes and a large generated one, with the manual
 # and the commands' help (tools/identity.py, as tools/same.sh runs it locally). A change that changes what a user gets
