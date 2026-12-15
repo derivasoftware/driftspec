@@ -319,6 +319,7 @@ module ds {
       @requirement REQ-01307-1
       - refs metamodel_: model::Metamodel     // what each kind, relation and field is
       + kCaptures: char*                      // the relation kind a capture is written under, not contains (DS-1205)
+      + static words() -> driftcore@drift@core::rules::FactWords   // its words by role, as the core's rules read them (DS-1201 T3)
       + FactsExport(metamodel: model::Metamodel)
       + fill(model: model::Model, roots: std::vector<std::string>, out_facts: driftcore@drift@core::facts::FactBase) -> void
       + fill(model: model::Model, roots: std::vector<std::string>, out_facts: driftcore@drift@core::facts::FactBase, engine: std::string) -> void {

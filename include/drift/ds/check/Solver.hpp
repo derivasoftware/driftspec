@@ -85,7 +85,7 @@ class Solver {
   const std::string* value(const model::Term& term, int slot, const std::string* constant,
                            const std::vector<const std::string*>& bindings) const;
   /// What the call at `at` applies holds, null while nothing is derived for it: held once found (DS-885).
-  const Extension* extensionOf(const CompiledBody& compiled, std::size_t at) const;
+  const drift::core::rules::Extension* extensionOf(const CompiledBody& compiled, std::size_t at) const;
   bool unify(const model::Term& term, int slot, const std::string* constant, const std::string* entity,
              std::vector<const std::string*>& out_bindings) const;
   /// A text the solver computes or reads from outside the facts, kept once among its own texts.

@@ -144,7 +144,7 @@ void Evaluator::computeDefinitions() {
 // call reading what the pass before found and no more, until a pass finds nothing (REQ-00755-1)
 void Evaluator::reachFixpoint(const std::vector<std::string>& definitions) {
   const auto held = [this](const std::string& d) {
-    const Extension* extension = facts_.derived(d);
+    const drift::core::rules::Extension* extension = facts_.derived(d);
     return extension ? extension->size() : 0;
   };
   std::map<std::string, std::size_t> from;  // where what the pass before found begins; at first, all there is

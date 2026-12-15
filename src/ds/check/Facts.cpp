@@ -1,10 +1,13 @@
 #include "drift/ds/check/Facts.hpp"
 
 #include <algorithm>
+#include <cstdlib>
 #include <regex>
 #include <string_view>
 
 #include "drift/core/memory/Column.hpp"
+#include "drift/core/rules/FactsCallbacks.hpp"
+#include "drift/ds/export/FactsExport.hpp"
 
 namespace drift {
 namespace ds {
@@ -14,9 +17,15 @@ namespace check {
 // both ways: the facts a rule is evaluated over.
 // The joins a rule asks for: its relations by their ends, and the declared entities of each kind.
 // What holds what is the model's own index (DS-171).
+FactsSource Facts::fromEnvironment() {
+  const char* chosen = std::getenv("DS_CHECK_FACTS");
+  return chosen && std::string(chosen) == "core" ? FactsSource::Core : FactsSource::Model;
+}
+
 void Facts::index() {
   if (read_) throw std::logic_error("the facts are read once: a binding points into them");
   read_ = true;
+  if (source_ == FactsSource::Core) return indexCore();
   // the relations are walked where the model keeps them, never copied (DS-885, CST-00030-1): each walk below
   // keeps only what it copies itself
   // what holds what, as the index answers it: every entity and every end a `contains` reaches may have a holder
@@ -101,6 +110,18 @@ void Facts::index() {
   countHeld();
 }
 
+// The core's facts over the fact base FactsExport fills from the model, by the words it lends (DS-1201 T3): what holds
+// is the model's, lent to them.
+void Facts::indexCore() {
+  base_ = std::make_unique<drift::core::facts::FactBase>();
+  exporter::FactsExport(metamodel_).fill(model_, {}, *base_);
+  core_ = std::make_unique<drift::core::rules::Facts>(*base_, exporter::FactsExport::words());
+  drift::core::rules::FactsCallbacks callbacks;
+  callbacks.holds = [this](const std::string& rule) { return breachless(rule); };
+  core_->callbacks(std::move(callbacks));
+  core_->index();
+}
+
 void Facts::countHeld() {
   const std::uint32_t n = children_.nodes();
   held_.assign(n, 0);
@@ -126,12 +147,14 @@ void Facts::countHeld() {
 }
 
 std::uint32_t Facts::idOf(const std::string* name) const {
+  if (core_) return core_->idOf(name);
   if (kept(name)) return static_cast<std::uint32_t>(name - names_.data());
   const auto at = std::lower_bound(names_.begin(), names_.end(), *name);
   return at != names_.end() && *at == *name ? static_cast<std::uint32_t>(at - names_.begin()) : kNone;
 }
 
 const std::string* Facts::placeOf(const std::string* name) const {
+  if (core_) return core_->placeOf(name);
   const std::uint32_t id = idOf(name);
   if (id != kNone) return &names_[id];
   const auto other = others_.find(*name);
@@ -144,6 +167,7 @@ const std::string* Facts::keep(const std::string& name) {
 }
 
 bool Facts::derive(const std::string& definition, std::vector<const std::string*> tuple) {
+  if (core_) return core_->derive(definition, std::move(tuple));
   if (readers_) throw std::logic_error("the facts grow only between solves: a binding points into them");
   for (const std::string*& name : tuple)
     if (!kept(name)) name = keep(*name);
@@ -151,9 +175,10 @@ bool Facts::derive(const std::string& definition, std::vector<const std::string*
 }
 
 void Facts::deriveRows(const std::string& definition, const std::string* const* rows, std::size_t count, std::size_t arity) {
+  if (core_) return core_->deriveRows(definition, rows, count, arity);
   if (count == 0) return;
   if (readers_) throw std::logic_error("the facts grow only between solves: a binding points into them");
-  Extension& extension = extension_.try_emplace(definition, names_).first->second;
+  drift::core::rules::Extension& extension = extension_.try_emplace(definition, names_).first->second;
   std::vector<const std::string*> tuple;
   for (std::size_t k = 0; k < count; ++k) {
     tuple.assign(rows + k * arity, rows + (k + 1) * arity);
@@ -176,6 +201,7 @@ bool Facts::kindOf(const std::string& id, model::Kind& out_kind) const {
 }
 
 std::string Facts::scopeOf(const std::string& id) const {
+  if (core_) return core_->scopeOf(id);
   const model::Entity* e = model_.find(id);
   return e ? e->scope : "";
 }
@@ -186,6 +212,7 @@ drift::core::finding::Location Facts::locationOf(const std::string& id) const {
 }
 
 std::string Facts::fieldOf(const std::string& id, const std::string& field) const {
+  if (core_) return core_->fieldOf(id, field);
   const model::Entity* e = model_.find(id);
   return !e ? "" : field == "name" ? e->name : field == "id" ? e->id : e->field(field);
 }
@@ -196,16 +223,19 @@ bool Facts::idShaped(const std::string& text) {
 }
 
 bool Facts::declared(const std::string& id) const {
+  if (core_) return core_->declared(id);
   const model::Entity* e = model_.find(id);
   return e && !e->expected;
 }
 
 bool Facts::written(const std::string& field) const {
+  if (core_) return core_->written(field);
   return std::any_of(model_.entities().begin(), model_.entities().end(),
                      [&field](const auto& e) { return e.second.fields.count(field) > 0; });
 }
 
 std::set<std::string> Facts::writtenFields() const {
+  if (core_) return core_->writtenFields();
   std::set<std::string> out;
   for (const auto& e : model_.entities())
     for (const auto& f : e.second.fields) out.insert(f.first);
@@ -213,6 +243,7 @@ std::set<std::string> Facts::writtenFields() const {
 }
 
 bool Facts::written(const std::string& field, const std::string& value) const {
+  if (core_) return core_->written(field, value);
   return std::any_of(model_.entities().begin(), model_.entities().end(), [&](const auto& e) {
     const auto found = e.second.fields.find(field);
     return found != e.second.fields.end() && found->second == value;
@@ -220,6 +251,7 @@ bool Facts::written(const std::string& field, const std::string& value) const {
 }
 
 std::string Facts::propertyOf(const std::string& id, const std::string& property) const {
+  if (core_) return core_->propertyOf(id, property);
   const model::Entity* e = model_.find(id);
   if (!e) return "";
   if (property == "kind") return metamodel_.nameOf(e->kind);
@@ -227,11 +259,14 @@ std::string Facts::propertyOf(const std::string& id, const std::string& property
 }
 
 bool Facts::flagged(const std::string& id, const std::string& flag) const {
+  if (core_) return core_->flagged(id, flag);
   const model::Entity* e = model_.find(id);
   return e && e->has(flag);
 }
 
-bool Facts::holds(const std::string& rule) const {
+bool Facts::holds(const std::string& rule) const { return core_ ? core_->holds(rule) : breachless(rule); }
+
+bool Facts::breachless(const std::string& rule) const {
   const auto broken = model_.breaches().find(rule);
   return broken == model_.breaches().end() || broken->second.empty();
 }
@@ -251,6 +286,7 @@ void Facts::eachBoxAround(const std::string& inner, Visit&& visit) const {
 }
 
 const std::vector<const std::string*>& Facts::ofKindIn(const std::string& kind, const std::string& scope) const {
+  if (core_) return core_->ofKindIn(kind, scope);
   static const std::vector<const std::string*> none;
   auto boxes = inBox_.find(kind);
   if (boxes == inBox_.end()) {
@@ -268,12 +304,14 @@ const std::vector<const std::string*>& Facts::ofKindIn(const std::string& kind, 
 }
 
 bool Facts::contains(const std::string& outer, const std::string& inner) const {
+  if (core_) return core_->contains(outer, inner);
   bool found = false;
   eachBoxAround(inner, [&](const std::string& box) { return !(found = box == outer); });
   return found;
 }
 
 std::vector<std::pair<std::string, std::string>> Facts::argsTo(const std::string& call) const {
+  if (core_) return core_->argsTo(call);
   std::vector<std::pair<std::string, std::string>> out;
   const std::string* target = nullptr;
   eachTarget(relationIndex("calls"), &call, [&target](const std::string* to) {

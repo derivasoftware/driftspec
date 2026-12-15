@@ -256,7 +256,7 @@ std::size_t Solver::extent(const model::Literal& l, const CompiledBody& compiled
     case Form::Call: {
       if (all) return 0;
       if (known > 0) return kLookup;
-      const Extension* ext = extensionOf(compiled, at);
+      const drift::core::rules::Extension* ext = extensionOf(compiled, at);
       return ext ? ext->size() : 0;
     }
     case Form::In:
@@ -275,8 +275,8 @@ std::size_t Solver::extent(const model::Literal& l, const CompiledBody& compiled
   }
 }
 
-const Extension* Solver::extensionOf(const CompiledBody& compiled, std::size_t at) const {
-  const Extension*& held = compiled.extensions[at];
+const drift::core::rules::Extension* Solver::extensionOf(const CompiledBody& compiled, std::size_t at) const {
+  const drift::core::rules::Extension*& held = compiled.extensions[at];
   if (!held) {                       // nothing derived for it yet, or not asked: looked up by name until the facts hold some
     static const std::string kNone;  // a call to no definition asks for "", as a name: never a copy of one (DS-706)
     held = facts_.derived(compiled.calls[at] ? *compiled.calls[at] : kNone);
@@ -409,7 +409,8 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
       break;
     }
     case Form::Call: {
-      const Extension* ext = extensionOf(compiled, at);  // the definition resolved once (DS-507), its extension held (DS-885)
+      const drift::core::rules::Extension* ext =
+          extensionOf(compiled, at);  // the definition resolved once (DS-507), its extension held (DS-885)
       if (!ext) break;
       // what the bindings already fix is tested before anything is copied, and a fixed first argument visits only
       // the tuples that begin with it: they lie together in the ordered extension, in the order a full pass meets
