@@ -261,6 +261,14 @@ std::string Linker::nearestDeclared(const bind::Reference& reference, const mode
   }
   if (best == nullptr) return "";
   if (metamodel_->isArtefact(best->kind)) return best->id;
+  // what a sequence is of: its path as the sequence's scope reaches it, which may differ from the path written
+  // (Factory::Factory::credential written, Factory::credential declared: DS-1150)
+  if (subject) {
+    for (std::string at = reference.scope; !at.empty(); at = model::Identity(at).scope().text()) {
+      const std::string prefix = at.back() == '@' ? at : at + "::";
+      if (best->id.compare(0, prefix.size(), prefix) == 0) return best->id.substr(prefix.size());
+    }
+  }
   // written as the reference was: what it put before the name, then the name declared
   const std::size_t cut = reference.target.rfind(':');
   return (cut == std::string::npos ? "" : reference.target.substr(0, cut + 1)) + best->id.substr(best->id.rfind(':') + 1);
@@ -319,6 +327,11 @@ void Linker::resolveReference(const bind::Reference& reference, const std::strin
       expected.id = reference.target;
     } else if (model::Identity(reference.target).isAbsolute()) {
       expected.id = reference.target;  // absolute
+    } else if (reference.target.find("::") != std::string::npos && reference.relation == "behaviour-of" && !story) {
+      // what a sequence is of is read from the sequence's module, as its bare name is: a path nobody declares waits
+      // there, not at the package root as a class of that path (Factory::Factory::credential in module forge waits at
+      // p@forge::Factory::Factory::credential, DS-1150)
+      expected.id = model::Scope(reference.scope).qualify(reference.target).text();
     } else if (reference.target.find("::") != std::string::npos) {
       expected.id = pkg + reference.target;  // module-qualified, in this package
     } else {

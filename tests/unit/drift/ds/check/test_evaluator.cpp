@@ -55,7 +55,7 @@ class TestEvaluator : public ::testing::Test {
 
 TEST_F(TestEvaluator, ANeverIsBrokenByEachBindingWithAnAnswer) {
   drift::ds::model::Formula f;
-  f.ranges.push_back({"class", "c", "p@m", {}});
+  f.ranges.push_back({{"class"}, "c", "p@m", {}});
   f.never = true;
   f.claims.push_back({literal(LiteralForm::Relation, "inherits",
                               {{"c", drift::ds::model::TermKind::Variable}, {"x", drift::ds::model::TermKind::Variable}})});
@@ -68,7 +68,7 @@ TEST_F(TestEvaluator, ANeverIsBrokenByEachBindingWithAnAnswer) {
 TEST_F(TestEvaluator, AContainmentCycleEndsTheWalksInsteadOfLoopingForEver) {
   model.relate({"contains", "p@m::A", "p@m", {}, ""});  // m holds A, and now A holds m
   drift::ds::model::Formula f;
-  f.ranges.push_back({"class", "c", "p@m", {}});
+  f.ranges.push_back({{"class"}, "c", "p@m", {}});
   f.never = true;
   f.claims.push_back(
       {literal(LiteralForm::In, "", {{"x", drift::ds::model::TermKind::Variable}, {"c", drift::ds::model::TermKind::Variable}}),
@@ -80,7 +80,7 @@ TEST_F(TestEvaluator, AContainmentCycleEndsTheWalksInsteadOfLoopingForEver) {
 
 TEST_F(TestEvaluator, AHoldsIsBrokenByEachBindingWithNoAnswer) {
   drift::ds::model::Formula f;
-  f.ranges.push_back({"class", "c", "p@m", {}});
+  f.ranges.push_back({{"class"}, "c", "p@m", {}});
   f.claims.push_back(
       {literal(LiteralForm::In, "",
                {{"c", drift::ds::model::TermKind::Variable}, {"p", drift::ds::model::TermKind::Entity}})});  // every class of m is in p
@@ -103,8 +103,8 @@ TEST_F(TestEvaluator, ANeverAnsweredFromItsClaimsSideIsBrokenByWhatWalkingItsRan
   }
   model.relate({"inherits", "p@m::C", "p@m::D", {}, ""});
   drift::ds::model::Formula f;
-  f.ranges.push_back({"class", "c", "p@m", {}});  // 4 by 4 bindings to walk, 2 pairs inherits answers from
-  f.ranges.push_back({"class", "x", "p@m", {}});
+  f.ranges.push_back({{"class"}, "c", "p@m", {}});  // 4 by 4 bindings to walk, 2 pairs inherits answers from
+  f.ranges.push_back({{"class"}, "x", "p@m", {}});
   f.where.push_back(literal(LiteralForm::Equal, "",
                             {{"c", drift::ds::model::TermKind::Variable, "status"}, {"\"open\"", drift::ds::model::TermKind::Value}}));
   f.never = true;

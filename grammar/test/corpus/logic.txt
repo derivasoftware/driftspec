@@ -658,3 +658,68 @@ package p {
               (name)
               (name))
             (boolean)))))))
+
+==============================================================
+logic: a range over several kinds at once, in a rule and in a table (DS-1143)
+==============================================================
+
+package p {
+  rule r {
+    for function|method f in p@core, class c
+    never f calls x, x in c
+  }
+}
+
+diagram TB_Calls {
+  kind: table
+  for function|method f
+  column name: f.name
+}
+
+---
+
+(source_file
+  (package
+    (name)
+    (rule
+      (name)
+      (rule_for
+        (range
+          (name)
+          (name)
+          (name)
+          (qualified_name
+            (package_prefix)
+            (name)))
+        (range
+          (name)
+          (name)))
+      (rule_never
+        (literal
+          (relation_atom
+            (qualified_name
+              (name))
+            (name)
+            (qualified_name
+              (name))))
+        (literal
+          (in_atom
+            (qualified_name
+              (name))
+            (qualified_name
+              (name)))))))
+  (diagram
+    (name)
+    (field
+      (name)
+      (line_text))
+    (rule_for
+      (range
+        (name)
+        (name)
+        (name)))
+    (column
+      (name)
+      (column_field
+        (name)
+        (name)))))

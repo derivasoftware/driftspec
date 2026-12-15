@@ -86,7 +86,7 @@ TEST_F(TestRules, ARuleIsADesignPieceInTheBoxItAppliesTo) {
   EXPECT_EQ(model.find("p@core-blind")->kind, drift::ds::model::Kind::Rule);
   const auto& f = formula("p@core-blind");
   ASSERT_EQ(f.ranges.size(), 2u);
-  EXPECT_EQ(f.ranges[0].kind, "class");
+  EXPECT_EQ(f.ranges[0].kinds, std::vector<std::string>{"class"});
   EXPECT_EQ(f.ranges[0].variable, "c");
   EXPECT_EQ(f.ranges[0].scope, "p@core");
   EXPECT_EQ(f.ranges[1].scope, "");

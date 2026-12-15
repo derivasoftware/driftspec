@@ -24,7 +24,7 @@ class TestVariables : public ::testing::Test {
   }
   drift::ds::model::Formula formula() const {
     drift::ds::model::Formula f;
-    f.ranges.push_back({"class", "c", "", {}});
+    f.ranges.push_back({{"class"}, "c", "", {}});
     f.where.push_back(literal(LiteralForm::Relation, "inherits",
                               {{"c", drift::ds::model::TermKind::Variable}, {"b", drift::ds::model::TermKind::Variable}}));
     f.claims.push_back(

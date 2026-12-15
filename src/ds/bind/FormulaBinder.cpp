@@ -109,8 +109,11 @@ void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out
       for (uint32_t j = 0; j < n; ++j) {
         TSNode r = ts_node_named_child(c, j);
         if (TreeReader::is(r, "range")) {
-          formula.ranges.push_back({ctx.reader.fieldText(r, Field::kind), ctx.reader.fieldText(r, Field::variable),
-                                    ctx.reader.fieldText(r, Field::scope), ctx.locationOf(r)});
+          std::vector<std::string> kinds;  // one, or several joined by | (DS-1143); a kind written again is the same kind
+          for (TSNode k : ctx.reader.childrenNamed(r, Field::kind))
+            if (std::find(kinds.begin(), kinds.end(), ctx.reader.textOf(k)) == kinds.end()) kinds.push_back(ctx.reader.textOf(k));
+          formula.ranges.push_back(
+              {std::move(kinds), ctx.reader.fieldText(r, Field::variable), ctx.reader.fieldText(r, Field::scope), ctx.locationOf(r)});
           parts.push_back(formula.ranges.back().location);
         }
       }

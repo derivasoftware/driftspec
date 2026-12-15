@@ -43,10 +43,11 @@ bool RuleValidator::validate(const std::string& id, const model::Formula& formul
   std::set<std::string> bound;
   std::set<std::string> told;  // the variables said to be unbound: each is said once, not again for what follows (DS-776)
   for (const auto& range : formula.ranges) {
-    if (!metamodel_.specNamed(range.kind)) {
-      report(model::Code::E_RULE_UNKNOWN, id, "ranges over '" + range.kind + "', which is no kind of the language", range.location);
-      ok = false;
-    }
+    for (const std::string& kind : range.kinds)
+      if (!metamodel_.specNamed(kind)) {
+        report(model::Code::E_RULE_UNKNOWN, id, "ranges over '" + kind + "', which is no kind of the language", range.location);
+        ok = false;
+      }
     if (!range.scope.empty()) {
       const std::string scope = resolver_.resolve(range.scope, written);
       if (scope.empty()) {
@@ -142,8 +143,8 @@ bool RuleValidator::joinsAtEnd(const model::RelationSpec& spec, model::Kind kind
 // that rests on it is decided by vacuity, always holding or never broken (DS-213). Reported, not refused.
 void RuleValidator::checkVacuity(const std::string& id, const model::Formula& formula) {
   std::map<std::string, model::Kind> kindOf;  // variable -> the kind its range or a kind literal binds it to
-  for (const auto& r : formula.ranges)
-    if (const model::KindSpec* k = metamodel_.specNamed(r.kind)) kindOf[r.variable] = k->kind;
+  for (const auto& r : formula.ranges)        // a range over several kinds gives its variable none of them (DS-1143)
+    if (const model::KindSpec* k = r.kinds.size() == 1 ? metamodel_.specNamed(r.kinds.front()) : nullptr) kindOf[r.variable] = k->kind;
   std::vector<const std::vector<model::Literal>*> bodies{&formula.where};
   for (const auto& c : formula.claims) bodies.push_back(&c);
   const auto learn = [&](const std::vector<model::Literal>& body) {

@@ -79,7 +79,9 @@ module.exports = grammar({
     // Nothing is read from prose.
     rule: $ => seq('rule', field('name', $.name), '{', repeat(choice($.field, $.annotation, $.rule_for, $.rule_where, $.rule_holds, $.rule_never)), '}'),
     rule_for: $ => seq('for', $.range, repeat(seq(',', $.range))),
-    range: $ => seq(field('kind', $._kind_word), field('variable', $.name), optional(seq('in', field('scope', $.qualified_name)))),
+    // a range over several kinds at once joins them with | (DS-1143): for function|method f
+    range: $ => seq(field('kind', $._kind_word), repeat(seq('|', field('kind', $._kind_word))), field('variable', $.name),
+      optional(seq('in', field('scope', $.qualified_name)))),
     rule_where: $ => seq('where', $._literals),
     rule_holds: $ => seq('holds', $._literals),
     rule_never: $ => seq('never', $._literals),

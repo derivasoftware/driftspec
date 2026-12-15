@@ -1468,9 +1468,10 @@ module ds {
       + owns location: driftcore@drift@core::finding::Location
     }
 
-    dataclass Range {                        // what a range of for binds: every entity of a kind, optionally inside a box
+    dataclass Range {                        // what a range of for binds: every entity of a kind, or of any of several, optionally inside a box
       @requirement REQ-00095-2
-      + kind: std::string
+      @requirement REQ-01632-1
+      + many kinds: std::vector<std::string>   // as written, one or more: function|method (DS-1143)
       + variable: std::string
       + scope: std::string
       + owns location: driftcore@drift@core::finding::Location
