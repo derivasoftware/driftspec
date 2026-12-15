@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -122,6 +123,43 @@ TEST_F(TestFactsExport, TheMetamodelSaysWhatIsDerivedOrderedAndProse) {
   EXPECT_EQ(facts.classOf(facts.fieldNamed("class", "@location")), FieldClass::Cosmetic);
   const std::uint32_t calls = facts.relationKindNamed("calls");
   EXPECT_EQ(facts.incoming(calls, "shop@store::Cart::add").size(), 12u);
+}
+
+/// A capture (@contains, DS-950) is no containment: the model's tree leaves it out, so the facts write it as its own
+/// relation kind, captures, and a reader of the facts alone builds the tree the model has (DS-1205). What the
+/// deployment nests is contains as before.
+class TestFactsExportCaptures : public ::testing::Test {
+ protected:
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+};
+
+TEST_F(TestFactsExportCaptures, ACaptureIsWrittenAsCapturesNotContains) {
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  const auto file = parser.parseText("core.ds",
+                                     "package core {\n  module memory {\n    class Region { }\n  }\n"
+                                     "  deployment libcore {\n    kind: library\n    @contains core@memory\n"
+                                     "    module text {\n      class Lines { }\n    }\n  }\n}\n");
+  ASSERT_FALSE(file.hasSyntaxErrors) << file.errorDetail;
+  binder.bind(file);
+  drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  std::string deployment;
+  for (const auto& pair : model.entities())
+    if (pair.second.kind == drift::ds::model::Kind::Deployment) deployment = pair.first;
+  ASSERT_FALSE(deployment.empty());
+  FactBase facts;
+  drift::ds::exporter::FactsExport(metamodel).fill(model, {"design"}, facts);
+  const std::uint32_t captures = facts.relationKindNamed("captures");
+  const std::uint32_t contains = facts.relationKindNamed("contains");
+  ASSERT_NE(captures, FactBase::none());
+  EXPECT_FALSE(facts.derived(captures));
+  std::vector<std::string> captured, held;
+  for (const std::uint32_t r : facts.outgoing(captures, deployment)) captured.emplace_back(facts.to(r));
+  for (const std::uint32_t r : facts.outgoing(contains, deployment)) held.emplace_back(facts.to(r));
+  EXPECT_EQ(captured, std::vector<std::string>{"core@memory"});
+  EXPECT_EQ(std::count(held.begin(), held.end(), "core@memory"), 0);  // not contains as well
+  EXPECT_FALSE(held.empty());                                         // what it nests is contains, as before
 }
 
 }  // namespace
