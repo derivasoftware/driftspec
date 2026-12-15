@@ -2528,10 +2528,11 @@ module ds {
         in --json. code-f3, 2026-12-15, chose ds check --all over a separate query.
       verification VER-01630-1 {
         status: draft
-        title: An integration test confirms a rule broken twelve times gives twelve findings, each naming what breaks it, when every breach is asked for
+        title: Integration tests confirm a rule broken twelve times gives twelve findings, each naming what breaks it, when every breach is asked for, and a held workspace tells every breach only to the check that asks for it
         method: test
         tests:
           tests/integration/drift/ds/check/test_rule_engine_edges.cpp::TestRuleEngineEdges.EveryBreachIsToldWhenEveryBreachIsAsked
+          tests/integration/drift/ds/api/test_workspace_use_cases.cpp::TestWorkspaceUseCases.AHeldWorkspaceTellsEveryBreachOnlyWhenTheCheckAsksForIt
       }
     }
 

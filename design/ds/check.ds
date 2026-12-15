@@ -1378,9 +1378,9 @@ module ds {
       + static every() -> Selection                   // what the findings, the export, a query and the viewer read
       + static of(steps: std::vector<Step>) -> Selection   // the steps named, and no other
       + with(step: Step) -> Selection                 // the same steps and one more
-      + joined(other: Selection) -> Selection         // the steps of both: what a workspace ran for every use case (DS-408)
+      + joined(other: Selection) -> Selection         // the steps of both: what a workspace ran for every use case (DS-408); every breach as other asks it
       + has(step: Step) -> bool
-      + covers(other: Selection) -> bool              // every step of other is among these, and every breach if other asks it
+      + covers(other: Selection) -> bool              // every step of other is among these, and every breach exactly when other asks it
       + withEveryBreach() -> Selection                // the same steps, each breach of a rule its own finding (DS-1140)
       + everyBreach() -> bool
     }

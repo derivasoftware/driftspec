@@ -29,12 +29,12 @@ bool Selection::has(Step step) const { return steps_.count(step) != 0; }
 Selection Selection::joined(const Selection& other) const {
   Selection out = *this;
   out.steps_.insert(other.steps_.begin(), other.steps_.end());
-  out.everyBreach_ = everyBreach_ || other.everyBreach_;
+  out.everyBreach_ = other.everyBreach_;  // the latest ask: a check after --all tells ten again (DS-1140)
   return out;
 }
 
 bool Selection::covers(const Selection& other) const {
-  return std::includes(steps_.begin(), steps_.end(), other.steps_.begin(), other.steps_.end()) && (everyBreach_ || !other.everyBreach_);
+  return std::includes(steps_.begin(), steps_.end(), other.steps_.begin(), other.steps_.end()) && everyBreach_ == other.everyBreach_;
 }
 
 Selection Selection::withEveryBreach() const {
