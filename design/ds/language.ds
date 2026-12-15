@@ -1409,8 +1409,8 @@ module ds {
       requirement REQ-00034-1 {
         tags: language, lld, sequence
         status: approved
-        verification VER-00054-1 {
-          status: approved
+        verification VER-00054-2 {
+          status: draft
           title: Unit tests confirm a sequence is the behaviour of a method: the behaviour oracle
           method: test
           tests:
