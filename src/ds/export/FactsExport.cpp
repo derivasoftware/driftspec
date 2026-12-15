@@ -134,7 +134,7 @@ void FactsExport::fill(const model::Model& model, const std::vector<std::string>
     const auto found = rows.fields.find(key);
     if (found != rows.fields.end()) return found->second;
     std::uint32_t field = out_facts.fieldOf(rows.kind, key);
-    if (field == FactBase::none()) field = out_facts.field(metamodel_.nameOf(kind), key, drift::core::facts::FieldClass::Derived);
+    if (field == FactBase::none()) field = out_facts.field(metamodel_.nameOf(kind), key, drift::core::facts::FieldClass::Restated);
     positions.push_back(std::move(key));
     return rows.fields.emplace(positions.back(), field).first->second;
   };

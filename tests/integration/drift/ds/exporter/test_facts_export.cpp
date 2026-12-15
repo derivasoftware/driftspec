@@ -197,7 +197,7 @@ TEST_F(TestFactsExportPositions, EachParameterAndArgumentIsItsOwnField) {
   EXPECT_EQ(facts.valueOf(message, "@arg.1").value_or(""), "2");
   EXPECT_FALSE(facts.valueOf(message, "@arg.2").has_value());
   EXPECT_EQ(facts.valueOf(message, "args").value_or(""), "\"f(g(a, b))\", 2");
-  EXPECT_EQ(facts.classOf(facts.fieldOf(facts.kindOf(put), "@param.0")), FieldClass::Derived);
+  EXPECT_EQ(facts.classOf(facts.fieldOf(facts.kindOf(put), "@param.0")), FieldClass::Restated);
 }
 
 }  // namespace

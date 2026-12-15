@@ -191,7 +191,8 @@ module ds {
         is no containment, so it is written as its own relation kind, captures, declared with the metamodel's, and a
         reader of the facts alone builds the tree the model has. An operation's parameters and a message's arguments
         are written one field a position as well (@param.0 its first parameter's name, @arg.0 its first argument as
-        written), derived, beside their joined text: a comma inside an item cuts none. The frame names driftspec, its version
+        written), restated, beside their joined text: a comma inside an item cuts none, and the delta reads no change
+        of their own (driftcore's FieldClass Restated). The frame names driftspec, its version
         and the roots read; its revision is left empty, for whoever knows the history the files come from.
       rationale:
         Owner, 2026-12-11 (DS-1035, step 1 of driftcore-delta-roadmap.md): ds is the first tool to fill the core's
