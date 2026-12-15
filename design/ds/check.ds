@@ -85,7 +85,7 @@ module ds {
       text:
         DS-596, DS-1087. Each generated class says in needs() the steps that make the relations and the fields its
         checks read (driftdomain's REQ-01435-1). It runs inside one step of ds's check, its host: ArtefactChecks in
-        StructureCheck, StructureChecks in StructureCheck, FieldChecks in StructureCheck, UseCaseChecks in UseCaseContracts, LanguageChecks in Derivation, BehaviourChecks in BehaviourTyping, RuleChecks in RuleCheck, DiagramChecks in DiagramCheck, WalkthroughChecks in WalkthroughCheck. Every step it needs is the host itself or one the host needs, at any
+        StructureCheck, StructureChecks in StructureCheck, FieldChecks and FieldValueChecks in StructureCheck, UseCaseChecks in UseCaseContracts, LanguageChecks in Derivation, BehaviourChecks in BehaviourTyping, RuleChecks in RuleCheck, DiagramChecks in DiagramCheck, WalkthroughChecks in WalkthroughCheck. Every step it needs is the host itself or one the host needs, at any
         depth, so StepFactory, which brings for a step chosen every step it needs, never runs it without what it
         reads, and the order the steps run in never changes what it finds. A class whose needs its host does not
         bring runs in another host, or its host's needs are changed in a merge request that says so.
@@ -1782,7 +1782,7 @@ module ds {
     }
 
     // W-FIELD-UNKNOWN, generated from the driftspec domain's checks over every module's kinds (--only all: DS-596, DS-1106), run by
-    // StructureCheck beside its W-FIELD-VALUE (checkFields), the one code of the two the domain does not hold
+    // StructureCheck before FieldValueChecks
     class FieldChecks {
       @requirement REQ-00067-1
       @requirement REQ-01436-1
@@ -1801,6 +1801,24 @@ module ds {
       - static fieldUnknown10(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static fieldUnknown11(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static fieldUnknown12(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+    }
+
+    // W-FIELD-VALUE, generated from the driftspec domain's checks over every module's kinds (--only all, DS-1109), run by
+    // StructureCheck after FieldChecks, so its findings follow W-FIELD-UNKNOWN's as StructureCheck::checkFields' did
+    class FieldValueChecks {
+      @requirement REQ-00115-2
+      @requirement REQ-01436-1
+      @constraint CST-00943-1
+      + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      + static needs() -> std::vector<std::string>
+      - static fieldValue1(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldValue2(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldValue3(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldValue4(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldValue5(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldValue6(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldValue7(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldValue8(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
     }
 
     // E-INHERITANCE-CYCLE of classes, E-DATACLASS-ABSTRACT, W-OPERATION-NO-BEHAVIOUR and W-INTERFACE-SIGNATURE, generated from the driftspec domain's structure module (DS-596, DS-1110, DS-958), run by
@@ -1906,9 +1924,6 @@ module ds {
       }
       - checkExtensions() -> void {
         @constraint CST-00003-2
-      }
-      - checkFields() -> void {
-        @requirement REQ-00115-2
       }
     }
 
@@ -2219,7 +2234,6 @@ module ds {
       -> checkOwnershipCycles()
       -> checkArtefacts()
       -> checkExtensions()
-      -> checkFields()
     }
 
     // The heart of ds, as one behaviour: a chain of "if this, it ends here". Each named
