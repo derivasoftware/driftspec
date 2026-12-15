@@ -24,8 +24,12 @@ std::vector<std::string> RuleCheck::needs() const {
   return {"linker", "behaviour", "derivation"};
 }
 
-RuleCheck::RuleCheck(Context& context)
-    : context_(&context), model_(&context.model()), metamodel_(&context.metamodel()), resolver_(&context.resolver()) {}
+RuleCheck::RuleCheck(Context& context, bool everyBreach)
+    : context_(&context),
+      model_(&context.model()),
+      metamodel_(&context.metamodel()),
+      resolver_(&context.resolver()),
+      everyBreach_(everyBreach) {}
 
 std::vector<drift::core::finding::Finding> RuleCheck::run() {
   checkRules();
@@ -42,7 +46,7 @@ void RuleCheck::checkRules() {
   RuleChecks::run(*context_, generated);
   for (auto& f : generated) context_->report(std::move(f));
   // what a rule's evaluation names, in its findings' bound, kept where declared (DS-1121)
-  for (auto& f : Evaluator(*model_, *metamodel_, *resolver_).run()) context_->report(context_->declared(std::move(f)));
+  for (auto& f : Evaluator(*model_, *metamodel_, *resolver_, everyBreach_).run()) context_->report(context_->declared(std::move(f)));
 }
 
 }  // namespace check

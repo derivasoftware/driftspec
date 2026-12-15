@@ -39,14 +39,21 @@ class Selection {
   static Selection of(const std::vector<Step>& steps);
   /// The same steps and one more.
   Selection with(Step step) const;
-  /// The steps of both (DS-408): what a workspace has run for every use case it was asked.
+  /// The steps of both (DS-408): what a workspace has run for every use case it was asked; every breach as `other`
+  /// asks it, the latest ask (DS-1140).
   Selection joined(const Selection& other) const;
   bool has(Step step) const;
-  /// Whether every step of `other` is among these: a load that ran these needs no other for it.
+  /// Whether every step of `other` is among these, and every breach is reported exactly when `other` asks it: a load
+  /// that ran these needs no other for it.
   bool covers(const Selection& other) const;
+  /// The same steps, the rules reporting every breach as its own finding instead of the first few (DS-1140).
+  Selection withEveryBreach() const;
+  /// Whether the rules report every breach (DS-1140); else a broken rule's findings stop at a few and count the rest.
+  bool everyBreach() const { return everyBreach_; }
 
  private:
   std::set<Step> steps_;
+  bool everyBreach_ = false;  ///< every breach its own finding (DS-1140)
 };
 
 }  // namespace check

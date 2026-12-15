@@ -30,6 +30,7 @@ class CheckCommand : public ICommand {
   std::vector<std::string> with_;  ///< --with: the other workspaces read beside it, each a spec (REQ-00906-1)
   std::size_t jobs_ = 1;           ///< -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
   bool json_ = false;
+  bool all_ = false;  ///< --all: every breach of a rule its own finding (DS-1140)
 };
 
 /// ds export <workspace> (UC-00005-1): the workspace opened whole and hand-model run on it, the model as indented

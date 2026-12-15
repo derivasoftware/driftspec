@@ -2511,6 +2511,31 @@ module ds {
       }
     }
 
+    requirement REQ-01630-1 {
+      tags: language, logic, rules, check
+      status: draft
+      @refines REQ-00096-1
+      title: The checker shall report every breach of a rule as its own finding when the check asks for every breach, and otherwise a rule's first ten breaches and a count of the rest
+      text:
+        A rule broken many times gives its first ten breaches as findings and one more saying how many
+        times more it is broken, so that a check stays readable. Asked for every breach (ds check --all,
+        the selection's every breach), each breach is its own E-RULE-BROKEN with the message the first ten
+        carry, and no count of the rest; the check is otherwise the same. Every breach is kept in the model
+        either way, as ds export writes it.
+      rationale:
+        DS-1140, from BOK-GAPS item 10 (designing iris with the Owner, 2026-12-12): measuring a rule's debt
+        needed every break, and ds check said "is broken 37 more times" with no way to list them, in text or
+        in --json. code-f3, 2026-12-15, chose ds check --all over a separate query.
+      verification VER-01630-1 {
+        status: draft
+        title: Integration tests confirm a rule broken twelve times gives twelve findings, each naming what breaks it, when every breach is asked for, and a held workspace tells every breach only to the check that asks for it
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_engine_edges.cpp::TestRuleEngineEdges.EveryBreachIsToldWhenEveryBreachIsAsked
+          tests/integration/drift/ds/api/test_workspace_use_cases.cpp::TestWorkspaceUseCases.AHeldWorkspaceTellsEveryBreachOnlyWhenTheCheckAsksForIt
+      }
+    }
+
     requirement REQ-00241-1 {
       tags: language, walkthrough, diagrams
       status: approved

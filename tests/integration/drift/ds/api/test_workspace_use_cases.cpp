@@ -4,6 +4,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <utility>
 
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/ds/api/Workspace.hpp"
@@ -85,6 +86,32 @@ TEST_F(TestWorkspaceUseCases, AOneShotDrawingChecksOnlyWhatItReadsAndAUseCaseTha
   run(workspace, "see-design", {{{"format", "layout"}, {"diagram", "CL_Small"}}}, false);
   EXPECT_EQ(workspace.loads(), 3u);
   EXPECT_TRUE(workspace.selection().has(drift::ds::check::Step::Structure));
+}
+
+// DS-1140: a held workspace tells each check what it asked (REQ-01630-1): every breach when asked, ten and a count of
+// the rest otherwise, whichever came first; switching between them checks again, asking the same again does not
+TEST_F(TestWorkspaceUseCases, AHeldWorkspaceTellsEveryBreachOnlyWhenTheCheckAsksForIt) {
+  std::string text = "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n";
+  for (int c = 0; c < 12; ++c) text += "    class C" + std::to_string(c) + " { }\n";
+  text += "    rule r {\n      @requirement REQ-00001-1\n      for class c in p\n      never c is class\n    }\n  }\n}\n";
+  drift::ds::api::Workspace workspace(useCases);
+  workspace.reload({{"ws/a.ds", text}});
+  const auto told = [&](const Request& request) {
+    const std::string out = run(workspace, "check-design", request, false);
+    std::size_t broken = 0, more = 0;
+    for (std::size_t at = out.find("E-RULE-BROKEN"); at != std::string::npos; at = out.find("E-RULE-BROKEN", at + 1)) ++broken;
+    for (std::size_t at = out.find("more times"); at != std::string::npos; at = out.find("more times", at + 1)) ++more;
+    return std::make_pair(broken, more);
+  };
+  const Request every{{{"every-breach", "true"}}};
+  const std::pair<std::size_t, std::size_t> ten{11, 1}, all{12, 0};
+  EXPECT_EQ(told({}), ten);
+  EXPECT_EQ(told(every), all);
+  EXPECT_EQ(workspace.loads(), 2u);
+  EXPECT_EQ(told(every), all);
+  EXPECT_EQ(workspace.loads(), 2u);  // asked the same again: nothing checked anew
+  EXPECT_EQ(told({}), ten);
+  EXPECT_EQ(workspace.loads(), 3u);
 }
 
 TEST_F(TestWorkspaceUseCases, AWorkspaceMadeForAnOutputChecksAtOnceAsBefore) {
