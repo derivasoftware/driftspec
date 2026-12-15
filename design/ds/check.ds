@@ -960,6 +960,7 @@ module ds {
       }
       - validateBody(id: std::string, body: std::vector<model::Literal>, again: std::set<std::string>, out_bound: std::set<std::string>, out_told: std::set<std::string>, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
       - misspelt(field: std::string) -> std::string     // the field that exists one letter away, or ""
+      - declaredElsewhere(name: std::string) -> std::string   // how to write a definition declared out of scope: its identity (DS-1144)
       - validateRead(id: std::string, l: model::Literal) -> bool {
         @requirement REQ-00752-1
       }

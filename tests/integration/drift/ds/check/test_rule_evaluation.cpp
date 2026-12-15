@@ -1072,4 +1072,25 @@ TEST_F(TestRuleEvaluation, TheStepsOfTwoCallsStayWithinABound) {
   EXPECT_LT(large, 10 * small) << small << " " << large;  // every split of every pair: the cube of the chain
 }
 
+// DS-1144: a table is written outside every package, so a package's definition is not in its scope by its bare name;
+// the finding says the identity that reaches it, and the table written with that identity reads it (REQ-00023-1)
+TEST_F(TestRuleEvaluation, ADefinitionOutOfScopeIsNamedByTheIdentityThatReachesIt) {
+  const std::string package =
+      "package p {\n  definition a-source(m) {\n    if m is module, name(m) matches \"^s\"\n  }\n"
+      "  module src { class A { } }\n  module other { class B { } }\n}\n";
+  load(package + "diagram TB_Sources {\n  kind: table\n  for module m in p\n  column source: m where a-source(m)\n}\n");
+  const auto unknown = messages("E-RULE-UNKNOWN");
+  ASSERT_EQ(unknown.size(), 1u);
+  EXPECT_NE(unknown.front().find("applies 'a-source', which no definition in scope declares; it is declared as p@a-source"),
+            std::string::npos)
+      << unknown.front();
+  model = drift::ds::model::Model{metamodel};
+  load(package + "diagram TB_Sources {\n  kind: table\n  for module m in p\n  column source: m where p@a-source(m)\n}\n");
+  EXPECT_TRUE(messages("E-RULE-UNKNOWN").empty());
+  model = drift::ds::model::Model{metamodel};
+  load(package + "diagram TB_Sources {\n  kind: table\n  for module m in p\n  column source: m where no-such(m)\n}\n");
+  ASSERT_EQ(messages("E-RULE-UNKNOWN").size(), 1u);
+  EXPECT_EQ(messages("E-RULE-UNKNOWN").front().find("declared as"), std::string::npos);  // declared nowhere: no hint
+}
+
 }  // namespace

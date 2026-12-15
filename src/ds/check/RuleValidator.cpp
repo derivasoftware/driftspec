@@ -267,6 +267,18 @@ std::set<std::string> RuleValidator::usedAgain(const std::vector<std::vector<mod
   return out;
 }
 
+// A name no definition in scope declares may be one declared elsewhere: a table, written outside every package, reaches
+// a package's definition by its identity (DS-1144). The finding says how to write it, each identity in the model's order.
+std::string RuleValidator::declaredElsewhere(const std::string& name) const {
+  std::vector<std::string> declared;
+  for (const auto& f : facts_.formulas())
+    if (facts_.kindIs(f.first, model::Kind::Definition) && facts_.fieldOf(f.first, "name") == name) declared.push_back(f.first);
+  if (declared.empty()) return "";
+  std::string out = "; it is declared as " + declared.front();
+  for (std::size_t i = 1; i < declared.size(); ++i) out += (i + 1 == declared.size() ? " and " : ", ") + declared[i];
+  return out;
+}
+
 bool RuleValidator::validateBody(const std::string& id, const std::vector<model::Literal>& body, const std::set<std::string>& again,
                                  std::set<std::string>& out_bound, std::set<std::string>& out_told,
                                  std::vector<std::pair<std::string, std::string>>& out_resolved) {
@@ -284,7 +296,8 @@ bool RuleValidator::validateBody(const std::string& id, const std::vector<model:
     } else if (l.form == Form::Call) {
       const std::string d = resolver_.resolve(l.name, scope);
       if (d.empty() || !facts_.kindIs(d, model::Kind::Definition)) {
-        report(model::Code::E_RULE_UNKNOWN, id, "applies '" + l.name + "', which no definition in scope declares", l.location);
+        report(model::Code::E_RULE_UNKNOWN, id,
+               "applies '" + l.name + "', which no definition in scope declares" + declaredElsewhere(l.name), l.location);
         ok = false;
       } else {
         out_resolved.push_back({"call:" + l.name, d});
