@@ -58,7 +58,7 @@ TEST_F(TestRuleValidator, AWellFormedRuleResolvesWhatItNames) {
   const drift::ds::check::Facts facts(model, metamodel);
   drift::ds::check::RuleValidator validator(metamodel, resolver, facts);
   drift::ds::model::Formula f;
-  f.ranges.push_back({"class", "c", "", {}});
+  f.ranges.push_back({{"class"}, "c", "", {}});
   f.claims.push_back({literal(LiteralForm::Relation, "inherits",
                               {{"c", drift::ds::model::TermKind::Variable}, {"B", drift::ds::model::TermKind::Entity}})});
   std::vector<std::pair<std::string, std::string>> resolved;
@@ -72,7 +72,7 @@ TEST_F(TestRuleValidator, AnUnknownRelationAndAnUnboundVariableAreFindings) {
   const drift::ds::check::Facts facts(model, metamodel);
   drift::ds::check::RuleValidator validator(metamodel, resolver, facts);
   drift::ds::model::Formula f;
-  f.ranges.push_back({"class", "c", "", {}});
+  f.ranges.push_back({{"class"}, "c", "", {}});
   f.claims.push_back({literal(LiteralForm::Relation, "befriends",
                               {{"c", drift::ds::model::TermKind::Variable}, {"x", drift::ds::model::TermKind::Variable}}),
                       literal(LiteralForm::Relation, "inherits",

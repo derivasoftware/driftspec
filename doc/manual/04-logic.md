@@ -47,6 +47,10 @@ at any depth) or a comparison; a value compared is a number, a `"string"`, `true
 with its whole identity. A variable that `for` does not bind means "some": `m in c, m uses x`
 reads "some member of c uses some x".
 
+A range may name several kinds at once, joined by `|`: `for function|method f in shop@store`
+binds `f` to every function and every method of the store, so one rule says what would
+otherwise be one rule per kind. A table's `for` takes them the same way.
+
 A rule answers to a requirement with `@requirement`, as a class does: it is how the
 requirement is made true in that box. A rule that answers to none is an open item of coverage.
 

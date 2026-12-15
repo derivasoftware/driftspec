@@ -198,7 +198,7 @@ Statements over the model, and the relations derived from others.
 ```
 rule ::= "rule" name "{" (field | annotation | rule_for | rule_where | rule_holds | rule_never)* "}"
 rule_for ::= "for" range ("," range)*
-range ::= kind_word name ("in" qualified_name)?
+range ::= kind_word ("|" kind_word)* name ("in" qualified_name)?
 rule_where ::= "where" literals
 rule_holds ::= "holds" literals
 rule_never ::= "never" literals

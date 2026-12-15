@@ -1,0 +1,4 @@
+manual logic  # a range may name several kinds joined by |, for function|method f (DS-1143)
+manual logic --json  # the same page, as JSON (DS-1143)
+manual syntax  # range ::= kind_word ("|" kind_word)* name ("in" qualified_name)? (DS-1143)
+manual syntax --json  # the same page, as JSON (DS-1143)

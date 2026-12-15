@@ -165,9 +165,9 @@ struct Literal {
   drift::core::finding::Location location;
 };
 
-/// What a range of `for` binds: every entity of a kind, optionally inside a box.
+/// What a range of `for` binds: every entity of a kind, or of any of several (DS-1143), optionally inside a box.
 struct Range {
-  std::string kind;
+  std::vector<std::string> kinds;  ///< as written, one or more: `function|method`
   std::string variable;
   std::string scope;  ///< as written; "" for the whole model
   drift::core::finding::Location location;

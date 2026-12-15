@@ -2514,6 +2514,33 @@ module ds {
       }
     }
 
+    requirement REQ-01632-1 {
+      tags: language, logic, rules, check
+      status: draft
+      @refines REQ-00096-1
+      title: A range shall range over several kinds at once, written as the kinds joined by |, and bind its variable to every entity of any of them
+      text:
+        `for function|method f in p` binds f to each function and to each method inside p, as two ranges over
+        one kind each would and in one rule. A rule is broken by each such binding that breaks it, and a
+        table lists a row for each, as for a range over one kind. Each kind written is a kind of the language;
+        one that is not is E-RULE-UNKNOWN, naming it; a kind written twice is the same kind, each of its entities bound once. The range gives its variable one kind only when it
+        names one, so a relation literal on a variable ranged over several kinds is not judged by
+        W-RULE-NEVER-MATCHES from its range. A range over one kind is read, decided and written as before.
+      rationale:
+        DS-1143, from BOK-GAPS item 14 (designing iris with the Owner, 2026-12-12): a for clause took one
+        kind, so "no function or method calls an implementation" was four near-identical rules. The card's
+        proposal, for function|method f; code-f3, 2026-12-15.
+      verification VER-01632-1 {
+        status: draft
+        title: Integration tests confirm a range over several kinds binds every entity of any of them in a rule and in a table, and that a kind of it that is no kind of the language is named
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ARangeOverSeveralKindsBindsEveryEntityOfAnyOfThem
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ATableRangesOverSeveralKindsAsARuleDoes
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AKindOfARangeThatIsNoKindOfTheLanguageIsNamed
+      }
+    }
+
     requirement REQ-01630-1 {
       tags: language, logic, rules, check
       status: draft
