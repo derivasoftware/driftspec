@@ -11,12 +11,12 @@
 #include <cmath>
 #include <cstdint>
 #include <filesystem>
-#include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
 
 #include "Budget.hpp"
+#include "HundredClasses.hpp"
 #include "drift/core/finding/Finding.hpp"
 #include "drift/core/parse/Parser.hpp"
 #include "drift/ds/bind/Binder.hpp"
@@ -51,22 +51,12 @@ class TestGeneratedChecksBudget : public ::testing::Test {
 
   const drift::ds::model::Metamodel metamodel;  // made before the count, as the engine makes it once (DS-341)
 
-  /// CST-00001-3's workspace, the one TestQualification draws, at `n` classes: each inherits from a third of its
-  /// index, owns the next, has an operation returning the seventh after it, and every tenth a behaviour; a class
-  /// diagram of all and a sequence diagram of the first behaviour.
+  /// CST-00001-3's workspace at `n` classes, the one TestQualification draws, in a directory of its own.
   static std::string workspace(const std::string& name, int n) {
     const std::filesystem::path dir = std::filesystem::temp_directory_path() / ("ds-generated-budget-" + name);
     std::filesystem::remove_all(dir);
     std::filesystem::create_directories(dir);
-    std::ofstream ws(dir / "big.ds");
-    ws << "package big {\n  module m {\n";
-    for (int i = 0; i < n; ++i) {
-      ws << "    class C" << i << (i > 0 ? " : C" + std::to_string((i - 1) / 3) : "") << " {\n      - owns next: C" << (i + 1) % n
-         << "\n      + run(a: int) -> C" << (i + 7) % n << "\n    }\n";
-      if (i % 10 == 0) ws << "    sequence C" << i << "::run {\n      self -> next.run(a)\n    }\n";
-    }
-    ws << "  }\n}\ndiagram CL_Big {\n  kind: class\n  include: big@*\n}\n";
-    ws << "diagram SEQ_Run {\n  kind: sequence\n  include: big@m::C0::run\n  depth: *\n}\n";
+    drift::ds::test::HundredClasses::write(dir / "big.ds", n);
     return dir.string();
   }
 

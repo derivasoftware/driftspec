@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 
 #include "Budget.hpp"
+#include "HundredClasses.hpp"
 #ifndef _WIN32
 #include <sys/resource.h>
 #include <sys/wait.h>
@@ -798,16 +799,7 @@ TEST_F(TestQualification, AHundredClassesCheckAndDrawWithinTheirInstructionBudge
   GTEST_SKIP() << "the evidence build counts no budget; cpp-test counts it";
 #endif
   const std::string tmp = scratch("ds-perf");
-  std::ofstream ws(tmp + "/big.ds");
-  ws << "package big {\n  module m {\n";
-  for (int i = 0; i < 100; ++i) {
-    ws << "    class C" << i << (i > 0 ? " : C" + std::to_string((i - 1) / 3) : "") << " {\n      - owns next: C" << (i + 1) % 100
-       << "\n      + run(a: int) -> C" << (i + 7) % 100 << "\n    }\n";
-    if (i % 10 == 0) ws << "    sequence C" << i << "::run {\n      self -> next.run(a)\n    }\n";  // behaviours (DS-631)
-  }
-  ws << "  }\n}\ndiagram CL_Big {\n  kind: class\n  include: big@*\n}\n";
-  ws << "diagram SEQ_Run {\n  kind: sequence\n  include: big@m::C0::run\n  depth: *\n}\n";
-  ws.close();
+  drift::ds::test::HundredClasses::write(tmp + "/big.ds");  // CST-00001-3's workspace, shared with VER-01656-1's
   // each command's budget, in instructions of the whole ds process (and the shell that starts it): half again what it
   // executed on a development machine (DDEV-1655, 2026-12-07, i5-10600K: 32.8, 42.5, 123.1, 30.8 and 80.7 million), a
   // margin for another processor's library routines
