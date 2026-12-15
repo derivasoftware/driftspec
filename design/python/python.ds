@@ -1420,7 +1420,7 @@ package driftspec@driftspec {
     class Typing {                             // ds's records as the domain's entities
       @requirement REQ-01688-1
       @requirement REQ-01689-1
-      + many refs CLASSES: dict[str, type[kinds::_runtime::DomainEntity]]   // each kind's class by ds's keyword
+      + many refs CLASSES: dict[str, type[DomainEntity]]   // each kind's class by ds's keyword
       + records: Mapping
       + kinds: dict[str, str]
       + refs: dict[str, dict[str, list[str]]]
@@ -1444,14 +1444,14 @@ package driftspec@driftspec {
     }
     class TypedModel {                         // a model's entities as the generated classes, bound so their refs are followed
       @requirement REQ-01688-1
-      + refs index: kinds::_runtime::Index
-      + many refs entities: dict[str, kinds::_runtime::DomainEntity]
+      + refs index: Index
+      + many refs entities: dict[str, DomainEntity]
       + findings: list
       + relations: list
       + get(id: str) -> kinds.DomainEntity | None
       + of(cls: type[E]) -> tuple[E, ...]
     }
-    function keyword(table: dict[str, type[kinds::_runtime::DomainEntity]]) -> dict[str, type[kinds::_runtime::DomainEntity]]   // two kinds of one last word refused
+    function keyword(table: dict[str, type[DomainEntity]]) -> dict[str, type[DomainEntity]]   // two kinds of one last word refused
     function typed(records: Mapping, findings: list | None, relations: list | None) -> TypedModel
     function load(source) -> TypedModel
   }
