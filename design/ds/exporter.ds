@@ -189,7 +189,9 @@ module ds {
         order come in the order written. Every relation the index holds is a fact with its multiplicity; so is
         every finding and every open item of coverage, binding its subject. A contains that is a capture (@contains)
         is no containment, so it is written as its own relation kind, captures, declared with the metamodel's, and a
-        reader of the facts alone builds the tree the model has. The frame names driftspec, its version
+        reader of the facts alone builds the tree the model has. An operation's parameters and a message's arguments
+        are written one field a position as well (@param.0 its first parameter's name, @arg.0 its first argument as
+        written), derived, beside their joined text: a comma inside an item cuts none. The frame names driftspec, its version
         and the roots read; its revision is left empty, for whoever knows the history the files come from.
       rationale:
         Owner, 2026-12-11 (DS-1035, step 1 of driftcore-delta-roadmap.md): ds is the first tool to fill the core's
@@ -201,13 +203,14 @@ module ds {
     verification VER-01307-1 {
       status: draft
       @requirement REQ-01307-1
-      title: Integration tests confirm a checked design's entities, relations, findings and coverage are facts, a sequence's twelve messages in the order written, and the perspectives, ordered kinds, derived relations and field classes as the metamodel says, a capture as captures
+      title: Integration tests confirm a checked design's entities, relations, findings and coverage are facts, a sequence's twelve messages in the order written, and the perspectives, ordered kinds, derived relations and field classes as the metamodel says, a capture as captures, each parameter and argument its own field
       method: test
       tests:
         tests/integration/drift/ds/exporter/test_facts_export.cpp::TestFactsExport.EveryEntityRelationAndFindingOfTheModelIsAFact
         tests/integration/drift/ds/exporter/test_facts_export.cpp::TestFactsExport.ASequencesMessagesComeInTheOrderWritten
         tests/integration/drift/ds/exporter/test_facts_export.cpp::TestFactsExport.TheMetamodelSaysWhatIsDerivedOrderedAndProse
         tests/integration/drift/ds/exporter/test_facts_export.cpp::TestFactsExportCaptures.ACaptureIsWrittenAsCapturesNotContains
+        tests/integration/drift/ds/exporter/test_facts_export.cpp::TestFactsExportPositions.EachParameterAndArgumentIsItsOwnField
     }
 
     requirement REQ-01477-1 {
