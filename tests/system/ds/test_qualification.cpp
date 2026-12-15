@@ -156,8 +156,9 @@ TEST_F(TestQualification, TheCheckTellsEveryBreakOfARuleWhenAskedForAll) {
   EXPECT_EQ(broken(all.out), std::make_pair(std::size_t{12}, std::size_t{0})) << all.out;
   EXPECT_EQ(all.code, some.code);  // a rule broken is an error either way
   const Outcome json = ds("check --all --json " + tmp);
+  const auto parsed = nlohmann::json::parse(json.out);  // named: a range-for keeps no temporary its range is read from
   std::size_t inJson = 0;
-  for (const auto& f : nlohmann::json::parse(json.out)["findings"])
+  for (const auto& f : parsed["findings"])
     if (f["code"] == "E-RULE-BROKEN") {
       ++inJson;
       EXPECT_EQ(f["message"].get<std::string>().find("more times"), std::string::npos) << f;
