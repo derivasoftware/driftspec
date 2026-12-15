@@ -8,7 +8,7 @@ pytest.importorskip("pydantic", reason="driftspec.kinds needs pydantic 2, the ex
 from driftspec import kinds  # noqa: E402
 
 __covers__ = (
-    kinds.DomainEntity, kinds.Index, kinds.Structure, kinds.Box, kinds.Package, kinds.Module, kinds.Artefact,
+    kinds.DomainEntity, kinds.Index, kinds.Structure, kinds.Box, kinds.Package, kinds.Module,
     kinds.Requirement, kinds.Verification, kinds.Constraint, kinds.Usecase, kinds.Outcome, kinds.Classifier,
     kinds.Interface, kinds.Callable, kinds.Operation, kinds.View, kinds.Class, kinds.Enum, kinds.Function,
     kinds.Method, kinds.Attribute, kinds.Operator, kinds.Sequence, kinds.Message, kinds.Frame, kinds.State,

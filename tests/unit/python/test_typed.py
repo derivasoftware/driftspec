@@ -44,7 +44,7 @@ class TestTypedParts:
     def test_fields_convert_each_value_as_the_field_types_it(self):
         fields = typed.Fields(kinds.Method)
         data: dict = {}
-        assert fields.put(data, "visibility", "#", {}) and data["visibility"] == "protected"  # the domain's from DS-1203
+        assert fields.put(data, "visibility", "#", {}) and data["visibility"] == "protected"
         assert fields.put(data, "fails", "A, B", {}) and data["fails"] == ["A", "B"]
         assert fields.put(data, "escape.E", "g", {}) and data["escape"] == {"E": "g"}
         assert not fields.put(data, "nothing", "x", {})
