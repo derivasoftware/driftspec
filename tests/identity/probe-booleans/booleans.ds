@@ -1,0 +1,24 @@
+// DS-1201 (DS-617): true and false are constants in a rule, the word a field holds, so identity and the compare read
+// them: a never that one class breaks, and a holds that holds
+package pb {
+  requirement REQ-64004-1: Nothing shall be flaky
+  module m {
+    class Steady {
+      flaky: false
+    }
+    class Shaky {
+      flaky: true
+    }
+    rule nothing-flaky {
+      @requirement REQ-64004-1
+      for class c in pb@m
+      never c.flaky = true
+    }
+    rule steady-is-steady {
+      @requirement REQ-64004-1
+      for class c in pb@m
+      where c = pb@m::Steady
+      holds c.flaky = false
+    }
+  }
+}

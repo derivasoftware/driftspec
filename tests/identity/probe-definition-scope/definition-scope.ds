@@ -1,0 +1,21 @@
+// DS-1201 (DS-1144): a definition out of a table's scope is named by the identity that reaches it, so identity and the
+// compare read it: the bare name told (E-RULE-UNKNOWN with its hint), the identity read
+package pd {
+  definition a-source(m) {
+    if m is module, name(m) matches "^s"
+  }
+  module src { class A { } }
+  module other { class B { } }
+}
+
+diagram TB_Bare {
+  kind: table
+  for module m in pd
+  column source: m where a-source(m)
+}
+
+diagram TB_Reached {
+  kind: table
+  for module m in pd
+  column source: m where pd@a-source(m)
+}
