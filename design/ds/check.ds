@@ -107,7 +107,6 @@ module ds {
     requirement REQ-01656-1 {
       status: draft
       @refines REQ-01436-1
-      @constraint CST-00001-3
       title: The checks generated from a driftdomain domain shall execute fewer than two million instructions inside the check of a hundred classes, and grow linearly with it
       text:
         Inside ds check of CST-00001-3's workspace of a hundred classes, read, bound and checked, the generated classes
@@ -130,6 +129,7 @@ module ds {
     verification VER-01656-1 {
       status: draft
       @requirement REQ-01656-1
+      @constraint CST-00001-3                  // the budget it is counted under: one more proof of CST-00001-3's, inside ds check
       title: An integration test counts the generated checks alone inside the check of a hundred and two hundred classes, holds them to their budget and to linear growth, and reports them on DriftSpec's design
       text:
         The workspace is the one TestQualification draws for CST-00001-3, at a hundred classes and at two hundred. It
