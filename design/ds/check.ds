@@ -778,11 +778,11 @@ module ds {
       - refs model_: model::Model            // written: the breaches and the tables; read through the facts
       - refs metamodel_: model::Metamodel     // the language of the rules: the kinds and relations they name (DS-351)
       - owns facts_: Facts
-      - owns domain_: driftcore@drift@core::rules::IDomain       // ds's language, names, places, checks and output, lent through the core's seams (DS-1201)
-      - owns names_: driftcore@drift@core::rules::INames
-      - owns places_: driftcore@drift@core::rules::IPlaces
+      - owns domain_: std::unique_ptr<const driftcore@drift@core::rules::IDomain>   // made by SeamFactory; ds's language, names, places, checks and output, lent through the core's seams (DS-1201)
+      - owns names_: std::unique_ptr<const driftcore@drift@core::rules::INames>
+      - owns places_: std::unique_ptr<const driftcore@drift@core::rules::IPlaces>
       - owns checks_: driftcore@drift@core::rules::Checks<model::Code>
-      - owns output_: driftcore@drift@core::rules::IOutput
+      - owns output_: std::unique_ptr<driftcore@drift@core::rules::IOutput>
       - owns validator_: RuleValidator
       - owns strata_: Strata
       - owns solver_: Solver
