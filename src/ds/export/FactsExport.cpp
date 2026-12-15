@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <charconv>
+#include <deque>
 #include <filesystem>
 #include <map>
 #include <string_view>
@@ -121,8 +122,19 @@ void FactsExport::fill(const model::Model& model, const std::vector<std::string>
   struct KindRows {
     std::uint32_t kind = FactBase::none(), name = 0, flags = 0, expected = 0, location = 0;
     std::unordered_map<std::string_view, std::uint32_t> fields;
+    std::deque<std::string> positions;  ///< the keys of the positional fields; a deque, so a key never moves
   };
   std::vector<KindRows> kinds;
+  // the field of an item's position, the prefix and its number: a parameter's name, an argument as written (DS-1206)
+  const auto positional = [&](KindRows& rows, model::Kind kind, const char* prefix, std::size_t position) {
+    std::string key = prefix + std::to_string(position);
+    const auto found = rows.fields.find(key);
+    if (found != rows.fields.end()) return found->second;
+    std::uint32_t field = out_facts.fieldOf(rows.kind, key);
+    if (field == FactBase::none()) field = out_facts.field(metamodel_.nameOf(kind), key, drift::core::facts::FieldClass::Derived);
+    rows.positions.push_back(std::move(key));
+    return rows.fields.emplace(rows.positions.back(), field).first->second;
+  };
   std::string text;  // @flags and @location written in one buffer, not a string each
   for (const Placed& placed : entities) {
     const model::Entity* e = placed.entity;
@@ -159,6 +171,10 @@ void FactsExport::fill(const model::Model& model, const std::vector<std::string>
       }
       out_facts.value(row, found->second, value);
     }
+    // each parameter's name and each argument as written, one field a position: the joined params and args are text
+    // a comma inside brackets cuts wrong, and a reader of the facts alone pairs them as the model does (DS-1206)
+    for (std::size_t i = 0; i < e->params.size(); ++i) out_facts.value(row, positional(rows, e->kind, "@param.", i), e->params[i].name);
+    for (std::size_t i = 0; i < e->args.size(); ++i) out_facts.value(row, positional(rows, e->kind, "@arg.", i), e->args[i]);
   }
   std::unordered_map<std::string_view, std::uint32_t> relationKinds;  // a row each, looked up once (DS-1056)
   model.index().visitAll([&](const model::Relation& r) {              // read in place, not copied (DS-1056)
