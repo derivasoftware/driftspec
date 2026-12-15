@@ -601,7 +601,7 @@ package driftspec {
       tests/system/python/test_readme.py::TestReadme::test_the_example_prints_what_the_readme_shows
   }
 
-  verification VER-01613-1 {
+  verification VER-01631-1 {
     status: draft
     @requirement REQ-00023-1
     title: An integration test confirms a table that applies a package's definition by its bare name is told the identity that reaches it, and reads it when written with that identity
