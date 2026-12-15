@@ -1119,10 +1119,12 @@ TEST_F(TestRuleEvaluation, ATableRangesOverSeveralKindsAsARuleDoes) {
   std::vector<std::vector<std::string>> rows = model.tables().begin()->second.rows;
   std::sort(rows.begin(), rows.end());
   EXPECT_EQ(rows, (std::vector<std::vector<std::string>>{{"load"}, {"read"}}));
-  // a kind written twice is the same kind: each entity once
+  // a kind written twice is the same kind, kept once: its entities are walked once, the rows the same
   model = drift::ds::model::Model{metamodel};
   load(std::string(kFunctionsAndMethods) +
        "}\n\ndiagram TB_Calls {\n  kind: table\n  for function|method|function f in p@core\n  column name: f.name\n}\n");
+  ASSERT_EQ(model.formulas().count("diagram:TB_Calls"), 1u);
+  EXPECT_EQ(model.formulas().at("diagram:TB_Calls").ranges.front().kinds, (std::vector<std::string>{"function", "method"}));
   ASSERT_EQ(model.tables().size(), 1u);
   rows = model.tables().begin()->second.rows;
   std::sort(rows.begin(), rows.end());
