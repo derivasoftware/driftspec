@@ -210,14 +210,15 @@ std::vector<KindSpec> Metamodel::build() {
                {Cl, M}});
   k.push_back(
       {Kind::Operator, "an operator of a class", {syntax("symbol", FieldType::Name, "the operator"), kParams, kReturns, kTypes}, {}, {Cl}});
-  k.push_back({Kind::Sequence,
-               "the behaviour of a class, a method, a function, an interface, an operation, a package, a module, a use case "
-               "or the requirement whose story it tells, as messages in order",
-               {syntax("subject", FieldType::Name, "whose behaviour it is"),
-                syntax("scenario", FieldType::Name, "the scenario, when written apart"),
-                syntax("local.*", FieldType::Type, "a local and its type")},
-               {},
-               {P, M}});
+  k.push_back(
+      {Kind::Sequence,
+       "the behaviour of a class, a method, a function, an interface, an operation, a package, a module, a use case "
+       "or the requirement whose story it tells, as messages in order",
+       {syntax("subject", FieldType::Name, "whose behaviour it is"),
+        syntax("scenario", FieldType::Name, "the scenario, when written apart"), syntax("local.*", FieldType::Type, "a local and its type"),
+        derived("types", FieldType::Names, "every type name its locals and participants name, declared or not, once each")},
+       {},
+       {P, M}});
   k.push_back({Kind::Message,
                "one step of a sequence: a call, a return or a fail",
                {syntax("from", FieldType::Name, "who sends it"), syntax("to", FieldType::Name, "who receives it"),

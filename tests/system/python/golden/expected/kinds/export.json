@@ -1124,7 +1124,8 @@
       "expected": false,
       "fields": {
         "local.app": "App",
-        "subject": "main"
+        "subject": "main",
+        "types": "App"
       },
       "flags": [],
       "id": "hola@app::main::sequence",
@@ -1146,7 +1147,8 @@
       "fields": {
         "local.app": "App",
         "scenario": "empty-name",
-        "subject": "main"
+        "subject": "main",
+        "types": "App"
       },
       "flags": [],
       "id": "hola@app::main::sequence/empty-name",
@@ -2614,7 +2616,8 @@
       "expected": false,
       "fields": {
         "local.server": "server::Server",
-        "subject": "web::greet"
+        "subject": "web::greet",
+        "types": "server::Server"
       },
       "flags": [],
       "id": "hola@web::greet::sequence",
@@ -2636,7 +2639,8 @@
       "fields": {
         "local.server": "server::Server",
         "scenario": "empty-name",
-        "subject": "web::greet"
+        "subject": "web::greet",
+        "types": "server::Server"
       },
       "flags": [],
       "id": "hola@web::greet::sequence/empty-name",
@@ -3938,6 +3942,13 @@
             "name": "local.*",
             "source": "syntax",
             "type": "type",
+            "values": []
+          },
+          {
+            "meaning": "every type name its locals and participants name, declared or not, once each",
+            "name": "types",
+            "source": "derived",
+            "type": "names",
             "values": []
           },
           {
