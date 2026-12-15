@@ -34,6 +34,8 @@ class DsDomain : public drift::core::rules::IDomain {
   const std::vector<std::string>& fields() const override { return fields_; }
   bool declares(const std::string& field) const override;
   bool isList(const std::string& field) const override;
+  /// An artefact's identity, as ds writes it: REQ-00001-1 (DS-799).
+  bool identityShaped(const std::string& written) const override { return Facts::idShaped(written); }
   /// The values every kind that declares the field closes it to, together; nullptr when one leaves it open, declares it
   /// a list of names, or none declares it.
   const std::vector<std::string>* values(const std::string& field) const override;

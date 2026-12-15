@@ -19,6 +19,9 @@ What `tools/identity.py` compares beyond the repository's workspaces:
   constraint, use case, interface, operation, module, enum, function, module variable, class, method, attribute,
   operator, rule, definition, state, sequence, a loop in it, diagram. The corpus had none, so nothing compared how a
   note is kept, exported and asked for; a frame's was dropped and an enum's did not parse.
+- `probe-never-matches/`: rules that can never match (DS-1201 T4-1): a relation that never leaves its kind, a where whose
+  definition's only case never matches, a rule that holds, and a table of their `holds`. The core's validator keys such
+  a body by its address, so ds must hand it its own formulas; a copy would turn "not evaluated" into "holds" here.
 - `probe-walk-table/`: walkthrough steps on tables (DS-921): a row of a written table lit by its requirement, a row of
   a machine's table by its operation, and a step that lights what no row stands for. No workspace of the corpus had a
   step on a table, so nothing compared how a table's rows carry their identity into its drawing.

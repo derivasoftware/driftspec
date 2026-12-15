@@ -49,6 +49,8 @@ TEST_F(TestDsDomain, FieldsAreWhatKindsDeclareFamiliesIncludedAndListsAreNames) 
   EXPECT_TRUE(domain.isList("types"));
   EXPECT_FALSE(domain.isList("title"));
   EXPECT_FALSE(domain.isList("nothing"));
+  EXPECT_TRUE(domain.identityShaped("REQ-00001-1"));  // an artefact's identity
+  EXPECT_FALSE(domain.identityShaped("Order"));
 }
 
 TEST_F(TestDsDomain, AClosedFieldTakesItsValuesAndAnOpenOneNone) {

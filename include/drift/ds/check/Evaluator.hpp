@@ -16,12 +16,12 @@
 #include "drift/core/rules/IOutput.hpp"
 #include "drift/core/rules/IPlaces.hpp"
 #include "drift/core/rules/RuleCode.hpp"
+#include "drift/core/rules/RuleValidator.hpp"
 #include "drift/core/rules/Solver.hpp"
 #include "drift/core/rules/Strata.hpp"
 #include "drift/core/rules/Variables.hpp"
 #include "drift/ds/check/Facts.hpp"
 #include "drift/ds/check/Resolver.hpp"
-#include "drift/ds/check/RuleValidator.hpp"
 #include "drift/ds/model/Model.hpp"
 
 namespace drift {
@@ -98,7 +98,7 @@ class Evaluator {
   std::unique_ptr<const drift::core::rules::IPlaces> places_;
   drift::core::rules::Checks<model::Code> checks_;
   std::unique_ptr<drift::core::rules::IOutput> output_;  ///< where the breaches, the tables and the restated formulas go: the model
-  RuleValidator validator_;
+  drift::core::rules::RuleValidator<Facts, model::Code> validator_;  ///< the core's: whether each formula is well formed (DS-1201 T4-1)
   drift::core::rules::Strata<Facts> strata_;
   drift::core::rules::Solver<Facts> solver_;
   std::size_t reportsPerRule_;  ///< kReportsPerRule, or no limit when every breach is asked for (DS-1140)
