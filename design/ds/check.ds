@@ -1755,6 +1755,9 @@ module ds {
       - static fieldUnknown10(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static fieldUnknown11(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static fieldUnknown12(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldUnknown13(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldUnknown14(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldUnknown15(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
     }
 
     // W-FIELD-VALUE, generated from the driftspec domain's checks over every module's kinds (--only all, DS-1109), run by
@@ -1776,6 +1779,9 @@ module ds {
       - static fieldValue7(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static fieldValue8(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static fieldValue9(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void   // a rule's severity (DS-1146)
+      - static fieldValue10(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldValue11(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldValue12(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
     }
 
     // E-INHERITANCE-CYCLE of classes, E-DATACLASS-ABSTRACT, W-OPERATION-NO-BEHAVIOUR and W-INTERFACE-SIGNATURE, generated from the driftspec domain's structure module (DS-596, DS-1110, DS-958), run by
