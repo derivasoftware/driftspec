@@ -26,7 +26,8 @@ Evaluator::Evaluator(model::Model& model, const model::Metamodel& metamodel, con
       places_(SeamFactory::places(facts_)),
       checks_(DsChecks::of(metamodel)),
       output_(SeamFactory::output(model)),
-      validator_(*domain_, *names_, *places_, facts_, checks_),
+      validator_(*domain_, *names_, *places_, facts_, facts_.formulas(),
+                 checks_),  // the model's own formulas, never a copy: matchesNothing keys a body by its address
       strata_(facts_, model.formulas()),
       solver_(facts_, "message"),  // the kind of DriftSpec's calls an arg literal reads
       reportsPerRule_(everyBreach ? std::numeric_limits<std::size_t>::max() : kReportsPerRule) {}

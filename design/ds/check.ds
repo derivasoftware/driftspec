@@ -800,6 +800,12 @@ module ds {
       @requirement REQ-00349-1
       @constraint CST-00015-1
       @requirement REQ-00097-1
+      @requirement REQ-00117-1                 // through the core's validator (DS-1201 T4-1), as each below
+      @requirement REQ-00196-1
+      @requirement REQ-00750-1
+      @requirement REQ-00752-1
+      @requirement REQ-00753-1
+      @requirement REQ-01629-1
       @requirement REQ-00098-1
       @requirement REQ-00192-1
       - refs model_: model::Model            // written: the breaches and the tables; read through the facts
@@ -810,7 +816,7 @@ module ds {
       - owns places_: std::unique_ptr<const driftcore@drift@core::rules::IPlaces>
       - owns checks_: driftcore@drift@core::rules::Checks<model::Code>
       - owns output_: std::unique_ptr<driftcore@drift@core::rules::IOutput>
-      - owns validator_: RuleValidator
+      - owns validator_: driftcore@drift@core::rules::RuleValidator<Facts, model::Code>   // the core's: whether each formula is well formed before it is evaluated (DS-1201 T4-1)
       - owns strata_: driftcore@drift@core::rules::Strata<Facts>   // the core's: the order the definitions are computed in (DS-1202)
       - owns solver_: driftcore@drift@core::rules::Solver<Facts>   // the core's: answers a body over the facts (DS-1202)
       - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
@@ -1027,6 +1033,7 @@ module ds {
       + fields() -> std::vector<std::string>
       + declares(field: std::string) -> bool
       + isList(field: std::string) -> bool
+      + identityShaped(written: std::string) -> bool   // an artefact's identity, REQ-00001-1 (DS-799)
       + values(field: std::string) -> std::vector<std::string>
       + severityField() -> std::string
       + warningValue() -> std::string
@@ -1068,47 +1075,6 @@ module ds {
     class DsChecks {                   // ds's codes at each place of the engine that tells a finding, in RuleCode's order
       @requirement REQ-01633-1
       + static of(metamodel: model::Metamodel) -> driftcore@drift@core::rules::Checks<model::Code>
-    }
-
-    class RuleValidator {                    // whether each formula is well formed before it is evaluated (DS-380)
-      @requirement REQ-00097-1
-      - refs domain_: driftcore@drift@core::rules::IDomain        // the language: kinds, relations, fields, by the names a rule writes (DS-1201)
-      - refs names_: driftcore@drift@core::rules::INames
-      - refs places_: driftcore@drift@core::rules::IPlaces
-      - refs facts_: Facts
-      - refs checks_: driftcore@drift@core::rules::Checks<model::Code>
-      - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
-      - owns many patterns_: std::vector<std::pair<std::string, std::regex>>      // compiled since the last takePatterns (DS-403)
-      - empty_: std::set<const void*>   // the bodies with a literal that matches nothing, by their address alone, never read through (DS-802)
-      + RuleValidator(domain: driftcore@drift@core::rules::IDomain, names: driftcore@drift@core::rules::INames, places: driftcore@drift@core::rules::IPlaces, facts: Facts, checks: driftcore@drift@core::rules::Checks<model::Code>)
-      + validate(id: std::string, formula: driftcore@drift@core::rules::Formula, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
-      + checkVacuity(id: std::string, formula: driftcore@drift@core::rules::Formula) -> void {
-        @requirement REQ-00117-1
-      }
-      + matchesNothing(body: std::vector<driftcore@drift@core::rules::Literal>) -> bool {
-        @requirement REQ-00753-1
-      }
-      + take() -> std::vector<driftcore@drift@core::finding::Finding>
-      + takePatterns() -> std::vector<std::pair<std::string, std::regex>> {     // each compiled once (DS-403)
-        @requirement REQ-00196-1
-      }
-      - static usedAgain(bodies: std::vector<std::vector<driftcore@drift@core::rules::Literal>>, named: std::vector<std::string>) -> std::set<std::string> {
-        @requirement REQ-00750-1
-      }
-      - validateBody(id: std::string, body: std::vector<driftcore@drift@core::rules::Literal>, again: std::set<std::string>, out_bound: std::set<std::string>, out_told: std::set<std::string>, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
-      - misspelt(field: std::string) -> std::string     // the field that exists one letter away, or ""
-      - declaredElsewhere(name: std::string) -> std::string   // how to write a definition declared out of scope: its identity (DS-1144)
-      - validateRead(id: std::string, l: driftcore@drift@core::rules::Literal) -> bool {
-        @requirement REQ-00752-1
-      }
-      - validateBody(id: std::string, body: std::vector<driftcore@drift@core::rules::Literal>, out_bound: std::set<std::string>, out_told: std::set<std::string>, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
-      - validatePattern(id: std::string, l: driftcore@drift@core::rules::Literal) -> bool {          // a string that compiles (DS-403)
-        @requirement REQ-00196-1
-      }
-      - validateList(id: std::string, l: driftcore@drift@core::rules::Literal) -> bool {             // has reads a list of names (DS-1142)
-        @requirement REQ-01629-1
-      }
-      - report(code: driftcore@drift@core::rules::RuleCode, owner: std::string, message: std::string, at: driftcore@drift@core::finding::Location) -> void
     }
 
     // DS-706: the rule engine's allocations, held by a budget a test counts (PLAN-RULES-ALLOC, step 1)
