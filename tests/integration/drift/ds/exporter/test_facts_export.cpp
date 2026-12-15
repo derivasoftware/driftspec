@@ -128,9 +128,13 @@ TEST_F(TestFactsExport, TheMetamodelSaysWhatIsDerivedOrderedAndProse) {
 /// A capture (@contains, DS-950) is no containment: the model's tree leaves it out, so the facts write it as its own
 /// relation kind, captures, and a reader of the facts alone builds the tree the model has (DS-1205). What the
 /// deployment nests is contains as before.
-TEST(TestFactsExportCaptures, ACaptureIsWrittenAsCapturesNotContains) {
+class TestFactsExportCaptures : public ::testing::Test {
+ protected:
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
+};
+
+TEST_F(TestFactsExportCaptures, ACaptureIsWrittenAsCapturesNotContains) {
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
   drift::ds::bind::Binder binder(model, metamodel);
   const auto file = parser.parseText("core.ds",
