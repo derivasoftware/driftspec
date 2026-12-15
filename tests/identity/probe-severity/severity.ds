@@ -1,0 +1,31 @@
+// DS-1201 (DS-1146): a rule's severity, so identity and the compare read one: a warning rule broken (W-RULE-BROKEN),
+// an error rule and one with none broken (E-RULE-BROKEN), and a warning rule that holds
+package ps {
+  requirement REQ-64003-1: A thing shall be
+  module m {
+    class A { }
+    rule pending {
+      @requirement REQ-64003-1
+      severity: warning
+      for class c in ps
+      never c is class
+    }
+    rule strict {
+      @requirement REQ-64003-1
+      severity: error
+      for class c in ps
+      never c is class
+    }
+    rule plain {
+      @requirement REQ-64003-1
+      for class c in ps
+      never c is class
+    }
+    rule kept {
+      @requirement REQ-64003-1
+      severity: warning
+      for class c in ps
+      holds c is class
+    }
+  }
+}
