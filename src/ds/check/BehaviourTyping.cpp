@@ -31,6 +31,7 @@ std::vector<drift::core::finding::Finding> BehaviourTyping::run() {
     rememberResult(m);  // in order: a result exists for the messages after it
   }
   checkLocals();
+  untypeTemplates();
   for (const auto& e : context_->notes().events) checkEvent(e);
   // one pass: the refs, the stories, by requirement and scenario, the first kept when two share an identity (that is
   // E-DUPLICATE-IDENTITY already), and the other behaviours, which a ref cannot name (DDEV-1707)
@@ -660,6 +661,26 @@ void BehaviourTyping::checkLocals() {
     const std::string typeId = resolver_->resolveTypeText(l.second, seq->scope);
     const model::Entity* type = typeId.empty() ? nullptr : model_->find(typeId);
     if (type) couple(*seq, *type, true);
+  }
+}
+
+void BehaviourTyping::untypeTemplates() {
+  std::vector<std::string> sequences;
+  for (const auto& pair : model_->entities())
+    if (pair.second.kind == model::Kind::Sequence && !pair.second.field("types").empty()) sequences.push_back(pair.first);
+  for (const std::string& id : sequences) {
+    const model::Entity* seq = model_->find(id);
+    const model::Entity* subject = nullptr;
+    subjectClass(*seq, &subject);
+    if (!subject || subject->field("template").empty()) continue;
+    const std::vector<std::string> own = drift::core::text::splitTrimmed(subject->field("template"), ',');
+    std::vector<std::string> kept;
+    for (const std::string& name : drift::core::text::splitTrimmed(seq->field("types"), ','))
+      if (std::find(own.begin(), own.end(), name) == own.end()) kept.push_back(name);
+    if (kept.empty())
+      model_->unannotate(id, "types");
+    else
+      model_->annotate(id, "types", drift::core::text::join(kept, ", "));
   }
 }
 

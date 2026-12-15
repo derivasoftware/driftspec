@@ -254,6 +254,9 @@ class Model {
   /// Write a field of an entity the model keeps: the binder's from the syntax, the checker's derived. Only the
   /// field changes; what the entity is indexed by (its identity, scope, kind, name and expected) stays (DS-346).
   void annotate(const std::string& id, const std::string& key, const std::string& value);
+  /// Take a field off an entity the model keeps, as a derived field left with nothing to say (DS-1193); the rest of
+  /// the entity stays as annotate leaves it.
+  void unannotate(const std::string& id, const std::string& key);
   /// A field of a package or a module declared again (DS-989): one absent is taken, a value it already says (one of
   /// its comma parts) is kept once, another is joined after it, "cpp, python", for the checks to read.
   void addUp(const std::string& id, const std::string& key, const std::string& value);

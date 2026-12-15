@@ -2632,7 +2632,8 @@ module ds {
       text:
         A sequence keeps in its derived field types each name the types of its locals and participants write,
         a frame's locals among them, declared or not, once each and in the order written, as the references read
-        them: local rows: list[dict] gives list and dict. has(s.types, "dict") reads it as it reads a member's
+        them: local rows: list[dict] gives list and dict. A template parameter of its subject, a templated method's
+        or function's own, is no type it holds and is left out, as from a member's types (DS-1193). has(s.types, "dict") reads it as it reads a member's
         types. A message's types (what a call reaches) are not among them. The model's entities and relations are
         those it had.
       rationale:
@@ -2645,6 +2646,7 @@ module ds {
         method: test
         tests:
           tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ARuleReadsTheTypeNamesABehavioursLocalsAndParticipantsNameWithHas
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ABehavioursTypesLeaveOutItsMethodsOwnTemplateParameters
       }
     }
 
