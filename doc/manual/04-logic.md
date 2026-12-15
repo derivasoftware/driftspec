@@ -90,6 +90,10 @@ diagram CL_Shop {
 }
 ```
 
+A broken rule fails the check. A rule that only marks what is still pending is written with
+`severity: warning` in its body: each breach is then `W-RULE-BROKEN`, told the same way, and
+the check passes. A rule with no severity, or `severity: error`, is `E-RULE-BROKEN`.
+
 ## What a relation sees
 
 Each relation starts from some kinds of entity and not from others, and a rule reads exactly

@@ -728,6 +728,7 @@ module ds {
     }
 
     class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)
+      @requirement REQ-01633-1
       @requirement REQ-01630-1
       @requirement REQ-00096-1
       @requirement REQ-00348-1

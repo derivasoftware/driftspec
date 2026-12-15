@@ -1141,4 +1141,32 @@ TEST_F(TestRuleEvaluation, AKindOfARangeThatIsNoKindOfTheLanguageIsNamed) {
   EXPECT_TRUE(messages("E-RULE-BROKEN").empty());  // not evaluated
 }
 
+// DS-1146 (REQ-01633-1): one class every rule below breaks, each rule with the severity written, or none
+std::string kSeverities(const std::string& rules) {
+  return "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n    class A { }\n" + rules + "  }\n}\n";
+}
+std::string severityRule(const std::string& name, const std::string& severity) {
+  return "    rule " + name + " {\n      @requirement REQ-00001-1\n" + (severity.empty() ? "" : "      severity: " + severity + "\n") +
+         "      for class c in p\n      never c is class\n    }\n";
+}
+
+// a broken warning rule is W-RULE-BROKEN, with E-RULE-BROKEN's message; an error rule, or one with no severity, is E-RULE-BROKEN
+TEST_F(TestRuleEvaluation, AWarningRuleIsBrokenAsAWarningAndAnyOtherAsAnError) {
+  load(kSeverities(severityRule("pending", "warning") + severityRule("strict", "error") + severityRule("plain", "")));
+  EXPECT_EQ(messages("W-RULE-BROKEN"), (std::vector<std::string>{"p@m::pending is broken for c = p@m::A"}));
+  const std::vector<std::string> errors = messages("E-RULE-BROKEN");
+  EXPECT_EQ(std::set<std::string>(errors.begin(), errors.end()),
+            (std::set<std::string>{"p@m::plain is broken for c = p@m::A", "p@m::strict is broken for c = p@m::A"}));
+  EXPECT_TRUE(messages("W-FIELD-VALUE").empty());
+  EXPECT_TRUE(messages("W-FIELD-UNKNOWN").empty());
+}
+
+// a severity that is neither error nor warning is W-FIELD-VALUE, and the rule is decided as an error rule
+TEST_F(TestRuleEvaluation, ASeverityThatIsNeitherIsAFieldFindingAndDecidedAsAnError) {
+  load(kSeverities(severityRule("odd", "fatal")));
+  EXPECT_EQ(messages("W-FIELD-VALUE").size(), 1u);
+  EXPECT_EQ(messages("E-RULE-BROKEN"), (std::vector<std::string>{"p@m::odd is broken for c = p@m::A"}));
+  EXPECT_TRUE(messages("W-RULE-BROKEN").empty());
+}
+
 }  // namespace
