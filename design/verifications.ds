@@ -470,6 +470,25 @@ package driftspec {
       tests/system/python/test_identity_core.py::TestIdentityCore::test_the_change_and_the_repository_come_from_fleets_environment
   }
 
+  verification VER-01620-1 {
+    status: draft
+    @constraint CST-01620-1
+    title: System tests confirm the revision-stale job prints each approved artefact changed under its revision with its file and line and the revision to write, passes a design with none, keeps only W-REVISION-STALE, reads each side as committed and not the checkout, and says when the comparison cannot be made
+    method: test
+    text:
+      A stand-in ds answers each case at once; with DS set, as CI's python job sets it, the real ds compares an
+      approved requirement reworded under its revision (stale) and a draft one reworded (not stale).
+    tests:
+      tests/system/python/test_revision_stale.py::TestRevisionStale::test_each_finding_is_printed_with_its_place_in_the_repository_and_the_job_fails
+      tests/system/python/test_revision_stale.py::TestRevisionStale::test_none_passes_and_says_so
+      tests/system/python/test_revision_stale.py::TestRevisionStale::test_only_w_revision_stale_is_this_jobs
+      tests/system/python/test_revision_stale.py::TestRevisionStale::test_the_report_holds_the_findings_as_json
+      tests/system/python/test_revision_stale.py::TestRevisionStale::test_the_committed_design_is_read_not_the_checkout
+      tests/system/python/test_revision_stale.py::TestRevisionStale::test_a_ref_git_does_not_know_cannot_be_compared
+      tests/system/python/test_revision_stale.py::TestRevisionStale::test_a_ds_that_fails_cannot_be_compared
+      tests/system/python/test_revision_stale.py::TestWithTheRealDs::test_an_approved_requirement_reworded_is_stale_and_a_draft_one_is_not
+  }
+
   verification VER-00641-1 {
     status: approved
     @constraint CST-00061-2
@@ -560,6 +579,16 @@ package driftspec {
     method: test
     tests:
       tests/system/ds/test_qualification.cpp::TestQualification.TheCheckSaysHowMuchCoverageIsOpenAndWhereItIsListed
+  }
+
+  verification SVER-01562-1 {
+    status: draft
+    @requirement SREQ-00002-1
+    title: A system test confirms ds check --all tells every break of a rule as its own finding, in text and in --json, where ds check tells ten and counts the rest
+    text: DS-1140. ds is driven from outside over a workspace whose one rule twelve classes break.
+    method: test
+    tests:
+      tests/system/ds/test_qualification.cpp::TestQualification.TheCheckTellsEveryBreakOfARuleWhenAskedForAll
   }
 
   verification SVER-00036-1 {

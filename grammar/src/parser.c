@@ -27870,7 +27870,7 @@ TS_PUBLIC const TSLanguage *tree_sitter_driftspec(void) {
     .metadata = {
       .major_version = 0,
       .minor_version = 3,
-      .patch_version = 117,
+      .patch_version = 118,
     },
   };
   return &language;

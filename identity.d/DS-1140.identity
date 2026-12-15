@@ -1,0 +1,1 @@
+check --help  # --all, every break of a rule its own finding instead of the first ten and a count of the rest (DS-1140)

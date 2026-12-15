@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <functional>
+#include <limits>
 
 #include "drift/ds/model/Metamodel.hpp"
 
@@ -11,13 +12,14 @@ namespace check {
 
 using Bindings = std::vector<const std::string*>;
 
-Evaluator::Evaluator(model::Model& model, const model::Metamodel& metamodel, const Resolver& resolver)
+Evaluator::Evaluator(model::Model& model, const model::Metamodel& metamodel, const Resolver& resolver, bool everyBreach)
     : model_(model),
       metamodel_(metamodel),
       facts_(model, metamodel),
       validator_(metamodel, resolver, facts_),
       strata_(facts_),
-      solver_(facts_) {}
+      solver_(facts_),
+      reportsPerRule_(everyBreach ? std::numeric_limits<std::size_t>::max() : kReportsPerRule) {}
 
 std::string Evaluator::describe(const std::vector<std::pair<std::string, std::string>>& bindings) {
   std::string out;
@@ -524,7 +526,7 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
     const drift::core::finding::Location at = !first.file.empty() ? first : ruleAt;
     model_.breach(id, {named, formula.never ? beyond : std::vector<std::pair<std::string, std::string>>{},
                        at});  // every breach is kept, the findings stop at a few
-    if (++broken > kReportsPerRule) continue;
+    if (++broken > reportsPerRule_) continue;
     std::string message = "is broken";
     if (!named.empty()) message += " for " + describe(named);
     if (formula.never && !beyond.empty()) message += ": " + describe(beyond);
@@ -535,8 +537,8 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
     for (const auto* pairs : {&named, &beyond})  // what breaks it; RuleCheck keeps the declared (DS-1121)
       for (const auto& p : *pairs) found_.back().bound.push_back(p.second);
   }
-  if (broken > kReportsPerRule)
-    report(model::Code::E_RULE_BROKEN, id, "is broken " + std::to_string(broken - kReportsPerRule) + " more times", ruleAt);
+  if (broken > reportsPerRule_)
+    report(model::Code::E_RULE_BROKEN, id, "is broken " + std::to_string(broken - reportsPerRule_) + " more times", ruleAt);
 }
 
 }  // namespace check

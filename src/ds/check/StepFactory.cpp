@@ -20,7 +20,7 @@ std::map<std::string, std::unique_ptr<IStep>> StepFactory::of(Context& context, 
   all.emplace_back(Step::Derivation, std::make_unique<Derivation>(context));
   all.emplace_back(Step::Structure, std::make_unique<StructureCheck>(context));
   all.emplace_back(Step::Dependencies, std::make_unique<DependencyCheck>(context));
-  all.emplace_back(Step::Rules, std::make_unique<RuleCheck>(context));
+  all.emplace_back(Step::Rules, std::make_unique<RuleCheck>(context, selection.everyBreach()));
   all.emplace_back(Step::Failures, std::make_unique<FailureFlow>(context));
   all.emplace_back(Step::Levels, std::make_unique<LevelCoherence>(context));
   all.emplace_back(Step::States, std::make_unique<StateRules>(context));
