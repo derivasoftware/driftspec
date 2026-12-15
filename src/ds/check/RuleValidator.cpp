@@ -6,15 +6,15 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/rules/Solver.hpp"
 #include "drift/ds/check/Facts.hpp"
-#include "drift/ds/check/Solver.hpp"
 #include "drift/ds/model/Spelling.hpp"
 
 namespace drift {
 namespace ds {
 namespace check {
 
-using Form = model::LiteralForm;
+using Form = drift::core::rules::LiteralForm;
 using drift::core::rules::FormulaOf;
 using drift::core::rules::RuleCode;
 
@@ -36,7 +36,7 @@ std::vector<drift::core::finding::Finding> RuleValidator::take() {
 
 // Everything a formula names exists in the metamodel or the model, every definition it applies takes
 // that many arguments, and every variable is bound by a positive literal before anything tests it.
-bool RuleValidator::validate(const std::string& id, const model::Formula& formula,
+bool RuleValidator::validate(const std::string& id, const drift::core::rules::Formula& formula,
                              std::vector<std::pair<std::string, std::string>>& out_resolved) {
   const std::string written = facts_.scopeOf(id);
   bool ok = true;
@@ -62,11 +62,11 @@ bool RuleValidator::validate(const std::string& id, const model::Formula& formul
   }
   const std::vector<std::string> ranged(bound.begin(), bound.end());
   // a where is followed by every claim and every column, so a variable it shares with one of them is used again
-  std::vector<std::vector<model::Literal>> all = formula.claims;
+  std::vector<std::vector<drift::core::rules::Literal>> all = formula.claims;
   std::vector<std::string> named = ranged;
   all.push_back(formula.where);
   for (const auto& column : formula.columns) {
-    if (column.form != model::ColumnForm::Field && column.form != model::ColumnForm::Property)
+    if (column.form != drift::core::rules::ColumnForm::Field && column.form != drift::core::rules::ColumnForm::Property)
       all.push_back(column.body);  // theirs is in the where already
     named.push_back(column.variable);
   }
@@ -75,8 +75,8 @@ bool RuleValidator::validate(const std::string& id, const model::Formula& formul
     for (const auto& column : formula.columns) {
       std::set<std::string> inColumn = bound;
       std::set<std::string> toldInColumn = told;
-      if (column.form != model::ColumnForm::Field &&
-          column.form != model::ColumnForm::Property)  // a field column says what it is in the where
+      if (column.form != drift::core::rules::ColumnForm::Field &&
+          column.form != drift::core::rules::ColumnForm::Property)  // a field column says what it is in the where
         ok = validateBody(id, column.body, usedAgain({formula.where, column.body}, {column.variable}), inColumn, toldInColumn,
                           out_resolved) &&
              ok;
@@ -115,10 +115,10 @@ bool RuleValidator::validate(const std::string& id, const model::Formula& formul
 
 // The pattern a value matches is a string, compiled here once for every binding the solver will test (DS-403); one
 // that does not compile is a finding at the literal, and the formula is not evaluated.
-bool RuleValidator::validatePattern(const std::string& id, const model::Literal& l) {
-  const model::Term& pattern = l.terms[1];
+bool RuleValidator::validatePattern(const std::string& id, const drift::core::rules::Literal& l) {
+  const drift::core::rules::Term& pattern = l.terms[1];
   const std::string& written = pattern.text;
-  if (pattern.kind != model::TermKind::Value || written.size() < 2 || written.front() != '"' || written.back() != '"') {
+  if (pattern.kind != drift::core::rules::TermKind::Value || written.size() < 2 || written.front() != '"' || written.back() != '"') {
     report(RuleCode::Pattern, id, "matches against '" + written + "', which is no string: write the pattern in quotes", l.location);
     return false;
   }
@@ -133,7 +133,7 @@ bool RuleValidator::validatePattern(const std::string& id, const model::Literal&
 
 // has(x.f, v) reads a list of names: a field some kind declares, as none declares it a list, can never hold v among
 // its names (DS-1142); one no kind declares and the design writes is read as written
-bool RuleValidator::validateList(const std::string& id, const model::Literal& l) {
+bool RuleValidator::validateList(const std::string& id, const drift::core::rules::Literal& l) {
   const std::string& field = l.terms[0].field;
   if (!domain_.declares(field) || domain_.isList(field)) return true;
   report(RuleCode::Unknown, id, "reads " + l.terms[0].text + "." + field + " with has, and no kind declares " + field + " a list of names",
@@ -143,15 +143,15 @@ bool RuleValidator::validateList(const std::string& id, const model::Literal& l)
 
 // A relation literal whose end is bound to a kind the relation never leaves or reaches can never match: a rule
 // that rests on it is decided by vacuity, always holding or never broken (DS-213). Reported, not refused.
-void RuleValidator::checkVacuity(const std::string& id, const model::Formula& formula) {
+void RuleValidator::checkVacuity(const std::string& id, const drift::core::rules::Formula& formula) {
   std::map<std::string, std::string> kindOf;  // variable -> the kind its range or a kind literal binds it to, by name
   for (const auto& r : formula.ranges)        // a range over several kinds gives its variable none of them (DS-1143)
     if (r.kinds.size() == 1 && domain_.isKind(r.kinds.front())) kindOf[r.variable] = r.kinds.front();
-  std::vector<const std::vector<model::Literal>*> bodies{&formula.where};
+  std::vector<const std::vector<drift::core::rules::Literal>*> bodies{&formula.where};
   for (const auto& c : formula.claims) bodies.push_back(&c);
-  const auto learn = [&](const std::vector<model::Literal>& body) {
+  const auto learn = [&](const std::vector<drift::core::rules::Literal>& body) {
     for (const auto& l : body)
-      if (l.form == Form::Kind && !l.negated && !l.terms.empty() && l.terms[0].kind == model::TermKind::Variable)
+      if (l.form == Form::Kind && !l.negated && !l.terms.empty() && l.terms[0].kind == drift::core::rules::TermKind::Variable)
         if (domain_.isKind(l.name)) kindOf.emplace(l.terms[0].text, l.name);
   };
   for (const auto* body : bodies) learn(*body);
@@ -159,9 +159,9 @@ void RuleValidator::checkVacuity(const std::string& id, const model::Formula& fo
   const std::size_t together = bodies.size();
   for (const auto& c : formula.cases) bodies.push_back(&c);
   const std::string scope = facts_.scopeOf(id);
-  const auto kindOfTerm = [&](const model::Term& t, std::string* out) {
-    if (t.kind == model::TermKind::Value) return false;
-    if (t.kind == model::TermKind::Variable) {
+  const auto kindOfTerm = [&](const drift::core::rules::Term& t, std::string* out) {
+    if (t.kind == drift::core::rules::TermKind::Value) return false;
+    if (t.kind == drift::core::rules::TermKind::Variable) {
       const auto it = kindOf.find(t.text);
       if (it == kindOf.end()) return false;
       *out = it->second;
@@ -208,14 +208,14 @@ std::string RuleValidator::misspelt(const std::string& field) const {
 
 // A field no kind declares and no entity writes, when it looks like a misspelling, and a value no kind's closed field
 // takes, can never be read (REQ-00752-1)
-bool RuleValidator::validateRead(const std::string& id, const model::Literal& l) {
+bool RuleValidator::validateRead(const std::string& id, const drift::core::rules::Literal& l) {
   bool ok = true;
   const auto tell = [&](const std::string& message) {
     report(RuleCode::Unknown, id, message, l.location);
     ok = false;
   };
   for (const auto& t : l.terms) {
-    if (t.kind != model::TermKind::Variable || (t.field.empty() && t.property != "kind")) continue;
+    if (t.kind != drift::core::rules::TermKind::Variable || (t.field.empty() && t.property != "kind")) continue;
     bool declared = t.field == "name" || t.field == "id";
     bool closed = !declared;                  // every kind that declares the field closes it
     const bool kinds = t.property == "kind";  // kind(x) is one of the language's kinds
@@ -240,7 +240,7 @@ bool RuleValidator::validateRead(const std::string& id, const model::Literal& l)
     }
     if (!closed || (l.form != Form::Equal && l.form != Form::NotEqual)) continue;
     for (const auto& other : l.terms) {
-      if (other.kind != model::TermKind::Value || other.text.size() < 3 || other.text.front() != '"') continue;
+      if (other.kind != drift::core::rules::TermKind::Value || other.text.size() < 3 || other.text.front() != '"') continue;
       const std::string value = other.text.substr(1, other.text.size() - 2);
       const bool can = kinds ? domain_.isKind(value) : values.count(value) > 0;
       if (!can && !facts_.written(t.field, value))  // a value the design writes can be, closed or not
@@ -251,7 +251,7 @@ bool RuleValidator::validateRead(const std::string& id, const model::Literal& l)
   return ok;
 }
 
-std::set<std::string> RuleValidator::usedAgain(const std::vector<std::vector<model::Literal>>& bodies,
+std::set<std::string> RuleValidator::usedAgain(const std::vector<std::vector<drift::core::rules::Literal>>& bodies,
                                                const std::vector<std::string>& named) {
   std::map<std::string, int> uses;  // in how many literals, or as a name of the formula's own
   for (const auto& name : named) ++uses[name];
@@ -259,7 +259,7 @@ std::set<std::string> RuleValidator::usedAgain(const std::vector<std::vector<mod
     for (const auto& l : body) {
       std::set<std::string> here;
       for (const auto& t : l.terms)
-        if (t.kind == model::TermKind::Variable) here.insert(t.text);
+        if (t.kind == drift::core::rules::TermKind::Variable) here.insert(t.text);
       for (const auto& name : here) ++uses[name];
     }
   std::set<std::string> out;
@@ -280,8 +280,8 @@ std::string RuleValidator::declaredElsewhere(const std::string& name) const {
   return out;
 }
 
-bool RuleValidator::validateBody(const std::string& id, const std::vector<model::Literal>& body, const std::set<std::string>& again,
-                                 std::set<std::string>& out_bound, std::set<std::string>& out_told,
+bool RuleValidator::validateBody(const std::string& id, const std::vector<drift::core::rules::Literal>& body,
+                                 const std::set<std::string>& again, std::set<std::string>& out_bound, std::set<std::string>& out_told,
                                  std::vector<std::pair<std::string, std::string>>& out_resolved) {
   bool ok = true;
   const std::string scope = facts_.scopeOf(id);
@@ -317,7 +317,7 @@ bool RuleValidator::validateBody(const std::string& id, const std::vector<model:
     }
     ok = validateRead(id, l) && ok;
     for (const auto& t : l.terms) {
-      if (t.kind != model::TermKind::Entity) continue;
+      if (t.kind != drift::core::rules::TermKind::Entity) continue;
       const std::string entity = names_.resolve(t.text, scope);
       if (entity.empty() || (Facts::idShaped(t.text) && !facts_.declared(entity))) {
         // a name of a spec that was not read: the rule cannot be decided, and says nothing (REQ-00961-1)
@@ -328,21 +328,23 @@ bool RuleValidator::validateBody(const std::string& id, const std::vector<model:
     }
   }
   // safety: what positive literals bind, to a fixpoint; any variable left is never out_bound
-  const auto known = [&](const model::Term& t) { return t.kind != model::TermKind::Variable || out_bound.count(t.text); };
+  const auto known = [&](const drift::core::rules::Term& t) {
+    return t.kind != drift::core::rules::TermKind::Variable || out_bound.count(t.text);
+  };
   // r.status and name(x) read a text: a word that an = compares with one and nothing else uses is no variable, but a
   // text without its quotes (REQ-00750-1)
-  const auto reads = [](const model::Term& t) { return !t.field.empty() || !t.property.empty(); };
+  const auto reads = [](const drift::core::rules::Term& t) { return !t.field.empty() || !t.property.empty(); };
   for (bool changed = true; changed;) {
     changed = false;
     for (const auto& l : body) {
-      if (l.negated || Solver::compares(l.form)) continue;
+      if (l.negated || drift::core::rules::Solver<Facts>::compares(l.form)) continue;
       const bool binds = l.form == Form::Relation || l.form == Form::Kind || l.form == Form::Call || l.form == Form::Arg ||
                          std::any_of(l.terms.begin(), l.terms.end(), known);  // in and = bind one side from the other
       if (!binds) continue;
       const bool text = l.form == Form::Equal && std::any_of(l.terms.begin(), l.terms.end(), reads);
       // name(x) and x.field read what x is bound to and never bind x: the entity comes from a positive literal (DS-403, REQ-00349-1)
       for (const auto& t : l.terms)
-        if (t.kind == model::TermKind::Variable && t.property.empty() && t.field.empty() && (!text || again.count(t.text)) &&
+        if (t.kind == drift::core::rules::TermKind::Variable && t.property.empty() && t.field.empty() && (!text || again.count(t.text)) &&
             out_bound.insert(t.text).second)
           changed = true;
     }

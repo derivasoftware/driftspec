@@ -12,8 +12,8 @@
 
 namespace {
 
+using drift::core::rules::LiteralForm;
 using drift::ds::model::Kind;
-using drift::ds::model::LiteralForm;
 
 /// The model as facts (DS-380): what a rule is evaluated over, read once from the model.
 class TestFacts : public ::testing::Test {
@@ -69,9 +69,9 @@ class TestFacts : public ::testing::Test {
     return up ? *up : "";
   }
 
-  static drift::ds::model::Literal literal(LiteralForm form, const std::string& name, std::vector<drift::ds::model::Term> terms,
-                                           bool negated = false) {
-    drift::ds::model::Literal l;
+  static drift::core::rules::Literal literal(LiteralForm form, const std::string& name, std::vector<drift::core::rules::Term> terms,
+                                             bool negated = false) {
+    drift::core::rules::Literal l;
     l.form = form;
     l.name = name;
     l.terms = std::move(terms);

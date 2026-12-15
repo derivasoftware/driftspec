@@ -16,19 +16,19 @@ using drift::core::parse::TreeReader;
 using drift::core::text::join;
 using parse::Field;
 
-model::Term FormulaBinder::termOf(const drift::core::parse::TreeReader& reader, TSNode node) {
+drift::core::rules::Term FormulaBinder::termOf(const drift::core::parse::TreeReader& reader, TSNode node) {
   const std::string text = reader.textOf(node);
   if (TreeReader::is(node, "field_term"))
-    return {reader.fieldText(node, Field::of), model::TermKind::Variable, reader.fieldText(node, Field::field)};
+    return {reader.fieldText(node, Field::of), drift::core::rules::TermKind::Variable, reader.fieldText(node, Field::field)};
   // name(x), id(x), kind(x): what the entity bound to x is (DS-403)
   if (TreeReader::is(node, "property_term"))
-    return {reader.fieldText(node, Field::of), model::TermKind::Variable, "", reader.fieldText(node, Field::property)};
+    return {reader.fieldText(node, Field::of), drift::core::rules::TermKind::Variable, "", reader.fieldText(node, Field::property)};
   // true and false are constants (DS-617): the word a field holds, as a text compares, so `c.flaky = true` reads
   // `flaky: true`; before, a bare true was a variable and bound to anything
-  if (TreeReader::is(node, "boolean")) return {"\"" + text + "\"", model::TermKind::Value};
-  if (!TreeReader::is(node, "qualified_name")) return {text, model::TermKind::Value};  // a number or a string: a value
+  if (TreeReader::is(node, "boolean")) return {"\"" + text + "\"", drift::core::rules::TermKind::Value};
+  if (!TreeReader::is(node, "qualified_name")) return {text, drift::core::rules::TermKind::Value};  // a number or a string: a value
   // a bare name is a variable; an entity is always written qualified (the form decides, nothing is guessed)
-  return {text, model::Identity(text).isQualified() ? model::TermKind::Entity : model::TermKind::Variable};
+  return {text, model::Identity(text).isQualified() ? drift::core::rules::TermKind::Entity : drift::core::rules::TermKind::Variable};
 }
 
 std::string FormulaBinder::clauseText(const drift::core::parse::TreeReader& reader, TSNode clause) {
@@ -38,46 +38,47 @@ std::string FormulaBinder::clauseText(const drift::core::parse::TreeReader& read
 }
 
 void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out_entity) const {
-  model::Formula formula;
+  drift::core::rules::Formula formula;
   const auto literals = [&](TSNode clause) {
-    std::vector<model::Literal> out;
+    std::vector<drift::core::rules::Literal> out;
     const uint32_t n = ts_node_named_child_count(clause);
     for (uint32_t i = 0; i < n; ++i) {
       TSNode lit = ts_node_named_child(clause, i);
       if (!TreeReader::is(lit, "literal")) continue;
-      model::Literal l;
+      drift::core::rules::Literal l;
       l.negated = !ts_node_is_null(ctx.reader.child(lit, Field::negated));
       l.location = ctx.locationOf(lit);
       TSNode atom = ts_node_named_child(lit, 0);
       if (TreeReader::is(atom, "relation_atom")) {
-        l.form = model::LiteralForm::Relation;
+        l.form = drift::core::rules::LiteralForm::Relation;
         l.name = ctx.reader.fieldText(atom, Field::relation);
         l.terms = {termOf(ctx.reader, ctx.reader.child(atom, Field::left)), termOf(ctx.reader, ctx.reader.child(atom, Field::right))};
       } else if (TreeReader::is(atom, "kind_atom")) {
         l.name = ctx.reader.fieldText(atom, Field::kind);
         // `m is abstract`: a word no kind is named but a flag some kind declares reads the flag (DS-403)
         const bool flag = !ctx.metamodel.specNamed(l.name) && ctx.metamodel.flagNamed(l.name);
-        l.form = flag ? model::LiteralForm::Flag : model::LiteralForm::Kind;
+        l.form = flag ? drift::core::rules::LiteralForm::Flag : drift::core::rules::LiteralForm::Kind;
         l.terms = {termOf(ctx.reader, ctx.reader.child(atom, Field::left))};
       } else if (TreeReader::is(atom, "in_atom")) {
-        l.form = model::LiteralForm::In;
+        l.form = drift::core::rules::LiteralForm::In;
         l.terms = {termOf(ctx.reader, ctx.reader.child(atom, Field::left)), termOf(ctx.reader, ctx.reader.child(atom, Field::right))};
       } else if (TreeReader::is(atom, "compare_atom")) {
-        static const std::map<std::string, model::LiteralForm> kOperators = {
-            {"=", model::LiteralForm::Equal},        {"!=", model::LiteralForm::NotEqual}, {"<", model::LiteralForm::Less},
-            {"<=", model::LiteralForm::LessEqual},   {">", model::LiteralForm::Greater},   {">=", model::LiteralForm::GreaterEqual},
-            {"matches", model::LiteralForm::Matches}};
+        static const std::map<std::string, drift::core::rules::LiteralForm> kOperators = {
+            {"=", drift::core::rules::LiteralForm::Equal},        {"!=", drift::core::rules::LiteralForm::NotEqual},
+            {"<", drift::core::rules::LiteralForm::Less},         {"<=", drift::core::rules::LiteralForm::LessEqual},
+            {">", drift::core::rules::LiteralForm::Greater},      {">=", drift::core::rules::LiteralForm::GreaterEqual},
+            {"matches", drift::core::rules::LiteralForm::Matches}};
         l.form = kOperators.at(ctx.reader.fieldText(atom, Field::operator_));
         l.terms = {termOf(ctx.reader, ctx.reader.child(atom, Field::left)), termOf(ctx.reader, ctx.reader.child(atom, Field::right))};
       } else if (TreeReader::is(atom, "arg_atom")) {
-        l.form = model::LiteralForm::Arg;
+        l.form = drift::core::rules::LiteralForm::Arg;
         l.name = ctx.reader.fieldText(atom, Field::parameter);
         l.terms = {termOf(ctx.reader, ctx.reader.child(atom, Field::call)), termOf(ctx.reader, ctx.reader.child(atom, Field::value))};
       } else if (TreeReader::is(atom, "has_atom")) {  // has(o.types, "dict"): a value among a list field's names (DS-1142)
-        l.form = model::LiteralForm::Has;
+        l.form = drift::core::rules::LiteralForm::Has;
         l.terms = {termOf(ctx.reader, ctx.reader.child(atom, Field::left)), termOf(ctx.reader, ctx.reader.child(atom, Field::right))};
       } else if (TreeReader::is(atom, "call_atom")) {
-        l.form = model::LiteralForm::Call;
+        l.form = drift::core::rules::LiteralForm::Call;
         l.name = ctx.reader.fieldText(atom, Field::definition);
         const uint32_t count = ts_node_child_count(atom);
         for (uint32_t j = 0; j < count; ++j) {
@@ -98,9 +99,9 @@ void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out
     field += (field.empty() ? "" : "; ") + text;
     formula.written.push_back({key, ctx.locationOf(clause), std::move(parts)});
   };
-  const auto placesOf = [](const std::vector<model::Literal>& read) {
+  const auto placesOf = [](const std::vector<drift::core::rules::Literal>& read) {
     std::vector<drift::core::finding::Location> places;
-    for (const model::Literal& l : read) places.push_back(l.location);
+    for (const drift::core::rules::Literal& l : read) places.push_back(l.location);
     return places;
   };
   const uint32_t count = ts_node_child_count(node);
@@ -124,20 +125,22 @@ void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out
     } else if (TreeReader::is(c, "rule_where")) {
       // a where right after a column that reads a variable no range gives says what that variable is, and keeps the rows
       // it finds nothing for (REQ-00754-1); any other where filters the rows
-      std::vector<model::Literal> where = literals(c);
+      std::vector<drift::core::rules::Literal> where = literals(c);
       const TSNode before = ts_node_prev_named_sibling(c);
       // only a where on the column's own line is the column's; one on the line under it filters the table (the Owner)
       const bool afterColumn = !ts_node_is_null(before) && TreeReader::is(before, "column") && !formula.columns.empty() &&
                                ts_node_start_point(c).row == ts_node_end_point(before).row;
       const std::string& read = afterColumn ? formula.columns.back().variable : out_entity.id;
       const bool ranged =
-          std::any_of(formula.ranges.begin(), formula.ranges.end(), [&](const model::Range& r) { return r.variable == read; });
-      const bool said = std::any_of(where.begin(), where.end(), [&](const model::Literal& l) {
-        return std::any_of(l.terms.begin(), l.terms.end(),
-                           [&](const model::Term& t) { return t.kind == model::TermKind::Variable && t.text == read; });
+          std::any_of(formula.ranges.begin(), formula.ranges.end(), [&](const drift::core::rules::Range& r) { return r.variable == read; });
+      const bool said = std::any_of(where.begin(), where.end(), [&](const drift::core::rules::Literal& l) {
+        return std::any_of(l.terms.begin(), l.terms.end(), [&](const drift::core::rules::Term& t) {
+          return t.kind == drift::core::rules::TermKind::Variable && t.text == read;
+        });
       });
       if (afterColumn && !ranged && said &&
-          (formula.columns.back().form == model::ColumnForm::Field || formula.columns.back().form == model::ColumnForm::Property))
+          (formula.columns.back().form == drift::core::rules::ColumnForm::Field ||
+           formula.columns.back().form == drift::core::rules::ColumnForm::Property))
         formula.columns.back().body = where;
       else
         formula.filter.insert(formula.filter.end(), where.begin(), where.end());
@@ -149,23 +152,23 @@ void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out
       append(formula.never ? "never" : "holds", clauseText(ctx.reader, c), c, placesOf(formula.claims.back()));
     } else if (TreeReader::is(c, "column")) {
       TSNode what = ts_node_named_child(c, ts_node_named_child_count(c) - 1);
-      model::Column column;
+      drift::core::rules::TableColumn column;
       column.name = ctx.reader.fieldText(c, Field::name);
       column.location = ctx.locationOf(c);
       if (TreeReader::is(what, "column_field")) {
-        column.form = model::ColumnForm::Field;
+        column.form = drift::core::rules::ColumnForm::Field;
         column.variable = ctx.reader.fieldText(what, Field::of);
         column.field = ctx.reader.fieldText(what, Field::field);
       } else if (TreeReader::is(what, "property_term")) {  // kind(r), id(r), name(r): the terms a rule reads (DS-437)
-        column.form = model::ColumnForm::Property;
+        column.form = drift::core::rules::ColumnForm::Property;
         column.variable = ctx.reader.fieldText(what, Field::of);
         column.property = ctx.reader.fieldText(what, Field::property);
       } else if (TreeReader::is(what, "column_related")) {
-        column.form = model::ColumnForm::Related;
+        column.form = drift::core::rules::ColumnForm::Related;
         column.variable = ctx.reader.fieldText(what, Field::show);
         column.body = literals(what);
       } else {
-        column.form = model::ColumnForm::Holds;
+        column.form = drift::core::rules::ColumnForm::Holds;
         column.body = literals(what);
       }
       formula.columns.push_back(column);
@@ -179,40 +182,44 @@ void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out
   // a definition's parameters, as a names field reads back: what ds export writes of it (DS-960)
   if (!formula.parameters.empty()) out_entity.fields["parameters"] = join(formula.parameters, ", ");
   // a filter that uses a variable a column's where says needs that where with it: the rows are filtered by both
-  const auto uses = [](const std::vector<model::Literal>& body, const std::string& variable) {
-    return std::any_of(body.begin(), body.end(), [&](const model::Literal& l) {
-      return std::any_of(l.terms.begin(), l.terms.end(),
-                         [&](const model::Term& t) { return t.kind == model::TermKind::Variable && t.text == variable; });
+  const auto uses = [](const std::vector<drift::core::rules::Literal>& body, const std::string& variable) {
+    return std::any_of(body.begin(), body.end(), [&](const drift::core::rules::Literal& l) {
+      return std::any_of(l.terms.begin(), l.terms.end(), [&](const drift::core::rules::Term& t) {
+        return t.kind == drift::core::rules::TermKind::Variable && t.text == variable;
+      });
     });
   };
   const auto ranged = [&](const std::string& variable) {
-    return std::any_of(formula.ranges.begin(), formula.ranges.end(), [&](const model::Range& r) { return r.variable == variable; });
+    return std::any_of(formula.ranges.begin(), formula.ranges.end(),
+                       [&](const drift::core::rules::Range& r) { return r.variable == variable; });
   };
   // columns whose wheres wait for each other's variable are solved together, as a filter
-  std::vector<model::Column*> waiting;
+  std::vector<drift::core::rules::TableColumn*> waiting;
   for (auto& column : formula.columns)
-    if (!column.body.empty() && (column.form == model::ColumnForm::Field || column.form == model::ColumnForm::Property))
+    if (!column.body.empty() &&
+        (column.form == drift::core::rules::ColumnForm::Field || column.form == drift::core::rules::ColumnForm::Property))
       waiting.push_back(&column);
   for (bool found = true; found;) {
-    const auto ready = std::find_if(waiting.begin(), waiting.end(), [&](const model::Column* column) {
-      return std::none_of(waiting.begin(), waiting.end(),
-                          [&](const model::Column* other) { return other != column && uses(column->body, other->variable); });
+    const auto ready = std::find_if(waiting.begin(), waiting.end(), [&](const drift::core::rules::TableColumn* column) {
+      return std::none_of(waiting.begin(), waiting.end(), [&](const drift::core::rules::TableColumn* other) {
+        return other != column && uses(column->body, other->variable);
+      });
     });
     found = ready != waiting.end();
     if (found) waiting.erase(ready);
   }
-  for (model::Column* column : waiting) {
+  for (drift::core::rules::TableColumn* column : waiting) {
     formula.filter.insert(formula.filter.end(), column->body.begin(), column->body.end());
     column->body.clear();
   }
   for (bool changed = true; changed;) {
     changed = false;
     for (auto& column : formula.columns) {
-      if (column.form != model::ColumnForm::Field && column.form != model::ColumnForm::Property) continue;
+      if (column.form != drift::core::rules::ColumnForm::Field && column.form != drift::core::rules::ColumnForm::Property) continue;
       bool shared = false;
       for (const auto& l : column.body)
         for (const auto& t : l.terms)
-          shared = shared || (t.kind == model::TermKind::Variable && !ranged(t.text) && uses(formula.filter, t.text));
+          shared = shared || (t.kind == drift::core::rules::TermKind::Variable && !ranged(t.text) && uses(formula.filter, t.text));
       if (!shared) continue;
       formula.filter.insert(formula.filter.end(), column.body.begin(), column.body.end());
       column.body.clear();

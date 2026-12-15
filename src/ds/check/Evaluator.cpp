@@ -5,7 +5,6 @@
 #include <limits>
 #include <utility>
 
-#include "drift/ds/check/CoreFormula.hpp"
 #include "drift/ds/check/DsChecks.hpp"
 #include "drift/ds/check/SeamFactory.hpp"
 #include "drift/ds/model/Metamodel.hpp"
@@ -28,8 +27,8 @@ Evaluator::Evaluator(model::Model& model, const model::Metamodel& metamodel, con
       checks_(DsChecks::of(metamodel)),
       output_(SeamFactory::output(model)),
       validator_(*domain_, *names_, *places_, facts_, checks_),
-      strata_(facts_),
-      solver_(facts_),
+      strata_(facts_, model.formulas()),
+      solver_(facts_, "message"),  // the kind of DriftSpec's calls an arg literal reads
       reportsPerRule_(everyBreach ? std::numeric_limits<std::size_t>::max() : kReportsPerRule) {}
 
 std::string Evaluator::describe(const std::vector<std::pair<std::string, std::string>>& bindings) {
@@ -47,7 +46,8 @@ std::vector<drift::core::finding::Finding> Evaluator::run() {
   if (facts_.formulas().empty()) return {};
   nameEntities();
   facts_.index();
-  for (const auto& f : facts_.formulas()) variables_.emplace(f.first, Variables(f.second));  // their slots, once (DS-381)
+  for (const auto& f : facts_.formulas())
+    variables_.emplace(f.first, drift::core::rules::Variables(f.second));  // their slots, once (DS-381)
   for (const auto& f : facts_.formulas()) {
     std::vector<std::pair<std::string, std::string>> resolved;
     if (!validator_.validate(f.first, f.second, resolved)) invalid_.insert(f.first);
@@ -71,30 +71,31 @@ std::vector<drift::core::finding::Finding> Evaluator::run() {
 // An artefact and a top-level package have an identity of one word, which reads as a variable: here the word becomes what it
 // names (REQ-00751-1)
 void Evaluator::nameEntities() {
-  std::map<std::string, model::Formula> formulas = facts_.formulas();
+  std::map<std::string, drift::core::rules::Formula> formulas = facts_.formulas();
   for (auto& pair : formulas) {
-    model::Formula& f = pair.second;
-    std::vector<std::vector<model::Literal>*> bodies{&f.where};   // what is written, each once
-    std::vector<std::vector<model::Literal>*> copies{&f.filter};  // and the parts of a table's where kept apart (REQ-00754-1)
+    drift::core::rules::Formula& f = pair.second;
+    std::vector<std::vector<drift::core::rules::Literal>*> bodies{&f.where};   // what is written, each once
+    std::vector<std::vector<drift::core::rules::Literal>*> copies{&f.filter};  // and the parts of a table's where kept apart (REQ-00754-1)
     for (auto& c : f.claims) bodies.push_back(&c);
     for (auto& c : f.cases) bodies.push_back(&c);
     std::set<std::string> own(f.parameters.begin(), f.parameters.end());  // the formula's own variables
     for (const auto& r : f.ranges) own.insert(r.variable);
     for (auto& c : f.columns) {
       own.insert(c.variable);
-      (c.form == model::ColumnForm::Field || c.form == model::ColumnForm::Property ? copies : bodies).push_back(&c.body);
+      (c.form == drift::core::rules::ColumnForm::Field || c.form == drift::core::rules::ColumnForm::Property ? copies : bodies)
+          .push_back(&c.body);
     }
     // in how many literals a word stands: of one case, each being alone, and of all the rest together
-    const auto count = [](const std::vector<model::Literal>& body, std::map<std::string, int>& uses) {
+    const auto count = [](const std::vector<drift::core::rules::Literal>& body, std::map<std::string, int>& uses) {
       for (const auto& l : body) {
         std::set<std::string> here;
         for (const auto& t : l.terms)
-          if (t.kind == model::TermKind::Variable) here.insert(t.text);
+          if (t.kind == drift::core::rules::TermKind::Variable) here.insert(t.text);
         for (const auto& word : here) ++uses[word];
       }
     };
     std::map<std::string, int> together;
-    std::map<const std::vector<model::Literal>*, std::map<std::string, int>> alone;
+    std::map<const std::vector<drift::core::rules::Literal>*, std::map<std::string, int>> alone;
     for (const auto& c : f.cases) count(c, alone[&c]);
     for (const auto* body : bodies)
       if (!alone.count(body)) count(*body, together);
@@ -105,26 +106,26 @@ void Evaluator::nameEntities() {
       std::map<std::string, int>& uses = apart == alone.end() ? together : apart->second;
       for (auto& l : *body)
         for (auto& t : l.terms) {
-          if (t.kind != model::TermKind::Variable || !t.field.empty() || !t.property.empty() || own.count(t.text)) continue;
+          if (t.kind != drift::core::rules::TermKind::Variable || !t.field.empty() || !t.property.empty() || own.count(t.text)) continue;
           const model::Entity* e = model_.find(t.text);
           const bool declared = e && !e->expected;
           // an id is the artefact wherever it stands, one nothing declares too: the validator tells that one
           static const std::string none;
           const std::string& kind = declared ? metamodel_.nameOf(e->kind) : none;  // the model's, until T4-2 reads the facts
           const bool id = Facts::idShaped(t.text) || (declared && domain_->isConstantKind(kind));
-          const bool takes =
-              l.form == model::LiteralForm::Relation || l.form == model::LiteralForm::In || l.form == model::LiteralForm::Call;
-          const bool compared = l.form == model::LiteralForm::Equal || l.form == model::LiteralForm::NotEqual;
-          const bool reads =
-              std::any_of(l.terms.begin(), l.terms.end(), [](const model::Term& o) { return !o.field.empty() || !o.property.empty(); });
+          const bool takes = l.form == drift::core::rules::LiteralForm::Relation || l.form == drift::core::rules::LiteralForm::In ||
+                             l.form == drift::core::rules::LiteralForm::Call;
+          const bool compared = l.form == drift::core::rules::LiteralForm::Equal || l.form == drift::core::rules::LiteralForm::NotEqual;
+          const bool reads = std::any_of(l.terms.begin(), l.terms.end(),
+                                         [](const drift::core::rules::Term& o) { return !o.field.empty() || !o.property.empty(); });
           if (!(takes || (id && compared && !reads))) continue;
           // a package's name used in two literals is a variable
           if (!id && !(declared && domain_->isNamespaceKind(kind) && uses[t.text] == 1)) continue;
-          t.kind = model::TermKind::Entity;
+          t.kind = drift::core::rules::TermKind::Entity;
           changed = true;
         }
     }
-    if (changed) output_->restate(pair.first, CoreFormula::toCore(f));
+    if (changed) output_->restate(pair.first, f);
   }
 }
 
@@ -156,11 +157,11 @@ void Evaluator::reachFixpoint(const std::vector<std::string>& definitions) {
     for (const auto& d : definitions) {
       for (const auto& c : facts_.formulas().at(d).cases)
         for (std::size_t i = 0; i < c.size(); ++i) {
-          if (c[i].negated || c[i].form != model::LiteralForm::Call) continue;
+          if (c[i].negated || c[i].form != drift::core::rules::LiteralForm::Call) continue;
           const std::string callee = facts_.definitionOf(d, c[i].name);
           const auto end = to.find(callee);
           if (end == to.end() || from[callee] == end->second) continue;
-          const FreshRows fresh{i, from[callee], end->second};
+          const drift::core::rules::FreshRows fresh{i, from[callee], end->second};
           deriveCase(d, c, &fresh);
         }
     }
@@ -169,17 +170,18 @@ void Evaluator::reachFixpoint(const std::vector<std::string>& definitions) {
   }
 }
 
-void Evaluator::deriveCase(const std::string& d, const std::vector<model::Literal>& body, const FreshRows* fresh) {
-  const Variables& variables = variables_.at(d);
+void Evaluator::deriveCase(const std::string& d, const std::vector<drift::core::rules::Literal>& body,
+                           const drift::core::rules::FreshRows* fresh) {
+  const drift::core::rules::Variables& variables = variables_.at(d);
   std::vector<int> parameters;  // what a tuple is made of: one answer for each is enough
   for (const auto& p : facts_.formulas().at(d).parameters) parameters.push_back(variables.slotOf(p));
-  DistinctAnswers answers(parameters);
+  drift::core::rules::DistinctAnswers answers(parameters);
   solver_.solveDistinct(d, body, variables, answers, fresh);
   // each answer's parameters, where the solve kept them, in the order it found them (DS-885)
   facts_.deriveRows(d, answers.size() ? answers.row(0) : nullptr, answers.size(), parameters.size());
 }
 
-bool Evaluator::claimDrives(const std::string& id, const model::Formula& formula) const {
+bool Evaluator::claimDrives(const std::string& id, const drift::core::rules::Formula& formula) const {
   // walking the ranges binds their product; the claim's side starts from its fewest facts (DS-707)
   double walked = 1;
   for (const auto& r : formula.ranges) {
@@ -190,13 +192,13 @@ bool Evaluator::claimDrives(const std::string& id, const model::Formula& formula
     walked *= static_cast<double>(!scope.empty() ? facts_.ofKindIn(r.kinds.front(), scope).size() : facts_.ofKind(r.kinds.front()).size());
   }
   double fewest = -1;
-  const auto consider = [&](const std::vector<model::Literal>& body) {
+  const auto consider = [&](const std::vector<drift::core::rules::Literal>& body) {
     for (const auto& l : body) {
       if (l.negated) continue;
       double n = -1;
-      if (l.form == model::LiteralForm::Relation) {
+      if (l.form == drift::core::rules::LiteralForm::Relation) {
         n = static_cast<double>(facts_.pairs(facts_.relationIndex(l.name)));
-      } else if (l.form == model::LiteralForm::Call) {
+      } else if (l.form == drift::core::rules::LiteralForm::Call) {
         const std::string* definition = facts_.constantOf(id, "call:" + l.name);
         const auto* ext = facts_.derived(definition ? *definition : std::string());
         n = ext ? static_cast<double>(ext->size()) : 0;
@@ -209,24 +211,25 @@ bool Evaluator::claimDrives(const std::string& id, const model::Formula& formula
   return fewest >= 0 && fewest < walked;
 }
 
-std::vector<Bindings> Evaluator::breakers(const std::string& id, const model::Formula& formula, const Variables& variables) {
+std::vector<Bindings> Evaluator::breakers(const std::string& id, const drift::core::rules::Formula& formula,
+                                          const drift::core::rules::Variables& variables) {
   // the body: each range as the kind it ranges over, the where, the claim; a range's scope is tested on each answer
   auto made = drives_.find(id);
   if (made == drives_.end()) {
-    std::vector<model::Literal> body;
+    std::vector<drift::core::rules::Literal> body;
     for (const auto& r : formula.ranges) {
-      model::Literal kind;
-      kind.form = model::LiteralForm::Kind;
+      drift::core::rules::Literal kind;
+      kind.form = drift::core::rules::LiteralForm::Kind;
       kind.name = r.kinds.front();  // one kind: a range over several is walked, never driven (claimDrives)
-      model::Term term;
+      drift::core::rules::Term term;
       term.text = r.variable;
-      term.kind = model::TermKind::Variable;
+      term.kind = drift::core::rules::TermKind::Variable;
       kind.terms.push_back(term);
       body.push_back(kind);
     }
     body.insert(body.end(), formula.where.begin(), formula.where.end());
     body.insert(body.end(), formula.claims.front().begin(), formula.claims.front().end());
-    model::Formula drive;
+    drift::core::rules::Formula drive;
     drive.where = std::move(body);
     made = drives_.emplace(id, std::move(drive)).first;
   }
@@ -235,7 +238,7 @@ std::vector<Bindings> Evaluator::breakers(const std::string& id, const model::Fo
   for (const auto& r : formula.ranges) subject[variables.slotOf(r.variable)] = true;
   for (const auto& l : formula.where)
     for (const auto& t : l.terms)
-      if (t.kind == model::TermKind::Variable && variables.slotOf(t.text) >= 0) subject[variables.slotOf(t.text)] = true;
+      if (t.kind == drift::core::rules::TermKind::Variable && variables.slotOf(t.text) >= 0) subject[variables.slotOf(t.text)] = true;
   std::vector<std::pair<int, std::set<std::string>>> scoped;  // a scoped range: the slot, and what its scope holds
   for (const auto& r : formula.ranges) {
     if (r.scope.empty()) continue;
@@ -269,10 +272,11 @@ bool Evaluator::decided(const std::string& rule) const {
   return !matchesNothing(rule, f->second.where, asked) && !matchesNothing(rule, f->second.claims.front(), asked);
 }
 
-bool Evaluator::matchesNothing(const std::string& owner, const std::vector<model::Literal>& body, std::set<std::string>& asked) const {
+bool Evaluator::matchesNothing(const std::string& owner, const std::vector<drift::core::rules::Literal>& body,
+                               std::set<std::string>& asked) const {
   if (validator_.matchesNothing(body)) return true;
   for (const auto& l : body) {
-    if (l.negated || l.form != model::LiteralForm::Call) continue;
+    if (l.negated || l.form != drift::core::rules::LiteralForm::Call) continue;
     const std::string definition = facts_.definitionOf(owner, l.name);
     const auto f = facts_.formulas().find(definition);
     if (f == facts_.formulas().end() || f->second.cases.empty()) continue;
@@ -285,20 +289,20 @@ bool Evaluator::matchesNothing(const std::string& owner, const std::vector<model
   return false;
 }
 
-const std::vector<const std::string*>* Evaluator::equalTo(const model::Range& range, const std::string& scope,
-                                                          const std::vector<model::Literal>& filter) {
+const std::vector<const std::string*>* Evaluator::equalTo(const drift::core::rules::Range& range, const std::string& scope,
+                                                          const std::vector<drift::core::rules::Literal>& filter) {
   static const std::vector<const std::string*> none;
   for (const auto& l : filter) {
-    if (l.negated || l.form != model::LiteralForm::Equal || l.terms.size() != 2) continue;
+    if (l.negated || l.form != drift::core::rules::LiteralForm::Equal || l.terms.size() != 2) continue;
     for (std::size_t side = 0; side < 2; ++side) {
-      const model::Term& read = l.terms[side];
-      const model::Term& written = l.terms[1 - side];
-      if (read.kind != model::TermKind::Variable || read.text != range.variable || read.field.empty() || !read.property.empty() ||
-          written.kind != model::TermKind::Value)
+      const drift::core::rules::Term& read = l.terms[side];
+      const drift::core::rules::Term& written = l.terms[1 - side];
+      if (read.kind != drift::core::rules::TermKind::Variable || read.text != range.variable || read.field.empty() ||
+          !read.property.empty() || written.kind != drift::core::rules::TermKind::Value)
         continue;
-      // a text, not a number: the two are equal exactly when the field reads as it is written (Solver::compare)
+      // a text, not a number: the two are equal exactly when the field reads as it is written (drift::core::rules::Solver<Facts>::compare)
       double ignored = 0;
-      if (Solver::number(written.text, ignored)) continue;
+      if (drift::core::rules::Solver<Facts>::number(written.text, ignored)) continue;
       std::string kinds;  // the kinds as one key, joined as written (DS-1143)
       for (const std::string& kind : range.kinds) kinds += (kinds.empty() ? "" : "|") + kind;
       const auto key = std::make_tuple(kinds, scope, read.field);
@@ -306,7 +310,7 @@ const std::vector<const std::string*>* Evaluator::equalTo(const model::Range& ra
       if (at == equal_.end()) {
         at = equal_.emplace(key, std::map<std::string, std::vector<const std::string*>>()).first;
         facts_.eachRanged(range, scope, [&](const std::string* entity) {
-          at->second[Solver::asCompared(facts_.fieldOf(*entity, read.field))].push_back(entity);
+          at->second[drift::core::rules::Solver<Facts>::asCompared(facts_.fieldOf(*entity, read.field))].push_back(entity);
         });
       }
       const auto found = at->second.find(written.text);
@@ -316,8 +320,8 @@ const std::vector<const std::string*>* Evaluator::equalTo(const model::Range& ra
   return nullptr;
 }
 
-void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
-  const Variables& variables = variables_.at(id);
+void Evaluator::tabulate(const std::string& id, const drift::core::rules::Formula& formula) {
+  const drift::core::rules::Variables& variables = variables_.at(id);
   const auto order = [&variables](const Bindings& a, const Bindings& b) { return variables.before(a, b); };
   std::set<Bindings, decltype(order)> subjects(order);
   std::function<void(std::size_t, const Bindings&)> range = [&](std::size_t i, const Bindings& b) {
@@ -325,7 +329,7 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
       for (auto& w : solver_.solve(id, formula.filter, variables, b, false)) subjects.insert(std::move(w));
       return;
     }
-    const model::Range& r = formula.ranges[i];
+    const drift::core::rules::Range& r = formula.ranges[i];
     std::string scope;
     if (!r.scope.empty()) facts_.constant(id, r.scope, scope);
     const int slot = variables.slotOf(r.variable);
@@ -345,31 +349,32 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
   // a column that reads x.id where ...: a row for each x it finds, and the row kept when it finds none (REQ-00754-1)
   std::set<int> joined;  // the variables those columns say
   // a column that asks of an x its row did not find has nothing to say
-  const auto missing = [&](const std::vector<model::Literal>& body, const Bindings& subject) {
+  const auto missing = [&](const std::vector<drift::core::rules::Literal>& body, const Bindings& subject) {
     for (const auto& l : body)
       for (const auto& term : l.terms) {
-        const int slot = term.kind == model::TermKind::Variable ? variables.slotOf(term.text) : -1;
+        const int slot = term.kind == drift::core::rules::TermKind::Variable ? variables.slotOf(term.text) : -1;
         if (slot >= 0 && joined.count(slot) && !subject[static_cast<std::size_t>(slot)]) return true;
       }
     return false;
   };
-  std::vector<const model::Column*> pending;
+  std::vector<const drift::core::rules::TableColumn*> pending;
   for (const auto& column : formula.columns)
-    if (!column.body.empty() && (column.form == model::ColumnForm::Field || column.form == model::ColumnForm::Property))
+    if (!column.body.empty() &&
+        (column.form == drift::core::rules::ColumnForm::Field || column.form == drift::core::rules::ColumnForm::Property))
       pending.push_back(&column);
   while (!pending.empty()) {
     // the column whose where uses no variable another one is still to find, in whatever order they are written
-    const auto waits = [&](const model::Column* column) {
-      for (const model::Column* other : pending)
+    const auto waits = [&](const drift::core::rules::TableColumn* column) {
+      for (const drift::core::rules::TableColumn* other : pending)
         if (other != column)
           for (const auto& l : column->body)
             for (const auto& term : l.terms)
-              if (term.kind == model::TermKind::Variable && term.text == other->variable) return true;
+              if (term.kind == drift::core::rules::TermKind::Variable && term.text == other->variable) return true;
       return false;
     };
-    auto next = std::find_if(pending.begin(), pending.end(), [&](const model::Column* column) { return !waits(column); });
+    auto next = std::find_if(pending.begin(), pending.end(), [&](const drift::core::rules::TableColumn* column) { return !waits(column); });
     if (next == pending.end()) next = pending.begin();  // the binder leaves no two that wait for each other
-    const model::Column& column = **next;
+    const drift::core::rules::TableColumn& column = **next;
     pending.erase(next);
     std::set<Bindings, decltype(order)> rows(order);
     for (const auto& subject : subjects) {
@@ -382,7 +387,8 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
     subjects.merge(rows);
     for (const auto& l : column.body)
       for (const auto& term : l.terms)
-        if (term.kind == model::TermKind::Variable && variables.slotOf(term.text) >= 0) joined.insert(variables.slotOf(term.text));
+        if (term.kind == drift::core::rules::TermKind::Variable && variables.slotOf(term.text) >= 0)
+          joined.insert(variables.slotOf(term.text));
   }
   drift::core::rules::Tabulated table;
   for (const auto& column : formula.columns) table.columns.push_back(column.name);
@@ -394,7 +400,7 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
     std::vector<std::string> cells, kinds;
     for (const auto& column : formula.columns) {
       std::string text, kind;
-      if (column.form == model::ColumnForm::Field) {
+      if (column.form == drift::core::rules::ColumnForm::Field) {
         const int slot = variables.slotOf(column.variable);
         const bool bound = slot >= 0 && subject[slot];
         const std::string entity = bound ? *subject[slot] : "";
@@ -406,12 +412,12 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
         } else if (bound) {
           text = facts_.fieldOf(entity, column.field);
         }
-      } else if (column.form == model::ColumnForm::Property) {  // what the entity is, as a rule reads it (DS-437)
+      } else if (column.form == drift::core::rules::ColumnForm::Property) {  // what the entity is, as a rule reads it (DS-437)
         const int slot = variables.slotOf(column.variable);
         if (slot >= 0 && subject[slot]) text = facts_.propertyOf(*subject[slot], column.property);
       } else if (missing(column.body, subject)) {
         text.clear();
-      } else if (column.form == model::ColumnForm::Related) {
+      } else if (column.form == drift::core::rules::ColumnForm::Related) {
         std::set<std::string> seen;
         const int slot = variables.slotOf(column.variable);
         for (const auto& answer : solver_.solve(id, column.body, variables, subject, false)) {
@@ -436,25 +442,25 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
   output_->tabulate(id, std::move(table));
 }
 
-std::string Evaluator::through(const std::string& owner, const std::vector<model::Literal>& claim, const Variables& variables,
-                               const Bindings& answer) const {
+std::string Evaluator::through(const std::string& owner, const std::vector<drift::core::rules::Literal>& claim,
+                               const drift::core::rules::Variables& variables, const Bindings& answer) const {
   std::string out;
   for (const auto& l : claim) {
-    if (l.form != model::LiteralForm::Call || l.negated) continue;
+    if (l.form != drift::core::rules::LiteralForm::Call || l.negated) continue;
     const std::string definition = facts_.definitionOf(owner, l.name);
     const auto f = facts_.formulas().find(definition);
     const auto v = variables_.find(definition);
     if (f == facts_.formulas().end() || v == variables_.end() || f->second.parameters.size() != l.terms.size()) continue;
-    const Variables& inner = v->second;
+    const drift::core::rules::Variables& inner = v->second;
     Bindings seed(inner.size(), nullptr);  // the definition's parameters, as the answer gives its arguments
     bool known = true;
     for (std::size_t i = 0; i < l.terms.size() && known; ++i) {
-      const model::Term& t = l.terms[i];
+      const drift::core::rules::Term& t = l.terms[i];
       const std::string* given = nullptr;
-      if (t.kind == model::TermKind::Variable && t.field.empty() && t.property.empty()) {
+      if (t.kind == drift::core::rules::TermKind::Variable && t.field.empty() && t.property.empty()) {
         const int slot = variables.slotOf(t.text);
         given = slot < 0 ? nullptr : answer[slot];
-      } else if (t.kind == model::TermKind::Entity) {
+      } else if (t.kind == drift::core::rules::TermKind::Entity) {
         given = facts_.constantOf(owner, t.text);
       }
       const int at = inner.slotOf(f->second.parameters[i]);
@@ -476,9 +482,9 @@ std::string Evaluator::through(const std::string& owner, const std::vector<model
   return out;
 }
 
-void Evaluator::evaluateRule(const std::string& id, const model::Formula& formula) {
+void Evaluator::evaluateRule(const std::string& id, const drift::core::rules::Formula& formula) {
   // what the rule speaks of: every entity each range covers, its kind in its scope, the where left aside (DS-271)
-  for (const model::Range& r : formula.ranges) {
+  for (const drift::core::rules::Range& r : formula.ranges) {
     std::string scope;
     if (!r.scope.empty()) facts_.constant(id, r.scope, scope);
     facts_.eachRanged(r, scope, [&](const std::string* entity) { output_->speak(id, *entity); });
@@ -486,7 +492,7 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
   if (formula.claims.size() != 1) return;  // the checker says so (W-RULE-NO-CLAIM)
   const drift::core::finding::Location ruleAt = places_->of(id);
   const auto& claim = formula.claims.front();
-  const Variables& variables = variables_.at(id);
+  const drift::core::rules::Variables& variables = variables_.at(id);
   const auto order = [&variables](const Bindings& a, const Bindings& b) { return variables.before(a, b); };
   // the subjects that break the rule, in the order they are told, each with the never's answer: the claim is tried as each
   // subject is found, so one that keeps the rule is not held (REQ-00757-1)
@@ -507,7 +513,7 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
       for (auto& w : solver_.solve(id, formula.where, variables, b, false)) tryClaim(std::move(w));
       return;
     }
-    const model::Range& r = formula.ranges[i];
+    const drift::core::rules::Range& r = formula.ranges[i];
     std::string scope;
     if (!r.scope.empty()) facts_.constant(id, r.scope, scope);
     const int slot = variables.slotOf(r.variable);
