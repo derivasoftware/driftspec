@@ -63,7 +63,7 @@ TEST_F(TestRuleValidator, AWellFormedRuleResolvesWhatItNames) {
   const drift::ds::check::DsDomain domain(metamodel, facts);
   const drift::ds::check::DsNames names(resolver);
   const drift::ds::check::DsPlaces places(facts);
-  const auto checks = drift::ds::check::dsChecks(metamodel);
+  const auto checks = drift::ds::check::DsChecks::of(metamodel);
   drift::ds::check::RuleValidator validator(domain, names, places, facts, checks);
   drift::ds::model::Formula f;
   f.ranges.push_back({{"class"}, "c", "", {}});
@@ -81,7 +81,7 @@ TEST_F(TestRuleValidator, AnUnknownRelationAndAnUnboundVariableAreFindings) {
   const drift::ds::check::DsDomain domain(metamodel, facts);
   const drift::ds::check::DsNames names(resolver);
   const drift::ds::check::DsPlaces places(facts);
-  const auto checks = drift::ds::check::dsChecks(metamodel);
+  const auto checks = drift::ds::check::DsChecks::of(metamodel);
   drift::ds::check::RuleValidator validator(domain, names, places, facts, checks);
   drift::ds::model::Formula f;
   f.ranges.push_back({{"class"}, "c", "", {}});
@@ -105,7 +105,7 @@ TEST_F(TestRuleValidator, HasReadsAListFieldOrOneNoKindDeclares) {
   const drift::ds::check::DsDomain domain(metamodel, facts);
   const drift::ds::check::DsNames names(resolver);
   const drift::ds::check::DsPlaces places(facts);
-  const auto checks = drift::ds::check::dsChecks(metamodel);
+  const auto checks = drift::ds::check::DsChecks::of(metamodel);
   drift::ds::check::RuleValidator validator(domain, names, places, facts, checks);
   const auto has = [](const std::string& field) {
     drift::ds::model::Term list{"c", drift::ds::model::TermKind::Variable, field};

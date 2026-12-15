@@ -11,7 +11,10 @@ namespace check {
 
 /// DriftSpec's checks lent to the core's rule engine (DS-1201 T4-0): its catalogue, and the code it tells at each place
 /// of the engine that tells a finding, in RuleCode's order.
-drift::core::rules::Checks<model::Code> dsChecks(const model::Metamodel& metamodel);
+class DsChecks {
+ public:
+  static drift::core::rules::Checks<model::Code> of(const model::Metamodel& metamodel);
+};
 
 }  // namespace check
 }  // namespace ds

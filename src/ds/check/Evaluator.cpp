@@ -24,7 +24,7 @@ Evaluator::Evaluator(model::Model& model, const model::Metamodel& metamodel, con
       domain_(metamodel, facts_),
       names_(resolver),
       places_(facts_),
-      checks_(dsChecks(metamodel)),
+      checks_(DsChecks::of(metamodel)),
       output_(model),
       validator_(domain_, names_, places_, facts_, checks_),
       strata_(facts_),

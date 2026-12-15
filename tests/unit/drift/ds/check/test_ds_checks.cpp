@@ -16,7 +16,7 @@ class TestDsChecks : public ::testing::Test {
 
 TEST_F(TestDsChecks, EachPlaceTellsDriftSpecsCodeWithItsSeverity) {
   using drift::core::rules::RuleCode;
-  const auto checks = drift::ds::check::dsChecks(metamodel);
+  const auto checks = drift::ds::check::DsChecks::of(metamodel);
   const std::pair<RuleCode, const char*> expected[] = {{RuleCode::Unknown, "E-RULE-UNKNOWN"},
                                                        {RuleCode::Arity, "E-RULE-ARITY"},
                                                        {RuleCode::Unsafe, "E-RULE-UNSAFE"},
