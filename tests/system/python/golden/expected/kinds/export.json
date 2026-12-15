@@ -655,6 +655,7 @@
       "expected": false,
       "fields": {
         "type": "Console",
+        "types": "Console",
         "visibility": "-"
       },
       "flags": [
@@ -685,6 +686,7 @@
         ],
         "params": "text: std::string",
         "returns": "void",
+        "types": "std::string, void",
         "visibility": "-"
       },
       "flags": [],
@@ -706,6 +708,7 @@
       "expected": false,
       "fields": {
         "type": "core::Greeter",
+        "types": "core::Greeter",
         "visibility": "-"
       },
       "flags": [
@@ -736,6 +739,7 @@
         ],
         "params": "greeting: core::Greeting",
         "returns": "void",
+        "types": "core::Greeting, void",
         "visibility": "-"
       },
       "flags": [],
@@ -764,6 +768,7 @@
         ],
         "params": "name: std::string",
         "returns": "int",
+        "types": "std::string, int",
         "visibility": "+"
       },
       "flags": [],
@@ -1037,6 +1042,7 @@
       "expected": false,
       "fields": {
         "type": "bool",
+        "types": "bool",
         "visibility": "-"
       },
       "flags": [
@@ -1067,6 +1073,7 @@
         ],
         "params": "text: std::string",
         "returns": "void",
+        "types": "std::string, void",
         "visibility": "#"
       },
       "flags": [],
@@ -1095,6 +1102,7 @@
         ],
         "params": "argv: std::vector<std::string>",
         "returns": "int",
+        "types": "std::vector, std::string, int",
         "visibility": "+"
       },
       "flags": [],
@@ -1315,6 +1323,7 @@
         ],
         "params": "text: std::string",
         "returns": "std::string",
+        "types": "std::string",
         "visibility": "+"
       },
       "flags": [],
@@ -1336,6 +1345,7 @@
       "expected": false,
       "fields": {
         "type": "std::string",
+        "types": "std::string",
         "visibility": "-"
       },
       "flags": [
@@ -1386,6 +1396,7 @@
         ],
         "params": "greeting: Greeting",
         "returns": "void",
+        "types": "Greeting, void",
         "visibility": "+"
       },
       "flags": [],
@@ -1414,6 +1425,7 @@
         ],
         "params": "text: std::string",
         "returns": "void",
+        "types": "std::string, void",
         "visibility": "#"
       },
       "flags": [
@@ -1464,6 +1476,7 @@
         ],
         "params": "text: std::string",
         "returns": "std::string",
+        "types": "std::string",
         "visibility": "+"
       },
       "flags": [],
@@ -1503,6 +1516,7 @@
       "expected": false,
       "fields": {
         "type": "GreetingCache",
+        "types": "GreetingCache",
         "visibility": "-"
       },
       "flags": [
@@ -1533,6 +1547,7 @@
         ],
         "params": "name: std::string",
         "returns": "std::string",
+        "types": "std::string",
         "visibility": "-"
       },
       "flags": [],
@@ -1561,6 +1576,7 @@
         ],
         "params": "name: std::string",
         "returns": "Greeting",
+        "types": "std::string, Greeting",
         "visibility": "+"
       },
       "flags": [],
@@ -1658,6 +1674,7 @@
       "expected": false,
       "fields": {
         "type": "std::vector<Greeting>",
+        "types": "std::vector, Greeting",
         "visibility": "-"
       },
       "flags": [
@@ -1682,6 +1699,7 @@
       "expected": false,
       "fields": {
         "type": "Locale",
+        "types": "Locale",
         "visibility": "-"
       },
       "flags": [
@@ -1705,6 +1723,7 @@
       "expected": false,
       "fields": {
         "type": "Style",
+        "types": "Style",
         "visibility": "-"
       },
       "flags": [
@@ -1735,6 +1754,7 @@
         ],
         "params": "name: std::string",
         "returns": "bool",
+        "types": "std::string, bool",
         "visibility": "+"
       },
       "flags": [],
@@ -1778,6 +1798,7 @@
       "expected": false,
       "fields": {
         "type": "std::string",
+        "types": "std::string",
         "visibility": "+"
       },
       "flags": [
@@ -1819,6 +1840,7 @@
       "expected": false,
       "fields": {
         "type": "std::map<std::string, Greeting>",
+        "types": "std::map, std::string, Greeting",
         "visibility": "-"
       },
       "flags": [
@@ -1850,6 +1872,7 @@
         ],
         "params": "name: std::string",
         "returns": "std::optional<Greeting>",
+        "types": "std::string, std::optional, Greeting",
         "visibility": "+"
       },
       "flags": [],
@@ -1878,6 +1901,7 @@
         ],
         "params": "greeting: Greeting",
         "returns": "void",
+        "types": "Greeting, void",
         "visibility": "+"
       },
       "flags": [],
@@ -1921,6 +1945,7 @@
       "expected": false,
       "fields": {
         "type": "std::string",
+        "types": "std::string",
         "visibility": "+"
       },
       "flags": [
@@ -1944,6 +1969,7 @@
       "expected": false,
       "fields": {
         "type": "std::string",
+        "types": "std::string",
         "visibility": "+"
       },
       "flags": [
@@ -1994,6 +2020,7 @@
         ],
         "params": "text: std::string",
         "returns": "std::string",
+        "types": "std::string",
         "visibility": "+"
       },
       "flags": [
@@ -2055,6 +2082,7 @@
       "expected": false,
       "fields": {
         "type": "int",
+        "types": "int",
         "visibility": "+"
       },
       "flags": [
@@ -2085,6 +2113,7 @@
         ],
         "params": "text: std::string",
         "returns": "void",
+        "types": "std::string, void",
         "visibility": "#"
       },
       "flags": [],
@@ -2131,6 +2160,7 @@
         ],
         "params": "name: std::string",
         "returns": "core::Greeting",
+        "types": "std::string, core::Greeting",
         "visibility": "+"
       },
       "flags": [],
@@ -2305,6 +2335,7 @@
       "expected": false,
       "fields": {
         "type": "core::Greeter",
+        "types": "core::Greeter",
         "visibility": "-"
       },
       "flags": [
@@ -2335,6 +2366,7 @@
         ],
         "params": "reason: std::string",
         "returns": "void",
+        "types": "std::string, void",
         "visibility": "-"
       },
       "flags": [],
@@ -2356,6 +2388,7 @@
       "expected": false,
       "fields": {
         "type": "Response",
+        "types": "Response",
         "visibility": "-"
       },
       "flags": [
@@ -2411,7 +2444,8 @@
         ],
         "params": "name: string",
         "returns": "core::Greeting",
-        "stdout": "Greeting.text"
+        "stdout": "Greeting.text",
+        "types": "string, core::Greeting"
       },
       "flags": [],
       "id": "hola@shell::greet",
@@ -2558,7 +2592,8 @@
           }
         ],
         "params": "name: string",
-        "returns": "core::Greeting"
+        "returns": "core::Greeting",
+        "types": "string, core::Greeting"
       },
       "flags": [],
       "id": "hola@web::greet",
@@ -3422,6 +3457,13 @@
             "values": []
           },
           {
+            "meaning": "every type name its parameters and what it gives back name, declared or not, once each",
+            "name": "types",
+            "source": "derived",
+            "type": "names",
+            "values": []
+          },
+          {
             "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none",
             "name": "fails",
             "source": "syntax",
@@ -3631,6 +3673,13 @@
             "values": []
           },
           {
+            "meaning": "every type name its parameters and what it gives back name, declared or not, once each",
+            "name": "types",
+            "source": "derived",
+            "type": "names",
+            "values": []
+          },
+          {
             "meaning": "- when private to its parent, + otherwise",
             "name": "visibility",
             "source": "syntax",
@@ -3697,6 +3746,13 @@
             "name": "returns",
             "source": "syntax",
             "type": "type",
+            "values": []
+          },
+          {
+            "meaning": "every type name its parameters and what it gives back name, declared or not, once each",
+            "name": "types",
+            "source": "derived",
+            "type": "names",
             "values": []
           },
           {
@@ -3768,6 +3824,13 @@
             "values": []
           },
           {
+            "meaning": "every type name its type names, declared or not, once each",
+            "name": "types",
+            "source": "derived",
+            "type": "names",
+            "values": []
+          },
+          {
             "meaning": "- when private to its parent, + otherwise",
             "name": "visibility",
             "source": "syntax",
@@ -3827,6 +3890,13 @@
             "name": "returns",
             "source": "syntax",
             "type": "type",
+            "values": []
+          },
+          {
+            "meaning": "every type name its parameters and what it gives back name, declared or not, once each",
+            "name": "types",
+            "source": "derived",
+            "type": "names",
             "values": []
           },
           {

@@ -82,4 +82,13 @@ TEST_F(TestTypeBinder, EveryNameOfATypeIsAReferenceAndAParameterIsNone) {
   EXPECT_EQ(notes.references[0].multiplicity, "1");  // an ownership without one holds one
 }
 
+// the names a type writes, as the references read them, once each and in order, the holder's parameters left out (DS-1142)
+TEST_F(TestTypeBinder, ATypesNamesAreEachNameItWritesOnceAndNoParameter) {
+  std::vector<std::string> named;
+  drift::ds::bind::TypeBinder::names("list[dict]", {}, named);
+  drift::ds::bind::TypeBinder::names("dict[str, Link]", {}, named);
+  drift::ds::bind::TypeBinder::names("Stock<T>", {"T"}, named);
+  EXPECT_EQ(named, (std::vector<std::string>{"list", "dict", "str", "Link", "Stock"}));
+}
+
 }  // namespace

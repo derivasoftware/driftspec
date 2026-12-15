@@ -1441,7 +1441,8 @@ module ds {
     enum LiteralForm {                       // how a literal of a rule reads (DS-94)
       @requirement REQ-00095-2
       @requirement REQ-00196-1
-      Relation, Kind, In, Equal, NotEqual, Less, LessEqual, Greater, GreaterEqual, Call, Arg, Matches, Flag
+      @requirement REQ-01629-1
+      Relation, Kind, In, Equal, NotEqual, Less, LessEqual, Greater, GreaterEqual, Call, Arg, Matches, Flag, Has
     }
 
     enum TermKind {                          // what a term is, one of the three (DS-347)

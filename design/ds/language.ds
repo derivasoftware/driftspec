@@ -2596,6 +2596,34 @@ module ds {
       }
     }
 
+    requirement REQ-01629-1 {
+      tags: language, logic, rules, check
+      status: draft
+      @refines REQ-00095-2
+      title: A rule shall read every type name a signature or an attribute's type names, declared or not, with has(x.types, v)
+      text:
+        An operation, a method, a function and an operator keep in a derived field, types, each name their
+        parameters' types and what they give back name, and an attribute each name its type names, declared or not,
+        once each and in the order written, as the references read them: links(id: str) -> list[dict] has types
+        str, list, dict. has(x.f, v) holds when the list field f of what x is bound to holds v among its names, each
+        compared whole. It tests what a positive literal binds and binds nothing; a field some kind declares, and
+        none as a list, is E-RULE-UNKNOWN, and no definition takes the name has (E-RULE-RESERVED). The model's
+        entities and relations are those it had: a name nothing declares is related to nothing.
+      rationale:
+        DS-1142, from BOK-GAPS item 13 (designing iris with the Owner, 2026-12-12): a relation reaches only what the
+        design declares, so "an interface gives back values of the domain, not dict" could not be said, and iris's
+        ILinks, IRelations, IDiscussion and IPeople gave back dict unseen. code-f3, 2026-12-15: option 1 of the plan,
+        a derived field and has(); a sequence's locals are left for a card of their own.
+      verification VER-01629-1 {
+        status: draft
+        title: Integration tests confirm a rule reads with has every type name a parameter, a return and an attribute name, inside brackets and not as part of another name, and that has reads a list, binds nothing and is no definition's name
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ARuleReadsEveryTypeNameASignatureNamesWithHas
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.HasReadsAListOfWhatAPositiveLiteralBindsAndNoDefinitionTakesItsName
+      }
+    }
+
     requirement REQ-01630-1 {
       tags: language, logic, rules, check
       status: draft

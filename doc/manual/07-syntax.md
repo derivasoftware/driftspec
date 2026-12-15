@@ -205,7 +205,7 @@ rule_never ::= "never" literals
 definition ::= "definition" name "(" name ("," name)* ")" "{" (field | annotation | definition_case)* "}"
 definition_case ::= "if" literals
 literals ::= literal ("," literal)*
-literal ::= "not"? (relation_atom | kind_atom | in_atom | compare_atom | call_atom | arg_atom)
+literal ::= "not"? (relation_atom | kind_atom | in_atom | compare_atom | call_atom | arg_atom | has_atom)
 relation_atom ::= qualified_name relation_word qualified_name
 relation_word ::= name | "owns" | "refs" | "shares" | "on"
 kind_atom ::= qualified_name "is" kind_word
@@ -217,6 +217,7 @@ property_term ::= ("name" | "id" | "kind") "(" name ")"
 field_term ::= name "." name
 arg_atom ::= "arg" "(" qualified_name "," name "," term ")"
 call_atom ::= qualified_name "(" qualified_name ("," qualified_name)* ")"
+has_atom ::= "has" "(" field_term "," term ")"
 kind_word ::= name
             | "package" | "module" | "class" | "interface" | "enum" | "function" | "requirement" | "verification" | "constraint" | "usecase" | "rule" | "definition" | "sequence" | "state" | "operation" | "diagram" | "outcome" | "view" | "operator" | "deployment"
 ```

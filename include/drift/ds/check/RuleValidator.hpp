@@ -52,6 +52,8 @@ class RuleValidator {
                     std::vector<std::pair<std::string, std::string>>& out_resolved);
   /// Whether the pattern a literal matches against is a string that compiles; kept compiled when it does (DS-403).
   bool validatePattern(const std::string& id, const model::Literal& l);
+  /// has(x.f, v) reads a field some kind declares a list of names, or one no kind declares (DS-1142).
+  bool validateList(const std::string& id, const model::Literal& l);
   void report(model::Code code, const std::string& owner, const std::string& message, const drift::core::finding::Location& at);
   /// Whether a relation of the metamodel may leave (or reach) an entity of a kind.
   static bool joinsAtEnd(const model::RelationSpec& spec, model::Kind kind, bool from);

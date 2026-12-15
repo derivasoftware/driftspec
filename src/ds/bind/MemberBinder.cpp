@@ -82,6 +82,9 @@ void MemberBinder::bind(TSNode m, const BindContext& ctx, const model::Entity& c
                                         : counted == "optional" ? "0..1"
                                                                 : "",
                                         params, loc);
+    std::vector<std::string> named;  // the names its type writes, declared or not (DS-1142)
+    TypeBinder::names(member.fields["type"], params, named);
+    if (!named.empty()) member.fields["types"] = join(named, ", ");
     const std::string def = ctx.reader.fieldText(m, Field::default_);
     if (!def.empty()) member.fields["default"] = def;
   }

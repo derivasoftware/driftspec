@@ -270,7 +270,8 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
        "expression.",
        "Write the pattern as a string of ECMAScript regular expression syntax: name(c) matches \"^I[A-Z]\"."},
       {Code::E_RULE_RESERVED, "E-RULE-RESERVED", Severity::error,
-       "A definition takes the name of what an entity is, name, id or kind, which a rule reads as name(x), id(x) and kind(x).",
+       "A definition takes the name of what an entity is, name, id or kind, which a rule reads as name(x), id(x) and kind(x), or "
+       "has, which a rule reads as has(x.f, v).",
        "Name the definition otherwise."},
       {Code::W_REQ_UNREALISED, "W-REQ-UNREALISED", Severity::coverage,
        "An approved requirement that nothing satisfies: no class, function, interface or box names it with @requirement, "

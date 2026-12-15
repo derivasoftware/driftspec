@@ -122,6 +122,9 @@ std::vector<KindSpec> Metamodel::build() {
   const FieldSpec kVisibility = syntax("visibility", FieldType::Name, "- when private to its parent, + otherwise");
   const FieldSpec kParams = syntax("params", FieldType::Params, "the parameters, name: type");
   const FieldSpec kReturns = syntax("returns", FieldType::Type, "what it gives back");
+  // what a rule reads with has(m.types, "dict"): each name the code writes in the types, declared or not (DS-1142)
+  const FieldSpec kTypes =
+      derived("types", FieldType::Names, "every type name its parameters and what it gives back name, declared or not, once each");
   const FieldSpec kNote = writtenField("note", FieldType::Text, "a remark kept with the declaration");
   const FieldSpec kFails = syntax("fails", FieldType::Names, "what it promises it may fail with: fails A, B; fails nothing promises none");
   const FieldSpec kEscapes =
@@ -167,7 +170,7 @@ std::vector<KindSpec> Metamodel::build() {
   k.push_back(
       {Kind::Operation,
        "an operation an interface offers",
-       {kParams, kReturns, kFails, kEscapes, kEscapePath, writtenField("command", FieldType::Text, "how it is invoked"),
+       {kParams, kReturns, kTypes, kFails, kEscapes, kEscapePath, writtenField("command", FieldType::Text, "how it is invoked"),
         writtenField("stdout", FieldType::Text, "what it writes out"), writtenField("stderr", FieldType::Text, "what it writes as errors"),
         writtenField("exit *", FieldType::Name, "the scenario each exit code stands for")},
        {},
@@ -188,22 +191,25 @@ std::vector<KindSpec> Metamodel::build() {
   k.push_back({Kind::Enum, "a closed set of values", {kVisibility, syntax("values", FieldType::Names, "its values")}, {}, {M}});
   k.push_back({Kind::Function,
                "a free function of a module",
-               {kParams, kReturns, kVisibility, kNote, kFails, kEscapes, kEscapePath,
+               {kParams, kReturns, kTypes, kVisibility, kNote, kFails, kEscapes, kEscapePath,
                 syntax("template", FieldType::Names, "its own template parameters")},
                {},
                {M}});
   k.push_back({Kind::Method,
                "an operation of a class",
-               {kParams, kReturns, kVisibility, kNote, kFails, kEscapes, kEscapePath,
+               {kParams, kReturns, kTypes, kVisibility, kNote, kFails, kEscapes, kEscapePath,
                 syntax("template", FieldType::Names, "its own template parameters")},
                {"abstract", "static", "const", "constructor", "destructor"},
                {Cl}});
   k.push_back({Kind::Attribute,
                "a field of a class, or a variable of a module (DS-26)",
-               {syntax("type", FieldType::Type, "its type"), kVisibility, syntax("default", FieldType::Text, "its initial value")},
+               {syntax("type", FieldType::Type, "its type"),
+                derived("types", FieldType::Names, "every type name its type names, declared or not, once each"), kVisibility,
+                syntax("default", FieldType::Text, "its initial value")},
                {"owns", "refs", "shares", "many", "optional"},
                {Cl, M}});
-  k.push_back({Kind::Operator, "an operator of a class", {syntax("symbol", FieldType::Name, "the operator"), kParams, kReturns}, {}, {Cl}});
+  k.push_back(
+      {Kind::Operator, "an operator of a class", {syntax("symbol", FieldType::Name, "the operator"), kParams, kReturns, kTypes}, {}, {Cl}});
   k.push_back({Kind::Sequence,
                "the behaviour of a class, a method, a function, an interface, an operation, a package, a module, a use case "
                "or the requirement whose story it tells, as messages in order",

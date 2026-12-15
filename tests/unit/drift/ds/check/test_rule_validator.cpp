@@ -85,4 +85,32 @@ TEST_F(TestRuleValidator, AnUnknownRelationAndAnUnboundVariableAreFindings) {
   EXPECT_TRUE(validator.take().empty());  // taken once
 }
 
+// has(x.f, v) reads a list of names: a field every kind declares otherwise is told, a list or a field no kind declares
+// is read (DS-1142)
+TEST_F(TestRuleValidator, HasReadsAListFieldOrOneNoKindDeclares) {
+  const drift::ds::check::Resolver resolver(model);
+  const drift::ds::check::Facts facts(model, metamodel);
+  drift::ds::check::RuleValidator validator(metamodel, resolver, facts);
+  const auto has = [](const std::string& field) {
+    drift::ds::model::Term list{"c", drift::ds::model::TermKind::Variable, field};
+    return literal(LiteralForm::Has, "", {list, {"\"dict\"", drift::ds::model::TermKind::Value}});
+  };
+  const auto ruled = [&](const std::string& field) {
+    drift::ds::model::Formula f;
+    f.ranges.push_back({{"method"}, "c", "", {}});
+    f.claims.push_back({has(field)});
+    std::vector<std::pair<std::string, std::string>> resolved;
+    return validator.validate("p@m::r", f, resolved);
+  };
+  EXPECT_TRUE(ruled("types"));
+  EXPECT_TRUE(validator.take().empty());
+  EXPECT_FALSE(ruled("returns"));  // a type, never a list of names
+  std::vector<drift::core::finding::Finding> told = validator.take();
+  ASSERT_EQ(told.size(), 1u);
+  EXPECT_EQ(told[0].code, "E-RULE-UNKNOWN");
+  EXPECT_NE(told[0].message.find("c.returns with has, and no kind declares returns a list of names"), std::string::npos) << told[0].message;
+  EXPECT_TRUE(ruled("ticket"));  // a field no kind declares is the design's to write
+  EXPECT_TRUE(validator.take().empty());
+}
+
 }  // namespace

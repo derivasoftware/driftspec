@@ -75,7 +75,7 @@
 (guard_body) @string.special
 
 ; rules and definitions: formal, Datalog over the model (DS-94)
-[ "rule" "definition" "for" "where" "holds" "never" "if" "not" "is" "in" "arg" "column" ] @keyword
+[ "rule" "definition" "for" "where" "holds" "never" "if" "not" "is" "in" "arg" "has" "column" ] @keyword
 [ "usecase" "outcome" ] @keyword
 [ "step" ] @keyword
 [ "owns" "refs" "shares" "abstract" "static" "const" ] @keyword.modifier

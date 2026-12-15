@@ -1515,6 +1515,52 @@
     }
   },
   {
+    "type": "has_atom",
+    "named": true,
+    "fields": {
+      "left": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "field_term",
+            "named": true
+          }
+        ]
+      },
+      "right": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "field_term",
+            "named": true
+          },
+          {
+            "type": "number",
+            "named": true
+          },
+          {
+            "type": "property_term",
+            "named": true
+          },
+          {
+            "type": "qualified_name",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "in_atom",
     "named": true,
     "fields": {
@@ -1645,6 +1691,10 @@
         },
         {
           "type": "compare_atom",
+          "named": true
+        },
+        {
+          "type": "has_atom",
           "named": true
         },
         {
@@ -3605,6 +3655,10 @@
   {
     "type": "guard_body",
     "named": true
+  },
+  {
+    "type": "has",
+    "named": false
   },
   {
     "type": "holds",

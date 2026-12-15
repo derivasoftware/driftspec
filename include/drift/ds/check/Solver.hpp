@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -42,9 +43,12 @@ class Solver {
   /// The answers are kept in `out_answers`, told apart by its slots, in the order they are found (DS-885).
   void solveDistinct(const std::string& owner, const std::vector<model::Literal>& body, const Variables& variables,
                      DistinctAnswers& out_answers, const FreshRows* fresh = nullptr) const;
-  /// Whether a literal tests what is bound and binds nothing: a comparison (!=, <, <=, >, >=), a match against a pattern
-  /// or a member's flag (DS-403); it tests only what positive literals bind.
+  /// Whether a literal tests what is bound and binds nothing: a comparison (!=, <, <=, >, >=), a match against a pattern,
+  /// a member's flag (DS-403) or a value among a list's names (DS-1142); it tests only what positive literals bind.
   static bool compares(model::LiteralForm form);
+  /// Whether `list`, a list field as a comparison reads it ("str, list, dict"), holds `value` among its names, each
+  /// compared whole: dict is one of "str, dict" and not of "Dictionary" (DS-1142).
+  static bool holds(std::string_view list, std::string_view value);
   /// A number written as such, read whole: 150, -2.5; anything else is not one.
   static bool number(const std::string& text, double& out_number);
   /// How a field's text reads in a comparison: a number as it is, any other text as a string written in quotes, the

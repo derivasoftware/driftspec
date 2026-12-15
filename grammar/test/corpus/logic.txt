@@ -723,3 +723,54 @@ diagram TB_Calls {
       (column_field
         (name)
         (name)))))
+
+========================================
+logic: A list a field holds a value among its names, has(x.f, v), and a member named has (DS-1142)
+========================================
+
+package p {
+  module m {
+    class Set {
+      + has(item: string) -> bool
+    }
+  }
+  rule no-dict {
+    for operation o in p
+    never has(o.types, "dict")
+  }
+}
+
+---
+
+(source_file
+  (package
+    (name)
+    (module
+      (name)
+      (class
+        (name)
+        (class_body
+          (method
+            (visibility)
+            (member_name
+              (name))
+            (parameters
+              (parameter
+                (name)
+                (type)))
+            (type)))))
+    (rule
+      (name)
+      (rule_for
+        (range
+          (name)
+          (name)
+          (qualified_name
+            (name))))
+      (rule_never
+        (literal
+          (has_atom
+            (field_term
+              (name)
+              (name))
+            (string)))))))

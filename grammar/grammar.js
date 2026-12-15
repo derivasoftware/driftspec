@@ -90,7 +90,7 @@ module.exports = grammar({
       '{', repeat(choice($.field, $.annotation, $.definition_case)), '}'),
     definition_case: $ => seq('if', $._literals),
     _literals: $ => seq($.literal, repeat(seq(',', $.literal))),
-    literal: $ => seq(optional(field('negated', 'not')), choice($.relation_atom, $.kind_atom, $.in_atom, $.compare_atom, $.call_atom, $.arg_atom)),
+    literal: $ => seq(optional(field('negated', 'not')), choice($.relation_atom, $.kind_atom, $.in_atom, $.compare_atom, $.call_atom, $.arg_atom, $.has_atom)),
     relation_atom: $ => seq(field('left', $.qualified_name), field('relation', $._relation_word), field('right', $.qualified_name)),
     // the relations whose name the language also spells as a keyword
     _relation_word: $ => choice($.name, alias(choice('owns', 'refs', 'shares', 'on'), $.name)),
@@ -109,6 +109,8 @@ module.exports = grammar({
     // arg(k, p, v): the call k passes v, a literal written in the sequence, to the parameter p of what it calls
     arg_atom: $ => seq('arg', '(', field('call', $.qualified_name), ',', field('parameter', $.name), ',', field('value', $._term), ')'),
     call_atom: $ => seq(field('definition', $.qualified_name), '(', $.qualified_name, repeat(seq(',', $.qualified_name)), ')'),
+    // has(x.f, v): the list a field of what x is bound to holds v among its names, `has(o.types, "dict")` (DS-1142)
+    has_atom: $ => seq('has', '(', field('left', $.field_term), ',', field('right', $._term), ')'),
     // the kinds the language spells with a keyword are still kind names here
     _kind_word: $ => choice($.name, alias(choice('package', 'module', 'class', 'interface', 'enum', 'function', 'requirement', 'verification',
       'constraint', 'usecase', 'rule', 'definition', 'sequence', 'state', 'operation', 'diagram', 'outcome', 'view', 'operator',

@@ -13,7 +13,24 @@ using Bindings = std::vector<const std::string*>;
 
 bool Solver::compares(Form form) {
   return form == Form::NotEqual || form == Form::Less || form == Form::LessEqual || form == Form::Greater || form == Form::GreaterEqual ||
-         form == Form::Matches || form == Form::Flag;
+         form == Form::Matches || form == Form::Flag || form == Form::Has;
+}
+
+bool Solver::holds(std::string_view list, std::string_view value) {
+  const auto bare = [](std::string_view text) {  // a text as a comparison reads it, its quotes left out
+    return text.size() >= 2 && text.front() == '"' && text.back() == '"' ? text.substr(1, text.size() - 2) : text;
+  };
+  list = bare(list);
+  value = bare(value);
+  for (std::size_t at = 0; at <= list.size();) {
+    const std::size_t comma = std::min(list.find(',', at), list.size());
+    std::string_view name = list.substr(at, comma - at);
+    while (!name.empty() && name.front() == ' ') name.remove_prefix(1);
+    while (!name.empty() && name.back() == ' ') name.remove_suffix(1);
+    if (!name.empty() && name == value) return true;
+    at = comma + 1;
+  }
+  return false;
 }
 
 bool Solver::number(const std::string& text, double& out_number) {
@@ -370,6 +387,10 @@ bool Solver::answers(const std::string& owner, const model::Literal& l, const Co
         if (!next()) return false;
       break;
     }
+    case Form::Has:  // has(x.f, v): v is one of the names the list field holds, as a text compares (DS-1142)
+      if (hasA && hasZ && Solver::holds(*a, *z))
+        if (!next()) return false;
+      break;
     case Form::Flag:  // `m is abstract`: a flag of what m is bound to (DS-403)
       if (hasA && facts_.flagged(*a, l.name))
         if (!next()) return false;

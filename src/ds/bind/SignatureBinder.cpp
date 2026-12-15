@@ -74,6 +74,13 @@ void SignatureBinder::bind(TSNode node, const BindContext& ctx, model::Entity& o
   const std::string returns =
       types_.bind(ctx.reader.child(node, Field::returns), ctx, scope, out_entity.id, "uses", "", params, ctx.locationOf(node));
   if (!returns.empty()) out_entity.fields["returns"] = returns;
+  // every name the types write, declared or not, for a rule's has(m.types, "dict") where the kind keeps it (DS-1142)
+  if (ctx.metamodel.fieldOf(out_entity.kind, "types")) {
+    std::vector<std::string> named;
+    for (const model::Param& p : out_entity.params) TypeBinder::names(p.type, params, named);
+    TypeBinder::names(returns, params, named);
+    if (!named.empty()) out_entity.fields["types"] = join(named, ", ");
+  }
   TSNode fails = ctx.reader.child(node, Field::fails);  // what it promises it may fail with; `fails nothing` promises none (DS-189)
   if (!ts_node_is_null(fails)) {
     std::vector<std::string> names;

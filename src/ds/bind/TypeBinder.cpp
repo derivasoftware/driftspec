@@ -63,6 +63,11 @@ void TypeBinder::noAnnotationIn(const std::string& text, const BindContext& ctx,
   }
 }
 
+void TypeBinder::names(const std::string& text, const std::vector<std::string>& params, std::vector<std::string>& out_names) {
+  for (const TypeToken& token : TypeToken::scan(text))
+    if (!contains(params, token.name) && !contains(out_names, token.name)) out_names.push_back(token.name);
+}
+
 std::string TypeBinder::bind(TSNode type, const BindContext& ctx, const std::string& scope, const std::string& from,
                              const std::string& relation, const std::string& multiplicity, const std::vector<std::string>& params,
                              const drift::core::finding::Location& location) const {
