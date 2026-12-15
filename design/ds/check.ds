@@ -794,34 +794,40 @@ module ds {
       }
     }
 
-    class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)
+    class Evaluator {                        // ds's rules decided by the core's evaluator over ds's facts and seams (DS-1201 T4-2)
       @requirement REQ-01633-1
       @requirement REQ-01630-1
-      @requirement REQ-00096-1
+      @requirement REQ-00096-1                 // through the core's evaluator (DS-1201 T4-2), as each below
       @requirement REQ-00348-1
       @requirement REQ-00349-1
       @constraint CST-00015-1
-      @requirement REQ-00097-1
+      @requirement REQ-00097-1                 // through the core's validator (DS-1201 T4-1), as each below
+      @requirement REQ-00117-1
+      @requirement REQ-00196-1
+      @requirement REQ-00750-1
+      @requirement REQ-00752-1
+      @requirement REQ-00753-1
+      @requirement REQ-01629-1
       @requirement REQ-00098-1
       @requirement REQ-00192-1
-      - refs model_: model::Model            // written: the breaches and the tables; read through the facts
-      - refs metamodel_: model::Metamodel     // read directly in one place left: nameEntities asks an entity's kind name to restate a formula, until T4-2 reads it from the facts (DS-1201); every other read goes through the seams
-      - owns facts_: Facts
+      @requirement REQ-00751-1
+      @requirement REQ-00755-1
+      @requirement REQ-00720-1
+      @requirement REQ-00721-1
+      @constraint CST-00722-1
+      @requirement REQ-00757-1
+      @requirement REQ-00969-1
+      @constraint CST-00001-3
+      @requirement REQ-00754-1
+      @requirement REQ-00154-1
+      @requirement REQ-00250-1
+      - owns facts_: Facts                     // the model as facts, the one reader of it
       - owns domain_: std::unique_ptr<const driftcore@drift@core::rules::IDomain>   // made by SeamFactory; ds's language, names, places, checks and output, lent through the core's seams (DS-1201)
       - owns names_: std::unique_ptr<const driftcore@drift@core::rules::INames>
       - owns places_: std::unique_ptr<const driftcore@drift@core::rules::IPlaces>
       - owns checks_: driftcore@drift@core::rules::Checks<model::Code>
-      - owns output_: std::unique_ptr<driftcore@drift@core::rules::IOutput>
-      - owns validator_: RuleValidator
-      - owns strata_: driftcore@drift@core::rules::Strata<Facts>   // the core's: the order the definitions are computed in (DS-1202)
-      - owns solver_: driftcore@drift@core::rules::Solver<Facts>   // the core's: answers a body over the facts (DS-1202)
-      - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
-      - owns invalid_: std::set<std::string>
-      - owns variables_: std::map<std::string, driftcore@drift@core::rules::Variables>   // each formula's variables and their slots (DS-381)
-      - owns drives_: std::map<std::string, driftcore@drift@core::rules::Formula>   // each never rule's ranges, where and claim as one body (DS-707)
-      - owns equal_: std::map<std::tuple<std::string, std::string, std::string>, std::map<std::string, std::vector<const std::string*>>>   // (kind, scope, field) -> value -> entities, for a table's where (DS-940)
-      - kReportsPerRule: std::size_t            // how many findings a broken rule gets; the rest are counted in one
-      - reportsPerRule_: std::size_t            // kReportsPerRule, or no limit when every breach is asked for (DS-1140)
+      - owns output_: std::unique_ptr<driftcore@drift@core::rules::IOutput>   // the breaches, the tables and the restated formulas go into the model
+      - owns evaluator_: driftcore@drift@core::rules::Evaluator<Facts, model::Code>   // the core's: validates, orders, derives, decides and tabulates (DS-1201 T4-2)
       + Evaluator(model: model::Model, metamodel: model::Metamodel, resolver: Resolver, everyBreach: bool)
       + run() -> std::vector<driftcore@drift@core::finding::Finding> {
         @constraint CST-00021-2                // what a check allocates, the core's search included (DS-1202)
@@ -829,49 +835,6 @@ module ds {
       + steps() -> std::size_t {              // how many the solver took (DS-783)
         @constraint CST-00719-1
       }
-      - nameEntities() -> void {
-        @requirement REQ-00751-1
-      }
-      - reachFixpoint(definitions: std::vector<std::string>) -> void {
-        @requirement REQ-00755-1
-      }
-      - deriveCase(definition: std::string, body: std::vector<driftcore@drift@core::rules::Literal>, fresh: driftcore@drift@core::rules::FreshRows) -> void
-      - computeDefinitions() -> void {
-        @requirement REQ-00720-1
-        @requirement REQ-00721-1
-        @constraint CST-00722-1
-      }
-      - evaluateRule(id: std::string, formula: driftcore@drift@core::rules::Formula) -> void {
-        @requirement REQ-00757-1
-        @requirement REQ-00969-1               // what its ranges cover, kept as it walks them (DS-271)
-      }
-      // a never is broken only where its claim answers: found from the claim's side when that is cheaper (DS-707)
-      - claimDrives(id: std::string, formula: driftcore@drift@core::rules::Formula) -> bool {
-        @constraint CST-00001-3
-      }
-      - breakers(id: std::string, formula: driftcore@drift@core::rules::Formula, variables: driftcore@drift@core::rules::Variables) -> std::vector<std::vector<const std::string*>> {
-        @constraint CST-00001-3
-      }
-      - decided(rule: std::string) -> bool {
-        @requirement REQ-00753-1
-      }
-      - matchesNothing(owner: std::string, body: std::vector<driftcore@drift@core::rules::Literal>, asked: std::set<std::string>) -> bool {
-        @requirement REQ-00753-1
-      }
-      - tabulate(id: std::string, formula: driftcore@drift@core::rules::Formula) -> void {
-        @requirement REQ-00754-1
-        @requirement REQ-00154-1
-        @requirement REQ-00250-1               // a column reads name(x), id(x), kind(x) as a rule does
-      }
-      // what a table's range can bind when its where asks x.f = "text" of it: an index lookup, not every entity (DS-940)
-      - equalTo(range: driftcore@drift@core::rules::Range, scope: std::string, filter: std::vector<driftcore@drift@core::rules::Literal>) -> std::vector<const std::string*> {
-        @requirement REQ-00154-1
-      }
-      - report(code: driftcore@drift@core::rules::RuleCode, owner: std::string, message: std::string, at: driftcore@drift@core::finding::Location) -> void
-      - through(owner: std::string, claim: std::vector<driftcore@drift@core::rules::Literal>, variables: driftcore@drift@core::rules::Variables, answer: std::vector<const std::string*>) -> std::string {
-        @requirement REQ-00096-1
-      }
-      - static describe(bindings: std::vector<std::pair<std::string, std::string>>) -> std::string
     }
 
     // Every text a binding points at lives in the facts or among the solver's own texts: storage the evaluation owns,
@@ -983,6 +946,7 @@ module ds {
       + fields() -> std::vector<std::string>
       + declares(field: std::string) -> bool
       + isList(field: std::string) -> bool
+      + identityShaped(written: std::string) -> bool   // an artefact's identity, REQ-00001-1 (DS-799)
       + values(field: std::string) -> std::vector<std::string>
       + severityField() -> std::string
       + warningValue() -> std::string
@@ -1024,47 +988,6 @@ module ds {
     class DsChecks {                   // ds's codes at each place of the engine that tells a finding, in RuleCode's order
       @requirement REQ-01633-1
       + static of(metamodel: model::Metamodel) -> driftcore@drift@core::rules::Checks<model::Code>
-    }
-
-    class RuleValidator {                    // whether each formula is well formed before it is evaluated (DS-380)
-      @requirement REQ-00097-1
-      - refs domain_: driftcore@drift@core::rules::IDomain        // the language: kinds, relations, fields, by the names a rule writes (DS-1201)
-      - refs names_: driftcore@drift@core::rules::INames
-      - refs places_: driftcore@drift@core::rules::IPlaces
-      - refs facts_: Facts
-      - refs checks_: driftcore@drift@core::rules::Checks<model::Code>
-      - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
-      - owns many patterns_: std::vector<std::pair<std::string, std::regex>>      // compiled since the last takePatterns (DS-403)
-      - empty_: std::set<const void*>   // the bodies with a literal that matches nothing, by their address alone, never read through (DS-802)
-      + RuleValidator(domain: driftcore@drift@core::rules::IDomain, names: driftcore@drift@core::rules::INames, places: driftcore@drift@core::rules::IPlaces, facts: Facts, checks: driftcore@drift@core::rules::Checks<model::Code>)
-      + validate(id: std::string, formula: driftcore@drift@core::rules::Formula, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
-      + checkVacuity(id: std::string, formula: driftcore@drift@core::rules::Formula) -> void {
-        @requirement REQ-00117-1
-      }
-      + matchesNothing(body: std::vector<driftcore@drift@core::rules::Literal>) -> bool {
-        @requirement REQ-00753-1
-      }
-      + take() -> std::vector<driftcore@drift@core::finding::Finding>
-      + takePatterns() -> std::vector<std::pair<std::string, std::regex>> {     // each compiled once (DS-403)
-        @requirement REQ-00196-1
-      }
-      - static usedAgain(bodies: std::vector<std::vector<driftcore@drift@core::rules::Literal>>, named: std::vector<std::string>) -> std::set<std::string> {
-        @requirement REQ-00750-1
-      }
-      - validateBody(id: std::string, body: std::vector<driftcore@drift@core::rules::Literal>, again: std::set<std::string>, out_bound: std::set<std::string>, out_told: std::set<std::string>, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
-      - misspelt(field: std::string) -> std::string     // the field that exists one letter away, or ""
-      - declaredElsewhere(name: std::string) -> std::string   // how to write a definition declared out of scope: its identity (DS-1144)
-      - validateRead(id: std::string, l: driftcore@drift@core::rules::Literal) -> bool {
-        @requirement REQ-00752-1
-      }
-      - validateBody(id: std::string, body: std::vector<driftcore@drift@core::rules::Literal>, out_bound: std::set<std::string>, out_told: std::set<std::string>, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
-      - validatePattern(id: std::string, l: driftcore@drift@core::rules::Literal) -> bool {          // a string that compiles (DS-403)
-        @requirement REQ-00196-1
-      }
-      - validateList(id: std::string, l: driftcore@drift@core::rules::Literal) -> bool {             // has reads a list of names (DS-1142)
-        @requirement REQ-01629-1
-      }
-      - report(code: driftcore@drift@core::rules::RuleCode, owner: std::string, message: std::string, at: driftcore@drift@core::finding::Location) -> void
     }
 
     // DS-706: the rule engine's allocations, held by a budget a test counts (PLAN-RULES-ALLOC, step 1)
