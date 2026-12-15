@@ -53,3 +53,24 @@ What `tools/identity.py` compares beyond the repository's workspaces:
   (vector and set, which DS-1105's use-case check misses), and two through a base. Seven cases give
   none: a qualified and an unqualified name of one type, spaces inside a template, a parameter's default, two overloads
   of one name, the nearer of two declarations, an operation the class does not declare, and an interface nobody declares.
+- The rule language since the generic model was parked (DS-1201), one probe per feature, each written so it fires
+  once and stays silent once, so identity and DS-1201's compare of the rule engines read it. No workspace wrote any of
+  them, so the compare said "same" without reading them:
+  - `probe-range-kinds/`: a range over several kinds, `for function|method f`, in a rule and a table, and a kind
+    written twice (DS-1143);
+  - `probe-has-types/`: `has(x.types, v)` over a signature's, an attribute's and a template method's type names
+    (DS-1142, DS-1193);
+  - `probe-severity/`: a broken warning rule (W-RULE-BROKEN), a broken error rule and one with no severity
+    (E-RULE-BROKEN), a warning rule that holds (DS-1146);
+  - `probe-booleans/`: `true` and `false` as the words a field holds (DS-617);
+  - `probe-artefact-names/`: an id in a rule is that artefact, after `=` too, and one nobody declares is told (DS-799);
+  - `probe-table-columns/`: a column whose where finds nothing keeps its row, a where under a column filters the
+    table, a where on a field's text, a yes/no column (DS-803, DS-940);
+  - `probe-definition-scope/`: a definition out of a table's scope named by its bare name (told, with the identity
+    that reaches it) and by that identity (read) (DS-1144).
+- `probe-flipped-audit/`: tests/corpus/audit with every rule's claim flipped by `gen_flipped.py`, so its rules break
+  (DS-1201). Kept: audit is small and stands still.
+- `gen_flipped.py`: writes design with every rule's claim flipped, holds to never and never to holds, for each run
+  (`generated/flipped-design`), so the gate reads the thousands of breaches design's own rules, which hold, never give
+  (DS-1201). A frozen copy would drift from design; `tests/system/python/test_gen_flipped.py` checks with ds that every
+  rule of design is flipped.

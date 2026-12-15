@@ -86,6 +86,7 @@ void FactsExport::declare(FactBase& out_facts) const {
     }
   }
   for (const model::RelationSpec& r : metamodel_.relations()) out_facts.relationKind(r.kind, r.derived);
+  out_facts.relationKind(kCaptures, false);  // a contains that is a capture, @contains: no containment (DS-1205)
 }
 
 void FactsExport::fill(const model::Model& model, const std::vector<std::string>& roots, FactBase& out_facts) const {
@@ -178,11 +179,14 @@ void FactsExport::fill(const model::Model& model, const std::vector<std::string>
   }
   std::unordered_map<std::string_view, std::uint32_t> relationKinds;  // a row each, looked up once (DS-1056)
   model.index().visitAll([&](const model::Relation& r) {              // read in place, not copied (DS-1056)
-    auto found = relationKinds.find(r.kind);
+    // a capture (@contains, DS-950) is no containment: the model's tree leaves it out, so the facts name it apart
+    // (DS-1205), and a reader of the facts alone builds the tree the model has
+    const std::string_view written = r.capture ? std::string_view(kCaptures) : std::string_view(r.kind);
+    auto found = relationKinds.find(written);
     if (found == relationKinds.end()) {
-      std::uint32_t kind = out_facts.relationKindNamed(r.kind);
-      if (kind == FactBase::none()) kind = out_facts.relationKind(r.kind, false);
-      found = relationKinds.emplace(r.kind, kind).first;
+      std::uint32_t kind = out_facts.relationKindNamed(written);
+      if (kind == FactBase::none()) kind = out_facts.relationKind(written, false);
+      found = relationKinds.emplace(written, kind).first;
     }
     out_facts.relation(found->second, r.from, r.to, r.multiplicity);
   });

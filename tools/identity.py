@@ -7,7 +7,8 @@ nothing is normalised.
 
 With no workspace given, the inputs are every workspace of the repository (design, the examples, the
 playground's design and home page and each of its lessons, each corpus of tests/corpus), the probes of
-tests/identity/ (DS-396's JSON fidelity), and a 3,200-class workspace tests/identity/gen_synth.py writes for the run,
+tests/identity/ (DS-396's JSON fidelity), design with every rule's claim flipped (tests/identity/gen_flipped.py,
+DS-1201), and a 3,200-class workspace tests/identity/gen_synth.py writes for the run,
 the large one that runs under a 3 GB scope where systemd-run is there. For each workspace: check (text and --json),
 export, every question of query as text and --json (those about one entity over its first identities), an unknown
 question, the viewer as html (whole, framed on each diagram, embedded, with a stylesheet, written to a file) and its
@@ -209,7 +210,10 @@ def main(argv: list[str] | None = None) -> int:
             subprocess.run([sys.executable, "-I", str(REPO / "tests/identity/gen_synth.py"), str(synth)], check=True,
                            env={**os.environ, "SYNTH_SIZES": "3200", "SYNTH_SHAPES": "sparse"}, capture_output=True)
             big = {str(synth / "sparse-3200")}
-            workspaces = sorted(big) + repository_workspaces()
+            flipped = synth / "flipped-design"  # every rule of today's design broken: its breaches (DS-1201)
+            subprocess.run([sys.executable, "-I", str(REPO / "tests/identity/gen_flipped.py"), str(REPO / "design"), str(flipped)],
+                           check=True, capture_output=True)
+            workspaces = sorted(big) + [str(flipped)] + repository_workspaces()
         gate = Gate(before, after, big, scope)
         counts: dict[str, dict[str, int]] = {}
         compared, differ = 0, []

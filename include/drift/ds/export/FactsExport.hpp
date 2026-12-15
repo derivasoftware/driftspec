@@ -32,6 +32,10 @@ class FactsExport {
   void fill(const model::Model& model, const std::vector<std::string>& roots, drift::core::facts::FactBase& out_facts,
             const std::string& engine) const;
 
+  /// The relation kind a capture is written under (@contains, DS-950): a contains the model's tree leaves out, so the
+  /// facts do not call it contains (DS-1205).
+  static constexpr const char* kCaptures = "captures";
+
  private:
   void declare(drift::core::facts::FactBase& out_facts) const;  ///< every kind, relation and field the metamodel names
   drift::core::facts::FieldClass classOf(model::Kind kind, const std::string& key) const;

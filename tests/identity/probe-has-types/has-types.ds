@@ -1,0 +1,38 @@
+// DS-1201 (DS-1142, DS-1193): has() over the type names a signature, an attribute and a template method write, so
+// identity and the compare read one: a never it breaks, one it keeps, and a holds that holds
+package ph {
+  requirement REQ-64002-1: An interface shall give back values of the domain
+  module forge {
+    class Link {}
+    interface ILinks {
+      operation links(id: str) -> list[dict]
+      operation link(id: str) -> Link
+    }
+    class Store {
+      + cache: dict[str, Link]
+      + count: int
+      + find<T>(q: T) -> Link
+    }
+  }
+  rule no-dict {
+    @requirement REQ-64002-1
+    for operation|method o in ph
+    never has(o.types, "dict")
+  }
+  rule no-dict-held {
+    @requirement REQ-64002-1
+    for attribute a in ph
+    never has(a.types, "dict")
+  }
+  rule no-template-type {
+    @requirement REQ-64002-1
+    for method m in ph
+    never has(m.types, "T")
+  }
+  rule a-link {
+    @requirement REQ-64002-1
+    for operation o in ph@forge::ILinks
+    where o.name = "link"
+    holds has(o.types, "Link")
+  }
+}

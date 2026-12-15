@@ -187,7 +187,9 @@ module ds {
         declares. Every entity is a fact by its id, of its kind, inside its scope, with its fields and its own name,
         flags, expectedness and place as fields marked with an @, place cosmetic; the children of a kind kept in
         order come in the order written. Every relation the index holds is a fact with its multiplicity; so is
-        every finding and every open item of coverage, binding its subject. The frame names driftspec, its version
+        every finding and every open item of coverage, binding its subject. A contains that is a capture (@contains)
+        is no containment, so it is written as its own relation kind, captures, declared with the metamodel's, and a
+        reader of the facts alone builds the tree the model has. The frame names driftspec, its version
         and the roots read; its revision is left empty, for whoever knows the history the files come from.
       rationale:
         Owner, 2026-12-11 (DS-1035, step 1 of driftcore-delta-roadmap.md): ds is the first tool to fill the core's
@@ -199,12 +201,13 @@ module ds {
     verification VER-01307-1 {
       status: draft
       @requirement REQ-01307-1
-      title: Integration tests confirm a checked design's entities, relations, findings and coverage are facts, a sequence's twelve messages in the order written, and the perspectives, ordered kinds, derived relations and field classes as the metamodel says
+      title: Integration tests confirm a checked design's entities, relations, findings and coverage are facts, a sequence's twelve messages in the order written, and the perspectives, ordered kinds, derived relations and field classes as the metamodel says, a capture as captures
       method: test
       tests:
         tests/integration/drift/ds/exporter/test_facts_export.cpp::TestFactsExport.EveryEntityRelationAndFindingOfTheModelIsAFact
         tests/integration/drift/ds/exporter/test_facts_export.cpp::TestFactsExport.ASequencesMessagesComeInTheOrderWritten
         tests/integration/drift/ds/exporter/test_facts_export.cpp::TestFactsExport.TheMetamodelSaysWhatIsDerivedOrderedAndProse
+        tests/integration/drift/ds/exporter/test_facts_export.cpp::TestFactsExportCaptures.ACaptureIsWrittenAsCapturesNotContains
     }
 
     requirement REQ-01477-1 {
@@ -311,12 +314,15 @@ module ds {
       @requirement REQ-00183-1
       @requirement REQ-01307-1
       - refs metamodel_: model::Metamodel     // what each kind, relation and field is
+      + kCaptures: char*                      // the relation kind a capture is written under, not contains (DS-1205)
       + FactsExport(metamodel: model::Metamodel)
       + fill(model: model::Model, roots: std::vector<std::string>, out_facts: driftcore@drift@core::facts::FactBase) -> void
       + fill(model: model::Model, roots: std::vector<std::string>, out_facts: driftcore@drift@core::facts::FactBase, engine: std::string) -> void {
         @requirement REQ-01482-1               // the frame names the engine that checked it (DS-1040)
       }
-      - declare(out_facts: driftcore@drift@core::facts::FactBase) -> void   // every kind, relation and field the metamodel names
+      - declare(out_facts: driftcore@drift@core::facts::FactBase) -> void {   // every kind, relation and field the metamodel names, and captures
+        @requirement REQ-01307-1               // a capture is captures, not contains: the facts say what the model says (DS-1205)
+      }
       - classOf(kind: model::Kind, key: std::string) -> driftcore@drift@core::facts::FieldClass
       - static perspective(category: model::Category) -> driftcore@drift@core::facts::Perspective
       - static relative(file: std::string, roots: std::vector<std::string>) -> std::string {   // the file inside the first root holding it, so two paths of one version write the same places (DS-1155)
