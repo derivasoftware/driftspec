@@ -1420,6 +1420,7 @@ package driftspec@driftspec {
     class Typing {                             // ds's records as the domain's entities
       @requirement REQ-01688-1
       @requirement REQ-01689-1
+      + many refs CLASSES: dict[str, type[kinds::_runtime::DomainEntity]]   // each kind's class by ds's keyword
       + records: Mapping
       + kinds: dict[str, str]
       + refs: dict[str, dict[str, list[str]]]
@@ -1443,8 +1444,8 @@ package driftspec@driftspec {
     }
     class TypedModel {                         // a model's entities as the generated classes, bound so their refs are followed
       @requirement REQ-01688-1
-      + index: kinds.Index
-      + entities: dict[str, kinds.DomainEntity]
+      + refs index: kinds::_runtime::Index
+      + many refs entities: dict[str, kinds::_runtime::DomainEntity]
       + findings: list
       + relations: list
       + get(id: str) -> kinds.DomainEntity | None

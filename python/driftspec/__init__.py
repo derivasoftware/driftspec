@@ -23,9 +23,12 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass, field
-from typing import Iterator, Mapping, Sequence, Union
+from typing import TYPE_CHECKING, Iterator, Mapping, Sequence, Union
 
 from . import _native
+
+if TYPE_CHECKING:  # driftspec.typed needs pydantic, the extra's: imported when typed() is asked
+    from .typed import TypedModel
 
 __version__ = _native.version()  # the engine's, as ds --version says it (DS-278)
 
@@ -115,7 +118,7 @@ class Model:
     def find(self, identity: str) -> Entity | None:
         return self.entities.get(identity)
 
-    def typed(self):
+    def typed(self) -> TypedModel:
         """The model's entities as the classes generated from the driftspec domain (driftspec.typed.TypedModel), built
         once from the records the engine handed Python and kept; needs pydantic 2, the extra driftspec[typed]."""
         kept = self.__dict__.get("_typed")
