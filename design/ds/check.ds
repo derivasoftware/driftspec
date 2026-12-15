@@ -728,6 +728,7 @@ module ds {
     }
 
     class Evaluator {                        // decides the structural rules over the model: it directs the four pieces (DS-380)
+      @requirement REQ-01614-1
       @requirement REQ-00096-1
       @requirement REQ-00348-1
       @requirement REQ-00349-1
@@ -747,7 +748,8 @@ module ds {
       - owns drives_: std::map<std::string, model::Formula>   // each never rule's ranges, where and claim as one body (DS-707)
       - owns equal_: std::map<std::tuple<std::string, std::string, std::string>, std::map<std::string, std::vector<const std::string*>>>   // (kind, scope, field) -> value -> entities, for a table's where (DS-940)
       - kReportsPerRule: std::size_t            // how many findings a broken rule gets; the rest are counted in one
-      + Evaluator(model: model::Model, metamodel: model::Metamodel, resolver: Resolver)
+      - reportsPerRule_: std::size_t            // kReportsPerRule, or no limit when every breach is asked for (DS-1140)
+      + Evaluator(model: model::Model, metamodel: model::Metamodel, resolver: Resolver, everyBreach: bool)
       + run() -> std::vector<driftcore@drift@core::finding::Finding>
       + steps() -> std::size_t                // how many the solver took (DS-783)
       - nameEntities() -> void {
@@ -1368,15 +1370,19 @@ module ds {
     // StepFactory::of, which makes them and every step they need. The checker runs what it is given and knows nothing
     // of it; a drawing that runs fewer steps reads the same model where it looks.
     class Selection {
+      @requirement REQ-01614-1
       @requirement REQ-00085-2
       @constraint CST-00001-3
       - owns steps_: std::set<Step>
+      - everyBreach_: bool                            // every breach of a rule its own finding (DS-1140)
       + static every() -> Selection                   // what the findings, the export, a query and the viewer read
       + static of(steps: std::vector<Step>) -> Selection   // the steps named, and no other
       + with(step: Step) -> Selection                 // the same steps and one more
       + joined(other: Selection) -> Selection         // the steps of both: what a workspace ran for every use case (DS-408)
       + has(step: Step) -> bool
-      + covers(other: Selection) -> bool              // every step of other is among these
+      + covers(other: Selection) -> bool              // every step of other is among these, and every breach if other asks it
+      + withEveryBreach() -> Selection                // the same steps, each breach of a rule its own finding (DS-1140)
+      + everyBreach() -> bool
     }
 
     // the steps a selection names and every step they need: a step chosen never runs without what it reads
@@ -1978,12 +1984,14 @@ module ds {
     }
 
     class RuleCheck : IStep {             // rules and definitions, decided by the evaluator
+      @requirement REQ-01614-1
       @requirement REQ-00095-2
-      + RuleCheck(context: Context)                 // given what it reads once, when it is made (DS-425)
+      + RuleCheck(context: Context, everyBreach: bool)   // given what it reads once, when it is made (DS-425); every breach a finding (DS-1140)
       - refs context_: Context
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel
       - refs resolver_: Resolver
+      - everyBreach_: bool
       + name() -> std::string
       + needs() -> std::vector<std::string>
       + run() -> std::vector<driftcore@drift@core::finding::Finding>

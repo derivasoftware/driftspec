@@ -28,8 +28,9 @@ namespace check {
 /// definitions and the solver answers bodies over the facts; it writes what the rules say into the model.
 class Evaluator {
  public:
-  /// Evaluates over `model`, written in `metamodel` (DS-351), asking `resolver` what a name means.
-  Evaluator(model::Model& model, const model::Metamodel& metamodel, const Resolver& resolver);
+  /// Evaluates over `model`, written in `metamodel` (DS-351), asking `resolver` what a name means. With
+  /// `everyBreach`, each breach of a rule is its own finding; else a rule's findings stop at kReportsPerRule (DS-1140).
+  Evaluator(model::Model& model, const model::Metamodel& metamodel, const Resolver& resolver, bool everyBreach = false);
 
   /// Validate every formula, compute the definitions and report each rule that the model breaks.
   /// Evaluate every rule: breaches go into the model, findings come back to the step that runs it.
@@ -84,6 +85,7 @@ class Evaluator {
   RuleValidator validator_;
   Strata strata_;
   Solver solver_;
+  std::size_t reportsPerRule_;  ///< kReportsPerRule, or no limit when every breach is asked for (DS-1140)
   std::vector<drift::core::finding::Finding> found_;
   std::set<std::string> invalid_;               ///< formulas with an error: not evaluated
   std::map<std::string, Variables> variables_;  ///< each formula's variables and their slots (DS-381)

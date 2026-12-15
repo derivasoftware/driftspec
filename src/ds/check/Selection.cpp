@@ -29,11 +29,18 @@ bool Selection::has(Step step) const { return steps_.count(step) != 0; }
 Selection Selection::joined(const Selection& other) const {
   Selection out = *this;
   out.steps_.insert(other.steps_.begin(), other.steps_.end());
+  out.everyBreach_ = everyBreach_ || other.everyBreach_;
   return out;
 }
 
 bool Selection::covers(const Selection& other) const {
-  return std::includes(steps_.begin(), steps_.end(), other.steps_.begin(), other.steps_.end());
+  return std::includes(steps_.begin(), steps_.end(), other.steps_.begin(), other.steps_.end()) && (everyBreach_ || !other.everyBreach_);
+}
+
+Selection Selection::withEveryBreach() const {
+  Selection out = *this;
+  out.everyBreach_ = true;
+  return out;
 }
 
 }  // namespace check

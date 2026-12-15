@@ -323,6 +323,7 @@ module ds {
     }
 
     class CheckCommand : ICommand {                  // ds check: UC-00001-1 through check-design
+      @requirement REQ-01614-1
       @requirement REQ-00522-1
       @requirement REQ-00729-1
       @requirement REQ-00205-1
@@ -331,6 +332,7 @@ module ds {
       - many with_: std::vector<std::string>   // --with: the other workspaces read beside it, each a spec (REQ-00906-1)
       - jobs_: std::size_t                   // -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
       - json_: bool
+      - all_: bool                           // --all: every break of a rule its own finding (DS-1140)
       + CheckCommand(metamodel: model::Metamodel)
       + name() -> std::string
       + summary() -> std::string

@@ -37,6 +37,7 @@ void CheckCommand::declare(CLI::App& sub) {
   sub.add_option("workspace", workspace_, "a directory of .ds files")->required();
   sub.add_option("--with", with_, "another workspace read beside it, a spec of its own; may be given again")->allow_extra_args(false);
   sub.add_flag("--json", json_, "the findings and the counts as JSON");
+  sub.add_flag("--all", all_, "every break of a rule its own finding, instead of the first ten and a count of the rest");
   sub.add_option("-j,--jobs", jobs_,
                  "parse this many files at once (default 1, at most the machine's hardware threads); the output is the same")
       ->check(Jobs::validator());
@@ -51,7 +52,9 @@ service::Outcome CheckCommand::run() const {
   // as ds check --json has always printed it (DS-398), else the text sink; the workspace as it was given is where the
   // report says the open coverage is listed (DS-431)
   const auto sink = drift::core::emit::SinkFactory::of(json_ ? "json" : "text", true);
-  const service::Outcome outcome = workspace.run("check-design", {{{"workspace", workspace_}}}, *sink);
+  service::Request request{{{"workspace", workspace_}}};
+  request.arguments["every-breach"] = all_ ? "true" : "false";  // every break of a rule its own finding (DS-1140)
+  const service::Outcome outcome = workspace.run("check-design", request, *sink);
   Output().write(sink->result(), json_ ? "\n" : "");
   return {outcome.name};  // an error is said by the report, on stdout: ds check has never said it again on stderr
 }

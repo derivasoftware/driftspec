@@ -562,6 +562,16 @@ package driftspec {
       tests/system/ds/test_qualification.cpp::TestQualification.TheCheckSaysHowMuchCoverageIsOpenAndWhereItIsListed
   }
 
+  verification SVER-01562-1 {
+    status: draft
+    @requirement SREQ-00002-1
+    title: A system test confirms ds check --all tells every break of a rule as its own finding, in text and in --json, where ds check tells ten and counts the rest
+    text: DS-1140. ds is driven from outside over a workspace whose one rule twelve classes break.
+    method: test
+    tests:
+      tests/system/ds/test_qualification.cpp::TestQualification.TheCheckTellsEveryBreakOfARuleWhenAskedForAll
+  }
+
   verification SVER-00036-1 {
     status: approved
     @requirement SREQ-00018-2

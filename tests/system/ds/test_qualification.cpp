@@ -131,6 +131,41 @@ TEST_F(TestQualification, TheCheckJsonSaysTheFindingsAndTheCounts) {
   EXPECT_EQ(check.code, 1);
 }
 
+// DS-1140: ds check stops a broken rule's findings at ten and counts the rest; asked with --all, it tells every break
+// of the rule as its own finding, in text and in --json, and says nothing else differently
+TEST_F(TestQualification, TheCheckTellsEveryBreakOfARuleWhenAskedForAll) {
+  const std::string tmp = scratch("every-break");
+  std::string text = "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n";
+  for (int c = 0; c < 12; ++c) text += "    class C" + std::to_string(c) + " { }\n";
+  std::ofstream(tmp + "/a.ds") << text
+                               << "    rule r {\n      @requirement REQ-00001-1\n      for class c in p\n      never c is class\n"
+                                  "    }\n  }\n}\n";
+  const auto broken = [](const std::string& out) {
+    std::size_t n = 0, more = 0;
+    std::istringstream lines(out);
+    for (std::string l; std::getline(lines, l);)
+      if (l.find("E-RULE-BROKEN") != std::string::npos) {
+        ++n;
+        if (l.find("more times") != std::string::npos) ++more;
+      }
+    return std::make_pair(n, more);
+  };
+  const Outcome some = ds("check " + tmp);
+  EXPECT_EQ(broken(some.out), std::make_pair(std::size_t{11}, std::size_t{1})) << some.out;  // ten, and 2 more times
+  const Outcome all = ds("check --all " + tmp);
+  EXPECT_EQ(broken(all.out), std::make_pair(std::size_t{12}, std::size_t{0})) << all.out;
+  EXPECT_EQ(all.code, some.code);  // a rule broken is an error either way
+  const Outcome json = ds("check --all --json " + tmp);
+  std::size_t inJson = 0;
+  for (const auto& f : nlohmann::json::parse(json.out)["findings"])
+    if (f["code"] == "E-RULE-BROKEN") {
+      ++inJson;
+      EXPECT_EQ(f["message"].get<std::string>().find("more times"), std::string::npos) << f;
+    }
+  EXPECT_EQ(inJson, 12u);
+  std::filesystem::remove_all(tmp);
+}
+
 // DS-431: a check that says nothing of the coverage reads as a design done; it says how much is open and where it is
 // listed, never fails for it, and says nothing more when nothing is open
 TEST_F(TestQualification, TheCheckSaysHowMuchCoverageIsOpenAndWhereItIsListed) {

@@ -444,8 +444,9 @@ class DependencyCheck : public ACheck {
 /// Rules and definitions, decided by the evaluator.
 class RuleCheck : public IStep {
  public:
-  /// Given what it reads once, when it is made (DS-425).
-  explicit RuleCheck(Context& context);
+  /// Given what it reads once, when it is made (DS-425); with `everyBreach`, each breach of a rule is its own finding
+  /// (DS-1140).
+  explicit RuleCheck(Context& context, bool everyBreach = false);
   std::string name() const override;
   std::vector<std::string> needs() const override;
   std::vector<drift::core::finding::Finding> run() override;
@@ -456,6 +457,7 @@ class RuleCheck : public IStep {
   model::Model* model_ = nullptr;
   const model::Metamodel* metamodel_ = nullptr;
   const Resolver* resolver_ = nullptr;
+  bool everyBreach_ = false;  ///< every breach its own finding (DS-1140)
 };
 
 /// The one place that names the concrete steps (DS-138, DS-382): it builds what a Selection asks for (DS-376), the
