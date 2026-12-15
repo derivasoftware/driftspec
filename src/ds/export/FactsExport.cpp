@@ -123,9 +123,11 @@ void FactsExport::fill(const model::Model& model, const std::vector<std::string>
   struct KindRows {
     std::uint32_t kind = FactBase::none(), name = 0, flags = 0, expected = 0, location = 0;
     std::unordered_map<std::string_view, std::uint32_t> fields;
-    std::deque<std::string> positions;  ///< the keys of the positional fields; a deque, so a key never moves
   };
   std::vector<KindRows> kinds;
+  // the keys of the positional fields, which rows.fields views: apart from the rows, which a growing vector may copy,
+  // and in a deque, which never moves what it holds
+  std::deque<std::string> positions;
   // the field of an item's position, the prefix and its number: a parameter's name, an argument as written (DS-1206)
   const auto positional = [&](KindRows& rows, model::Kind kind, const char* prefix, std::size_t position) {
     std::string key = prefix + std::to_string(position);
@@ -133,8 +135,8 @@ void FactsExport::fill(const model::Model& model, const std::vector<std::string>
     if (found != rows.fields.end()) return found->second;
     std::uint32_t field = out_facts.fieldOf(rows.kind, key);
     if (field == FactBase::none()) field = out_facts.field(metamodel_.nameOf(kind), key, drift::core::facts::FieldClass::Derived);
-    rows.positions.push_back(std::move(key));
-    return rows.fields.emplace(rows.positions.back(), field).first->second;
+    positions.push_back(std::move(key));
+    return rows.fields.emplace(positions.back(), field).first->second;
   };
   std::string text;  // @flags and @location written in one buffer, not a string each
   for (const Placed& placed : entities) {

@@ -182,8 +182,7 @@ TEST_F(TestFactsExportPositions, EachParameterAndArgumentIsItsOwnField) {
   binder.bind(file);
   drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
   FactBase facts;
-  drift::ds::exporter::FactsExport(metamodel).fill(model, {"design"}, facts);
-  facts.seal();
+  drift::ds::exporter::FactsExport(metamodel).fill(model, {"design"}, facts);  // sealed by fill
   const std::uint32_t put = facts.entityOf("shop@store::Cart::put");
   ASSERT_NE(put, FactBase::none());
   EXPECT_EQ(facts.valueOf(put, "@param.0").value_or(""), "prices");
