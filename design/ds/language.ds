@@ -1409,14 +1409,17 @@ module ds {
       requirement REQ-00034-1 {
         tags: language, lld, sequence
         status: approved
-        verification VER-00054-1 {
-          status: approved
+        verification VER-00054-2 {
+          status: draft
           title: Unit tests confirm a sequence is the behaviour of a method: the behaviour oracle
           method: test
           tests:
             tests/integration/drift/ds/check/test_behaviour.cpp::TestBehaviour.TheOracleFindings
             tests/integration/drift/ds/check/test_behaviour_of_nothing.cpp::TestBehaviourOfNothing.ASequenceOfAMisspeltMethodIsNotToldAClassIsMissing
             tests/integration/drift/ds/check/test_behaviour_of_nothing.cpp::TestBehaviourOfNothing.AnyOtherNameNobodyDeclaresIsSaidAsBefore
+            tests/integration/drift/ds/check/test_behaviour_of_nothing.cpp::TestBehaviourOfNothing.ASequenceOfAPathNothingDeclaresWaitsInItsModuleNotAtThePackageRoot
+            tests/integration/drift/ds/check/test_behaviour_of_nothing.cpp::TestBehaviourOfNothing.TheHintIsThePathFromTheSequencesModule
+            tests/integration/drift/ds/check/test_behaviour_of_nothing.cpp::TestBehaviourOfNothing.ASequenceOfAClassInANestedModuleIsTheBehaviourOfItsMethod
         }
         title: A sequence shall be the behaviour of a method, identified by it
         rationale: block 3, 2026-10-25.

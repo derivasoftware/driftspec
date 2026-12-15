@@ -10,6 +10,7 @@
 #include <system_error>
 #include <vector>
 
+#include "Env.hpp"
 #include "drift/ds/app/CommandLine.hpp"
 #include "drift/ds/model/Manual.hpp"
 #include "drift/ds/model/Metamodel.hpp"
@@ -54,30 +55,7 @@ class TestSkill : public ::testing::Test {
   }
 };
 
-/// An environment variable set for one test and put back after it, set or unset as it was.
-class Env {
- public:
-  Env(const char* name, const char* value) : name_(name) {
-    if (const char* was = std::getenv(name)) was_ = was;
-    put(name, value);
-  }
-  ~Env() { put(name_, was_ ? was_->c_str() : nullptr); }
-
- private:
-  /// `name` set to `value`, or unset when it is none: POSIX's setenv, or Windows' _putenv_s, where "" unsets (DS-915).
-  static void put(const char* name, const char* value) {
-#ifdef _WIN32
-    _putenv_s(name, value ? value : "");
-#else
-    if (value)
-      setenv(name, value, 1);
-    else
-      unsetenv(name);
-#endif
-  }
-  const char* name_;
-  std::optional<std::string> was_;
-};
+using drift::ds::test::Env;
 
 TEST_F(TestSkill, ThePrintedSkillIsTheManualsOwnPagesUnderANameAndADescription) {
   const Ran printed = run({"ds", "skill", "print"});
