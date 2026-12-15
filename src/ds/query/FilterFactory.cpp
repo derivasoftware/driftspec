@@ -10,7 +10,7 @@
 #include "drift/ds/query/Calls.hpp"
 #include "drift/ds/query/ClassBoxes.hpp"
 #include "drift/ds/query/Filter.hpp"
-#include "drift/ds/query/Pattern.hpp"
+#include "drift/ds/query/ModelPattern.hpp"
 #include "drift/ds/query/Walk.hpp"
 
 namespace drift {
@@ -33,12 +33,12 @@ std::set<std::string> ClassFilter::boxes(const model::Model& model) const {
   // each pattern read once (DS-385), then asked of what it may take, found through the indexes (DS-931)
   std::set<std::string> selected;
   for (const auto& text : include_) {
-    const Pattern pattern(model, text);
+    const ModelPattern pattern(model, text);
     for (const model::Entity* e : pattern.candidates(model))
       if (ClassBoxes::drawable(*e) && !e->expected && pattern.takes(*e)) selected.insert(e->id);
   }
   for (const auto& text : exclude_) {
-    const Pattern pattern(model, text);
+    const ModelPattern pattern(model, text);
     for (auto it = selected.begin(); it != selected.end();) {
       it = pattern.takes(*model.find(*it)) ? selected.erase(it) : std::next(it);
     }
@@ -182,7 +182,7 @@ std::set<std::string> RequirementsFilter::select(const model::Model& model) cons
   // the roots: artefacts named, or every artefact of a package / module
   std::set<std::string> roots;
   for (const auto& text : include_) {
-    const Pattern pattern(model, text);  // the same reading as a class diagram's (DS-212), read once (DS-385)
+    const ModelPattern pattern(model, text);  // the same reading as a class diagram's (DS-212), read once (DS-385)
     for (const auto& pair : model.entities()) {
       const model::Entity& e = pair.second;
       // what an artefact is, the metamodel says once: a use case is one too, so a diagram rooted on it draws it (DS-622)
@@ -233,7 +233,7 @@ CallsFilter::CallsFilter(std::vector<std::string> include) : include_(std::move(
 std::set<std::string> CallsFilter::callers(const model::Model& model) const {
   std::set<std::string> taken;
   for (const auto& text : include_) {
-    const Pattern pattern(model, text);
+    const ModelPattern pattern(model, text);
     for (const auto& pair : model.entities())
       if (pair.second.kind == model::Kind::Function && !pair.second.expected && pattern.takes(pair.second)) taken.insert(pair.first);
   }
@@ -267,7 +267,7 @@ CallTreeFilter::CallTreeFilter(std::vector<std::string> include, int levels) : i
 std::vector<std::string> CallTreeFilter::roots(const model::Model& model) const {
   std::vector<std::string> out;
   for (const auto& text : include_) {
-    const Pattern pattern(model, text);
+    const ModelPattern pattern(model, text);
     for (const auto& pair : model.entities()) {
       const model::Kind k = pair.second.kind;
       if ((k == model::Kind::Function || k == model::Kind::Method) && !pair.second.expected && pattern.takes(pair.second) &&
@@ -299,7 +299,7 @@ CallersFilter::CallersFilter(std::vector<std::string> include) : include_(std::m
 std::vector<std::string> CallersFilter::targets(const model::Model& model) const {
   std::vector<std::string> out;
   for (const auto& text : include_) {
-    const Pattern pattern(model, text);
+    const ModelPattern pattern(model, text);
     for (const auto& pair : model.entities()) {
       const model::Kind k = pair.second.kind;
       if ((k == model::Kind::Function || k == model::Kind::Method || k == model::Kind::Operation) && !pair.second.expected &&

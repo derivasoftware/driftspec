@@ -78,7 +78,7 @@ diagram how-a-state-machine-is-read {             // a machine's states and tran
 
 diagram how-a-diagram-picks-what-it-shows {       // include, depth and the cut, then a projector per kind makes the IR
   kind: class
-  include: driftspec@drift@ds::axis::Cut, driftspec@drift@ds::query::Pattern, driftspec@drift@ds::render::ProjectorFactory
+  include: driftspec@drift@ds::axis::Cut, driftspec@drift@ds::query::ModelPattern, driftspec@drift@ds::render::ProjectorFactory
   include: driftspec@drift@ds::render::IProjector, driftspec@drift@ds::render::ClassProjector, driftspec@drift@ds::render::SequenceProjector
   include: driftspec@drift@ds::render::StateProjector, driftspec@drift@ds::render::TableProjector, driftspec@drift@ds::render::IrExport
   include: driftcore@drift@core::render::IrDocument, driftcore@drift@core::render::IrNode, driftcore@drift@core::render::IrEdge

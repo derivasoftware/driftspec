@@ -7,7 +7,7 @@
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Walkthroughs.hpp"
 #include "drift/ds/query/LooseNames.hpp"
-#include "drift/ds/query/Pattern.hpp"
+#include "drift/ds/query/ModelPattern.hpp"
 
 namespace drift {
 namespace ds {
@@ -187,7 +187,7 @@ std::string Query::titleAndNote(const model::Entity& entity) {
 
 std::vector<Answer> Query::entities(const std::string& asked) const {
   if (endsWith(asked, "*")) {  // written as a diagram's include writes it: what it takes at any depth (DS-444)
-    const Pattern pattern(model_, asked);
+    const ModelPattern pattern(model_, asked);
     std::vector<Answer> out;
     for (const auto& p : model_.entities())
       if (!p.second.expected && pattern.takes(p.second)) out.push_back(entityAnswer(p.second, titleAndNote(p.second)));
