@@ -20,6 +20,7 @@
 #include "drift/ds/check/Context.hpp"
 #include "drift/ds/check/DiagramChecks.hpp"
 #include "drift/ds/check/FieldChecks.hpp"
+#include "drift/ds/check/FieldValueChecks.hpp"
 #include "drift/ds/check/LanguageChecks.hpp"
 #include "drift/ds/check/RuleChecks.hpp"
 #include "drift/ds/check/Steps.hpp"
@@ -37,7 +38,8 @@ const std::vector<std::pair<std::string, std::vector<std::string>>>& hosted() {
   static const std::vector<std::pair<std::string, std::vector<std::string>>> out{
       {"structure", drift::ds::check::ArtefactChecks::needs()},        // StructureCheck::checkArtefacts (DS-965)
       {"structure", drift::ds::check::StructureChecks::needs()},       // StructureCheck::check (DS-596)
-      {"structure", drift::ds::check::FieldChecks::needs()},           // StructureCheck::check, beside checkFields (DS-1106)
+      {"structure", drift::ds::check::FieldChecks::needs()},           // StructureCheck::check (DS-1106)
+      {"structure", drift::ds::check::FieldValueChecks::needs()},      // StructureCheck::check, after FieldChecks (DS-1109)
       {"usecases", drift::ds::check::UseCaseChecks::needs()},          // UseCaseContracts::checkUseCases (DS-596)
       {"derivation", drift::ds::check::LanguageChecks::needs()},       // Derivation::run, before fillLanguages (DS-596)
       {"behaviour", drift::ds::check::BehaviourChecks::needs()},       // BehaviourTyping::run, at its end (DS-596)

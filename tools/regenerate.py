@@ -44,6 +44,8 @@ class Regenerate:
          ("include/drift/ds/check/StructureChecks.hpp", "src/ds/check/StructureChecks.cpp")),
         (["--only", "all", "--class", "FieldChecks", "--codes", "W-FIELD-UNKNOWN"],  # DS-596, DS-1106: every module's kinds
          ("include/drift/ds/check/FieldChecks.hpp", "src/ds/check/FieldChecks.cpp")),
+        (["--only", "all", "--class", "FieldValueChecks", "--codes", "W-FIELD-VALUE"],  # DS-1109: was StructureCheck::checkFields
+         ("include/drift/ds/check/FieldValueChecks.hpp", "src/ds/check/FieldValueChecks.cpp")),
     )
     FILES = tuple(f for _, files in GENERATIONS for f in files)
 

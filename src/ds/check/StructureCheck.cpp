@@ -10,6 +10,7 @@
 #include "drift/ds/check/ArtefactChecks.hpp"
 #include "drift/ds/check/Evaluator.hpp"
 #include "drift/ds/check/FieldChecks.hpp"
+#include "drift/ds/check/FieldValueChecks.hpp"
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/check/StructureChecks.hpp"
 #include "drift/ds/model/Metamodel.hpp"
@@ -39,9 +40,10 @@ std::vector<drift::core::finding::Finding> StructureCheck::check() {
   checkSatisfiesHome();
   checkArtefacts();
   checkExtensions();
-  // W-FIELD-UNKNOWN: generated from the driftspec domain, its checks over every module's kinds (DS-596, DS-1106)
+  // W-FIELD-UNKNOWN, then W-FIELD-VALUE: generated from the driftspec domain, their checks over every module's kinds
+  // (DS-596, DS-1106, DS-1109); W-FIELD-VALUE's apart, so its findings follow W-FIELD-UNKNOWN's as checkFields' did
   FieldChecks::run(*context_, found_);
-  checkFields();
+  FieldValueChecks::run(*context_, found_);
   std::vector<drift::core::finding::Finding> out;
   out.swap(found_);
   return out;
@@ -241,32 +243,6 @@ void StructureCheck::checkExtensions() {
                                                      metamodel_->nameOf(e.kind) + " " + model::Identity(e.id).diagramName() +
                                                          " is extended with annotations but defined nowhere in the workspace",
                                                      e.location, e.id));
-    }
-  }
-}
-
-// a closed field takes one of its values (W-FIELD-VALUE); a field its kind does not declare is FieldChecks'
-void StructureCheck::checkFields() {
-  for (const auto& pair : model_->entities()) {
-    const model::Entity& e = pair.second;
-    for (const auto& f : e.fields) {
-      if (const model::FieldSpec* spec = metamodel_->fieldOf(e.kind, f.first)) {
-        // a closed field takes one of its values; an empty one is left to the field's own check (DS-211); a list of
-        // names takes each of its names from them, and each one it does not take is said once (DS-435)
-        const auto takes = [&](const std::string& v) {
-          return std::find(spec->values.begin(), spec->values.end(), v) != spec->values.end();
-        };
-        const std::vector<std::string> written =
-            spec->type == model::FieldType::Names ? drift::core::text::splitTrimmed(f.second, ',') : std::vector<std::string>{f.second};
-        if (!spec->values.empty() && !f.second.empty())
-          for (const auto& v : written)
-            if (!v.empty() && !takes(v))
-              found_.push_back(context_->metamodel().finding(model::Code::W_FIELD_VALUE,
-                                                             metamodel_->nameOf(e.kind) + " " + model::Identity(e.id).diagramName() +
-                                                                 " has " + f.first + ": " + v + ", which is none of " +
-                                                                 join(spec->values, ", "),
-                                                             e.location, e.id));
-      }
     }
   }
 }
