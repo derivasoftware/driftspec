@@ -16,6 +16,33 @@ module ds {
     // definition is computed bottom-up to its fixpoint, stratum by stratum, and a rule is broken by
     // each binding of its ranges where holds has no answer or never has one.
     // ---- the evaluator in its pieces (DS-380), as a requirement and the rule that holds it -------------------------
+    requirement REQ-01667-1 {
+      tags: check, rules, facts
+      status: draft
+      @refines REQ-00192-1
+      title: The facts shall be read from the model or from driftcore's facts over the fact base the export fills, as the run chooses, and give the same answers from either
+      text:
+        A run reads the facts a rule is evaluated over from the model, by default, or, when DS_CHECK_FACTS is core,
+        from driftcore's rules facts over the fact base FactsExport fills from the model, by the words FactsExport
+        lends. Every answer the rules read is the same from either: the entities of each kind and inside each box,
+        every relation both ways, what holds what and how much, a field, a property, a flag, what a call passes,
+        whether an entity is declared and which fields are written; and the rules find the same. What a definition
+        derives is kept in driftcore's extension from either.
+      rationale:
+        code-f3, 2026-12-15 (DS-1201 T3 step 3): ds's engine moves onto the core's facts, the switch kept while
+        parity is proved in CI. DS-1210 removes it and the model's own reading once the core's costs a check within
+        the bar (CST-01666-1); until then the core's is opt-in.
+      verification VER-01667-1 {
+        status: draft
+        @requirement REQ-01667-1
+        title: An integration test reads every workspace of the repository both ways and finds every answer the same, and the rules of ds's design find the same over driftcore's facts
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_facts_parity.cpp::TestFactsParity.EveryAnswerIsTheSameReadFromTheModelOrFromTheCoresFacts
+          tests/integration/drift/ds/check/test_facts_parity.cpp::TestFactsParity.TheRulesOfDriftspecsDesignFindTheSameOverTheCoresFacts
+      }
+    }
+
     requirement REQ-00192-1 {
       tags: architecture, check, rules
       status: approved
@@ -838,6 +865,13 @@ module ds {
     // Every text a binding points at lives in the facts or among the solver's own texts: storage the evaluation owns,
     // that does not move while it runs (DS-381). What holds what is copied from the index once, so no binding points
     // into the model, which the evaluator writes breaches and tables into while it runs.
+    // Where the facts a rule is evaluated over are read from (DS-1201 T3): the model's own index, or driftcore's facts
+    // over the base FactsExport fills. DS-1210 removes it.
+    enum FactsSource {
+      @requirement REQ-01667-1
+      Model, Core
+    }
+
     class Facts {                            // the model as facts a rule is evaluated over; the pieces' one reader of the model (DS-380)
       @requirement REQ-00096-1
       @requirement REQ-00192-1
@@ -864,11 +898,15 @@ module ds {
       - noMembers_: std::vector<const std::string*>
       - constants_: std::map<std::string, const std::string*>
       - owns patterns_: std::map<std::string, std::regex>                        // the patterns formulas match against, compiled (DS-403)
-      - owns extension_: std::map<std::string, Extension>
+      - owns extension_: std::map<std::string, driftcore@drift@core::rules::Extension>
       - owns inBox_: std::map<std::string, std::map<std::string, std::vector<const std::string*>>>  // kind, then box, to what the box holds of it: every box in one walk (DS-503, DS-941)
       - readers_: std::size_t                                                      // solves reading now: the facts do not grow meanwhile
       - read_: bool                                                              // whether index() has read the model (CST-00716-1)
-      + Facts(model: model::Model, metamodel: model::Metamodel)
+      - source_: FactsSource                                                          // the model's own index, or the core's facts (DS-1201 T3, until DS-1210)
+      - owns base_: std::unique_ptr<driftcore@drift@core::facts::FactBase>                        // with the core: what FactsExport filled
+      - owns core_: std::unique_ptr<driftcore@drift@core::rules::Facts>                           // with the core: its facts, read
+      + Facts(model: model::Model, metamodel: model::Metamodel, source: FactsSource)
+      + static fromEnvironment() -> FactsSource                                        // the core when DS_CHECK_FACTS is core (DS-1201 T3, until DS-1210)
       + index() -> void
       + idOf(name: std::string) -> std::uint32_t
       + placeOf(name: std::string) -> std::string
@@ -889,7 +927,10 @@ module ds {
       + constant(owner: std::string, written: std::string, out_identity: std::string) -> bool
       + constantOf(owner: std::string, written: std::string) -> std::string   // where the facts keep it; none when never resolved
       + definitionOf(owner: std::string, name: std::string) -> std::string
-      + derived(definition: std::string) -> Extension
+      + derived(definition: std::string) -> driftcore@drift@core::rules::Extension {   // the core's extension (DS-1201)
+        @requirement REQ-00727-1
+        @requirement REQ-00756-1
+      }
       + derive(definition: std::string, tuple: std::vector<const std::string*>) -> bool {
         @requirement REQ-00726-1
       }
@@ -929,6 +970,9 @@ module ds {
       + eachChild<Visit>(id: std::string, visit: Visit) -> bool         // each it holds, where the facts keep it
       + heldCount(id: std::string) -> std::uint32_t
       - countHeld() -> void
+      - indexCore() -> void                                                     // FactsExport fills a base, the core's facts read it (DS-1201 T3)
+      - breachless(rule: std::string) -> bool                                   // what holds, lent to the core's facts
+      - unread(written: std::string) -> bool
       + contains(outer: std::string, inner: std::string) -> bool
       // each box around an entity, nearest first, as contains reads it: what contains and ofKindIn share (DS-941)
       - eachBoxAround<Visit>(inner: std::string, visit: Visit) -> void
@@ -940,33 +984,6 @@ module ds {
       - each<Visit>(reached: driftcore@drift@core::memory::Csr, at: std::string, visit: Visit) -> bool
     }
 
-    class Extension {                        // what a definition holds: its tuples flat, each once, in the order of the names (DS-770)
-      @requirement REQ-00726-1
-      @requirement REQ-00727-1
-      - refs names_: std::vector<std::string>
-      - arity_: std::size_t
-      - flat_: std::vector<const std::string*>
-      - table_: std::vector<std::uint32_t>                    // row + 1 by hash of the places; never the order rows are read in
-      - order_: std::vector<std::uint32_t>
-      - sorted_: std::size_t
-      - owns many byName_: std::vector<ByName>                          // by position: each name's tuples
-      + Extension(names: std::vector<std::string>)
-      + insert(tuple: std::vector<const std::string*>) -> bool
-      + size() -> std::size_t
-      + arity() -> std::size_t
-      + row(k: std::size_t) -> const std::string* const*
-      + inserted(k: std::size_t) -> const std::string* const*
-      + with(position: std::size_t, name: std::string) -> std::vector<std::uint32_t> {
-        @requirement REQ-00756-1
-      }
-      + lowerBound(first: std::string) -> std::size_t
-      - at(row: std::uint32_t) -> const std::string* const*
-      - before(a: std::string, b: std::string) -> bool
-      - rowBefore(a: std::uint32_t, b: std::uint32_t) -> bool
-      - hash(tuple: const std::string* const*) -> std::size_t
-      - grow() -> void
-      - sort() -> void
-    }
 
     dataclass KindFacts {                    // the declared entities of a kind: their names in order and the set of their ids
       @requirement REQ-00712-1
@@ -1070,7 +1087,7 @@ module ds {
       - static ready(literal: model::Literal, slots: std::vector<int>, bindings: std::vector<const std::string*>) -> bool
       - answers<Next>(owner: std::string, literal: model::Literal, compiled: CompiledBody, at: std::size_t, fresh: FreshRows, work: std::vector<const std::string*>, next: Next) -> bool
       - value(term: model::Term, slot: int, constant: std::string, bindings: std::vector<const std::string*>) -> std::string
-      - extensionOf(compiled: CompiledBody, at: std::size_t) -> Extension   // held once found (DS-885)
+      - extensionOf(compiled: CompiledBody, at: std::size_t) -> driftcore@drift@core::rules::Extension   // held once found (DS-885)
       - unify(term: model::Term, slot: int, constant: std::string, entity: std::string, out_bindings: std::vector<const std::string*>) -> bool
       - text(text: std::string) -> std::string
       - static literal(text: std::string) -> bool
@@ -1167,17 +1184,12 @@ module ds {
       + slots: std::vector<std::vector<int>>              // per literal and term: its slot, as Variables compiled it
       + constants: std::vector<std::vector<const std::string*>>   // per literal and term, a value's text too (DS-885); null for a variable
       + calls: std::vector<const std::string*>                     // per literal; null for none
-      + extensions: std::vector<const Extension*>                  // per literal: what its call's definition holds, held once the facts hold any (DS-885); points into the Facts the Solver reads, which outlive it
+      + extensions: std::vector<const driftcore@drift@core::rules::Extension*>                  // per literal: what its call's definition holds, held once the facts hold any (DS-885); points into the Facts the Solver reads, which outlive it
       + relations: std::vector<int>                                // per literal: its relation's index; -1 for none (DS-765)
       + kinds: std::vector<int>                                    // per literal: its kind's index; -1 for none (DS-765)
       + patterns: std::vector<const std::regex*>                   // per literal: the pattern a match compiled to, looked up once (DS-706)
     }
 
-    dataclass ByName {                       // each name's tuples at one position, and how many tuples are in it (DS-834)
-      @requirement REQ-00756-1
-      + rows: std::unordered_map<const std::string*, std::vector<std::uint32_t>>
-      + done: std::size_t
-    }
 
     dataclass FreshRows {                    // what one call of a body reads in a pass of a recursive definition (DS-834)
       @requirement REQ-00755-1

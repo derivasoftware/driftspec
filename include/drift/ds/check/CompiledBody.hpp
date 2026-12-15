@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/rules/Extension.hpp"
 #include "drift/ds/model/Model.hpp"
 
 namespace drift {
@@ -14,8 +15,6 @@ namespace check {
 /// A body of a formula as the solver reads it (DS-507): each term's slot, as Variables compiled it, and what its
 /// constants stand for, resolved in the facts the first time the body is solved. The facts record every constant before
 /// any solve, so a name is looked up in the facts once per body, never at every step.
-class Extension;
-
 struct CompiledBody {
   std::string owner;                            ///< the formula it was compiled for: its constants are that owner's (DS-1116)
   std::vector<drift::ds::model::Literal> body;  ///< the body it was compiled from: no other body is answered with it (DS-1116)
@@ -28,7 +27,7 @@ struct CompiledBody {
   /// (DS-885). A pointer into the Facts the Solver reads: it holds while those Facts live, and the Solver, which keeps
   /// its compiled bodies, keeps those Facts by reference, so it never outlives them. The Facts keep each extension in a
   /// std::map node, which an insert never moves, and they never erase one.
-  mutable std::vector<const Extension*> extensions;
+  mutable std::vector<const drift::core::rules::Extension*> extensions;
   std::vector<int> relations;               ///< per literal: the index of the relation it reads; -1 for none (DS-765)
   std::vector<int> kinds;                   ///< per literal: the index of the kind it reads; -1 for none (DS-765)
   std::vector<const std::regex*> patterns;  ///< per literal: the pattern a match compiled to; null for none (DS-706)

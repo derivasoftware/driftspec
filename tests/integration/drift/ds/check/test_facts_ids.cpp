@@ -234,7 +234,7 @@ TEST_F(TestFactsIds, ATupleOfADefinitionIsKeptOnceAsTheFactsOwnNames) {  // REQ-
   EXPECT_TRUE(facts.derive("p@m::d", {&copyOfA}));
   EXPECT_FALSE(facts.derive("p@m::d", {&a}));            // the same text from another place
   EXPECT_FALSE(facts.derive("p@m::d", {&copyOfOther}));  // a text that is no name of the model too
-  const drift::ds::check::Extension& held = *facts.derived("p@m::d");
+  const drift::core::rules::Extension& held = *facts.derived("p@m::d");
   ASSERT_EQ(held.size(), 3u);
   EXPECT_EQ(held.row(0)[0], facts.ofKind("class")[0]);  // the facts' own name, not a copy
   EXPECT_NE(held.row(1)[0], &other);                    // nor the caller's text, which may go
@@ -245,7 +245,7 @@ TEST_F(TestFactsIds, TheTuplesOfADefinitionComeInTheOrderOfTheNames) {  // REQ-0
   facts.index();
   const std::string other = "p@m::Other";  // no name of the model, between B and Z
   for (const std::string* name : {&z, &other, &a, &b}) facts.derive("p@m::d", {name});
-  const drift::ds::check::Extension& held = *facts.derived("p@m::d");
+  const drift::core::rules::Extension& held = *facts.derived("p@m::d");
   Names listed;
   for (std::size_t k = 0; k < held.size(); ++k) listed.push_back(*held.row(k)[0]);
   EXPECT_EQ(listed, (Names{a, b, other, z}));
