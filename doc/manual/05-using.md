@@ -416,6 +416,31 @@ An agent can point at the design through the same contract, served as MCP tools:
 claude mcp add driftspec-live -- driftspec-live mcp
 ```
 
+### What changed: the Delta tab and `ds delta`
+
+The live viewer's **delta** tab, beside structure, behaviour and logic, reads the design's
+versions from git and shows what each one changed. Across the top, a chart of the whole line:
+one bar per version, stacked by kind of change (added, changed, moved, renamed, revised,
+removed). Pick a bar, or step with ← and →, and the version's boxes are drawn before and after,
+with its title, author, date and the list of what changed beside them. **diff** shows the boxes
+one version touched; **global** shows every box the design ever held, and **replay** plays the
+line from the start. The session reads the line once, in the background, when it starts; until
+it is read the tab says so, and it shows the line by itself when it is ready. On a design with
+a hundred versions this takes a few seconds.
+
+The same answers, outside the viewer:
+
+```bash
+ds delta changes old/design design       # what changed between two copies, as JSON; W-REVISION-STALE on an
+                                         # approved artefact changed under the same revision
+ds delta match old/design design         # which element of the first became which of the second
+ds history design -f line                # the Delta tab's data, one JSON line per version
+```
+
+`ds delta` compares two folders, so a version from git is first copied out, for example
+`git archive <commit> design | tar -x -C old`. `ds history` reads git by itself, and takes a
+range (`<from>..<to>`) to read only part of the line.
+
 ## The playground
 
 The playground (`playground/`) is a site whose editor is driftspec compiled to WebAssembly: it
