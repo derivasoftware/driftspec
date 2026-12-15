@@ -356,8 +356,9 @@ TEST_F(TestMetamodelConformance, EveryClosedFieldOfTheMetamodelIsCheckedByAGener
       EXPECT_EQ(out[0].message, metamodel.nameOf(kind.kind) + " stray has " + field.name + ": zz-stray, which is none of " + values);
     }
   // the closed fields today, by kind: deployment's and interface's kind, diagram's kind, show and hide, the status of a
-  // requirement, a verification, a constraint and a use case, and a verification's method and level
-  EXPECT_EQ(closed.size(), 11u);
+  // requirement, a verification, a constraint and a use case, a verification's method and level, and a rule's severity
+  // (DS-1146)
+  EXPECT_EQ(closed.size(), 12u);
 }
 
 TEST_F(TestMetamodelConformance, AFieldThatTakesOneValueWrittenTwiceKeepsTheFirstAndIsReported) {
