@@ -4,11 +4,14 @@
 #include <filesystem>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "drift/core/parse/Parser.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
+#include "drift/ds/check/Context.hpp"
+#include "drift/ds/check/FieldValueChecks.hpp"
 #include "drift/ds/check/Steps.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
@@ -321,6 +324,42 @@ TEST_F(TestMetamodelConformance, AClosedFieldWithAValueItDoesNotTakeIsReportedAn
 }
 
 // SIN-13, MET-02 (DS-616): a field that takes one value, written twice, keeps the first and says so; a list accumulates
+// The guard checkFields kept by construction (w2:pC, DS-1109): it walked every closed field the metamodel has, so a closed
+// field was checked the day it existed. The generated class checks the fields the domain writes a W-FIELD-VALUE check
+// for; this keeps the two sets one: every FieldSpec of every kind with values, written with a value outside them alone
+// on an entity of its own, is said once, by W-FIELD-VALUE, naming the field. A closed field added to the metamodel
+// without its check in the domain fails here, and so does a value list the domain and the metamodel no longer share.
+TEST_F(TestMetamodelConformance, EveryClosedFieldOfTheMetamodelIsCheckedByAGeneratedCheckNamingItsValues) {
+  const drift::ds::model::Metamodel metamodel;
+  std::vector<std::pair<std::string, std::string>> closed;  // kind, field
+  for (const drift::ds::model::KindSpec& kind : metamodel.kinds())
+    for (const drift::ds::model::FieldSpec& field : kind.fields) {
+      if (field.values.empty()) continue;
+      closed.emplace_back(metamodel.nameOf(kind.kind), field.name);
+      drift::ds::model::Model model{metamodel};
+      drift::ds::model::Entity e;
+      e.kind = kind.kind;
+      e.id = "stray";
+      e.name = "stray";
+      e.fields[field.name] = "zz-stray";
+      e.location = {"a.ds", 1, 1};
+      model.declare(e);
+      const drift::ds::check::Context context(model, metamodel);
+      std::vector<drift::core::finding::Finding> out;
+      drift::ds::check::FieldValueChecks::run(context, out);
+      ASSERT_EQ(out.size(), 1u) << metamodel.nameOf(kind.kind) << "." << field.name << " has no generated W-FIELD-VALUE check";
+      EXPECT_EQ(out[0].code, "W-FIELD-VALUE");
+      // and names the very values the metamodel's spec holds, in its order (w2:p23): the domain's enum and the metamodel
+      // keep one list
+      std::string values;
+      for (const std::string& v : field.values) values += (values.empty() ? "" : ", ") + v;
+      EXPECT_EQ(out[0].message, metamodel.nameOf(kind.kind) + " stray has " + field.name + ": zz-stray, which is none of " + values);
+    }
+  // the closed fields today, by kind: deployment's and interface's kind, diagram's kind, show and hide, the status of a
+  // requirement, a verification, a constraint and a use case, and a verification's method and level
+  EXPECT_EQ(closed.size(), 11u);
+}
+
 TEST_F(TestMetamodelConformance, AFieldThatTakesOneValueWrittenTwiceKeepsTheFirstAndIsReported) {
   drift::ds::model::Model model{metamodel};
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
