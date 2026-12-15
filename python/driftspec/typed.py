@@ -19,6 +19,7 @@ from typing import Any, Iterable, Mapping, TypeVar
 
 try:
     from . import kinds
+    from .kinds import DomainEntity, Index
 except ImportError as missing:  # pydantic is the extra's, not the package's
     raise ImportError("driftspec.typed needs pydantic 2: pip install 'driftspec[typed]'") from missing
 
@@ -38,7 +39,7 @@ class Typing:
     it, each relation the domain holds as a ref as the ids that ref names."""
 
     # ds's kind keyword is the last word of the domain's kind: method is driftspec:structure.members.method
-    CLASSES: dict[str, type[kinds.DomainEntity]] = {
+    CLASSES: dict[str, type[DomainEntity]] = {
         q.rsplit(".", 1)[-1]: c for q, c in kinds.KINDS.items() if not c.dd_abstract} | {"state": TypedState}
     # the kinds whose written name a field of the domain holds (driftdomain's mapping, written_name)
     WRITTEN = {"method": "label", "step": "label"}
@@ -200,8 +201,8 @@ class TypedModel:
 
     def __init__(self, entities: Iterable[kinds.DomainEntity], findings: list | None = None,
                  relations: list | None = None):
-        self.index: kinds.Index = kinds.Index(entities)
-        self.entities: dict[str, kinds.DomainEntity] = self.index.entities
+        self.index: Index = Index(entities)
+        self.entities: dict[str, DomainEntity] = self.index.entities
         self.findings: list = findings or []
         self.relations: list = relations or []
 
