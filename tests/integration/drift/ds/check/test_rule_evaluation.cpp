@@ -1169,4 +1169,55 @@ TEST_F(TestRuleEvaluation, ASeverityThatIsNeitherIsAFieldFindingAndDecidedAsAnEr
   EXPECT_TRUE(messages("W-RULE-BROKEN").empty());
 }
 
+// direct containment beside containment at any depth (DS-1141): an implementation's own classes, not its class modules'.
+// forge@gitlab holds Client and the module notes, written in lower case, which holds Note: contains is the box an entity
+// is declared in, in the one beside it at any depth
+const char* const kForge =
+    "package forge {\n"
+    "  requirement REQ-00001-1: An implementation shall keep its classes in its class modules\n"
+    "  module gitlab {\n"
+    "    class Client {}\n"
+    "    module notes {\n"
+    "      class Note {}\n"
+    "    }\n"
+    "  }\n";
+
+TEST_F(TestRuleEvaluation, ContainsIsTheBoxAnEntityIsDeclaredInAndInIsAnyBoxAroundIt) {
+  load(std::string(kForge) +
+       "  rule own {\n    @requirement REQ-00001-1\n    for module m in forge\n    never m contains c, c is class\n  }\n"
+       "  rule around {\n    @requirement REQ-00001-1\n    for module m in forge\n    never c in m, c is class\n  }\n}\n");
+  // each breach by its binding, the witness after ": " left aside
+  const auto bindings = [&] {
+    std::set<std::string> out;
+    for (const std::string& m : messages("E-RULE-BROKEN")) out.insert(m.substr(0, m.find(": ")));
+    return out;
+  };
+  EXPECT_EQ(bindings(),
+            (std::set<std::string>{"forge@own is broken for m = forge@gitlab", "forge@own is broken for m = forge@gitlab::notes",
+                                   "forge@around is broken for m = forge@gitlab", "forge@around is broken for m = forge@gitlab::notes"}));
+  // a module with no class of its own and one a level down: in breaks it, contains does not
+  model = drift::ds::model::Model{metamodel};
+  load(std::string("package forge {\n  requirement REQ-00001-1: An implementation shall keep its classes in its class modules\n"
+                   "  module gitlab {\n    module notes {\n      class Note {}\n    }\n  }\n") +
+       "  rule own {\n    @requirement REQ-00001-1\n    for module m in forge\n    never m contains c, c is class\n  }\n"
+       "  rule around {\n    @requirement REQ-00001-1\n    for module m in forge\n    never c in m, c is class\n  }\n}\n");
+  EXPECT_EQ(bindings(),
+            (std::set<std::string>{"forge@own is broken for m = forge@gitlab::notes", "forge@around is broken for m = forge@gitlab",
+                                   "forge@around is broken for m = forge@gitlab::notes"}));
+  EXPECT_TRUE(messages("W-RULE-NEVER-MATCHES").empty());
+}
+
+// a requirement is in the box it is written in, as in reads it, and contained by none: what holds it is what satisfies it
+// (DS-1141, as ds reads it today; the Owner's to say whether contains should read the written-in box as in does)
+TEST_F(TestRuleEvaluation, ARequirementIsInTheBoxItIsWrittenInAndContainedByNone) {
+  load(
+      "package forge {\n  requirement REQ-00001-1: An implementation shall keep its classes in its class modules\n"
+      "  module gitlab {\n    class Client {\n      requirement REQ-00002-1: A client shall say who it is\n    }\n  }\n"
+      "  rule written {\n    @requirement REQ-00001-1\n    for requirement r\n    never r in forge@gitlab\n  }\n"
+      "  rule held {\n    @requirement REQ-00001-1\n    for requirement r\n    never x contains r\n  }\n}\n");
+  const std::vector<std::string> broken = messages("E-RULE-BROKEN");
+  ASSERT_EQ(broken.size(), 1u);
+  EXPECT_NE(broken.front().find("forge@written is broken for r = REQ-00002-1"), std::string::npos) << broken.front();
+}
+
 }  // namespace

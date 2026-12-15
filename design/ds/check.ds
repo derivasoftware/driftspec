@@ -813,6 +813,7 @@ module ds {
       @requirement REQ-00712-1
       @requirement REQ-00713-1
       @requirement REQ-00717-1
+      @requirement REQ-01628-1
       - names_: std::vector<std::string>                                         // each once, sorted: a name's index is its id (CST-00710-1)
       - others_: std::unordered_set<std::string>                                 // what a formula's names stand for that is no name of the model
       - owns kinds_: std::vector<KindFacts>

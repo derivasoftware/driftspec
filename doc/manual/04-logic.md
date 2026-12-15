@@ -105,6 +105,7 @@ an attribute: `- refs page: web::Page` is a `refs`, and the rule still holds.
 | Relation | From | To |
 |---|---|---|
 | `in` | anything | the box that holds it, at any depth; for a requirement, the package or module it is written in: one nested in a class or a method is what that class or method `satisfies` |
+| `contains` | a box | what is declared directly in it, one level down: `m contains c` is a class of `m` itself and not of a module inside it; a requirement is contained by nothing, and is read with `in` or `satisfies` |
 | `owns`, `refs`, `shares` | an attribute | the class or enum it holds |
 | `uses` | a method, an operation, a sequence | a type its signature or its steps name |
 | `inherits`, `realises` | a class | the class it derives from; the interface it carries out |
@@ -113,6 +114,32 @@ an attribute: `- refs page: web::Page` is a `refs`, and the rule still holds.
 
 `ds manual <kind>` lists every relation from and to that kind, and `ds query <workspace>
 relations <id>` shows the ones an entity takes part in.
+
+`in` and `contains` read the same boxes at two depths. This rule asks every module of `forge`
+that holds modules to keep its classes in them: `never c in m, c is class` would also break for
+`gitlab`, which only holds `Note` a level down, so it reads `contains`, the module's own classes:
+
+```ds
+package forge {
+  requirement REQ-00001-1: An implementation shall keep its classes in its class modules
+
+  module gitlab {
+    module notes {
+      class Note {
+        + text() -> string
+      }
+    }
+  }
+
+  rule implementations-hold-no-classes {
+    title: An implementation's classes are its class modules'
+    @requirement REQ-00001-1
+    for module m in forge
+    where m contains n, n is module
+    never m contains c, c is class
+  }
+}
+```
 
 ## What a verdict says about the code
 
