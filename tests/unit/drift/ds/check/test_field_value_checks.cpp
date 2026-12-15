@@ -42,15 +42,13 @@ TEST(TestFieldValueChecks, AValueAClosedFieldDoesNotTakeIsSaidWithTheValuesItTak
             (std::vector<std::string>{"requirement REQ-00001-1 has status: aproved, which is none of draft, approved, obsolete"}));
 }
 
-TEST(TestFieldValueChecks, EachValueOfAListIsSaidAsWrittenAnEntitysFieldsByName) {
-  // hide before kind before show; colours written twice said twice, as checkFields said it (DS-1163 would say it once)
+TEST(TestFieldValueChecks, EachValueOfAListIsSaidOnceInTheOrderFirstWrittenAnEntitysFieldsByName) {
+  // hide before kind before show; colours written twice said once (DS-1163)
   EXPECT_EQ(said("diagram CL_P {\n  kind: clas\n  show: colours, notes, colours\n  hide: bodies\n}\n"),
             (std::vector<std::string>{
                 "diagram CL_P has hide: bodies, which is none of fields, methods",
                 "diagram CL_P has kind: clas, which is none of class, sequence, state, table, requirement, interface, tour, "
                 "walkthrough, calls, calltree, callers, deployment",
-                "diagram CL_P has show: colours, which is none of ownership, multiplicity, operators, notes, requirements, "
-                "derived-stereotypes, design, verifications, stacks, rules",
                 "diagram CL_P has show: colours, which is none of ownership, multiplicity, operators, notes, requirements, "
                 "derived-stereotypes, design, verifications, stacks, rules"}));
 }
