@@ -26,7 +26,7 @@ class TestCoreFormula : public ::testing::Test {
   }
   static m::Formula table() {
     m::Formula f;
-    f.ranges.push_back({{"function", "method"}, "f", "p@m", {"/w/r.ds", 2, 3, 9}});
+    f.ranges.push_back({{"function", "method"}, "f", "p@m", {"/w/r.ds", 2, 3, 2, 9}});
     f.where.push_back(literal(m::LiteralForm::Equal, "", {{"f", m::TermKind::Variable, "status"}, {"\"open\"", m::TermKind::Value}}));
     f.filter.push_back(literal(m::LiteralForm::Has, "", {{"f", m::TermKind::Variable, "types"}, {"int", m::TermKind::Value}}, true));
     f.claims.push_back({literal(m::LiteralForm::Relation, "calls", {{"f", m::TermKind::Variable}, {"p@m::g", m::TermKind::Entity}})});
