@@ -116,6 +116,7 @@ TEST_F(TestFacts, WhatHoldsWhatAndTheFieldsOfAnEntityAreAnswered) {
 
 TEST_F(TestFacts, WhatTheEvaluatorRecordsIsReadBack) {
   drift::ds::check::Facts facts(model, metamodel);
+  facts.index();  // read before anything is written into them, as the evaluator does
   std::string identity;
   EXPECT_FALSE(facts.constant("p@m::r", "A", identity));
   facts.record("p@m::r", "A", "p@m::A");
@@ -132,6 +133,7 @@ TEST_F(TestFacts, WhatTheEvaluatorRecordsIsReadBack) {
 /// While a solve reads the facts they refuse to grow: a binding points into them (DS-381).
 TEST_F(TestFacts, WhileASolveReadsTheFactsRefuseToGrow) {
   drift::ds::check::Facts facts(model, metamodel);
+  facts.index();
   facts.reading();
   EXPECT_THROW(facts.record("p@m::r", "A", "p@m::A"), std::logic_error);
   EXPECT_THROW(facts.derive("p@m::d", {&kA}), std::logic_error);

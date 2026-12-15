@@ -71,6 +71,7 @@ TEST_F(TestStrata, ADefinitionSitsAboveWhatItNegatesAndAfterWhatItApplies) {
   base.cases.push_back({literal(LiteralForm::Kind, "class", {{"x", drift::ds::model::TermKind::Variable}})});
   model.state("p@m::e", base);
   drift::ds::check::Facts facts(model, metamodel);
+  facts.index();  // read before anything is recorded, as the evaluator does
   facts.record("p@m::d", "call:e", "p@m::e");
   facts.record("p@m::g", "call:e", "p@m::e");
   drift::ds::check::Strata strata(facts);
@@ -86,6 +87,7 @@ TEST_F(TestStrata, ADefinitionSitsAboveWhatItNegatesAndAfterWhatItApplies) {
 TEST_F(TestStrata, ANegationThroughRecursionHasNoStratum) {
   applies("d", "d", true);  // d holds where d does not
   drift::ds::check::Facts facts(model, metamodel);
+  facts.index();  // read before anything is recorded, as the evaluator does
   facts.record("p@m::d", "call:d", "p@m::d");
   drift::ds::check::Strata strata(facts);
   std::set<std::string> invalid;

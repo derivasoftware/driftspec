@@ -55,7 +55,8 @@ class TestRuleValidator : public ::testing::Test {
 
 TEST_F(TestRuleValidator, AWellFormedRuleResolvesWhatItNames) {
   const drift::ds::check::Resolver resolver(model);
-  const drift::ds::check::Facts facts(model, metamodel);
+  drift::ds::check::Facts facts(model, metamodel);
+  facts.index();  // read before the validator asks them, as the evaluator does
   drift::ds::check::RuleValidator validator(metamodel, resolver, facts);
   drift::ds::model::Formula f;
   f.ranges.push_back({{"class"}, "c", "", {}});
@@ -69,7 +70,8 @@ TEST_F(TestRuleValidator, AWellFormedRuleResolvesWhatItNames) {
 
 TEST_F(TestRuleValidator, AnUnknownRelationAndAnUnboundVariableAreFindings) {
   const drift::ds::check::Resolver resolver(model);
-  const drift::ds::check::Facts facts(model, metamodel);
+  drift::ds::check::Facts facts(model, metamodel);
+  facts.index();  // read before the validator asks them, as the evaluator does
   drift::ds::check::RuleValidator validator(metamodel, resolver, facts);
   drift::ds::model::Formula f;
   f.ranges.push_back({{"class"}, "c", "", {}});
@@ -89,7 +91,8 @@ TEST_F(TestRuleValidator, AnUnknownRelationAndAnUnboundVariableAreFindings) {
 // is read (DS-1142)
 TEST_F(TestRuleValidator, HasReadsAListFieldOrOneNoKindDeclares) {
   const drift::ds::check::Resolver resolver(model);
-  const drift::ds::check::Facts facts(model, metamodel);
+  drift::ds::check::Facts facts(model, metamodel);
+  facts.index();  // read before the validator asks them, as the evaluator does
   drift::ds::check::RuleValidator validator(metamodel, resolver, facts);
   const auto has = [](const std::string& field) {
     drift::ds::model::Term list{"c", drift::ds::model::TermKind::Variable, field};
