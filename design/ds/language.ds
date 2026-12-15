@@ -2624,6 +2624,30 @@ module ds {
       }
     }
 
+    requirement REQ-01650-1 {
+      tags: language, logic, rules, check
+      status: draft
+      @refines REQ-01629-1
+      title: A rule shall read with has(s.types, v) every type name a sequence's locals and participants name, declared or not
+      text:
+        A sequence keeps in its derived field types each name the types of its locals and participants write,
+        a frame's locals among them, declared or not, once each and in the order written, as the references read
+        them: local rows: list[dict] gives list and dict. has(s.types, "dict") reads it as it reads a member's
+        types. A message's types (what a call reaches) are not among them. The model's entities and relations are
+        those it had.
+      rationale:
+        DS-1174, the follow-up of DS-1142: a behaviour that holds a dict in a local could not be told, since a
+        local is a field of the sequence, local.<name>, and has reads one field. code-f3, 2026-12-15: option A of
+        the plan, the sequence's own types, participants too, a message's types left out.
+      verification VER-01650-1 {
+        status: draft
+        title: An integration test confirms a rule reads with has the type names a behaviour's locals, a frame's local and its participants name, and not a name of which dict is only a part
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ARuleReadsTheTypeNamesABehavioursLocalsAndParticipantsNameWithHas
+      }
+    }
+
     requirement REQ-01630-1 {
       tags: language, logic, rules, check
       status: draft

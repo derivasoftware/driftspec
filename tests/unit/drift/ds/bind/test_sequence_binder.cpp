@@ -70,4 +70,30 @@ TEST_F(TestSequenceBinder, ASequenceIsTheBehaviourOfItsOperationWithItsMessages)
   EXPECT_EQ(notes.messages[0].op, "take");
 }
 
+// every name its locals' and participants' types write, declared or not, once each in the order written, a frame's
+// local among them; a local nothing types adds none (DS-1174)
+TEST_F(TestSequenceBinder, ASequenceKeepsTheTypeNamesItsLocalsAndParticipantsNameInTypes) {
+  const drift::core::parse::ParsedFile file = parser.parseText("a.ds",
+                                                               "package shop {\n"
+                                                               "  module till {\n"
+                                                               "    class Till { + sell() -> none }\n"
+                                                               "    sequence Till::sell {\n"
+                                                               "      local cache: dict[str, Till]\n"
+                                                               "      participant store: Till\n"
+                                                               "      alt it is cached / cached {\n"
+                                                               "        local rows: list[dict]\n"
+                                                               "      }\n"
+                                                               "    }\n"
+                                                               "  }\n"
+                                                               "}\n");
+  ASSERT_FALSE(file.hasSyntaxErrors) << file.errorDetail;
+  const drift::core::parse::TreeReader reader(file);
+  const drift::ds::bind::BindContext ctx{model, notes, reader, metamodel, dispatch, "", ""};
+  ctx.children(reader.root());
+  const drift::ds::model::Entity* sell = model.find("shop@till::Till::sell::sequence");
+  ASSERT_NE(sell, nullptr);
+  EXPECT_EQ(sell->field("types"), "dict, str, Till, list");
+  EXPECT_EQ(sell->field("local.rows"), "list[dict]");  // each local kept as before
+}
+
 }  // namespace

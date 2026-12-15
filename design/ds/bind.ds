@@ -702,6 +702,7 @@ module ds {
       + bind(node: TSNode, ctx: BindContext) -> void {
         @requirement REQ-00034-1
         @requirement REQ-00035-1
+        @requirement REQ-01650-1
         @requirement REQ-00036-2
       }
       - bindSteps(ctx: BindContext, node: TSNode, sequence: model::Entity, holder: std::string, out_order: int, out_frames: int) -> void {

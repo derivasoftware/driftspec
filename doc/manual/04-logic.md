@@ -347,7 +347,9 @@ package shop {
 A relation reaches only what the design declares: `o uses x` finds a class or an enum, never `dict` or `str`. Every
 name a signature writes is still kept, declared or not, in its `types` field: an operation, a method, a function or
 an operator lists each name of its parameters' types and of what it gives back, and an attribute each name of its
-type, once each and in the order written. `links(id: str) -> list[dict]` has `types: str, list, dict`.
+type, once each and in the order written. `links(id: str) -> list[dict]` has `types: str, list, dict`. A sequence
+lists the names its locals' and participants' types write, a frame's locals among them, so `for sequence s` with
+`never has(s.types, "dict")` asks that no behaviour hold a dict.
 
 `has(x.f, v)` holds when the list field `f` of what `x` is bound to holds `v` among its names, each name compared
 whole: `has(o.types, "dict")` holds for `list[dict]` and not for `Dictionary`. Like `matches`, it reads what a

@@ -1810,6 +1810,13 @@
             "values": []
           },
           {
+            "meaning": "every type name its locals and participants name, declared or not, once each",
+            "name": "types",
+            "source": "derived",
+            "type": "names",
+            "values": []
+          },
+          {
             "meaning": "a remark kept with the declaration",
             "name": "note",
             "source": "written",
