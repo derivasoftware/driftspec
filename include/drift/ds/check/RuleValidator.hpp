@@ -44,6 +44,9 @@ class RuleValidator {
   std::string misspelt(const std::string& field) const;
   /// The variables more than one literal of these bodies uses, or one literal and a name of the formula (REQ-00750-1).
   static std::set<std::string> usedAgain(const std::vector<std::vector<model::Literal>>& bodies, const std::vector<std::string>& named);
+  /// How to write `name` where no definition in scope declares it: "; it is declared as <identity>" for each definition
+  /// of that name elsewhere, or "" when there is none (DS-1144).
+  std::string declaredElsewhere(const std::string& name) const;
   bool validateBody(const std::string& id, const std::vector<model::Literal>& body, const std::set<std::string>& again,
                     std::set<std::string>& out_bound, std::set<std::string>& out_told,
                     std::vector<std::pair<std::string, std::string>>& out_resolved);

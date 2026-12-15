@@ -630,6 +630,16 @@ package driftspec {
       tests/system/python/test_readme.py::TestReadme::test_the_example_prints_what_the_readme_shows
   }
 
+  verification VER-01631-1 {
+    status: draft
+    @requirement REQ-00023-1
+    title: An integration test confirms a table that applies a package's definition by its bare name is told the identity that reaches it, and reads it when written with that identity
+    text: DS-1144. A diagram is written outside every package, so a bare name does not reach a package's definition from a table; the pkg@ form does (REQ-00023-1). E-RULE-UNKNOWN says that form when a definition of the name is declared elsewhere, and nothing more when none is.
+    method: test
+    tests:
+      tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ADefinitionOutOfScopeIsNamedByTheIdentityThatReachesIt
+  }
+
   verification VER-00832-1 {
     status: approved
     @requirement SREQ-00012-1

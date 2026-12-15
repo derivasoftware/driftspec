@@ -169,7 +169,9 @@ package shop {
 }
 ```
 
-A definition written in a package is seen by the rules of that package and of its modules. It
+A definition written in a package is seen by the rules of that package and of its modules. A
+diagram is written outside every package, so a table names a package's definition by its
+identity: `where shop@depends(c, x)`. It
 may apply other definitions, and itself: a definition that reaches through a chain of `uses`
 is written with one case for one step and one for one step more.
 
