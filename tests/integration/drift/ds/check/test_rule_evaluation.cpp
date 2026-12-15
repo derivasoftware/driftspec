@@ -1298,14 +1298,16 @@ TEST_F(TestRuleEvaluation, ARuleReadsTheTypeNamesABehavioursLocalsAndParticipant
   EXPECT_EQ(link->field("types"), "Store, Dictionary");
 }
 
-// a templated method's own parameters are no type its behaviour holds, as they are none of its signature's (DS-1193):
+// a templated method's or function's own parameters are no type its behaviour holds, as they are none of its signature's (DS-1193):
 // resolved, the sequence's types leave them out; a real class of the same name elsewhere is shadowed, as for a member
 TEST_F(TestRuleEvaluation, ABehavioursTypesLeaveOutItsMethodsOwnTemplateParameters) {
   load(
       "package shop {\n  module other {\n    class U { }\n  }\n  module till {\n"
       "    class Shelf {\n      + pick<U>(x: U) -> none\n      + keep<U>(x: U) -> none\n    }\n"
       "    sequence Shelf::pick {\n      local held: list[U]\n      return none\n    }\n"
-      "    sequence Shelf::keep {\n      local one: U\n      return none\n    }\n  }\n"
+      "    sequence Shelf::keep {\n      local one: U\n      return none\n    }\n"
+      "    function choose<V>(x: V) -> none\n"
+      "    sequence choose {\n      local held: dict[str, V]\n      return none\n    }\n  }\n"
       "  rule no-parameter-held {\n    @requirement REQ-00001-1\n    for sequence s in shop\n    never has(s.types, \"U\")\n  }\n}\n");
   EXPECT_TRUE(messages("E-RULE-UNKNOWN").empty());
   EXPECT_TRUE(messages("E-RULE-BROKEN").empty());
@@ -1315,6 +1317,9 @@ TEST_F(TestRuleEvaluation, ABehavioursTypesLeaveOutItsMethodsOwnTemplateParamete
   const drift::ds::model::Entity* keep = model.find("shop@till::Shelf::keep::sequence");
   ASSERT_NE(keep, nullptr);
   EXPECT_EQ(keep->fields.count("types"), 0u);  // its one name was the parameter: no field, as the binder writes none
+  const drift::ds::model::Entity* choose = model.find("shop@till::choose::sequence");  // a templated function's, too
+  ASSERT_NE(choose, nullptr);
+  EXPECT_EQ(choose->field("types"), "dict, str");
 }
 
 }  // namespace
