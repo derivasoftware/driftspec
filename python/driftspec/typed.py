@@ -25,7 +25,7 @@ except ImportError as missing:  # pydantic is the extra's, not the package's
 E = TypeVar("E", bound=kinds.DomainEntity)
 
 
-class State(kinds.State):
+class TypedState(kinds.State):
     """A state machine, its rules untyped: the domain types rules as records of texts, but each rule ds writes holds
     its literals, records themselves, and dd has no nested record type yet (DS-1214, the Owner's to decide). The rest
     of the kind is the generated class's."""
@@ -39,7 +39,7 @@ class Typing:
 
     # ds's kind keyword is the last word of the domain's kind: method is driftspec:structure.members.method
     CLASSES: dict[str, type[kinds.DomainEntity]] = {
-        q.rsplit(".", 1)[-1]: c for q, c in kinds.KINDS.items() if not c.dd_abstract} | {"state": State}
+        q.rsplit(".", 1)[-1]: c for q, c in kinds.KINDS.items() if not c.dd_abstract} | {"state": TypedState}
     # the kinds whose written name a field of the domain holds (driftdomain's mapping, written_name)
     WRITTEN = {"method": "label", "step": "label"}
     VISIBILITY = {"+": "public", "-": "private", "#": "protected"}  # ds writes a visibility as its sign, the domain's enum names it

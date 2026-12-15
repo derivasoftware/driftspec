@@ -72,7 +72,7 @@ class TestTyped:
         """REQ-01688-1: rules nest literals, which dd cannot type yet (DS-1214)."""
         tm = driftspec.load(os.path.join(ROOT, "examples", "states")).typed()
         state = next(s for s in tm.of(kinds.State) if s.rules)
-        assert isinstance(state, typed.State) and isinstance(state.rules[0]["literals"], list)
+        assert isinstance(state, typed.TypedState) and isinstance(state.rules[0]["literals"], list)
 
     def test_lists_signs_families_and_parameters_are_written_as_the_domain_types_them(self):
         records = {"entities": [
