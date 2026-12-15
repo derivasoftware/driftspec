@@ -137,12 +137,12 @@ endif()
 # cpp-pinned builds at this pin). It builds the process's one tree-sitter
 # runtime, driftcore::tree_sitter, from the pin declared above, and its own
 # build options stay its own. driftspec parses, lays out, draws and writes
-# through it. v0.2.106: the kind table on METADOMAIN-2's bases with the root
-# relation (DS-1203), the generic facts (DS-1201 T3) and the engine's seams
-# (T4-0); the core driftdomain pins.
+# through it. DS-1112 (pin #3, prepared): driftcore !175's head, the lanes of a
+# shared corridor kept clear of the boxes beside it; moved to the release that
+# merges it before this lands.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  9c3872f28b89cf8a393033b1367a495a468687fe)
+  e1c9bf2019dd0bf4a4880f35a8879935db209bf2)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
