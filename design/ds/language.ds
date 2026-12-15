@@ -2543,6 +2543,32 @@ module ds {
       }
     }
 
+    requirement REQ-01628-1 {
+      tags: language, logic, rules, check
+      status: draft
+      @refines REQ-00095-2
+      title: A rule shall say direct containment, contains, beside containment at any depth, in
+      text:
+        `b contains x` holds when x is declared directly in the box b, one level down; `x in b` holds when b
+        holds x at any depth. So `for module m ... never m contains c, c is class` reads the classes of m
+        itself and not those of a module inside it, which `c in m` reads too. A requirement is contained by
+        nothing: it is in the package or module it is written in, as in reads it, and what holds it is what
+        satisfies it. The manual lists contains beside in, with an example.
+      rationale:
+        DS-1141, from BOK-GAPS item 12 (designing iris with the Owner, 2026-12-12): in is containment at any
+        depth, and telling an implementation (forge::gitlab) from one of its class modules leaned on a naming
+        convention. ds already read the model's contains relation in a rule; it was written nowhere and no
+        test held it. code-f3, 2026-12-15: pin it, no change to the language.
+      verification VER-01628-1 {
+        status: draft
+        title: Integration tests confirm contains reads the box an entity is declared in and in any box around it, and that a requirement is in the box it is written in and contained by none
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ContainsIsTheBoxAnEntityIsDeclaredInAndInIsAnyBoxAroundIt
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ARequirementIsInTheBoxItIsWrittenInAndContainedByNone
+      }
+    }
+
     requirement REQ-01630-1 {
       tags: language, logic, rules, check
       status: draft
