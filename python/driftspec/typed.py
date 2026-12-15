@@ -39,8 +39,7 @@ class Typing:
     it, each relation the domain holds as a ref as the ids that ref names."""
 
     # ds's kind keyword is the last word of the domain's kind: method is driftspec:structure.members.method
-    CLASSES: dict[str, type[DomainEntity]] = {
-        q.rsplit(".", 1)[-1]: c for q, c in kinds.KINDS.items() if not c.dd_abstract} | {"state": TypedState}
+    CLASSES: dict[str, type[DomainEntity]] = {}  # filled below, by keyword(), refusing two kinds of one last word
     # the kinds whose written name a field of the domain holds (driftdomain's mapping, written_name)
     WRITTEN = {"method": "label", "step": "label"}
     VISIBILITY = {"+": "public", "-": "private", "#": "protected"}  # ds writes a visibility as its sign, the domain's enum names it
@@ -78,8 +77,10 @@ class Typing:
         dropped = [f for f, v in e.get("fields", {}).items() if not fields.put(data, f, v, e.get("fields", {}))]
         dropped += [flag for flag in e.get("flags", ()) if not fields.put(data, flag, True, {})]
         for ref, targets in self.refs.get(e["id"], {}).items():
-            if not fields.ref(data, ref, targets):
+            left = fields.ref(data, ref, targets)
+            if left is None:
                 dropped.append(ref)
+            dropped += [f"{ref} {t}" for t in left or ()]  # a ref of one that ds gives more targets
         return cls, data, dropped
 
     def entities(self) -> list[kinds.DomainEntity]:
@@ -118,6 +119,18 @@ class Typing:
         return out
 
 
+def keyword(table: dict[str, type[DomainEntity]]) -> dict[str, type[DomainEntity]]:
+    """Each concrete kind's class by ds's keyword, its last word; two kinds of one last word are refused."""
+    out: dict[str, type[DomainEntity]] = {}
+    for q, c in table.items():
+        if not c.dd_abstract and out.setdefault(q.rsplit(".", 1)[-1], c) is not c:
+            raise ValueError(f"{q} and {out[q.rsplit('.', 1)[-1]].dd_kind} are both ds's keyword {q.rsplit('.', 1)[-1]}")
+    return out | {"state": TypedState}
+
+
+Typing.CLASSES = keyword(kinds.KINDS)
+
+
 class Fields:
     """The fields of one generated class, by the name ds writes (the .dd name), each with how ds's value becomes what
     the field holds: worked out once per class."""
@@ -146,7 +159,7 @@ class Fields:
             return Fields.SPLIT
         if held is int:
             return Fields.INT
-        if getattr(held, "__name__", "").endswith("Visibility"):
+        if held is kinds.StructureVisibility:
             return Fields.SIGN
         return Fields.PLAIN
 
@@ -166,14 +179,14 @@ class Fields:
                 return True
         return False
 
-    def ref(self, data: dict, name: str, targets: list[str]) -> bool:
+    def ref(self, data: dict, name: str, targets: list[str]) -> list[str] | None:
         """Puts a ref's targets into data, by the field REFS names for it: the one id of a ref of one, the ids of the
-        rest; False when the kind has no ref of that name."""
+        rest. Gives the targets it left out (a ref of one given more), or None when the kind has no ref of that name."""
         found = self.refs.get(name)
         if found is None:
-            return False
+            return None
         data[found[0]] = targets[0] if found[1] else tuple(targets)
-        return True
+        return list(targets[1:]) if found[1] else []
 
     @staticmethod
     def inner(annotation: object) -> object:

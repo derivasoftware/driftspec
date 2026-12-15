@@ -1438,7 +1438,7 @@ package driftspec@driftspec {
       + families: set[str]
       + static how(held: object) -> int
       + put(data: dict, written: str, value: object, fields: Mapping) -> bool
-      + ref(data: dict, name: str, targets: list[str]) -> bool
+      + ref(data: dict, name: str, targets: list[str]) -> list[str] | None
       + static inner(annotation: object) -> object
       + static typed(how: int, value: object) -> object
     }
@@ -1451,6 +1451,7 @@ package driftspec@driftspec {
       + get(id: str) -> kinds.DomainEntity | None
       + of(cls: type[E]) -> tuple[E, ...]
     }
+    function keyword(table: dict[str, type[kinds::_runtime::DomainEntity]]) -> dict[str, type[kinds::_runtime::DomainEntity]]   // two kinds of one last word refused
     function typed(records: Mapping, findings: list | None, relations: list | None) -> TypedModel
     function load(source) -> TypedModel
   }
