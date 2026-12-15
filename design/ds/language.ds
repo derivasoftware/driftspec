@@ -115,13 +115,15 @@ module ds {
           passed, stopped counting as approved and so switched
           W-REQ-NO-VERIFICATION off; kind: clas fell back to a class diagram and
           level: package was ignored in silence.
-        verification VER-00131-2 {
-          status: approved
-          title: Integration tests confirm a closed field with a value it does not take is reported and one it takes is not, and the diag corpus marks a component kind
+        verification VER-00131-3 {
+          status: draft
+          title: Integration tests confirm a closed field with a value it does not take is reported and one it takes is not, that every closed field of the metamodel has a generated check naming the values it takes, and the diag corpus marks a component kind
+          text: Revision 3 (DS-1109): W-FIELD-VALUE is generated from the driftspec domain (FieldValueChecks), so a closed field is checked only where the domain writes its check; the guard writes a value outside every closed field of every kind and expects one finding naming the metamodel's values.
           method: test
           tests:
             tests/integration/drift/ds/check/test_conformance.cpp::TestMetamodelConformance.AClosedFieldWithAValueItDoesNotTakeIsReportedAndOneItTakesIsNot
             tests/integration/drift/ds/check/test_conformance.cpp::TestMetamodelConformance.EachNameOfAClosedListIsTakenOrSaid
+            tests/integration/drift/ds/check/test_conformance.cpp::TestMetamodelConformance.EveryClosedFieldOfTheMetamodelIsCheckedByAGeneratedCheckNamingItsValues
         }
       }
 

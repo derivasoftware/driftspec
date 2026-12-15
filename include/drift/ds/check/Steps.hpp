@@ -416,7 +416,6 @@ class StructureCheck : public ACheck {
   bool realised(const std::string& requirement, const std::set<std::string>& satisfied,
                 const std::map<std::string, std::vector<std::string>>& refinedBy, std::set<std::string>& seen) const;
   void checkExtensions();
-  void checkFields();
   const Context* context_ = nullptr;
   const model::Model* model_ = nullptr;
   const model::Metamodel* metamodel_ = nullptr;
