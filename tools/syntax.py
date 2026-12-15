@@ -41,7 +41,7 @@ SECTIONS = [
     ("Rules and definitions", "Statements over the model, and the relations derived from others.",
      ["rule", "rule_for", "range", "rule_where", "rule_holds", "rule_never", "definition", "definition_case",
       "_literals", "literal", "relation_atom", "_relation_word", "kind_atom", "in_atom", "compare_atom", "_term",
-      "boolean", "property_term", "field_term", "arg_atom", "call_atom", "_kind_word"]),
+      "boolean", "property_term", "field_term", "arg_atom", "call_atom", "has_atom", "_kind_word"]),
     ("Diagrams and walkthroughs", "The views asked of the model, a walkthrough's steps and a table's columns.",
      ["diagram", "walk_step", "column", "column_field", "column_related", "column_holds"]),
     ("Annotations, fields and names", "What every body shares: an annotation, a field, a name, a number.",

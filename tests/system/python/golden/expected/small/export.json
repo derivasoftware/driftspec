@@ -123,6 +123,7 @@
       "expected": false,
       "fields": {
         "type": "Leaf",
+        "types": "Leaf",
         "visibility": "-"
       },
       "flags": [
@@ -147,6 +148,7 @@
       "fields": {
         "params": "",
         "returns": "none",
+        "types": "none",
         "visibility": "+"
       },
       "flags": [],
@@ -235,6 +237,7 @@
       "expected": false,
       "fields": {
         "type": "Missing",
+        "types": "Missing",
         "visibility": "-"
       },
       "flags": [
@@ -258,6 +261,7 @@
       "expected": false,
       "fields": {
         "type": "Leaf",
+        "types": "Leaf",
         "visibility": "-"
       },
       "flags": [
@@ -282,6 +286,7 @@
       "fields": {
         "params": "",
         "returns": "none",
+        "types": "none",
         "visibility": "+"
       },
       "flags": [],
@@ -424,6 +429,7 @@
       "fields": {
         "params": "",
         "returns": "none",
+        "types": "none",
         "visibility": "+"
       },
       "flags": [],
@@ -452,6 +458,7 @@
         ],
         "params": "n: int",
         "returns": "bool",
+        "types": "int, bool",
         "visibility": "+"
       },
       "flags": [],
@@ -1319,6 +1326,13 @@
             "values": []
           },
           {
+            "meaning": "every type name its parameters and what it gives back name, declared or not, once each",
+            "name": "types",
+            "source": "derived",
+            "type": "names",
+            "values": []
+          },
+          {
             "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none",
             "name": "fails",
             "source": "syntax",
@@ -1528,6 +1542,13 @@
             "values": []
           },
           {
+            "meaning": "every type name its parameters and what it gives back name, declared or not, once each",
+            "name": "types",
+            "source": "derived",
+            "type": "names",
+            "values": []
+          },
+          {
             "meaning": "- when private to its parent, + otherwise",
             "name": "visibility",
             "source": "syntax",
@@ -1594,6 +1615,13 @@
             "name": "returns",
             "source": "syntax",
             "type": "type",
+            "values": []
+          },
+          {
+            "meaning": "every type name its parameters and what it gives back name, declared or not, once each",
+            "name": "types",
+            "source": "derived",
+            "type": "names",
             "values": []
           },
           {
@@ -1665,6 +1693,13 @@
             "values": []
           },
           {
+            "meaning": "every type name its type names, declared or not, once each",
+            "name": "types",
+            "source": "derived",
+            "type": "names",
+            "values": []
+          },
+          {
             "meaning": "- when private to its parent, + otherwise",
             "name": "visibility",
             "source": "syntax",
@@ -1724,6 +1759,13 @@
             "name": "returns",
             "source": "syntax",
             "type": "type",
+            "values": []
+          },
+          {
+            "meaning": "every type name its parameters and what it gives back name, declared or not, once each",
+            "name": "types",
+            "source": "derived",
+            "type": "names",
             "values": []
           },
           {

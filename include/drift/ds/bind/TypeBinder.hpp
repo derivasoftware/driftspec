@@ -18,6 +18,9 @@ class TypeBinder {
   std::string bind(TSNode type, const BindContext& ctx, const std::string& scope, const std::string& from, const std::string& relation,
                    const std::string& multiplicity, const std::vector<std::string>& params,
                    const drift::core::finding::Location& location) const;
+  /// Each name a type's text names, as TypeToken reads it and bind refers to it, left to right and once each, a template
+  /// parameter of the holder's left out: `list[dict]` names list and dict (DS-1142). Appended to `out_names`.
+  static void names(const std::string& text, const std::vector<std::string>& params, std::vector<std::string>& out_names);
   /// The names of a template parameter list, <F, G: Bound>.
   static std::vector<std::string> params(const drift::core::parse::TreeReader& reader, TSNode node);
 

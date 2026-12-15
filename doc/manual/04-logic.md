@@ -338,6 +338,42 @@ package shop {
 }
 ```
 
+## The types a signature names: has
+
+A relation reaches only what the design declares: `o uses x` finds a class or an enum, never `dict` or `str`. Every
+name a signature writes is still kept, declared or not, in its `types` field: an operation, a method, a function or
+an operator lists each name of its parameters' types and of what it gives back, and an attribute each name of its
+type, once each and in the order written. `links(id: str) -> list[dict]` has `types: str, list, dict`.
+
+`has(x.f, v)` holds when the list field `f` of what `x` is bound to holds `v` among its names, each name compared
+whole: `has(o.types, "dict")` holds for `list[dict]` and not for `Dictionary`. Like `matches`, it reads what a
+positive literal binds and binds nothing, and no definition may take its name. A field some kind declares and none
+declares a list, as `returns`, is a finding at the rule (E-RULE-UNKNOWN).
+
+This rule asks that an interface give back values of the domain:
+
+```ds
+package iris {
+  requirement REQ-00001-1: An interface shall give back values of the domain
+
+  module forge {
+    class Link {
+      + url: string
+    }
+    interface ILinks {
+      operation link(id: string) -> Link
+    }
+  }
+
+  rule interfaces-give-back-the-domain {
+    title: No operation of an interface gives back or takes a dict
+    @requirement REQ-00001-1
+    for operation o in iris
+    never has(o.types, "dict")
+  }
+}
+```
+
 ## The rules as a table
 
 A table lists whatever a rule may range over. This one lists the rules of the shop: what each

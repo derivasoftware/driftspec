@@ -90,8 +90,11 @@ bool RuleValidator::validate(const std::string& id, const model::Formula& formul
     }
   } else {
     const std::string name = facts_.fieldOf(id, "name");
-    if (name == "name" || name == "id" || name == "kind") {  // what a rule reads of an entity: never a definition (DS-403)
-      report(model::Code::E_RULE_RESERVED, id, "takes the name '" + name + "', which a rule reads as " + name + "(x): name it otherwise",
+    // what a rule reads of an entity, and has(x.f, v): never a definition (DS-403, DS-1142)
+    if (name == "name" || name == "id" || name == "kind" || name == "has") {
+      report(model::Code::E_RULE_RESERVED, id,
+             "takes the name '" + name + "', which a rule reads as " + (name == "has" ? std::string("has(x.f, v)") : name + "(x)") +
+                 ": name it otherwise",
              facts_.locationOf(id));
       ok = false;
     }
@@ -127,6 +130,23 @@ bool RuleValidator::validatePattern(const std::string& id, const model::Literal&
     return false;
   }
   return true;
+}
+
+// has(x.f, v) reads a list of names: a field some kind declares, as none declares it a list, can never hold v among
+// its names (DS-1142); one no kind declares and the design writes is read as written
+bool RuleValidator::validateList(const std::string& id, const model::Literal& l) {
+  const std::string& field = l.terms[0].field;
+  bool declared = false;
+  bool list = false;
+  for (const auto& kind : metamodel_.kinds())
+    if (const model::FieldSpec* spec = metamodel_.fieldOf(kind.kind, field)) {
+      declared = true;
+      list = list || spec->type == model::FieldType::Names;
+    }
+  if (!declared || list) return true;
+  report(model::Code::E_RULE_UNKNOWN, id,
+         "reads " + l.terms[0].text + "." + field + " with has, and no kind declares " + field + " a list of names", l.location);
+  return false;
 }
 
 bool RuleValidator::joinsAtEnd(const model::RelationSpec& spec, model::Kind kind, bool from) {
@@ -294,6 +314,8 @@ bool RuleValidator::validateBody(const std::string& id, const std::vector<model:
       ok = false;
     } else if (l.form == Form::Matches) {
       ok = validatePattern(id, l) && ok;
+    } else if (l.form == Form::Has) {
+      ok = validateList(id, l) && ok;
     } else if (l.form == Form::Call) {
       const std::string d = resolver_.resolve(l.name, scope);
       if (d.empty() || !facts_.kindIs(d, model::Kind::Definition)) {

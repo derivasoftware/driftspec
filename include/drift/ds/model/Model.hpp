@@ -154,8 +154,9 @@ struct Term {
 /// One literal of a rule or a definition (DS-94): a relation of the metamodel, a kind, containment,
 /// (in)equality or a definition applied to terms; negated when written after `not`.
 /// How a literal reads: a relation, a kind, containment, a comparison, a definition applied or the
-/// literal argument a call passes; a value that matches a pattern, and a member's flag (DS-403).
-enum class LiteralForm { Relation, Kind, In, Equal, NotEqual, Less, LessEqual, Greater, GreaterEqual, Call, Arg, Matches, Flag };
+/// literal argument a call passes; a value that matches a pattern, and a member's flag (DS-403); a value among the
+/// names a list field holds, has(x.f, v) (DS-1142).
+enum class LiteralForm { Relation, Kind, In, Equal, NotEqual, Less, LessEqual, Greater, GreaterEqual, Call, Arg, Matches, Flag, Has };
 
 struct Literal {
   LiteralForm form = LiteralForm::Relation;

@@ -1192,4 +1192,63 @@ TEST_F(TestRuleEvaluation, ARequirementIsInTheBoxItIsWrittenInAndContainedByNone
   EXPECT_NE(broken.front().find("forge@written is broken for r = REQ-00002-1"), std::string::npos) << broken.front();
 }
 
+// the types a signature names, declared or not (DS-1142): iris's interfaces gave back dict, and no rule could see it
+const char* const kLinks =
+    "package iris {\n"
+    "  requirement REQ-00001-1: An interface shall give back values of the domain\n"
+    "  module forge {\n"
+    "    class Link {}\n"
+    "    interface ILinks {\n"
+    "      operation links(id: str) -> list[dict]\n"
+    "      operation link(id: str) -> Link\n"
+    "      operation raw(data: dict) -> str\n"
+    "    }\n"
+    "    class Store {\n"
+    "      + cache: dict[str, Link]\n"
+    "      + words: Dictionary\n"
+    "      + find(q: dict) -> Link\n"
+    "    }\n"
+    "  }\n";
+
+TEST_F(TestRuleEvaluation, ARuleReadsEveryTypeNameASignatureNamesWithHas) {
+  load(std::string(kLinks) +
+       "  rule no-dict {\n    @requirement REQ-00001-1\n    for operation|method o in iris\n    never has(o.types, \"dict\")\n  }\n"
+       "  rule no-dict-held {\n    @requirement REQ-00001-1\n    for attribute a in iris\n    never has(a.types, \"dict\")\n  }\n"
+       "  rule a-link {\n    @requirement REQ-00001-1\n    for operation o in iris@forge::ILinks\n    where o.name = \"link\"\n"
+       "    holds has(o.types, \"Link\")\n  }\n}\n");
+  EXPECT_TRUE(messages("E-RULE-UNKNOWN").empty());
+  const std::vector<std::string> broken = messages("E-RULE-BROKEN");
+  const std::set<std::string> told(broken.begin(), broken.end());
+  // in a list's brackets, in a parameter and in what a method gives back; an attribute's type, and not a Dictionary
+  EXPECT_EQ(told,
+            (std::set<std::string>{
+                "iris@no-dict is broken for o = iris@forge::ILinks::links", "iris@no-dict is broken for o = iris@forge::ILinks::raw",
+                "iris@no-dict is broken for o = iris@forge::Store::find", "iris@no-dict-held is broken for a = iris@forge::Store::cache"}));
+  // each name once, in the order written, a declared class among them; a name nothing declares is related to nothing
+  const drift::ds::model::Entity* links = model.find("iris@forge::ILinks::links");
+  ASSERT_NE(links, nullptr);
+  EXPECT_EQ(links->field("types"), "str, list, dict");
+  EXPECT_EQ(model.find("iris@forge::Store::cache")->field("types"), "dict, str, Link");
+  EXPECT_TRUE(model.index().from("iris@forge::ILinks::links").empty());
+}
+
+// has names a list of names: a field no kind declares so is told, a variable only has reads is unbound, and no
+// definition takes its name (DS-1142)
+TEST_F(TestRuleEvaluation, HasReadsAListOfWhatAPositiveLiteralBindsAndNoDefinitionTakesItsName) {
+  load(std::string(kLinks) +
+       "  rule on-returns {\n    @requirement REQ-00001-1\n    for operation o in iris\n    never has(o.returns, \"dict\")\n  }\n"
+       "  rule unbound {\n    @requirement REQ-00001-1\n    for operation o in iris\n    never has(x.types, \"dict\")\n  }\n"
+       "  definition has(c) {\n    if c is class\n  }\n}\n");
+  const std::vector<std::string> unknown = messages("E-RULE-UNKNOWN");
+  ASSERT_EQ(unknown.size(), 1u);
+  EXPECT_NE(unknown.front().find("o.returns with has, and no kind declares returns a list of names"), std::string::npos) << unknown.front();
+  const std::vector<std::string> unsafe = messages("E-RULE-UNSAFE");
+  ASSERT_EQ(unsafe.size(), 1u);
+  EXPECT_NE(unsafe.front().find("leaves the variable 'x' unbound"), std::string::npos) << unsafe.front();
+  const std::vector<std::string> reserved = messages("E-RULE-RESERVED");
+  ASSERT_EQ(reserved.size(), 1u);
+  EXPECT_NE(reserved.front().find("takes the name 'has', which a rule reads as has(x.f, v)"), std::string::npos) << reserved.front();
+  EXPECT_TRUE(messages("E-RULE-BROKEN").empty());
+}
+
 }  // namespace

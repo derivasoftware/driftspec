@@ -73,6 +73,9 @@ void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out
         l.form = model::LiteralForm::Arg;
         l.name = ctx.reader.fieldText(atom, Field::parameter);
         l.terms = {termOf(ctx.reader, ctx.reader.child(atom, Field::call)), termOf(ctx.reader, ctx.reader.child(atom, Field::value))};
+      } else if (TreeReader::is(atom, "has_atom")) {  // has(o.types, "dict"): a value among a list field's names (DS-1142)
+        l.form = model::LiteralForm::Has;
+        l.terms = {termOf(ctx.reader, ctx.reader.child(atom, Field::left)), termOf(ctx.reader, ctx.reader.child(atom, Field::right))};
       } else if (TreeReader::is(atom, "call_atom")) {
         l.form = model::LiteralForm::Call;
         l.name = ctx.reader.fieldText(atom, Field::definition);

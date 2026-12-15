@@ -974,6 +974,9 @@ module ds {
       - validatePattern(id: std::string, l: model::Literal) -> bool {          // a string that compiles (DS-403)
         @requirement REQ-00196-1
       }
+      - validateList(id: std::string, l: model::Literal) -> bool {             // has reads a list of names (DS-1142)
+        @requirement REQ-01629-1
+      }
       - report(code: model::Code, owner: std::string, message: std::string, at: driftcore@drift@core::finding::Location) -> void
       - static joinsAtEnd(spec: model::RelationSpec, kind: model::Kind, from: bool) -> bool
     }
@@ -1010,6 +1013,9 @@ module ds {
         @requirement REQ-00720-1
       }
       + static compares(form: model::LiteralForm) -> bool
+      + static holds(list: std::string_view, value: std::string_view) -> bool {   // a value among a list's names, each whole (DS-1142)
+        @requirement REQ-01629-1
+      }
       + static number(text: std::string, out_number: double) -> bool
       // how a field reads in a comparison: a number as it is, a text in quotes; the solver and the table index share it (DS-940)
       + static asCompared(field: std::string) -> std::string

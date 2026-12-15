@@ -609,6 +609,9 @@ module ds {
         @requirement REQ-00024-3
       }
       + static params(reader: driftcore@drift@core::parse::TreeReader, node: TSNode) -> std::vector<std::string>
+      + static names(text: std::string, params: std::vector<std::string>, out_names: std::vector<std::string>) -> void {   // each name a type writes, once, for types (DS-1142)
+        @requirement REQ-01629-1
+      }
       + static noAnnotationIn(text: std::string, ctx: BindContext, from: std::string, location: driftcore@drift@core::finding::Location) -> void {
         @requirement REQ-00780-1
       }

@@ -171,4 +171,15 @@ TEST_F(TestSolver, ASelectiveSolveGivesTheSameAnswersAndWaitsForWhatAFieldReads)
             solver.solve("p@m::r", plain, both, std::vector<const std::string*>(both.size(), nullptr), false).size());
 }
 
+// has(x.f, v): a list field holds a value among its names, each compared whole, quoted or not (DS-1142)
+TEST_F(TestSolver, AListHoldsAValueAmongItsNamesEachComparedWhole) {
+  using drift::ds::check::Solver;
+  EXPECT_TRUE(Solver::holds("\"str, list, dict\"", "\"dict\""));
+  EXPECT_TRUE(Solver::holds("str, list, dict", "str"));
+  EXPECT_FALSE(Solver::holds("\"Dictionary, dict_view\"", "\"dict\""));  // a name holds it only whole
+  EXPECT_FALSE(Solver::holds("\"\"", "\"dict\""));
+  EXPECT_FALSE(Solver::holds("\"dict\"", "\"\""));                    // the empty name is none
+  EXPECT_TRUE(Solver::compares(drift::ds::model::LiteralForm::Has));  // a test: it binds nothing
+}
+
 }  // namespace
