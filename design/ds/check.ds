@@ -778,11 +778,11 @@ module ds {
       - refs model_: model::Model            // written: the breaches and the tables; read through the facts
       - refs metamodel_: model::Metamodel     // the language of the rules: the kinds and relations they name (DS-351)
       - owns facts_: Facts
-      - owns domain_: DsDomain                 // ds's language, names, places, checks and output, lent through the core's seams (DS-1201)
-      - owns names_: DsNames
-      - owns places_: DsPlaces
+      - owns domain_: driftcore@drift@core::rules::IDomain       // ds's language, names, places, checks and output, lent through the core's seams (DS-1201)
+      - owns names_: driftcore@drift@core::rules::INames
+      - owns places_: driftcore@drift@core::rules::IPlaces
       - owns checks_: driftcore@drift@core::rules::Checks<model::Code>
-      - owns output_: ModelOutput
+      - owns output_: driftcore@drift@core::rules::IOutput
       - owns validator_: RuleValidator
       - owns strata_: Strata
       - owns solver_: Solver
@@ -1039,6 +1039,14 @@ module ds {
       + static toDs(formula: driftcore@drift@core::rules::Formula) -> model::Formula
       - static toCore(literal: model::Literal) -> driftcore@drift@core::rules::Literal
       - static toDs(literal: driftcore@drift@core::rules::Literal) -> model::Literal
+    }
+
+    class SeamFactory {                // the one place naming ds's answers to the seams: the evaluator holds them by the seams
+      @requirement REQ-00192-1
+      + static domain(metamodel: model::Metamodel, facts: Facts) -> std::unique_ptr<const driftcore@drift@core::rules::IDomain>
+      + static names(resolver: Resolver) -> std::unique_ptr<const driftcore@drift@core::rules::INames>
+      + static places(facts: Facts) -> std::unique_ptr<const driftcore@drift@core::rules::IPlaces>
+      + static output(model: model::Model) -> std::unique_ptr<driftcore@drift@core::rules::IOutput>
     }
 
     class DsChecks {                   // ds's codes at each place of the engine that tells a finding, in RuleCode's order

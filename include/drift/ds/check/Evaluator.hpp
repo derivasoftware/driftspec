@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <map>
+#include <memory>
 #include <set>
 #include <string>
 #include <tuple>
@@ -10,12 +11,12 @@
 #include <vector>
 
 #include "drift/core/rules/Checks.hpp"
+#include "drift/core/rules/IDomain.hpp"
+#include "drift/core/rules/INames.hpp"
+#include "drift/core/rules/IOutput.hpp"
+#include "drift/core/rules/IPlaces.hpp"
 #include "drift/core/rules/RuleCode.hpp"
-#include "drift/ds/check/DsDomain.hpp"
-#include "drift/ds/check/DsNames.hpp"
-#include "drift/ds/check/DsPlaces.hpp"
 #include "drift/ds/check/Facts.hpp"
-#include "drift/ds/check/ModelOutput.hpp"
 #include "drift/ds/check/Resolver.hpp"
 #include "drift/ds/check/RuleValidator.hpp"
 #include "drift/ds/check/Solver.hpp"
@@ -90,11 +91,11 @@ class Evaluator {
   const model::Metamodel& metamodel_;
   Facts facts_;
   /// DriftSpec's language, names, places and checks, lent through the core rule engine's seams (DS-1201 T4-0)
-  DsDomain domain_;
-  DsNames names_;
-  DsPlaces places_;
+  std::unique_ptr<const drift::core::rules::IDomain> domain_;
+  std::unique_ptr<const drift::core::rules::INames> names_;
+  std::unique_ptr<const drift::core::rules::IPlaces> places_;
   drift::core::rules::Checks<model::Code> checks_;
-  ModelOutput output_;  ///< where the breaches, the tables and the restated formulas go: the model
+  std::unique_ptr<drift::core::rules::IOutput> output_;  ///< where the breaches, the tables and the restated formulas go: the model
   RuleValidator validator_;
   Strata strata_;
   Solver solver_;
