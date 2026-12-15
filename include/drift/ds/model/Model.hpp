@@ -10,6 +10,7 @@
 
 #include "drift/core/finding/Finding.hpp"
 #include "drift/core/finding/Location.hpp"
+#include "drift/core/rules/FormulaOf.hpp"
 #include "drift/ds/model/Code.hpp"
 #include "drift/ds/model/Derived.hpp"
 #include "drift/ds/model/EntityLookup.hpp"
@@ -216,6 +217,9 @@ struct Formula {
   std::vector<Column> columns;               ///< a table's columns
   /// every clause line, in the order written: one per text the fields join with "; " under its key (DS-1019)
   std::vector<WrittenClause> written;
+  /// what the formula is, a rule, a definition or a table, set by the binder from the entity it is written in, so the
+  /// engine never asks the model's kind (DS-1201 T4-0, the core's FormulaOf)
+  drift::core::rules::FormulaOf of = drift::core::rules::FormulaOf::Rule;
 };
 
 /// The resolved workspace: entities by identity, relations and findings, written in the language of the metamodel

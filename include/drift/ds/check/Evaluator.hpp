@@ -3,12 +3,19 @@
 
 #include <cstddef>
 #include <map>
+#include <memory>
 #include <set>
 #include <string>
 #include <tuple>
 #include <utility>
 #include <vector>
 
+#include "drift/core/rules/Checks.hpp"
+#include "drift/core/rules/IDomain.hpp"
+#include "drift/core/rules/INames.hpp"
+#include "drift/core/rules/IOutput.hpp"
+#include "drift/core/rules/IPlaces.hpp"
+#include "drift/core/rules/RuleCode.hpp"
 #include "drift/ds/check/Facts.hpp"
 #include "drift/ds/check/Resolver.hpp"
 #include "drift/ds/check/RuleValidator.hpp"
@@ -70,7 +77,8 @@ class Evaluator {
   /// Whether a body has a literal that matches nothing, or applies a definition each of whose cases does; `asked` holds the
   /// definitions on the way here.
   bool matchesNothing(const std::string& owner, const std::vector<model::Literal>& body, std::set<std::string>& asked) const;
-  void report(model::Code code, const std::string& owner, const std::string& message, const drift::core::finding::Location& at);
+  void report(drift::core::rules::RuleCode code, const std::string& owner, const std::string& message,
+              const drift::core::finding::Location& at);
   /// What a never's answer went through in each definition its claim applies (DS-438): the first case of the
   /// definition that holds for the arguments the answer gives, as the bindings that case adds, "(depends: m = a::k)";
   /// "" when no definition is applied, or the case that holds binds nothing beyond its parameters.
@@ -82,6 +90,12 @@ class Evaluator {
   model::Model& model_;  ///< written: the breaches and the tables the rules say; read through the facts
   const model::Metamodel& metamodel_;
   Facts facts_;
+  /// DriftSpec's language, names, places and checks, lent through the core rule engine's seams (DS-1201 T4-0)
+  std::unique_ptr<const drift::core::rules::IDomain> domain_;
+  std::unique_ptr<const drift::core::rules::INames> names_;
+  std::unique_ptr<const drift::core::rules::IPlaces> places_;
+  drift::core::rules::Checks<model::Code> checks_;
+  std::unique_ptr<drift::core::rules::IOutput> output_;  ///< where the breaches, the tables and the restated formulas go: the model
   RuleValidator validator_;
   Strata strata_;
   Solver solver_;
