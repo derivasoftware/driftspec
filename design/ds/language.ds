@@ -2511,7 +2511,7 @@ module ds {
       }
     }
 
-    requirement REQ-01614-1 {
+    requirement REQ-01630-1 {
       tags: language, logic, rules, check
       status: draft
       @refines REQ-00096-1
@@ -2526,7 +2526,7 @@ module ds {
         DS-1140, from BOK-GAPS item 10 (designing iris with the Owner, 2026-12-12): measuring a rule's debt
         needed every break, and ds check said "is broken 37 more times" with no way to list them, in text or
         in --json. code-f3, 2026-12-15, chose ds check --all over a separate query.
-      verification VER-01612-1 {
+      verification VER-01630-1 {
         status: draft
         title: An integration test confirms a rule broken twelve times gives twelve findings, each naming what breaks it, when every breach is asked for
         method: test

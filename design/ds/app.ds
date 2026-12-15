@@ -323,7 +323,7 @@ module ds {
     }
 
     class CheckCommand : ICommand {                  // ds check: UC-00001-1 through check-design
-      @requirement REQ-01614-1
+      @requirement REQ-01630-1
       @requirement REQ-00522-1
       @requirement REQ-00729-1
       @requirement REQ-00205-1
