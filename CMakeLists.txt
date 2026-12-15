@@ -139,7 +139,8 @@ endif()
 # build options stay its own. driftspec parses, lays out, draws and writes
 # through it. v0.2.111: the viewer's routes off the frame (DS-496, DS-1154) and
 # the core's rule validator (DS-1201 T4-1), on v0.2.106's kind table, generic
-# facts and seams; the core driftdomain pins.
+# facts and seams. driftdomain moves to it in DS-1203's MR 2 (DS-1187: dd pins
+# what ds pins).
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
   2cec30f41c949af22a3bfa51607e0a66c8a7cfb0)
