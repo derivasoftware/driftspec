@@ -30,8 +30,8 @@ module ds {
         derives is kept in driftcore's extension from either.
       rationale:
         code-f3, 2026-12-15 (DS-1201 T3 step 3): ds's engine moves onto the core's facts, the switch kept while
-        parity is proved in CI. DS-1210 removes it and the model's own reading once the core's costs a check within
-        the bar (CST-01666-1); until then the core's is opt-in.
+        parity is proved in CI. DS-1210 removes it and the model's own reading once parity holds in CI; cost gates
+        nothing until the end of the consolidation (the Owner's ruling of 2026-12-15, DS-1208).
       verification VER-01667-1 {
         status: draft
         @requirement REQ-01667-1
