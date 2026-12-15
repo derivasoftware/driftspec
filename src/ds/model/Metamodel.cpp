@@ -292,6 +292,9 @@ std::vector<KindSpec> Metamodel::build() {
                 syntax("holds", FieldType::Text, "what holds for each of them: literals over the model"),
                 syntax("never", FieldType::Text, "what must never happen, instead of holds <literals> over the model"),
                 writtenField("verified-by", FieldType::Names, "the tests that prove a rule the model cannot evaluate"),
+                closed("severity", FieldType::Name,
+                       "error, when it is not written: a breach fails the check; warning: a breach is told and the check passes",
+                       {"error", "warning"}),
                 writtenField("rationale", FieldType::Text, "why it is so")},
                {},
                {P, M, Kind::Class, Kind::Method, Kind::Attribute, Kind::Function, Kind::Operator}});

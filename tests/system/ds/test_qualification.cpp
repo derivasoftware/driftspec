@@ -167,6 +167,30 @@ TEST_F(TestQualification, TheCheckTellsEveryBreakOfARuleWhenAskedForAll) {
   std::filesystem::remove_all(tmp);
 }
 
+// DS-1146 (SVER-01633-1): a check whose only broken rules are warning rules passes, telling each breach as
+// W-RULE-BROKEN; an error rule broken beside it fails the check
+TEST_F(TestQualification, ACheckWhoseOnlyBrokenRulesAreWarningsPasses) {
+  const std::string tmp = scratch("warning-rules");
+  const auto rule = [](const std::string& name, const std::string& severity) {
+    return "    rule " + name + " {\n      @requirement REQ-00001-1\n      severity: " + severity +
+           "\n      for class c in p\n      never c is class\n    }\n";
+  };
+  const auto write = [&](const std::string& rules) {
+    std::ofstream(tmp + "/a.ds") << "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n    class A { }\n"
+                                 << rules << "  }\n}\n";
+  };
+  write(rule("pending", "warning"));
+  const Outcome warned = ds("check " + tmp);
+  EXPECT_EQ(warned.code, 0) << warned.out;
+  EXPECT_NE(warned.out.find("W-RULE-BROKEN"), std::string::npos) << warned.out;
+  EXPECT_EQ(warned.out.find("E-RULE-BROKEN"), std::string::npos) << warned.out;
+  write(rule("pending", "warning") + rule("strict", "error"));
+  const Outcome failed = ds("check " + tmp);
+  EXPECT_EQ(failed.code, 1) << failed.out;
+  EXPECT_NE(failed.out.find("E-RULE-BROKEN"), std::string::npos) << failed.out;
+  std::filesystem::remove_all(tmp);
+}
+
 // DS-431: a check that says nothing of the coverage reads as a design done; it says how much is open and where it is
 // listed, never fails for it, and says nothing more when nothing is open
 TEST_F(TestQualification, TheCheckSaysHowMuchCoverageIsOpenAndWhereItIsListed) {

@@ -508,6 +508,8 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
     facts_.eachRanged(r, scope, bind);
   };
   if (!fromClaim) range(0, Bindings(variables.size(), nullptr));
+  // a warning rule marks what is pending: its breaches are told and leave the check passing (DS-1146)
+  const model::Code code = facts_.fieldOf(id, "severity") == "warning" ? model::Code::W_RULE_BROKEN : model::Code::E_RULE_BROKEN;
   std::size_t broken = 0;
   for (const auto& broke : breaking) {
     const Bindings& subject = broke.first;
@@ -531,12 +533,11 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
     if (formula.never && answered) message += through(id, claim, variables, broke.second);
     // the finding sits on what breaks the rule, the first thing it ranges over (a call in its sequence,
     // a class in its file), so the reader lands there; the message names the rule
-    report(model::Code::E_RULE_BROKEN, id, message, at);
+    report(code, id, message, at);
     for (const auto* pairs : {&named, &beyond})  // what breaks it; RuleCheck keeps the declared (DS-1121)
       for (const auto& p : *pairs) found_.back().bound.push_back(p.second);
   }
-  if (broken > reportsPerRule_)
-    report(model::Code::E_RULE_BROKEN, id, "is broken " + std::to_string(broken - reportsPerRule_) + " more times", ruleAt);
+  if (broken > reportsPerRule_) report(code, id, "is broken " + std::to_string(broken - reportsPerRule_) + " more times", ruleAt);
 }
 
 }  // namespace check
