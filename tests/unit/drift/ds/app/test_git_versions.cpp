@@ -6,6 +6,7 @@
 #include <string>
 #include <system_error>
 
+#include "Env.hpp"
 #include "drift/ds/app/GitVersions.hpp"
 
 namespace {
@@ -15,6 +16,9 @@ namespace {
 TEST(TestGitVersions, AFolderOutsideGitSaysWhyAndReadsNothing) {
   const auto lone = std::filesystem::path(::testing::TempDir()) / ("ds-git-versions-outside-" + std::to_string(std::random_device{}()));
   std::filesystem::create_directories(lone);
+  // outside git whatever the temporary directory lies in: git looks no higher than the folder's parent. CI's shuffled
+  // runs give each its TMPDIR inside the checkout, a git work tree, where the folder was inside git (DS-1166)
+  const drift::ds::test::Env ceiling("GIT_CEILING_DIRECTORIES", lone.parent_path().string().c_str());
   const drift::ds::app::GitVersions git(lone.string());
   EXPECT_NE(git.why().find("not inside a git work tree"), std::string::npos);
   EXPECT_THROW(git.line("", ""), std::invalid_argument);
