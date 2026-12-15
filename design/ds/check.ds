@@ -776,8 +776,13 @@ module ds {
       @requirement REQ-00098-1
       @requirement REQ-00192-1
       - refs model_: model::Model            // written: the breaches and the tables; read through the facts
-      - refs metamodel_: model::Metamodel     // the language of the rules: the kinds and relations they name (DS-351)
+      - refs metamodel_: model::Metamodel     // read directly in one place left: nameEntities asks an entity's kind name to restate a formula, until T4-2 reads it from the facts (DS-1201); every other read goes through the seams
       - owns facts_: Facts
+      - owns domain_: std::unique_ptr<const driftcore@drift@core::rules::IDomain>   // made by SeamFactory; ds's language, names, places, checks and output, lent through the core's seams (DS-1201)
+      - owns names_: std::unique_ptr<const driftcore@drift@core::rules::INames>
+      - owns places_: std::unique_ptr<const driftcore@drift@core::rules::IPlaces>
+      - owns checks_: driftcore@drift@core::rules::Checks<model::Code>
+      - owns output_: std::unique_ptr<driftcore@drift@core::rules::IOutput>
       - owns validator_: RuleValidator
       - owns strata_: Strata
       - owns solver_: Solver
@@ -828,7 +833,7 @@ module ds {
       - equalTo(range: model::Range, scope: std::string, filter: std::vector<model::Literal>) -> std::vector<const std::string*> {
         @requirement REQ-00154-1
       }
-      - report(code: model::Code, owner: std::string, message: std::string, at: driftcore@drift@core::finding::Location) -> void
+      - report(code: driftcore@drift@core::rules::RuleCode, owner: std::string, message: std::string, at: driftcore@drift@core::finding::Location) -> void
       - through(owner: std::string, claim: std::vector<model::Literal>, variables: Variables, answer: std::vector<const std::string*>) -> std::string {
         @requirement REQ-00096-1
       }
@@ -980,15 +985,86 @@ module ds {
       + owns backward: driftcore@drift@core::memory::Csr
     }
 
+    // ---- DriftSpec lent to the core's rule engine (DS-1201 T4-0): each seam answered as ds answered it before ----------
+    class DsDomain : driftcore@drift@core::rules::IDomain {   // the language from the metamodel, by the names a rule writes
+      @requirement REQ-00192-1
+      - refs metamodel_: model::Metamodel
+      - refs facts_: Facts
+      - owns many fields_: std::vector<std::string>
+      - owns closed_: std::map<std::string, std::vector<std::string>>   // values(field), worked out once per field asked: one thread uses a DsDomain
+      - severityField_: std::string
+      - warningValue_: std::string
+      + DsDomain(metamodel: model::Metamodel, facts: Facts)
+      + isKind(name: std::string) -> bool
+      + isConstantKind(kind: std::string) -> bool
+      + isNamespaceKind(kind: std::string) -> bool
+      + isRelation(name: std::string) -> bool
+      + joins(relation: std::string, kind: std::string, from: bool) -> bool
+      + fields() -> std::vector<std::string>
+      + declares(field: std::string) -> bool
+      + isList(field: std::string) -> bool
+      + values(field: std::string) -> std::vector<std::string>
+      + severityField() -> std::string
+      + warningValue() -> std::string
+      + intoUnread(name: std::string) -> bool
+    }
+
+    class DsNames : driftcore@drift@core::rules::INames {      // a written name resolved as the resolver resolves it
+      @requirement REQ-00192-1
+      - refs resolver_: Resolver
+      + DsNames(resolver: Resolver)
+      + resolve(name: std::string, scope: std::string) -> std::string
+    }
+
+    class DsPlaces : driftcore@drift@core::rules::IPlaces {    // where an entity was read, as the facts place it
+      @requirement REQ-00192-1
+      - refs facts_: Facts
+      + DsPlaces(facts: Facts)
+      + of(id: std::string) -> driftcore@drift@core::finding::Location
+    }
+
+    class ModelOutput : driftcore@drift@core::rules::IOutput { // what the engine answers, kept in the model as before
+      @requirement REQ-00098-1
+      - refs model_: model::Model
+      + ModelOutput(model: model::Model)
+      + breach(rule: std::string, breach: driftcore@drift@core::rules::Breach) -> void
+      + tabulate(table: std::string, tabulated: driftcore@drift@core::rules::Tabulated) -> void
+      + speak(rule: std::string, entity: std::string) -> void
+      + restate(id: std::string, formula: driftcore@drift@core::rules::Formula) -> void
+    }
+
+    class CoreFormula {                // a formula as ds keeps it and as the core reads it, copied both ways: a bridge DS-1202 deletes
+      @requirement REQ-00192-1
+      + static toCore(formula: model::Formula) -> driftcore@drift@core::rules::Formula
+      + static toDs(formula: driftcore@drift@core::rules::Formula) -> model::Formula
+      - static toCore(literal: model::Literal) -> driftcore@drift@core::rules::Literal
+      - static toDs(literal: driftcore@drift@core::rules::Literal) -> model::Literal
+    }
+
+    class SeamFactory {                // the one place naming ds's answers to the seams: the evaluator holds them by the seams
+      @requirement REQ-00192-1
+      + static domain(metamodel: model::Metamodel, facts: Facts) -> std::unique_ptr<const driftcore@drift@core::rules::IDomain>
+      + static names(resolver: Resolver) -> std::unique_ptr<const driftcore@drift@core::rules::INames>
+      + static places(facts: Facts) -> std::unique_ptr<const driftcore@drift@core::rules::IPlaces>
+      + static output(model: model::Model) -> std::unique_ptr<driftcore@drift@core::rules::IOutput>
+    }
+
+    class DsChecks {                   // ds's codes at each place of the engine that tells a finding, in RuleCode's order
+      @requirement REQ-01633-1
+      + static of(metamodel: model::Metamodel) -> driftcore@drift@core::rules::Checks<model::Code>
+    }
+
     class RuleValidator {                    // whether each formula is well formed before it is evaluated (DS-380)
       @requirement REQ-00097-1
-      - refs metamodel_: model::Metamodel
-      - refs resolver_: Resolver
+      - refs domain_: driftcore@drift@core::rules::IDomain        // the language: kinds, relations, fields, by the names a rule writes (DS-1201)
+      - refs names_: driftcore@drift@core::rules::INames
+      - refs places_: driftcore@drift@core::rules::IPlaces
       - refs facts_: Facts
+      - refs checks_: driftcore@drift@core::rules::Checks<model::Code>
       - owns many found_: std::vector<driftcore@drift@core::finding::Finding>
       - owns many patterns_: std::vector<std::pair<std::string, std::regex>>      // compiled since the last takePatterns (DS-403)
       - empty_: std::set<const void*>   // the bodies with a literal that matches nothing, by their address alone, never read through (DS-802)
-      + RuleValidator(metamodel: model::Metamodel, resolver: Resolver, facts: Facts)
+      + RuleValidator(domain: driftcore@drift@core::rules::IDomain, names: driftcore@drift@core::rules::INames, places: driftcore@drift@core::rules::IPlaces, facts: Facts, checks: driftcore@drift@core::rules::Checks<model::Code>)
       + validate(id: std::string, formula: model::Formula, out_resolved: std::vector<std::pair<std::string, std::string>>) -> bool
       + checkVacuity(id: std::string, formula: model::Formula) -> void {
         @requirement REQ-00117-1
@@ -1016,8 +1092,7 @@ module ds {
       - validateList(id: std::string, l: model::Literal) -> bool {             // has reads a list of names (DS-1142)
         @requirement REQ-01629-1
       }
-      - report(code: model::Code, owner: std::string, message: std::string, at: driftcore@drift@core::finding::Location) -> void
-      - static joinsAtEnd(spec: model::RelationSpec, kind: model::Kind, from: bool) -> bool
+      - report(code: driftcore@drift@core::rules::RuleCode, owner: std::string, message: std::string, at: driftcore@drift@core::finding::Location) -> void
     }
 
     class Strata {                           // the order the definitions are computed in (DS-380)

@@ -220,6 +220,9 @@ void FormulaBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out
     }
   }
   if (out_entity.kind == model::Kind::Diagram && formula.ranges.empty() && formula.columns.empty()) return;  // no table written
+  formula.of = out_entity.kind == model::Kind::Diagram      ? drift::core::rules::FormulaOf::Table
+               : out_entity.kind == model::Kind::Definition ? drift::core::rules::FormulaOf::Definition
+                                                            : drift::core::rules::FormulaOf::Rule;
   ctx.state(out_entity.id, formula);
 }
 
