@@ -16,7 +16,7 @@ else.
 
 So each of ds's commands has a budget on a workspace of a hundred classes with
 their relations, behaviours and diagrams, counted in the user-space
-instructions it executes in a Release build (CST-00001-3): 50 million to check,
+instructions it executes in a Release build: 50 million to check,
 65 million to export, 185 million to draw a class diagram, 50 million to draw a
 sequence diagram, 125 million to draw the whole model, and 55 million to load
 the workspace through the Python API and draw one diagram.
@@ -41,7 +41,7 @@ most, and the size the tool's own design is measured against.
 A time asks the machine as much as the product. The same hundred classes drew
 in 27 ms on an idle machine and in 156 ms on the same machine with every core
 busy, while the instructions executed did not move: 144,321,937 to 144,322,013
-over twenty runs (DDEV-1655). A budget in milliseconds fails on a busy CI
+over twenty runs. A budget in milliseconds fails on a busy CI
 runner and passes on a fast laptop without the product changing; a budget in
 instructions moves only when the product does.
 
@@ -71,7 +71,7 @@ not a requirement.
 
 These budgets are ds's, on ds's commands. Code another tool writes for ds is
 held to them where it runs: the checks driftdomain generates execute inside
-ds check, and REQ-01656-1 counts them there, under CST-00001-3. driftdomain's
+ds check, so they are counted there, as part of what the check executes. driftdomain's
 own commands (dd check, dd read, the generators) are not ds commands and are
 not under this budget; what they cost has its own requirements in
 driftdomain.
