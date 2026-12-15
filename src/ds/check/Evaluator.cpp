@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <functional>
 #include <limits>
+#include <utility>
 
+#include "drift/ds/check/CoreFormula.hpp"
 #include "drift/ds/check/DsChecks.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 
@@ -23,6 +25,7 @@ Evaluator::Evaluator(model::Model& model, const model::Metamodel& metamodel, con
       names_(resolver),
       places_(facts_),
       checks_(dsChecks(metamodel)),
+      output_(model),
       validator_(domain_, names_, places_, facts_, checks_),
       strata_(facts_),
       solver_(facts_),
@@ -120,7 +123,7 @@ void Evaluator::nameEntities() {
           changed = true;
         }
     }
-    if (changed) model_.state(pair.first, f);
+    if (changed) output_.restate(pair.first, CoreFormula::toCore(f));
   }
 }
 
@@ -380,7 +383,7 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
       for (const auto& term : l.terms)
         if (term.kind == model::TermKind::Variable && variables.slotOf(term.text) >= 0) joined.insert(variables.slotOf(term.text));
   }
-  model::Tabulated table;
+  drift::core::rules::Tabulated table;
   for (const auto& column : formula.columns) table.columns.push_back(column.name);
   const auto shown = [&](const std::string& entity) {  // an artefact by its id, anything else by its name
     const std::string name = facts_.fieldOf(entity, "name");
@@ -429,7 +432,7 @@ void Evaluator::tabulate(const std::string& id, const model::Formula& formula) {
     const int first = formula.ranges.empty() ? -1 : variables.slotOf(formula.ranges.front().variable);
     table.ids.push_back(first >= 0 && subject[first] ? *subject[first] : std::string());
   }
-  model_.tabulate(id, table);
+  output_.tabulate(id, std::move(table));
 }
 
 std::string Evaluator::through(const std::string& owner, const std::vector<model::Literal>& claim, const Variables& variables,
@@ -477,7 +480,7 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
   for (const model::Range& r : formula.ranges) {
     std::string scope;
     if (!r.scope.empty()) facts_.constant(id, r.scope, scope);
-    facts_.eachRanged(r, scope, [&](const std::string* entity) { model_.speak(id, *entity); });
+    facts_.eachRanged(r, scope, [&](const std::string* entity) { output_.speak(id, *entity); });
   }
   if (formula.claims.size() != 1) return;  // the checker says so (W-RULE-NO-CLAIM)
   const drift::core::finding::Location ruleAt = places_.of(id);
@@ -532,8 +535,8 @@ void Evaluator::evaluateRule(const std::string& id, const model::Formula& formul
     const drift::core::finding::Location first =
         formula.ranges.empty() ? drift::core::finding::Location{} : places_.of(*subject[variables.slotOf(formula.ranges.front().variable)]);
     const drift::core::finding::Location at = !first.file.empty() ? first : ruleAt;
-    model_.breach(id, {named, formula.never ? beyond : std::vector<std::pair<std::string, std::string>>{},
-                       at});  // every breach is kept, the findings stop at a few
+    output_.breach(id, {named, formula.never ? beyond : std::vector<std::pair<std::string, std::string>>{},
+                        at});  // every breach is kept, the findings stop at a few
     if (++broken > reportsPerRule_) continue;
     std::string message = "is broken";
     if (!named.empty()) message += " for " + describe(named);

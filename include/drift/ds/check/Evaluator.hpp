@@ -15,6 +15,7 @@
 #include "drift/ds/check/DsNames.hpp"
 #include "drift/ds/check/DsPlaces.hpp"
 #include "drift/ds/check/Facts.hpp"
+#include "drift/ds/check/ModelOutput.hpp"
 #include "drift/ds/check/Resolver.hpp"
 #include "drift/ds/check/RuleValidator.hpp"
 #include "drift/ds/check/Solver.hpp"
@@ -93,6 +94,7 @@ class Evaluator {
   DsNames names_;
   DsPlaces places_;
   drift::core::rules::Checks<model::Code> checks_;
+  ModelOutput output_;  ///< where the breaches, the tables and the restated formulas go: the model
   RuleValidator validator_;
   Strata strata_;
   Solver solver_;
