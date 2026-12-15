@@ -220,6 +220,10 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
        "The design breaks a rule: a binding of its ranges with no answer to holds, or with one to never. A rule judges "
        "the design as it is written, never the code.",
        "Change the design so the rule holds, or the rule if it says what nobody meant."},
+      {Code::W_RULE_BROKEN, "W-RULE-BROKEN", Severity::warning,
+       "The design breaks a rule written with severity: warning, as E-RULE-BROKEN says of any other rule; it marks what is "
+       "pending and leaves the check passing (DS-1146).",
+       "Change the design so the rule holds, or remove the rule once what it marks is done."},
       {Code::E_RULE_UNKNOWN, "E-RULE-UNKNOWN", Severity::error,
        "A rule or a definition names a kind, a relation, an entity or a definition that the language or the model does not declare.",
        "Write a kind or a relation of the metamodel, a qualified entity that exists, a definition in scope."},

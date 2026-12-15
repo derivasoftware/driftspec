@@ -76,6 +76,7 @@ enum class Code : std::size_t {
   W_RULE_NO_CLAIM,
   W_DEFINITION_NO_CASE,
   E_RULE_BROKEN,
+  W_RULE_BROKEN,
   E_RULE_UNKNOWN,
   E_RULE_ARITY,
   E_RULE_UNSAFE,

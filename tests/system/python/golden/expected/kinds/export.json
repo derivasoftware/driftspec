@@ -4420,6 +4420,16 @@
             "values": []
           },
           {
+            "meaning": "error, when it is not written: a breach fails the check; warning: a breach is told and the check passes",
+            "name": "severity",
+            "source": "written",
+            "type": "name",
+            "values": [
+              "error",
+              "warning"
+            ]
+          },
+          {
             "meaning": "why it is so",
             "name": "rationale",
             "source": "written",

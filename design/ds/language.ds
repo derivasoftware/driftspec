@@ -2516,6 +2516,33 @@ module ds {
       }
     }
 
+    requirement REQ-01633-1 {
+      tags: language, logic, rules, check
+      status: draft
+      @refines REQ-00096-1
+      title: A rule written with severity warning shall report each binding that breaks it as W-RULE-BROKEN, a warning that leaves the check passing, and a rule with no severity or severity error as E-RULE-BROKEN
+      text:
+        A rule takes a field severity: error or warning, error when it is not written, so every rule
+        written before reads as before. A broken warning rule gives W-RULE-BROKEN for each binding that
+        breaks it, with the message and place E-RULE-BROKEN gives, the first ten and a count of the rest
+        or every one when every breach is asked for; it is a warning, so a check whose only broken rules
+        are warning rules exits as a passing check does. A table's holds says broken of it all the same.
+        A severity that is neither is W-FIELD-VALUE, and the rule is decided as an error rule.
+      rationale:
+        DS-1146, from BOK-GAPS item 22 (designing iris with the Owner, 2026-12-12): a rule that only marks
+        pending items (iris's types still to evaluate for plano) broke the check as a defect would. code-f3,
+        2026-12-15: a field in the rule's body, as a rule carries its other properties, not dd's check
+        header, which names a check by its code. driftdomain follows in DS-1171.
+      verification VER-01633-1 {
+        status: draft
+        title: Integration tests confirm a broken warning rule is W-RULE-BROKEN and an error rule or one with no severity E-RULE-BROKEN, and that a severity that is neither is W-FIELD-VALUE and decided as an error
+        method: test
+        tests:
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AWarningRuleIsBrokenAsAWarningAndAnyOtherAsAnError
+          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ASeverityThatIsNeitherIsAFieldFindingAndDecidedAsAnError
+      }
+    }
+
     requirement REQ-01632-1 {
       tags: language, logic, rules, check
       status: draft

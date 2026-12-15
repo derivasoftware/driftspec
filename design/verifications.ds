@@ -581,6 +581,16 @@ package driftspec {
       tests/system/ds/test_qualification.cpp::TestQualification.TheCheckSaysHowMuchCoverageIsOpenAndWhereItIsListed
   }
 
+  verification SVER-01633-1 {
+    status: draft
+    @requirement SREQ-00002-1
+    title: A system test confirms ds check passes when the only broken rules are warning rules, telling each breach as W-RULE-BROKEN, and fails when an error rule breaks
+    text: DS-1146. ds is driven from outside over a workspace with a warning rule and then an error rule.
+    method: test
+    tests:
+      tests/system/ds/test_qualification.cpp::TestQualification.ACheckWhoseOnlyBrokenRulesAreWarningsPasses
+  }
+
   verification SVER-01562-1 {
     status: draft
     @requirement SREQ-00002-1
