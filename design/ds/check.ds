@@ -104,6 +104,44 @@ module ds {
         tests/integration/drift/ds/check/test_generated_hosts.cpp::TestGeneratedHosts.EveryFieldAStepWritesIsOneItsKindDeclares
     }
 
+    requirement REQ-01656-1 {
+      status: draft
+      @refines REQ-01436-1
+      title: The checks generated from a driftdomain domain shall execute fewer than two million instructions inside the check of a hundred classes, and grow linearly with it
+      text:
+        Inside ds check of CST-00001-3's workspace of a hundred classes, read, bound and checked, the generated classes
+        of ds's tree (ArtefactChecks, RuleChecks, DiagramChecks, WalkthroughChecks, UseCaseChecks, BehaviourChecks,
+        LanguageChecks, StructureChecks, FieldChecks, FieldValueChecks) execute together, in a Release build, fewer
+        than two million user-space instructions; when the workspace doubles, theirs grow less than 2^1.5 times.
+        What is counted is their run() over the checked model and nothing of the reading, the binding or the
+        document around it.
+      rationale:
+        DS-1184, coherence audit 2026-12-15 (finding 2): what a generated check costs is what it executes in the tool
+        that hosts it, and ds is that host. driftdomain's REQ-00912-1 counted the generated command against dd check
+        over an instance document, so parsing and loading that document were most of what it measured and pulled four
+        cards' work onto it. Counted under CST-00001-3, the budget of ds's own commands: on 2026-12-15 the generated
+        checks executed 1.28 million of the 32.8 million instructions of that check, 2.67 million at two hundred
+        classes and 20.0 million on DriftSpec's design; the budget is half again the first, the margin CST-00001-3's
+        budgets take.
+      tags: generated-code, driftdomain, check, performance
+    }
+
+    verification VER-01656-1 {
+      status: draft
+      @requirement REQ-01656-1
+      @constraint CST-00001-3                  // the budget it is counted under: one more proof of CST-00001-3's, inside ds check
+      title: An integration test counts the generated checks alone inside the check of a hundred and two hundred classes, holds them to their budget and to linear growth, and reports them on DriftSpec's design
+      text:
+        The workspace is the one TestQualification draws for CST-00001-3, at a hundred classes and at two hundred. It
+        is read, bound and checked uncounted; then the generated classes' run() is counted with prueba's instruction
+        counter. DriftSpec's own design is counted too, and reported, not held. Without the counter, or off a Release
+        build, the test runs the checks and skips naming why.
+      method: test
+      tests:
+        tests/integration/drift/ds/check/generated/test_generated_checks_budget.cpp::TestGeneratedChecksBudget.TheGeneratedChecksOfAHundredClassesKeepTheirBudgetAndGrowLinearly
+        tests/integration/drift/ds/check/generated/test_generated_checks_budget.cpp::TestGeneratedChecksBudget.TheGeneratedChecksOfDriftSpecsOwnDesignAreCountedAndReported
+    }
+
     requirement REQ-00195-2 {
       tags: architecture, check
       status: approved
@@ -1728,6 +1766,7 @@ module ds {
     // one walk of the entities, each handed to its kind's checks
     class ArtefactChecks {
       @requirement REQ-00124-3
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       + static needs() -> std::vector<std::string> {   // the steps that make what it reads (DS-1087)
@@ -1760,6 +1799,7 @@ module ds {
     // over the calls it related: exactly the count, or a range when some parameters have a default
     class BehaviourChecks {
       @requirement REQ-00037-1
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
@@ -1772,6 +1812,7 @@ module ds {
     // its fill-down: what a box writes is judged, never what it holds from a container
     class LanguageChecks {
       @requirement REQ-00084-1
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
@@ -1785,6 +1826,7 @@ module ds {
     // W-USECASE-UNREALISED, generated from the driftspec domain's artefacts module (DS-596), run by UseCaseContracts
     class UseCaseChecks {
       @requirement REQ-00082-2
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
@@ -1796,6 +1838,7 @@ module ds {
     // StructureCheck before FieldValueChecks
     class FieldChecks {
       @requirement REQ-00067-1
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
@@ -1818,6 +1861,7 @@ module ds {
     // StructureCheck after FieldChecks, so its findings follow W-FIELD-UNKNOWN's as StructureCheck::checkFields' did
     class FieldValueChecks {
       @requirement REQ-00115-2
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @requirement REQ-01633-1
       @constraint CST-00943-1
@@ -1838,6 +1882,7 @@ module ds {
     // StructureCheck; a requirement's and a use case's cycles are ArtefactChecks'
     class StructureChecks {
       @requirement REQ-00118-1
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
@@ -1863,6 +1908,7 @@ module ds {
     // DS-1088), run by RuleCheck
     class RuleChecks {
       @requirement REQ-00095-2
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
@@ -1880,6 +1926,7 @@ module ds {
     // W-DIAGRAM-DEPTH, generated from the driftspec domain's views module (DS-596), run by DiagramCheck
     class DiagramChecks {
       @requirement REQ-00049-4
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
@@ -1892,6 +1939,7 @@ module ds {
     // W-WALK-EMPTY, generated from the driftspec domain's views module (DS-596, DS-1096), run by WalkthroughCheck
     class WalkthroughChecks {
       @requirement REQ-00242-1
+      @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
