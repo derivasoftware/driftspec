@@ -24,7 +24,8 @@ namespace api {
 /// A design's history (DS-1082, REQ-01510-1): its versions, oldest first, each checked as a workspace is and written as
 /// facts, appended to driftcore's timeline, which matches each with the one before by the ladder and ds's hints, so a
 /// renamed or revised element is one element across the versions. A version that does not read (a syntax error) is
-/// left out, and one equal to the last adds no step. It gives the boxes' lives (driftcore's Lives, ds's box kinds:
+/// left out, unless it reads without the constructs the grammar has retired (parse::Retired, DS-1154): then it is a
+/// step marked so. One equal to the last adds no step. It gives the boxes' lives (driftcore's Lives, ds's box kinds:
 /// package, module, class, enum, interface, dataclass) and one tick per step: its revision, title, author, date and
 /// what the step did to the boxes, counted. It owns its executor, so it is not copied.
 class History {
@@ -43,6 +44,9 @@ class History {
   const Files& last() const noexcept { return last_; }
   /// Why the last version handed did not read: its first syntax finding; "" when it read.
   const std::string& why() const noexcept { return why_; }
+  /// How the last version handed read when it read without a retired construct: "without extern (DS-18)"; "" when it
+  /// read as written or did not read.
+  const std::string& read() const noexcept { return read_; }
   /// The boxes' lives as JSON (driftcore's Lives::write).
   std::string lives() const;
   /// The whole as one JSON record: lives, and ticks (revision, title, author, date, counts), one per step.
@@ -58,6 +62,12 @@ class History {
   std::vector<std::string> boxKinds() const;
 
  private:
+  /// The first syntax finding of a workspace's model; "" when it read.
+  static std::string syntaxOf(const Workspace& workspace);
+  /// The version's files read as a workspace.
+  Workspace readOf(const Files& files, const std::vector<std::string>& specs) const;
+  /// A read version appended: a step, or Same when it equals the last.
+  LeftOut append(Tick tick, const Files& files, const std::vector<std::string>& specs, Workspace workspace);
   const model::Metamodel& metamodel_;
   std::size_t jobs_;
   std::unique_ptr<drift::core::exec::IExecutor> executor_;
@@ -71,6 +81,7 @@ class History {
   std::vector<std::string> lineSteps_;
   Files last_;
   std::string why_;
+  std::string read_;
 };
 
 }  // namespace api

@@ -161,6 +161,8 @@ service::Outcome HistoryCommand::run() const {
       std::cerr << "left out " << revision.id.substr(0, 10) << " " << revision.title << ": it holds no .ds file\n";
     if (left == api::LeftOut::Unread)
       std::cerr << "left out " << revision.id.substr(0, 10) << " " << revision.title << ": it does not read: " << history.why() << "\n";
+    if (left == api::LeftOut::No && !history.read().empty())  // read without a retired construct (DS-1154)
+      std::cerr << "read " << revision.id.substr(0, 10) << " " << revision.title << " " << history.read() << "\n";
   }
   if (history.steps() == 0) return {"no-history", "no version of " + workspace_ + " in that range reads"};
   if (format_ == "json") {
