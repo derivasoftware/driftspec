@@ -1813,6 +1813,7 @@ module ds {
     class FieldValueChecks {
       @requirement REQ-00115-2
       @requirement REQ-01436-1
+      @requirement REQ-01633-1
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       + static needs() -> std::vector<std::string>
@@ -1824,6 +1825,7 @@ module ds {
       - static fieldValue6(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static fieldValue7(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static fieldValue8(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldValue9(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void   // a rule's severity (DS-1146)
     }
 
     // E-INHERITANCE-CYCLE of classes, E-DATACLASS-ABSTRACT, W-OPERATION-NO-BEHAVIOUR and W-INTERFACE-SIGNATURE, generated from the driftspec domain's structure module (DS-596, DS-1110, DS-958), run by
