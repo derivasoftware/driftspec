@@ -142,10 +142,10 @@ endif()
 # table, generic facts and seams. driftdomain moves to it in DS-1203's MR 2
 # (DS-1187: dd pins what ds pins). Pin #3 (prepared): driftcore !175's head
 # (DS-1112, the lanes of a shared corridor clear of the boxes beside it) over
-# v0.2.112; moved to the main that merges it, after the evaluator fix.
+# v0.2.113 (the evaluator fix, !177); moved to the main that merges it.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  2268537f9bd2b9f930bab149b6d08ead6ad52590)
+  4e2ee2a652f7bf84f028c531a4fab5bfb0c24a5b)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
