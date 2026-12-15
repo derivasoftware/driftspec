@@ -140,12 +140,12 @@ endif()
 # through it. v0.2.112: the core's rule evaluator (DS-1201 T4-2), on v0.2.111's
 # viewer routes (DS-496, DS-1154) and rule validator (T4-1), v0.2.106's kind
 # table, generic facts and seams. driftdomain moves to it in DS-1203's MR 2
-# (DS-1187: dd pins what ds pins). Pin #3 (prepared): driftcore !175's head
-# (DS-1112, the lanes of a shared corridor clear of the boxes beside it) over
-# v0.2.113 (the evaluator fix, !177); moved to the main that merges it.
+# (DS-1187: dd pins what ds pins). v0.2.114: the lanes of a shared corridor
+# clear of the boxes beside it (DS-1112) and the evaluator indexing facts before
+# naming entities (DS-1210, v0.2.113).
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  4e2ee2a652f7bf84f028c531a4fab5bfb0c24a5b)
+  171fee0686070c3e13ca8ba544cea501aed33bf6)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
