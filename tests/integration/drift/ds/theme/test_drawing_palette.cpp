@@ -36,11 +36,8 @@ std::string region(const std::string& text, const std::string& page) {
 TEST(TestDrawingPalette, DriftcoresThemeWritesEachPageTheColoursItCarries) {
   const drift::ds::theme::DrawingPalette palette;
   const drift::core::theme::Theme theme{palette.palette()};
-  const std::map<std::string, std::string> pages{{"viewer", std::string(DRIFTCORE_VIEWER_DIR) + "/scene.html"},
-                                                 {"viewer-night", std::string(DRIFTCORE_VIEWER_DIR) + "/themes/night.css"},
-                                                 {"live", std::string(DRIFTCORE_PYTHON_DIR) + "/drift_core/live/live_page.py"},
-                                                 {"playground", "playground/web/index.html"},
-                                                 {"design-page", "tools/design_page.py"}};
+  // DriftSpec's own pages; the viewer's are driftcore's, written and checked there (DS-1186)
+  const std::map<std::string, std::string> pages{{"playground", "playground/web/index.html"}, {"design-page", "tools/design_page.py"}};
   for (const auto& [page, file] : pages)
     EXPECT_EQ(drift::core::theme::PageVariables(page).write(theme), region(read(file), page)) << page << " in " << file;
 }

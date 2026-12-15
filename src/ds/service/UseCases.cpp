@@ -10,6 +10,8 @@
 #include "drift/core/parse/Parser.hpp"
 #include "drift/core/render/Text.hpp"
 #include "drift/core/text/Text.hpp"
+#include "drift/core/theme/Theme.hpp"
+#include "drift/core/viewer/ViewerPalette.hpp"
 #include "drift/ds/export/JsonExport.hpp"
 #include "drift/ds/format/DescriptionFactory.hpp"
 #include "drift/ds/format/FormatFactory.hpp"
@@ -125,8 +127,9 @@ Outcome SeeDesign::report(const model::Model& model, const Request& request, dri
   }
   drift::core::format::FormatOptions options;
   options.title = title;
-  const drift::core::theme::Theme& theme = look_.theme();  // the viewer's look, its values filled in, then the reader's
-  options.css = theme.filled(theme.pageStyleSheet("viewer"), theme.page("viewer")) + request.getOr("css", "");
+  // the viewer's look, its values filled in, then the reader's: the viewer's colours are driftcore's (DS-1186)
+  static const drift::core::theme::Theme viewerTheme{drift::core::viewer::ViewerPalette::palette()};
+  options.css = viewerTheme.filled(viewerTheme.pageStyleSheet("viewer"), viewerTheme.page("viewer")) + request.getOr("css", "");
   options.drawings = render::Drawings::of(model, metamodel_, look_, workspace);  // every diagram, as render draws it
   const auto inside = drift::core::emit::SinkFactory::json(false);
   sink.verbatim(format::FormatFactory::scene().at("report")->write(viewer(model), options, *inside));
