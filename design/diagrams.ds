@@ -57,9 +57,7 @@ diagram how-a-design-is-checked {                 // the checker runs its steps,
 diagram how-a-rule-is-checked {                   // a written rule evaluated over the model, and what a broken one says
   kind: class
   include: driftspec@drift@ds::check::RuleCheck, driftspec@drift@ds::check::RuleValidator, driftspec@drift@ds::check::Evaluator
-  include: driftspec@drift@ds::check::Solver, driftspec@drift@ds::check::Variables, driftspec@drift@ds::check::Facts
-  include: driftspec@drift@ds::check::Derivation, driftspec@drift@ds::model::WrittenRule, driftspec@drift@ds::model::Term
-  include: driftspec@drift@ds::model::Formula, driftspec@drift@ds::model::Breach
+  include: driftspec@drift@ds::check::Facts, driftspec@drift@ds::check::Derivation, driftspec@drift@ds::model::WrittenRule
   hide: fields, methods
 }
 

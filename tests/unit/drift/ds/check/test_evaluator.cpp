@@ -9,8 +9,8 @@
 
 namespace {
 
+using drift::core::rules::LiteralForm;
 using drift::ds::model::Kind;
-using drift::ds::model::LiteralForm;
 
 /// The evaluator alone (REQ-00096-1): a model built by hand, a formula stated on it, the rule decided.
 class TestEvaluator : public ::testing::Test {
@@ -36,8 +36,8 @@ class TestEvaluator : public ::testing::Test {
     if (!scope.empty()) model.relate({"contains", scope, id, {}, ""});
   }
 
-  static drift::ds::model::Literal literal(LiteralForm form, const std::string& name, std::vector<drift::ds::model::Term> terms) {
-    drift::ds::model::Literal l;
+  static drift::core::rules::Literal literal(LiteralForm form, const std::string& name, std::vector<drift::core::rules::Term> terms) {
+    drift::core::rules::Literal l;
     l.form = form;
     l.name = name;
     l.terms = std::move(terms);
@@ -54,11 +54,11 @@ class TestEvaluator : public ::testing::Test {
 };
 
 TEST_F(TestEvaluator, ANeverIsBrokenByEachBindingWithAnAnswer) {
-  drift::ds::model::Formula f;
+  drift::core::rules::Formula f;
   f.ranges.push_back({{"class"}, "c", "p@m", {}});
   f.never = true;
   f.claims.push_back({literal(LiteralForm::Relation, "inherits",
-                              {{"c", drift::ds::model::TermKind::Variable}, {"x", drift::ds::model::TermKind::Variable}})});
+                              {{"c", drift::core::rules::TermKind::Variable}, {"x", drift::core::rules::TermKind::Variable}})});
   model.state("p@m::r", f);
   EXPECT_EQ(broken(), (std::vector<std::string>{"p@m::r is broken for c = p@m::A: x = p@m::B"}));
 }
@@ -67,23 +67,23 @@ TEST_F(TestEvaluator, ANeverIsBrokenByEachBindingWithAnAnswer) {
 // evaluator kept walking that cycle for ever, and the language server hung on a half-typed file.
 TEST_F(TestEvaluator, AContainmentCycleEndsTheWalksInsteadOfLoopingForEver) {
   model.relate({"contains", "p@m::A", "p@m", {}, ""});  // m holds A, and now A holds m
-  drift::ds::model::Formula f;
+  drift::core::rules::Formula f;
   f.ranges.push_back({{"class"}, "c", "p@m", {}});
   f.never = true;
   f.claims.push_back(
-      {literal(LiteralForm::In, "", {{"x", drift::ds::model::TermKind::Variable}, {"c", drift::ds::model::TermKind::Variable}}),
-       literal(LiteralForm::In, "", {{"c", drift::ds::model::TermKind::Variable}, {"y", drift::ds::model::TermKind::Variable}})});
+      {literal(LiteralForm::In, "", {{"x", drift::core::rules::TermKind::Variable}, {"c", drift::core::rules::TermKind::Variable}}),
+       literal(LiteralForm::In, "", {{"c", drift::core::rules::TermKind::Variable}, {"y", drift::core::rules::TermKind::Variable}})});
   model.state("p@m::r", f);
   (void)broken();  // it ends: what it answers on a model this broken does not matter
   SUCCEED();
 }
 
 TEST_F(TestEvaluator, AHoldsIsBrokenByEachBindingWithNoAnswer) {
-  drift::ds::model::Formula f;
+  drift::core::rules::Formula f;
   f.ranges.push_back({{"class"}, "c", "p@m", {}});
   f.claims.push_back(
       {literal(LiteralForm::In, "",
-               {{"c", drift::ds::model::TermKind::Variable}, {"p", drift::ds::model::TermKind::Entity}})});  // every class of m is in p
+               {{"c", drift::core::rules::TermKind::Variable}, {"p", drift::core::rules::TermKind::Entity}})});  // every class of m is in p
   model.state("p@m::r", f);
   EXPECT_TRUE(broken().empty());
 }
@@ -102,14 +102,14 @@ TEST_F(TestEvaluator, ANeverAnsweredFromItsClaimsSideIsBrokenByWhatWalkingItsRan
     model.relate({"contains", "p@m", id, {}, ""});
   }
   model.relate({"inherits", "p@m::C", "p@m::D", {}, ""});
-  drift::ds::model::Formula f;
+  drift::core::rules::Formula f;
   f.ranges.push_back({{"class"}, "c", "p@m", {}});  // 4 by 4 bindings to walk, 2 pairs inherits answers from
   f.ranges.push_back({{"class"}, "x", "p@m", {}});
   f.where.push_back(literal(LiteralForm::Equal, "",
-                            {{"c", drift::ds::model::TermKind::Variable, "status"}, {"\"open\"", drift::ds::model::TermKind::Value}}));
+                            {{"c", drift::core::rules::TermKind::Variable, "status"}, {"\"open\"", drift::core::rules::TermKind::Value}}));
   f.never = true;
   f.claims.push_back({literal(LiteralForm::Relation, "inherits",
-                              {{"c", drift::ds::model::TermKind::Variable}, {"x", drift::ds::model::TermKind::Variable}})});
+                              {{"c", drift::core::rules::TermKind::Variable}, {"x", drift::core::rules::TermKind::Variable}})});
   model.state("p@m::r", f);
   EXPECT_EQ(broken(), (std::vector<std::string>{"p@m::r is broken for c = p@m::C, x = p@m::D"}));
 }

@@ -5,6 +5,10 @@
 #include <utility>
 #include <vector>
 
+#include "drift/ds/check/DsChecks.hpp"
+#include "drift/ds/check/DsDomain.hpp"
+#include "drift/ds/check/DsNames.hpp"
+#include "drift/ds/check/DsPlaces.hpp"
 #include "drift/ds/check/Facts.hpp"
 #include "drift/ds/check/Resolver.hpp"
 #include "drift/ds/check/RuleValidator.hpp"
@@ -13,8 +17,8 @@
 
 namespace {
 
+using drift::core::rules::LiteralForm;
 using drift::ds::model::Kind;
-using drift::ds::model::LiteralForm;
 
 /// A formula checked before it is evaluated (DS-380): what it names, what it binds, what can never match.
 class TestRuleValidator : public ::testing::Test {
@@ -42,9 +46,9 @@ class TestRuleValidator : public ::testing::Test {
     if (!scope.empty()) model.relate({"contains", scope, id, {}, ""});
   }
 
-  static drift::ds::model::Literal literal(LiteralForm form, const std::string& name, std::vector<drift::ds::model::Term> terms,
-                                           bool negated = false) {
-    drift::ds::model::Literal l;
+  static drift::core::rules::Literal literal(LiteralForm form, const std::string& name, std::vector<drift::core::rules::Term> terms,
+                                             bool negated = false) {
+    drift::core::rules::Literal l;
     l.form = form;
     l.name = name;
     l.terms = std::move(terms);
@@ -57,11 +61,15 @@ TEST_F(TestRuleValidator, AWellFormedRuleResolvesWhatItNames) {
   const drift::ds::check::Resolver resolver(model);
   drift::ds::check::Facts facts(model, metamodel);
   facts.index();  // read before the validator asks them, as the evaluator does
-  drift::ds::check::RuleValidator validator(metamodel, resolver, facts);
-  drift::ds::model::Formula f;
+  const drift::ds::check::DsDomain domain(metamodel, facts);
+  const drift::ds::check::DsNames names(resolver);
+  const drift::ds::check::DsPlaces places(facts);
+  const auto checks = drift::ds::check::DsChecks::of(metamodel);
+  drift::ds::check::RuleValidator validator(domain, names, places, facts, checks);
+  drift::core::rules::Formula f;
   f.ranges.push_back({{"class"}, "c", "", {}});
   f.claims.push_back({literal(LiteralForm::Relation, "inherits",
-                              {{"c", drift::ds::model::TermKind::Variable}, {"B", drift::ds::model::TermKind::Entity}})});
+                              {{"c", drift::core::rules::TermKind::Variable}, {"B", drift::core::rules::TermKind::Entity}})});
   std::vector<std::pair<std::string, std::string>> resolved;
   EXPECT_TRUE(validator.validate("p@m::r", f, resolved));
   EXPECT_EQ(resolved, (std::vector<std::pair<std::string, std::string>>{{"B", "p@m::B"}}));
@@ -72,13 +80,17 @@ TEST_F(TestRuleValidator, AnUnknownRelationAndAnUnboundVariableAreFindings) {
   const drift::ds::check::Resolver resolver(model);
   drift::ds::check::Facts facts(model, metamodel);
   facts.index();  // read before the validator asks them, as the evaluator does
-  drift::ds::check::RuleValidator validator(metamodel, resolver, facts);
-  drift::ds::model::Formula f;
+  const drift::ds::check::DsDomain domain(metamodel, facts);
+  const drift::ds::check::DsNames names(resolver);
+  const drift::ds::check::DsPlaces places(facts);
+  const auto checks = drift::ds::check::DsChecks::of(metamodel);
+  drift::ds::check::RuleValidator validator(domain, names, places, facts, checks);
+  drift::core::rules::Formula f;
   f.ranges.push_back({{"class"}, "c", "", {}});
   f.claims.push_back({literal(LiteralForm::Relation, "befriends",
-                              {{"c", drift::ds::model::TermKind::Variable}, {"x", drift::ds::model::TermKind::Variable}}),
+                              {{"c", drift::core::rules::TermKind::Variable}, {"x", drift::core::rules::TermKind::Variable}}),
                       literal(LiteralForm::Relation, "inherits",
-                              {{"y", drift::ds::model::TermKind::Variable}, {"c", drift::ds::model::TermKind::Variable}}, true)});
+                              {{"y", drift::core::rules::TermKind::Variable}, {"c", drift::core::rules::TermKind::Variable}}, true)});
   std::vector<std::pair<std::string, std::string>> resolved;
   EXPECT_FALSE(validator.validate("p@m::r", f, resolved));
   std::set<std::string> codes;
@@ -93,13 +105,17 @@ TEST_F(TestRuleValidator, HasReadsAListFieldOrOneNoKindDeclares) {
   const drift::ds::check::Resolver resolver(model);
   drift::ds::check::Facts facts(model, metamodel);
   facts.index();  // read before the validator asks them, as the evaluator does
-  drift::ds::check::RuleValidator validator(metamodel, resolver, facts);
+  const drift::ds::check::DsDomain domain(metamodel, facts);
+  const drift::ds::check::DsNames names(resolver);
+  const drift::ds::check::DsPlaces places(facts);
+  const auto checks = drift::ds::check::DsChecks::of(metamodel);
+  drift::ds::check::RuleValidator validator(domain, names, places, facts, checks);
   const auto has = [](const std::string& field) {
-    drift::ds::model::Term list{"c", drift::ds::model::TermKind::Variable, field};
-    return literal(LiteralForm::Has, "", {list, {"\"dict\"", drift::ds::model::TermKind::Value}});
+    drift::core::rules::Term list{"c", drift::core::rules::TermKind::Variable, field};
+    return literal(LiteralForm::Has, "", {list, {"\"dict\"", drift::core::rules::TermKind::Value}});
   };
   const auto ruled = [&](const std::string& field) {
-    drift::ds::model::Formula f;
+    drift::core::rules::Formula f;
     f.ranges.push_back({{"method"}, "c", "", {}});
     f.claims.push_back({has(field)});
     std::vector<std::pair<std::string, std::string>> resolved;
