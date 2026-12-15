@@ -316,7 +316,9 @@ module ds {
       + fill(model: model::Model, roots: std::vector<std::string>, out_facts: driftcore@drift@core::facts::FactBase, engine: std::string) -> void {
         @requirement REQ-01482-1               // the frame names the engine that checked it (DS-1040)
       }
-      - declare(out_facts: driftcore@drift@core::facts::FactBase) -> void   // every kind, relation and field the metamodel names
+      - declare(out_facts: driftcore@drift@core::facts::FactBase) -> void {   // every kind, relation and field the metamodel names, and captures
+        @requirement REQ-01307-1               // a capture is captures, not contains: the facts say what the model says (DS-1205)
+      }
       - classOf(kind: model::Kind, key: std::string) -> driftcore@drift@core::facts::FieldClass
       - static perspective(category: model::Category) -> driftcore@drift@core::facts::Perspective
       - static relative(file: std::string, roots: std::vector<std::string>) -> std::string {   // the file inside the first root holding it, so two paths of one version write the same places (DS-1155)
