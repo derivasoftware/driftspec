@@ -1279,4 +1279,23 @@ TEST_F(TestRuleEvaluation, HasReadsAListOfWhatAPositiveLiteralBindsAndNoDefiniti
   EXPECT_TRUE(messages("E-RULE-BROKEN").empty());
 }
 
+// what a behaviour holds: the type names its locals and participants name, a frame's among them (DS-1174)
+TEST_F(TestRuleEvaluation, ARuleReadsTheTypeNamesABehavioursLocalsAndParticipantsNameWithHas) {
+  std::string links(kLinks);
+  links.resize(links.size() - std::string("  }\n").size());  // the module left open for its behaviours
+  load(links +
+       "    sequence Store::find {\n      local rows: list[dict]\n      return q\n    }\n"
+       "    sequence ILinks::link {\n      participant store: Store\n      alt it is kept / kept {\n        local words: Dictionary\n      "
+       "}\n"
+       "      return id\n    }\n  }\n"
+       "  rule no-dict-held {\n    @requirement REQ-00001-1\n    for sequence s in iris\n    never has(s.types, \"dict\")\n  }\n}\n");
+  EXPECT_TRUE(messages("E-RULE-UNKNOWN").empty());
+  const std::vector<std::string> broken = messages("E-RULE-BROKEN");
+  ASSERT_EQ(broken.size(), 1u);  // list[dict] in find's local; a Dictionary and a Store are no dict
+  EXPECT_NE(broken.front().find("iris@no-dict-held is broken for s = iris@forge::Store::find"), std::string::npos) << broken.front();
+  const drift::ds::model::Entity* link = model.find("iris@forge::ILinks::link::sequence");
+  ASSERT_NE(link, nullptr);
+  EXPECT_EQ(link->field("types"), "Store, Dictionary");
+}
+
 }  // namespace

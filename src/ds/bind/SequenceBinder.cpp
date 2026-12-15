@@ -4,6 +4,9 @@
 #include <cctype>
 #include <cstring>
 #include <map>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include "drift/core/text/Text.hpp"
 #include "drift/ds/bind/TypeTokens.hpp"
@@ -187,6 +190,7 @@ void SequenceBinder::bind(TSNode c, const BindContext& ctx) const {
   ctx.refer({declared.id, subject, scope, "behaviour-of", model::Kind::Class, loc, "", {}});
   annotations_.bind(c, ctx, declared.id, scope);
   // locals (and the older `participant`) are the only participants written (B3), at any depth of frames
+  std::vector<std::pair<uint32_t, std::string>> typed;  // each local's type and where it is written (DS-1174)
   std::vector<TSNode> pending{c};
   while (!pending.empty()) {
     TSNode node = pending.back();
@@ -199,10 +203,17 @@ void SequenceBinder::bind(TSNode c, const BindContext& ctx) const {
         pending.push_back(s);
       if (!TreeReader::is(s, "local") && !TreeReader::is(s, "participant")) continue;
       const std::string name = ctx.reader.fieldText(s, Field::name);
-      ctx.annotate(declared.id, "local." + name,
-                   types_.bind(ctx.reader.child(s, Field::type), ctx, scope, declared.id, "uses", "", {}, ctx.locationOf(s)));
+      const std::string type = types_.bind(ctx.reader.child(s, Field::type), ctx, scope, declared.id, "uses", "", {}, ctx.locationOf(s));
+      ctx.annotate(declared.id, "local." + name, type);
+      typed.push_back({ts_node_start_byte(s), type});
     }
   }
+  // every name its locals' and participants' types write, declared or not, in the order written, for a rule's
+  // has(s.types, "dict") (DS-1174); the walk above reads frames last in, so their places put them back in order
+  std::sort(typed.begin(), typed.end());
+  std::vector<std::string> named;
+  for (const auto& t : typed) TypeBinder::names(t.second, {}, named);
+  if (!named.empty()) ctx.annotate(declared.id, "types", drift::core::text::join(named, ", "));
   int order = 0, frames = 0;
   bindSteps(ctx, c, *ctx.find(declared.id), "", order, frames);
 }
