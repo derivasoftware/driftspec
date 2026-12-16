@@ -2,7 +2,7 @@ domain driftspec {
   module views {
     entity step : view "one step of a walkthrough: the diagram it shows, what it lights and the sentence it says" {
       attribute label: name syntax "the name written after step"  // ds's Entity::name, always written (DS-1047)
-      attribute show: name? "the diagram it shows, or DIAGRAM / scenario"  // the diagram, or DIAGRAM / scenario
+      attribute show: name? "the diagram it shows, or DIAGRAM / scenario; none: a map step, played on the global map"  // the diagram, or DIAGRAM / scenario; without it the step plays on the map (DS-1162)
       attribute scenario: name? syntax "the scenario of the diagram's behaviour it shows, read from show:"
       attribute focus: names = [] "what it is about: framed, and the rest dimmed"
       attribute highlight: names = [] "what it talks to: marked, nothing dimmed"
@@ -14,14 +14,10 @@ domain driftspec {
       ref points-at -> * [0..1] : shows       // any entity
     }
 
-    // WalkthroughCheck: a step that shows no diagram and one that says nothing, each its own finding, absent or empty
-    // (two checks each, as a condition that reads an absent field is skipped); ds names the step by its id and the name
-    // written after step, its label (DS-1027, DS-1047)
-    check W-WALK-EMPTY : warning {
-      for step s
-      never not written(s.show)
-      message "{s} ({s.label}) shows no diagram: write show: <diagram>"
-    }
+    // WalkthroughCheck: a step whose show: is written empty, and one that says nothing, absent or empty (two checks, as a
+    // condition that reads an absent field is skipped); a step with no show: is a map step, played on the global map, and
+    // is told nothing (DS-1162, REQ-00242-2); ds names the step by its id and the name written after step, its label
+    // (DS-1027, DS-1047)
     check W-WALK-EMPTY : warning {
       for step s where written(s.show)
       never empty(s.show)

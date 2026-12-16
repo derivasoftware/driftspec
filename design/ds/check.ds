@@ -1540,7 +1540,7 @@ module ds {
     // what each walkthrough's steps show and light, against the design (DS-469): what a diagram draws is the
     // diagram's own filter's, asked through IFilter; each finding's subject is the step (DS-426)
     class WalkthroughCheck : ACheck {
-      @requirement REQ-00242-1
+      @requirement REQ-00242-2
       @requirement REQ-01572-1
       + WalkthroughCheck(context: Context)                 // given what it reads once, when it is made (DS-425)
       - refs context_: Context
@@ -1800,7 +1800,7 @@ module ds {
 
     // W-WALK-EMPTY, generated from the driftspec domain's views module (DS-596, DS-1096), run by WalkthroughCheck
     class WalkthroughChecks {
-      @requirement REQ-00242-1
+      @requirement REQ-00242-2
       @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @constraint CST-00943-1
@@ -1810,7 +1810,6 @@ module ds {
       - static walkEmpty2(context: Context, s: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static walkEmpty3(context: Context, s: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static walkEmpty4(context: Context, s: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
-      - static walkEmpty5(context: Context, s: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
     }
 
     class StructureCheck : ACheck {        // ownership, artefacts, extensions and fields
