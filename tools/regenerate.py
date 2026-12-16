@@ -129,11 +129,14 @@ class Regenerate:
 
     @staticmethod
     def call(main, argv: list[str]) -> None:
-        """A generator's main run here, what it prints kept apart: a generator that refuses (any exit but 0) fails the
-        regeneration, saying what the generator said."""
+        """A generator's main run here, what it prints kept apart: a generator that refuses (any exit but 0, its
+        arguments refused by argparse's SystemExit included) fails the regeneration, saying what the generator said."""
         said, warned = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(said), contextlib.redirect_stderr(warned):
-            code = main(argv)
+            try:
+                code = main(argv)
+            except SystemExit as exited:
+                code = exited.code if exited.code is not None else 0
         if code:
             raise RuntimeError(f"{main.__qualname__} {' '.join(argv)}: exit {code}: {warned.getvalue()}{said.getvalue()}")
 
