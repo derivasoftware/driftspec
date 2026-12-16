@@ -433,6 +433,9 @@ module ds {
       + static packageOf(text: std::string) -> std::string_view   // as package() gives it, read in place (DS-764)
       + box() -> Identity
       + isSystem() -> bool
+      + static outerLength(text: std::string) -> std::size_t {   // the outer scope is the start of the text: cut in place (DS-1232)
+        @requirement REQ-00035-1
+      }
       operator ==(other: Scope) -> bool
       // the scope outside a text, which outer() steps to and an identity's scope() is its own text stepped out of
       - static outerOf(text: std::string) -> std::string {
@@ -1769,6 +1772,7 @@ module ds {
       + keep(key: std::string, value: std::shared_ptr<const void>) -> void   // until an entity or relation changes: declare, annotate, refine, relate, rename (DS-926)
       - indexEntity(entity: Entity, enters: bool) -> void
       - indexAgain() -> void
+      - indexMoved(placed: std::vector<std::size_t>) -> void   // the relations reordered: the index follows them in place (DS-1234)
       + declare(entity: Entity) -> Entity {   // what the model keeps comes back to be read: only annotate and refine change it
         @constraint CST-00002-1
         @requirement REQ-00164-1
@@ -1907,8 +1911,15 @@ module ds {
 
     sequence Model::orderRelations {
       // by what they leave, as stated; what leaves a package or a module, which reopen in any file, by where it goes
-      // and its kind too (DS-349)
-      -> indexAgain()
+      // and its kind too (DS-349); the relations move once into their places and the index follows them (DS-1234)
+      -> indexMoved(placed)
+    }
+
+    sequence Model::indexMoved {
+      loop each position indexed, by each end and by kind {
+        // where its relation went; each list sorted again, in the order stated
+      }
+      // the tree of what holds what is built again at the next question
     }
 
     sequence Model::tabulate {

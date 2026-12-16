@@ -102,6 +102,9 @@ class Scope {
   Identity box() const;
   /// The system's: the outermost package scope (p@).
   bool isSystem() const;
+  /// How long the scope outside `text` is: it is always the start of `text`, so a walk out of a scope can cut its own
+  /// text in place instead of building each outer scope anew (DS-1232).
+  static std::size_t outerLength(const std::string& text);
 
   bool operator==(const Scope& other) const { return text_ == other.text_; }
 
