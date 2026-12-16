@@ -385,7 +385,8 @@
       "visibility",
       "requirements",
       "full",
-      "lean"
+      "lean",
+      "language"
     ],
     "requirement": [
       "id",
@@ -763,7 +764,8 @@
         0,
         1036,
         798
-      ]
+      ],
+      ""
     ],
     [
       "hola@core",
@@ -784,7 +786,8 @@
         90,
         384,
         397
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::Style",
@@ -805,7 +808,8 @@
         136,
         150,
         39
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::Style::apply",
@@ -826,7 +830,8 @@
         158,
         150,
         11
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::Casual",
@@ -847,7 +852,8 @@
         219,
         157,
         39
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::Casual::emoji",
@@ -863,7 +869,8 @@
         157,
         11
       ],
-      null
+      null,
+      ""
     ],
     [
       "hola@core::Casual::apply",
@@ -884,7 +891,8 @@
         241,
         157,
         11
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::Formal",
@@ -905,7 +913,8 @@
         219,
         157,
         39
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::Formal::apply",
@@ -926,7 +935,8 @@
         241,
         157,
         11
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::Greeter",
@@ -949,7 +959,8 @@
         352,
         150,
         50
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::Greeter::style",
@@ -965,7 +976,8 @@
         150,
         11
       ],
-      null
+      null,
+      ""
     ],
     [
       "hola@core::Greeter::history",
@@ -981,7 +993,8 @@
         150,
         11
       ],
-      null
+      null,
+      ""
     ],
     [
       "hola@core::Greeter::locale",
@@ -997,7 +1010,8 @@
         150,
         11
       ],
-      null
+      null,
+      ""
     ],
     [
       "hola@core::Greeter::cache",
@@ -1013,7 +1027,8 @@
         150,
         11
       ],
-      null
+      null,
+      ""
     ],
     [
       "hola@core::Greeter::greet",
@@ -1034,7 +1049,8 @@
         374,
         150,
         11
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::Greeter::valid",
@@ -1055,7 +1071,8 @@
         385,
         150,
         11
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::Greeter::format",
@@ -1071,7 +1088,8 @@
         150,
         11
       ],
-      null
+      null,
+      ""
     ],
     [
       "hola@core::GreetingCache",
@@ -1092,7 +1110,8 @@
         280,
         155,
         50
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::GreetingCache::entries",
@@ -1108,7 +1127,8 @@
         155,
         11
       ],
-      null
+      null,
+      ""
     ],
     [
       "hola@core::GreetingCache::find",
@@ -1129,7 +1149,8 @@
         302,
         155,
         11
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::GreetingCache::keep",
@@ -1150,7 +1171,8 @@
         313,
         155,
         11
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::Channel",
@@ -1171,7 +1193,8 @@
         280,
         150,
         50
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::Channel::deliver",
@@ -1192,7 +1215,8 @@
         302,
         150,
         11
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::Channel::write",
@@ -1213,7 +1237,8 @@
         313,
         150,
         11
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::Locale",
@@ -1234,7 +1259,8 @@
         352,
         150,
         50
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::Locale::language",
@@ -1255,7 +1281,8 @@
         374,
         150,
         11
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::Locale::region",
@@ -1276,7 +1303,8 @@
         385,
         150,
         11
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::Greeting",
@@ -1297,7 +1325,8 @@
         424,
         150,
         39
-      ]
+      ],
+      ""
     ],
     [
       "hola@core::Greeting::text",
@@ -1318,7 +1347,8 @@
         446,
         150,
         11
-      ]
+      ],
+      ""
     ],
     [
       "hola@app",
@@ -1339,7 +1369,8 @@
         90,
         222,
         231
-      ]
+      ],
+      ""
     ],
     [
       "hola@app::App",
@@ -1362,7 +1393,8 @@
         258,
         150,
         39
-      ]
+      ],
+      ""
     ],
     [
       "hola@app::App::greeter",
@@ -1378,7 +1410,8 @@
         150,
         11
       ],
-      null
+      null,
+      ""
     ],
     [
       "hola@app::App::console",
@@ -1394,7 +1427,8 @@
         150,
         11
       ],
-      null
+      null,
+      ""
     ],
     [
       "hola@app::App::run",
@@ -1415,7 +1449,8 @@
         280,
         150,
         11
-      ]
+      ],
+      ""
     ],
     [
       "hola@app::App::print",
@@ -1431,7 +1466,8 @@
         150,
         11
       ],
-      null
+      null,
+      ""
     ],
     [
       "hola@app::App::fail",
@@ -1447,7 +1483,8 @@
         150,
         11
       ],
-      null
+      null,
+      ""
     ],
     [
       "hola@app::Console",
@@ -1468,7 +1505,8 @@
         136,
         174,
         39
-      ]
+      ],
+      ""
     ],
     [
       "hola@app::Console::colour",
@@ -1484,7 +1522,8 @@
         174,
         11
       ],
-      null
+      null,
+      ""
     ],
     [
       "hola@app::Console::write",
@@ -1505,7 +1544,8 @@
         158,
         174,
         11
-      ]
+      ],
+      ""
     ],
     [
       "hola@app::main",
@@ -1528,7 +1568,8 @@
         197,
         150,
         39
-      ]
+      ],
+      ""
     ],
     [
       "hola@app::main#sig",
@@ -1549,7 +1590,8 @@
         219,
         150,
         11
-      ]
+      ],
+      ""
     ],
     [
       "hola@server",
@@ -1570,7 +1612,8 @@
         557,
         228,
         181
-      ]
+      ],
+      ""
     ],
     [
       "hola@server::Server",
@@ -1593,7 +1636,8 @@
         675,
         150,
         39
-      ]
+      ],
+      ""
     ],
     [
       "hola@server::Server::greeter",
@@ -1609,7 +1653,8 @@
         150,
         11
       ],
-      null
+      null,
+      ""
     ],
     [
       "hola@server::Server::response",
@@ -1625,7 +1670,8 @@
         150,
         11
       ],
-      null
+      null,
+      ""
     ],
     [
       "hola@server::Server::greet",
@@ -1646,7 +1692,8 @@
         697,
         150,
         11
-      ]
+      ],
+      ""
     ],
     [
       "hola@server::Server::reject",
@@ -1662,7 +1709,8 @@
         150,
         11
       ],
-      null
+      null,
+      ""
     ],
     [
       "hola@server::Response",
@@ -1683,7 +1731,8 @@
         603,
         180,
         50
-      ]
+      ],
+      ""
     ],
     [
       "hola@server::Response::status",
@@ -1704,7 +1753,8 @@
         625,
         180,
         11
-      ]
+      ],
+      ""
     ],
     [
       "hola@server::Response::write",
@@ -1725,7 +1775,8 @@
         636,
         180,
         11
-      ]
+      ],
+      ""
     ],
     [
       "hola@shell",
@@ -1748,7 +1799,8 @@
         130,
         360,
         106
-      ]
+      ],
+      ""
     ],
     [
       "hola@shell::greet",
@@ -1771,7 +1823,8 @@
         186,
         340,
         22
-      ]
+      ],
+      ""
     ],
     [
       "hola@web",
@@ -1794,7 +1847,8 @@
         256,
         360,
         106
-      ]
+      ],
+      ""
     ],
     [
       "hola@web::greet",
@@ -1815,7 +1869,8 @@
         312,
         340,
         22
-      ]
+      ],
+      ""
     ]
   ],
   "requirements": [
