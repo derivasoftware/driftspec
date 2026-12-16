@@ -40,9 +40,6 @@ diagram WALK_FromFileToViewer {
   }
   step What the viewer promises {
     show: what-the-viewer-shows
-    focus: REQ-00099-1
-    highlight: REQ-00078-1, REQ-00083-1
-    at: REQ-00099-1
     text: One map in three perspectives, structure, behaviour and logic, with the requirements, the use cases and the tours beside it.
   }
 }
@@ -102,8 +99,6 @@ diagram WALK_TheHighLevelDesign {
   }
   step What the boxes promise {
     show: packages-the-high-level-design
-    focus: REQ-00013-1
-    at: REQ-00013-1
     text: Each box is a black box with requirements of its own; the requirements say what it promises, its modules how it keeps it.
   }
 }
