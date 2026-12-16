@@ -23,20 +23,26 @@ them without pytest (--check), as ctest runs it:
 
 from __future__ import annotations
 
+import difflib
 import hashlib
 import json
 import os
 import pathlib
 import re
 import subprocess
-import difflib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent / "golden"
 WORKSPACES = HERE / "workspaces"
 EXPECTED = HERE / "expected"
 
-FORMATS = {"ir": "ir.json", "layout": "layout.json", "svg": "svg", "text": "txt", "cells": "cells.txt"}
+FORMATS = {
+    "ir": "ir.json",
+    "layout": "layout.json",
+    "svg": "svg",
+    "text": "txt",
+    "cells": "cells.txt",
+}
 
 # the questions asked of each workspace, with the subject each takes (None: none)
 QUESTIONS = {
@@ -88,7 +94,9 @@ def ds_binary() -> str:
     if not ds:
         import pytest
 
-        pytest.skip("DS names the ds binary the goldens are compared against (ctest and CI's golden job set it)")
+        pytest.skip(
+            "DS names the ds binary the goldens are compared against (ctest and CI's golden job set it)"
+        )
     return ds
 
 
@@ -124,7 +132,11 @@ def cases(ds: str, ws: str) -> dict[str, list[str]]:
         for fmt, ext in FORMATS.items():
             c[f"diagrams/{d}.{ext}"] = ["render", ws, d, "-f", fmt]
     for question, subject in QUESTIONS[ws]:
-        name = question if subject is None else f"{question}-{re.sub(r'[^A-Za-z0-9_.-]+', '_', subject)}"
+        name = (
+            question
+            if subject is None
+            else f"{question}-{re.sub(r'[^A-Za-z0-9_.-]+', '_', subject)}"
+        )
         args = ["query", ws, question, *([] if subject is None else [subject])]
         c[f"answers/{name}.txt"] = args
         c[f"answers/{name}.json"] = [*args, "--json"]
@@ -141,7 +153,9 @@ def written(ds: str, ws: str) -> dict[str, str]:
         text = mask(text, version)
         if len(text.encode()) > WHOLE:
             data = text.encode()
-            docs[f"{name}.sha256"] = f"{hashlib.sha256(data).hexdigest()}  {len(data)} bytes\n"
+            docs[f"{name}.sha256"] = (
+                f"{hashlib.sha256(data).hexdigest()}  {len(data)} bytes\n"
+            )
         else:
             docs[name] = text
     docs["exit-codes.json"] = json.dumps(codes, indent=2, sort_keys=True) + "\n"
@@ -151,7 +165,11 @@ def written(ds: str, ws: str) -> dict[str, str]:
 def expected(ws: str) -> dict[str, str]:
     root = EXPECTED / ws
     # named with '/' as ds names them, and read as UTF-8, on Windows too (DS-915)
-    return {p.relative_to(root).as_posix(): p.read_text(encoding="utf-8") for p in sorted(root.rglob("*")) if p.is_file()}
+    return {
+        p.relative_to(root).as_posix(): p.read_text(encoding="utf-8")
+        for p in sorted(root.rglob("*"))
+        if p.is_file()
+    }
 
 
 def mismatch(ds: str, ws: str) -> str:
@@ -164,7 +182,16 @@ def mismatch(ds: str, ws: str) -> str:
     differ = [name for name in sorted(got) if got[name] != want[name]]
     if not differ:
         return ""
-    first = "".join(list(difflib.unified_diff(want[differ[0]].splitlines(True), got[differ[0]].splitlines(True), "golden", "ds"))[:60])
+    first = "".join(
+        list(
+            difflib.unified_diff(
+                want[differ[0]].splitlines(True),
+                got[differ[0]].splitlines(True),
+                "golden",
+                "ds",
+            )
+        )[:60]
+    )
     return f"{len(differ)} of {len(got)} documents of {ws} differ from their golden file: {differ[:20]}\n{first}"
 
 
@@ -177,10 +204,14 @@ class TestGolden:
     def test_every_document_of_ds_s_design_matches_its_golden_file(self) -> None:
         matches("design")
 
-    def test_every_document_of_a_diagram_of_every_kind_matches_its_golden_file(self) -> None:
+    def test_every_document_of_a_diagram_of_every_kind_matches_its_golden_file(
+        self,
+    ) -> None:
         matches("kinds")
 
-    def test_every_document_of_a_small_workspace_with_findings_matches_its_golden_file(self) -> None:
+    def test_every_document_of_a_small_workspace_with_findings_matches_its_golden_file(
+        self,
+    ) -> None:
         matches("small")
 
 
@@ -189,9 +220,17 @@ def main(argv: list[str]) -> int:
     golden files are written again from the ds given."""
     import argparse
 
-    parser = argparse.ArgumentParser(description="compare (--check) or regenerate the golden files with a ds binary")
-    parser.add_argument("--ds", default=os.environ.get("DS"), required=os.environ.get("DS") is None)
-    parser.add_argument("--check", action="store_true", help="compare only, and exit 1 when a document differs")
+    parser = argparse.ArgumentParser(
+        description="compare (--check) or regenerate the golden files with a ds binary"
+    )
+    parser.add_argument(
+        "--ds", default=os.environ.get("DS"), required=os.environ.get("DS") is None
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="compare only, and exit 1 when a document differs",
+    )
     parser.add_argument("workspaces", nargs="*", default=sorted(QUESTIONS))
     a = parser.parse_args(argv)
     if a.check:

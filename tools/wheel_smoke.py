@@ -19,8 +19,16 @@ EXAMPLES = ["hola", "shop", "lending", "states", "inih", "c-inih"]
 
 def run(*args: str) -> str:
     print("$", " ".join(args), flush=True)
-    done = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    print(done.stdout[-400:], done.stderr[-400:], f"-> rc {done.returncode}", sep="\n", flush=True)
+    done = subprocess.run(
+        args, capture_output=True, text=True, encoding="utf-8", errors="replace"
+    )
+    print(
+        done.stdout[-400:],
+        done.stderr[-400:],
+        f"-> rc {done.returncode}",
+        sep="\n",
+        flush=True,
+    )
     if done.returncode != 0:
         sys.exit(f"FAILED: {' '.join(args)}")
     return done.stdout
@@ -29,11 +37,21 @@ def run(*args: str) -> str:
 def main() -> None:
     examples = pathlib.Path(sys.argv[1]).resolve()
     expected = sys.argv[2] if len(sys.argv) > 2 else None
-    if expected == "--version-of":  # [project].version of the pyproject given, read without tomllib (Python 3.10)
+    if (
+        expected == "--version-of"
+    ):  # [project].version of the pyproject given, read without tomllib (Python 3.10)
         text = pathlib.Path(sys.argv[3]).read_text(encoding="utf-8")
         project = re.search(r"^\[project\]\s*$(.*?)(?=^\[|\Z)", text, re.M | re.S)
-        found = re.search(r'^version\s*=\s*"([^"]+)"', project.group(1), re.M) if project else None
-        expected = found.group(1) if found else sys.exit(f"FAILED: {sys.argv[3]} names no [project] version")
+        found = (
+            re.search(r'^version\s*=\s*"([^"]+)"', project.group(1), re.M)
+            if project
+            else None
+        )
+        expected = (
+            found.group(1)
+            if found
+            else sys.exit(f"FAILED: {sys.argv[3]} names no [project] version")
+        )
     ds = shutil.which("ds") or sys.exit("FAILED: no ds on PATH")
     version = run(ds, "--version").split()[-1]
     if expected and version != expected:
@@ -42,11 +60,27 @@ def main() -> None:
         if " 0 findings" not in run(ds, "check", str(examples / name)):
             sys.exit(f"FAILED: {name} does not check clean")
     json.loads(run(ds, "check", str(examples / "hola"), "-j", "2", "--json"))
-    with tempfile.TemporaryDirectory(prefix="ds smoke ") as tmp:  # a space in the path, as on Windows home folders
+    with tempfile.TemporaryDirectory(
+        prefix="ds smoke "
+    ) as tmp:  # a space in the path, as on Windows home folders
         out = pathlib.Path(tmp)
         run(ds, "render", str(examples / "hola"), "-o", str(out / "hola.html"))
-        run(ds, "render", str(examples / "hola"), "SEQ_Greet", "-f", "svg", "-o", str(out / "greet.svg"))
-        if not (out / "greet.svg").read_text(encoding="utf-8").lstrip().startswith("<svg"):
+        run(
+            ds,
+            "render",
+            str(examples / "hola"),
+            "SEQ_Greet",
+            "-f",
+            "svg",
+            "-o",
+            str(out / "greet.svg"),
+        )
+        if (
+            not (out / "greet.svg")
+            .read_text(encoding="utf-8")
+            .lstrip()
+            .startswith("<svg")
+        ):
             sys.exit("FAILED: greet.svg is not an SVG")
     if len(run(ds, "skill", "print").splitlines()) < 50:
         sys.exit("FAILED: ds skill print is nearly empty")

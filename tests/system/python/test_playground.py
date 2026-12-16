@@ -34,7 +34,9 @@ class TestPlayground:
     def test_every_example_checks_clean_and_has_a_title_in_both_languages(self) -> None:
         # the whole workspaces offered after the lessons (DS-236): driftspec's own design among them
         replay = _replay()
-        spec = importlib.util.spec_from_file_location("build", ROOT / "playground" / "build.py")
+        spec = importlib.util.spec_from_file_location(
+            "build", ROOT / "playground" / "build.py"
+        )
         build = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(build)
         offered = build.showcases()
@@ -42,26 +44,41 @@ class TestPlayground:
         for example in offered:
             assert set(example["title"]) == {"en", "es"}, example["id"]
             out = replay.engine(example["files"])
-            assert not [f for f in out["report"]["findings"] if f["severity"] != "info"], example["id"]
+            assert not [
+                f for f in out["report"]["findings"] if f["severity"] != "info"
+            ], example["id"]
             assert out["diagrams"], example["id"]
 
-    def test_the_example_of_the_home_page_draws_and_has_the_one_error_it_shows(self) -> None:
+    def test_the_example_of_the_home_page_draws_and_has_the_one_error_it_shows(
+        self,
+    ) -> None:
         # the home page (DS-258) shows an example made by the engine: two files beside the page. It draws
         # its classes and a sequence, lists two requirements each kept by a method, and carries one error
         # on purpose, which the page shows under its line
         replay = _replay()
         home = ROOT / "playground" / "web" / "home"
         out = replay.engine({p.name: p.read_text() for p in sorted(home.glob("*.ds"))})
-        found = [(f["code"], f["location"]["file"]) for f in out["report"]["findings"] if f["severity"] != "info"]
+        found = [
+            (f["code"], f["location"]["file"])
+            for f in out["report"]["findings"]
+            if f["severity"] != "info"
+        ]
         assert found == [("E-MSG-ARITY", "shop.ds")]
         assert {d["id"] for d in out["diagrams"]} >= {"CL_Store", "SEQ_Checkout"}
-        kept = {a["id"]: a["keptBy"] for a in out["artefacts"] if a["kind"] == "requirement"}
-        assert kept == {"REQ-00001-1": ["shop@store::Cart::total"], "REQ-00002-1": ["shop@store::Cart::checkout"]}
+        kept = {
+            a["id"]: a["keptBy"] for a in out["artefacts"] if a["kind"] == "requirement"
+        }
+        assert kept == {
+            "REQ-00001-1": ["shop@store::Cart::total"],
+            "REQ-00002-1": ["shop@store::Cart::checkout"],
+        }
 
     def test_every_lesson_speaks_english_and_spanish(self) -> None:
         import json
 
-        for folder in sorted(p for p in LESSONS.iterdir() if (p / "lesson.json").exists()):
+        for folder in sorted(
+            p for p in LESSONS.iterdir() if (p / "lesson.json").exists()
+        ):
             lesson = json.loads((folder / "lesson.json").read_text())
             assert set(lesson["title"]) == {"en", "es"}, folder.name
             for step in lesson["steps"]:
@@ -69,20 +86,33 @@ class TestPlayground:
 
     def test_the_small_lessons_come_before_the_tour_of_a_whole_design(self) -> None:
         # the page lists the small lessons first, then those that walk a whole workspace, the tour among them (DS-510)
-        spec = importlib.util.spec_from_file_location("build", ROOT / "playground" / "build.py")
+        spec = importlib.util.spec_from_file_location(
+            "build", ROOT / "playground" / "build.py"
+        )
         build = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(build)
         lessons = build.examples()
         walks = [bool(e["lesson"].get("workspace")) for e in lessons]
         assert lessons[0]["id"] == "01-a-class" and lessons[-1]["id"] == "00-a-tour"
-        assert walks == sorted(walks), "a lesson that walks a whole workspace comes after every small one"
+        assert walks == sorted(
+            walks
+        ), "a lesson that walks a whole workspace comes after every small one"
 
-    def test_the_home_page_plays_the_live_clip_and_the_clip_can_be_made_again(self) -> None:
+    def test_the_home_page_plays_the_live_clip_and_the_clip_can_be_made_again(
+        self,
+    ) -> None:
         # the home page's live section shows a recorded clip (DS-510); what records it is kept beside the page
         page = (ROOT / "playground" / "web" / "index.html").read_text()
         for clip in ("live/live.webm", "live/live.mp4"):
             assert f'src="{clip}"' in page, clip
             assert (ROOT / "playground" / "web" / clip).stat().st_size > 100_000, clip
         recorder = ROOT / "playground" / "live"
-        for name in ("make_clip.sh", "record.mjs", "rec.html", "shop.before.ds", "shop.after.ds", "README.md"):
+        for name in (
+            "make_clip.sh",
+            "record.mjs",
+            "rec.html",
+            "shop.before.ds",
+            "shop.after.ds",
+            "README.md",
+        ):
             assert (recorder / name).is_file(), name

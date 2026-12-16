@@ -50,7 +50,9 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
 @pytest.fixture(scope="module")
 def site_url():
     if not (SITE / "index.html").exists():
-        pytest.fail(f"no built site at {SITE}: python3 playground/build.py --wasm <build-wasm> --out {SITE}")
+        pytest.fail(
+            f"no built site at {SITE}: python3 playground/build.py --wasm <build-wasm> --out {SITE}"
+        )
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Quiet)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_port}/"
@@ -77,13 +79,19 @@ def seen(site_url, browser):
         pages.append(page)
         errors: list[str] = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(f"{site_url}?example={lesson}&lang=en", wait_until="domcontentloaded", timeout=60000)
+        page.goto(
+            f"{site_url}?example={lesson}&lang=en",
+            wait_until="domcontentloaded",
+            timeout=60000,
+        )
         for k in range(step + 1):
             page.wait_for_selector(f".coach[data-step='{k}']", timeout=60000)
             if k < step:
                 page.click(".coach .c-ack, .coach .c-for-me")
         page.wait_for_function("document.fonts.status === 'loaded'", timeout=60000)
-        page.wait_for_timeout(700)  # the card is placed again on the next frames, once the fonts are in
+        page.wait_for_timeout(
+            700
+        )  # the card is placed again on the next frames, once the fonts are in
         out = page.evaluate(SEEN)
         assert errors == []
         out["card"][1] -= PET_ROOM
@@ -99,10 +107,14 @@ class TestPlaygroundCard:
         s = seen("01-a-class", (2560, 1440), 2)
         widest = max(t[2] for t in s["text"])
         assert s["line"] and s["card"][0] >= widest + 20, (s["card"], widest)
-        assert [t for t in s["text"] if _overlap(s["card"], t)] == [], s["card"]  # the line's own text among them
+        assert [t for t in s["text"] if _overlap(s["card"], t)] == [], s[
+            "card"
+        ]  # the line's own text among them
         assert _inside(s["card"], s["editor"]), (s["card"], s["editor"])
 
-    def test_stands_below_a_short_file_with_no_room_beside_it_on_none_of_its_lines(self, seen) -> None:
+    def test_stands_below_a_short_file_with_no_room_beside_it_on_none_of_its_lines(
+        self, seen
+    ) -> None:
         s = seen("01-a-class", (1440, 900), 2)
         last = max(t[3] for t in s["text"])
         assert s["line"] and s["card"][1] >= last, (s["card"], last)
@@ -110,7 +122,9 @@ class TestPlaygroundCard:
         assert [t for t in s["text"] if _overlap(s["card"], t)] == [], s["card"]
         assert _inside(s["card"], s["editor"]), (s["card"], s["editor"])
 
-    def test_for_a_drawing_stands_below_the_drawings_and_off_the_code(self, seen) -> None:
+    def test_for_a_drawing_stands_below_the_drawings_and_off_the_code(
+        self, seen
+    ) -> None:
         s = seen("01-a-class", (1440, 900), 3)
         assert s["pane"] and s["card"][1] >= s["pane"][3], (s["card"], s["pane"])
         assert s["card"][0] >= s["editor"][2], (s["card"], s["editor"])
@@ -122,5 +136,7 @@ class TestPlaygroundCard:
 
     def test_in_a_long_file_stands_off_the_line_it_points_at(self, seen) -> None:
         s = seen("02-members", (1280, 600), 8)
-        assert max(t[3] for t in s["text"]) > s["editor"][3], "the file is longer than the editor"
+        assert (
+            max(t[3] for t in s["text"]) > s["editor"][3]
+        ), "the file is longer than the editor"
         assert s["line"] and not _overlap(s["card"], s["line"]), (s["card"], s["line"])

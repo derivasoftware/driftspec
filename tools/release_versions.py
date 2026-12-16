@@ -21,7 +21,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PARSER = re.compile(r"\.major_version = (\d+),\s*\.minor_version = (\d+),\s*\.patch_version = (\d+),")
+PARSER = re.compile(
+    r"\.major_version = (\d+),\s*\.minor_version = (\d+),\s*\.patch_version = (\d+),"
+)
 SDIST = re.compile(r"^driftspec-(\d+\.\d+\.\d+[^-]*)\.tar\.gz$")
 WHEEL = re.compile(r"^driftspec-(\d+\.\d+\.\d+[^-]*)-[^-]+-[^-]+-[^-]+\.whl$")
 
@@ -35,15 +37,21 @@ def project_version(pyproject: str) -> str | None:
     return m.group(1) if m else None
 
 
-def versions(root: Path, release: Path | None, tag: str | None = None) -> dict[str, list[str]]:
+def versions(
+    root: Path, release: Path | None, tag: str | None = None
+) -> dict[str, list[str]]:
     """Each place that names the version, and what it says (a place may name none, or several)."""
     said: dict[str, list[str]] = {}
-    manifest = json.loads((root / "grammar/tree-sitter.json").read_text(encoding="utf-8"))
+    manifest = json.loads(
+        (root / "grammar/tree-sitter.json").read_text(encoding="utf-8")
+    )
     said["grammar/tree-sitter.json"] = [manifest.get("metadata", {}).get("version", "")]
     v = project_version((root / "pyproject.toml").read_text(encoding="utf-8"))
     said["pyproject.toml"] = [v] if v else []
     parser = root / "grammar/src/parser.c"
-    found = PARSER.findall(parser.read_text(encoding="utf-8")) if parser.is_file() else []
+    found = (
+        PARSER.findall(parser.read_text(encoding="utf-8")) if parser.is_file() else []
+    )
     said["grammar/src/parser.c"] = sorted({".".join(m) for m in found})
     if tag is not None:
         said["tag"] = [tag[1:] if tag.startswith("v") else tag] if tag else []
@@ -57,17 +65,28 @@ def versions(root: Path, release: Path | None, tag: str | None = None) -> dict[s
 def disagreements(said: dict[str, list[str]]) -> list[str]:
     """What is wrong, one line each; empty when every place names the same single version."""
     wrong = [f"{place} names no version" for place, vs in said.items() if not vs]
-    wrong += [f"{place} names several: {', '.join(vs)}" for place, vs in said.items() if len(vs) > 1]
+    wrong += [
+        f"{place} names several: {', '.join(vs)}"
+        for place, vs in said.items()
+        if len(vs) > 1
+    ]
     single = {vs[0] for vs in said.values() if len(vs) == 1}
     if len(single) > 1:
-        wrong.append("the places disagree: " + "; ".join(f"{p} {vs[0]}" for p, vs in said.items() if len(vs) == 1))
+        wrong.append(
+            "the places disagree: "
+            + "; ".join(f"{p} {vs[0]}" for p, vs in said.items() if len(vs) == 1)
+        )
     return wrong
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="release_versions", description="every place names one version")
+    parser = argparse.ArgumentParser(
+        prog="release_versions", description="every place names one version"
+    )
     parser.add_argument("--tag", help="the release's tag, vX.Y.Z")
-    parser.add_argument("release", nargs="?", type=Path, help="the folder of the built sdist and wheels")
+    parser.add_argument(
+        "release", nargs="?", type=Path, help="the folder of the built sdist and wheels"
+    )
     args = parser.parse_args(argv[1:])
     said = versions(ROOT, args.release, args.tag)
     for place, vs in said.items():

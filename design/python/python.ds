@@ -1351,7 +1351,7 @@ package driftspec@driftspec {
 
     // A workspace's files, by one rule: the engine's own (Parser::parseDirectory). The facade reads with it,
     // the live session's watcher stamps with it and the language server finds a folder's own with it.
-    function files(root: Union[str, os.PathLike], nested: bool) -> list[str]
+    function files(root: str | os.PathLike, nested: bool) -> list[str]
     function read(source: Source) -> dict[str, str | bytes]       // the files as their bytes (DS-411)
     function _several(source: object) -> bool                       // a list of folders, each a spec (REQ-00909-1)
     function _read_all(folders: Sequence[str]) -> dict[str, str | bytes]   // every folder's texts, as read reads each
@@ -1365,7 +1365,7 @@ package driftspec@driftspec {
     function render(source: Source, diagram: str, format: str, width: int) -> str fails NotImplemented
     function page(source: Source, title: str, focus: list[str] | tuple[str, ...]) -> str
     function expected_at(text: str, line: int, column: int) -> list[str]
-    function line(workspace: Union[str, os.PathLike]) -> list[str] fails RuntimeError   // the live Delta tab's line, as ds history -f line writes it (DS-1153)
+    function line(workspace: str | os.PathLike) -> list[str] fails RuntimeError   // the live Delta tab's line, as ds history -f line writes it (DS-1153)
     function severities() -> list[dict]        // the severity table as the engine writes it: a door reads a severity here, never by name
     // the engine's JSON read into the types above, one shape each
     - function _location(d: Mapping) -> Location

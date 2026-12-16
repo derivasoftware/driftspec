@@ -7,7 +7,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "driftspec"
-version = "0.3.167"
+version = "0.3.168"
 description = "DriftSpec: a software design as text, checked, drawn and asked"
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -42,6 +42,50 @@ wheel.packages = ["python/driftspec"]
 # (DS-284, DS-287)
 wheel.license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "grammar/LICENSE"]
 wheel.py-api = "cp310"
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+force-exclude = true
+# driftdomain writes these (tools/regenerate.py, the regenerate job compares them byte for byte); the golden outputs
+# and the probe workspaces are test data, kept as they are (the pre-commit excludes say the same)
+extend-exclude = [
+  "python/driftspec/kinds",
+  "tests/system/python/golden/expected",
+  "tests/probes",
+  "grammar/src",
+  "third_party",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "N", "UP", "SIM", "C4"]
+# E501: 702 comment and string lines over 88 that the formatter can't wrap; they shrink by hand under DS-1262, then
+# this ignore goes (the formatter wraps the code at 88 already)
+extend-ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# Findings that need a code change beyond the format; each goes under DS-1262, then its line here goes.
+# pytest fixtures imported from a helper module and named as parameters (F811)
+"tests/unit/python/test_live_*units.py" = ["F811"]
+# files and pipes held open for a server's lifetime in tests (SIM115); `l` as a line (E741)
+"tests/conftest.py" = ["SIM115"]
+"tests/integration/python/test_lsp.py" = ["SIM115", "E741"]
+"tests/system/python/test_editor.py" = ["SIM115", "E741"]
+"tests/unit/python/test_lsp_units.py" = ["E741"]
+# a loop's closure run inside its own iteration (B023); an exact type on purpose (E721); a raise of any kind (B017)
+"tests/integration/python/test_workspace_threads.py" = ["B023"]
+"tests/integration/python/test_workspace_use_cases.py" = ["E721"]
+"tests/unit/python/test_kinds.py" = ["B017"]
+# public exception names (driftspec.NotImplemented, DS-398) and a tool's own: a rename is an API change (N818)
+# F901: `raise NotImplemented(...)` raises driftspec.NotImplemented, not the builtin; ruff's fix would change it
+"python/driftspec/__init__.py" = ["N818", "F901"]
+"tools/revision_stale.py" = ["N818"]
+
+[tool.ruff.format]
+# Over 500 lines at 88 columns (W-MODULE-TOO-LARGE): formatted once DS-1262 splits them; ruff check still runs on them
+exclude = ["python/driftspec/__init__.py", "python/driftspec/lsp.py"]
+quote-style = "double"
+indent-style = "space"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]  # not the build folders, which hold the tests of what the build fetches

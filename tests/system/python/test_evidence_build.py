@@ -34,8 +34,14 @@ def local_copies(build: pathlib.Path) -> list[str]:
             given[name] = value
     deps = build / "_deps"
     for src in sorted(deps.glob("*-src")) if deps.is_dir() else []:
-        given.setdefault("FETCHCONTENT_SOURCE_DIR_" + src.name[: -len("-src")].upper(), str(src))
-    return generator(build) + [f"-D{k}={v}" for k, v in sorted(given.items())] + ["-DFETCHCONTENT_FULLY_DISCONNECTED=ON"]
+        given.setdefault(
+            "FETCHCONTENT_SOURCE_DIR_" + src.name[: -len("-src")].upper(), str(src)
+        )
+    return (
+        generator(build)
+        + [f"-D{k}={v}" for k, v in sorted(given.items())]
+        + ["-DFETCHCONTENT_FULLY_DISCONNECTED=ON"]
+    )
 
 
 def generator(build: pathlib.Path) -> list[str]:
@@ -51,24 +57,49 @@ def without_the_definition(cmake: str, build: pathlib.Path | None = None) -> lis
     """The test files the evidence build compiles without DS_EVIDENCE_BUILD, by their path under tests/."""
     offline = local_copies(build) if build else []
     with tempfile.TemporaryDirectory() as tree:
-        done = subprocess.run([cmake, "-S", str(ROOT), "-B", tree, "-DARGOS_EVIDENCE=ON",
-                               "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON", *offline], capture_output=True, text=True)
+        done = subprocess.run(
+            [
+                cmake,
+                "-S",
+                str(ROOT),
+                "-B",
+                tree,
+                "-DARGOS_EVIDENCE=ON",
+                "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+                *offline,
+            ],
+            capture_output=True,
+            text=True,
+        )
         if done.returncode:
-            sys.exit(f"the evidence tree did not configure:\n{done.stdout[-2000:]}{done.stderr[-2000:]}")
-        commands = json.loads((pathlib.Path(tree) / "compile_commands.json").read_text(encoding="utf-8"))
+            sys.exit(
+                f"the evidence tree did not configure:\n{done.stdout[-2000:]}{done.stderr[-2000:]}"
+            )
+        commands = json.loads(
+            (pathlib.Path(tree) / "compile_commands.json").read_text(encoding="utf-8")
+        )
     for c in commands:  # Windows names them with '\\' (DS-915)
         c["file"] = c["file"].replace("\\", "/")
-    tests = [c for c in commands if "/tests/" in c["file"] and "/_deps/" not in c["file"]]
+    tests = [
+        c for c in commands if "/tests/" in c["file"] and "/_deps/" not in c["file"]
+    ]
     assert tests, "no test file was configured"
-    return sorted(c["file"].split("/tests/", 1)[1] for c in tests
-                  if "DS_EVIDENCE_BUILD" not in c.get("command", " ".join(c.get("arguments", []))))
+    return sorted(
+        c["file"].split("/tests/", 1)[1]
+        for c in tests
+        if "DS_EVIDENCE_BUILD" not in c.get("command", " ".join(c.get("arguments", [])))
+    )
 
 
 def a_build_here() -> pathlib.Path | None:
     """A build of this tree already configured beside it, whose dependencies are reused: build locally, build-py in
     CI's python job. None when there is none, and then the dependencies are fetched."""
-    for cache in sorted(ROOT.glob("*/CMakeCache.txt"), key=lambda c: c.parent.name != "build"):
-        if f"CMAKE_HOME_DIRECTORY:INTERNAL={ROOT.as_posix()}" in cache.read_text(encoding="utf-8"):  # CMake writes it with /
+    for cache in sorted(
+        ROOT.glob("*/CMakeCache.txt"), key=lambda c: c.parent.name != "build"
+    ):
+        if f"CMAKE_HOME_DIRECTORY:INTERNAL={ROOT.as_posix()}" in cache.read_text(
+            encoding="utf-8"
+        ):  # CMake writes it with /
             return cache.parent
     return None
 
@@ -83,9 +114,15 @@ def test_every_test_file_is_compiled_with_ds_evidence_build_in_the_evidence_buil
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--check", action="store_true", help="run without pytest, as ctest does")
+    ap.add_argument(
+        "--check", action="store_true", help="run without pytest, as ctest does"
+    )
     ap.add_argument("--cmake", default="cmake")
-    ap.add_argument("--build", type=pathlib.Path, help="a configured build whose dependencies are reused, offline")
+    ap.add_argument(
+        "--build",
+        type=pathlib.Path,
+        help="a configured build whose dependencies are reused, offline",
+    )
     args = ap.parse_args(argv)
     missing = without_the_definition(args.cmake, args.build)
     for f in missing:

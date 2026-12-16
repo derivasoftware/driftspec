@@ -1,13 +1,13 @@
 """SREQ-00016-1 from outside: an editor's session with the language server over the design of ds, the
 server run in this process on the session's bytes as it runs on an editor's pipe."""
 
+import contextlib
 import io
 import json
 import os
 import shutil
 
 import driftspec.lsp
-
 from conftest import uri
 
 
@@ -26,7 +26,11 @@ def unframed(data: bytes) -> list[dict]:
     out = []
     while data:
         head, _, rest = data.partition(b"\r\n\r\n")
-        length = int(next(l for l in head.decode().split("\r\n") if l.startswith("Content-Length")).split(": ")[1])
+        length = int(
+            next(
+                l for l in head.decode().split("\r\n") if l.startswith("Content-Length")
+            ).split(": ")[1]
+        )
         out.append(json.loads(rest[:length]))
         data = rest[length:]
     return out
@@ -40,7 +44,9 @@ class Pipe(io.BytesIO):
 
 
 class TestEditorSession:
-    def test_an_editor_gets_what_it_types_wrong_and_the_drawing_of_what_it_points_at(self, design, tmp_path):
+    def test_an_editor_gets_what_it_types_wrong_and_the_drawing_of_what_it_points_at(
+        self, design, tmp_path
+    ):
         root = os.path.join(tmp_path, "design")
         shutil.copytree(design, root)
         path = os.path.join(root, "ds", "api.ds")
@@ -49,26 +55,73 @@ class TestEditorSession:
         line = next(i for i, l in enumerate(lines) if "class Api {" in l)
         doc = {"uri": uri(path)}
         session = framed(
-            ("initialize", {"processId": None, "rootUri": "file://" + root, "capabilities": {}}, True),
+            (
+                "initialize",
+                {"processId": None, "rootUri": "file://" + root, "capabilities": {}},
+                True,
+            ),
             ("initialized", {}, False),
-            ("textDocument/didOpen", {"textDocument": {**doc, "languageId": "driftspec", "version": 1, "text": text}}, False),
-            ("textDocument/didChange", {"textDocument": {**doc, "version": 2},
-                                        "contentChanges": [{"text": text.replace("class Api {", "clas Api {")}]}, False),
-            ("textDocument/didSave", {"textDocument": doc}, False),  # an edit waits for a pause (DS-628); a save checks at once
-            ("textDocument/didChange", {"textDocument": {**doc, "version": 3}, "contentChanges": [{"text": text}]}, False),
-            ("workspace/executeCommand", {"command": "driftspec.draw",
-                                          "arguments": [uri(path), line, lines[line].index("Api") + 1]}, True),
+            (
+                "textDocument/didOpen",
+                {
+                    "textDocument": {
+                        **doc,
+                        "languageId": "driftspec",
+                        "version": 1,
+                        "text": text,
+                    }
+                },
+                False,
+            ),
+            (
+                "textDocument/didChange",
+                {
+                    "textDocument": {**doc, "version": 2},
+                    "contentChanges": [
+                        {"text": text.replace("class Api {", "clas Api {")}
+                    ],
+                },
+                False,
+            ),
+            (
+                "textDocument/didSave",
+                {"textDocument": doc},
+                False,
+            ),  # an edit waits for a pause (DS-628); a save checks at once
+            (
+                "textDocument/didChange",
+                {
+                    "textDocument": {**doc, "version": 3},
+                    "contentChanges": [{"text": text}],
+                },
+                False,
+            ),
+            (
+                "workspace/executeCommand",
+                {
+                    "command": "driftspec.draw",
+                    "arguments": [uri(path), line, lines[line].index("Api") + 1],
+                },
+                True,
+            ),
             ("shutdown", None, True),
             ("exit", None, False),
         )
         out = Pipe()
-        try:
+        with contextlib.suppress(SystemExit):
             driftspec.lsp.DesignServer().ls.start_io(io.BytesIO(session), out)
-        except SystemExit:
-            pass
         replies = unframed(out.getvalue())
-        mine = [m["params"]["diagnostics"] for m in replies
-                if m.get("method") == "textDocument/publishDiagnostics" and m["params"]["uri"] == uri(path)]
-        assert any(d["code"] == "E-SYNTAX" for d in mine[1]) and mine[-1] == []  # typed wrong, then right again
+        mine = [
+            m["params"]["diagnostics"]
+            for m in replies
+            if m.get("method") == "textDocument/publishDiagnostics"
+            and m["params"]["uri"] == uri(path)
+        ]
+        assert (
+            any(d["code"] == "E-SYNTAX" for d in mine[1]) and mine[-1] == []
+        )  # typed wrong, then right again
         drawn = next(m["result"] for m in replies if m.get("id") == 6)
-        assert drawn["title"] == "driftspec@drift@ds::api::Api" and "check" in drawn["text"]
+        assert (
+            drawn["title"] == "driftspec@drift@ds::api::Api"
+            and "check" in drawn["text"]
+        )

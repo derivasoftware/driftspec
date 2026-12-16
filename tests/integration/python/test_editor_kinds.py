@@ -5,7 +5,6 @@ import os
 from types import SimpleNamespace
 
 import pytest
-
 from driftspec.lsp import DesignServer, path_of, uri_of
 
 KINDS = """package q {
@@ -46,7 +45,9 @@ class Client:
     """What the editor reads of pygls' LanguageServer: the root, the buffers (read from the disk), where diagnostics go."""
 
     def __init__(self, root: str):
-        self.workspace = SimpleNamespace(root_path=root, text_documents={}, get_text_document=self.document)
+        self.workspace = SimpleNamespace(
+            root_path=root, text_documents={}, get_text_document=self.document
+        )
 
     def document(self, uri: str) -> Doc:
         if uri not in self.workspace.text_documents:
@@ -74,4 +75,7 @@ def test_a_line_finds_what_it_is_written_in_whatever_its_kind(tmp_path) -> None:
         22: "UC-00001-1",  # the use case's own line
         23: "UC-00001-1::default",  # an outcome: itself
     }
-    assert editor.typed().category_of("state") == "logic" and editor.typed().category_of("outcome") == "artefact"
+    assert (
+        editor.typed().category_of("state") == "logic"
+        and editor.typed().category_of("outcome") == "artefact"
+    )

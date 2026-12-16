@@ -40,8 +40,12 @@ def get(live, path: str):
 
 
 def post(live, path: str, data: dict):
-    req = urllib.request.Request(live.url.rstrip("/") + path, data=json.dumps(data).encode(), method="POST",
-                                 headers={"Content-Type": "application/json"})
+    req = urllib.request.Request(
+        live.url.rstrip("/") + path,
+        data=json.dumps(data).encode(),
+        method="POST",
+        headers={"Content-Type": "application/json"},
+    )
     with urllib.request.urlopen(req, timeout=ANSWER) as r:
         return json.loads(r.read())
 
@@ -61,7 +65,9 @@ class Reader:
 
     def __init__(self, live):
         self.events: queue.Queue = queue.Queue()
-        self.stream = urllib.request.urlopen(live.url.rstrip("/") + "/events", timeout=STREAM)
+        self.stream = urllib.request.urlopen(
+            live.url.rstrip("/") + "/events", timeout=STREAM
+        )
         threading.Thread(target=self.read, daemon=True).start()
 
     def read(self):
@@ -93,8 +99,25 @@ def agent(port: int, *calls) -> list[dict]:
     """An MCP session over the module's own stdio loop: initialize, then each tool call; the replies in order."""
     import driftspec.live
 
-    lines = [{"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}]
-    lines += [{"jsonrpc": "2.0", "id": i + 1, "method": "tools/call", "params": {"name": n, "arguments": a}} for i, (n, a) in enumerate(calls)]
+    lines = [
+        {
+            "jsonrpc": "2.0",
+            "id": 0,
+            "method": "initialize",
+            "params": {"protocolVersion": "2025-06-18"},
+        }
+    ]
+    lines += [
+        {
+            "jsonrpc": "2.0",
+            "id": i + 1,
+            "method": "tools/call",
+            "params": {"name": n, "arguments": a},
+        }
+        for i, (n, a) in enumerate(calls)
+    ]
     out = io.StringIO()
-    driftspec.live.mcp(port, io.StringIO("".join(json.dumps(x) + "\n" for x in lines)), out)
+    driftspec.live.mcp(
+        port, io.StringIO("".join(json.dumps(x) + "\n" for x in lines)), out
+    )
     return [json.loads(x) for x in out.getvalue().splitlines()]
