@@ -49,6 +49,7 @@ package driftspec {
   }
 
   package grammar {                         // the language as a tree-sitter grammar, for the editors
+    language: javascript                    // grammar.js: not the root's cpp
     @requirement SREQ-00008-1                // parsed, highlighted and folded as it is typed
     @requirement SREQ-00012-1                // the language, in its grammar
     // no code argos reads: its design is this box and SVER-00008-1 over its queries
