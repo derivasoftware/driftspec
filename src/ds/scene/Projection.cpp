@@ -5,6 +5,7 @@
 #include <unordered_map>
 
 #include "drift/core/text/Text.hpp"
+#include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/ModuleVariables.hpp"
 #include "drift/ds/model/WrittenType.hpp"
 
@@ -16,6 +17,17 @@ Projection::Projection(const model::Model& model, const model::Metamodel& metamo
   for (const auto& pair : model.entities()) {
     const model::Entity& e = pair.second;
     if (!e.expected) byScope_[e.scope].push_back(&e);
+  }
+  // each entity's language: its own box's, or the nearest box around it that says one, as the checker derived them
+  // (Derivation annotates every package and module); a box of the scene carries it (DS-1264)
+  for (const auto& pair : model.entities()) {
+    std::set<std::string> seen;
+    for (const model::Entity* e = &pair.second; e && seen.insert(e->id).second; e = model.find(model::Scope(e->scope).box().text())) {
+      const std::string& language = e->field("language");
+      if (language.empty()) continue;
+      language_[pair.first] = language;
+      break;
+    }
   }
   for (const auto& r : model.index().ofKinds({"satisfies", "constrained-by", "inherits", "realises"})) {
     if (r.kind == "satisfies" || r.kind == "constrained-by") linked_[r.from].push_back(r.to);
@@ -302,6 +314,10 @@ drift::core::scene::Node& Projection::node(const std::string& id, const std::str
   n.label = label;
   n.stereotype = stereotype;
   n.visibility = vis;
+  if (kind != "row") {  // a box says its language; a member row is its box's (DS-1264)
+    const auto language = language_.find(id);
+    if (language != language_.end()) n.language = language->second;
+  }
   const auto linked = linked_.find(linkedFrom);
   if (linked != linked_.end()) n.requirements = linked->second;
   return n;

@@ -144,9 +144,10 @@ endif()
 # before naming entities (DS-1210); the viewer routes (DS-496), the Delta tab's
 # mark (DS-1154) and corridor lanes clear of the boxes (DS-1112). v0.2.115 adds
 # only RELEASING.md to v0.2.114. v0.2.119 (DS-1162): the viewer's rework, its
-# map-played walkthrough steps among it; pinned at the tag's commit. DS-952
+# map-played walkthrough steps among it; pinned at the tag's commit. v0.2.120
+# (DS-1264): each scene node carries its language, an appended column. DS-952
 # (driftcore !184, prepared pin until its release): the scene names the
-# workspaces read together; the node's language column (DS-1264, v0.2.120).
+# workspaces read together.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
   b48ec8cf8e0be5065c1056c241d0d79df0e89f9a)
