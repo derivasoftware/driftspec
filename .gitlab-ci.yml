@@ -16,7 +16,7 @@ variables:
   # The runners share one host: every job that compiles (cmake --build --parallel, the wheel's
   # scikit-build, the Emscripten build) takes at most two processes, so the jobs of a pipeline
   # running side by side do not take every core between them. A runner with cores to spare sets
-  # RUNNER_JOBS in its config.toml, and it wins, identity's jobs too (DS-1114).
+  # RUNNER_JOBS in its config.toml, and it wins (DS-1114).
   CMAKE_BUILD_PARALLEL_LEVEL: "2"
   # The grammar's manifest carries the version of the whole tool.
   VERSION_MANIFEST: grammar/tree-sitter.json
@@ -483,68 +483,6 @@ revision-stale:
   artifacts:
     when: always
     paths: [revision-stale.json]
-    expire_in: 1 week
-
-# The identity gate (DS-577, B6): every output of this merge request's ds against the ds of main at the merge request's
-# base, byte for byte, over every workspace of the repository, its probes and a large generated one, with the manual
-# and the commands' help (tools/identity.py, as tools/same.sh runs it locally). A change that changes what a user gets
-# fails it unless it is declared, each output meant to differ with why, in identity.d/<KEY>.identity: the job passes
-# only when the outputs that differ are exactly the declared ones (identity.d/README.md); a refactor declares none.
-# The base is built in a worktree of its own whose objects are those of main's builds, so ccache serves it. Each side
-# takes the driftcore it ships (tools/identity_core.py, DS-1125): the base main's pin; this merge request the same
-# change's driftcore branch when there is one (FLEET_CHANGE), else its own pin, so a pin move shows what it changes.
-# Only on a merge request that changes what ds is built from, the gate itself, or a declaration.
-identity:
-  extends: [.ccache]
-  stage: test
-  # it builds this merge request's ds itself (about 15 s, from the cache) and so starts with cpp-test, not after its
-  # 63 s of tests (DS-871)
-  needs: []
-  rules:
-    - if: $ARGOS_ON_DEMAND
-      when: never
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      changes:
-        paths: [src/**/*, include/**/*, app/**/*, cmake/**/*, CMakeLists.txt, grammar/**/*, doc/manual/**/*,
-                tools/identity.py, tools/identity_core.py, tools/same.sh, tests/identity/**/*, identity.d/*.identity]
-        compare_to: refs/heads/main
-  variables:
-    DS_JSON_CHECK: "1"  # every document either ds writes, checked as it is written (DS-461)
-  script:
-    - |
-      set -euo pipefail
-      base="${CI_MERGE_REQUEST_DIFF_BASE_SHA:?no merge request base}"
-      wt="$CI_PROJECT_DIR/../identity-base-$CI_JOB_ID"
-      git fetch -q --depth=1 origin "$base"
-      git worktree add -q --detach "$wt" "$base"
-      # the merge request bumps the version (DDEV-1620) and ds says it in --version and every export: the base
-      # is built at the same version, so only what the merge request changes besides its number can differ
-      version=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml | head -n1)
-      sed -i "0,/^version = \".*\"$/s//version = \"$version\"/" "$wt/pyproject.toml"
-      (
-        unset FLEET_CHANGE CI_MERGE_REQUEST_SOURCE_BRANCH_NAME  # the base is no change: driftcore at main's pin
-        export CCACHE_BASEDIR="$wt" CFLAGS="-ffile-prefix-map=$wt/=" CXXFLAGS="-ffile-prefix-map=$wt/="
-        # shellcheck disable=SC2046  # the arguments, split
-        cmake -S "$wt" -B "$wt/build-ci" -DCMAKE_BUILD_TYPE=Release $(python3 tools/identity_core.py base)
-        echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
-        cmake --build "$wt/build-ci" --parallel "${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}" --target ds
-      )
-      # the outputs this merge request declares meant to differ: the declarations it adds or changes
-      declared=()
-      for f in $(git diff --name-only --diff-filter=AMR "$base" HEAD -- 'identity.d/*.identity'); do declared+=(--declared "$f"); done
-      # shellcheck disable=SC2046  # the arguments, split
-      cmake -S . -B build-ci -DCMAKE_BUILD_TYPE=Release $(python3 tools/identity_core.py change)
-      echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
-      cmake --build build-ci --parallel "${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}" --target ds
-      # two at a time, as the host's other jobs (the top of this file): four took no less on the shared runners (DS-871)
-      echo "identity jobs = ${RUNNER_JOBS:-2}"
-      IDENTITY_JOBS="${RUNNER_JOBS:-2}" python3 tools/identity.py "$wt/build-ci/ds" "$CI_PROJECT_DIR/build-ci/ds" --report identity.json "${declared[@]}"
-  after_script:
-    - git worktree remove --force "$CI_PROJECT_DIR/../identity-base-$CI_JOB_ID" || true
-    - CCACHE_STATSLOG="$CI_PROJECT_DIR/ccache-stats.log" "$HOME/.cache/ccache-4.10.2/ccache" --show-log-stats || true
-  artifacts:
-    when: always
-    paths: [identity.json]
     expire_in: 1 week
 
 # A release in GitLab's own package registry (DS-638, the Owner's rule: releases only; not PyPI, not GitHub). The

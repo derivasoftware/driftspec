@@ -30,7 +30,6 @@ module ds {
   constraint CST-00728-1 {
     status: approved
     category: design
-    bok: BOK-00006-1
     title: What a command writes shall be byte for byte the same at any number of jobs
     text:
       At -jN for any N, past the machine's threads too, check, export, render and query write what they write at -j1.

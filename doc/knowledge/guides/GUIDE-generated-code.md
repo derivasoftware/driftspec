@@ -61,8 +61,8 @@ python -m driftdomain.ir.dsgenerator driftspec.ir.json --only artefacts \
   --style-file <driftspec>/.clang-format
 ```
 
-What it writes must give the outputs ds gave before, byte for byte (BOK-00006-1, the identity gate),
-unless the change says which outputs it means to change.
+What it writes must give the outputs ds gave before, byte for byte, unless the change says which outputs it means
+to change.
 
 ## How it is checked
 

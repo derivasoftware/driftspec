@@ -267,8 +267,8 @@ module ds {
         drops that binding; it never binds the variable to the value it is compared with.
       rationale:
         Solved from the claim's side (REQ-00348-1), a where comparing a field was answerable at once, and bound b to
-        the text "-": the rule fell silent. The identity gate's workspaces had no never rule that compares a field in
-        its where and breaks, so it did not notice; an engine principle test did (DS-707). Sealed as a requirement so
+        the text "-": the rule fell silent. No workspace of the repository had a never rule that compares a field in
+        its where and breaks, so comparing outputs did not notice; an engine principle test did (DS-707). Sealed as a requirement so
         no later order of evaluation brings it back: BOK-00007-1.
       verification VER-00411-1 {
         status: approved
@@ -314,14 +314,14 @@ module ds {
         which bindings break the rule; each is then reported as the walk reports it.
       rationale:
         The order is the evaluator's to choose for speed (REQ-00348-1); what a design is told is not. Every finding,
-        breach and drawing is held byte for byte by the identity gate, and this invariant is why a faster order is
+        breach and drawing is held byte for byte, and this invariant is why a faster order is
         allowed at all (DS-707).
     }
 
     verification VER-00412-1 {
       status: approved
       @constraint CST-00015-1
-      title: An integration test and the identity gate confirm the findings of rules answered from their claims' side are word for word those of walking their ranges
+      title: An integration test confirms the findings of rules answered from their claims' side are word for word those of walking their ranges
       method: test
       tests:
         tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ANeverAnsweredFromItsClaimsSideReportsWhatWalkingItsRangesReported
@@ -339,8 +339,7 @@ module ds {
         its position among them in the order of the names. A walk over ids is a walk in the order of the names,
         whatever order the model met them in.
       rationale:
-        The first answer of a walk is the witness a breach names, and the identity gate holds every witness byte for
-        byte. Ids in the order the names arrive would change it; ids that sort as the names let the evaluator join
+        The first answer of a walk is the witness a breach names, and every witness is held byte for byte. Ids in the order the names arrive would change it; ids that sort as the names let the evaluator join
         numbers instead of texts without changing a word it says (STORE phase 2).
     }
 

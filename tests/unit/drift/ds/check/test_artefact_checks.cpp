@@ -103,7 +103,7 @@ TEST(TestArtefactChecks, AnApprovedRequirementNothingVerifiesIsFoundAndAVerified
 }
 
 TEST(TestArtefactChecks, AnApprovedConstraintNoVerificationAndNoRuleOfOneClaimChecksIsFound) {
-  // DS-1108, the constraints of tests/identity/probe-cst: a verification checks one, a rule of one holds or one never
+  // DS-1108, the constraints of tests/probes/probe-cst: a verification checks one, a rule of one holds or one never
   // checks one, a draft owes nothing; a rule of two claims or none, a class writing holds:, and nothing check none
   const auto unchecked = linkedSubjects(R"(package p {
   constraint CST-00001-1 {
