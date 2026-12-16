@@ -18,28 +18,30 @@ module ds {
     // ---- the evaluator in its pieces (DS-380), as a requirement and the rule that holds it -------------------------
     requirement REQ-01667-1 {
       tags: check, rules, facts
-      status: draft
+      status: approved
       @refines REQ-00192-1
-      title: The facts shall be read from the model or from driftcore's facts over the fact base the export fills, as the run chooses, and give the same answers from either
+      title: The facts a rule is evaluated over shall be driftcore's facts over the fact base the export fills from the model
       text:
-        A run reads the facts a rule is evaluated over from the model, by default, or, when DS_CHECK_FACTS is core,
-        from driftcore's rules facts over the fact base FactsExport fills from the model, by the words FactsExport
-        lends. Every answer the rules read is the same from either: the entities of each kind and inside each box,
-        every relation both ways, what holds what and how much, a field, a property, a flag, what a call passes,
-        whether an entity is declared and which fields are written; and the rules find the same. What a definition
-        derives is kept in driftcore's extension from either.
+        The facts read the model once by FactsExport, which fills a fact base and lends the words of its facts, and
+        driftcore's rules facts read that base: every answer the rules read comes from it, the entities of each kind
+        and inside each box, every relation both ways, a capture as a pair of contains that holds nothing in the
+        tree, what holds what and how much, a field, a property, a flag, what a call passes, argument by argument,
+        whether an entity is declared and which fields are written, and what a definition derives. What is the
+        model's alone is answered from the model: the formulas, a kind of the language, where an entity is written
+        and whether a name points into a spec that was not read. Whether a rule holds is the model's, lent to the
+        core's facts.
       rationale:
-        code-f3, 2026-12-15 (DS-1201 T3 step 3): ds's engine moves onto the core's facts, the switch kept while
-        parity is proved in CI. DS-1210 removes it and the model's own reading once parity holds in CI; cost gates
-        nothing until the end of the consolidation (the Owner's ruling of 2026-12-15, DS-1208).
+        code-f3, 2026-12-15 (DS-1201 T3, DS-1210): ds's engine moves onto the core's facts. Step 3 proved every
+        answer the same as ds's own reading of the model on every repository workspace, in CI, with both present;
+        DS-1210 keeps the core's alone. The Owner's ruling of 2026-12-15: cost gates nothing until the end of the
+        consolidation (DS-1208, CST-01666-1).
       verification VER-01667-1 {
-        status: draft
+        status: approved
         @requirement REQ-01667-1
-        title: An integration test reads every workspace of the repository both ways and finds every answer the same, and the rules of ds's design find the same over driftcore's facts
+        title: An integration test reads a capture as contains that holds nothing in the tree, and a call's arguments as written, one by one, through the facts the export fills
         method: test
         tests:
-          tests/integration/drift/ds/check/test_facts_parity.cpp::TestFactsParity.EveryAnswerIsTheSameReadFromTheModelOrFromTheCoresFacts
-          tests/integration/drift/ds/check/test_facts_parity.cpp::TestFactsParity.TheRulesOfDriftspecsDesignFindTheSameOverTheCoresFacts
+          tests/integration/drift/ds/check/test_facts_from_the_export.cpp::TestFactsFromTheExport.ACaptureIsContainsToARuleAndACallPassesEachArgumentAsWritten
       }
     }
 
@@ -59,7 +61,7 @@ module ds {
         Owner, 2026-11-24 (DS-378, DS-380): one class did five things; split, the solver can run over facts
         without a design, and each piece can be read and tested on its own.
       verification VER-00212-2 {
-        status: draft
+        status: approved
         title: Analysis confirms the solver and the strata read the facts and never the model, the build failing when they would
         method: analysis
         evidence:
@@ -838,13 +840,6 @@ module ds {
     // Every text a binding points at lives in the facts or among the solver's own texts: storage the evaluation owns,
     // that does not move while it runs (DS-381). What holds what is copied from the index once, so no binding points
     // into the model, which the evaluator writes breaches and tables into while it runs.
-    // Where the facts a rule is evaluated over are read from (DS-1201 T3): the model's own index, or driftcore's facts
-    // over the base FactsExport fills. DS-1210 removes it.
-    enum FactsSource {
-      @requirement REQ-01667-1
-      Model, Core
-    }
-
     class Facts {                            // the model as facts a rule is evaluated over; the pieces' one reader of the model (DS-380)
       @requirement REQ-00096-1
       @requirement REQ-00192-1
@@ -859,28 +854,13 @@ module ds {
       @requirement REQ-00713-1
       @requirement REQ-00717-1
       @requirement REQ-01628-1
-      - names_: std::vector<std::string>                                         // each once, sorted: a name's index is its id (CST-00710-1)
-      - others_: std::unordered_set<std::string>                                 // what a formula's names stand for that is no name of the model
-      - owns kinds_: std::vector<KindFacts>
-      - kindIndex_: std::unordered_map<std::string, int>
-      - owns relations_: std::vector<RelationFacts>
-      - relationIndex_: std::unordered_map<std::string, int>
-      - parent_: std::vector<std::uint32_t>                                      // by id: what holds it, copied from the index (DS-381)
-      - owns children_: driftcore@drift@core::memory::Csr                        // by id: what it holds, in the index's order
-      - held_: std::vector<std::uint32_t>                                        // by id: how many it holds at any depth (REQ-00717-1)
-      - noMembers_: std::vector<const std::string*>
-      - constants_: std::map<std::string, const std::string*>
-      - owns patterns_: std::map<std::string, std::regex>                        // the patterns formulas match against, compiled (DS-403)
-      - owns extension_: std::map<std::string, driftcore@drift@core::rules::Extension>
-      - owns inBox_: std::map<std::string, std::map<std::string, std::vector<const std::string*>>>  // kind, then box, to what the box holds of it: every box in one walk (DS-503, DS-941)
-      - readers_: std::size_t                                                      // solves reading now: the facts do not grow meanwhile
-      - read_: bool                                                              // whether index() has read the model (CST-00716-1)
-      - source_: FactsSource                                                          // the model's own index, or the core's facts (DS-1201 T3, until DS-1210)
-      - owns base_: std::unique_ptr<driftcore@drift@core::facts::FactBase>                        // with the core: what FactsExport filled
-      - owns core_: std::unique_ptr<driftcore@drift@core::rules::Facts>                           // with the core: its facts, read
-      + Facts(model: model::Model, metamodel: model::Metamodel, source: FactsSource)
-      + static fromEnvironment() -> FactsSource                                        // the core when DS_CHECK_FACTS is core (DS-1201 T3, until DS-1210)
-      + index() -> void
+      - owns base_: std::unique_ptr<driftcore@drift@core::facts::FactBase>    // what FactsExport filled from the model, sealed (DS-1210)
+      - owns core_: std::unique_ptr<driftcore@drift@core::rules::Facts>       // driftcore's facts over it, read: every answer the rules read (DS-1210)
+      @requirement REQ-01667-1
+      + Facts(model: model::Model, metamodel: model::Metamodel)
+      + index() -> void {                     // fills the base and reads it into the core's facts, what each box holds counted: the core's solver estimates a containment by it
+        @requirement REQ-00718-1
+      }
       + idOf(name: std::string) -> std::uint32_t
       + placeOf(name: std::string) -> std::string
       + same(a: std::string, b: std::string) -> bool
@@ -942,34 +922,10 @@ module ds {
       + parentOf(id: std::string) -> std::string                        // where the facts keep it; none at the top
       + eachChild<Visit>(id: std::string, visit: Visit) -> bool         // each it holds, where the facts keep it
       + heldCount(id: std::string) -> std::uint32_t
-      - countHeld() -> void {                 // what a box holds, counted: the core's solver estimates a containment by it
-        @requirement REQ-00718-1
-      }
-      - indexCore() -> void                                                     // FactsExport fills a base, the core's facts read it (DS-1201 T3)
+      - core() -> driftcore@drift@core::rules::Facts                         // refused before index()
       - breachless(rule: std::string) -> bool                                   // what holds, lent to the core's facts
-      - unread(written: std::string) -> bool
       + contains(outer: std::string, inner: std::string) -> bool
-      // each box around an entity, nearest first, as contains reads it: what contains and ofKindIn share (DS-941)
-      - eachBoxAround<Visit>(inner: std::string, visit: Visit) -> void
       + argsTo(call: std::string) -> std::vector<std::pair<std::string, std::string>>
-      - static key(owner: std::string, written: std::string) -> std::string
-      - kNone: std::uint32_t
-      - kept(name: std::string) -> bool
-      - keep(name: std::string) -> std::string
-      - each<Visit>(reached: driftcore@drift@core::memory::Csr, at: std::string, visit: Visit) -> bool
-    }
-
-
-    dataclass KindFacts {                    // the declared entities of a kind: their names in order and the set of their ids
-      @requirement REQ-00712-1
-      + members: std::vector<const std::string*>
-      + owns bits: driftcore@drift@core::memory::Bitset
-    }
-
-    dataclass RelationFacts {                // a relation both ways
-      @requirement REQ-00711-1
-      + owns forward: driftcore@drift@core::memory::Csr
-      + owns backward: driftcore@drift@core::memory::Csr
     }
 
     // ---- DriftSpec lent to the core's rule engine (DS-1201 T4-0): each seam answered as ds answered it before ----------
@@ -1755,6 +1711,9 @@ module ds {
       - static fieldUnknown10(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static fieldUnknown11(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static fieldUnknown12(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldUnknown13(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldUnknown14(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldUnknown15(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
     }
 
     // W-FIELD-VALUE, generated from the driftspec domain's checks over every module's kinds (--only all, DS-1109), run by
@@ -1776,6 +1735,9 @@ module ds {
       - static fieldValue7(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static fieldValue8(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static fieldValue9(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void   // a rule's severity (DS-1146)
+      - static fieldValue10(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldValue11(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
+      - static fieldValue12(context: Context, x: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
     }
 
     // E-INHERITANCE-CYCLE of classes, E-DATACLASS-ABSTRACT, W-OPERATION-NO-BEHAVIOUR and W-INTERFACE-SIGNATURE, generated from the driftspec domain's structure module (DS-596, DS-1110, DS-958), run by
