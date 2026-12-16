@@ -267,6 +267,24 @@ module ds {
       + static nameOf(field: Field) -> char       // the name grammar.js gives the field
     }
 
+    // the constructs the grammar has retired, and how a text written with them reads without them: ds history's
+    // only, so the versions written before a construct left still read (DS-1154)
+    class Retired {
+      @requirement REQ-01696-1
+      - name_: std::string
+      - card_: std::string
+      - cut_: Cut
+      + static all() -> std::vector<Retired>     // oldest first: extern (DS-18)
+      + name() -> std::string
+      + card() -> std::string
+      + mark() -> std::string                    // "without extern (DS-18)"
+      + takeOut(text: std::string) -> std::string
+      - Retired(name: std::string, card: std::string, cut: Cut)
+      - static opensExtern(line: std::string) -> bool
+      - static depthOf(line: std::string) -> int
+      - static cutExtern(text: std::string) -> std::string
+    }
+
     enum Field {                             // a field of the grammar, as grammar.js names it, read by its id (DS-360)
       @requirement REQ-00008-2
       action, base, body, bound, call, code, condition, default_, definition, else_scenario, entity, event, fails, failure, family, field, from, guard, id, key, kind, left, many, modifier, name, negated, of, op, operator_, operators, optional, otherwise, overload, ownership, package, parameter, params, prefix, property, realises, relation, result, returns, right, scenario, scope, show, subject, symbol, target, text, title, to, type, value, variable, visibility

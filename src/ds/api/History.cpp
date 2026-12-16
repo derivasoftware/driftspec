@@ -11,6 +11,7 @@
 #include "drift/ds/api/LineStep.hpp"
 #include "drift/ds/export/FactsExport.hpp"
 #include "drift/ds/export/HintsFactory.hpp"
+#include "drift/ds/parse/Retired.hpp"
 
 namespace drift {
 namespace ds {
@@ -25,31 +26,68 @@ History::History(const model::Metamodel& metamodel, std::size_t jobs, bool line)
       timeline_(ladder_),
       line_(line) {}
 
+std::string History::syntaxOf(const Workspace& workspace) {
+  for (const auto& finding : workspace.model().findings())
+    if (finding.code == "E-SYNTAX") return finding.message;
+  return "";
+}
+
+Workspace History::readOf(const Files& files, const std::vector<std::string>& specs) const {
+  return Workspace::madeFor(metamodel_, files, Output::Model, "", jobs_, specs.empty() ? "" : specs.front(), "", specs);
+}
+
 LeftOut History::add(const std::string& revision, const std::string& title, const std::string& author, const std::string& date,
                      const Files& files, const std::vector<std::string>& specs, std::int64_t mr, const std::string& about) {
   why_.clear();
+  read_.clear();
   if (files.empty()) return LeftOut::NoFiles;
-  const Tick tick{revision, title, author, date, mr, about};
-  Workspace workspace = Workspace::madeFor(metamodel_, files, Output::Model, "", jobs_, specs.empty() ? "" : specs.front(), "", specs);
-  for (const auto& finding : workspace.model().findings())
-    if (finding.code == "E-SYNTAX") {
-      why_ = finding.message;
-      if (line_) entries_.push_back({tick, -1, {}, 0, 0, why_});  // a gap in the chart, said why
-      return LeftOut::Unread;
+  Tick tick{revision, title, author, date, mr, about, ""};
+  Workspace workspace = readOf(files, specs);
+  const std::string why = syntaxOf(workspace);
+  if (why.empty()) return append(std::move(tick), files, specs, std::move(workspace));
+  // a version written in a construct the grammar has since retired is read once more without it, and marked (DS-1154)
+  Files without = files;
+  std::string marks;
+  for (const parse::Retired& retired : parse::Retired::all()) {
+    bool took = false;
+    for (auto& [path, text] : without) {
+      std::string cut = retired.takeOut(text);
+      if (cut != text) {
+        text = std::move(cut);
+        took = true;
+      }
     }
+    if (took) marks += (marks.empty() ? "" : ", ") + retired.mark();
+  }
+  if (!marks.empty()) {
+    Workspace again = readOf(without, specs);
+    if (syntaxOf(again).empty()) {
+      tick.read = marks;
+      read_ = marks;
+      return append(std::move(tick), without, specs, std::move(again));
+    }
+  }
+  why_ = why;
+  if (line_) entries_.push_back({tick, -1, {}, 0, 0, why_});  // a gap in the chart, said why
+  return LeftOut::Unread;
+}
+
+LeftOut History::append(Tick tick, const Files& files, const std::vector<std::string>& specs, Workspace workspace) {
+  const std::string revision = tick.revision;
   hints_->add(workspace.model());
   drift::core::facts::FactBase facts;
   exporter::FactsExport(metamodel_).fill(workspace.model(), specs, facts);
   if (!timeline_.append(revision, std::move(facts))) return LeftOut::Same;
-  ticks_.push_back(tick);
+  ticks_.push_back(std::move(tick));
   last_ = files;
   if (line_) {
     if (before_) {  // what this step changed, read while the version before is at hand (DS-1153)
       const auto overlay = workspace.overlayFrom(*before_, ticks_[ticks_.size() - 2].revision, revision);
       const LineStep step(*before_, workspace, overlay, boxKinds());
-      entries_.push_back({tick, static_cast<std::int64_t>(lineSteps_.size()), step.counts(),
+      const Tick& last = ticks_.back();
+      entries_.push_back({last, static_cast<std::int64_t>(lineSteps_.size()), step.counts(),
                           static_cast<std::int64_t>(before_->entityCount()), static_cast<std::int64_t>(workspace.entityCount()), ""});
-      lineSteps_.push_back(step.json(tick));
+      lineSteps_.push_back(step.json(last));
     }
     before_ = std::make_unique<Workspace>(std::move(workspace));
   }
@@ -70,6 +108,7 @@ std::string History::lineIndex() const {
     sink.field("date").value(e.tick.date);
     sink.field("entities").beginList().integer(e.entitiesBefore).integer(e.entitiesAfter).endList();
     sink.field("mr").integer(e.tick.mr);
+    if (!e.tick.read.empty()) sink.field("read").value(e.tick.read);  // read without a retired construct (DS-1154)
     sink.field("revision").value(e.tick.revision);
     sink.field("step").integer(e.step);
     sink.field("title").value(e.tick.title);
@@ -106,6 +145,7 @@ std::string History::json() const {
     for (const auto& [name, count] : counts) sink.field(name).integer(count);
     sink.endRecord();
     sink.field("date").value(tick.date);
+    if (!tick.read.empty()) sink.field("read").value(tick.read);  // read without a retired construct (DS-1154)
     sink.field("revision").value(tick.revision);
     sink.field("title").value(tick.title);
     sink.endRecord();

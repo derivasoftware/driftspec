@@ -96,6 +96,35 @@ module ds {
       tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.AFolderOutsideGitHasNoHistory
   }
 
+  // ---- a version written in a construct the grammar has retired, read without it (DS-1154) ----------------------
+  requirement REQ-01696-1 {
+    status: draft
+    @refines REQ-01510-1
+    title: ds history shall read a version written with a construct the grammar has since retired by reading it without that construct, as a step marked with what it was read without
+    text:
+      A version that does not read is read once more with every construct of parse::Retired, the list kept next to the
+      grammar, taken out of its files, each line it held left empty. If it then reads, it is a step like any other,
+      its tick marked "without <construct> (<card>)" (today extern, retired by DS-18): in the JSON's tick and the line's
+      entry as read, and on stderr as read <revision> <title> without ... . A version read as written is marked with
+      nothing. One that still does not read is left out as before, with the first syntax error of the version as
+      written. Only ds history reads so; every other command reads the grammar as it is.
+    rationale:
+      Owner's delegation via code-f3, 2026-12-15 (DS-1154, option A of DS-1154-plan): ds history over driftspec's own
+      line left out 161 of 547 versions, 159 of them only for extern module, the catalogue of names DS-18 retired
+      when a name nobody designs became text. Taken out, all 159 read with today's ds; the history then starts with
+      the design, not a month into it.
+    tags: delta, cli, history, parse
+  }
+
+  verification VER-01696-1 {
+    status: draft
+    @requirement REQ-01696-1
+    title: An integration test reads a git line whose last version holds an extern module as a step marked without extern (DS-18) in the JSON, the line's entry and stderr, the version that does not read for another reason still left out
+    method: test
+    tests:
+      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.AVersionWrittenWithARetiredConstructIsReadWithoutItAndMarked
+  }
+
   // ---- the line: what each MR changed, for the viewer's Delta tab (DS-1153) --------------------------------------
   requirement REQ-01610-1 {
     status: draft
@@ -452,6 +481,7 @@ module ds {
       - many ticks_: std::vector<Tick>
       - last_: Files
       - why_: std::string
+      - read_: std::string                       // how the last version read without a retired construct (DS-1154)
       - line_: bool                              // whether each step keeps its LineStep (DS-1153)
       - owns before_: std::unique_ptr<Workspace> // the version before, what the next step is read against
       - many entries_: std::vector<LineEntry>
@@ -461,6 +491,14 @@ module ds {
       + steps() -> std::uint32_t
       + last() -> Files
       + why() -> std::string                     // why the last version handed did not read
+      + read() -> std::string {                  // how it read without a retired construct: "without extern (DS-18)"
+        @requirement REQ-01696-1
+      }
+      - static syntaxOf(workspace: Workspace) -> std::string
+      - readOf(files: Files, specs: std::vector<std::string>) -> Workspace
+      - append(tick: Tick, files: Files, specs: std::vector<std::string>, workspace: Workspace) -> LeftOut {
+        @requirement REQ-01696-1
+      }
       + lives() -> std::string                   // driftcore's Lives as JSON, ds's box kinds
       + json() -> std::string                    // lives, and ticks: one per step
       + boxKinds() -> std::vector<std::string>   // the metamodel's holders of the structure, and the enum
@@ -540,6 +578,7 @@ module ds {
       + date: std::string
       + mr: std::int64_t                        // a merge request's merge: its number (DS-1153)
       + about: std::string                      // and its own title
+      + read: std::string                       // read without a retired construct: "without extern (DS-18)" (DS-1154)
     }
 
     // How an identity is written (model/Identity), asked by another language rather than copied into it.

@@ -46,6 +46,26 @@ TEST_F(TestHistory, ItIsWrittenAsTheLivesAndOneTickPerStep) {
   EXPECT_EQ(doc["lives"], nlohmann::json::parse(history.lives()));
 }
 
+/// A version written with a construct the grammar has retired reads without it and is a step marked so; one that does
+/// not read for another reason is still left out, said why (DS-1154).
+TEST_F(TestHistory, AVersionWithARetiredConstructReadsWithoutItMarked) {
+  drift::ds::api::History history(metamodel, 1, true);
+  const std::string old = "  extern module std {\n    class string\n  }\n";
+  EXPECT_EQ(drift::ds::api::LeftOut::No, history.add("r0", "old", "a", "2026-11-01", shop(old + "    class Cart {\n    }\n"), {"design"}));
+  EXPECT_EQ(history.read(), "without extern (DS-18)");
+  EXPECT_EQ(drift::ds::api::LeftOut::No,
+            history.add("r1", "a till", "a", "2026-12-01", shop("    class Cart {\n    }\n    class Till {\n    }\n"), {"design"}));
+  EXPECT_EQ(history.read(), "");
+  EXPECT_EQ(drift::ds::api::LeftOut::Unread,
+            history.add("r2", "broken", "a", "2026-12-02", {{"design/shop.ds", old + "package shop {\n"}}, {"design"}));
+  EXPECT_EQ(history.read(), "");
+  EXPECT_FALSE(history.why().empty());  // the first syntax error of the version as written
+  const auto doc = nlohmann::json::parse(history.json());
+  ASSERT_EQ(doc["ticks"].size(), 2u);
+  EXPECT_EQ(doc["ticks"][0]["read"], "without extern (DS-18)");
+  EXPECT_FALSE(doc["ticks"][1].contains("read"));  // read as written: nothing said
+}
+
 /// The boxes are read from the metamodel, the kinds of the structure another of the structure may be declared inside,
 /// and the enum, which the viewer draws as a card though it holds its values as a field. A deployment holds what it
 /// contains (DS-950), so it is one.

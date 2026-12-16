@@ -185,6 +185,33 @@ TEST_F(TestHistoryCommand, WritesTheLineIndexAndAStepPerVersion) {
   EXPECT_TRUE(lines[1].contains("overlay"));
 }
 
+/// A version written with extern, which DS-18 retired, is read without it: a step like any other, marked so in the
+/// JSON's tick, in the line's entry and on stderr, while the version that does not read for another reason is still
+/// left out (DS-1154, REQ-01696-1).
+TEST_F(TestHistoryCommand, AVersionWrittenWithARetiredConstructIsReadWithoutItAndMarked) {
+  std::string old = design("Bag");  // a change of its own, so the version is a step and not the last again
+  old.insert(old.find("  module store"), "  extern module std {        // names only\n    class string\n  }\n");
+  commit(old, "the std catalogue");
+  const Ran json = run({"ds", "history", (root / "design").string(), "-f", "json"});
+  ASSERT_EQ(json.code, 0) << json.err;
+  const auto doc = nlohmann::json::parse(json.out);
+  ASSERT_EQ(doc["ticks"].size(), 3u) << json.out;
+  EXPECT_EQ(doc["ticks"][2]["title"], "the std catalogue");
+  EXPECT_EQ(doc["ticks"][2]["read"], "without extern (DS-18)");
+  EXPECT_FALSE(doc["ticks"][1].contains("read"));
+  EXPECT_NE(json.err.find("the std catalogue without extern (DS-18)"), std::string::npos) << json.err;
+  EXPECT_NE(json.err.find("half a file: it does not read"), std::string::npos) << json.err;
+  const Ran line = run({"ds", "history", (root / "design").string(), "-f", "line"});
+  ASSERT_EQ(line.code, 0) << line.err;
+  const std::vector<nlohmann::json> lines = linesOf(line.out);
+  ASSERT_FALSE(lines.empty()) << line.out;
+  const auto& entries = lines[0]["entries"];
+  ASSERT_EQ(entries.size(), 3u) << line.out;
+  EXPECT_EQ(entries[2]["title"], "the std catalogue");
+  EXPECT_EQ(entries[2]["read"], "without extern (DS-18)");
+  EXPECT_GE(entries[2]["step"].get<int>(), 0);
+}
+
 /// A step lists each element it changed with its kind of change, a changed enum's values as the items they gained,
 /// and draws the boxes it touched on the side after, the till with its new row marked added (DS-1153, REQ-01610-1).
 TEST_F(TestHistoryCommand, AStepSaysEachChangeWithItsFieldsAndDrawsTheBoxesItTouched) {
