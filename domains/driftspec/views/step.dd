@@ -2,7 +2,7 @@ domain driftspec {
   module views {
     entity step : view "one step of a walkthrough: the diagram it shows, what it lights and the sentence it says" {
       attribute label: name syntax "the name written after step"  // ds's Entity::name, always written (DS-1047)
-      attribute show: name? "the diagram it shows, or DIAGRAM / scenario; none: a map step, played on the global map"  // the diagram, or DIAGRAM / scenario; without it the step plays on the map (DS-1162)
+      attribute show: name? "the diagram it shows, or DIAGRAM / scenario"  // the diagram, or DIAGRAM / scenario; without it the step is a map step, played on the global map (DS-1162, REQ-00242-2); the meaning is ds's kind table's word for word (Metamodel.cpp, REQ-01658-1)
       attribute scenario: name? syntax "the scenario of the diagram's behaviour it shows, read from show:"
       attribute focus: names = [] "what it is about: framed, and the rest dimmed"
       attribute highlight: names = [] "what it talks to: marked, nothing dimmed"
