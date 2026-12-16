@@ -8,6 +8,7 @@
 #include "drift/core/facts/FieldClass.hpp"
 #include "drift/core/facts/Perspective.hpp"
 #include "drift/core/finding/Location.hpp"
+#include "drift/core/rules/FactWords.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 
@@ -35,6 +36,9 @@ class FactsExport {
   /// The relation kind a capture is written under (@contains, DS-950): a contains the model's tree leaves out, so the
   /// facts do not call it contains (DS-1205).
   static constexpr const char* kCaptures = "captures";
+  /// The words of these facts by role, as driftcore's rules read them (DS-1201 T3): what holds what, a capture, a
+  /// call, the @ fields, the prefixes of a position, and the marks a scope ends with (a package's @, a namespace's ::).
+  static drift::core::rules::FactWords words();
 
  private:
   void declare(drift::core::facts::FactBase& out_facts) const;  ///< every kind, relation and field the metamodel names

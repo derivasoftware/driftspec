@@ -208,6 +208,22 @@ void FactsExport::fill(const model::Model& model, const std::vector<std::string>
   out_facts.seal();
 }
 
+drift::core::rules::FactWords FactsExport::words() {
+  drift::core::rules::FactWords out;
+  out.contains = "contains";
+  out.captures = kCaptures;
+  out.calls = "calls";
+  out.name = "@name";
+  out.flags = "@flags";
+  out.expected = "@expected";
+  out.location = "@location";
+  out.param = "@param.";
+  out.arg = "@arg.";
+  out.scopeMarks = "@:";
+  out.flagSeparator = ',';
+  return out;
+}
+
 }  // namespace exporter
 }  // namespace ds
 }  // namespace drift

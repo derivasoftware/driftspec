@@ -172,10 +172,10 @@ TEST_F(TestModel, TheFindingsAreSortedByFileThenLineAndKeepTheirOrderOnALine) {
 }
 
 TEST_F(TestModel, ATableIsKeptByItsDiagramInPlaceOfTheOneBefore) {
-  drift::ds::model::Tabulated before;
+  drift::core::rules::Tabulated before;
   before.columns = {"old"};
   model.tabulate("diagram:T", before);
-  drift::ds::model::Tabulated table;
+  drift::core::rules::Tabulated table;
   table.columns = {"name"};
   table.rows = {{"A"}};
   table.kinds = {{""}};

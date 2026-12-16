@@ -63,7 +63,7 @@ struct BindContext {
   /// What a later declaration says of an entity the model keeps (DS-346).
   void refine(const model::Entity& later) const { model.refine(later); }
   /// What a rule, a definition or a table states (DS-94, DS-268).
-  void state(const std::string& id, const model::Formula& formula) const { model.state(id, formula); }
+  void state(const std::string& id, const drift::core::rules::Formula& formula) const { model.state(id, formula); }
   /// The identity of an artefact written `written` in a file at `at`: ID, or spec:ID with several specs read (REQ-00907-1).
   std::string artefact(const std::string& written, const drift::core::finding::Location& at) const {
     return model.specs().artefact(written, at.file);

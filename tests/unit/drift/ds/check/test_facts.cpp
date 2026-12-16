@@ -12,8 +12,8 @@
 
 namespace {
 
+using drift::core::rules::LiteralForm;
 using drift::ds::model::Kind;
-using drift::ds::model::LiteralForm;
 
 /// The model as facts (DS-380): what a rule is evaluated over, read once from the model.
 class TestFacts : public ::testing::Test {
@@ -69,9 +69,9 @@ class TestFacts : public ::testing::Test {
     return up ? *up : "";
   }
 
-  static drift::ds::model::Literal literal(LiteralForm form, const std::string& name, std::vector<drift::ds::model::Term> terms,
-                                           bool negated = false) {
-    drift::ds::model::Literal l;
+  static drift::core::rules::Literal literal(LiteralForm form, const std::string& name, std::vector<drift::core::rules::Term> terms,
+                                             bool negated = false) {
+    drift::core::rules::Literal l;
     l.form = form;
     l.name = name;
     l.terms = std::move(terms);
@@ -116,6 +116,7 @@ TEST_F(TestFacts, WhatHoldsWhatAndTheFieldsOfAnEntityAreAnswered) {
 
 TEST_F(TestFacts, WhatTheEvaluatorRecordsIsReadBack) {
   drift::ds::check::Facts facts(model, metamodel);
+  facts.index();  // read before anything is written into them, as the evaluator does
   std::string identity;
   EXPECT_FALSE(facts.constant("p@m::r", "A", identity));
   facts.record("p@m::r", "A", "p@m::A");
@@ -132,6 +133,7 @@ TEST_F(TestFacts, WhatTheEvaluatorRecordsIsReadBack) {
 /// While a solve reads the facts they refuse to grow: a binding points into them (DS-381).
 TEST_F(TestFacts, WhileASolveReadsTheFactsRefuseToGrow) {
   drift::ds::check::Facts facts(model, metamodel);
+  facts.index();
   facts.reading();
   EXPECT_THROW(facts.record("p@m::r", "A", "p@m::A"), std::logic_error);
   EXPECT_THROW(facts.derive("p@m::d", {&kA}), std::logic_error);
