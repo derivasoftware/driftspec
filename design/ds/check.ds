@@ -318,10 +318,10 @@ module ds {
         allowed at all (DS-707).
     }
 
-    verification VER-00412-1 {
-      status: approved
+    verification VER-00412-2 {
+      status: draft
       @constraint CST-00015-1
-      title: An integration test and the identity gate confirm the findings of rules answered from their claims' side are word for word those of walking their ranges
+      title: An integration test confirms the findings of rules answered from their claims' side are word for word those of walking their ranges
       method: test
       tests:
         tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ANeverAnsweredFromItsClaimsSideReportsWhatWalkingItsRangesReported

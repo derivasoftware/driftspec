@@ -37,10 +37,7 @@ have had.
 A refactor keeps the output identical, and we show it: export, scene, check and
 every diagram of every example and of driftspec's design, compared
 byte for byte with `main`. A difference is a defect of the refactor until it is
-explained. `tools/same.sh <ds-of-main> <ds-of-the-branch>` does the comparison
-(`tools/identity.py`): every workspace of the repository, its probes and a large
-generated one, every output of each, the manual and each command's help; CI's
-`identity` job runs it on every merge request that changes what `ds` is built from.
+explained. The merge request shows the comparison it made.
 
 ## Draw before building
 

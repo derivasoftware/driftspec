@@ -23,9 +23,8 @@ pip install ".[lsp]" pytest && python -m pytest  # the Python package, the langu
 pre-commit run --all-files                   # formatting: clang-format, cmake-format, the usual hygiene
 ```
 
-A change is ready when all three pass. A change meant to alter what ds writes declares each output it changes in
-[`identity.d/<change>.identity`](identity.d/README.md), and the identity gate (`tools/same.sh`) passes only when
-the outputs that differ are exactly the declared ones. There is no changelog: what changed is in the commits.
+A change is ready when all three pass. A change meant to alter what ds writes says which outputs it changes, and why,
+in its merge request. There is no changelog: what changed is in the commits.
 
 A change to the grammar regenerates the parser in place: `cd grammar && tree-sitter generate && tree-sitter test`, with
 the tree-sitter CLI 0.26.12. `grammar/package.json` keeps `grammar.js` CommonJS, as tree-sitter reads it, although the

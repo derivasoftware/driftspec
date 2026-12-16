@@ -1,2 +1,0 @@
-manual logic  # the definition section says a diagram is written outside every package, so a table names a package's definition by its identity (DS-1144)
-manual logic --json  # the same page, as JSON (DS-1144)

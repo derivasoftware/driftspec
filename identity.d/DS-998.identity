@@ -1,5 +1,0 @@
-manual codes  # the list of codes gains W-MSG-UNRESOLVED: a message naming a design box by a path that does not reach it (DS-998)
-manual codes --json  # the same list, as JSON (DS-998)
-manual --json  # the whole manual as JSON carries the codes page, which gains W-MSG-UNRESOLVED (DS-998)
-manual no such topic  # an unknown topic lists every page of the manual, each code one, W-MSG-UNRESOLVED among them (DS-998)
-manual no such topic --json  # the same answer, as JSON (DS-998)

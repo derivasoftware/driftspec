@@ -56,7 +56,7 @@ TEST(TestStructureChecks, ADataclassWithAnAbstractMethodIsSaidAndAClassWithOneIs
 }
 
 TEST(TestStructureChecks, AnOperationWithOnlyAScenarioWrittenApartOrNothingHasNoBehaviour) {
-  // DS-1110, the operations of tests/identity/probe-op
+  // DS-1110, the operations of tests/probes/probe-op
   const auto messages = said(R"(package p {
   interface shop {
     kind: cli
@@ -98,7 +98,7 @@ TEST(TestStructureChecks, AnOperationWithOnlyAScenarioWrittenApartOrNothingHasNo
 }
 
 TEST(TestStructureChecks, AMethodWhoseSignatureDiffersFromItsRealisedOperationIsSaidItsOwnOrItsNearestBases) {
-  // DS-958: W-INTERFACE-SIGNATURE, generated; the cases of tests/identity/probe-interface-signature in small: a type that
+  // DS-958: W-INTERFACE-SIGNATURE, generated; the cases of tests/probes/probe-interface-signature in small: a type that
   // differs, a qualified name of the same type, a base's method, two overloads (none is the declaration), one undeclared
   const auto messages = said(R"(package p {
   interface keeper {
