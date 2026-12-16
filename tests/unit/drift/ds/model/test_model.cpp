@@ -84,6 +84,43 @@ TEST_F(TestModel, AReopenedBoxIsWhereTheDeclarationWithItsFieldsIs) {
   EXPECT_EQ(neither.find("p@m")->location.file, "a.ds");
 }
 
+TEST_F(TestModel, AfterTheOrderEveryIndexedAnswerIsTheWholeListFiltered) {
+  // the index follows the relations to their new places, by each end and by kind, not built again (DS-1234)
+  model.declare(entity(Kind::Module, "p@m", "p@"));
+  model.declare(entity(Kind::Class, "p@n", "p@"));
+  model.relate({"contains", "p@n", "p@n::z", {"b.ds", 1, 1}, ""});
+  model.relate({"uses", "p@n::z", "p@m::A", {"b.ds", 3, 1}, ""});
+  model.relate({"contains", "p@m", "p@m::Z", {"c.ds", 1, 1}, ""});
+  model.relate({"uses", "p@m::A", "p@n::z", {"a.ds", 4, 1}, ""});
+  model.relate({"contains", "p@m", "p@m::A", {"a.ds", 2, 1}, ""});
+  model.relate({"contains", "p@n", "p@n::a", {"b.ds", 2, 1}, ""});
+  (void)model.index().children("p@m");  // the tree asked before the order, so it must follow it
+  model.orderRelations();
+  const std::vector<Relation> all = model.index().all();
+  const auto said = [](const std::vector<Relation>& rs) {
+    std::vector<std::string> out;
+    for (const auto& r : rs) out.push_back(r.kind + " " + r.from + " " + r.to);
+    return out;
+  };
+  for (const std::string id : {"p@m", "p@n", "p@m::A", "p@n::z", "p@m::Z", "p@n::a"}) {
+    std::vector<Relation> from, to;
+    for (const auto& r : all) {
+      if (r.from == id) from.push_back(r);
+      if (r.to == id) to.push_back(r);
+    }
+    EXPECT_EQ(said(model.index().from(id)), said(from)) << id;
+    EXPECT_EQ(said(model.index().to(id)), said(to)) << id;
+  }
+  for (const std::string kind : {"contains", "uses"}) {
+    std::vector<Relation> of;
+    for (const auto& r : all)
+      if (r.kind == kind) of.push_back(r);
+    EXPECT_EQ(said(model.index().ofKind(kind)), said(of)) << kind;
+  }
+  const std::vector<std::string> held = {"p@m::A", "p@m::Z"};
+  EXPECT_EQ(model.index().children("p@m"), held);
+}
+
 TEST_F(TestModel, RelationsAreOrderedBySourceKeepingWhatOneSourceStates) {
   // DS-349: the files' order decided a relation's place among another source's; what one source states keeps its order
   // p@n is a class, written in one place: its order stands; p@m is a module, reopened anywhere: by where it goes
