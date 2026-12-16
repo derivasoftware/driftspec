@@ -153,8 +153,8 @@ class TestLiveSession:
         contract = get(live, "/contract")
         state = get(live, "/state")
         assert (
-            contract["version"] == state["contract"] == 6
-        )  # 6: the Delta tab's line (DS-1153)
+            contract["version"] == state["contract"] == 7
+        )  # 7: a diagram by name and the source, read only (DS-1162); 6: the Delta tab's line (DS-1153)
         assert (
             list(state) == contract["state"]
         )  # the state is exactly what the contract says (DS-123)
@@ -173,6 +173,10 @@ class TestLiveSession:
             "POST /comment",
             "POST /unread",
             "POST /isolate",
+            "GET /drawing?name=<diagram>",
+            "GET /source/files",
+            "GET /source?file=<file>",
+            "GET /place?id=<identity>",
         ):
             assert route in contract["routes"]
         assert "POST /baseline" not in contract["routes"]  # left with ds diff (DS-277)

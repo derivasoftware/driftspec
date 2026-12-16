@@ -47,7 +47,7 @@ TEST(TestDiagramChecks, ADepthIsStarOrDigitsThatFitAnInt) {
 }
 
 TEST(TestDiagramChecks, NeighboursAreDigitsThatFitAnIntWithNoStar) {
-  // DS-1107, the diagrams of tests/identity/probe-neighbours
+  // DS-1107, the diagrams of tests/probes/probe-neighbours
   const auto near = [](const std::string& name, const std::string& n) {
     return "diagram " + name + " {\n  kind: class\n  include: p@m::*\n  neighbours: " + n + "\n}\n";
   };

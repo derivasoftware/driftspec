@@ -445,7 +445,7 @@ module ds {
       - artefacts(model: model::Model, sink: driftcore@drift@core::emit::ISink) -> void   // the requirements table's rows, in format::RequirementOrder's order with their depth (DS-270)
       - diagrams(model: model::Model, width: int, sink: driftcore@drift@core::emit::ISink) -> void
       - walkthroughs(model: model::Model, sink: driftcore@drift@core::emit::ISink) -> void {   // each step as the viewer's player plays it (DS-696)
-        @requirement REQ-00347-1
+        @requirement REQ-00347-2
       }
     }
 

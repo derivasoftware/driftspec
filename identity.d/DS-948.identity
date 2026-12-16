@@ -1,8 +1,0 @@
-manual annotations  # two rows: @<kind> in a requirement (satisfies) and in a constraint (constrained-by), REQ-00960-1
-manual annotations --json  # two rows: @<kind> in a requirement (satisfies) and in a constraint (constrained-by), REQ-00960-1
-manual intent  # makes true and obeys say the part may be named from the artefact's end by its kind (DS-948)
-manual intent --json  # makes true and obeys say the part may be named from the artefact's end by its kind (DS-948)
-manual skill  # the skill carries the user guide, which says the same (DS-948)
-manual skill --json  # the skill carries the user guide, which says the same (DS-948)
-manual using  # the several-specs section: links from your side by kind, and what cannot be known is no finding (DS-948)
-manual using --json  # the several-specs section: links from your side by kind, and what cannot be known is no finding (DS-948)

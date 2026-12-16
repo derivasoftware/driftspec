@@ -33,8 +33,6 @@ class WalkthroughChecks {
   static void walkEmpty3(const Context& context, const model::Entity& s, std::vector<drift::core::finding::Finding>& out);
   /// W-WALK-EMPTY
   static void walkEmpty4(const Context& context, const model::Entity& s, std::vector<drift::core::finding::Finding>& out);
-  /// W-WALK-EMPTY
-  static void walkEmpty5(const Context& context, const model::Entity& s, std::vector<drift::core::finding::Finding>& out);
 };
 
 }  // namespace check

@@ -1,2 +1,0 @@
-manual logic  # the has section says a template parameter of a behaviour's method is left out of its types (DS-1193)
-manual logic --json  # the has section says a template parameter of a behaviour's method is left out of its types (DS-1193); the same, as JSON

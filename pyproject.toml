@@ -7,7 +7,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "driftspec"
-version = "0.3.164"
+version = "0.3.167"
 description = "DriftSpec: a software design as text, checked, drawn and asked"
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -48,11 +48,11 @@ line-length = 88
 target-version = "py310"
 force-exclude = true
 # driftdomain writes these (tools/regenerate.py, the regenerate job compares them byte for byte); the golden outputs
-# and identity probes are test data, kept as they are (the pre-commit excludes say the same)
+# and the probe workspaces are test data, kept as they are (the pre-commit excludes say the same)
 extend-exclude = [
   "python/driftspec/kinds",
   "tests/system/python/golden/expected",
-  "tests/identity/probe-*",
+  "tests/probes",
   "grammar/src",
   "third_party",
 ]
@@ -77,7 +77,8 @@ extend-ignore = ["E501"]
 "tests/integration/python/test_workspace_use_cases.py" = ["E721"]
 "tests/unit/python/test_kinds.py" = ["B017"]
 # public exception names (driftspec.NotImplemented, DS-398) and a tool's own: a rename is an API change (N818)
-"python/driftspec/__init__.py" = ["N818"]
+# F901: `raise NotImplemented(...)` raises driftspec.NotImplemented, not the builtin; ruff's fix would change it
+"python/driftspec/__init__.py" = ["N818", "F901"]
 "tools/revision_stale.py" = ["N818"]
 
 [tool.ruff.format]

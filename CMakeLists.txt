@@ -143,10 +143,11 @@ endif()
 # validator and evaluator in the core (DS-1201 T4-1, T4-2), indexing facts
 # before naming entities (DS-1210); the viewer routes (DS-496), the Delta tab's
 # mark (DS-1154) and corridor lanes clear of the boxes (DS-1112). v0.2.115 adds
-# only RELEASING.md to v0.2.114.
+# only RELEASING.md to v0.2.114. v0.2.119 (DS-1162): the viewer's rework, its
+# map-played walkthrough steps among it; pinned at the tag's commit.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  13130de6b3764c73c5f3a1911432ff61cbc219c4)
+  999ce1151d1ae0c0875d4832f4af5d4906ecf843)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)

@@ -44,12 +44,12 @@ TEST(TestWalkthroughChecks, AWalkthroughWithAStepHasOneAndOneWithNoneIsSaid) {
   EXPECT_EQ(messages, (std::set<std::string>{"diagram:WALK_none has no step: write step <title> { ... }"}));
 }
 
-TEST(TestWalkthroughChecks, AStepThatShowsOrSaysNothingIsSaidByItsLabel) {
+TEST(TestWalkthroughChecks, AStepThatSaysNothingIsSaidByItsLabelAndOneWithNoShowIsAMapStep) {
+  // a step with no show: plays on the global map: nothing is said of it (DS-1162, REQ-00242-2)
   const auto messages = said(
       "diagram MAP {\n  kind: class\n}\n"
-      "diagram WALK {\n  kind: walkthrough\n  step Silent {\n    show: MAP\n  }\n  step Blind {\n    text: A sentence.\n  }\n}\n");
-  EXPECT_EQ(messages, (std::set<std::string>{"diagram:WALK::1 (Silent) says nothing: write text: <a sentence>",
-                                             "diagram:WALK::2 (Blind) shows no diagram: write show: <diagram>"}));
+      "diagram WALK {\n  kind: walkthrough\n  step Silent {\n    show: MAP\n  }\n  step OnTheMap {\n    text: A sentence.\n  }\n}\n");
+  EXPECT_EQ(messages, (std::set<std::string>{"diagram:WALK::1 (Silent) says nothing: write text: <a sentence>"}));
 }
 
 TEST(TestWalkthroughChecks, ItNeedsTheLinkerThatRelatesWhatAScopeHolds) {

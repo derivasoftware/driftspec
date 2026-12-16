@@ -64,7 +64,8 @@ The steps are numbered in the order they are written: the first step of `WALK_Se
 ## What a step says
 
 `show:` names the diagram the step shows. A sequence diagram may be shown along one of its
-scenarios: `show: SEQ_Buy / sold-out`.
+scenarios: `show: SEQ_Buy / sold-out`. A step with no `show:` is a map step: the viewer plays
+it on the global map, opening the blocks down to what it focuses, at the step's level.
 
 `focus:` is what the step is about, and `highlight:` what stands beside it. Both take one
 identity or several, separated by commas. A member is lit in the box that holds it: an
@@ -143,9 +144,9 @@ Every step is held to the design. A step that names a diagram or an entity nothi
 is W-WALK-UNDECLARED. One that lights what the diagram it shows does not draw is
 W-WALK-NOT-SHOWN: what a diagram draws is what its own filter takes. A callout that points
 at what the step does not light is W-WALK-AT, a scenario the behaviour does not have is
-W-SCENARIO-UNDECLARED, and a walkthrough with no step, or a step with nothing to show or
-nothing to say, is W-WALK-EMPTY. Each is a warning: a walkthrough documents the design and
-never breaks it.
+W-SCENARIO-UNDECLARED, and a walkthrough with no step, a step whose `show:` is written empty,
+or a step with nothing to say, is W-WALK-EMPTY. A map step, with no `show:`, is told none of
+these. Each is a warning: a walkthrough documents the design and never breaks it.
 
 ```ds wrong
 package shop {
