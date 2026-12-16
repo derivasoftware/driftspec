@@ -3,6 +3,7 @@ third-party code in it."""
 
 import pathlib
 import re
+
 import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -131,17 +132,17 @@ class TestReleaseVersions:
     ):
         (tmp_path / "grammar").mkdir()
         (tmp_path / "grammar/tree-sitter.json").write_text(
-            '{"metadata": {"version": "%s"}}' % manifest
+            f'{{"metadata": {{"version": "{manifest}"}}}}'
         )
         (tmp_path / "grammar/src").mkdir()
         major, minor, patch = parser.split(".")
         (tmp_path / "grammar/src/parser.c").write_text(
-            "static const TSLanguage language = {\n  .metadata = {\n      .major_version = %s,\n      .minor_version = %s,\n"
-            "      .patch_version = %s,\n  },\n};\n" % (major, minor, patch)
+            f"static const TSLanguage language = {{\n  .metadata = {{\n      .major_version = {major},\n      .minor_version = {minor},\n"
+            f"      .patch_version = {patch},\n  }},\n}};\n"
         )
         (tmp_path / "pyproject.toml").write_text(
             '[build-system]\nrequires = []\n\n[project]\nname = "driftspec"\n'
-            'version = "%s"\n\n[tool.x]\nversion = "9.9.9"\n' % project
+            f'version = "{project}"\n\n[tool.x]\nversion = "9.9.9"\n'
         )
         (tmp_path / "release").mkdir()
         for f in files:

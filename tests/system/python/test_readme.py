@@ -56,7 +56,7 @@ class TestReadme:
                 (ROOT / name).read_text(encoding="utf-8"),
                 re.S | re.M,
             )
-            (build,) = [b for b in blocks if "ctest --test-dir build" in b]
+            (build,) = (b for b in blocks if "ctest --test-dir build" in b)
             assert "npm ci" in build and build.index("npm ci") < build.index(
                 "ctest"
             ), name

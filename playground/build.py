@@ -48,9 +48,10 @@ def examples() -> list[dict]:
     folders = sorted(
         p for p in (HERE / "lessons").iterdir() if (p / "lesson.json").exists()
     )
-    walks = lambda folder: bool(
-        json.loads((folder / "lesson.json").read_text()).get("workspace")
-    )
+
+    def walks(folder):
+        return bool(json.loads((folder / "lesson.json").read_text()).get("workspace"))
+
     for folder in sorted(folders, key=lambda folder: (walks(folder), folder.name)):
         lesson = json.loads((folder / "lesson.json").read_text())
         out.append(

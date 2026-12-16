@@ -92,7 +92,7 @@ class Session:
             m = self.inbox.get(timeout=timeout)
         except queue.Empty:
             raise TimeoutError(
-                "the server answered nothing in %.0f s" % timeout
+                f"the server answered nothing in {timeout:.0f} s"
             ) from None
         if m is None:
             raise EOFError("the server closed its output")

@@ -10,9 +10,17 @@ import pytest
 sys.path.insert(
     0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 )
-from live_helpers import ANSWER, SYSTEM, Reader, agent, get, post, until, workspace  # noqa: E402
-
 import driftspec.live  # noqa: E402
+from live_helpers import (  # noqa: E402
+    ANSWER,
+    SYSTEM,
+    Reader,
+    agent,
+    get,
+    post,
+    until,
+    workspace,
+)
 
 
 @pytest.fixture
@@ -53,7 +61,7 @@ class TestLiveSession:
                 "}\n"
             )
         state = until(lambda: (s := get(live, "/state"))["version"] == 2 and s)
-        (rule,) = [r for r in state["rules"] if r["id"] == "sistema@answered"]
+        (rule,) = (r for r in state["rules"] if r["id"] == "sistema@answered")
         assert (
             rule["kind"] == "rule"
             and rule["title"] == "every class answers to a requirement"

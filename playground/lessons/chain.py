@@ -34,7 +34,7 @@ def main() -> None:
     start = sys.argv[sys.argv.index("--from") + 1] if "--from" in sys.argv else "02"
     bump = "--bump" in sys.argv
     lessons = sorted(p for p in HERE.iterdir() if (p / "lesson.json").exists())
-    for prev, cur in zip(lessons, lessons[1:]):
+    for prev, cur in zip(lessons, lessons[1:], strict=False):
         if cur.name < start:
             continue
         lesson = json.loads((cur / "lesson.json").read_text())

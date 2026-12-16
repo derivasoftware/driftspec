@@ -24,12 +24,12 @@ import re
 import sys
 from urllib.parse import unquote, urlparse
 
+from drift_core.live.browser import open_in_browser
 from lsprotocol import types as lsp
 from pygls.exceptions import JsonRpcInvalidParams
 from pygls.lsp.server import LanguageServer
 
 import driftspec
-from drift_core.live.browser import open_in_browser
 
 WORD = re.compile(r"[A-Za-z_][\w-]*(?:(?:::|@)[A-Za-z_][\w-]*)*")
 

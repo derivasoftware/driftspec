@@ -3,9 +3,8 @@ objects the JSON text once parsed back to, with nothing written as text between.
 
 import json
 
-import pytest
-
 import driftspec
+import pytest
 from driftspec import _native
 
 SHOP = """package p {
@@ -34,7 +33,7 @@ def same(a, b) -> bool:
     if isinstance(a, dict):
         return list(a) == list(b) and all(same(a[k], b[k]) for k in a)
     if isinstance(a, list):
-        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b, strict=False))
     return a == b
 
 

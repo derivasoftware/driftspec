@@ -5,9 +5,8 @@ import json
 import os
 import shutil
 
-from conftest import ROOT
-
 import driftspec
+from conftest import ROOT
 from drift_core.live.live_page import shell
 from drift_core.live.live_session import Live
 

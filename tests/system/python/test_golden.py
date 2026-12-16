@@ -23,13 +23,13 @@ them without pytest (--check), as ctest runs it:
 
 from __future__ import annotations
 
+import difflib
 import hashlib
 import json
 import os
 import pathlib
 import re
 import subprocess
-import difflib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent / "golden"

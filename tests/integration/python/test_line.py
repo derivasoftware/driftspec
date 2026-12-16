@@ -5,9 +5,8 @@ import json
 import os
 import subprocess
 
-import pytest
-
 import driftspec
+import pytest
 
 SHOP = "package shop {\n  module store {\n    class %s {\n      + total() -> int\n    }\n  }\n}\n"
 

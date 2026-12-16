@@ -6,9 +6,8 @@ import gc
 import sys
 import threading
 
-import pytest
-
 import driftspec
+import pytest
 
 
 def design(classes: int) -> dict[str, str]:

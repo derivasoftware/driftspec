@@ -5,7 +5,6 @@ import io
 import json
 
 import pytest
-
 from drift_core.live.live_contract import LIVE, STATE
 from drift_core.live.live_mcp import (
     LIVE_STATE,

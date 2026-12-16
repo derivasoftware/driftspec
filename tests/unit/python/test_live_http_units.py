@@ -8,8 +8,6 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 
 import pytest
-
-import drift_core.live.live_http as live_http
 from drift_core.live.live_http import Handler, browser_open, handler_for, serve
 from drift_core.live.live_mcp import call
 from drift_core.live.live_session import CONTRACT, Live

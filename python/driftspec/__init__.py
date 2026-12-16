@@ -22,8 +22,9 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Iterator, Mapping, Sequence, Union
+from typing import TYPE_CHECKING
 
 from . import _native
 
@@ -34,7 +35,7 @@ if (
 
 __version__ = _native.version()  # the engine's, as ds --version says it (DS-278)
 
-Source = Union[str, os.PathLike, Mapping[str, Union[str, bytes]]]
+Source = str | os.PathLike | Mapping[str, str | bytes]
 
 __all__ = [
     "Location",
@@ -262,7 +263,7 @@ class Report:
         return int(self.counts.get("errors", 0))
 
 
-def files(root: Union[str, os.PathLike], nested: bool = True) -> list[str]:
+def files(root: str | os.PathLike, nested: bool = True) -> list[str]:
     """The .ds files of the design's folder (e.g. design/), as the engine reads a workspace
     (Parser::parseDirectory): every regular file whose extension is .ds in every folder below it, dot-folders
     too; a link to a file is followed and a link to a folder is not; a broken link and a file named only ".ds"
@@ -285,7 +286,7 @@ def read(source: Source) -> dict[str, str | bytes]:
     engine sees it (DS-411)."""
     if isinstance(source, Mapping):
         return {
-            str(k): bytes(v) if isinstance(v, (bytes, bytearray)) else str(v)
+            str(k): bytes(v) if isinstance(v, bytes | bytearray) else str(v)
             for k, v in source.items()
         }
     root = os.fspath(source)
@@ -300,7 +301,7 @@ def read(source: Source) -> dict[str, str | bytes]:
 
 def _several(source: object) -> bool:
     """Whether a source is a list of folders, each a spec (REQ-00909-1), rather than one folder or a mapping."""
-    return isinstance(source, (list, tuple))
+    return isinstance(source, list | tuple)
 
 
 def _read_all(folders: Sequence[str]) -> dict[str, str | bytes]:
@@ -565,7 +566,7 @@ class Workspace:
         try:
             return self._native.render(diagram, format, width)
         except NotImplementedError as failure:  # the engine's NotImplemented: its message, document and technology
-            raise NotImplemented(*failure.args) from None
+            raise NotImplemented(*failure.args) from None  # noqa: F901 (driftspec.NotImplemented, DS-398)
 
     def page(
         self, title: str, focus: list[str] | tuple[str, ...] = (), line: bool = False
@@ -594,7 +595,7 @@ def render(source: Source, diagram: str, format: str = "text", width: int = 0) -
     except (
         NotImplementedError
     ) as failure:  # the engine's NotImplemented, as Workspace.render raises it (DS-398)
-        raise NotImplemented(*failure.args) from None
+        raise NotImplemented(*failure.args) from None  # noqa: F901 (driftspec.NotImplemented, DS-398)
 
 
 def page(source: Source, title: str, focus: list[str] | tuple[str, ...] = ()) -> str:
@@ -614,7 +615,7 @@ scenario_of = _native.scenario_of
 without_revision = _native.without_revision
 
 
-def line(workspace: Union[str, os.PathLike]) -> list[str]:
+def line(workspace: str | os.PathLike) -> list[str]:
     """The workspace's line for the live session's Delta tab (DS-1153, REQ-01610-1), as `ds history <workspace> -f line`
     writes it: JSON lines, the index first and then one record per step. Read by the ds command the package installs
     beside itself, else the one on the PATH; RuntimeError, with what ds said, when it reads none (a folder outside

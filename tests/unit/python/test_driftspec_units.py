@@ -2,9 +2,8 @@
 
 import os
 
-import pytest
-
 import driftspec
+import pytest
 from driftspec import (
     Workspace,
     check,

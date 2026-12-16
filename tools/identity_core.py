@@ -35,7 +35,7 @@ class CoreChoice:
         self.change = change
 
     @classmethod
-    def from_environment(cls) -> "CoreChoice":
+    def from_environment(cls) -> CoreChoice:
         git = os.environ.get("FLEET_GIT") or FLEET_GIT_DEFAULT
         change = (
             os.environ.get("FLEET_CHANGE")

@@ -7,7 +7,6 @@ import sys
 
 import driftspec
 import pytest
-
 from conftest import ROOT, uri
 
 

@@ -16,7 +16,8 @@ from __future__ import annotations
 
 import types
 import typing
-from typing import Any, Iterable, Mapping, TypeVar
+from collections.abc import Iterable, Mapping
+from typing import Any, TypeVar
 
 try:
     from . import kinds

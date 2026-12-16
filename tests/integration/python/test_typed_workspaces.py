@@ -7,9 +7,8 @@ import os
 import subprocess
 import sys
 
-import pytest
-
 import driftspec
+import pytest
 
 pytest.importorskip(
     "pydantic", reason="driftspec.typed needs pydantic 2, the extra driftspec[typed]"

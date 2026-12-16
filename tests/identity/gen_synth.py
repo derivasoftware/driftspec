@@ -124,7 +124,7 @@ def generate(n, shape):
                 t = pick(rng, k, n, 0.5, 0.35)
                 lines.append(f"- refs r{f}: {ref(k, t)}")
                 stats["refs"] += 1
-            hi = [j for j in range(k + 1, min(n, p * PER_PACKAGE + PER_PACKAGE))]
+            hi = list(range(k + 1, min(n, p * PER_PACKAGE + PER_PACKAGE)))
             if hi:
                 t = rng.choice(hi)
                 lines.append(f"- owns part: {ref(k, t)}")

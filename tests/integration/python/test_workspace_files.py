@@ -5,11 +5,10 @@ import json
 import os
 import subprocess
 
-import pytest
-
 import driftspec
-from driftspec import lsp
+import pytest
 from drift_core.live.live_session import Watcher
+from driftspec import lsp
 
 
 @pytest.fixture

@@ -9,9 +9,8 @@ CI still catches a runaway.
 
 import time
 
-import pytest
-
 import driftspec
+import pytest
 
 HANG_SECONDS = 10
 """The hang guard, not a budget: thirty times the slowest load and drawing here (about a third of a second), so it fails

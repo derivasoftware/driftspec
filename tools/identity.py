@@ -421,7 +421,9 @@ def main(argv: list[str] | None = None) -> int:
         ]
         run = slowest_first([u[4] for u in units], large)
         with ProcessPoolExecutor(max(1, args.jobs)) as pool:
-            results = dict(zip(run, pool.map(unit, [units[i] for i in run])))
+            results = dict(
+                zip(run, pool.map(unit, [units[i] for i in run]), strict=False)
+            )
         for i in range(len(units)):
             take(results[i])
         topics = gate.tool() if not args.workspaces else 0

@@ -5,7 +5,6 @@ import os
 from types import SimpleNamespace
 
 import pytest
-
 from driftspec.lsp import DesignServer, path_of, uri_of
 
 KINDS = """package q {

@@ -1,13 +1,13 @@
 """SREQ-00016-1 from outside: an editor's session with the language server over the design of ds, the
 server run in this process on the session's bytes as it runs on an editor's pipe."""
 
+import contextlib
 import io
 import json
 import os
 import shutil
 
 import driftspec.lsp
-
 from conftest import uri
 
 
@@ -108,10 +108,8 @@ class TestEditorSession:
             ("exit", None, False),
         )
         out = Pipe()
-        try:
+        with contextlib.suppress(SystemExit):
             driftspec.lsp.DesignServer().ls.start_io(io.BytesIO(session), out)
-        except SystemExit:
-            pass
         replies = unframed(out.getvalue())
         mine = [
             m["params"]["diagnostics"]

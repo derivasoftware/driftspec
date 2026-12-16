@@ -4,7 +4,6 @@ by where they are and not by what their message says."""
 import dataclasses
 
 import pytest
-
 from drift_core.live.live_session import Live
 
 # every rule and definition finding the language has, each written in its own rule; one rule is written in a class

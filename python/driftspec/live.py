@@ -30,13 +30,14 @@ from __future__ import annotations
 import json
 import sys
 
-import driftspec
 from drift_core.live import engine
 from drift_core.live.live_contract import LIVE, Operation
 from drift_core.live.live_http import browser_open, handler_for, serve
 from drift_core.live.live_mcp import TOOLS, call, mcp, tool
 from drift_core.live.live_page import SHELL
 from drift_core.live.live_session import CONTRACT, PORT, STATE, Live
+
+import driftspec
 
 engine.tool = driftspec  # the session follows ds (DS-1072)
 

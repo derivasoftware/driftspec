@@ -5,11 +5,9 @@ import asyncio
 import os
 from types import SimpleNamespace
 
-import pytest
-from lsprotocol import types as lsp
-
 import driftspec
 import driftspec.lsp as server
+import pytest
 from driftspec.lsp import (
     DesignServer,
     Editor,
@@ -25,6 +23,7 @@ from driftspec.lsp import (
     range_of,
     uri_of,
 )
+from lsprotocol import types as lsp
 
 __covers__ = (
     DesignServer,
