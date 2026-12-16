@@ -32,8 +32,15 @@ std::string History::syntaxOf(const Workspace& workspace) {
   return "";
 }
 
-Workspace History::readOf(const Files& files, const std::vector<std::string>& specs) const {
-  return Workspace::madeFor(metamodel_, files, Output::Model, "", jobs_, specs.empty() ? "" : specs.front(), "", specs);
+std::unique_ptr<Workspace> History::readOf(const Files& files, const std::vector<std::string>& specs) {
+  // a workspace read before is reloaded, not made again: a file whose text this version shares with the one it held is
+  // not parsed again (DS-1247)
+  if (!spare_)
+    return std::make_unique<Workspace>(
+        Workspace::madeFor(metamodel_, files, Output::Model, "", jobs_, specs.empty() ? "" : specs.front(), "", specs));
+  std::unique_ptr<Workspace> workspace = std::move(spare_);
+  workspace->reload(files, false);
+  return workspace;
 }
 
 LeftOut History::add(const std::string& revision, const std::string& title, const std::string& author, const std::string& date,
@@ -42,8 +49,8 @@ LeftOut History::add(const std::string& revision, const std::string& title, cons
   read_.clear();
   if (files.empty()) return LeftOut::NoFiles;
   Tick tick{revision, title, author, date, mr, about, ""};
-  Workspace workspace = readOf(files, specs);
-  const std::string why = syntaxOf(workspace);
+  std::unique_ptr<Workspace> workspace = readOf(files, specs);
+  const std::string why = syntaxOf(*workspace);
   if (why.empty()) return append(std::move(tick), files, specs, std::move(workspace));
   // a version written in a construct the grammar has since retired is read once more without it, and marked (DS-1154)
   Files without = files;
@@ -60,24 +67,29 @@ LeftOut History::add(const std::string& revision, const std::string& title, cons
     if (took) marks += (marks.empty() ? "" : ", ") + retired.mark();
   }
   if (!marks.empty()) {
-    Workspace again = readOf(without, specs);
-    if (syntaxOf(again).empty()) {
+    workspace->reload(without, false);
+    if (syntaxOf(*workspace).empty()) {
       tick.read = marks;
       read_ = marks;
-      return append(std::move(tick), without, specs, std::move(again));
+      return append(std::move(tick), without, specs, std::move(workspace));
     }
   }
+  spare_ = std::move(workspace);  // read again for the next version
   why_ = why;
   if (line_) entries_.push_back({tick, -1, {}, 0, 0, why_});  // a gap in the chart, said why
   return LeftOut::Unread;
 }
 
-LeftOut History::append(Tick tick, const Files& files, const std::vector<std::string>& specs, Workspace workspace) {
+LeftOut History::append(Tick tick, const Files& files, const std::vector<std::string>& specs, std::unique_ptr<Workspace> read) {
   const std::string revision = tick.revision;
+  const Workspace& workspace = *read;
   hints_->add(workspace.model());
   drift::core::facts::FactBase facts;
   exporter::FactsExport(metamodel_).fill(workspace.model(), specs, facts);
-  if (!timeline_.append(revision, std::move(facts))) return LeftOut::Same;
+  if (!timeline_.append(revision, std::move(facts))) {
+    spare_ = std::move(read);
+    return LeftOut::Same;
+  }
   ticks_.push_back(std::move(tick));
   last_ = files;
   if (line_) {
@@ -89,8 +101,11 @@ LeftOut History::append(Tick tick, const Files& files, const std::vector<std::st
                           static_cast<std::int64_t>(before_->entityCount()), static_cast<std::int64_t>(workspace.entityCount()), ""});
       lineSteps_.push_back(step.json(last));
     }
-    before_ = std::make_unique<Workspace>(std::move(workspace));
+    spare_ = std::move(before_);  // the version before last: the next version is read over it
+    before_ = std::move(read);
+    return LeftOut::No;
   }
+  spare_ = std::move(read);
   return LeftOut::No;
 }
 

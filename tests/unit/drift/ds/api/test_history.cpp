@@ -46,6 +46,39 @@ TEST_F(TestHistory, ItIsWrittenAsTheLivesAndOneTickPerStep) {
   EXPECT_EQ(doc["lives"], nlohmann::json::parse(history.lives()));
 }
 
+/// A version is read over a workspace read before, so that the files it shares with it are not parsed again
+/// (DS-1247): each step of a long line is the step two versions read alone would make, whatever the workspace held,
+/// a file changed, added or removed, a version two back, one that did not read.
+TEST_F(TestHistory, AVersionReadOverAnotherIsTheStepItWouldBeReadAlone) {
+  const std::string pkg = "package shop {\n  module store {\n";
+  const drift::ds::api::Files v0{{"design/shop.ds", pkg + "    class Cart {\n    }\n  }\n}\n"},
+                                 {"design/till.ds", "package shop {\n  module till {\n    class Till {\n    }\n  }\n}\n"}};
+  const drift::ds::api::Files v1{{"design/shop.ds", pkg + "    class Cart {\n    }\n    class Basket {\n    }\n  }\n}\n"},
+                                 {"design/till.ds", "package shop {\n  module till {\n    class Till {\n    }\n  }\n}\n"},
+                                 {"design/pay.ds", "package shop {\n  module pay {\n    class Pay {\n    }\n  }\n}\n"}};
+  const drift::ds::api::Files broken{{"design/shop.ds", pkg}};
+  const drift::ds::api::Files v3{
+      {"design/shop.ds", pkg + "    class Cart {\n    }\n    class Basket {\n    }\n  }\n}\n"},
+      {"design/pay.ds", "package shop {\n  module pay {\n    class Pay {\n      - amount: int\n    }\n  }\n}\n"}};
+  drift::ds::api::History line(metamodel, 1, true);
+  line.add("r0", "first", "a", "2026-12-01", v0, {"design"});
+  line.add("r1", "basket, pay", "a", "2026-12-02", v1, {"design"});
+  EXPECT_EQ(drift::ds::api::LeftOut::Unread, line.add("r2", "broken", "a", "2026-12-03", broken, {"design"}));
+  line.add("r3", "no till", "a", "2026-12-04", v3, {"design"});
+  line.add("r4", "back", "a", "2026-12-05", v0, {"design"});
+  ASSERT_EQ(line.lineSteps().size(), 3u);
+  const auto alone = [&](const char* was, const drift::ds::api::Files& before, const char* r, const char* title, const char* date,
+                         const drift::ds::api::Files& after) {
+    drift::ds::api::History two(metamodel, 1, true);  // both read fresh: nothing read before either
+    two.add(was, "", "a", "", before, {"design"});
+    two.add(r, title, "a", date, after, {"design"});
+    return two.lineSteps().at(0);
+  };
+  EXPECT_EQ(line.lineSteps()[0], alone("r0", v0, "r1", "basket, pay", "2026-12-02", v1));
+  EXPECT_EQ(line.lineSteps()[1], alone("r1", v1, "r3", "no till", "2026-12-04", v3));
+  EXPECT_EQ(line.lineSteps()[2], alone("r3", v3, "r4", "back", "2026-12-05", v0));
+}
+
 /// A version written with a construct the grammar has retired reads without it and is a step marked so; one that does
 /// not read for another reason is still left out, said why (DS-1154).
 TEST_F(TestHistory, AVersionWithARetiredConstructReadsWithoutItMarked) {
