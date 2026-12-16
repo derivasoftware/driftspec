@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "drift/ds/api/History.hpp"
+#include "drift/ds/api/LineStep.hpp"
 #include "drift/ds/api/Workspace.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 
@@ -118,6 +119,31 @@ TEST_F(TestHistory, AFileRemovedIsDroppedByTheWorkspaceReadOverItAndReadAgainWhe
   for (const nlohmann::json& item : third["items"])
     EXPECT_EQ(item["key"].get<std::string>().find("till"), std::string::npos) << item["key"];
   EXPECT_EQ(changeOf(3, "shop@till::Till"), "added");  // v3 -> v4
+/// A line keeps each version's facts, print and hints from one step to the next instead of making them again
+/// (DS-1246): each step is the one the two versions' workspaces make, overlaid afresh, even when a version equal to the
+/// last or one that does not read comes between.
+TEST_F(TestHistory, AStepIsWhatTheTwoVersionsMakeOverlaidAfresh) {
+  const auto files = [](const std::string& classes) { return shop(classes); };
+  const std::string cart = "    class Cart {\n    }\n", till = "    class Till {\n    }\n", pay = "    class Pay {\n    }\n";
+  drift::ds::api::History line(metamodel, 1, true);
+  line.add("r0", "first", "a", "2026-12-01", files(cart), {"design"});
+  line.add("r1", "a till", "a", "2026-12-02", files(cart + till), {"design"});
+  EXPECT_EQ(drift::ds::api::LeftOut::Same, line.add("r2", "same", "a", "2026-12-03", files(cart + till), {"design"}));
+  EXPECT_EQ(drift::ds::api::LeftOut::Unread,
+            line.add("r3", "broken", "a", "2026-12-04", {{"design/shop.ds", "package shop {\n"}}, {"design"}));
+  line.add("r4", "cart to pay", "a", "2026-12-05", files(till + pay), {"design"});
+  ASSERT_EQ(line.lineSteps().size(), 2u);
+  const auto afresh = [&](const std::string& was, const std::string& before, const drift::ds::api::Tick& tick, const std::string& after) {
+    const auto a =
+        drift::ds::api::Workspace::madeFor(metamodel, files(before), drift::ds::api::Output::Model, "", 1, "design", "", {"design"});
+    const auto b =
+        drift::ds::api::Workspace::madeFor(metamodel, files(after), drift::ds::api::Output::Model, "", 1, "design", "", {"design"});
+    const auto overlay = b.overlayFrom(a, was, tick.revision);  // kept: a LineStep reads the overlay it is lent
+    const drift::ds::api::LineStep step(a, b, overlay, line.boxKinds());
+    return step.json(tick);
+  };
+  EXPECT_EQ(line.lineSteps()[0], afresh("r0", cart, {"r1", "a till", "a", "2026-12-02", 0, "", ""}, cart + till));
+  EXPECT_EQ(line.lineSteps()[1], afresh("r1", cart + till, {"r4", "cart to pay", "a", "2026-12-05", 0, "", ""}, till + pay));
 }
 
 /// A version written with a construct the grammar has retired reads without it and is a step marked so; one that does

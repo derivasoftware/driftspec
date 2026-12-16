@@ -103,13 +103,29 @@ Comparison Workspace::compared(const Workspace& before) const {
 
 drift::core::viewer::DeltaOverlay Workspace::overlayFrom(const Workspace& before, const std::string& beforeName,
                                                          const std::string& afterName) const {
-  const Comparison c = compared(before);
+  drift::core::facts::FactBase was;
+  drift::core::facts::FactBase now;
+  exporter::FactsExport(before.metamodel_).fill(before.model_, before.specs_, was);
+  exporter::FactsExport(metamodel_).fill(model_, specs_, now);
+  exporter::MatchHints hints;
+  hints.add(before.model_);
+  hints.add(model_);
+  return overlayOf(*executor_, hints, was, drift::core::delta::Print(was), now, drift::core::delta::Print(now), beforeName, afterName);
+}
+
+drift::core::viewer::DeltaOverlay Workspace::overlayOf(const drift::core::exec::IExecutor& executor,
+                                                       const drift::core::delta::IMatchHints& hints,
+                                                       const drift::core::facts::FactBase& was, const drift::core::delta::Print& wasPrint,
+                                                       const drift::core::facts::FactBase& now, const drift::core::delta::Print& nowPrint,
+                                                       const std::string& beforeName, const std::string& afterName) {
+  const drift::core::delta::Correspondence pairs = drift::core::delta::Ladder(executor, hints).match(was, now);
+  const drift::core::delta::ModelDelta delta = drift::core::delta::Print::diff(wasPrint, nowPrint, pairs);
   drift::core::delta::Tick from;
   from.revision = beforeName;
   drift::core::delta::Tick to;
   to.revision = afterName;
   // "@name": the field ds's FactsExport writes an entity's name in, never one of a rename's changed fields
-  return drift::core::viewer::DeltaOverlay::of(c.was, c.now, c.delta, &c.pairs, std::move(from), std::move(to), "@name");
+  return drift::core::viewer::DeltaOverlay::of(was, now, delta, &pairs, std::move(from), std::move(to), "@name");
 }
 
 std::string Workspace::changesFrom(const Workspace& before, const std::string& beforeName, const std::string& afterName) const {

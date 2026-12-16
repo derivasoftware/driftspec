@@ -24,7 +24,8 @@ History::History(const model::Metamodel& metamodel, std::size_t jobs, bool line)
       hints_(exporter::HintsFactory::of()),
       ladder_(*executor_, hints_->asked()),
       timeline_(ladder_),
-      line_(line) {}
+      line_(line),
+      lineHints_(exporter::HintsFactory::of()) {}
 
 std::string History::syntaxOf(const Workspace& workspace) {
   for (const auto& finding : workspace.model().findings())
@@ -86,6 +87,9 @@ LeftOut History::append(Tick tick, const Files& files, const std::vector<std::st
   hints_->add(workspace.model());
   drift::core::facts::FactBase facts;
   exporter::FactsExport(metamodel_).fill(workspace.model(), specs, facts);
+  // with the line, a version's facts are read again by its own step and by the next one: copied before the timeline
+  // takes them, not filled again (DS-1246)
+  std::unique_ptr<drift::core::facts::FactBase> now = line_ ? std::make_unique<drift::core::facts::FactBase>(facts) : nullptr;
   if (!timeline_.append(revision, std::move(facts))) {
     spare_ = std::move(read);
     return LeftOut::Same;
@@ -93,14 +97,19 @@ LeftOut History::append(Tick tick, const Files& files, const std::vector<std::st
   ticks_.push_back(std::move(tick));
   last_ = files;
   if (line_) {
+    lineHints_->add(workspace.model());  // they now hold the version before and this one: ds's hints keep two
+    auto print = std::make_unique<drift::core::delta::Print>(*now);
     if (before_) {  // what this step changed, read while the version before is at hand (DS-1153)
-      const auto overlay = workspace.overlayFrom(*before_, ticks_[ticks_.size() - 2].revision, revision);
+      const auto overlay = Workspace::overlayOf(*executor_, lineHints_->asked(), *beforeFacts_, *beforePrint_, *now, *print,
+                                                ticks_[ticks_.size() - 2].revision, revision);
       const LineStep step(*before_, workspace, overlay, boxKinds());
       const Tick& last = ticks_.back();
       entries_.push_back({last, static_cast<std::int64_t>(lineSteps_.size()), step.counts(),
                           static_cast<std::int64_t>(before_->entityCount()), static_cast<std::int64_t>(workspace.entityCount()), ""});
       lineSteps_.push_back(step.json(last));
     }
+    beforeFacts_ = std::move(now);
+    beforePrint_ = std::move(print);
     spare_ = std::move(before_);  // the version before last: the next version is read over it
     before_ = std::move(read);
     return LeftOut::No;
