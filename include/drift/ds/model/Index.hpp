@@ -72,6 +72,9 @@ class Index {
   /// The view is valid while the walk lasts, which changes nothing in the model.
   void visitAll(const std::function<void(const Relation&)>& visit) const;
   void visitOfKind(const std::string& kind, const std::function<void(const Relation&)>& visit) const;
+  /// The relations that leave `id`, in the order stated, read in place as `from` answers them copied: for a check that
+  /// only looks at them (DS-1230, CST-00030-1). Valid while the walk lasts.
+  void visitFrom(const std::string& id, const std::function<void(const Relation&)>& visit) const;
   /// How many relations the model states.
   std::size_t count() const;
   /// The identities declared in `scope` (their scope is that one), expected ones included, by identity.

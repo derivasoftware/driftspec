@@ -129,9 +129,9 @@ void BehaviourTyping::couple(const model::Entity& sequence, const model::Entity&
   const std::string home = cls ? cls->scope : subject->scope;
   if (type.scope == home || (cls && type.id == cls->id)) return;  // inside the module: cohesion, not coupling
   const std::string kind = transient ? "couples-transient" : "couples-structural";
-  for (const auto& r : model_->index().from(sequence.id)) {
-    if (r.kind == kind && r.to == type.id) return;
-  }
+  bool coupled = false;  // read in place, not copied (DS-1230); the model changes only after the walk
+  model_->index().visitFrom(sequence.id, [&](const model::Relation& r) { coupled = coupled || (r.kind == kind && r.to == type.id); });
+  if (coupled) return;
   model_->relate({kind, sequence.id, type.id, sequence.location, ""});
 }
 

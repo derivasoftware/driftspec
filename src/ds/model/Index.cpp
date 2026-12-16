@@ -105,6 +105,12 @@ void Index::visitOfKind(const std::string& kind, const std::function<void(const 
   for (const std::size_t position : found->second) visit(model_.relations_[position]);
 }
 
+void Index::visitFrom(const std::string& id, const std::function<void(const Relation&)>& visit) const {
+  const auto found = model_.indexed_.from.find(id);
+  if (found == model_.indexed_.from.end()) return;
+  for (const std::size_t position : found->second) visit(model_.relations_[position]);
+}
+
 std::size_t Index::count() const { return model_.relations_.size(); }
 
 std::vector<std::string> Index::members(const std::string& scope) const { return model_.indexed_.declared.members(scope); }
