@@ -146,7 +146,7 @@ endif()
 # clear of the boxes (DS-1112). v0.2.115 adds only RELEASING.md to v0.2.114.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  3008e3448a17a65d7d7494b565c0da2808b06d7a)
+  13130de6b3764c73c5f3a1911432ff61cbc219c4)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
