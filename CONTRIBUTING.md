@@ -10,6 +10,9 @@ For anything larger than a fix, open an issue first and say what you want to cha
 The language changes slowly on purpose: a new word or a new rule is decided before it is
 written, so that nobody's design breaks for something that may not stay.
 
+The drift family's architecture (engine, generated domains, what each tool lends the core) is in
+driftdomain's `design/hld.ds`; read it before changing the engine or a domain.
+
 ## Building and testing
 
 ```bash

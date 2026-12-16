@@ -303,7 +303,7 @@ module ds {
       - static paramRecords(params: std::vector<model::Param>, out_sink: driftcore@drift@core::emit::ISink) -> void   // beside the params text (DS-1053)
       - static machineTransitions(transitions: std::vector<model::WrittenTransition>, out_sink: driftcore@drift@core::emit::ISink) -> void   // as records (DS-384)
       - static machineRules(rules: std::vector<model::WrittenRule>, out_sink: driftcore@drift@core::emit::ISink) -> void
-      - static clauses(formula: model::Formula, out_sink: driftcore@drift@core::emit::ISink) -> void   // one record per clause line (DS-1019)
+      - static clauses(formula: driftcore@drift@core::rules::Formula, out_sink: driftcore@drift@core::emit::ISink) -> void   // one record per clause line (DS-1019)
       + findings(findings: std::vector<driftcore@drift@core::finding::Finding>, out_sink: driftcore@drift@core::emit::ISink) -> void   // public for ds delta changes (DS-1099)
       - static breaches(model: model::Model, out_sink: driftcore@drift@core::emit::ISink) -> void
       - kindNames(kinds: std::vector<model::Kind>, out_sink: driftcore@drift@core::emit::ISink) -> void
@@ -319,6 +319,7 @@ module ds {
       @requirement REQ-01307-1
       - refs metamodel_: model::Metamodel     // what each kind, relation and field is
       + kCaptures: char*                      // the relation kind a capture is written under, not contains (DS-1205)
+      + static words() -> driftcore@drift@core::rules::FactWords   // its words by role, as the core's rules read them (DS-1201 T3)
       + FactsExport(metamodel: model::Metamodel)
       + fill(model: model::Model, roots: std::vector<std::string>, out_facts: driftcore@drift@core::facts::FactBase) -> void
       + fill(model: model::Model, roots: std::vector<std::string>, out_facts: driftcore@drift@core::facts::FactBase, engine: std::string) -> void {

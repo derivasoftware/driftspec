@@ -1,0 +1,4 @@
+manual using  # the using chapter gains "What changed: the Delta tab and ds delta" (DS-1213)
+manual using --json  # the same chapter, as JSON
+manual skill  # the skill is made from the manual, so it carries the new section
+manual skill --json  # the same skill, as JSON

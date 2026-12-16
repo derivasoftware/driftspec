@@ -46,7 +46,7 @@ class JsonExport {
   /// A rule's or a definition's clauses, one record per line written, in the order its fields join them (DS-1019):
   /// its key (for, where, holds, never, if), the line's place and the place of each part, a range of for or a literal
   /// of the others: where ds places a finding about it, so another reader of the rule places its own there too.
-  static void clauses(const model::Formula& formula, drift::core::emit::ISink& out_sink);
+  static void clauses(const drift::core::rules::Formula& formula, drift::core::emit::ISink& out_sink);
   /// What breaks each rule, structured (DS-108): its bindings, its witness and where.
   static void breaches(const model::Model& model, drift::core::emit::ISink& out_sink);
   /// The names of kinds, in the order given.
