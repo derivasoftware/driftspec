@@ -14,7 +14,7 @@
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
-#include "drift/ds/query/Pattern.hpp"
+#include "drift/ds/query/ModelPattern.hpp"
 #include "drift/ds/query/Query.hpp"
 
 namespace {
@@ -212,7 +212,7 @@ TEST_F(TestQuery, TheEntitiesOfAPatternAreAllItTakesAtAnyDepth) {
   EXPECT_FALSE(names(level, "iris@projection::Projection"));
   EXPECT_GT(deep.size(), level.size());
   // what it takes is what a diagram's include takes
-  const drift::ds::query::Pattern pattern(model, "iris@projection::*");
+  const drift::ds::query::ModelPattern pattern(model, "iris@projection::*");
   for (const auto& a : query.ask("entities", "iris@projection::*")) EXPECT_TRUE(pattern.takes(*model.find(a.id))) << a.id;
   // a pattern that takes nothing is said, as a scope the model does not declare is
   EXPECT_EQ(query.ask("entities", "nope@*").front().kind, "error");
