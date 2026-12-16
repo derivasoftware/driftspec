@@ -409,6 +409,7 @@ package driftspec {
   constraint CST-01620-1 {
     status: draft
     category: process
+    bok: BOK-00006-1
     title: Every merge request shall show each approved artefact whose design it changes under the same revision
     text:
       CI's revision-stale job compares design/ as committed at the merge request's merge-base with its head, by ds

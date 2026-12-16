@@ -188,6 +188,7 @@ module ds {
       tags: model, index
       status: approved
       category: design
+      bok: BOK-00006-1
       title: Every reader of the model shall meet its entities in the order of their identities, whatever lookup the model keeps
       text:
         Iterating the model's entities yields them ordered by identity, whatever order they were declared in and
