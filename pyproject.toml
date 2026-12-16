@@ -81,6 +81,8 @@ extend-ignore = ["E501"]
 "tools/revision_stale.py" = ["N818"]
 
 [tool.ruff.format]
+# Over 500 lines at 88 columns (W-MODULE-TOO-LARGE): formatted once DS-1262 splits them; ruff check still runs on them
+exclude = ["python/driftspec/__init__.py", "python/driftspec/lsp.py"]
 quote-style = "double"
 indent-style = "space"
 

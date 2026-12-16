@@ -43,9 +43,8 @@ class Typing:
     it, each relation the domain holds as a ref as the ids that ref names."""
 
     # ds's kind keyword is the last word of the domain's kind: method is driftspec:structure.members.method
-    CLASSES: dict[
-        str, type[DomainEntity]
-    ] = {}  # filled below, by keyword(), refusing two kinds of one last word
+    # filled below, by keyword(), refusing two kinds of one last word
+    CLASSES: dict[str, type[DomainEntity]] = {}
     # the kinds whose written name a field of the domain holds (driftdomain's mapping, written_name)
     WRITTEN = {"method": "label", "step": "label"}
     VISIBILITY = {

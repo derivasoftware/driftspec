@@ -45,26 +45,16 @@ LOCAL = re.compile(r"^\s*local\s+(\w+)\s*:")
 # the frames a sequence holds: a block of one of them is still inside the sequence
 FRAME = re.compile(r"^\s*(?:\}\s*)?(?:opt|alt|else|loop|attempt|group|on)\b")
 # The relation each annotation makes: what it may name is what the metamodel says that relation goes to.
-ANNOTATIONS = {
-    "requirement": "satisfies",
-    "refines": "refines",
-    "constraint": "constrained-by",
-    "interface": "realises",
-    "consumes": "consumes",
-    "verification": "exercised-by",
-}
+ANNOTATIONS = {"requirement": "satisfies", "refines": "refines", "constraint": "constrained-by", "interface": "realises",
+               "consumes": "consumes", "verification": "exercised-by"}
 
 # How long an edit waits for the next before the design is checked again (DS-628): typing checks once per pause.
 DEBOUNCE = 0.15
 
 # What an editor shows a finding as, read from the severity table (DS-386): each severity by its editor mapping, so
 # no severity is named here; the words on the right are the protocol's own.
-EDITOR = {
-    "error": lsp.DiagnosticSeverity.Error,
-    "warning": lsp.DiagnosticSeverity.Warning,
-    "information": lsp.DiagnosticSeverity.Information,
-    "hint": lsp.DiagnosticSeverity.Hint,
-}
+EDITOR = {"error": lsp.DiagnosticSeverity.Error, "warning": lsp.DiagnosticSeverity.Warning,
+          "information": lsp.DiagnosticSeverity.Information, "hint": lsp.DiagnosticSeverity.Hint}
 SEVERITY = {s["name"]: EDITOR[s["editor"]] for s in driftspec.severities()}
 
 
@@ -72,23 +62,10 @@ class Kinds:
     """The editor's own words for the kinds (DS-422): the symbol each is listed as and the fields hover says. What a
     kind is part of is the metamodel's (DS-427, Model.category_of), and a test holds every kind named to the metamodel."""
 
-    SYMBOL = {
-        "package": lsp.SymbolKind.Package,
-        "module": lsp.SymbolKind.Module,
-        "class": lsp.SymbolKind.Class,
-        "function": lsp.SymbolKind.Function,
-        "method": lsp.SymbolKind.Method,
-        "interface": lsp.SymbolKind.Interface,
-        "requirement": lsp.SymbolKind.Key,
-        "usecase": lsp.SymbolKind.Event,
-    }
-    HOVER = (
-        "title",
-        "params",
-        "returns",
-        "type",
-        "status",
-    )  # the fields hover says, in this order
+    SYMBOL = {"package": lsp.SymbolKind.Package, "module": lsp.SymbolKind.Module, "class": lsp.SymbolKind.Class,
+              "function": lsp.SymbolKind.Function, "method": lsp.SymbolKind.Method, "interface": lsp.SymbolKind.Interface,
+              "requirement": lsp.SymbolKind.Key, "usecase": lsp.SymbolKind.Event}
+    HOVER = ("title", "params", "returns", "type", "status")  # the fields hover says, in this order
 
     @classmethod
     def named(cls) -> set[str]:
@@ -113,9 +90,7 @@ def path_of(uri: str) -> str:
     if on_windows_drive(uri):
         return os.path.realpath(uri) if os.name == "nt" else uri
     path = urlparse(uri).path
-    if on_windows_drive(
-        path[1:]
-    ):  # file:///C:/work/a.ds: the drive follows the path's first /, by Windows' rule
+    if on_windows_drive(path[1:]):  # file:///C:/work/a.ds: the drive follows the path's first /, by Windows' rule
         windows = nturl2path.url2pathname(path)
         return os.path.realpath(windows) if os.name == "nt" else windows
     return os.path.realpath(unquote(path))
@@ -123,9 +98,7 @@ def path_of(uri: str) -> str:
 
 def uri_of(path: str) -> str:
     if on_windows_drive(path):
-        return "file:" + nturl2path.pathname2url(
-            path
-        )  # file:///C:/work/a.ds, by Windows' rule
+        return "file:" + nturl2path.pathname2url(path)  # file:///C:/work/a.ds, by Windows' rule
     return "file://" + os.path.abspath(path) if on_disk(path) else path
 
 
@@ -156,10 +129,7 @@ def range_of(location: driftspec.Location, source: str | bytes) -> lsp.Range:
     def chars(at: int) -> int:
         return len(raw[:at].decode("utf-8", "replace")) + max(at - len(raw), 0)
 
-    return lsp.Range(
-        lsp.Position(line, chars(start)),
-        lsp.Position(line, max(chars(end), chars(start) + 1)),
-    )
+    return lsp.Range(lsp.Position(line, chars(start)), lsp.Position(line, max(chars(end), chars(start) + 1)))
 
 
 def is_index(value) -> bool:
@@ -169,9 +139,7 @@ def is_index(value) -> bool:
 
 def optional(rest: tuple) -> tuple[int, str]:
     """The width to draw at and the word the editor sees under the cursor, from what pygls passes on."""
-    width = (
-        int(rest[0]) if len(rest) > 0 and rest[0] else 0
-    )  # DesignServer.command has checked it is a number
+    width = int(rest[0]) if len(rest) > 0 and rest[0] else 0  # DesignServer.command has checked it is a number
     typed = str(rest[1]) if len(rest) > 1 and rest[1] else ""
     return width, typed
 
@@ -183,10 +151,8 @@ class Editor:
     def __init__(self, root: str):
         self.root: str = root
         self.workspace: driftspec.Workspace | None = None
-        self.model: driftspec.Model | None = (
-            None  # the version's model, read when a request asks
-        )
-        self.published: set[str] = set()  # the files that carry diagnostics
+        self.model: driftspec.Model | None = None  # the version's model, read when a request asks
+        self.published: set[str] = set()           # the files that carry diagnostics
 
     def files(self, ls: LanguageServer) -> dict[str, str | bytes]:
         """The design's files, the buffers on top: unsaved text is what is checked. A buffer that is no file is a design
@@ -194,15 +160,8 @@ class Editor:
         if not on_disk(self.root):
             doc = ls.workspace.text_documents.get(self.root)
             return {self.root: doc.source} if doc else {}
-        files = {
-            os.path.realpath(p): text for p, text in driftspec.read(self.root).items()
-        }
-        for (
-            uri,
-            doc,
-        ) in (
-            ls.workspace.text_documents.items()
-        ):  # the buffers, saved or not, win over the disk
+        files = {os.path.realpath(p): text for p, text in driftspec.read(self.root).items()}
+        for uri, doc in ls.workspace.text_documents.items():  # the buffers, saved or not, win over the disk
             path = path_of(uri)
             if path.endswith(".ds") and path.startswith(self.root + os.sep):
                 files[path] = doc.source
@@ -213,13 +172,9 @@ class Editor:
         the model the requests read is read again only when one asks."""
         files = self.files(ls)
         if self.workspace is not None:
-            self.workspace.reload(
-                files, delta=False
-            )  # the editor reads the report, not the delta (REQ-01409-2)
+            self.workspace.reload(files, delta=False)  # the editor reads the report, not the delta (REQ-01409-2)
         else:
-            self.workspace = driftspec.Workspace(
-                files
-            )  # kept: the findings, the drawings and the viewer ask it
+            self.workspace = driftspec.Workspace(files)  # kept: the findings, the drawings and the viewer ask it
         self.model = None
         by_file: dict[str, list[lsp.Diagnostic]] = {path: [] for path in files}
         for f in self.workspace.report().findings:
@@ -234,14 +189,8 @@ class Editor:
                     data={"subject": f.subject} if f.subject else None,
                 )
             )
-        for path in (
-            set(by_file) | self.published
-        ):  # a file that is clean now is cleared
-            ls.text_document_publish_diagnostics(
-                lsp.PublishDiagnosticsParams(
-                    uri=uri_of(path), diagnostics=by_file.get(path, [])
-                )
-            )
+        for path in set(by_file) | self.published:  # a file that is clean now is cleared
+            ls.text_document_publish_diagnostics(lsp.PublishDiagnosticsParams(uri=uri_of(path), diagnostics=by_file.get(path, [])))
         self.published = {p for p, d in by_file.items() if d}
 
     def typed(self) -> driftspec.Model:
@@ -270,38 +219,25 @@ class Editor:
         if not candidates:
             return None
         best = max(candidates, key=lambda e: (e.location.line, e.location.column))
-        while (
-            model.laid_out(best.kind) and best.scope in model.entities
-        ):  # a message, a frame: its sequence
+        while model.laid_out(best.kind) and best.scope in model.entities:  # a message, a frame: its sequence
             best = model.entities[best.scope]
         if best.kind == "sequence":  # a sequence draws through its subject
-            subject = model.find(best.fields.get("subject", "")) or model.find(
-                best.scope
-            )
+            subject = model.find(best.fields.get("subject", "")) or model.find(best.scope)
             return subject or best
         return best
 
     def annotated_by(self, word: str) -> list[driftspec.Entity]:
         """What an annotation may name: the entities of the kinds its relation goes to."""
         model = self.typed()
-        kinds = {
-            k
-            for r in model.metamodel.get("relations", [])
-            if r["kind"] == ANNOTATIONS.get(word)
-            for k in r["to"]
-        }
-        return [
-            e for e in model.entities.values() if e.kind in kinds and not e.expected
-        ]
+        kinds = {k for r in model.metamodel.get("relations", []) if r["kind"] == ANNOTATIONS.get(word) for k in r["to"]}
+        return [e for e in model.entities.values() if e.kind in kinds and not e.expected]
 
     def receivers(self, lines: list[str], line: int) -> list[tuple[str, str]]:
         """Who a message of the sequence a line is in can go to, each with what it is: its locals, the parameters of
         its subject, the attributes and the methods of its subject's class, and the functions beside it."""
         out: list[tuple[str, str]] = []
         subject = None
-        depth = (
-            0  # blocks closed below, walking up: what they hold is not around the line
-        )
+        depth = 0  # blocks closed below, walking up: what they hold is not around the line
         for text in reversed(lines[:line]):
             if m := LOCAL.match(text):
                 out.append((m.group(1), "local"))
@@ -317,74 +253,40 @@ class Editor:
             depth = 0
         if subject is None:
             return []
-        out += [
-            (name, "parameter")
-            for name in re.findall(
-                r"(\w+)\s*:(?!:)", str(subject.fields.get("params", ""))
-            )
-        ]
+        out += [(name, "parameter") for name in re.findall(r"(\w+)\s*:(?!:)", str(subject.fields.get("params", "")))]
         model = self.typed()
-        holder = (
-            subject if subject.kind == "class" else model.entities.get(subject.scope)
-        )
+        holder = subject if subject.kind == "class" else model.entities.get(subject.scope)
         if holder is not None:
-            out += [
-                (e.name, e.kind)
-                for e in model.entities.values()
-                if e.scope == holder.id
-                and e.kind in ("attribute", "method", "function")
-            ]
+            out += [(e.name, e.kind) for e in model.entities.values()
+                    if e.scope == holder.id and e.kind in ("attribute", "method", "function")]
         return list(dict.fromkeys(out))
 
     def subject_of(self, word: str) -> tuple[str, str]:
         """('diagram', name) when the word names a diagram, ('entity', id) when it names an entity, or ('', '')."""
         model = self.typed()
-        if (
-            model.find("diagram:" + word)
-            or model.find(word)
-            and model.find(word).kind == "diagram"
-        ):
+        if model.find("diagram:" + word) or model.find(word) and model.find(word).kind == "diagram":
             return "diagram", word.removeprefix("diagram:")
         found = self.entities_for(word)
         return ("entity", found[0].id) if found else ("", "")
 
-    def with_focus(
-        self, files: dict[str, str | bytes], identity: str
-    ) -> tuple[dict[str, str | bytes], str]:
+    def with_focus(self, files: dict[str, str | bytes], identity: str) -> tuple[dict[str, str | bytes], str]:
         """The workspace with a diagram of one entity and what it relates to, written on the fly; a member is drawn
         as the class it belongs to."""
         model = self.typed()
         entity = model.find(identity)
-        if (
-            entity
-        ):  # a member, an outcome, a rule in a member: drawn as what holds it (DS-122)
+        if entity:  # a member, an outcome, a rule in a member: drawn as what holds it (DS-122)
             entity = model.owner(entity)
             identity = entity.id
-        if (
-            entity and model.category_of(entity.kind) == "logic"
-        ):  # a state: drawn as its subject; a rule, in its box
-            subject = next(
-                (
-                    r.target
-                    for r in model.relations_of(entity.id)
-                    if r.source == entity.id and r.kind == "behaviour-of"
-                ),
-                "",
-            )
+        if entity and model.category_of(entity.kind) == "logic":  # a state: drawn as its subject; a rule, in its box
+            subject = next((r.target for r in model.relations_of(entity.id) if r.source == entity.id and r.kind == "behaviour-of"), "")
             held = model.find(subject) or model.entities.get(entity.scope)
             if held:
                 entity = model.owner(held)
                 identity = entity.id
-        kind = (
-            "requirement"
-            if entity and model.category_of(entity.kind) == "artefact"
-            else "class"
-        )
+        kind = "requirement" if entity and model.category_of(entity.kind) == "artefact" else "class"
         name = "__Focus"
         files = dict(files)
-        files["__focus__.ds"] = (
-            f"diagram {name} {{\n  kind: {kind}\n  include: {identity}\n  neighbours: 1\n}}\n"
-        )
+        files["__focus__.ds"] = f"diagram {name} {{\n  kind: {kind}\n  include: {identity}\n  neighbours: 1\n}}\n"
         return files, name
 
 
@@ -395,9 +297,7 @@ class DesignServer:
     def __init__(self):
         self.ls = LanguageServer("driftspec-lsp", driftspec.__version__)
         self.editors: dict[str, Editor] = {}  # every design open, by its folder
-        self.pending: dict[
-            str, asyncio.TimerHandle
-        ] = {}  # the check an edit waits on, by design (DS-628)
+        self.pending: dict[str, asyncio.TimerHandle] = {}  # the check an edit waits on, by design (DS-628)
         for feature in (lsp.TEXT_DOCUMENT_DID_OPEN, lsp.TEXT_DOCUMENT_DID_SAVE):
             self.ls.feature(feature)(self.handler(self.changed))
         self.ls.feature(lsp.TEXT_DOCUMENT_DID_CLOSE)(self.handler(self.closed))
@@ -414,7 +314,6 @@ class DesignServer:
     def handler(feature):
         """A feature as pygls registers it: a function of its own (pygls marks what it registers), taking the server
         and the request's parameters."""
-
         def handle(ls: LanguageServer, params):
             return feature(ls, params)
 
@@ -424,21 +323,12 @@ class DesignServer:
     def command(name: str, feature):
         """A command as pygls registers it: a function of its own, taking the server and the command's arguments. One
         sent without its place is told what it takes (DS-821)."""
-
         def run(ls: LanguageServer, *args):
-            if (
-                len(args) < 3
-                or not isinstance(args[0], str)
-                or not all(is_index(a) for a in args[1:3])
-            ):
-                raise JsonRpcInvalidParams(
-                    f"{name} takes [uri, line, character], then a width and a word if you like; "
-                    "line and character are whole numbers counted from 0"
-                )
+            if len(args) < 3 or not isinstance(args[0], str) or not all(is_index(a) for a in args[1:3]):
+                raise JsonRpcInvalidParams(f"{name} takes [uri, line, character], then a width and a word if you like; "
+                                           "line and character are whole numbers counted from 0")
             if len(args) > 3 and args[3] and not is_index(args[3]):
-                raise JsonRpcInvalidParams(
-                    f"{name}: the width is a whole number, or 0 for none"
-                )
+                raise JsonRpcInvalidParams(f"{name}: the width is a whole number, or 0 for none")
             return feature(ls, *args)
 
         return run
@@ -477,34 +367,17 @@ class DesignServer:
                 return m.group(0)
         return ""
 
-    def subject_at(
-        self,
-        ls: LanguageServer,
-        editor: Editor,
-        uri: str,
-        line: int,
-        character: int,
-        typed: str = "",
-    ) -> tuple[str, str]:
+    def subject_at(self, ls: LanguageServer, editor: Editor, uri: str, line: int, character: int, typed: str = "") -> tuple[str, str]:
         """('diagram', name) for a diagram under the cursor, ('entity', id) for an entity, or ('', word). The editor may
         send the word it sees under the cursor too: it is tried when the position finds nothing (a column counted in
         bytes against one counted in characters, past an accent or an arrow)."""
-        for word in (
-            self.word_at(ls, uri, lsp.Position(line, character)),
-            WORD.search(typed or "") and WORD.search(typed).group(0) or "",
-        ):
+        for word in (self.word_at(ls, uri, lsp.Position(line, character)), WORD.search(typed or "") and WORD.search(typed).group(0) or ""):
             what, name = editor.subject_of(word)
             if what:
                 return what, name
-        inside = editor.enclosing(
-            path_of(uri), line
-        )  # no name under the cursor: what it is written in
+        inside = editor.enclosing(path_of(uri), line)  # no name under the cursor: what it is written in
         if inside:
-            return (
-                ("diagram", inside.name)
-                if inside.kind == "diagram"
-                else ("entity", inside.id)
-            )
+            return ("diagram", inside.name) if inside.kind == "diagram" else ("entity", inside.id)
         return "", self.word_at(ls, uri, lsp.Position(line, character)) or typed
 
     # ---- the features
@@ -536,45 +409,26 @@ class DesignServer:
         if ws in self.pending:
             self.pending.pop(ws).cancel()
         if self.editors.pop(ws, None) is not None:
-            ls.text_document_publish_diagnostics(
-                lsp.PublishDiagnosticsParams(uri=ws, diagnostics=[])
-            )
+            ls.text_document_publish_diagnostics(lsp.PublishDiagnosticsParams(uri=ws, diagnostics=[]))
 
-    def definition(
-        self, ls: LanguageServer, params: lsp.DefinitionParams
-    ) -> list[lsp.Location]:
+    def definition(self, ls: LanguageServer, params: lsp.DefinitionParams) -> list[lsp.Location]:
         editor = self.editor_of(ls, params.text_document.uri)
-        return [
-            location_of(e)
-            for e in editor.entities_for(
-                self.word_at(ls, params.text_document.uri, params.position)
-            )
-        ]
+        return [location_of(e) for e in editor.entities_for(self.word_at(ls, params.text_document.uri, params.position))]
 
-    def references(
-        self, ls: LanguageServer, params: lsp.ReferenceParams
-    ) -> list[lsp.Location]:
+    def references(self, ls: LanguageServer, params: lsp.ReferenceParams) -> list[lsp.Location]:
         editor = self.editor_of(ls, params.text_document.uri)
         model = editor.typed()
         out = []
-        for e in editor.entities_for(
-            self.word_at(ls, params.text_document.uri, params.position)
-        ):
+        for e in editor.entities_for(self.word_at(ls, params.text_document.uri, params.position)):
             for r in model.relations_of(e.id):
                 if r.target == e.id and r.kind != "contains" and r.location.file:
-                    p = lsp.Position(
-                        max(r.location.line - 1, 0), max(r.location.column - 1, 0)
-                    )
-                    out.append(
-                        lsp.Location(uri=uri_of(r.location.file), range=lsp.Range(p, p))
-                    )
+                    p = lsp.Position(max(r.location.line - 1, 0), max(r.location.column - 1, 0))
+                    out.append(lsp.Location(uri=uri_of(r.location.file), range=lsp.Range(p, p)))
         return out
 
     def hover(self, ls: LanguageServer, params: lsp.HoverParams) -> lsp.Hover | None:
         editor = self.editor_of(ls, params.text_document.uri)
-        found = editor.entities_for(
-            self.word_at(ls, params.text_document.uri, params.position)
-        )
+        found = editor.entities_for(self.word_at(ls, params.text_document.uri, params.position))
         if not found:
             return None
         parts = []
@@ -585,60 +439,29 @@ class DesignServer:
                 if e.fields.get(key):
                     lines.append(f"{key}: {e.fields[key]}")
             # its own problems, wherever they are written: the findings whose subject it is (DS-488)
-            own = [
-                f
-                for f in (report.findings + report.coverage if report else [])
-                if f.subject == e.id
-            ]
+            own = [f for f in (report.findings + report.coverage if report else []) if f.subject == e.id]
             for f in own[:5]:
                 lines.append(f"`{f.code}` {f.message}")
             if len(own) > 5:
                 lines.append(f"and {len(own) - 5} more")
             parts.append("  \n".join(lines))
-        return lsp.Hover(
-            contents=lsp.MarkupContent(
-                kind=lsp.MarkupKind.Markdown, value="\n\n---\n\n".join(parts)
-            )
-        )
+        return lsp.Hover(contents=lsp.MarkupContent(kind=lsp.MarkupKind.Markdown, value="\n\n---\n\n".join(parts)))
 
-    def completion(
-        self, ls: LanguageServer, params: lsp.CompletionParams
-    ) -> lsp.CompletionList:
+    def completion(self, ls: LanguageServer, params: lsp.CompletionParams) -> lsp.CompletionList:
         editor = self.editor_of(ls, params.text_document.uri)
         doc = ls.workspace.get_text_document(params.text_document.uri)
-        line = (
-            doc.lines[params.position.line]
-            if params.position.line < len(doc.lines)
-            else ""
-        )
-        before = line[: params.position.character]
+        line = doc.lines[params.position.line] if params.position.line < len(doc.lines) else ""
+        before = line[:params.position.character]
         if (m := ANNOTATED.search(before)) and m.group(1) in ANNOTATIONS:
-            return lsp.CompletionList(
-                is_incomplete=False,
-                items=[
-                    lsp.CompletionItem(
-                        label=e.name, kind=lsp.CompletionItemKind.Class, detail=e.kind
-                    )
-                    for e in editor.annotated_by(m.group(1))
-                ],
-            )
-        if SENT.match(before) and (
-            found := editor.receivers(doc.lines, params.position.line)
-        ):
-            return lsp.CompletionList(
-                is_incomplete=False,
-                items=[
-                    lsp.CompletionItem(
-                        label=name, kind=lsp.CompletionItemKind.Variable, detail=what
-                    )
-                    for name, what in found
-                ],
-            )
+            return lsp.CompletionList(is_incomplete=False, items=[
+                lsp.CompletionItem(label=e.name, kind=lsp.CompletionItemKind.Class, detail=e.kind)
+                for e in editor.annotated_by(m.group(1))])
+        if SENT.match(before) and (found := editor.receivers(doc.lines, params.position.line)):
+            return lsp.CompletionList(is_incomplete=False, items=[
+                lsp.CompletionItem(label=name, kind=lsp.CompletionItemKind.Variable, detail=what) for name, what in found])
         items = [
             lsp.CompletionItem(label=w, kind=lsp.CompletionItemKind.Keyword)
-            for w in driftspec.expected_at(
-                doc.source, params.position.line, params.position.character
-            )
+            for w in driftspec.expected_at(doc.source, params.position.line, params.position.character)
             if w not in ("key: value",)
         ]
         model = editor.typed()  # the names the model declares that a reference can name, as the metamodel says (DS-122)
@@ -647,32 +470,17 @@ class DesignServer:
         for e in model.entities.values():
             if e.kind in named and not e.expected and e.name not in seen:
                 seen.add(e.name)
-                items.append(
-                    lsp.CompletionItem(
-                        label=e.name, kind=lsp.CompletionItemKind.Class, detail=e.kind
-                    )
-                )
+                items.append(lsp.CompletionItem(label=e.name, kind=lsp.CompletionItemKind.Class, detail=e.kind))
         return lsp.CompletionList(is_incomplete=False, items=items)
 
-    def symbols(
-        self, ls: LanguageServer, params: lsp.DocumentSymbolParams
-    ) -> list[lsp.SymbolInformation]:
+    def symbols(self, ls: LanguageServer, params: lsp.DocumentSymbolParams) -> list[lsp.SymbolInformation]:
         model = self.editor_of(ls, params.text_document.uri).typed()
         path = path_of(params.text_document.uri)
         # every declaration of the file; what a behaviour lays out (messages, frames) is no declaration (DS-122)
-        return [
-            lsp.SymbolInformation(
-                name=e.name,
-                kind=Kinds.SYMBOL.get(e.kind, lsp.SymbolKind.Object),
-                location=location_of(e),
-            )
-            for e in model.in_file(path)
-            if not e.expected and not model.laid_out(e.kind)
-        ]
+        return [lsp.SymbolInformation(name=e.name, kind=Kinds.SYMBOL.get(e.kind, lsp.SymbolKind.Object), location=location_of(e))
+                for e in model.in_file(path) if not e.expected and not model.laid_out(e.kind)]
 
-    def draw(
-        self, ls: LanguageServer, uri: str, line: int, character: int, *rest
-    ) -> dict:
+    def draw(self, ls: LanguageServer, uri: str, line: int, character: int, *rest) -> dict:
         """rest: the width to draw at and the word the editor sees under the cursor, both optional (pygls counts
         arguments strictly, so the optional ones come through *rest)."""
         width, typed = optional(rest)
@@ -680,29 +488,20 @@ class DesignServer:
         editor = self.editor_of(ls, uri)
         what, name = self.subject_at(ls, editor, uri, line, character, typed)
         if not what:
-            return {
-                "title": "",
-                "text": f"nothing in {editor.root} is named '{name}': put the cursor on a diagram or an entity",
-            }
-        if (
-            what == "entity"
-        ):  # a diagram written for the entity: a workspace of its own for this drawing
+            return {"title": "", "text": f"nothing in {editor.root} is named '{name}': put the cursor on a diagram or an entity"}
+        if what == "entity":  # a diagram written for the entity: a workspace of its own for this drawing
             files, diagram = editor.with_focus(editor.files(ls), name)
             text = driftspec.render(files, diagram, "text", width)
         else:
             text = editor.workspace.render(name, "text", width)
         return {"title": name, "text": text or f"{name} draws nothing"}
 
-    def view(
-        self, ls: LanguageServer, uri: str, line: int, character: int, *rest
-    ) -> dict:
+    def view(self, ls: LanguageServer, uri: str, line: int, character: int, *rest) -> dict:
         _, typed = optional(rest)
         line, character = int(line), int(character)
         editor = self.editor_of(ls, uri)
         what, name = self.subject_at(ls, editor, uri, line, character, typed)
-        if (
-            what == "diagram"
-        ):  # framed on what the diagram shows, as ds render <ws> <diagram> does
+        if what == "diagram":  # framed on what the diagram shows, as ds render <ws> <diagram> does
             ir = editor.workspace.render(name, "ir", 0)
             focus = [n["id"] for n in json.loads(ir).get("nodes", [])] if ir else []
         else:

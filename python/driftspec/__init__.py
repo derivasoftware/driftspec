@@ -28,9 +28,7 @@ from typing import TYPE_CHECKING
 
 from . import _native
 
-if (
-    TYPE_CHECKING
-):  # driftspec.typed needs pydantic, the extra's: imported when typed() is asked
+if TYPE_CHECKING:  # driftspec.typed needs pydantic, the extra's: imported when typed() is asked
     from .typed import TypedModel
 
 __version__ = _native.version()  # the engine's, as ds --version says it (DS-278)
@@ -38,35 +36,9 @@ __version__ = _native.version()  # the engine's, as ds --version says it (DS-278
 Source = str | os.PathLike | Mapping[str, str | bytes]
 
 __all__ = [
-    "Location",
-    "Entity",
-    "Relation",
-    "Finding",
-    "Model",
-    "Report",
-    "Answer",
-    "Step",
-    "Walked",
-    "Frame",
-    "Tree",
-    "Workspace",
-    "files",
-    "read",
-    "load",
-    "check",
-    "expected_at",
-    "render",
-    "page",
-    "qualify",
-    "outer",
-    "box_of",
-    "package_of",
-    "behaviour_of",
-    "subject_of",
-    "scenario_of",
-    "without_revision",
-    "severities",
-    "NotImplemented",
+    "Location", "Entity", "Relation", "Finding", "Model", "Report", "Answer", "Step", "Walked", "Frame", "Tree",
+    "Workspace", "files", "read", "load", "check", "expected_at", "render", "page", "qualify", "outer", "box_of",
+    "package_of", "behaviour_of", "subject_of", "scenario_of", "without_revision", "severities", "NotImplemented",
 ]
 
 
@@ -75,9 +47,7 @@ class Location:
     file: str
     line: int
     column: int
-    end_line: int = (
-        0  # the place right after its last character; 0 when not known (DS-172)
-    )
+    end_line: int = 0  # the place right after its last character; 0 when not known (DS-172)
     end_column: int = 0
 
 
@@ -99,9 +69,7 @@ class Relation:
     source: str
     target: str
     location: Location
-    multiplicity: str = (
-        ""  # how many a holding relation holds: "1", "*"; "" for the rest
-    )
+    multiplicity: str = ""  # how many a holding relation holds: "1", "*"; "" for the rest
 
 
 @dataclass(frozen=True)
@@ -125,13 +93,7 @@ def _location(d: Mapping) -> Location:
 
 
 def _finding(d: Mapping) -> Finding:
-    return Finding(
-        d["code"],
-        d["severity"],
-        d["message"],
-        _location(d.get("location", {})),
-        d.get("subject", ""),
-    )
+    return Finding(d["code"], d["severity"], d["message"], _location(d.get("location", {})), d.get("subject", ""))
 
 
 @dataclass(frozen=True)
@@ -164,11 +126,8 @@ class Model:
         if kept is None:
             from . import typed as typing_
 
-            kept = self.__dict__["_typed"] = typing_.typed(
-                self.__dict__.get("_records", {"entities": [], "relations": []}),
-                self.findings,
-                self.relations,
-            )
+            kept = self.__dict__["_typed"] = typing_.typed(self.__dict__.get("_records", {"entities": [], "relations": []}),
+                                                         self.findings, self.relations)
         return kept
 
     def of_kind(self, kind: str) -> Iterator[Entity]:
@@ -179,9 +138,7 @@ class Model:
         return [e for e in self.entities.values() if e.name == name and not e.expected]
 
     def relations_of(self, identity: str) -> list[Relation]:
-        return [
-            r for r in self.relations if r.source == identity or r.target == identity
-        ]
+        return [r for r in self.relations if r.source == identity or r.target == identity]
 
     def in_file(self, path: str) -> list[Entity]:
         return [e for e in self.entities.values() if e.location.file == path]
@@ -189,25 +146,11 @@ class Model:
     # what the metamodel says about a kind, read instead of listing kinds by hand (DS-122)
     def parents_of(self, kind: str) -> list[str]:
         """The kinds a kind may be written in, as the metamodel declares them."""
-        return next(
-            (
-                list(k.get("parents", []))
-                for k in self.metamodel.get("kinds", [])
-                if k.get("kind") == kind
-            ),
-            [],
-        )
+        return next((list(k.get("parents", [])) for k in self.metamodel.get("kinds", []) if k.get("kind") == kind), [])
 
     def category_of(self, kind: str) -> str:
         """What a kind is part of, as the metamodel says it (DS-427): structure, artefact, behaviour, logic or view."""
-        return next(
-            (
-                k.get("category", "")
-                for k in self.metamodel.get("kinds", [])
-                if k.get("kind") == kind
-            ),
-            "",
-        )
+        return next((k.get("category", "") for k in self.metamodel.get("kinds", []) if k.get("kind") == kind), "")
 
     def in_a_box(self, kind: str) -> bool:
         """Whether a kind stands in a package or a module (a class, a function, an interface, a requirement),
@@ -227,12 +170,8 @@ class Model:
 
     def named_kinds(self) -> set[str]:
         """The kinds a reference names: targets of a relation of the metamodel that stand in a box."""
-        targets = {
-            t for r in self.metamodel.get("relations", []) for t in r.get("to", [])
-        }
-        return {
-            k for k in targets if self.in_a_box(k) and k not in ("package", "module")
-        }
+        targets = {t for r in self.metamodel.get("relations", []) for t in r.get("to", [])}
+        return {k for k in targets if self.in_a_box(k) and k not in ("package", "module")}
 
     def owner(self, entity: Entity) -> Entity:
         """The entity itself, or what it is drawn inside of when it does not stand in a box: a member's class,
@@ -244,19 +183,14 @@ class Model:
     def _stands_in_a_box(self, entity: Entity) -> bool:
         """Whether this entity stands in a package or a module: its kind does, or it is written right in one, as a
         module's variable is (DS-26)."""
-        return self.in_a_box(entity.kind) or self.entities[entity.scope].kind in (
-            "package",
-            "module",
-        )
+        return self.in_a_box(entity.kind) or self.entities[entity.scope].kind in ("package", "module")
 
 
 @dataclass(frozen=True)
 class Report:
     findings: list[Finding]
     counts: Mapping[str, int]
-    coverage: list[Finding] = field(
-        default_factory=list
-    )  # kept apart from the findings: what is not yet written (DS-216)
+    coverage: list[Finding] = field(default_factory=list)  # kept apart from the findings: what is not yet written (DS-216)
 
     @property
     def errors(self) -> int:
@@ -285,10 +219,7 @@ def read(source: Source) -> dict[str, str | bytes]:
     UTF-8 is its finding, E-ENCODING, as it is on the command line, rather than a failure of Python's before the
     engine sees it (DS-411)."""
     if isinstance(source, Mapping):
-        return {
-            str(k): bytes(v) if isinstance(v, bytes | bytearray) else str(v)
-            for k, v in source.items()
-        }
+        return {str(k): bytes(v) if isinstance(v, bytes | bytearray) else str(v) for k, v in source.items()}
     root = os.fspath(source)
     if not os.path.isdir(root):
         raise NotADirectoryError(root)
@@ -314,62 +245,31 @@ def _read_all(folders: Sequence[str]) -> dict[str, str | bytes]:
 
 def _entity(e: Mapping) -> Entity:
     return Entity(
-        e["id"],
-        e["kind"],
-        e.get("name", ""),
-        e.get("scope", ""),
-        _location(e.get("location", {})),
-        dict(e.get("fields", {})),
-        tuple(e.get("flags", [])),
-        bool(e.get("expected", False)),
+        e["id"], e["kind"], e.get("name", ""), e.get("scope", ""), _location(e.get("location", {})),
+        dict(e.get("fields", {})), tuple(e.get("flags", [])), bool(e.get("expected", False)),
     )
 
 
 def _relation(r: Mapping) -> Relation:
-    return Relation(
-        r["kind"],
-        r["from"],
-        r["to"],
-        _location(r.get("location", {})),
-        r.get("multiplicity", ""),
-    )
+    return Relation(r["kind"], r["from"], r["to"], _location(r.get("location", {})), r.get("multiplicity", ""))
 
 
 def _model(data: Mapping) -> Model:
     entities = {e["id"]: _entity(e) for e in data["entities"]}
     relations = [_relation(r) for r in data["relations"]]
     breaches = {
-        rule: [
-            Breach(
-                tuple(map(tuple, b["bindings"])),
-                tuple(map(tuple, b["witness"])),
-                _location(b.get("location", {})),
-            )
-            for b in list_
-        ]
+        rule: [Breach(tuple(map(tuple, b["bindings"])), tuple(map(tuple, b["witness"])), _location(b.get("location", {}))) for b in list_]
         for rule, list_ in data.get("breaches", {}).items()
     }
-    model = Model(
-        entities,
-        relations,
-        [_finding(f) for f in data["findings"]],
-        data.get("metamodel", {}),
-        breaches,
-    )
-    model.__dict__["_records"] = (
-        data  # what typed() builds from, kept beside the fields: equality reads only fields
-    )
+    model = Model(entities, relations, [_finding(f) for f in data["findings"]], data.get("metamodel", {}), breaches)
+    model.__dict__["_records"] = data  # what typed() builds from, kept beside the fields: equality reads only fields
     return model
 
 
 def _report(data: Mapping) -> Report:
     counts = {k: int(data[k]) for k in ("entities", "expected", "relations", "errors")}
     counts["findings"] = len(data["findings"])
-    return Report(
-        [_finding(f) for f in data["findings"]],
-        counts,
-        [_finding(f) for f in data.get("coverage", [])],
-    )
+    return Report([_finding(f) for f in data["findings"]], counts, [_finding(f) for f in data.get("coverage", [])])
 
 
 # ---- what the engine answers about a loaded workspace (DS-173) -----------------------------------
@@ -382,9 +282,7 @@ class NotImplemented(NotImplementedError):
 
     def __init__(self, message: str, document: str, technology: str):
         super().__init__(message)
-        self.document = (
-            document  # what was asked to be written: "diagram"; "" for any document
-        )
+        self.document = document  # what was asked to be written: "diagram"; "" for any document
         self.technology = technology  # what it was asked to be written in
 
 
@@ -453,9 +351,7 @@ class Workspace:
         else:
             self._native = _native.Workspace(read(source))
 
-    def reload(
-        self, source: Source | Sequence[str | os.PathLike], delta: bool = True
-    ) -> dict | None:
+    def reload(self, source: Source | Sequence[str | os.PathLike], delta: bool = True) -> dict | None:
         """Loaded again from the source given, in place (DS-420): a file whose text has not changed is not parsed
         again. What it answered before stays as it was; what it answers after reads the new files. A list of folders
         is read again as the specs it was made with.
@@ -466,19 +362,13 @@ class Workspace:
         changed only where it is written. Each finding carries its cause (facts, engine, both or unexplained) and the
         keys it binds that changed; a changed one, what it said before (REQ-01482-1). With ``delta=False`` it returns None and computes nothing, as a caller that
         reads only the report should ask."""
-        files = (
-            _read_all([os.fspath(f) for f in source])
-            if _several(source)
-            else read(source)
-        )
+        files = _read_all([os.fspath(f) for f in source]) if _several(source) else read(source)
         changed = self._native.reload(files, delta=delta)
         return None if changed is None else json.loads(changed)
 
     def model(self) -> Model:
         """The whole model, typed: what ds export says."""
-        _outcome, built, _message = self._native.run(
-            "hand-model", {}
-        )  # built as Python objects, never as text (DS-459)
+        _outcome, built, _message = self._native.run("hand-model", {})  # built as Python objects, never as text (DS-459)
         return _model(built)
 
     def report(self) -> Report:
@@ -514,47 +404,22 @@ class Workspace:
     def tree(self, sequence: str) -> Tree:
         data = json.loads(self._native.tree(sequence))
         frames = tuple(
-            Frame(
-                f["id"],
-                f["kind"],
-                f["frame"],
-                f["at"],
-                f["first"],
-                f["else"],
-                f["two_sides"],
-                f["scenario"],
-                f["else_scenario"],
-            )
+            Frame(f["id"], f["kind"], f["frame"], f["at"], f["first"], f["else"], f["two_sides"], f["scenario"], f["else_scenario"])
             for f in data["frames"]
         )
-        return Tree(
-            data["sequence"],
-            tuple((m["id"], m["frame"]) for m in data["messages"]),
-            frames,
-        )
+        return Tree(data["sequence"], tuple((m["id"], m["frame"]) for m in data["messages"]), frames)
 
     def steps(self, sequence: str, path: str = "") -> list[Step]:
         """The messages a scenario's path takes: "" the default path, "*" every branch."""
-        return [
-            Step(s["message"], s["next"], s["next_path"])
-            for s in json.loads(self._native.steps(sequence, path))
-        ]
+        return [Step(s["message"], s["next"], s["next_path"]) for s in json.loads(self._native.steps(sequence, path))]
 
     def walk(self, sequence: str, path: str = "", depth: int = 1) -> list[Walked]:
-        return [
-            Walked(w["message"], int(w["depth"]))
-            for w in json.loads(self._native.walk(sequence, path, depth))
-        ]
+        return [Walked(w["message"], int(w["depth"])) for w in json.loads(self._native.walk(sequence, path, depth))]
 
     def ask(self, question: str, subject: str = "") -> list[Answer]:
         """A question of ds query, answered as ds query --json does."""
-        _outcome, answers, _message = self._native.run(
-            "ask-model", {"question": question, "subject": subject}
-        )
-        return [
-            Answer(a["kind"], a["id"], a["detail"], a.get("from", ""), a.get("to", ""))
-            for a in answers
-        ]
+        _outcome, answers, _message = self._native.run("ask-model", {"question": question, "subject": subject})
+        return [Answer(a["kind"], a["id"], a["detail"], a.get("from", ""), a.get("to", "")) for a in answers]
 
     def shows(self, diagram: str) -> list[Answer]:
         return self.ask("shows", diagram)
@@ -568,11 +433,10 @@ class Workspace:
         except NotImplementedError as failure:  # the engine's NotImplemented: its message, document and technology
             raise NotImplemented(*failure.args) from None  # noqa: F901 (driftspec.NotImplemented, DS-398)
 
-    def page(
-        self, title: str, focus: list[str] | tuple[str, ...] = (), line: bool = False
-    ) -> str:
+    def page(self, title: str, focus: list[str] | tuple[str, ...] = (), line: bool = False) -> str:
         """The viewer, framed on the identities given; with line, carrying the live session's Delta tab (DS-1153)."""
         return self._native.page(title, list(focus), line)
+
 
 
 def load(source: Source) -> Model:
@@ -592,9 +456,7 @@ def render(source: Source, diagram: str, format: str = "text", width: int = 0) -
     files = read(source)
     try:
         return _native.render(files, diagram, format, width)
-    except (
-        NotImplementedError
-    ) as failure:  # the engine's NotImplemented, as Workspace.render raises it (DS-398)
+    except NotImplementedError as failure:  # the engine's NotImplemented, as Workspace.render raises it (DS-398)
         raise NotImplemented(*failure.args) from None  # noqa: F901 (driftspec.NotImplemented, DS-398)
 
 
@@ -624,18 +486,12 @@ def line(workspace: str | os.PathLike) -> list[str]:
     import subprocess
     import sysconfig
 
-    here = os.path.join(
-        sysconfig.get_path("scripts"), "ds.exe" if os.name == "nt" else "ds"
-    )
+    here = os.path.join(sysconfig.get_path("scripts"), "ds.exe" if os.name == "nt" else "ds")
     command = here if os.path.isfile(here) else shutil.which("ds")
     if not command:
         raise RuntimeError("no ds command beside the package or on the PATH")
-    ran = subprocess.run(
-        [command, "history", os.fspath(workspace), "-f", "line"],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-    )
+    ran = subprocess.run([command, "history", os.fspath(workspace), "-f", "line"], capture_output=True, text=True,
+                         encoding="utf-8")
     if ran.returncode != 0:
         raise RuntimeError(ran.stderr.strip() or f"ds history exited {ran.returncode}")
     return ran.stdout.splitlines()
