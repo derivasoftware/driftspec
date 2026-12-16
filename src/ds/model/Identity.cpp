@@ -137,9 +137,11 @@ Identity Scope::qualify(const std::string& name) const {
   return Identity(text_ + "::" + name);
 }
 
-std::string Scope::outerOf(const std::string& text) {
+std::string Scope::outerOf(const std::string& text) { return text.substr(0, outerLength(text)); }
+
+std::size_t Scope::outerLength(const std::string& text) {
   const auto cut = Identity::findOutsideParameters(text, "::", true);  // an overload's types never split it (DS-455)
-  if (cut != std::string::npos) return text.substr(0, cut);
+  if (cut != std::string::npos) return cut;
   // a package scope steps out of that package: its own trailing @ is not looked at (read in place, no copy)
   const std::size_t end = !text.empty() && text.back() == '@' ? text.size() - 1 : text.size();
   std::size_t at = std::string::npos;
@@ -150,7 +152,7 @@ std::string Scope::outerOf(const std::string& text) {
     if (c == ')' && depth > 0) --depth;
     if (depth == 0 && c == '@') at = i;
   }
-  return at == std::string::npos ? "" : text.substr(0, at + 1);
+  return at == std::string::npos ? 0 : at + 1;
 }
 
 Scope Scope::outer() const { return Scope(outerOf(text_)); }
