@@ -46,3 +46,136 @@ diagram WALK_FromFileToViewer {
     text: One map in three perspectives, structure, behaviour and logic, with the requirements, the use cases and the tours beside it.
   }
 }
+
+// ---- the high-level design, box by box ------------------------------------------------------------------------
+
+diagram the-system-in-boxes {                      // every top box closed: what each offers, and who depends on whom
+  kind: class
+  include: driftspec@*
+  open:
+}
+
+diagram the-engine-box-open {                      // the engine opened into its modules, the rest closed
+  kind: class
+  include: driftspec@*
+  open: driftspec@drift@ds
+  hide: fields, methods
+}
+
+diagram the-python-box-open {                      // the Python face opened, the rest closed
+  kind: class
+  include: driftspec@*
+  open: driftspec@driftspec
+  hide: fields, methods
+}
+
+diagram WALK_TheHighLevelDesign {
+  kind: walkthrough
+  title: DriftSpec from above
+  step Three boxes {
+    show: the-system-in-boxes
+    focus: driftspec@drift
+    highlight: driftspec@driftspec, driftspec@grammar
+    at: driftspec@drift
+    text: DriftSpec is three boxes: the engine in C++, its Python face, and the grammar the editors read. The engine is the one the other two lean on.
+  }
+  step The engine {
+    show: the-engine-box-open
+    focus: driftspec@drift@ds::model
+    highlight: driftspec@drift@ds::parse, driftspec@drift@ds::bind, driftspec@drift@ds::check
+    at: driftspec@drift@ds::model
+    text: Inside the engine everything turns around one model: parse and bind fill it, check, render and scene read it.
+  }
+  step The Python face {
+    show: the-python-box-open
+    focus: driftspec@driftspec@live
+    highlight: driftspec@driftspec@_native, driftspec@driftspec@lsp
+    at: driftspec@driftspec@live
+    text: The Python face runs the engine in process through _native; the language server and the live viewer are built on it.
+  }
+  step The grammar {
+    show: the-system-in-boxes
+    focus: driftspec@grammar
+    highlight: driftspec@drift
+    at: driftspec@grammar
+    text: The grammar is the language for the editors: highlighted and folded as it is typed. The engine parses with the same grammar.
+  }
+  step What the boxes promise {
+    show: packages-the-high-level-design
+    focus: REQ-00013-1
+    at: REQ-00013-1
+    text: Each box is a black box with requirements of its own; the requirements say what it promises, its modules how it keeps it.
+  }
+}
+
+// ---- a walk over the map itself: no diagram, the whole design ----------------------------------------------------
+
+diagram WALK_AcrossTheMap {
+  kind: walkthrough
+  title: Across the map
+  step The engine {
+    focus: driftspec@drift@ds
+    text: The whole engine, one block. Everything below it is C++ and lives in one binary.
+  }
+  step Where the model lives {
+    focus: driftspec@drift@ds::model
+    highlight: driftspec@drift@ds::bind, driftspec@drift@ds::parse
+    text: The model in the middle of the engine; parse and bind are what fill it.
+  }
+  step Who reads it {
+    focus: driftspec@drift@ds::check
+    highlight: driftspec@drift@ds::render, driftspec@drift@ds::scene, driftspec@drift@ds::query
+    text: Check, render, scene and query only read the model; none of them changes it.
+  }
+  step The same thing, drawn {
+    show: engine-modules
+    focus: driftspec@drift@ds::model
+    text: The same modules as a diagram: which reads which.
+  }
+  step The Python face {
+    focus: driftspec@driftspec@live
+    highlight: driftspec@driftspec@lsp, driftspec@driftspec@_native
+    text: Back on the map: the live viewer you are using, next to the language server, both on the engine through _native.
+  }
+}
+
+// ---- the model from the top down, on the map ---------------------------------------------------------------------
+
+diagram WALK_TopDown {
+  kind: walkthrough
+  title: The model, top down
+  step What it is for {
+    focus: driftspec
+    highlight: driftspec@drift@ds::check-design, driftspec@drift@ds::see-design, driftspec@drift@ds::edit-design, driftspec@drift@ds::play-design, driftspec@drift@ds::learn-language
+    text: The very top: DriftSpec seen from outside, one closed box and its doors. Each door is a use case, what someone comes to do: check a design, see it, edit it, play it, learn the language.
+  }
+  step What it promises {
+    focus: driftspec
+    text: The counts on the box are the whole model at once: what it promises (REQ), how that is verified (VER), the use cases (UC) and the rules. Nothing inside is shown yet.
+  }
+  step Its boxes {
+    focus: driftspec@drift
+    highlight: driftspec@driftspec, driftspec@grammar
+    text: One level down, the high-level design: the engine, the Python face and the grammar, each a black box with requirements of its own.
+  }
+  step A box's modules {
+    focus: driftspec@drift@ds
+    highlight: driftspec@drift@ds::model, driftspec@drift@ds::check
+    text: Inside the engine its modules: the namespaces of the code, each with its own design file.
+  }
+  step A module's classes {
+    focus: driftspec@drift@ds::model
+    highlight: driftspec@drift@ds::model::Model, driftspec@drift@ds::model::Entity
+    text: Inside a module its classes, functions and data types: what the code is made of.
+  }
+  step A class {
+    focus: driftspec@drift@ds::model::Model
+    highlight: driftspec@drift@ds::model::Metamodel
+    text: One class: the resolved workspace, entities by identity, relations and findings, read in the language its metamodel describes.
+  }
+  step Its members {
+    focus: driftspec@drift@ds::model::Model::entities_
+    highlight: driftspec@drift@ds::model::Model::relations_, driftspec@drift@ds::model::Model::findings_
+    text: At the bottom, its members: what it owns and what it offers. Every level above is the same model, seen from further away.
+  }
+}
