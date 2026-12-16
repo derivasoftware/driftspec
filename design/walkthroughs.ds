@@ -1,0 +1,48 @@
+// A first walk through DriftSpec's own design (design spike, not consolidated): from the files to the viewer.
+
+diagram WALK_FromFileToViewer {
+  kind: walkthrough
+  title: From a .ds file to the viewer
+  step The engine and its modules {
+    show: engine-modules
+    focus: driftspec@drift@ds::parse
+    highlight: driftspec@drift@ds::bind, driftspec@drift@ds::model
+    at: driftspec@drift@ds::parse
+    text: The engine reads the files with parse, binds every name with bind and keeps the result in model; check, render and scene only read the model.
+  }
+  step A file becomes a model {
+    show: how-a-file-becomes-a-model
+    focus: driftspec@drift@ds::api::Api::load
+    highlight: driftspec@drift@ds::bind::Binder, driftspec@drift@ds::model::Model
+    at: driftspec@drift@ds::api::Api::load
+    text: The api loads the workspace, the binder resolves what each name points at, and the model holds the entities and their relations.
+  }
+  step The model is checked {
+    show: how-a-design-is-checked
+    focus: driftspec@drift@ds::check::Checker
+    highlight: driftspec@drift@ds::check::IStep, driftspec@drift@ds::model::Metamodel
+    at: driftspec@drift@ds::check::Checker
+    text: The checker runs its steps over the model against the metamodel, and each step reports its findings.
+  }
+  step A diagram is drawn {
+    show: how-a-diagram-is-drawn
+    focus: driftspec@drift@ds::service::SeeDesign
+    highlight: driftspec@drift@ds::render::Drawings
+    at: driftspec@drift@ds::service::SeeDesign
+    text: Asked for one diagram, the service hands it to the drawings, which lay it out and write it as SVG or text.
+  }
+  step The viewer gets its scene {
+    show: how-the-viewer-gets-its-scene
+    focus: driftspec@drift@ds::scene
+    highlight: driftspec@drift@ds::exporter::JsonExport
+    at: driftspec@drift@ds::scene
+    text: For the whole design the scene places every box inside its parent and writes each relation and behaviour once; the viewer draws that.
+  }
+  step What the viewer promises {
+    show: what-the-viewer-shows
+    focus: REQ-00099-1
+    highlight: REQ-00078-1, REQ-00083-1
+    at: REQ-00099-1
+    text: One map in three perspectives, structure, behaviour and logic, with the requirements, the use cases and the tours beside it.
+  }
+}
