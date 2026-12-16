@@ -956,7 +956,7 @@ module ds {
         from <domain> at <revision>. Do not edit: regenerate.` The domain is ds's own: domains/driftspec (its .dd
         files) and mappings/driftspec.json in this repository (DS-1190); driftdomain is its generator, and the
         revision a header names is the generator's. A change
-        to what it does is made in the domain and the file generated again, with ds's .clang-format, by the
+        to what a generated file does is made in the domain and the file generated again, with ds's .clang-format, by the
         driftdomain installed at the version and the revision the header then names. The header is checked on
         every run (VER-00943-1). That each file is what that driftdomain generates, byte for byte, is checked by
         TestGeneratedFiles.EachGeneratedFileIsWhatItsRevisionGeneratesByteForByte (tools/regenerate.py) with the
