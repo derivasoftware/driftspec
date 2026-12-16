@@ -64,10 +64,11 @@ class History {
  private:
   /// The first syntax finding of a workspace's model; "" when it read.
   static std::string syntaxOf(const Workspace& workspace);
-  /// The version's files read as a workspace.
-  Workspace readOf(const Files& files, const std::vector<std::string>& specs) const;
+  /// The version's files read as a workspace: the spare one reloaded when there is one, so that a file whose text is
+  /// unchanged is not parsed again (DS-1247); made new the first time.
+  std::unique_ptr<Workspace> readOf(const Files& files, const std::vector<std::string>& specs);
   /// A read version appended: a step, or Same when it equals the last.
-  LeftOut append(Tick tick, const Files& files, const std::vector<std::string>& specs, Workspace workspace);
+  LeftOut append(Tick tick, const Files& files, const std::vector<std::string>& specs, std::unique_ptr<Workspace> read);
   const model::Metamodel& metamodel_;
   std::size_t jobs_;
   std::unique_ptr<drift::core::exec::IExecutor> executor_;
@@ -77,6 +78,7 @@ class History {
   std::vector<Tick> ticks_;
   bool line_ = false;
   std::unique_ptr<Workspace> before_;  ///< the version before, with `line`: what the next step is read against
+  std::unique_ptr<Workspace> spare_;   ///< a workspace read before and no longer held: the next version is read over it
   std::vector<LineEntry> entries_;
   std::vector<std::string> lineSteps_;
   Files last_;

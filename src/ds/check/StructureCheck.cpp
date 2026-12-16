@@ -151,24 +151,24 @@ void StructureCheck::checkSatisfiesHome() {
     return out;
   };
   std::map<std::string, std::string> homes;
-  for (const auto& r : model_->index().ofKind("about")) {
+  model_->index().visitOfKind("about", [&](const model::Relation& r) {  // read in place, not copied (DS-1230)
     const model::Entity* artefact = model_->find(r.from);
     if (artefact && artefact->kind == model::Kind::Requirement) homes.emplace(r.from, r.to);
-  }
+  });
   struct Outside {
     const model::Entity* piece;
     drift::core::finding::Location location;
   };
   std::map<std::string, std::vector<Outside>> outside;
   std::map<std::string, std::vector<std::vector<std::string>>> realisers;
-  for (const auto& r : model_->index().ofKind("satisfies")) {
+  model_->index().visitOfKind("satisfies", [&](const model::Relation& r) {  // read in place, not copied (DS-1230)
     const auto home = homes.find(r.to);
     const model::Entity* piece = model_->find(r.from);
-    if (home == homes.end() || !piece || piece->expected || !isPiece(piece->kind)) continue;
+    if (home == homes.end() || !piece || piece->expected || !isPiece(piece->kind)) return;
     const auto boxes = boxesOf(*piece);
     realisers[r.to].push_back(boxes);
     if (std::find(boxes.begin(), boxes.end(), home->second) == boxes.end()) outside[r.to].push_back({piece, r.location});
-  }
+  });
   for (const auto& pair : outside) {
     const std::string& home = homes.at(pair.first);
     // the innermost box around the home that holds every piece that realises the requirement
@@ -202,9 +202,9 @@ void StructureCheck::checkArtefacts() {
   ArtefactChecks::run(*context_, found_);
   std::set<std::string> satisfied;
   std::map<std::string, std::vector<std::string>> refinedBy;
-  for (const auto& r : model_->index().ofKind("satisfies")) satisfied.insert(r.to);
-  satisfied.insert(model_->satisfiedUnread().begin(), model_->satisfiedUnread().end());  // by a spec not read (REQ-00961-1)
-  for (const auto& r : model_->index().ofKind("refines")) refinedBy[r.to].push_back(r.from);
+  model_->index().visitOfKind("satisfies", [&](const model::Relation& r) { satisfied.insert(r.to); });  // in place (DS-1230)
+  satisfied.insert(model_->satisfiedUnread().begin(), model_->satisfiedUnread().end());                 // by a spec not read (REQ-00961-1)
+  model_->index().visitOfKind("refines", [&](const model::Relation& r) { refinedBy[r.to].push_back(r.from); });
   for (const auto& pair : model_->entities()) {
     const model::Entity& e = pair.second;
     if (e.expected) continue;

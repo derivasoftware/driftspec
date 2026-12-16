@@ -484,6 +484,7 @@ module ds {
       - read_: std::string                       // how the last version read without a retired construct (DS-1154)
       - line_: bool                              // whether each step keeps its LineStep (DS-1153)
       - owns before_: std::unique_ptr<Workspace> // the version before, what the next step is read against
+      - owns spare_: std::unique_ptr<Workspace>  // read before and no longer held: the next version is read over it (DS-1247)
       - many entries_: std::vector<LineEntry>
       - many lineSteps_: std::vector<std::string>
       + History(metamodel: model::Metamodel, jobs: std::size_t, line: bool)
@@ -495,8 +496,8 @@ module ds {
         @requirement REQ-01696-1
       }
       - static syntaxOf(workspace: Workspace) -> std::string
-      - readOf(files: Files, specs: std::vector<std::string>) -> Workspace
-      - append(tick: Tick, files: Files, specs: std::vector<std::string>, workspace: Workspace) -> LeftOut {
+      - readOf(files: Files, specs: std::vector<std::string>) -> std::unique_ptr<Workspace>   // the spare one reloaded: a file whose text is unchanged is not parsed again (DS-1247)
+      - append(tick: Tick, files: Files, specs: std::vector<std::string>, read: std::unique_ptr<Workspace>) -> LeftOut {
         @requirement REQ-01696-1
       }
       + lives() -> std::string                   // driftcore's Lives as JSON, ds's box kinds
