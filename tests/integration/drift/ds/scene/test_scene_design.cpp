@@ -150,7 +150,8 @@ TEST_F(TestSceneOfTheDesign, AReadersStylesheetLandsAfterTheViewersAndCannotClos
   const auto at = page.find("const STYLE='") + std::string("const STYLE='").size();
   // the viewer's own class colour, as its theme writes it (DS-393): the viewer's colours are driftcore's (DS-1186)
   std::string own;
-  for (const auto& t : drift::core::viewer::ViewerPalette::pages().at("viewer"))
+  const auto pages = drift::core::viewer::ViewerPalette::pages();  // held: the map pages() returns is a temporary
+  for (const auto& t : pages.at("viewer"))
     if (t.name == "k-class") own = "--k-class:" + t.light;
   ASSERT_FALSE(own.empty());
   EXPECT_NE(drift::core::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at)).find(own), std::string::npos);
