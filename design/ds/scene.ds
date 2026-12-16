@@ -596,6 +596,30 @@ module ds {
         tests/integration/drift/ds/scene/test_scene_rules.cpp::TestSceneRules.TheDocumentCarriesTheRulesAndThePageItsThreePerspectives
     }
 
+    requirement REQ-01725-1 {
+      status: draft
+      @refines SREQ-00024-1
+      title: The scene of several workspaces read together shall name each one by its root, the top package its spec is named after, in the order they were given
+      text:
+        ds render reads one workspace and the others given with --with as specs (REQ-00906-1). Its scene names each
+        workspace's root, its own first, so the viewer lays them apart or reads the code by its source (driftcore
+        REQ-01724-1). A workspace read alone names none, however many packages it has at the top.
+      rationale:
+        w2:pC's review of DS-952, 2026-12-16: the viewer took every box at the top as a workspace, so one workspace with
+        two packages at the top was laid out as two.
+      tags: render, viewer
+    }
+
+    verification VER-01725-1 {
+      status: draft
+      @requirement REQ-01725-1
+      title: Integration tests confirm the scene of two workspaces names their roots in the order given, and one workspace with two packages at the top names none
+      method: test
+      tests:
+        tests/integration/drift/ds/scene/test_scene_specs.cpp::TestSceneSpecs.TwoWorkspacesAreNamedByTheirRootsInTheOrderGiven
+        tests/integration/drift/ds/scene/test_scene_specs.cpp::TestSceneSpecs.OneWorkspaceWithTwoPackagesAtTheTopNamesNone
+    }
+
 
 
 
@@ -858,6 +882,7 @@ module ds {
     // built once: it places, makes the map and takes the layers, and keeps them
     class Scene : IScene {
       @requirement REQ-00069-2
+      @requirement REQ-01725-1   // the workspaces read together, by their roots (DS-952)
       - owns base_: driftcore@drift@core::scene::SceneDocument
       - owns map_: driftcore@drift@core::scene::Map
       - owns many layers_: std::vector<std::unique_ptr<ILayer>>
