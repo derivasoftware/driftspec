@@ -325,10 +325,10 @@ playground-site:
     paths: [playground/site/]
     expire_in: 1 month
 
-# The files generated from the driftspec domain (DS-965), made again and compared byte for byte (DS-970): driftdomain
-# is installed at the revision their header names, from source through FLEET_GIT (its wheel build: dd and the
-# generators), and tools/regenerate.py checks it is the version they name, generates and diffs. Only when the files,
-# the check, the style or this job change, so a pipeline that touches neither does not pay the dd build. CI_COMMIT_SHA is driftspec's: it
+# The files generated from the driftspec domain (DS-965), ds's own in domains/driftspec and mappings/driftspec.json
+# (DS-1190), made again and compared byte for byte (DS-970): driftdomain, the generator, is installed at the revision their header names, from source through FLEET_GIT (its wheel build: dd and the
+# generators), and tools/regenerate.py checks it is the version they name, generates and diffs. Only when the domain,
+# the files, the check, the style or this job change, so a pipeline that touches neither does not pay the dd build. CI_COMMIT_SHA is driftspec's: it
 # is unset for the build, so driftdomain stamps its own revision. Once driftdomain is in the registry (the Owner's
 # licence), the install is one line: pip install "driftdomain==<version>" --index-url <the group's PyPI index>.
 regenerate:
@@ -338,6 +338,9 @@ regenerate:
       when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
+        - domains/**/*
+        - mappings/**/*
+        - tests/fixtures/domain/marks.txt
         - src/ds/model/MetamodelArtefacts.cpp
         - include/drift/ds/check/ArtefactChecks.hpp
         - src/ds/check/ArtefactChecks.cpp
@@ -457,7 +460,7 @@ golden:
   script:
     - python3 -m venv .golden && . .golden/bin/activate
     - pip install -q pytest
-    # with ds's metamodel marks against driftdomain's recording of them, at the pinned revision (DS-1098)
+    # with ds's metamodel marks against its own domain's, generated in tests/fixtures/domain/marks.txt (DS-1098, DS-1190)
     - DS="$CI_PROJECT_DIR/build-ci/ds" python -m pytest -q -p no:cacheprovider -rs tests/system/python/test_golden.py
       tests/system/python/test_marks_parity.py --junitxml=golden.junit.xml
   artifacts:

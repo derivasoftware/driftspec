@@ -181,14 +181,14 @@ package driftspec {
   verification SVER-01499-1 {
     status: draft
     @requirement SREQ-00006-1
-    title: System tests confirm the metamodel ds exports marks the relations ds makes and the kinds that keep their children's order as driftdomain records them
+    title: System tests confirm the metamodel ds exports marks the relations ds makes and the kinds that keep their children's order as ds's own domain marks them
     text:
-      Run as CI's golden job runs it: ds export's metamodel, its derived relations and ordered kinds, against
-      driftdomain's recording of them at the revision ds's generated files pin; skipped before driftdomain 0.1.78,
-      which first holds the recording.
+      Run as CI's golden job runs it: ds export's metamodel, its derived relations and ordered kinds, against the
+      marks of domains/driftspec as dd facts reads it, the generated tests/fixtures/domain/marks.txt that the
+      regenerate job holds byte for byte (DS-1190); skipped without DS.
     method: test
     tests:
-      tests/system/python/test_marks_parity.py::test_ds_marks_equal_driftdomains_recording
+      tests/system/python/test_marks_parity.py::test_ds_marks_equal_its_domains
   }
 
   verification SVER-00008-1 {
