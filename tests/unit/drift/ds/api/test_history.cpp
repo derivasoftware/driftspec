@@ -119,6 +119,8 @@ TEST_F(TestHistory, AFileRemovedIsDroppedByTheWorkspaceReadOverItAndReadAgainWhe
   for (const nlohmann::json& item : third["items"])
     EXPECT_EQ(item["key"].get<std::string>().find("till"), std::string::npos) << item["key"];
   EXPECT_EQ(changeOf(3, "shop@till::Till"), "added");  // v3 -> v4
+}
+
 /// A line keeps each version's facts, print and hints from one step to the next instead of making them again
 /// (DS-1246): each step is the one the two versions' workspaces make, overlaid afresh, even when a version equal to the
 /// last or one that does not read comes between.
