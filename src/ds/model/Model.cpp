@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <charconv>
 #include <limits>
+#include <numeric>
 #include <stdexcept>
 #include <system_error>
 #include <utility>
@@ -286,13 +287,35 @@ void Model::orderRelations() {
   for (const auto& pair : entities_)
     if (pair.second.kind == Kind::Package || pair.second.kind == Kind::Module) boxes.insert(pair.first);
   const auto reopens = [&boxes](const std::string& id) { return boxes.count(id) > 0; };
-  std::stable_sort(relations_.begin(), relations_.end(), [&reopens](const Relation& a, const Relation& b) {
+  const auto before = [&reopens](const Relation& a, const Relation& b) {
     if (a.from != b.from) return a.from < b.from;
     if (!reopens(a.from)) return false;
     if (a.to != b.to) return a.to < b.to;
     return a.kind < b.kind;
-  });
-  indexAgain();
+  };
+  // the positions are sorted, then the relations moved once into their places: the index learns where each went
+  // instead of being built again from nothing (DS-1234)
+  std::vector<std::size_t> order(relations_.size());
+  std::iota(order.begin(), order.end(), std::size_t{0});
+  std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return before(relations_[a], relations_[b]); });
+  std::vector<std::size_t> placed(order.size());
+  std::vector<Relation> ordered;
+  ordered.reserve(relations_.size());
+  for (std::size_t now = 0; now < order.size(); ++now) {
+    placed[order[now]] = now;
+    ordered.push_back(std::move(relations_[order[now]]));
+  }
+  relations_.swap(ordered);
+  indexMoved(placed);
+}
+
+void Model::indexMoved(const std::vector<std::size_t>& placed) {
+  for (auto* table : {&indexed_.from, &indexed_.to, &indexed_.kind})
+    for (auto& pair : *table) {
+      for (std::size_t& position : pair.second) position = placed[position];
+      std::sort(pair.second.begin(), pair.second.end());  // in the order stated again
+    }
+  indexed_.treeStale = true;  // what holds what follows the contains in their new order
 }
 
 void Model::sortFindings() {

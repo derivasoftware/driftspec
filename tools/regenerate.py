@@ -14,6 +14,8 @@ when it is a checkout, which knows none): after pip install driftdomain at the r
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import os
 import re
 import shutil
@@ -108,14 +110,35 @@ class Regenerate:
         ir = out / "driftspec.ir.json"
         ir.write_bytes(subprocess.run([str(installed.dd()), "read", str(installed.root / self.DOMAIN)], capture_output=True,
                                       check=True).stdout)
+        # every generation in this process, through the generators' own main (DS-1243): driftdomain and its generators
+        # are imported once, not once per generation
+        from driftdomain.ir.dsgenerator import DsGenerator
+        from driftdomain.ir.pygenerator import PyGenerator
+
         for args, _ in self.GENERATIONS:
-            subprocess.run([sys.executable, "-m", "driftdomain.ir.dsgenerator", str(ir), *args, "--out", str(out / "tree"),
-                            "--source", self.DOMAIN, "--revision", revision, "--clang-format", clang,
-                            "--style-file", str(self.root / ".clang-format")], check=True, capture_output=True, cwd=out)
+            self.call(DsGenerator.main, [str(ir), *args, "--out", str(out / "tree"), "--source", self.DOMAIN,
+                                         "--revision", revision])
+        # the C++ files ds keeps, formatted in ds's style by one clang-format, in place: a generation also writes its
+        # module's tables, which ds keeps for some modules only, and a file ds drops is not formatted (DS-1244)
+        kept = [str(out / "tree" / f) for _, files in self.GENERATIONS for f in files]
+        subprocess.run([clang, "-i", f"--style=file:{self.root / '.clang-format'}", *kept], check=True, capture_output=True)
         (out / "tree" / self.DESIGN).parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run([sys.executable, "-m", "driftdomain.ir.pygenerator", str(ir), "--out", str(out / "tree" / self.PYTHON),
-                        "--design", str(out / "tree" / self.DESIGN), *self.PYTHON_ARGS, "--source", self.DOMAIN,
-                        "--revision", revision], check=True, capture_output=True, cwd=out)
+        self.call(PyGenerator.main, [str(ir), "--out", str(out / "tree" / self.PYTHON), "--design",
+                                     str(out / "tree" / self.DESIGN), *self.PYTHON_ARGS, "--source", self.DOMAIN,
+                                     "--revision", revision])
+
+    @staticmethod
+    def call(main, argv: list[str]) -> None:
+        """A generator's main run here, what it prints kept apart: a generator that refuses (any exit but 0, its
+        arguments refused by argparse's SystemExit included) fails the regeneration, saying what the generator said."""
+        said, warned = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(said), contextlib.redirect_stderr(warned):
+            try:
+                code = main(argv)
+            except SystemExit as exited:
+                code = exited.code if exited.code is not None else 0
+        if code:
+            raise RuntimeError(f"{main.__qualname__} {' '.join(argv)}: exit {code}: {warned.getvalue()}{said.getvalue()}")
 
     def run(self) -> int:
         """Compares: each file against what the driftdomain it names generates."""
