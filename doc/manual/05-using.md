@@ -420,8 +420,8 @@ claude mcp add driftspec-live -- driftspec-live mcp
 
 The live viewer's **delta** tab, beside structure, behaviour and logic, reads the design's
 versions from git and shows what each one changed. Across the top, a chart of the whole line:
-one bar per version, stacked by kind of change (added, changed, moved, renamed, revised,
-removed). Pick a bar, or step with ← and →, and the version's boxes are drawn before and after,
+one bar per version, stacked by kind of change (added, changed, renamed, revised, merged,
+moved, removed). Pick a bar, or step with ← and →, and the version's boxes are drawn before and after,
 with its title, author, date and the list of what changed beside them. **diff** shows the boxes
 one version touched; **global** shows every box the design ever held, and **replay** plays the
 line from the start. The session reads the line once, in the background, when it starts; until
