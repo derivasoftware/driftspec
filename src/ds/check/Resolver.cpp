@@ -1,6 +1,8 @@
 #include "drift/ds/check/Resolver.hpp"
 
+#include <algorithm>
 #include <set>
+#include <string_view>
 #include <vector>
 
 #include "drift/ds/bind/TypeTokens.hpp"
@@ -186,21 +188,31 @@ std::vector<std::string> Resolver::functionOverloads(const std::string& name, co
 }
 
 std::string Resolver::privateOnTheWay(const std::string& from, const std::string& target) const {
-  std::set<std::string> chain;
-  for (std::string s = from; !s.empty(); s = model::Scope(s).outer().text()) chain.insert(s);
+  // every scope out of `from` is a start of it: the chain is their lengths, cut in place, no scope built (DS-1232)
+  std::vector<std::size_t> chain;
+  for (std::string s = from; !s.empty(); s.resize(model::Scope::outerLength(s))) chain.push_back(s.size());
+  const auto inChain = [&](std::string_view scope) {
+    return std::find(chain.begin(), chain.end(), scope.size()) != chain.end() && from.compare(0, scope.size(), scope) == 0;
+  };
   // down from the first container they share: a child is seen from inside its parent, so siblings see each other
-  for (std::string t = target; !t.empty() && !chain.count(t); t = model::Scope(t).outer().text()) {
+  for (std::string t = target; !t.empty() && !inChain(t);) {
     const model::Entity* e = model_.find(t);
     if (!e) return "";
     const auto visibility = e->fields.find("visibility");
-    const std::string parent = model::Scope(t).outer().text();
-    if (visibility != e->fields.end() && visibility->second == "-" && !chain.count(parent)) return t;
+    const std::size_t parentLength = model::Scope::outerLength(t);
+    const std::string_view parent = std::string_view(t).substr(0, parentLength);
+    if (visibility != e->fields.end() && visibility->second == "-" && !inChain(parent)) return t;
     // protected: seen from inside its class and from a class that derives from it (DS-224)
-    if (visibility != e->fields.end() && visibility->second == "#" && !chain.count(parent)) {
+    if (visibility != e->fields.end() && visibility->second == "#" && !inChain(parent)) {
+      const std::string base(parent);
       bool derived = false;
-      for (const auto& s : chain) derived = derived || (model_.find(s) && model_.find(s)->kind == model::Kind::Class && derives(s, parent));
+      for (const std::size_t length : chain) {
+        const std::string s = from.substr(0, length);
+        derived = derived || (model_.find(s) && model_.find(s)->kind == model::Kind::Class && derives(s, base));
+      }
       if (!derived) return t;
     }
+    t.resize(parentLength);
   }
   return "";
 }
