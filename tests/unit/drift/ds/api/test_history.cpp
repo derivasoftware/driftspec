@@ -1,11 +1,13 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cstdint>
 #include <nlohmann/json.hpp>
 #include <string>
 #include <vector>
 
 #include "drift/ds/api/History.hpp"
+#include "drift/ds/api/Workspace.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 
 namespace {
@@ -77,6 +79,43 @@ TEST_F(TestHistory, AVersionReadOverAnotherIsTheStepItWouldBeReadAlone) {
   EXPECT_EQ(line.lineSteps()[0], alone("r0", v0, "r1", "basket, pay", "2026-12-02", v1));
   EXPECT_EQ(line.lineSteps()[1], alone("r1", v1, "r3", "no till", "2026-12-04", v3));
   EXPECT_EQ(line.lineSteps()[2], alone("r3", v3, "r4", "back", "2026-12-05", v0));
+}
+
+/// A file a version no longer holds is dropped by the workspace read over one that held it, and read again when a later
+/// version holds it once more (DS-1247): after each version the workspace holds that version's entities, as many as
+/// the same files read fresh, and nothing of the file it lost.
+TEST_F(TestHistory, AFileRemovedIsDroppedByTheWorkspaceReadOverItAndReadAgainWhenItComesBack) {
+  const std::string pkg = "package shop {\n  module store {\n";
+  const std::string cart = pkg + "    class Cart {\n    }\n  }\n}\n";
+  const std::string basket = pkg + "    class Cart {\n    }\n    class Basket {\n    }\n  }\n}\n";
+  const std::string till = "package shop {\n  module till {\n    class Till {\n    }\n  }\n}\n";
+  // with the line, versions are read over two workspaces in turn: v2 over v0's, v3 over v1's, v4 over v2's
+  const std::vector<drift::ds::api::Files> versions{
+      {{"design/shop.ds", cart}, {"design/till.ds", till}},
+      {{"design/shop.ds", basket}, {"design/till.ds", till}},
+      {{"design/shop.ds", basket}},                           // till.ds removed, read over v0's workspace, which held it
+      {{"design/shop.ds", cart}},                             // read over v1's workspace, which held it too
+      {{"design/shop.ds", cart}, {"design/till.ds", till}}};  // back, read over v2's workspace, which did not
+  drift::ds::api::History line(metamodel, 1, true);
+  for (std::size_t k = 0; k < versions.size(); ++k)
+    ASSERT_EQ(drift::ds::api::LeftOut::No, line.add("r" + std::to_string(k), "v" + std::to_string(k), "a",
+                                                    "2026-12-0" + std::to_string(k + 1), versions[k], {"design"}));
+  const auto fresh = [&](const drift::ds::api::Files& files) {
+    return static_cast<std::int64_t>(
+        drift::ds::api::Workspace::madeFor(metamodel, files, drift::ds::api::Output::Model, "", 1, "design", "", {"design"}).entityCount());
+  };
+  const auto index = nlohmann::json::parse(line.lineIndex());
+  ASSERT_EQ(index["entries"].size(), 4u);
+  for (std::size_t k = 1; k < versions.size(); ++k) EXPECT_EQ(index["entries"][k - 1]["entities"][1], fresh(versions[k])) << "v" << k;
+  const auto changeOf = [&](std::size_t step, const std::string& key) -> std::string {
+    for (const nlohmann::json& item : nlohmann::json::parse(line.lineSteps().at(step))["items"])
+      if (item["key"] == key) return item["change"];
+    return "";
+  };
+  EXPECT_EQ(changeOf(1, "shop@till::Till"), "removed");                                      // v1 -> v2
+  for (const nlohmann::json& item : nlohmann::json::parse(line.lineSteps().at(2))["items"])  // v2 -> v3: nothing of it
+    EXPECT_EQ(item["key"].get<std::string>().find("till"), std::string::npos) << item["key"];
+  EXPECT_EQ(changeOf(3, "shop@till::Till"), "added");  // v3 -> v4
 }
 
 /// A version written with a construct the grammar has retired reads without it and is a step marked so; one that does
