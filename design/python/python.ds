@@ -94,7 +94,7 @@ package driftspec@driftspec {
     text:
       No kind without its class, no field or relation no field holds, no value the domain does not declare. What
       fails names the workspace, the kind and the field: it is drift between ds and its domain, fixed in the domain
-      (domains/driftspec in driftdomain) or in ds.
+      (domains/driftspec, ds's own since DS-1190) or in ds's code.
     rationale:
       DS-1170 (S2, the plan's 3.7): the classes come from driftdomain's domain and the entities from ds's own
       metamodel, hand-written for most kinds; nothing else checks that the two agree. It found ds's '#' (protected),
