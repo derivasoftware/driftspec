@@ -221,7 +221,7 @@ module ds {
       rationale:
         STORE phase 3 (PHASE3-BIND-LINK.md): every relation written as a temporary and every entity its binder gave up
         was copied into the model and then dropped. Handed over, a check on a large workspace makes fewer allocations
-        with the same outputs.
+        with the same outputs (the identity gate).
       verification VER-00440-1 {
         status: approved
         title: Integration tests count the allocations of relating and declaring a thousand values handed over and given as copies, and confirm a value handed over is kept without the copy's
@@ -765,7 +765,7 @@ module ds {
         Owner, 2026-12-10 (DS-349): measured on design and a lesson read with their files in reverse, 108 of 237 and 36
         of 92 outputs differed. The linker and the derivations add most relations after binding, in the order of the
         files, and that order fed the drawings' layout and the export. driftcore's delta needs the same model to give
-        the same facts, or every renamed file reads as a change. One-time cost accepted by the Owner: 1,545 outputs changed.
+        the same facts, or every renamed file reads as a change. One-time cost accepted by the Owner: 1,545 outputs, as the identity gate counts them.
       verification VER-01451-1 {
         status: draft
         title: Integration tests confirm a workspace read with its files in the other order writes the same export and draws the same diagram, and a reopened module is where its language is said
@@ -1718,8 +1718,8 @@ module ds {
         tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.ACopyOfTheModelAnswersForItself
     }
 
-    verification VER-00120-3 {
-      status: approved
+    verification VER-00120-4 {
+      status: draft
       @constraint CST-00008-3
       title: Integration tests hold the index to the order stated, to every change of the model, to answers a later change leaves as they were and to a copy that answers for itself
       method: test
