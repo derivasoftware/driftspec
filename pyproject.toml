@@ -7,7 +7,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "driftspec"
-version = "0.3.144"
+version = "0.3.146"
 description = "DriftSpec: a software design as text, checked, drawn and asked"
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -25,6 +25,8 @@ classifiers = [
 
 [project.optional-dependencies]
 lsp = ["pygls>=2.0"]
+# the model as the classes generated from the driftspec domain, Pydantic models (DS-1170): driftspec.typed
+typed = ["pydantic>=2"]
 
 [project.scripts]
 driftspec-lsp = "driftspec.lsp:main"
@@ -51,7 +53,7 @@ testpaths = ["tests"]  # not the build folders, which hold the tests of what the
 # its version, driftspec-lsp and driftspec-live, all in tools/wheel_smoke.py, the same on every system.
 build = "cp310-*"
 build-frontend = "build"
-test-extras = ["lsp"]
+test-extras = ["lsp", "typed"]
 test-command = "python {project}/tools/wheel_smoke.py {project}/examples --version-of {project}/pyproject.toml"
 
 [tool.cibuildwheel.macos]
