@@ -94,7 +94,8 @@ module ds {
       tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.WritesTheLastVersionsPageWithTheLives
       tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.ReadsWhatGitHoldsNotWhatItWouldExport
       tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.AFolderOutsideGitHasNoHistory
-      tests/unit/drift/ds/api/test_history.cpp::TestHistory
+      tests/unit/drift/ds/api/test_history.cpp::TestHistory.AVersionReadOverAnotherIsTheStepItWouldBeReadAlone
+      tests/unit/drift/ds/api/test_history.cpp::TestHistory.AFileRemovedIsDroppedByTheWorkspaceReadOverItAndReadAgainWhenItComesBack
   }
 
   // ---- a version written in a construct the grammar has retired, read without it (DS-1154) ----------------------

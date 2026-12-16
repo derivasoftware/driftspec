@@ -108,12 +108,14 @@ TEST_F(TestHistory, AFileRemovedIsDroppedByTheWorkspaceReadOverItAndReadAgainWhe
   ASSERT_EQ(index["entries"].size(), 4u);
   for (std::size_t k = 1; k < versions.size(); ++k) EXPECT_EQ(index["entries"][k - 1]["entities"][1], fresh(versions[k])) << "v" << k;
   const auto changeOf = [&](std::size_t step, const std::string& key) -> std::string {
-    for (const nlohmann::json& item : nlohmann::json::parse(line.lineSteps().at(step))["items"])
+    const nlohmann::json parsed = nlohmann::json::parse(line.lineSteps().at(step));  // kept: a range-for over a temporary's
+    for (const nlohmann::json& item : parsed["items"])                               // items walks one already gone
       if (item["key"] == key) return item["change"];
     return "";
   };
-  EXPECT_EQ(changeOf(1, "shop@till::Till"), "removed");                                      // v1 -> v2
-  for (const nlohmann::json& item : nlohmann::json::parse(line.lineSteps().at(2))["items"])  // v2 -> v3: nothing of it
+  EXPECT_EQ(changeOf(1, "shop@till::Till"), "removed");                        // v1 -> v2
+  const nlohmann::json third = nlohmann::json::parse(line.lineSteps().at(2));  // v2 -> v3: nothing of it
+  for (const nlohmann::json& item : third["items"])
     EXPECT_EQ(item["key"].get<std::string>().find("till"), std::string::npos) << item["key"];
   EXPECT_EQ(changeOf(3, "shop@till::Till"), "added");  // v3 -> v4
 }
