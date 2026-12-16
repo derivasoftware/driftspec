@@ -1829,19 +1829,23 @@ let walkAsked = new URLSearchParams(location.search).get("walk");  // ?walk=WALK
 function paintWalks(out) {
   const shown = out.diagrams.filter((d) => d.kind !== "walkthrough");
   const drawn = Object.fromEntries(shown.filter((d) => d.svg).map((d) => [d.id, d.svg]));
-  walks.set(out.walkthroughs || [], drawn, shown.map((d) => ({ name: d.id, kind: d.kind })));
-  (out.walkthroughs || []).forEach((w, k) => {
+  // the player plays diagram steps only: a walkthrough with a map step (no show:) is listed, not played (DS-1162)
+  const playable = (out.walkthroughs || []).filter((w) => w.steps.every((st) => drawn[st.diagram]));
+  walks.set(playable, drawn, shown.map((d) => ({ name: d.id, kind: d.kind })));
+  (out.walkthroughs || []).forEach((w) => {
     const p = state.panes.get(w.name);
     if (!p) return;
+    const k = playable.indexOf(w);
     const key = `${lang}|${k}|${w.steps.length}`;
     if (p.walkKey === key) return;
     p.walkKey = key;
     // its pane keeps the empty drawing the engine sends as its svg, so paintPanes leaves the button in place
-    p.body.innerHTML = `<div class="walk-play"><button type="button">${escapeHtml(ui("walkPlay"))}</button><span>${w.steps.length} ${escapeHtml(ui("walkSteps"))}${w.title ? " · " + escapeHtml(w.title) : ""}</span></div>`;
-    p.body.querySelector("button").onclick = () => walks.open(k, 0);
+    const says = `<span>${w.steps.length} ${escapeHtml(ui("walkSteps"))}${w.title ? " · " + escapeHtml(w.title) : ""}</span>`;
+    p.body.innerHTML = k < 0 ? `<div class="walk-play">${says}</div>` : `<div class="walk-play"><button type="button">${escapeHtml(ui("walkPlay"))}</button>${says}</div>`;
+    if (k >= 0) p.body.querySelector("button").onclick = () => walks.open(k, 0);
   });
   if (walkAsked) {
-    const k = (out.walkthroughs || []).findIndex((w) => w.name === walkAsked);
+    const k = playable.findIndex((w) => w.name === walkAsked);
     if (k >= 0) walks.open(k, Math.max(0, (+new URLSearchParams(location.search).get("step") || 1) - 1));
     walkAsked = null;
   }

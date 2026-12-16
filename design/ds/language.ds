@@ -2733,9 +2733,9 @@ module ds {
       }
     }
 
-    requirement REQ-00347-1 {
+    requirement REQ-00347-2 {
       tags: language, walkthrough, playground
-      status: approved
+      status: draft
       @refines REQ-00241-1
       title: The playground shall play a workspace's walkthroughs with the viewer's player, over the diagrams it draws, a walkthrough's pane offering to play it
       text:
@@ -2743,19 +2743,25 @@ module ds {
         plays it: the diagram it shows by name, what it lights by identity, where its coach points, what it says,
         and the behaviour a sequence step replays. The page plays them with the viewer's own player, one player for
         both pages, over the drawings it draws for its panes; a walkthrough's pane, which has no drawing of its own,
-        holds the button that plays it, and a link with ?walk=WALK_X&step=N opens one. A sequence step replays its
+        holds the button that plays it, and a link with ?walk=WALK_X&step=N opens one. The player plays diagram steps
+        only: a walkthrough with a map step (no show:) is listed in its pane, its steps and title, and not offered to
+        it. A sequence step replays its
         behaviour where the page can: on a tour of that behaviour the design draws, along its default path.
       rationale:
         Owner, 2026-11-30 (CLEANUP-0.3 item 4, DS-696): the shop's walkthrough, advertised since 0.2.0, drew as an
         empty box in the playground; a walkthrough plays wherever a design is read, with the one player there is.
-      verification VER-00408-1 {
-        status: approved
-        title: Tests confirm the playground's engine answers each walkthrough step as the player plays it and none for a workspace with none, that every step of an offered example shows a diagram the page draws, and that the page plays them with the viewer's player
+        code-f3, 2026-12-16 (DS-1162): map steps play on the viewer's global map, which the playground's player does
+        not have; until it learns them (DS-1162's card B, for the Owner's playground and viewer merge) the playground
+        lists such a walkthrough and does not play it. Revises REQ-00347-1.
+      verification VER-00408-2 {
+        status: draft
+        title: Tests confirm the playground's engine answers each walkthrough step as the player plays it and none for a workspace with none, that every step of an offered walkthrough shows a diagram the page draws, that one with a map step is listed and not offered, and that the page plays them with the viewer's player
         method: test
         tests:
           tests/integration/drift/ds/api/test_browser_walkthroughs.cpp::TestBrowserWalkthroughs.TheShopsWalkthroughComesWithEachStepAsThePlayerPlaysIt
           tests/integration/drift/ds/api/test_browser_walkthroughs.cpp::TestBrowserWalkthroughs.AWorkspaceWithNoWalkthroughAnswersNone
-          tests/integration/python/test_playground_walkthroughs.py::TestPlaygroundWalkthroughs::test_every_examples_walkthrough_plays_over_diagrams_the_page_draws
+          tests/integration/python/test_playground_walkthroughs.py::TestPlaygroundWalkthroughs::test_every_offered_walkthrough_plays_over_diagrams_the_page_draws
+          tests/integration/python/test_playground_walkthroughs.py::TestPlaygroundWalkthroughs::test_a_walkthrough_with_a_map_step_is_listed_and_not_offered_to_the_player
           tests/integration/python/test_playground_walkthroughs.py::TestPlaygroundWalkthroughs::test_the_page_plays_walkthroughs_with_the_viewers_player
       }
     }
@@ -3023,8 +3029,9 @@ module ds {
         (a box it takes, or a member of a box it takes), is W-WALK-NOT-SHOWN. A step whose at: names what it neither
         focuses nor highlights is W-WALK-AT. A scenario the shown behaviour lacks is W-SCENARIO-UNDECLARED. A
         walkthrough with no step, a step whose show: is written empty, or a step with no text:, is W-WALK-EMPTY. A step
-        with no show: is a map step: the viewer plays it on the global map, and it is told none of these. Each is a
-        warning: a walkthrough documents the design and never breaks it; its subject is the step.
+        with no show: is a map step: the viewer plays it on the global map, and it is told none of these. The
+        playground's player plays diagram steps only. Each is a warning: a walkthrough documents the design and never
+        breaks it; its subject is the step.
       rationale:
         Owner, 2026-11-25 (DS-447: the checks of the mock, accepted): a walkthrough names the design by identity, so a
         rename or a removal is told where the walkthrough still says the old name, and it cannot drift as prose does.
