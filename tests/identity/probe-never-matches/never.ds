@@ -1,0 +1,41 @@
+// DS-1201 T4-1: rules that can never match, what the core's validator marks by the address of the body (driftcore !174,
+// w2:pC): a never claim whose relation never leaves the kind it is bound to, a where that calls a definition whose only
+// case never matches, one that holds, and a table that says of each whether it holds or was not evaluated. If ds handed the
+// core's validator a copy of its formulas, the never-matching rules would read as evaluated here and the gate would see it.
+package pn {
+  module web {
+    class Page { }
+  }
+  module store {
+    class Order {
+      - total: int
+    }
+  }
+  definition owner(x) {
+    title: a class that owns something, which owns never says of a class
+    if x is class, x owns y
+  }
+  rule store-owns-nothing-of-the-web {
+    title: Nothing in the store owns the web
+    for class c in pn@store
+    never c owns x, x in pn@web
+  }
+  rule owners-are-orders {
+    title: Every class that owns something is an order
+    for class c in pn@store
+    where owner(c)
+    holds name(c) = "Order"
+  }
+  rule names-start-high {
+    title: Every class is named with a capital
+    for class c in pn
+    holds name(c) matches "^[A-Z]"
+  }
+}
+
+diagram TB_Never {
+  kind: table
+  for rule r in pn
+  column rule: r.name
+  column holds: r.holds
+}

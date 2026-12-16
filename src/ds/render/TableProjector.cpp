@@ -20,7 +20,7 @@ drift::core::render::IrDocument TableProjector::project(const model::Entity& dia
   const auto written = model_.tables().find(diagram.id);
   if (written != model_.tables().end() && !written->second.columns.empty()) {
     // written with its rows and columns (DS-268): the first column heads each row
-    const model::Tabulated& t = written->second;
+    const drift::core::rules::Tabulated& t = written->second;
     drift::core::render::IrTable table{t.columns[0], std::vector<std::string>(t.columns.begin() + 1, t.columns.end()), {}};
     for (std::size_t r = 0; r < t.rows.size(); ++r) {
       drift::core::render::IrRow row{t.rows[r][0], "", {}, r < t.ids.size() ? t.ids[r] : std::string()};

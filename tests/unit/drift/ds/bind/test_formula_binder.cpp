@@ -82,7 +82,7 @@ TEST_F(TestFormulaBinder, TheClausesOfARuleAreItsFormula) {
   rule.kind = drift::ds::model::Kind::Rule;
   formulas.bind(find(reader.root(), "rule"), ctx, rule);
   ASSERT_EQ(model.formulas().count(rule.id), 1U);
-  const drift::ds::model::Formula& f = model.formulas().at(rule.id);
+  const drift::core::rules::Formula& f = model.formulas().at(rule.id);
   EXPECT_EQ(f.ranges.size(), 1U);
   EXPECT_TRUE(f.never);
   ASSERT_EQ(f.claims.size(), 1U);

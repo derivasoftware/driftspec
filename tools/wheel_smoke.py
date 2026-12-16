@@ -1,6 +1,6 @@
 """An outsider's smoke test of an installed DriftSpec (RELEASE-0.3.md §4, §5).
 
-Run with the Python of a fresh venv where only the wheel (with [lsp]) is installed, from any folder:
+Run with the Python of a fresh venv where only the wheel (with [lsp], and [typed] or not) is installed, from any folder:
     python wheel_smoke.py <examples folder> [expected version | --version-of <pyproject.toml>]
 The wheels' test-command runs it with --version-of (DS-920): the version expected is the one pyproject.toml names.
 Exits 1 on the first step that does not do what an outsider is told it does. Same on Linux, Windows and macOS.
@@ -56,9 +56,31 @@ def main() -> None:
         sys.exit(f"FAILED: driftspec.__version__ is {driftspec.__version__}")
     if driftspec.check(str(examples / "hola")).errors:
         sys.exit("FAILED: driftspec.check finds errors in hola")
+    typed_smoke(examples)
     for tool in ("driftspec-lsp", "driftspec-live"):
         run(shutil.which(tool) or sys.exit(f"FAILED: no {tool} on PATH"), "--help")
     print("SMOKE OK", version)
+
+
+def typed_smoke(examples: pathlib.Path) -> None:
+    """With [typed], the model as the generated classes; without it, driftspec.typed names the extra to install."""
+    import driftspec
+
+    try:
+        import pydantic  # noqa: F401
+    except ImportError:
+        try:
+            import driftspec.typed  # noqa: F401
+        except ImportError as missing:
+            if "driftspec[typed]" not in str(missing):
+                sys.exit(f"FAILED: driftspec.typed without pydantic says {missing}")
+            return
+        sys.exit("FAILED: driftspec.typed imported without pydantic")
+    from driftspec import kinds
+
+    typed = driftspec.load(str(examples / "shop")).typed()
+    if not typed.entities or not typed.of(kinds.DomainEntity):
+        sys.exit("FAILED: driftspec's typed model of shop is empty")
 
 
 if __name__ == "__main__":

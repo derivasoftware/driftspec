@@ -244,7 +244,7 @@ python:
   stage: test
   script:
     - python3 -m venv .python && . .python/bin/activate
-    - pip install -q pytest "pygls>=2.0"
+    - pip install -q pytest "pygls>=2.0" "pydantic>=2"  # pydantic: driftspec[typed] (DS-1170)
     - |
       [ -n "${PIP_INDEX_URL:-}" ] && pip install -q --no-deps --index-url "$PIP_INDEX_URL" "prueba==$PRUEBA_VERSION" ||
         echo "budgets: prueba $PRUEBA_VERSION could not be installed; the instruction budget skips naming the reason"
@@ -254,7 +254,7 @@ python:
     # prueba is here for its instruction counter only: its pytest plugin (the fleet's system-test boundaries) is off.
     # DS: the binary the system tests run; without it the manual's and the README's commands skip, as they did until a
     # chapter fell behind the model's relation order unnoticed (DS-349)
-    - DS="$PWD/build-py/ds" PYTHONPATH=build-py/python python -m pytest -q -p no:cacheprovider -p no:prueba tests/integration/python tests/system/python --junitxml=build-py/python.junit.xml
+    - DS="$PWD/build-py/ds" PYTHONPATH=build-py/python python -m pytest -q -p no:cacheprovider -p no:prueba tests/unit/python tests/integration/python tests/system/python --junitxml=build-py/python.junit.xml
     # what only a Python before 3.12 does, collect garbage inside a call (REQ-00741-1, REQ-00742-1): the same extension, on 3.10
     - pip install -q "uv==0.13.12"
     - PYTHONPATH=build-py/python uv run --no-project --managed-python --python 3.10 --with pytest python -m pytest -q -p no:cacheprovider tests/integration/python/test_workspace_threads.py
@@ -361,6 +361,8 @@ regenerate:
         - src/ds/check/FieldValueChecks.cpp
         - include/drift/ds/model/Code.hpp  # the catalogue (DS-1183)
         - src/ds/model/Codes.cpp
+        - python/driftspec/kinds/*.py  # the domain's kinds as Pydantic models and their design (DS-1170)
+        - design/python/kinds.ds
         - tools/regenerate.py
         - tests/integration/python/test_regenerate.py
         - .clang-format  # the style the files are formatted in

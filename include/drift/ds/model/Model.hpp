@@ -10,6 +10,10 @@
 
 #include "drift/core/finding/Finding.hpp"
 #include "drift/core/finding/Location.hpp"
+#include "drift/core/rules/Breach.hpp"
+#include "drift/core/rules/Formula.hpp"
+#include "drift/core/rules/FormulaOf.hpp"
+#include "drift/core/rules/Tabulated.hpp"
 #include "drift/ds/model/Code.hpp"
 #include "drift/ds/model/Derived.hpp"
 #include "drift/ds/model/EntityLookup.hpp"
@@ -130,94 +134,6 @@ struct Relation {
   bool capture = false;
 };
 
-/// One binding that breaks a rule (DS-108): its ranges and where as bound, and for a never the answer
-/// that breaks it; where the finding sits.
-struct Breach {
-  std::vector<std::pair<std::string, std::string>> bindings;
-  std::vector<std::pair<std::string, std::string>> witness;
-  drift::core::finding::Location location;
-};
-
-/// What a term of a literal is (DS-347): an entity (a qualified name), a variable (a bare name) or a value (a number or
-/// a string), one of the three.
-enum class TermKind { Entity, Variable, Value };
-
-/// One term of a literal: a variable (a bare name), an entity (a qualified name) or a value (a number
-/// or a string), as written.
-struct Term {
-  std::string text;
-  TermKind kind = TermKind::Entity;
-  std::string field = {};     ///< the field read of what the variable is bound to (`r.status`); "" for the entity itself
-  std::string property = {};  ///< what the entity bound is, read as a function: name, id or kind (DS-403); "" for none
-};
-
-/// One literal of a rule or a definition (DS-94): a relation of the metamodel, a kind, containment,
-/// (in)equality or a definition applied to terms; negated when written after `not`.
-/// How a literal reads: a relation, a kind, containment, a comparison, a definition applied or the
-/// literal argument a call passes; a value that matches a pattern, and a member's flag (DS-403); a value among the
-/// names a list field holds, has(x.f, v) (DS-1142).
-enum class LiteralForm { Relation, Kind, In, Equal, NotEqual, Less, LessEqual, Greater, GreaterEqual, Call, Arg, Matches, Flag, Has };
-
-struct Literal {
-  LiteralForm form = LiteralForm::Relation;
-  bool negated = false;
-  std::string name;  ///< the relation, the kind, the definition or the parameter (arg), as written
-  std::vector<Term> terms;
-  drift::core::finding::Location location;
-};
-
-/// What a range of `for` binds: every entity of a kind, or of any of several (DS-1143), optionally inside a box.
-struct Range {
-  std::vector<std::string> kinds;  ///< as written, one or more: `function|method`
-  std::string variable;
-  std::string scope;  ///< as written; "" for the whole model
-  drift::core::finding::Location location;
-};
-
-/// How a column of a table reads its cell (DS-347): a field of the row, what the row is (name, id or kind), what is
-/// related to it, or whether it holds.
-enum class ColumnForm { Field, Property, Related, Holds };
-
-/// One column of a table (DS-268): a field of the row, what is related to the row, or a yes/no.
-struct Column {
-  std::string name;
-  ColumnForm form = ColumnForm::Field;
-  std::string variable;  ///< the row's variable (field, property) or the one shown (related)
-  std::string field;     ///< the field read
-  std::string property;  ///< what is read of the entity, as a rule reads it: name, id or kind (DS-437)
-  std::vector<Literal> body;
-  drift::core::finding::Location location;
-};
-
-/// A table as the model answers it: the headings and, per row, a cell under each.
-struct Tabulated {
-  std::vector<std::string> columns;
-  std::vector<std::vector<std::string>> rows;
-  std::vector<std::vector<std::string>> kinds;  ///< how each cell reads: "" plain, "against" a no, "none" empty
-  std::vector<std::string> ids;                 ///< what each row stands for: its first for's entity (DS-921)
-};
-
-/// One clause line of a rule or a definition as written (DS-1019): its key (for, where, holds, never, if), where the
-/// line is written, and where each of its parts is, a range of for or a literal of the others, in the order written.
-struct WrittenClause {
-  std::string key;
-  drift::core::finding::Location location;
-  std::vector<drift::core::finding::Location> parts;
-};
-/// What a rule or a definition says, read from its syntax and never from prose.
-struct Formula {
-  std::vector<Range> ranges;                 ///< a rule's for
-  std::vector<Literal> where;                ///< a rule's where; a table's, with those its columns say (REQ-00754-1)
-  std::vector<Literal> filter;               ///< a table's where without those its columns say: what filters its rows
-  std::vector<std::vector<Literal>> claims;  ///< a rule's holds or never lines (one is expected)
-  bool never = false;                        ///< the claim is a never
-  std::vector<std::string> parameters;       ///< a definition's parameters
-  std::vector<std::vector<Literal>> cases;   ///< a definition's if lines
-  std::vector<Column> columns;               ///< a table's columns
-  /// every clause line, in the order written: one per text the fields join with "; " under its key (DS-1019)
-  std::vector<WrittenClause> written;
-};
-
 /// The resolved workspace: entities by identity, relations and findings, written in the language of the metamodel
 /// it is given, which outlives it (DS-341).
 class Model {
@@ -287,19 +203,19 @@ class Model {
   /// The relations in an order the files' order does not decide: by what they leave, then as stated (DS-349).
   void orderRelations();
   /// What the rules and definitions say, by the identity of each.
-  const std::map<std::string, Formula>& formulas() const { return formulas_; }
-  void state(const std::string& id, const Formula& formula) { formulas_[id] = formula; }
+  const std::map<std::string, drift::core::rules::Formula>& formulas() const { return formulas_; }
+  void state(const std::string& id, const drift::core::rules::Formula& formula) { formulas_[id] = formula; }
   /// The bindings that break each rule, by the rule's identity, as the evaluator found them.
-  const std::map<std::string, std::vector<Breach>>& breaches() const { return breaches_; }
-  void breach(const std::string& rule, const Breach& breach) { breaches_[rule].push_back(breach); }
+  const std::map<std::string, std::vector<drift::core::rules::Breach>>& breaches() const { return breaches_; }
+  void breach(const std::string& rule, const drift::core::rules::Breach& breach) { breaches_[rule].push_back(breach); }
   /// What each rule speaks of, by the rule's identity (DS-271): every entity one of its ranges covers, each kind in its
   /// scope, as the evaluator walked them; its where does not narrow it.
   const std::map<std::string, std::set<std::string>>& speaks() const { return speaks_; }
   void speak(const std::string& rule, const std::string& entity) { speaks_[rule].insert(entity); }
   /// The tables the checker answered, by diagram (DS-268).
-  const std::map<std::string, Tabulated>& tables() const { return tables_; }
+  const std::map<std::string, drift::core::rules::Tabulated>& tables() const { return tables_; }
   /// The table the checker answered for a diagram, in place of any it answered before.
-  void tabulate(const std::string& diagram, const Tabulated& table) { tables_[diagram] = table; }
+  void tabulate(const std::string& diagram, const drift::core::rules::Tabulated& table) { tables_[diagram] = table; }
   /// The questions the model answers by identity, with no pass over it (DS-171).
   Index index() const { return Index(*this); }
   /// What a reader works out from the whole model and asks for again, under the reader's own key (DS-926): kept until
@@ -333,10 +249,10 @@ class Model {
   std::vector<Relation> relations_;
   std::vector<drift::core::finding::Finding> findings_;
   std::vector<drift::core::finding::Finding> coverage_;
-  std::map<std::string, Formula> formulas_;
-  std::map<std::string, std::vector<Breach>> breaches_;
+  std::map<std::string, drift::core::rules::Formula> formulas_;
+  std::map<std::string, std::vector<drift::core::rules::Breach>> breaches_;
   std::map<std::string, std::set<std::string>> speaks_;
-  std::map<std::string, Tabulated> tables_;
+  std::map<std::string, drift::core::rules::Tabulated> tables_;
   mutable Indexed indexed_;  ///< kept in step by declare, relate and rename; its tree is built when asked
   /// the specs it was read from (REQ-00906-1): one, unnamed, unless a workspace was given others
   Specs specs_;
