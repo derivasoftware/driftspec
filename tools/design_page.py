@@ -11,7 +11,6 @@ that wrap the page themselves.
 import argparse
 import html
 import json
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -36,7 +35,13 @@ def text_of(diagram_fields, where):
     """Where what a diagram asks for is written: the behaviour it includes, as it is written there."""
     first = diagram_fields.get("include", "").split(",")[0].strip()
     subject, _, scenario = first.partition(" / ")
-    candidates = [first, f"{subject}::sequence/{scenario}", f"{subject}::sequence", f"{subject}::state", subject]
+    candidates = [
+        first,
+        f"{subject}::sequence/{scenario}",
+        f"{subject}::sequence",
+        f"{subject}::state",
+        subject,
+    ]
     if diagram_fields.get("kind") == "sequence" and not scenario:
         candidates = [f"{subject}::sequence", first]
     if diagram_fields.get("kind") == "state":
@@ -56,7 +61,10 @@ def workspace_data(binary, name, root):
         location = entity.get("location") or {}
         if entity.get("expected") or not location.get("file"):
             continue
-        where[entity["id"]] = [str(Path(location["file"]).resolve().relative_to(root)), location.get("line", 1)]
+        where[entity["id"]] = [
+            str(Path(location["file"]).resolve().relative_to(root)),
+            location.get("line", 1),
+        ]
 
     files = {}
     for path in sorted(root.rglob("*.ds")):
@@ -65,10 +73,14 @@ def workspace_data(binary, name, root):
     diagrams = []
     for diagram in json.loads(ds(binary, "query", str(root), "diagrams", "--json")):
         svg = ds(binary, "render", str(root), diagram["id"], "--svg")
-        shown = json.loads(ds(binary, "query", str(root), "shows", diagram["id"], "--json") or "[]")
+        shown = json.loads(
+            ds(binary, "query", str(root), "shows", diagram["id"], "--json") or "[]"
+        )
         ids = [item["id"] for item in shown if item["id"] in where]
         own = where.get("diagram:" + diagram["id"])
-        main = text_of(fields.get("diagram:" + diagram["id"], {}), where) or (where.get(ids[-1]) if ids else own)
+        main = text_of(fields.get("diagram:" + diagram["id"], {}), where) or (
+            where.get(ids[-1]) if ids else own
+        )
         related = [main[0]] if main else []
         for entity in ids:
             file = where[entity][0]
@@ -91,7 +103,9 @@ def workspace_data(binary, name, root):
             "code": f["code"],
             "severity": f["severity"],
             "message": f["message"],
-            "file": str(Path(f["location"]["file"]).resolve().relative_to(root)) if f["location"].get("file") else "",
+            "file": str(Path(f["location"]["file"]).resolve().relative_to(root))
+            if f["location"].get("file")
+            else "",
             "line": f["location"].get("line", 1),
         }
         for f in model.get("findings", [])
@@ -414,18 +428,24 @@ def page(workspaces, heading, title, fragment):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workspace", action="append", required=True, metavar="NAME=DIR")
+    parser.add_argument(
+        "--workspace", action="append", required=True, metavar="NAME=DIR"
+    )
     parser.add_argument("--out", required=True)
     parser.add_argument("--ds", default="ds", help="the ds binary")
     parser.add_argument("--heading", default="Atlas de DriftSpec")
     parser.add_argument("--title", default="Atlas de DriftSpec")
-    parser.add_argument("--fragment", action="store_true", help="leave out the document skeleton")
+    parser.add_argument(
+        "--fragment", action="store_true", help="leave out the document skeleton"
+    )
     args = parser.parse_args()
     workspaces = []
     for spec in args.workspace:
         name, _, path = spec.partition("=")
         workspaces.append(workspace_data(args.ds, name, path))
-    Path(args.out).write_text(page(workspaces, args.heading, args.title, args.fragment), encoding="utf-8")
+    Path(args.out).write_text(
+        page(workspaces, args.heading, args.title, args.fragment), encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

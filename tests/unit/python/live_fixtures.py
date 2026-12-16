@@ -4,7 +4,6 @@ for, a session served on a free port and a port nothing serves."""
 import webbrowser
 
 import pytest
-
 from drift_core.live.live_http import serve
 
 DESIGN = (
@@ -21,7 +20,6 @@ DESIGN = (
     "  }\n"
     "}\n"
 )
-
 
 
 @pytest.fixture

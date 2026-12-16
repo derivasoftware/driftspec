@@ -7,6 +7,7 @@ theme's values (src/ds/theme/DrawingPalette.cpp, DS-647) and the region of a pag
 
     python tests/system/python/test_theme.py      # the same check without pytest
 """
+
 from __future__ import annotations
 
 import pathlib
@@ -15,7 +16,15 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-SHIPPED = ["src", "include", "app", "viewer", "playground/web", "python/driftspec", "tools"]
+SHIPPED = [
+    "src",
+    "include",
+    "app",
+    "viewer",
+    "playground/web",
+    "python/driftspec",
+    "tools",
+]
 VALUES = "src/ds/theme/DrawingPalette.cpp"  # the values, since driftspec draws with driftcore's theme (DS-647)
 # third-party code the site serves as it was published (DS-514): CodeMirror's stylesheet carries its own colours, and
 # a vendored library is kept byte for byte with its licence, never themed; the page sets its look over it
@@ -26,7 +35,13 @@ MASK = re.compile(r"mask-image\s*:")
 
 
 def shipped_files() -> list[pathlib.Path]:
-    listed = subprocess.run(["git", "ls-files", *SHIPPED], cwd=ROOT, check=True, capture_output=True, text=True).stdout
+    listed = subprocess.run(
+        ["git", "ls-files", *SHIPPED],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
     out = []
     for name in listed.splitlines():
         path = ROOT / name
@@ -42,7 +57,9 @@ def shipped_files() -> list[pathlib.Path]:
 
 def handwritten(text: str) -> list[tuple[int, str]]:
     """Each colour written outside the theme's regions: its line and the line itself."""
-    kept = REGION.sub(lambda m: "\n" * m.group(0).count("\n"), text)  # a region keeps its lines, not its colours
+    kept = REGION.sub(
+        lambda m: "\n" * m.group(0).count("\n"), text
+    )  # a region keeps its lines, not its colours
     found = []
     for number, line in enumerate(kept.splitlines(), 1):
         if MASK.search(line):  # a mask stop reads alpha only
@@ -63,9 +80,14 @@ def offenders() -> list[str]:
 class TestTheme:
     def test_no_colour_is_written_outside_the_theme(self):
         found = offenders()
-        assert not found, "colours written by hand; give each a token of the theme:\n" + "\n".join(found)
+        assert not found, (
+            "colours written by hand; give each a token of the theme:\n"
+            + "\n".join(found)
+        )
 
-    def test_a_colour_written_by_hand_is_found_and_one_in_a_region_or_a_mask_is_not(self):
+    def test_a_colour_written_by_hand_is_found_and_one_in_a_region_or_a_mask_is_not(
+        self,
+    ):
         page = (
             "a { color: #12ab34 }\n"
             "/* theme: viewer, written from the theme (DS-393): tools/theme.py --write */\n"
@@ -81,5 +103,9 @@ if __name__ == "__main__":
     found = offenders()
     for line in found:
         print(line, file=sys.stderr)
-    print(f"{len(found)} colour(s) written outside the theme" if found else "every colour is the theme's")
+    print(
+        f"{len(found)} colour(s) written outside the theme"
+        if found
+        else "every colour is the theme's"
+    )
     sys.exit(1 if found else 0)

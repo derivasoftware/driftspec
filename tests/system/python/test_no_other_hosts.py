@@ -21,7 +21,10 @@ SITE = ROOT / "playground" / "web"
 # a reference that fetches, wherever a page writes it: an element's src, a link's href (stylesheet, icon, preconnect,
 # preload), poster and srcset; url() and @import in CSS; import, fetch, new URL, Worker and importScripts in scripts
 FETCHES = [
-    re.compile(r"""<(?:script|img|iframe|source|video|audio|embed|track|input)\b[^>]*?\b(?:src|poster|srcset)\s*=\s*["']([^"']+)""", re.I),
+    re.compile(
+        r"""<(?:script|img|iframe|source|video|audio|embed|track|input)\b[^>]*?\b(?:src|poster|srcset)\s*=\s*["']([^"']+)""",
+        re.I,
+    ),
     re.compile(r"""<link\b[^>]*?\bhref\s*=\s*["']([^"']+)""", re.I),
     re.compile(r"""url\(\s*["']?([^"')\s]+)""", re.I),
     re.compile(r"""@import\s+(?:url\()?\s*["']([^"']+)""", re.I),
@@ -38,7 +41,9 @@ NAMESPACES = re.compile(r"^https?://www\.w3\.org/")
 
 def remote(reference: str) -> bool:
     """Whether a reference names a host: absolute (http, https, ws) or protocol-relative (//host)."""
-    return bool(re.match(r"^(?:[a-z][a-z0-9+.-]*:)?//", reference.strip(), re.I)) and not NAMESPACES.match(reference)
+    return bool(
+        re.match(r"^(?:[a-z][a-z0-9+.-]*:)?//", reference.strip(), re.I)
+    ) and not NAMESPACES.match(reference)
 
 
 def requests_to_other_hosts(text: str) -> list[str]:
@@ -51,38 +56,70 @@ def requests_to_other_hosts(text: str) -> list[str]:
 
 def site_files() -> list[pathlib.Path]:
     """What the site's pages are made of: its HTML, CSS and scripts, the vendored libraries included."""
-    return sorted(p for p in SITE.rglob("*") if p.suffix in {".html", ".css", ".js", ".mjs"} and p.is_file())
+    return sorted(
+        p
+        for p in SITE.rglob("*")
+        if p.suffix in {".html", ".css", ".js", ".mjs"} and p.is_file()
+    )
 
 
 class TestNoOtherHosts:
     def test_the_site_fetches_nothing_from_other_hosts(self):
         files = site_files()
         assert any(f.name == "index.html" for f in files)
-        found = {str(f.relative_to(ROOT)): requests_to_other_hosts(f.read_text(encoding="utf-8")) for f in files}
+        found = {
+            str(f.relative_to(ROOT)): requests_to_other_hosts(
+                f.read_text(encoding="utf-8")
+            )
+            for f in files
+        }
         assert {f: r for f, r in found.items() if r} == {}
 
     def test_the_site_serves_its_fonts_and_libraries_with_their_licences(self):
         page = (SITE / "index.html").read_text(encoding="utf-8")
-        for served in ("fonts/figtree-latin.woff2", "fonts/jetbrains-mono-latin.woff2", "vendor/codemirror-5.65.16/codemirror.js",
-                       "vendor/marked-12.0.2/marked.esm.js"):
+        for served in (
+            "fonts/figtree-latin.woff2",
+            "fonts/jetbrains-mono-latin.woff2",
+            "vendor/codemirror-5.65.16/codemirror.js",
+            "vendor/marked-12.0.2/marked.esm.js",
+        ):
             assert served in page
             assert (SITE / served).is_file()
-        assert "vendor/web-tree-sitter-0.26.13/" in (SITE / "highlight.js").read_text(encoding="utf-8")
-        for licence in ("fonts/OFL-Figtree.txt", "fonts/OFL-JetBrainsMono.txt", "vendor/codemirror-5.65.16/LICENSE",
-                        "vendor/marked-12.0.2/LICENSE.md", "vendor/web-tree-sitter-0.26.13/LICENSE"):
+        assert "vendor/web-tree-sitter-0.26.13/" in (SITE / "highlight.js").read_text(
+            encoding="utf-8"
+        )
+        for licence in (
+            "fonts/OFL-Figtree.txt",
+            "fonts/OFL-JetBrainsMono.txt",
+            "vendor/codemirror-5.65.16/LICENSE",
+            "vendor/marked-12.0.2/LICENSE.md",
+            "vendor/web-tree-sitter-0.26.13/LICENSE",
+        ):
             assert (SITE / licence).is_file(), licence
 
-    def test_every_tab_carries_the_legal_notice_and_the_privacy_note_in_both_languages(self):
+    def test_every_tab_carries_the_legal_notice_and_the_privacy_note_in_both_languages(
+        self,
+    ):
         page = (SITE / "index.html").read_text(encoding="utf-8")
-        assert re.search(r'<footer id="sitefoot">© 2026 ARGOSQA SLU · <a data-tab="legal"[^>]*></a> · <a data-tab="privacy"', page)
+        assert re.search(
+            r'<footer id="sitefoot">© 2026 ARGOSQA SLU · <a data-tab="legal"[^>]*></a> · <a data-tab="privacy"',
+            page,
+        )
         for section in ("legal", "privacy"):
-            block = re.search(rf'<section class="page" id="{section}".*?</section>', page, re.S).group(0)
+            block = re.search(
+                rf'<section class="page" id="{section}".*?</section>', page, re.S
+            ).group(0)
             assert '<div lang="en">' in block and '<div lang="es">' in block
         assert "B88889589" in page and "OR-19455" in page and "AEPD" in page
 
     def test_a_viewer_ds_writes_fetches_nothing(self):
         driftspec = pytest.importorskip("driftspec")
-        page = driftspec.page({"shop.ds": "package shop {\n  module store {\n    class Cart { + total() -> int }\n  }\n}\n"}, "shop")
+        page = driftspec.page(
+            {
+                "shop.ds": "package shop {\n  module store {\n    class Cart { + total() -> int }\n  }\n}\n"
+            },
+            "shop",
+        )
         assert page.lstrip().lower().startswith("<!doctype html")
         assert requests_to_other_hosts(page) == []
 

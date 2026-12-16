@@ -17,10 +17,6 @@ repos:
           Use a feature branch and open a merge request."; exit 1; fi'
         pass_filenames: false
         stages: [pre-push]
-  - repo: https://github.com/derivasoftware/plantuml-fmt
-    rev: v0.6.4
-    hooks:
-      - id: plantuml-fmt
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
@@ -30,6 +26,14 @@ repos:
         args: [--unsafe]  # .gitlab-ci.yml uses !reference
       - id: check-added-large-files
       - id: check-merge-conflict
+  # Python: lint and format as argos does (the Owner, DS-1261). The generated kinds are driftdomain's output, compared
+  # byte for byte by the regenerate job, so ruff leaves them alone (pyproject's [tool.ruff] exclude).
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.4.10
+    hooks:
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+      - id: ruff-format
   - repo: https://github.com/pre-commit/mirrors-clang-format
     rev: v20.1.5
     hooks:

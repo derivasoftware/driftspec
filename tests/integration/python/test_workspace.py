@@ -34,7 +34,10 @@ class TestWorkspace:
         assert ws.model().find("p@m::Desk").kind == "class"
         assert ws.report().errors == 0
         assert ws.find("p@m::Nobody") is None
-        assert any(r.kind == "owns" and r.target == "p@m::Vault" for r in ws.relations_from("p@m::Desk::vault"))
+        assert any(
+            r.kind == "owns" and r.target == "p@m::Vault"
+            for r in ws.relations_from("p@m::Desk::vault")
+        )
         assert ws.parent("p@m::Desk::vault") == "p@m::Desk"
         assert "p@m::Vault" in ws.members("p@m")
 
@@ -56,9 +59,13 @@ class TestWorkspace:
 
     def test_several_are_loaded_at_once_each_with_its_own_model(self):
         before = driftspec.Workspace({"shop.ds": SHOP})
-        after = driftspec.Workspace({"shop.ds": SHOP.replace("+ take(n: int) -> int", "+ take(n: int) -> bool")})
+        after = driftspec.Workspace(
+            {"shop.ds": SHOP.replace("+ take(n: int) -> int", "+ take(n: int) -> bool")}
+        )
         assert "bool" in after.find("p@m::Vault::take").fields.get("returns", "")
-        assert "bool" not in before.find("p@m::Vault::take").fields.get("returns", "")  # the first is as it was
+        assert "bool" not in before.find("p@m::Vault::take").fields.get(
+            "returns", ""
+        )  # the first is as it was
 
     def test_an_answer_is_a_copy_the_caller_may_change(self):
         ws = driftspec.Workspace({"shop.ds": SHOP})
@@ -68,13 +75,21 @@ class TestWorkspace:
 
     def test_the_package_says_the_version_of_its_engine(self):
         version = driftspec.__version__
-        assert version.count(".") == 2 and all(part.isdigit() for part in version.split("."))
-        assert json.loads(driftspec._native.export({"shop.ds": SHOP}))["version"] == version
+        assert version.count(".") == 2 and all(
+            part.isdigit() for part in version.split(".")
+        )
+        assert (
+            json.loads(driftspec._native.export({"shop.ds": SHOP}))["version"]
+            == version
+        )
 
     def test_an_identity_is_written_as_the_engine_writes_it(self):
         assert driftspec.qualify("p@m", "C") == "p@m::C"
         assert driftspec.outer("p@m::C") == "p@m"
-        assert driftspec.behaviour_of("p@m::C::run::sequence/s::m2") == "p@m::C::run::sequence/s"
+        assert (
+            driftspec.behaviour_of("p@m::C::run::sequence/s::m2")
+            == "p@m::C::run::sequence/s"
+        )
         assert driftspec.subject_of("p@m::C::run::sequence") == "p@m::C::run"
         assert driftspec.scenario_of("p@m::C::run::sequence/s") == "s"
         assert driftspec.without_revision("REQ-00001-2") == "REQ-00001"
@@ -83,7 +98,9 @@ class TestWorkspace:
 class TestNotImplemented:
     """A pair the engine does not write, raised as driftspec.NotImplemented (DS-398)."""
 
-    def test_a_diagram_asked_in_a_format_the_engine_does_not_write_raises_not_implemented(self):
+    def test_a_diagram_asked_in_a_format_the_engine_does_not_write_raises_not_implemented(
+        self,
+    ):
         # a pair the engine does not write is said, never drawn as text instead (DS-398): a NotImplementedError that
         # names the document and the technology
         ws = driftspec.Workspace({"shop.ds": SHOP})
@@ -92,7 +109,10 @@ class TestNotImplemented:
         except driftspec.NotImplemented as failure:
             assert isinstance(failure, NotImplementedError)
             assert (failure.document, failure.technology) == ("diagram", "yaml")
-            assert str(failure) == "the diagram is not written in yaml; there is: cells ir layout svg text"
+            assert (
+                str(failure)
+                == "the diagram is not written in yaml; there is: cells ir layout svg text"
+            )
         else:
             raise AssertionError("a diagram was drawn in yaml")
         assert issubclass(driftspec.NotImplemented, NotImplementedError)
@@ -108,15 +128,24 @@ class TestReload:
         before = ws.model()
         ws.reload({"shop.ds": changed, "more.ds": "package q { }\n"})
         anew = driftspec.Workspace({"shop.ds": changed, "more.ds": "package q { }\n"})
-        assert ws._native.export() == anew._native.export() and ws._native.report() == anew._native.report()
-        assert ws.find("p@m::Vault::count") is not None and before.find("p@m::Vault::count") is None
+        assert (
+            ws._native.export() == anew._native.export()
+            and ws._native.report() == anew._native.report()
+        )
+        assert (
+            ws.find("p@m::Vault::count") is not None
+            and before.find("p@m::Vault::count") is None
+        )
 
     def test_a_file_that_stops_parsing_and_parses_again_reloads_both_ways(self):
         ws = driftspec.Workspace({"shop.ds": SHOP})
         ws.reload({"shop.ds": SHOP.replace("class Desk {", "class Desk {{")})
         assert [f.code for f in ws.report().findings][:1] == ["E-SYNTAX"]
         ws.reload({"shop.ds": SHOP})
-        assert ws._native.report() == driftspec.Workspace({"shop.ds": SHOP})._native.report()
+        assert (
+            ws._native.report()
+            == driftspec.Workspace({"shop.ds": SHOP})._native.report()
+        )
 
 
 class TestWorkspaceReloadDelta:
@@ -124,13 +153,20 @@ class TestWorkspaceReloadDelta:
 
     def test_a_reload_returns_what_changed_and_none_when_asked_not_to(self):
         ws = driftspec.Workspace({"shop.ds": SHOP})
-        grown = SHOP.replace("    class Desk {\n", "    class Till {\n    }\n    class Desk {\n", 1)
+        grown = SHOP.replace(
+            "    class Desk {\n", "    class Till {\n    }\n    class Desk {\n", 1
+        )
         delta = ws.reload({"shop.ds": grown})
         assert delta["entities"]["added"] == ["p@m::Till"]
         assert delta["entities"]["removed"] == [] and delta["entities"]["changed"] == []
-        assert {"count": 1, "derived": False, "from": "p@m", "kind": "contains", "qualifier": "", "to": "p@m::Till"} in delta[
-            "relations"
-        ]["added"]
+        assert {
+            "count": 1,
+            "derived": False,
+            "from": "p@m",
+            "kind": "contains",
+            "qualifier": "",
+            "to": "p@m::Till",
+        } in delta["relations"]["added"]
         same = ws.reload({"shop.ds": grown})
         assert all(not same[part][side] for part in same for side in same[part])
         assert ws.reload({"shop.ds": SHOP}, delta=False) is None
@@ -139,8 +175,12 @@ class TestWorkspaceReloadDelta:
 
     def test_a_finding_an_edit_brings_is_put_down_to_the_facts_it_binds(self):
         ws = driftspec.Workspace({"shop.ds": SHOP})
-        lost = SHOP.replace("      return got\n", "      self -> vault.nothing()\n      return got\n", 1)
+        lost = SHOP.replace(
+            "      return got\n", "      self -> vault.nothing()\n      return got\n", 1
+        )
         added = ws.reload({"shop.ds": lost})["findings"]["added"]
         assert [f["code"] for f in added] == ["W-MSG-UNDECLARED"]
         # REQ-01482-1: under one engine, the cause is the facts the finding binds, which the edit changed
-        assert added[0]["cause"] == "facts" and added[0]["keys"] == [added[0]["subject"]]
+        assert added[0]["cause"] == "facts" and added[0]["keys"] == [
+            added[0]["subject"]
+        ]

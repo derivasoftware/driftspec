@@ -23,12 +23,18 @@ class TestPlaygroundWalkthroughs:
     def _walks(self):
         """Each example's walkthroughs as the playground's engine answers them, with the diagrams the page draws."""
         replay = _replay()
-        spec = importlib.util.spec_from_file_location("build", ROOT / "playground" / "build.py")
+        spec = importlib.util.spec_from_file_location(
+            "build", ROOT / "playground" / "build.py"
+        )
         build = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(build)
         for example in build.showcases():
             out = replay.engine(example["files"])
-            drawn = {d["id"] for d in out["diagrams"] if d["kind"] != "walkthrough" and d.get("svg")}
+            drawn = {
+                d["id"]
+                for d in out["diagrams"]
+                if d["kind"] != "walkthrough" and d.get("svg")
+            }
             for walk in out["walkthroughs"]:
                 yield example["id"], walk, drawn
 
@@ -40,19 +46,32 @@ class TestPlaygroundWalkthroughs:
         for example, walk, drawn in self._walks():
             assert walk["steps"], (example, walk["name"])
             for step in walk["steps"]:
-                assert step["diagram"] in drawn or step["diagram"] == "", (example, walk["name"], step["title"])
+                assert step["diagram"] in drawn or step["diagram"] == "", (
+                    example,
+                    walk["name"],
+                    step["title"],
+                )
             if all(step["diagram"] in drawn for step in walk["steps"]):
                 played.add(walk["name"])
         assert "WALK_Buy" in played
 
-    def test_a_walkthrough_with_a_map_step_is_listed_and_not_offered_to_the_player(self) -> None:
+    def test_a_walkthrough_with_a_map_step_is_listed_and_not_offered_to_the_player(
+        self,
+    ) -> None:
         # the player plays diagram steps only (REQ-00347-2, REQ-00242-2): driftspec's own WALK_AcrossTheMap and
         # WALK_TopDown walk the map; the page gives the player only walkthroughs whose every step it draws, and the
         # pane of another lists it, its steps and title, with no button
-        mapped = {walk["name"] for example, walk, drawn in self._walks() if any(s["diagram"] == "" for s in walk["steps"])}
+        mapped = {
+            walk["name"]
+            for example, walk, drawn in self._walks()
+            if any(s["diagram"] == "" for s in walk["steps"])
+        }
         assert {"WALK_AcrossTheMap", "WALK_TopDown"} <= mapped
         page = (ROOT / "playground" / "web" / "index.html").read_text()
-        assert "const playable = (out.walkthroughs || []).filter((w) => w.steps.every((st) => drawn[st.diagram]));" in page
+        assert (
+            "const playable = (out.walkthroughs || []).filter((w) => w.steps.every((st) => drawn[st.diagram]));"
+            in page
+        )
         assert "walks.set(playable, drawn," in page
         assert 'k < 0 ? `<div class="walk-play">${says}</div>`' in page
 

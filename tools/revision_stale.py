@@ -13,6 +13,7 @@ the artefact, what changed, the revision to write. --report writes the findings 
 Exit 0 when there is none, 1 when there is at least one (CI shows it, allow_failure first: the Owner decides when it
 blocks), 2 when the comparison cannot be made (a ref git does not know, a ds that fails or does not answer JSON).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -41,24 +42,37 @@ class RevisionStale:
             before = self._extract(self._base, root / "before")
             after = self._extract(self._head, root / "after")
             run = subprocess.run(
-                [self._ds, "delta", "changes", str(before), str(after)], capture_output=True, text=True, check=False
+                [self._ds, "delta", "changes", str(before), str(after)],
+                capture_output=True,
+                text=True,
+                check=False,
             )
             if run.returncode != 0:
-                raise RevisionStale.Unmade(f"ds delta changes exited {run.returncode}: {run.stderr.strip()}")
+                raise RevisionStale.Unmade(
+                    f"ds delta changes exited {run.returncode}: {run.stderr.strip()}"
+                )
             try:
                 document = json.loads(run.stdout)
             except json.JSONDecodeError as e:
-                raise RevisionStale.Unmade(f"ds delta changes did not answer JSON: {e}") from None
+                raise RevisionStale.Unmade(
+                    f"ds delta changes did not answer JSON: {e}"
+                ) from None
             found = [f for f in document.get("findings", []) if f.get("code") == CODE]
             for finding in found:
                 location = finding.get("location") or {}
-                location["file"] = self._in_repository(str(location.get("file", "")), after)
+                location["file"] = self._in_repository(
+                    str(location.get("file", "")), after
+                )
             return found
 
     def _extract(self, ref: str, into: pathlib.Path) -> pathlib.Path:
         """The design folder as committed at *ref*, written under *into*."""
         into.mkdir(parents=True)
-        archive = subprocess.run(["git", "archive", "--format=tar", ref, "--", self._design], capture_output=True, check=False)
+        archive = subprocess.run(
+            ["git", "archive", "--format=tar", ref, "--", self._design],
+            capture_output=True,
+            check=False,
+        )
         if archive.returncode != 0:
             raise RevisionStale.Unmade(
                 f"git archive {ref} -- {self._design}: {archive.stderr.decode(errors='replace').strip()}"
@@ -69,7 +83,10 @@ class RevisionStale:
     def _in_repository(self, file: str, after: pathlib.Path) -> str:
         """*file*, written under the head's extracted folder, as the repository names it."""
         try:
-            return str(pathlib.Path(self._design) / pathlib.Path(file).resolve().relative_to(after.resolve()))
+            return str(
+                pathlib.Path(self._design)
+                / pathlib.Path(file).resolve().relative_to(after.resolve())
+            )
         except ValueError:
             return file
 
@@ -90,23 +107,38 @@ class Job:
     @staticmethod
     def main(argv: list[str]) -> int:
         parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-        parser.add_argument("ds", help="the ds to compare with: the merge request's own")
-        parser.add_argument("base", help="the commit before: the merge request's merge-base")
-        parser.add_argument("--head", default="HEAD", help="the commit after (default HEAD)")
-        parser.add_argument("--design", default="design", help="the design folder (default design)")
+        parser.add_argument(
+            "ds", help="the ds to compare with: the merge request's own"
+        )
+        parser.add_argument(
+            "base", help="the commit before: the merge request's merge-base"
+        )
+        parser.add_argument(
+            "--head", default="HEAD", help="the commit after (default HEAD)"
+        )
+        parser.add_argument(
+            "--design", default="design", help="the design folder (default design)"
+        )
         parser.add_argument("--report", help="write the findings to this file as JSON")
         args = parser.parse_args(argv)
         try:
             found = RevisionStale(args.ds, args.base, args.head, args.design).findings()
         except RevisionStale.Unmade as e:
-            print(f"revision-stale: the comparison could not be made: {e}", file=sys.stderr)
+            print(
+                f"revision-stale: the comparison could not be made: {e}",
+                file=sys.stderr,
+            )
             return 2
         if args.report:
-            pathlib.Path(args.report).write_text(json.dumps(found, indent=1) + "\n", encoding="utf-8")
+            pathlib.Path(args.report).write_text(
+                json.dumps(found, indent=1) + "\n", encoding="utf-8"
+            )
         for finding in found:
             print(RevisionStale.line(finding))
         if not found:
-            print(f"revision-stale: no approved artefact in {args.design}/ changed under its revision ({args.base[:12]}..{args.head})")
+            print(
+                f"revision-stale: no approved artefact in {args.design}/ changed under its revision ({args.base[:12]}..{args.head})"
+            )
             return 0
         print(
             f"revision-stale: {len(found)} approved artefact(s) changed under their revision: write each as its next "

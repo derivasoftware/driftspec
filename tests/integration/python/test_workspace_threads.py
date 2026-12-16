@@ -6,18 +6,22 @@ import gc
 import sys
 import threading
 
-import pytest
-
 import driftspec
+import pytest
 
 
 def design(classes: int) -> dict[str, str]:
     """A design of that many classes: large enough for two calls to be inside the engine at once."""
     body = []
     for c in range(classes):
-        body.append(f"    class K{c:04}{f' : K{c - 1:04}' if c % 20 else ''} {{\n      + id: int\n      + run(n: int) -> int\n    }}")
+        body.append(
+            f"    class K{c:04}{f' : K{c - 1:04}' if c % 20 else ''} {{\n      + id: int\n      + run(n: int) -> int\n    }}"
+        )
     diagram = "diagram D {\n  kind: class\n  include: p@m\n}\n"
-    return {"a.ds": "package p {\n  module m {\n" + "\n".join(body) + "\n  }\n}\n", "d.ds": diagram}
+    return {
+        "a.ds": "package p {\n  module m {\n" + "\n".join(body) + "\n  }\n}\n",
+        "d.ds": diagram,
+    }
 
 
 SMALL, LARGE = design(60), design(120)
@@ -46,7 +50,9 @@ def together(works, seconds_to_wait: float = 120.0) -> None:
         except BaseException as failure:  # noqa: BLE001 - told to the thread that waits
             failures.append(failure)
 
-    threads = [threading.Thread(target=body, args=(work,), daemon=True) for work in works]
+    threads = [
+        threading.Thread(target=body, args=(work,), daemon=True) for work in works
+    ]
     for thread in threads:
         thread.start()
     for thread in threads:
@@ -94,7 +100,9 @@ class TestWorkspaceThreads:
         alone = driftspec.Workspace(SMALL)
         expected = {name: read(alone) for name, read in READS.items()}
         for _ in range(5):
-            shared = driftspec.Workspace(SMALL)  # fresh: the first questions fill what the engine keeps
+            shared = driftspec.Workspace(
+                SMALL
+            )  # fresh: the first questions fill what the engine keeps
 
             def work():
                 for name, read in READS.items():
@@ -103,7 +111,10 @@ class TestWorkspaceThreads:
             together([work] * 8)
 
     def test_reads_and_reloads_at_once_answer_as_one_state_of_the_files(self) -> None:
-        states = [{name: read(driftspec.Workspace(files)) for name, read in READS.items()} for files in (SMALL, LARGE)]
+        states = [
+            {name: read(driftspec.Workspace(files)) for name, read in READS.items()}
+            for files in (SMALL, LARGE)
+        ]
         shared = driftspec.Workspace(SMALL)
 
         def reading():
@@ -134,14 +145,22 @@ class TestWorkspaceThreads:
 
         together([building] * 4 + [asking] * 4)
 
-    @pytest.mark.skipif(COLLECTS_BETWEEN_BYTECODES, reason="Python 3.12 collects between bytecodes, never inside a call")
+    @pytest.mark.skipif(
+        COLLECTS_BETWEEN_BYTECODES,
+        reason="Python 3.12 collects between bytecodes, never inside a call",
+    )
     def test_a_question_asked_inside_a_description_is_answered(self) -> None:
         shared = driftspec.Workspace(LARGE)
         assert inside_a_description(shared, lambda: len(shared.members("p@m"))) == [120]
 
-    @pytest.mark.skipif(COLLECTS_BETWEEN_BYTECODES, reason="Python 3.12 collects between bytecodes, never inside a call")
+    @pytest.mark.skipif(
+        COLLECTS_BETWEEN_BYTECODES,
+        reason="Python 3.12 collects between bytecodes, never inside a call",
+    )
     @pytest.mark.parametrize("call", ["reload", "report"])
-    def test_a_load_or_a_use_case_asked_inside_a_description_is_refused(self, call: str) -> None:
+    def test_a_load_or_a_use_case_asked_inside_a_description_is_refused(
+        self, call: str
+    ) -> None:
         shared = driftspec.Workspace(LARGE)
         expected = len(shared.model().entities)
 
@@ -151,4 +170,6 @@ class TestWorkspaceThreads:
             return "refused"
 
         assert inside_a_description(shared, asked) == ["refused"]
-        assert len(shared.model().entities) == expected  # and the workspace goes on as it was
+        assert (
+            len(shared.model().entities) == expected
+        )  # and the workspace goes on as it was

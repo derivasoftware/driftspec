@@ -12,6 +12,7 @@ The viewer's pages and the live session's are driftcore's, and so are their colo
 writes them, with its own tools/theme.py (DS-1071, DS-1186). ds holds those colours to the playground's in a test
 (REQ-00333-1), and writes none of them.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -49,7 +50,9 @@ def main() -> int:
         path = str(file)
         text = file.read_text()
         start, end = region(text, page)
-        written = subprocess.run([args.ds_theme, page], check=True, capture_output=True, text=True).stdout
+        written = subprocess.run(
+            [args.ds_theme, page], check=True, capture_output=True, text=True
+        ).stdout
         if text[start:end] == written:
             continue
         if args.write:
@@ -58,7 +61,10 @@ def main() -> int:
         else:
             stale.append(path)
     for path in stale:
-        print(f"{path}: its theme region differs from what the theme writes; run tools/theme.py --write", file=sys.stderr)
+        print(
+            f"{path}: its theme region differs from what the theme writes; run tools/theme.py --write",
+            file=sys.stderr,
+        )
     return 1 if stale else 0
 
 

@@ -4,7 +4,6 @@ by where they are and not by what their message says."""
 import dataclasses
 
 import pytest
-
 from drift_core.live.live_session import Live
 
 # every rule and definition finding the language has, each written in its own rule; one rule is written in a class
@@ -87,7 +86,9 @@ def live(tmp_path):
 
 class TestRuleProblems:
     def test_each_rule_has_the_problems_written_inside_it(self, live):
-        problems = {r["id"]: [p["code"] for p in r["problems"]] for r in live.state()["rules"]}
+        problems = {
+            r["id"]: [p["code"] for p in r["problems"]] for r in live.state()["rules"]
+        }
         assert problems == {
             "p@empty": ["W-DEFINITION-NO-CASE"],
             "p@loops": ["E-RULE-UNSTRATIFIED"],
@@ -102,7 +103,10 @@ class TestRuleProblems:
 
     def test_a_reworded_message_still_reaches_its_rule(self, live):
         model, report = live.loaded.model(), live.loaded.report()
-        reworded = [dataclasses.replace(f, message="reworded: " + f.message) for f in report.findings]
+        reworded = [
+            dataclasses.replace(f, message="reworded: " + f.message)
+            for f in report.findings
+        ]
         problems = {r["id"]: r["problems"] for r in live.rules_of(model, reworded)}
         assert problems["p@unknown-relation"][0]["code"] == "E-RULE-UNKNOWN"
         assert problems["p@unknown-relation"][0]["message"].startswith("reworded: ")

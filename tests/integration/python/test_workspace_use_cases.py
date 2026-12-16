@@ -3,9 +3,8 @@ objects the JSON text once parsed back to, with nothing written as text between.
 
 import json
 
-import pytest
-
 import driftspec
+import pytest
 from driftspec import _native
 
 SHOP = """package p {
@@ -34,7 +33,7 @@ def same(a, b) -> bool:
     if isinstance(a, dict):
         return list(a) == list(b) and all(same(a[k], b[k]) for k in a)
     if isinstance(a, list):
-        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b, strict=False))
     return a == b
 
 
@@ -59,22 +58,32 @@ def test_each_use_case_reaches_python_as_the_objects_its_json_parsed_back_to() -
     assert ws.ask("weather")[0].kind == "error"  # an error is an answer, as before
 
 
-def test_a_request_that_is_not_the_use_cases_is_a_value_error_and_an_unwritten_pair_not_implemented() -> None:
+def test_a_request_that_is_not_the_use_cases_is_a_value_error_and_an_unwritten_pair_not_implemented() -> (
+    None
+):
     native = _native.Workspace({"shop.ds": SHOP})
     with pytest.raises(ValueError, match="question"):
         native.run("ask-model", {})
     with pytest.raises(NotImplementedError):
-        native.run("see-design", {"format": "yaml", "diagram": "CL_Shop"})  # a format see-design does not write
+        native.run(
+            "see-design", {"format": "yaml", "diagram": "CL_Shop"}
+        )  # a format see-design does not write
     with pytest.raises(NotImplementedError):
         native.run("teleport", {})
-    assert native.run("see-design", {"format": "layout", "diagram": "CL_Nope"}) == ("no-diagram", None, "no diagram named CL_Nope")
+    assert native.run("see-design", {"format": "layout", "diagram": "CL_Nope"}) == (
+        "no-diagram",
+        None,
+        "no diagram named CL_Nope",
+    )
 
 
 def test_an_outcome_that_is_not_the_default_hands_what_it_says() -> None:
     # the message is the outcome's own, as the command line says it (DS-479): here, the manual's unknown topic
     native = _native.Workspace({"shop.ds": SHOP})
     outcome, built, message = native.run("learn-language", {"topic": "weather"})
-    assert outcome == "no-topic" and message.startswith("no page 'weather' in the manual; there are:")
+    assert outcome == "no-topic" and message.startswith(
+        "no page 'weather' in the manual; there are:"
+    )
 
 
 def test_a_drawing_reaches_python_as_the_text_ds_render_writes() -> None:
@@ -83,10 +92,25 @@ def test_a_drawing_reaches_python_as_the_text_ds_render_writes() -> None:
     native = _native.Workspace({"shop.ds": SHOP})
     for format in ("svg", "text"):
         for width in (0, 60):
-            outcome, drawn, _ = native.run("see-design", {"format": format, "diagram": "CL_Shop", "width": str(width)})
+            outcome, drawn, _ = native.run(
+                "see-design",
+                {"format": format, "diagram": "CL_Shop", "width": str(width)},
+            )
             assert outcome == "default"
-            assert type(drawn) is str and drawn == native.render("CL_Shop", format, width), (format, width)
-    assert driftspec.Workspace({"shop.ds": SHOP}).render("CL_Shop", "svg").startswith("<svg")
-    outcome, page, _ = native.run("see-design", {"format": "html", "title": "shop", "focus": "p@m::Vault\n"})
+            assert type(drawn) is str and drawn == native.render(
+                "CL_Shop", format, width
+            ), (format, width)
+    assert (
+        driftspec.Workspace({"shop.ds": SHOP})
+        .render("CL_Shop", "svg")
+        .startswith("<svg")
+    )
+    outcome, page, _ = native.run(
+        "see-design", {"format": "html", "title": "shop", "focus": "p@m::Vault\n"}
+    )
     assert outcome == "default" and page == native.page("shop", ["p@m::Vault"])
-    assert native.run("see-design", {"format": "svg", "diagram": "CL_Nope"}) == ("no-diagram", None, "no diagram named CL_Nope")
+    assert native.run("see-design", {"format": "svg", "diagram": "CL_Nope"}) == (
+        "no-diagram",
+        None,
+        "no diagram named CL_Nope",
+    )
