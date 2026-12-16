@@ -116,6 +116,15 @@ TEST(TestScope, EachStepOutLeavesOneScope) {
   EXPECT_TRUE(Scope("p@").outer().empty());
 }
 
+TEST(TestScope, TheScopeOutsideATextIsItsStartCutWhereOuterSteps) {
+  // the walk out of a scope cuts its own text in place (DS-1232): the cut is where outer() steps to, overloads included
+  for (const std::string text : {"p@m::C", "p@m", "app@core@", "p@", "p@m::C::run(a::B,c::D)", "p@m::C::run(a::B)::x", ""}) {
+    const std::size_t length = Scope::outerLength(text);
+    EXPECT_LE(length, text.size()) << text;
+    EXPECT_EQ(Scope(text.substr(0, length)), Scope(text).outer()) << text;
+  }
+}
+
 TEST(TestScope, APackageScopeNamesItsPackageAndAPackageHasOneInside) {
   EXPECT_EQ(Scope("app@core@").box(), Identity("app@core"));
   EXPECT_EQ(Scope("p@m").box(), Identity("p@m"));

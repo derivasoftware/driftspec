@@ -433,6 +433,9 @@ module ds {
       + static packageOf(text: std::string) -> std::string_view   // as package() gives it, read in place (DS-764)
       + box() -> Identity
       + isSystem() -> bool
+      + static outerLength(text: std::string) -> std::size_t {   // the outer scope is the start of the text: cut in place (DS-1232)
+        @requirement REQ-00035-1
+      }
       operator ==(other: Scope) -> bool
       // the scope outside a text, which outer() steps to and an identity's scope() is its own text stepped out of
       - static outerOf(text: std::string) -> std::string {
