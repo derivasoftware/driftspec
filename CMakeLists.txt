@@ -146,10 +146,10 @@ endif()
 # only RELEASING.md to v0.2.114. v0.2.119 (DS-1162): the viewer's rework, its
 # map-played walkthrough steps among it; pinned at the tag's commit. DS-952
 # (driftcore !184, prepared pin until its release): the scene names the
-# workspaces read together, and the node's language column (DS-1264, v0.2.120).
+# workspaces read together; the node's language column (DS-1264, v0.2.120).
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  5272b551479a4ae2d1712fecf1d0b80671dcc011)
+  b48ec8cf8e0be5065c1056c241d0d79df0e89f9a)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
