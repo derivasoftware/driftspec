@@ -89,7 +89,7 @@ TEST_F(TestWalkthrough, ANameThatResolvesToNothingIsLeftToTheCheck) {
   for (const auto& f : model.findings()) EXPECT_EQ(f.code, "W-WALK-UNDECLARED");  // the walkthrough's check tells it (DS-469)
 }
 
-/// What the check says of a walkthrough (REQ-00242-1, DS-469), each at its step and with the step as its subject.
+/// What the check says of a walkthrough (REQ-00242-2, DS-469), each at its step and with the step as its subject.
 TEST_F(TestWalkthrough, AStepThatNamesNothingIsTold) {
   load(
       "diagram WALK_Shop {\n"
@@ -162,6 +162,23 @@ TEST_F(TestWalkthrough, AMissingScenarioAndAnEmptyWalkthroughAreTold) {
   bool nothing = false;
   for (const auto& e : empty) nothing = nothing || e.rfind("diagram:WALK_Nothing: ", 0) == 0;
   EXPECT_TRUE(nothing);
+}
+
+/// A step with no show: is a map step: it plays on the global map, so neither an empty step nor what it lights is told
+/// (REQ-00242-2, DS-1162).
+TEST_F(TestWalkthrough, AStepWithNoShowIsAMapStepAndIsToldNothing) {
+  load(
+      "diagram WALK_Map {\n"
+      "  kind: walkthrough\n"
+      "  step The desk on the map {\n"
+      "    focus: shop@desk::Desk\n"
+      "    highlight: shop@desk::Desk::sell\n"
+      "    text: The desk, wherever it lies on the map.\n"
+      "  }\n"
+      "}\n");
+  EXPECT_TRUE(model.findings().empty());
+  EXPECT_TRUE(related("focuses", "diagram:WALK_Map::1", "shop@desk::Desk"));
+  EXPECT_TRUE(model.index().fromOfKind("diagram:WALK_Map::1", "shows").empty());
 }
 
 /// A scenario written apart, `sequence X / s`, is a scenario of X as much as a named branch is (DS-472: WALK_Buy).

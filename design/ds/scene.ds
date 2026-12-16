@@ -106,8 +106,8 @@ module ds {
     tags: render, scene, behaviour
   }
 
-  requirement REQ-00075-5 {
-    status: approved
+  requirement REQ-00075-6 {
+    status: draft
     @refines SREQ-00013-1
     @class driftcore@drift@core::format::common::Packing
     @function driftcore@drift@core::text::base64
@@ -121,7 +121,7 @@ module ds {
       pack. A short loader inflates the code with the browser's own
       DecompressionStream and runs it, and says so when the browser has
       none. Unpacking a pack gives back the text it was made from. What the
-      page carries beside its scene stays under 64 KB, the scene's pack under
+      page carries beside its scene stays under 96 KB, the scene's pack under
       128 bytes for each node it lays out, and the embedded frame within 16
       KB of the page it escapes.
     rationale:
@@ -139,7 +139,13 @@ module ds {
       whole page of ds's design. Owner, 2026-11-09 (DS-108): the three
       perspectives, the right-angle routes and the rules took the tool from
       39 KB to 46 KB; the bound goes to 64 KB, room for the rest of the
-      viewer's work (compartments, zoom, visibility).
+      viewer's work (compartments, zoom, visibility). Owner, 2026-12-16
+      (DS-1162): the viewer's rework (ports and cards, lists of their own,
+      tours beside the sequence, layers and minimap, back, the command
+      palette, walkthroughs in the diagram view, delta on closed blocks) took
+      the tool from about 51 KB to about 86 KB; minifying its code would
+      not bring it under 64 KB, and 86 KB is not much. The bound goes to
+      96 KB. Revises REQ-00075-5.
     tags: render, scene, size
   }
 
@@ -473,9 +479,9 @@ module ds {
         tests/integration/viewer/tours.test.ts::a behaviour written once is replayed by every tour that calls it
     }
 
-    verification VER-00084-5 {
-      status: approved
-      @requirement REQ-00075-5
+    verification VER-00084-6 {
+      status: draft
+      @requirement REQ-00075-6
       title: Integration tests confirm ds's design page and frame carry packs that unpack to the whole scene and to the viewer's code, within their size bounds
       method: test
       tests:

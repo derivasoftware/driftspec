@@ -11,7 +11,7 @@
 
 namespace {
 
-/// The playground plays a workspace's walkthroughs (REQ-00347-1, DS-696): its engine answers them beside the
+/// The playground plays a workspace's walkthroughs (REQ-00347-2, DS-696): its engine answers them beside the
 /// diagrams, each step as the viewer's player plays it.
 nlohmann::json answerOver(const std::string& example) {
   const drift::ds::model::Metamodel metamodel;

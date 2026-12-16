@@ -30,7 +30,6 @@ void WalkthroughChecks::run(const Context& context, std::vector<drift::core::fin
         walkEmpty2(context, e, out);
         walkEmpty3(context, e, out);
         walkEmpty4(context, e, out);
-        walkEmpty5(context, e, out);
         break;
       default:
         break;
@@ -57,14 +56,6 @@ void WalkthroughChecks::walkEmpty1(const Context& context,
 // W-WALK-EMPTY
 void WalkthroughChecks::walkEmpty2(const Context& context, const model::Entity& s, std::vector<drift::core::finding::Finding>& out) {
   static const std::string kShow("show");
-  if (!((s.fields.find(kShow) != s.fields.end())))
-    out.push_back(context.metamodel().finding(model::Code::W_WALK_EMPTY, s.id + " (" + s.name + ") shows no diagram: write show: <diagram>",
-                                              s.location, s.id));
-}
-
-// W-WALK-EMPTY
-void WalkthroughChecks::walkEmpty3(const Context& context, const model::Entity& s, std::vector<drift::core::finding::Finding>& out) {
-  static const std::string kShow("show");
   if (!(s.fields.find(kShow) != s.fields.end())) return;
   const auto s_show_at = s.fields.find(kShow);
   if (s_show_at == s.fields.end()) return;  // absent: the binding is skipped
@@ -75,7 +66,7 @@ void WalkthroughChecks::walkEmpty3(const Context& context, const model::Entity& 
 }
 
 // W-WALK-EMPTY
-void WalkthroughChecks::walkEmpty4(const Context& context, const model::Entity& s, std::vector<drift::core::finding::Finding>& out) {
+void WalkthroughChecks::walkEmpty3(const Context& context, const model::Entity& s, std::vector<drift::core::finding::Finding>& out) {
   static const std::string kText("text");
   if (!((s.fields.find(kText) != s.fields.end())))
     out.push_back(context.metamodel().finding(model::Code::W_WALK_EMPTY, s.id + " (" + s.name + ") says nothing: write text: <a sentence>",
@@ -83,7 +74,7 @@ void WalkthroughChecks::walkEmpty4(const Context& context, const model::Entity& 
 }
 
 // W-WALK-EMPTY
-void WalkthroughChecks::walkEmpty5(const Context& context, const model::Entity& s, std::vector<drift::core::finding::Finding>& out) {
+void WalkthroughChecks::walkEmpty4(const Context& context, const model::Entity& s, std::vector<drift::core::finding::Finding>& out) {
   static const std::string kText("text");
   if (!(s.fields.find(kText) != s.fields.end())) return;
   const auto s_text_at = s.fields.find(kText);
