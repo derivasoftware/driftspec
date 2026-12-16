@@ -1,0 +1,4 @@
+manual using  # the Delta tab's kinds of change name "merged" too, the seven the viewer draws (DS-1227)
+manual using --json  # the same chapter, as JSON
+manual skill  # the skill is made from the manual, so it carries the same line
+manual skill --json  # the same skill, as JSON
