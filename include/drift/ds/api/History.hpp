@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "drift/core/delta/Ladder.hpp"
+#include "drift/core/delta/Print.hpp"
 #include "drift/core/delta/Timeline.hpp"
 #include "drift/core/exec/IExecutor.hpp"
 #include "drift/ds/api/LeftOut.hpp"
@@ -79,6 +80,9 @@ class History {
   bool line_ = false;
   std::unique_ptr<Workspace> before_;  ///< the version before, with `line`: what the next step is read against
   std::unique_ptr<Workspace> spare_;   ///< a workspace read before and no longer held: the next version is read over it
+  std::unique_ptr<drift::core::facts::FactBase> beforeFacts_;  ///< with `line`: the version before as facts (DS-1246)
+  std::unique_ptr<drift::core::delta::Print> beforePrint_;     ///< with `line`: the version before printed (DS-1246)
+  std::unique_ptr<exporter::ILearntHints> lineHints_;          ///< with `line`: the hints of the version before and this one (DS-1246)
   std::vector<LineEntry> entries_;
   std::vector<std::string> lineSteps_;
   Files last_;
