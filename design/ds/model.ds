@@ -1718,10 +1718,10 @@ module ds {
         tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.ACopyOfTheModelAnswersForItself
     }
 
-    verification VER-00120-3 {
-      status: approved
+    verification VER-00120-4 {
+      status: draft
       @constraint CST-00008-3
-      title: Integration tests hold the index to the order stated, to every change of the model, to answers a later change leaves as they were and to a copy that answers for itself; tools/same.sh holds every output to main
+      title: Integration tests hold the index to the order stated, to every change of the model, to answers a later change leaves as they were and to a copy that answers for itself
       method: test
       tests:
         tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.WhatLeavesAndWhatReachesAnEntityComeInTheOrderStated

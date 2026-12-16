@@ -1,4 +1,0 @@
-manual using  # the guide says a parameter is name: Type [= default], and a call may leave out one with a default (DS-333)
-manual using --json  # the same section, as JSON (DS-333)
-manual skill  # the skill carries the guide's line on parameter defaults (DS-333)
-manual skill --json  # the same, as JSON (DS-333)

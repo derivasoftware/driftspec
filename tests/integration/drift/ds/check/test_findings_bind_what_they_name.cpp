@@ -111,7 +111,7 @@ TEST(TestFindingsBindWhatTheyName, AStructuresFindingsBindWhatTheyName) {
       {"tests/corpus/visibility", "", "W-PRIVATE-LEAK", "shop@store@stock::Helper"},
       {"tests/corpus/diag", "", "W-SATISFIES-OUTSIDE-HOME", "DS-0002-0"},
       // a base nobody declares is expected: nothing to bind (a declared one of another kind is E-RELATION-KIND's)
-      {"tests/identity/probe-cycles", "", "W-USECASE-UNDECLARED", ""},
+      {"tests/probes/probe-cycles", "", "W-USECASE-UNDECLARED", ""},
   });
 }
 
@@ -166,7 +166,7 @@ TEST(TestFindingsBindWhatTheyName, ARulesAndAMachinesFindingsBindWhatTheyName) {
        "E-RULE-ARITY", "p@core::depends"},
       {"tests/corpus/audit", "", "E-RULE-BROKEN", "e60shop@web::Page"},
       {"tests/corpus/branches", "", "W-SCENARIO-UNDECLARED", "bank@core::Desk::withdraw::sequence"},
-      {"tests/identity/probe-walk-table", "", "W-WALK-NOT-SHOWN", "diagram:TB_Order"},
+      {"tests/probes/probe-walk-table", "", "W-WALK-NOT-SHOWN", "diagram:TB_Order"},
       {"",
        "package shop {\n  module desk {\n    class Desk {\n      + sell(item: string) -> int\n    }\n  }\n}\n"
        "diagram CL_Shop {\n  kind: class\n  include: shop@*\n}\n"

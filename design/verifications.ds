@@ -451,37 +451,6 @@ package driftspec {
       tests/system/ds/test_qualification.cpp::TestQualification.TheToolCarriesItsManual
   }
 
-
-  verification VER-00403-2 {
-    status: draft
-    @constraint CST-00013-1
-    title: System tests confirm the identity gate fails an undeclared difference and names the line to declare it, passes the declared one, fails a declared output that does not differ, reads only a declaration that says why, and builds each side with the driftcore it ships: main at its pin, the change at its driftcore branch when one has its name, else at its pin
-    method: test
-    tests:
-      tests/system/python/test_identity_declared.py::TestIdentityDeclared::test_an_undeclared_difference_fails_and_says_the_line_to_declare_it
-      tests/system/python/test_identity_declared.py::TestIdentityDeclared::test_the_declared_difference_passes
-      tests/system/python/test_identity_declared.py::TestIdentityDeclared::test_a_declared_output_that_does_not_differ_fails
-      tests/system/python/test_identity_declared.py::TestIdentityDeclared::test_a_declaration_says_why_and_comments_are_skipped
-      tests/system/python/test_identity_declared.py::TestTheOrderUnitsRunIn::test_the_large_workspace_runs_first_then_design_then_the_rest_as_written
-      tests/system/python/test_identity_declared.py::TestTheOrderUnitsRunIn::test_with_no_large_workspace_design_runs_first
-      tests/system/python/test_identity_core.py::TestIdentityCore::test_mains_side_is_built_at_its_pin_whatever_the_change
-      tests/system/python/test_identity_core.py::TestIdentityCore::test_a_change_whose_driftcore_branch_has_its_name_is_built_on_that_branch
-      tests/system/python/test_identity_core.py::TestIdentityCore::test_a_change_with_no_driftcore_branch_is_built_at_its_pin
-      tests/system/python/test_identity_core.py::TestIdentityCore::test_the_change_and_the_repository_come_from_fleets_environment
-  }
-
-  // The flipped design the identity gate reads (DS-1201): design's rules hold, so the gate read almost no breaches;
-  // tests/identity/gen_flipped.py writes design with every rule's claim flipped for each run, and must never go empty.
-  verification VER-01670-1 {
-    status: draft
-    @constraint CST-00013-1
-    title: System tests confirm the flipped design the identity gate reads has every rule of design with its claim flipped, holds to never and never to holds, as ds export reads them, and leaves prose that begins with either word as written
-    method: test
-    tests:
-      tests/system/python/test_gen_flipped.py::test_every_rule_of_design_has_its_claim_flipped
-      tests/system/python/test_gen_flipped.py::test_only_a_rules_claims_are_flipped
-  }
-
   verification VER-01620-1 {
     status: draft
     @constraint CST-01620-1

@@ -61,8 +61,7 @@ Measured on `ds check` over driftspec's design at `-j1`: 2,112.7 M instructions 
 
 **The verdict.** The breaches, their witnesses, their order, and the words of each finding are those that walking the
 ranges gives (CST-00015-1). So the other order is used only to find which subjects break the rule. Each subject is then
-reported as the walk reports it, its witness solved the way the walk solves it. The identity gate and an integration
-test hold that.
+reported as the walk reports it, its witness solved the way the walk solves it. An integration test holds that.
 
 **A comparison binds nothing** (REQ-00349-1).
 
@@ -72,8 +71,8 @@ test hold that.
   it bound `b` to the text `"-"`, which no call reaches, and the rule went silent.
 - So a literal that reads a field of a variable waits until that variable is bound.
 
-The identity gate did not catch this: none of its workspaces has a `never` rule that compares a field in its `where`
-and breaks. An engine principle test did. Two unit tests and an integration test now hold it.
+No workspace of the repository had a `never` rule that compares a field in its `where` and breaks, so comparing
+outputs did not catch this. An engine principle test did. Two unit tests and an integration test now hold it.
 
 ## When this applies elsewhere
 
