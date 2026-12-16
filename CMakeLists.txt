@@ -137,13 +137,13 @@ endif()
 # cpp-pinned builds at this pin). It builds the process's one tree-sitter
 # runtime, driftcore::tree_sitter, from the pin declared above, and its own
 # build options stay its own. driftspec parses, lays out, draws and writes
-# through it. Pinned at v0.2.117: the release candidate's core v0.2.115
-# (2026-12-19) with DS-1208's facts built once (v0.2.116) and values read in
-# place (v0.2.117); driftdomain pins what ds pins (DS-1187). Since v0.2.106: the
-# kind table, generic facts and seams; the rule validator and evaluator in the
-# core (DS-1201 T4-1, T4-2), indexing facts before naming entities (DS-1210);
-# the viewer routes (DS-496), the Delta tab's mark (DS-1154) and corridor lanes
-# clear of the boxes (DS-1112). v0.2.115 adds only RELEASING.md to v0.2.114.
+# through it. Pinned at v0.2.117: v0.2.115 with DS-1208's facts built once
+# (v0.2.116) and values read in place (v0.2.117); driftdomain pins what ds pins
+# (DS-1187). Since v0.2.106: the kind table, generic facts and seams; the rule
+# validator and evaluator in the core (DS-1201 T4-1, T4-2), indexing facts
+# before naming entities (DS-1210); the viewer routes (DS-496), the Delta tab's
+# mark (DS-1154) and corridor lanes clear of the boxes (DS-1112). v0.2.115 adds
+# only RELEASING.md to v0.2.114.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
   13130de6b3764c73c5f3a1911432ff61cbc219c4)
