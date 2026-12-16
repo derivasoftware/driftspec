@@ -114,4 +114,38 @@ TEST_F(TestProjection, TheLeanProjectionLeavesPrivateMembersOutAndShrinksTheirCl
   EXPECT_FALSE(lean.nodes().count("p@m::Heir::secret"));
 }
 
+/// Each box drawn carries its language, its own or the nearest box's around it that says one, as the checker derived
+/// it; a member row says none (DS-1264).
+TEST(TestProjectionLanguage, EachBoxSaysItsLanguageAndAMemberRowNone) {
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  binder.bind(parser.parseText("p.ds",
+                               "package p {\n"
+                               "  language: cpp\n"
+                               "  module m {\n"
+                               "    class A {\n"
+                               "      + run() -> void\n"
+                               "    }\n"
+                               "  }\n"
+                               "  module py {\n"
+                               "    language: python\n"
+                               "    class B {\n"
+                               "      + go() -> void\n"
+                               "    }\n"
+                               "  }\n"
+                               "}\n"));
+  drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  const Projection projected(model, metamodel, false);
+  const auto& nodes = projected.nodes();
+  EXPECT_EQ(nodes.at("p").language, "cpp");
+  EXPECT_EQ(nodes.at("p@m").language, "cpp");  // says none: the package's
+  EXPECT_EQ(nodes.at("p@m::A").language, "cpp");
+  EXPECT_EQ(nodes.at("p@py").language, "python");
+  EXPECT_EQ(nodes.at("p@py::B").language, "python");
+  EXPECT_EQ(nodes.at("p@m::A::run").language, "");  // a member row: its box says it
+  EXPECT_EQ(nodes.at("p@py::B::go").language, "");
+}
+
 }  // namespace

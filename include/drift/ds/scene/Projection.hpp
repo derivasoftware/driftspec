@@ -78,6 +78,7 @@ class Projection {
   std::map<std::string, std::vector<std::string>> linked_;  // requirements and constraints, by the entity linked to them
   std::map<std::string, std::vector<std::string>> bases_;   // what each class inherits from or realises
   std::map<std::string, drift::core::scene::Node> nodes_;
+  std::map<std::string, std::string> language_;  // each entity's language, its own box's or the nearest one's (DS-1264)
   drift::core::layout::Frame root_;
 };
 

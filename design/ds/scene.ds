@@ -715,6 +715,7 @@ module ds {
       - linked_: std::map<std::string, std::vector<std::string>>   // requirements and constraints, by what is linked to them
       - bases_: std::map<std::string, std::vector<std::string>>    // what each class inherits from or realises
       - owns nodes_: std::map<std::string, driftcore@drift@core::scene::Node>
+      - language_: std::map<std::string, std::string>   // each entity's language, its own box's or the nearest one's (DS-1264)
       - owns root_: driftcore@drift@core::layout::Frame
       + Projection(model: model::Model, metamodel: model::Metamodel, lean: bool)
       + root() -> driftcore@drift@core::layout::Frame
