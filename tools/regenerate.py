@@ -110,8 +110,11 @@ class Regenerate:
                                       check=True).stdout)
         for args, _ in self.GENERATIONS:
             subprocess.run([sys.executable, "-m", "driftdomain.ir.dsgenerator", str(ir), *args, "--out", str(out / "tree"),
-                            "--source", self.DOMAIN, "--revision", revision, "--clang-format", clang,
-                            "--style-file", str(self.root / ".clang-format")], check=True, capture_output=True, cwd=out)
+                            "--source", self.DOMAIN, "--revision", revision], check=True, capture_output=True, cwd=out)
+        # the C++ files ds keeps, formatted in ds's style by one clang-format, in place: a generation also writes its
+        # module's tables, which ds keeps for some modules only, and a file ds drops is not formatted (DS-1244)
+        kept = [str(out / "tree" / f) for _, files in self.GENERATIONS for f in files]
+        subprocess.run([clang, "-i", f"--style=file:{self.root / '.clang-format'}", *kept], check=True, capture_output=True)
         (out / "tree" / self.DESIGN).parent.mkdir(parents=True, exist_ok=True)
         subprocess.run([sys.executable, "-m", "driftdomain.ir.pygenerator", str(ir), "--out", str(out / "tree" / self.PYTHON),
                         "--design", str(out / "tree" / self.DESIGN), *self.PYTHON_ARGS, "--source", self.DOMAIN,
