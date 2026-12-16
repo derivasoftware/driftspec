@@ -81,10 +81,10 @@ void DependencyCheck::checkDependencies() {
       subject = msg->field("from-type");
     } else if (msg) {
       bool outside = false;
-      for (const auto& b : model_->index().from(msg->scope)) {
+      model_->index().visitFrom(msg->scope, [&](const model::Relation& b) {  // read in place, not copied (DS-1230)
         const model::Entity* of = b.kind == "behaviour-of" ? model_->find(b.to) : nullptr;
         outside = outside || (of && (of->kind == model::Kind::UseCase || of->kind == model::Kind::Requirement));
-      }
+      });
       if (outside) continue;
     }
     const drift::core::finding::Location location = msg ? msg->location : r.location;

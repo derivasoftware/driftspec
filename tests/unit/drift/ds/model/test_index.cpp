@@ -53,6 +53,20 @@ TEST_F(TestIndex, WhatLeavesAndWhatReachesAnEntityComeInTheOrderStated) {
   EXPECT_TRUE(model.index().from("p@m::Nobody").empty());
 }
 
+TEST_F(TestIndex, WhatLeavesAnEntityIsReadInPlaceAsFromAnswersIt) {
+  // the same relations, in the same order, as the copy `from` hands out, read where the model keeps them (DS-1230)
+  for (const std::string id : {"p@m::A", "p@m::B", "p@m::A::run", "p@m::Nobody"}) {
+    std::vector<Relation> walked;
+    std::vector<const Relation*> where;
+    model.index().visitFrom(id, [&](const Relation& r) {
+      walked.push_back(r);
+      where.push_back(&r);
+    });
+    EXPECT_EQ(ends(walked, true), ends(model.index().from(id), true)) << id;
+    for (const Relation* r : where) EXPECT_EQ(r->from, id);
+  }
+}
+
 TEST_F(TestIndex, EveryRelationOfAKindComesInTheOrderStated) {
   const std::vector<std::string> uses = {"uses p@m::B", "uses p@m::A"};
   EXPECT_EQ(ends(model.index().ofKind("uses"), true), uses);
