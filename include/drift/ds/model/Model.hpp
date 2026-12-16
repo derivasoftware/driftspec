@@ -241,6 +241,9 @@ class Model {
   void indexEntity(const Entity& entity, bool enters);
   /// Everything indexed, built again from the entities and the relations (after a rename).
   void indexAgain();
+  /// The relations were put in another order, `placed[old]` their new positions: what is indexed by position follows
+  /// them, in place; the entities, which did not move, are not entered again (DS-1234).
+  void indexMoved(const std::vector<std::size_t>& placed);
   /// Never null: a model is always written in one. Its own, for what it declares, relates, renames and covers; a
   /// reader of the model is handed the metamodel by whoever holds it (DS-351).
   const Metamodel* metamodel_;
