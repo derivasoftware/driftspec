@@ -40,8 +40,21 @@ from drift_core.live.live_session import CONTRACT, PORT, STATE, Live
 
 engine.tool = driftspec  # the session follows ds (DS-1072)
 
-__all__ = ["CONTRACT", "PORT", "SHELL", "STATE", "TOOLS", "Live", "browser_open", "call", "handler_for", "main", "mcp",
-           "serve", "tool"]
+__all__ = [
+    "CONTRACT",
+    "PORT",
+    "SHELL",
+    "STATE",
+    "TOOLS",
+    "Live",
+    "browser_open",
+    "call",
+    "handler_for",
+    "main",
+    "mcp",
+    "serve",
+    "tool",
+]
 
 
 class Command:
@@ -62,7 +75,7 @@ class Command:
             return default
         k = args.index(flag)
         value = args[k + 1]
-        del args[k:k + 2]
+        del args[k : k + 2]
         return value
 
     def word(self, k: int, default: str) -> str:
@@ -71,7 +84,11 @@ class Command:
     def ask(self, op: Operation) -> None:
         """The session's answer to an operation of the contract, printed as JSON."""
         word = op.word
-        print(json.dumps(word.show(call(self.port, op.path, word.body(self))), indent=word.indent))
+        print(
+            json.dumps(
+                word.show(call(self.port, op.path, word.body(self))), indent=word.indent
+            )
+        )
 
 
 def asking(op: Operation):

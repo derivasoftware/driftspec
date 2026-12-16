@@ -21,7 +21,11 @@ HERE = pathlib.Path(__file__).resolve().parent
 
 
 def final_files(folder: pathlib.Path) -> dict[str, str]:
-    out = subprocess.run([sys.executable, str(HERE / "replay.py"), str(folder), "--print"], capture_output=True, text=True).stdout
+    out = subprocess.run(
+        [sys.executable, str(HERE / "replay.py"), str(folder), "--print"],
+        capture_output=True,
+        text=True,
+    ).stdout
     parts = re.split(r"^----- (.+)$", out, flags=re.M)
     return {parts[i]: parts[i + 1].lstrip("\n") for i in range(1, len(parts), 2)}
 
@@ -37,21 +41,31 @@ def main() -> None:
         number = int(cur.name[:2])
         title = f"// Lesson {number} · {lesson['title']['en'].split(' · ', 1)[1]}"
         files = final_files(prev)
-        for old in cur.rglob("*.ds"):  # the lesson's files are exactly the previous lesson's end
+        for old in cur.rglob(
+            "*.ds"
+        ):  # the lesson's files are exactly the previous lesson's end
             old.unlink()
         for name, text in files.items():
             if name == "shop.ds":
-                body = "\n".join(line for line in text.split("\n") if not line.startswith("// Lesson "))
+                body = "\n".join(
+                    line
+                    for line in text.split("\n")
+                    if not line.startswith("// Lesson ")
+                )
                 text = f"{title}\n\n{body.lstrip(chr(10))}"
             path = cur / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text.rstrip("\n") + "\n")
-        for d in sorted((p for p in cur.rglob("*") if p.is_dir()), reverse=True):  # folders left empty
+        for d in sorted(
+            (p for p in cur.rglob("*") if p.is_dir()), reverse=True
+        ):  # folders left empty
             if not any(d.iterdir()):
                 d.rmdir()
         if bump:
             lesson["version"] = lesson.get("version", 1) + 1
-            (cur / "lesson.json").write_text(json.dumps(lesson, indent=2, ensure_ascii=False) + "\n")
+            (cur / "lesson.json").write_text(
+                json.dumps(lesson, indent=2, ensure_ascii=False) + "\n"
+            )
         print(f"{cur.name}: starts where {prev.name} ends ({len(files)} file(s))")
 
 

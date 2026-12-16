@@ -13,6 +13,7 @@ The change is FLEET_CHANGE, else the merge request's source branch (as fleet.cma
 FLEET_GIT's driftcore, else the fleet's GitLab. The CI identity job configures each side with it, and so does anyone
 building the two ds tools/same.sh compares.
 """
+
 from __future__ import annotations
 
 import os
@@ -21,7 +22,9 @@ import sys
 
 FLEET_GIT_DEFAULT = "https://gitlab.semantiqa.dev/deriva/drift"
 PINNED = ["-DFLEET_PINNED=1"]
-ON_BRANCH = ["-DFLEET_PINNED="]  # said empty, not left out: a build directory used again keeps a 1 in its cache
+ON_BRANCH = [
+    "-DFLEET_PINNED="
+]  # said empty, not left out: a build directory used again keeps a 1 in its cache
 
 
 class CoreChoice:
@@ -34,15 +37,23 @@ class CoreChoice:
     @classmethod
     def from_environment(cls) -> "CoreChoice":
         git = os.environ.get("FLEET_GIT") or FLEET_GIT_DEFAULT
-        change = os.environ.get("FLEET_CHANGE") or os.environ.get("CI_MERGE_REQUEST_SOURCE_BRANCH_NAME") or ""
+        change = (
+            os.environ.get("FLEET_CHANGE")
+            or os.environ.get("CI_MERGE_REQUEST_SOURCE_BRANCH_NAME")
+            or ""
+        )
         return cls(f"{git}/driftcore.git", change)
 
     def has_branch(self) -> bool:
         """Whether driftcore has a branch named as the change: the same change across the two repositories."""
         if not self.change:
             return False
-        heads = subprocess.run(["git", "ls-remote", "--heads", self.repository, self.change],
-                               capture_output=True, text=True, check=True).stdout
+        heads = subprocess.run(
+            ["git", "ls-remote", "--heads", self.repository, self.change],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
         return bool(heads.strip())
 
     def arguments(self, side: str) -> list[str]:
@@ -62,5 +73,7 @@ if __name__ == "__main__":
     # said on stderr, so the job's log shows which driftcore each side took: a merged driftcore branch left undeleted
     # is still a branch, and would be built in place of the pin
     where = "its pin" if arguments == PINNED else f"driftcore's branch {choice.change}"
-    print(f"identity: the {sys.argv[1]} side builds driftcore at {where}", file=sys.stderr)
+    print(
+        f"identity: the {sys.argv[1]} side builds driftcore at {where}", file=sys.stderr
+    )
     print(" ".join(arguments))

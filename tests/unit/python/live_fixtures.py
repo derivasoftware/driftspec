@@ -23,7 +23,6 @@ DESIGN = (
 )
 
 
-
 @pytest.fixture
 def ws(tmp_path):
     design = tmp_path / "proj" / "design"

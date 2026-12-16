@@ -10,7 +10,9 @@ import sys
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-spec = importlib.util.spec_from_file_location("identity", ROOT / "tools" / "identity.py")
+spec = importlib.util.spec_from_file_location(
+    "identity", ROOT / "tools" / "identity.py"
+)
 identity = importlib.util.module_from_spec(spec)
 sys.modules["identity"] = identity
 spec.loader.exec_module(identity)
@@ -47,7 +49,9 @@ def standin(tmp: pathlib.Path, name: str, report: str) -> str:
 
 @pytest.fixture
 def builds(tmp_path: pathlib.Path) -> tuple[str, str]:
-    return standin(tmp_path, "before", "0 findings"), standin(tmp_path, "after", "1 finding")
+    return standin(tmp_path, "before", "0 findings"), standin(
+        tmp_path, "after", "1 finding"
+    )
 
 
 def declared(tmp: pathlib.Path, text: str) -> list[str]:
@@ -57,19 +61,39 @@ def declared(tmp: pathlib.Path, text: str) -> list[str]:
 
 
 class TestIdentityDeclared:
-    def test_an_undeclared_difference_fails_and_says_the_line_to_declare_it(self, builds, capsys):
+    def test_an_undeclared_difference_fails_and_says_the_line_to_declare_it(
+        self, builds, capsys
+    ):
         assert identity.main([*builds, WORKSPACE]) == 1
         out = capsys.readouterr().out
-        assert f"DIFFERS, NOT DECLARED: {WORKSPACE} check" in out and f"  {WORKSPACE} check  # <why>" in out
+        assert (
+            f"DIFFERS, NOT DECLARED: {WORKSPACE} check" in out
+            and f"  {WORKSPACE} check  # <why>" in out
+        )
 
     def test_the_declared_difference_passes(self, builds, tmp_path, capsys):
-        assert identity.main([*builds, WORKSPACE, *declared(tmp_path, f"{WORKSPACE} check  # one finding more, on purpose\n")]) == 0
+        assert (
+            identity.main(
+                [
+                    *builds,
+                    WORKSPACE,
+                    *declared(
+                        tmp_path, f"{WORKSPACE} check  # one finding more, on purpose\n"
+                    ),
+                ]
+            )
+            == 0
+        )
         assert "the differences are the declared ones" in capsys.readouterr().out
 
-    def test_a_declared_output_that_does_not_differ_fails(self, builds, tmp_path, capsys):
+    def test_a_declared_output_that_does_not_differ_fails(
+        self, builds, tmp_path, capsys
+    ):
         text = f"{WORKSPACE} check  # one finding more\n{WORKSPACE} export  # said to change, and it does not\n"
         assert identity.main([*builds, WORKSPACE, *declared(tmp_path, text)]) == 1
-        assert f"DECLARED, DOES NOT DIFFER: {WORKSPACE} export" in capsys.readouterr().out
+        assert (
+            f"DECLARED, DOES NOT DIFFER: {WORKSPACE} export" in capsys.readouterr().out
+        )
 
     def test_a_declaration_says_why_and_comments_are_skipped(self, tmp_path):
         f = tmp_path / "DS-0.identity"
@@ -85,10 +109,25 @@ class TestTheOrderUnitsRunIn:
     where the generated one ran alone before any other began; the report keeps the order it is written in."""
 
     def test_the_large_workspace_runs_first_then_design_then_the_rest_as_written(self):
-        written = ["generated", "generated", "examples/hola", "design", "tests/corpus/cut", "design", "examples/hola"]
+        written = [
+            "generated",
+            "generated",
+            "examples/hola",
+            "design",
+            "tests/corpus/cut",
+            "design",
+            "examples/hola",
+        ]
         run = identity.slowest_first(written, ["generated"])
-        assert [written[i] for i in run] == ["generated", "generated", "design", "design", "examples/hola",
-                                             "tests/corpus/cut", "examples/hola"]
+        assert [written[i] for i in run] == [
+            "generated",
+            "generated",
+            "design",
+            "design",
+            "examples/hola",
+            "tests/corpus/cut",
+            "examples/hola",
+        ]
         assert sorted(run) == list(range(len(written)))  # every unit runs, once
 
     def test_with_no_large_workspace_design_runs_first(self):

@@ -13,15 +13,32 @@ SHOP = "package shop {\n  module store {\n    class %s {\n      + total() -> int
 
 
 def git(root, *words):
-    subprocess.run(["git", "-C", str(root), "-c", "user.name=ds", "-c", "user.email=ds@example.invalid", *words], check=True,
-                   capture_output=True)
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(root),
+            "-c",
+            "user.name=ds",
+            "-c",
+            "user.email=ds@example.invalid",
+            *words,
+        ],
+        check=True,
+        capture_output=True,
+    )
 
 
 @pytest.fixture(autouse=True)
 def built_ds(monkeypatch):
     """The ds a build hands over as $DS (CI's build-py/ds), found as the hook finds it: on the PATH."""
     if os.environ.get("DS"):
-        monkeypatch.setenv("PATH", os.path.dirname(os.path.abspath(os.environ["DS"])) + os.pathsep + os.environ["PATH"])
+        monkeypatch.setenv(
+            "PATH",
+            os.path.dirname(os.path.abspath(os.environ["DS"]))
+            + os.pathsep
+            + os.environ["PATH"],
+        )
 
 
 @pytest.fixture
@@ -42,7 +59,9 @@ class TestLine:
         lines = driftspec.line(repo)
         index = json.loads(lines[0])
         assert [e["title"] for e in index["entries"]] == ["Cart is a basket"]
-        assert index["entries"][0]["counts"] == {"renamed": 2}  # the class and its one member, as ds delta changes counts them
+        assert index["entries"][0]["counts"] == {
+            "renamed": 2
+        }  # the class and its one member, as ds delta changes counts them
         assert json.loads(lines[1])["title"] == "Cart is a basket"
 
     def test_a_folder_outside_git_has_no_line(self, tmp_path):
@@ -53,4 +72,6 @@ class TestLine:
     def test_a_page_asked_for_the_line_carries_more_than_one_not_asked(self):
         ws = driftspec.Workspace({"shop.ds": SHOP % "Cart"})
         assert len(ws.page("shop", [], line=True)) > len(ws.page("shop", []))
-        assert ws.page("shop", []) == ws.page("shop")  # a page not asked is written as it was
+        assert ws.page("shop", []) == ws.page(
+            "shop"
+        )  # a page not asked is written as it was

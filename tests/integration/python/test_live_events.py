@@ -34,8 +34,14 @@ class TestEventsCarryWhatTheyWereSentWith:
         live.note("s@core::Broker", "look")
         q = live.events.listen()
         live.reload()
-        live.seen(["s@core::Broker"])                # changes the note in place
-        live.comment("s@core::Broker", "written after the reload")  # appends to the list in place
+        live.seen(["s@core::Broker"])  # changes the note in place
+        live.comment(
+            "s@core::Broker", "written after the reload"
+        )  # appends to the list in place
         event, data = q.get_nowait()
         sent = json.loads(json.dumps(data))
-        assert event == "model" and sent["comments"] == [] and sent["notes"][0]["seen"] is False
+        assert (
+            event == "model"
+            and sent["comments"] == []
+            and sent["notes"][0]["seen"] is False
+        )

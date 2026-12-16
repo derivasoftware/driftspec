@@ -31,7 +31,11 @@ def flip_text(text: str) -> tuple[str, int]:
         else:
             claim = CLAIM.match(line)
             if claim:
-                line = claim.group(1) + ("never" if claim.group(2) == "holds" else "holds") + line[claim.end():]
+                line = (
+                    claim.group(1)
+                    + ("never" if claim.group(2) == "holds" else "holds")
+                    + line[claim.end() :]
+                )
                 flipped += 1
         out.append(line)
     return "".join(out), flipped

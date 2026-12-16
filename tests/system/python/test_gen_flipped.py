@@ -11,7 +11,9 @@ import subprocess
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-spec = importlib.util.spec_from_file_location("gen_flipped", ROOT / "tests" / "identity" / "gen_flipped.py")
+spec = importlib.util.spec_from_file_location(
+    "gen_flipped", ROOT / "tests" / "identity" / "gen_flipped.py"
+)
 gen_flipped = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gen_flipped)
 
@@ -33,7 +35,16 @@ def claims(ds: str, workspace: pathlib.Path) -> dict[str, tuple[str, str]]:
             for v in x:
                 walk(v)
 
-    walk(json.loads(subprocess.run([ds, "export", str(workspace)], capture_output=True, text=True, check=True).stdout))
+    walk(
+        json.loads(
+            subprocess.run(
+                [ds, "export", str(workspace)],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout
+        )
+    )
     return out
 
 
@@ -43,7 +54,10 @@ def test_every_rule_of_design_has_its_claim_flipped(tmp_path: pathlib.Path) -> N
     before = claims(ds, ROOT / "design")
     flipped = gen_flipped.flip(ROOT / "design", tmp_path / "flipped-design")
     after = claims(ds, tmp_path / "flipped-design")
-    assert {k for k, _ in before.values()} == {"holds", "never"}, "design writes no holds or no never: nothing to flip"
+    assert {k for k, _ in before.values()} == {
+        "holds",
+        "never",
+    }, "design writes no holds or no never: nothing to flip"
     assert after.keys() == before.keys()
     swap = {"holds": "never", "never": "holds"}
     for rule, (keyword, text) in before.items():

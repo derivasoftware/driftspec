@@ -38,13 +38,23 @@ def uri(path):
 
 class Session:
     def __init__(self, root: str):
-        log = open(os.environ.get("PYDS_LSP_LOG", os.devnull), "w")  # the server's own log, when asked for
-        self.p = subprocess.Popen([sys.executable, "-m", "driftspec.lsp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                  stderr=log, env=os.environ)
+        log = open(
+            os.environ.get("PYDS_LSP_LOG", os.devnull), "w"
+        )  # the server's own log, when asked for
+        self.p = subprocess.Popen(
+            [sys.executable, "-m", "driftspec.lsp"],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=log,
+            env=os.environ,
+        )
         self.n = 0
         self.inbox: queue.Queue = queue.Queue()
         threading.Thread(target=self.read, daemon=True).start()
-        self.call("initialize", {"processId": None, "rootUri": "file://" + root, "capabilities": {}})
+        self.call(
+            "initialize",
+            {"processId": None, "rootUri": "file://" + root, "capabilities": {}},
+        )
         self.send("initialized", {})
 
     def send(self, method, params, request=False):
@@ -57,7 +67,9 @@ class Session:
         self.p.stdin.flush()
         return msg.get("id")
 
-    def read(self):  # on its own thread: one message after another into the queue, None at the end
+    def read(
+        self,
+    ):  # on its own thread: one message after another into the queue, None at the end
         while True:
             headers = {}
             while True:
@@ -70,14 +82,18 @@ class Session:
                     break
                 key, value = line.split(": ", 1)
                 headers[key] = value
-            self.inbox.put(json.loads(self.p.stdout.read(int(headers["Content-Length"]))))
+            self.inbox.put(
+                json.loads(self.p.stdout.read(int(headers["Content-Length"])))
+            )
 
     # a liveness wait (DS-481): it bounds a server that hangs, not its speed, so a loaded machine never trips it
     def receive(self, timeout=120.0):
         try:
             m = self.inbox.get(timeout=timeout)
         except queue.Empty:
-            raise TimeoutError("the server answered nothing in %.0f s" % timeout) from None
+            raise TimeoutError(
+                "the server answered nothing in %.0f s" % timeout
+            ) from None
         if m is None:
             raise EOFError("the server closed its output")
         return m

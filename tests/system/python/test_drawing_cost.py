@@ -35,33 +35,45 @@ def classes(folder, modules):
             "    enum Kind { Small, Large }",
             "  }",
         ]
-        diagrams.append(f"diagram CL_M{m} {{\n  kind: class\n  include: app@m{m}::*\n}}\n")
+        diagrams.append(
+            f"diagram CL_M{m} {{\n  kind: class\n  include: app@m{m}::*\n}}\n"
+        )
     folder.mkdir()
     (folder / "app.ds").write_text("\n".join(app) + "\n}\n")
     (folder / "diagrams.ds").write_text("\n".join(diagrams))
     return str(folder)
 
 
-def test_one_class_diagram_is_drawn_at_the_same_cost_whatever_the_size_of_the_design(tmp_path):
+def test_one_class_diagram_is_drawn_at_the_same_cost_whatever_the_size_of_the_design(
+    tmp_path,
+):
     folder = classes(tmp_path / "hundred", 34)
     small = driftspec.Workspace(classes(tmp_path / "small", 100))
     large = driftspec.Workspace(classes(tmp_path / "large", 1600))
     # the hang guard first, on every machine: the hundred classes loaded and drawn, and the two drawings compared
     start = time.perf_counter()
     assert "<svg" in driftspec.Workspace(folder).render("CL_M0", "svg")
-    assert small.render("CL_M0", "svg") == large.render("CL_M0", "svg")  # the same drawing in both
+    assert small.render("CL_M0", "svg") == large.render(
+        "CL_M0", "svg"
+    )  # the same drawing in both
     took = time.perf_counter() - start
     assert took < HANG_SECONDS, f"hung: {took:.1f} s"
 
     try:
         from prueba import instructions
     except ImportError:
-        pytest.skip("no instruction counter: prueba is not importable here (put <prueba>/src on PYTHONPATH)")
+        pytest.skip(
+            "no instruction counter: prueba is not importable here (put <prueba>/src on PYTHONPATH)"
+        )
     instructions.skip_unless_counting()
     # CST-00001-3's own promise: a workspace of a hundred classes (34 modules of three) loaded and one of its diagrams
     # drawn within its budget
-    loaded_and_drawn = instructions.count(lambda: driftspec.Workspace(folder).render("CL_M0", "svg")).instructions
-    assert loaded_and_drawn < HUNDRED_CLASSES_BUDGET, f"a hundred classes loaded and one diagram drawn in {loaded_and_drawn:,} instructions"
+    loaded_and_drawn = instructions.count(
+        lambda: driftspec.Workspace(folder).render("CL_M0", "svg")
+    ).instructions
+    assert (
+        loaded_and_drawn < HUNDRED_CLASSES_BUDGET
+    ), f"a hundred classes loaded and one diagram drawn in {loaded_and_drawn:,} instructions"
 
     # Before DS-931 each drawing asked every entity of the model, through its patterns and again to learn whether it was
     # a walkthrough: 0.4 ms at 200 modules, 6.1 ms at 1,600; now 0.3 ms at both. Counted, both drawings execute 1.10
@@ -69,4 +81,6 @@ def test_one_class_diagram_is_drawn_at_the_same_cost_whatever_the_size_of_the_de
     # sixteen times the design is held to under half again the drawing, far below the scan's fifteen times.
     few = instructions.count(lambda: small.render("CL_M0", "svg")).instructions
     many = instructions.count(lambda: large.render("CL_M0", "svg")).instructions
-    assert many < 1.5 * few, f"one diagram: {few:,} instructions among 100 modules, {many:,} among 1,600"
+    assert (
+        many < 1.5 * few
+    ), f"one diagram: {few:,} instructions among 100 modules, {many:,} among 1,600"

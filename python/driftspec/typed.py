@@ -11,6 +11,7 @@ It needs pydantic 2, the extra driftspec[typed]; import driftspec and load() nee
 the records the engine hands Python (no JSON), each by the kind its keyword names, its fields typed as the domain types
 them and its relations held as the ids its refs name.
 """
+
 from __future__ import annotations
 
 import types
@@ -21,7 +22,9 @@ try:
     from . import kinds
     from .kinds import DomainEntity, Index
 except ImportError as missing:  # pydantic is the extra's, not the package's
-    raise ImportError("driftspec.typed needs pydantic 2: pip install 'driftspec[typed]'") from missing
+    raise ImportError(
+        "driftspec.typed needs pydantic 2: pip install 'driftspec[typed]'"
+    ) from missing
 
 E = TypeVar("E", bound=kinds.DomainEntity)
 
@@ -39,13 +42,24 @@ class Typing:
     it, each relation the domain holds as a ref as the ids that ref names."""
 
     # ds's kind keyword is the last word of the domain's kind: method is driftspec:structure.members.method
-    CLASSES: dict[str, type[DomainEntity]] = {}  # filled below, by keyword(), refusing two kinds of one last word
+    CLASSES: dict[
+        str, type[DomainEntity]
+    ] = {}  # filled below, by keyword(), refusing two kinds of one last word
     # the kinds whose written name a field of the domain holds (driftdomain's mapping, written_name)
     WRITTEN = {"method": "label", "step": "label"}
-    VISIBILITY = {"+": "public", "-": "private", "#": "protected"}  # ds writes a visibility as its sign, the domain's enum names it
+    VISIBILITY = {
+        "+": "public",
+        "-": "private",
+        "#": "protected",
+    }  # ds writes a visibility as its sign, the domain's enum names it
     # ds's contains, as the domain's ref of that name, by the kinds it joins
-    CONTAINS = {("diagram", "step"): "steps", ("class", "method"): "methods", ("interface", "operation"): "operations",
-                ("class", "attribute"): "attributes", ("module", "attribute"): "attributes"}
+    CONTAINS = {
+        ("diagram", "step"): "steps",
+        ("class", "method"): "methods",
+        ("interface", "operation"): "operations",
+        ("class", "attribute"): "attributes",
+        ("module", "attribute"): "attributes",
+    }
 
     def __init__(self, records: Mapping):
         self.records: Mapping = records
@@ -60,7 +74,11 @@ class Typing:
             source, target = self.kinds.get(r["from"]), self.kinds.get(r["to"])
             if source is None or target is None:
                 continue
-            name = self.CONTAINS.get((source, target)) if r["kind"] == "contains" else r["kind"]
+            name = (
+                self.CONTAINS.get((source, target))
+                if r["kind"] == "contains"
+                else r["kind"]
+            )
             if name:
                 targets = out.setdefault(r["from"], {}).setdefault(name, [])
                 if r["to"] not in targets:
@@ -74,13 +92,21 @@ class Typing:
         data: dict = {"id": e["id"], "name": e.get("name", "")}
         if e["kind"] in self.WRITTEN:
             data[self.WRITTEN[e["kind"]]] = e.get("name", "")
-        dropped = [f for f, v in e.get("fields", {}).items() if not fields.put(data, f, v, e.get("fields", {}))]
-        dropped += [flag for flag in e.get("flags", ()) if not fields.put(data, flag, True, {})]
+        dropped = [
+            f
+            for f, v in e.get("fields", {}).items()
+            if not fields.put(data, f, v, e.get("fields", {}))
+        ]
+        dropped += [
+            flag for flag in e.get("flags", ()) if not fields.put(data, flag, True, {})
+        ]
         for ref, targets in self.refs.get(e["id"], {}).items():
             left = fields.ref(data, ref, targets)
             if left is None:
                 dropped.append(ref)
-            dropped += [f"{ref} {t}" for t in left or ()]  # a ref of one that ds gives more targets
+            dropped += [
+                f"{ref} {t}" for t in left or ()
+            ]  # a ref of one that ds gives more targets
         return cls, data, dropped
 
     def entities(self) -> list[kinds.DomainEntity]:
@@ -95,12 +121,14 @@ class Typing:
     def top_level(text: str) -> list[str]:
         """A list's parts, split at the commas outside brackets, so map<text, text> stays one; the > of -> is no
         bracket."""
-        if not any(c in text for c in "<([{"):  # no brackets, as most lists ds writes: the commas split it
+        if not any(
+            c in text for c in "<([{"
+        ):  # no brackets, as most lists ds writes: the commas split it
             return [p.strip() for p in text.split(",") if p.strip()]
         parts, depth, start = [], 0, 0
         for i, c in enumerate(text):
             depth += c in "<([{"
-            depth -= c in ")]}" or (c == ">" and text[i - 1:i] != "-")
+            depth -= c in ")]}" or (c == ">" and text[i - 1 : i] != "-")
             if c == "," and depth == 0:
                 parts.append(text[start:i])
                 start = i + 1
@@ -115,7 +143,11 @@ class Typing:
         out = []
         for part in Typing.top_level(fields.get("params", "")):
             name, colon, type_ = part.partition(":")
-            out.append({"name": name.strip(), "type": type_.strip()} if colon else {"name": part})
+            out.append(
+                {"name": name.strip(), "type": type_.strip()}
+                if colon
+                else {"name": part}
+            )
         return out
 
 
@@ -124,7 +156,9 @@ def keyword(table: dict[str, type[DomainEntity]]) -> dict[str, type[DomainEntity
     out: dict[str, type[DomainEntity]] = {}
     for q, c in table.items():
         if not c.dd_abstract and out.setdefault(q.rsplit(".", 1)[-1], c) is not c:
-            raise ValueError(f"{q} and {out[q.rsplit('.', 1)[-1]].dd_kind} are both ds's keyword {q.rsplit('.', 1)[-1]}")
+            raise ValueError(
+                f"{q} and {out[q.rsplit('.', 1)[-1]].dd_kind} are both ds's keyword {q.rsplit('.', 1)[-1]}"
+            )
     return out | {"state": TypedState}
 
 
@@ -138,9 +172,13 @@ class Fields:
     PLAIN, SPLIT, INT, SIGN = range(4)
 
     def __init__(self, cls: type[kinds.DomainEntity]):
-        types_ = {n: self.inner(info.annotation) for n, info in cls.model_fields.items()}
+        types_ = {
+            n: self.inner(info.annotation) for n, info in cls.model_fields.items()
+        }
         self.refs: dict[str, tuple[str, bool]] = {
-            key.split("/", 1)[1]: (f, types_[f] is str) for key, f in kinds.REFS.get(cls.dd_kind, ())}
+            key.split("/", 1)[1]: (f, types_[f] is str)
+            for key, f in kinds.REFS.get(cls.dd_kind, ())
+        }
         held = {f for f, _ in self.refs.values()}
         self.by: dict[str, tuple[str, int]] = {}
         self.families: set[str] = set()
@@ -172,7 +210,10 @@ class Fields:
         if found is not None:
             data[written] = self.typed(found[1], value)
             return True
-        for sep in (".", " "):  # a family: local.x, escape.X, exit 0 is the map of its name, keyed by the rest
+        for sep in (
+            ".",
+            " ",
+        ):  # a family: local.x, escape.X, exit 0 is the map of its name, keyed by the rest
             family, at, key = written.partition(sep)
             if at and family in self.families:
                 data.setdefault(family, {})[key] = value
@@ -212,8 +253,12 @@ class TypedModel:
     """A loaded model's entities as the generated classes, by their ids, bound so their refs and inverses give the
     typed entities they name; with the model's findings and relations as the model has them."""
 
-    def __init__(self, entities: Iterable[kinds.DomainEntity], findings: list | None = None,
-                 relations: list | None = None):
+    def __init__(
+        self,
+        entities: Iterable[kinds.DomainEntity],
+        findings: list | None = None,
+        relations: list | None = None,
+    ):
         self.index: Index = Index(entities)
         self.entities: dict[str, DomainEntity] = self.index.entities
         self.findings: list = findings or []
@@ -228,7 +273,9 @@ class TypedModel:
         return tuple(e for e in self.entities.values() if isinstance(e, cls))
 
 
-def typed(records: Mapping, findings: list | None = None, relations: list | None = None) -> TypedModel:
+def typed(
+    records: Mapping, findings: list | None = None, relations: list | None = None
+) -> TypedModel:
     """The records the engine hands Python, typed."""
     return TypedModel(Typing(records).entities(), findings, relations)
 

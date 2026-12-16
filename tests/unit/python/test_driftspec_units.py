@@ -5,9 +5,32 @@ import os
 import pytest
 
 import driftspec
-from driftspec import Workspace, check, expected_at, files, line, load, page, read, render, severities
+from driftspec import (
+    Workspace,
+    check,
+    expected_at,
+    files,
+    line,
+    load,
+    page,
+    read,
+    render,
+    severities,
+)
 
-__covers__ = (files, read, load, check, render, page, expected_at, severities, line, Workspace, driftspec.NotImplemented)
+__covers__ = (
+    files,
+    read,
+    load,
+    check,
+    render,
+    page,
+    expected_at,
+    severities,
+    line,
+    Workspace,
+    driftspec.NotImplemented,
+)
 
 DESIGN = (
     "package p {\n"
@@ -45,7 +68,9 @@ BEHAVIOUR = (
 
 @pytest.fixture
 def directory(tmp_path):
-    (tmp_path / "a.ds").write_bytes(DESIGN.encode())  # as written, on every system: read() gives the bytes
+    (tmp_path / "a.ds").write_bytes(
+        DESIGN.encode()
+    )  # as written, on every system: read() gives the bytes
     (tmp_path / "notes.txt").write_text("not a design")
     (tmp_path / "sub").mkdir()
     (tmp_path / "sub" / "b.ds").write_text("package q { }\n")
@@ -53,32 +78,54 @@ def directory(tmp_path):
 
 
 class TestSeverities:
-    def test_the_table_says_of_each_severity_whether_it_fails_is_kept_apart_and_how_an_editor_shows_it(self):
+    def test_the_table_says_of_each_severity_whether_it_fails_is_kept_apart_and_how_an_editor_shows_it(
+        self,
+    ):
         table = severities()
-        assert table and all(set(s) == {"name", "fails", "keptApart", "editor"} for s in table)
-        assert {s["editor"] for s in table} <= {"error", "warning", "information", "hint"}
+        assert table and all(
+            set(s) == {"name", "fails", "keptApart", "editor"} for s in table
+        )
+        assert {s["editor"] for s in table} <= {
+            "error",
+            "warning",
+            "information",
+            "hint",
+        }
         assert any(s["fails"] for s in table) and any(s["keptApart"] for s in table)
 
 
 class TestFiles:
-    def test_the_ds_files_below_a_folder_sorted_and_only_its_own_when_not_nested(self, tmp_path):
+    def test_the_ds_files_below_a_folder_sorted_and_only_its_own_when_not_nested(
+        self, tmp_path
+    ):
         (tmp_path / "in").mkdir()
         for name in ("b.ds", "a.ds", "notes.txt", "in/c.ds"):
             (tmp_path / name).write_text("package p { }\n")
-        assert files(tmp_path) == [str(tmp_path / n) for n in ("a.ds", "b.ds", "in/c.ds")]
-        assert files(tmp_path, nested=False) == [str(tmp_path / n) for n in ("a.ds", "b.ds")]
+        assert files(tmp_path) == [
+            str(tmp_path / n) for n in ("a.ds", "b.ds", "in/c.ds")
+        ]
+        assert files(tmp_path, nested=False) == [
+            str(tmp_path / n) for n in ("a.ds", "b.ds")
+        ]
         assert files(tmp_path / "nowhere") == []
 
 
 class TestRead:
     def test_a_directory_gives_its_ds_files_and_nothing_else(self, directory):
         files = read(directory)
-        assert sorted(os.path.relpath(p, directory) for p in files) == ["a.ds", os.path.join("sub", "b.ds")]
-        assert files[os.path.join(directory, "a.ds")] == DESIGN.encode()  # as its bytes: the engine reads the encoding (DS-411)
+        assert sorted(os.path.relpath(p, directory) for p in files) == [
+            "a.ds",
+            os.path.join("sub", "b.ds"),
+        ]
+        assert (
+            files[os.path.join(directory, "a.ds")] == DESIGN.encode()
+        )  # as its bytes: the engine reads the encoding (DS-411)
 
     def test_a_mapping_is_given_as_it_is(self):
         assert read({"x.ds": "package x { }\n"}) == {"x.ds": "package x { }\n"}
-        assert read({"x.ds": b"package x { }\n"}) == {"x.ds": b"package x { }\n"}  # bytes stay bytes (DS-411)
+        assert read({"x.ds": b"package x { }\n"}) == {
+            "x.ds": b"package x { }\n"
+        }  # bytes stay bytes (DS-411)
 
     def test_a_path_that_is_no_directory_is_refused(self, tmp_path):
         with pytest.raises(NotADirectoryError):
@@ -110,10 +157,18 @@ class TestRender:
 
 
 class TestNotImplemented:
-    def test_it_is_a_not_implemented_error_that_names_the_document_and_the_technology(self):
-        failure = driftspec.NotImplemented("the diagram is not written in yaml; there is: svg", "diagram", "yaml")
+    def test_it_is_a_not_implemented_error_that_names_the_document_and_the_technology(
+        self,
+    ):
+        failure = driftspec.NotImplemented(
+            "the diagram is not written in yaml; there is: svg", "diagram", "yaml"
+        )
         assert isinstance(failure, NotImplementedError)
-        assert (str(failure), failure.document, failure.technology) == ("the diagram is not written in yaml; there is: svg", "diagram", "yaml")
+        assert (str(failure), failure.document, failure.technology) == (
+            "the diagram is not written in yaml; there is: svg",
+            "diagram",
+            "yaml",
+        )
 
     def test_a_workspace_raises_it_for_a_format_the_engine_does_not_write(self):
         with pytest.raises(driftspec.NotImplemented) as raised:
@@ -123,7 +178,9 @@ class TestNotImplemented:
 
 class TestPage:
     def test_the_viewer_is_one_page(self):
-        assert page(FILES, "p", ["p@m::C"]).lstrip().lower().startswith("<!doctype html")
+        assert (
+            page(FILES, "p", ["p@m::C"]).lstrip().lower().startswith("<!doctype html")
+        )
 
 
 class TestExpectedAt:
@@ -152,9 +209,16 @@ class TestWorkspace:
         ws = Workspace({"b.ds": BEHAVIOUR})
         seq = "p@m::C::run::sequence"
         tree = ws.tree(seq)
-        assert tree.sequence == seq and [m for m, _ in tree.messages] == [seq + "::m0", seq + "::m1"] and tree.frames == ()
+        assert (
+            tree.sequence == seq
+            and [m for m, _ in tree.messages] == [seq + "::m0", seq + "::m1"]
+            and tree.frames == ()
+        )
         assert [s.message for s in ws.steps(seq)] == [seq + "::m0", seq + "::m1"]
-        assert [(w.message, w.depth) for w in ws.walk(seq)] == [(seq + "::m0", 1), (seq + "::m1", 1)]
+        assert [(w.message, w.depth) for w in ws.walk(seq)] == [
+            (seq + "::m0", 1),
+            (seq + "::m1", 1),
+        ]
         assert ws.revision_of("REQ-00001") == "REQ-00001-2"
         assert isinstance(ws.ask("diagrams"), list)
 
@@ -178,13 +242,21 @@ class TestLine:
         import sysconfig
 
         calls = []
-        answer = {"returncode": 0, "stdout": '{"entries": []}\n{"title": "t"}\n', "stderr": ""}
+        answer = {
+            "returncode": 0,
+            "stdout": '{"entries": []}\n{"title": "t"}\n',
+            "stderr": "",
+        }
         monkeypatch.setattr(sysconfig, "get_path", lambda name: "/nowhere")
-        monkeypatch.setattr(shutil, "which", lambda name: "/bin/ds" if name == "ds" else None)
+        monkeypatch.setattr(
+            shutil, "which", lambda name: "/bin/ds" if name == "ds" else None
+        )
 
         def run(command, **_):
             calls.append(command)
-            return subprocess.CompletedProcess(command, answer["returncode"], answer["stdout"], answer["stderr"])
+            return subprocess.CompletedProcess(
+                command, answer["returncode"], answer["stdout"], answer["stderr"]
+            )
 
         monkeypatch.setattr(subprocess, "run", run)
         return calls, answer

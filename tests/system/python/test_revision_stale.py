@@ -15,7 +15,9 @@ import sys
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-spec = importlib.util.spec_from_file_location("revision_stale", ROOT / "tools" / "revision_stale.py")
+spec = importlib.util.spec_from_file_location(
+    "revision_stale", ROOT / "tools" / "revision_stale.py"
+)
 revision_stale = importlib.util.module_from_spec(spec)
 sys.modules["revision_stale"] = revision_stale
 spec.loader.exec_module(revision_stale)
@@ -42,7 +44,11 @@ STALE = {
     "and remove REQ-00001-1 in the same commit",
     "location": {"file": "shop.ds", "line": 3},
 }
-OTHER = {"code": "W-SOMETHING-ELSE", "message": "not this job's", "location": {"file": "shop.ds", "line": 9}}
+OTHER = {
+    "code": "W-SOMETHING-ELSE",
+    "message": "not this job's",
+    "location": {"file": "shop.ds", "line": 9},
+}
 
 
 def standin(tmp: pathlib.Path, findings: list[dict] | str, code: int = 0) -> str:
@@ -53,7 +59,9 @@ def standin(tmp: pathlib.Path, findings: list[dict] | str, code: int = 0) -> str
 
 
 def git(repo: pathlib.Path, *args: str) -> str:
-    return subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True).stdout.strip()
+    return subprocess.run(
+        ["git", *args], cwd=repo, check=True, capture_output=True, text=True
+    ).stdout.strip()
 
 
 def design(text: str, status: str = "approved") -> str:
@@ -84,7 +92,9 @@ def repo(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> pathlib.Pat
 
 
 class TestRevisionStale:
-    def test_each_finding_is_printed_with_its_place_in_the_repository_and_the_job_fails(self, repo, tmp_path, capsys):
+    def test_each_finding_is_printed_with_its_place_in_the_repository_and_the_job_fails(
+        self, repo, tmp_path, capsys
+    ):
         assert Job.main([standin(tmp_path, [STALE]), "base"]) == 1
         out = capsys.readouterr().out
         assert (
@@ -95,7 +105,10 @@ class TestRevisionStale:
 
     def test_none_passes_and_says_so(self, repo, tmp_path, capsys):
         assert Job.main([standin(tmp_path, []), "base"]) == 0
-        assert "no approved artefact in design/ changed under its revision (base..HEAD)" in capsys.readouterr().out
+        assert (
+            "no approved artefact in design/ changed under its revision (base..HEAD)"
+            in capsys.readouterr().out
+        )
 
     def test_only_w_revision_stale_is_this_jobs(self, repo, tmp_path, capsys):
         assert Job.main([standin(tmp_path, [OTHER]), "base"]) == 0
@@ -108,7 +121,9 @@ class TestRevisionStale:
         assert [f["code"] for f in written] == ["W-REVISION-STALE"]
         assert written[0]["location"] == {"file": "design/shop.ds", "line": 3}
 
-    def test_the_committed_design_is_read_not_the_checkout(self, repo, tmp_path, capsys):
+    def test_the_committed_design_is_read_not_the_checkout(
+        self, repo, tmp_path, capsys
+    ):
         """A file the job left in design/ is not part of either version: the stand-in names each file it is given."""
         (repo / "design" / "left-behind.ds").write_text("package x {}\n")
         assert Job.main([standin(tmp_path, "each file seen"), "base"]) == 1
@@ -118,7 +133,10 @@ class TestRevisionStale:
 
     def test_a_ref_git_does_not_know_cannot_be_compared(self, repo, tmp_path, capsys):
         assert Job.main([standin(tmp_path, []), "no-such-ref"]) == 2
-        assert "the comparison could not be made: git archive no-such-ref" in capsys.readouterr().err
+        assert (
+            "the comparison could not be made: git archive no-such-ref"
+            in capsys.readouterr().err
+        )
 
     def test_a_ds_that_fails_cannot_be_compared(self, repo, tmp_path, capsys):
         assert Job.main([standin(tmp_path, [], code=2), "base"]) == 2
@@ -127,11 +145,16 @@ class TestRevisionStale:
 
 @pytest.mark.skipif(not os.environ.get("DS"), reason="DS names no ds to run")
 class TestWithTheRealDs:
-    def test_an_approved_requirement_reworded_is_stale_and_a_draft_one_is_not(self, repo, tmp_path, capsys):
+    def test_an_approved_requirement_reworded_is_stale_and_a_draft_one_is_not(
+        self, repo, tmp_path, capsys
+    ):
         ds = os.environ["DS"]
         assert Job.main([ds, "base"]) == 1
         out = capsys.readouterr().out
-        assert "design/shop.ds:" in out and "write it as REQ-00001-2 and remove REQ-00001-1" in out
+        assert (
+            "design/shop.ds:" in out
+            and "write it as REQ-00001-2 and remove REQ-00001-1" in out
+        )
         (repo / "design" / "shop.ds").write_text(design("in euros", status="draft"))
         git(repo, "commit", "-q", "-am", "draft")
         git(repo, "tag", "-f", "base")
