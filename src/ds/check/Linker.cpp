@@ -393,8 +393,8 @@ void Linker::resolveReference(const bind::Reference& reference, const std::strin
 // a class that names an interface as its base does not inherit from it, it realises it, and is told so.
 bool Linker::kindAllowed(const bind::Reference& reference, const std::string& target) {
   const model::RelationSpec* spec = metamodel_->relationOf(reference.relation);
-  const std::string start = reference.reversed ? target : reference.from;  // written at the other end (REQ-00960-1)
-  const std::string end = reference.reversed ? reference.from : target;
+  const std::string& start = reference.reversed ? target : reference.from;  // written at the other end (REQ-00960-1)
+  const std::string& end = reference.reversed ? reference.from : target;
   const model::Entity* from = model_->find(start);
   const model::Entity* to = model_->find(end);
   if (!spec || !from || !to || to->expected || (reference.reversed && from->expected) || metamodel_->joins(*spec, from->kind, to->kind))
