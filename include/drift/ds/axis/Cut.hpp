@@ -59,8 +59,8 @@ class Cut {
   static std::string bondOf(const std::string& relation);
 
  private:
-  /// The box outside an id.
-  static std::string outerOf(const std::string& id);
+  /// The box outside an id, cut in place: a start of the id, so a walk out of it builds no string (DS-1229).
+  static void stepOut(std::string& id);
   /// The boxes from the outermost one down to the id.
   static std::vector<std::string> pathTo(const std::string& id);
   /// A box that holds others and can close: a module, or a package below the outermost one.
