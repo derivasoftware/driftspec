@@ -181,6 +181,8 @@ std::vector<std::string> Api::topPackagesOf(const drift::core::parse::ParsedFile
   return tops;
 }
 
+bool Api::breaksSyntax(const drift::core::parse::ParsedFile& file) { return file.hasSyntaxErrors || tooDeepAt(file) > 0; }
+
 Bound Api::bound(const std::vector<drift::core::parse::ParsedFile>& files, const std::vector<std::string>& specs) const {
   model::Model model(metamodel_);
   std::map<std::string, std::vector<std::string>> tops;
@@ -194,7 +196,7 @@ Bound Api::bound(const std::vector<drift::core::parse::ParsedFile>& files, const
       model.report(metamodel_.finding(model::Code::E_ENCODING, "the file is not UTF-8: " + parsed.errorDetail + "; nothing of it is read",
                                       {parsed.path, parsed.errorLine, parsed.errorColumn}));
     }
-    if (parsed.hasSyntaxErrors) {
+    if (parsed.hasSyntaxErrors) {  // what gives E-SYNTAX here, and the depth below, is what Api::breaksSyntax says (DS-1248)
       broken.insert(parsed.path);
       const Unclosed u = unclosedBlock(parsed.text);
       if (u.line > 0 && u.line <= parsed.errorLine) {  // a lost brace: say which block, where it opens
