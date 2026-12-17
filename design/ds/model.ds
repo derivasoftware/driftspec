@@ -1662,7 +1662,9 @@ module ds {
       - at_: const std::size_t*
       - end_: const std::size_t*
       - kind_: const std::string*
-      + RelationIterator(relations: const std::vector<Relation>*, at: const std::size_t*, end: const std::size_t*, kind: const std::string*)
+      - moved_: const std::size_t*            // the model's count of changes to its relations: checked at each read in a debug build
+      - seen_: std::size_t
+      + RelationIterator(relations: const std::vector<Relation>*, at: const std::size_t*, end: const std::size_t*, kind: const std::string*, moved: const std::size_t*, seen: std::size_t)
       operator *() -> Relation                // the relation where it stands, in the model
       operator ++() -> RelationIterator       // to the next of the range's kind
       operator ==(other: RelationIterator) -> bool
@@ -1679,9 +1681,11 @@ module ds {
       - first_: const std::size_t*
       - last_: const std::size_t*
       - kind_: std::string                    // its own copy: a range made from a literal stays sound through its loop
+      - moved_: const std::size_t*
+      - seen_: std::size_t
       + RelationRange()
-      + RelationRange(relations: std::vector<Relation>, positions: std::vector<std::size_t>, kind: std::string)
-      + RelationRange(relations: std::vector<Relation>, owned: std::vector<std::size_t>)
+      + RelationRange(relations: std::vector<Relation>, positions: std::vector<std::size_t>, kind: std::string, moved: const std::size_t*)
+      + RelationRange(relations: std::vector<Relation>, owned: std::vector<std::size_t>, moved: const std::size_t*)
       + begin() -> RelationIterator
       + end() -> RelationIterator
       + empty() -> bool
@@ -1798,6 +1802,7 @@ module ds {
       - speaks_: std::map<std::string, std::set<std::string>>      // what each rule's ranges cover (DS-271)
       - owns many tables_: std::map<std::string, driftcore@drift@core::rules::Tabulated>
       - owns indexed_: Indexed
+      - relationsMoved_: std::size_t           // how many times the relations or their positions moved; a range checks it in a debug build (DS-1258)
       - owns lookup_: EntityLookup              // entities_ by identity in constant time (DS-703)
       - owns specs_: Specs                      // the specs it was read from (REQ-00906-1)
       - many unread_: std::set<std::string>     // the specs names point into that were not read (REQ-00910-1)

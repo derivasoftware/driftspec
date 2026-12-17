@@ -23,11 +23,23 @@ class RelationRange {
   /// Nothing: what the index answers for a key it does not hold.
   RelationRange() = default;
   /// The relations at `positions`, which the model keeps; only those of `kind` when it is not empty.
-  RelationRange(const std::vector<Relation>& relations, const std::vector<std::size_t>& positions, std::string kind = "")
-      : relations_(&relations), first_(positions.data()), last_(positions.data() + positions.size()), kind_(std::move(kind)) {}
+  /// `moved`, when given, is the model's count of changes to its relations: a debug build checks it at every read.
+  RelationRange(const std::vector<Relation>& relations, const std::vector<std::size_t>& positions, std::string kind = "",
+                const std::size_t* moved = nullptr)
+      : relations_(&relations),
+        first_(positions.data()),
+        last_(positions.data() + positions.size()),
+        kind_(std::move(kind)),
+        moved_(moved),
+        seen_(moved ? *moved : 0) {}
   /// The relations at positions this range keeps itself: several lists merged into the order stated.
-  RelationRange(const std::vector<Relation>& relations, std::vector<std::size_t>&& owned)
-      : relations_(&relations), owned_(std::move(owned)), first_(owned_.data()), last_(owned_.data() + owned_.size()) {}
+  RelationRange(const std::vector<Relation>& relations, std::vector<std::size_t>&& owned, const std::size_t* moved = nullptr)
+      : relations_(&relations),
+        owned_(std::move(owned)),
+        first_(owned_.data()),
+        last_(owned_.data() + owned_.size()),
+        moved_(moved),
+        seen_(moved ? *moved : 0) {}
   // Its positions may be its own: moved, they go with it (a vector's buffer moves); copied, they would point at the
   // copied-from range's.
   RelationRange(RelationRange&& other) noexcept
@@ -35,13 +47,15 @@ class RelationRange {
         owned_(std::move(other.owned_)),
         first_(other.first_),
         last_(other.last_),
-        kind_(std::move(other.kind_)) {}
+        kind_(std::move(other.kind_)),
+        moved_(other.moved_),
+        seen_(other.seen_) {}
   RelationRange(const RelationRange&) = delete;
   RelationRange& operator=(const RelationRange&) = delete;
   RelationRange& operator=(RelationRange&&) = delete;
 
-  RelationIterator begin() const { return RelationIterator(relations_, first_, last_, &kind_); }
-  RelationIterator end() const { return RelationIterator(relations_, last_, last_, &kind_); }
+  RelationIterator begin() const { return RelationIterator(relations_, first_, last_, &kind_, moved_, seen_); }
+  RelationIterator end() const { return RelationIterator(relations_, last_, last_, &kind_, moved_, seen_); }
   /// Whether it holds no relation (of its kind, when it keeps to one).
   bool empty() const { return begin() == end(); }
 
@@ -51,6 +65,8 @@ class RelationRange {
   const std::size_t* first_ = nullptr;
   const std::size_t* last_ = nullptr;
   std::string kind_;
+  const std::size_t* moved_ = nullptr;
+  std::size_t seen_ = 0;
 };
 
 }  // namespace model

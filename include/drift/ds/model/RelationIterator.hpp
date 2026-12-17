@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <iterator>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -22,11 +23,19 @@ class RelationIterator {
   using pointer = const Relation*;
   using reference = const Relation&;
 
-  RelationIterator(const std::vector<Relation>* relations, const std::size_t* at, const std::size_t* end, const std::string* kind)
-      : relations_(relations), at_(at), end_(end), kind_(kind) {
+  RelationIterator(const std::vector<Relation>* relations, const std::size_t* at, const std::size_t* end, const std::string* kind,
+                   const std::size_t* moved = nullptr, std::size_t seen = 0)
+      : relations_(relations), at_(at), end_(end), kind_(kind), moved_(moved), seen_(seen) {
     skip();
   }
-  const Relation& operator*() const { return (*relations_)[*at_]; }
+  const Relation& operator*() const {
+#ifndef NDEBUG
+    // a debug build refuses here when the model changed the relations since the range was made: a defect of ds, not of
+    // the specification read, as relate's own refusal is (DS-1258, CST-00030-1)
+    if (moved_ && *moved_ != seen_) throw std::logic_error("a relation read in place after the model changed its relations");
+#endif
+    return (*relations_)[*at_];
+  }
   RelationIterator& operator++() {
     ++at_;
     skip();
@@ -44,6 +53,8 @@ class RelationIterator {
   const std::size_t* at_;
   const std::size_t* end_;
   const std::string* kind_;
+  const std::size_t* moved_;  ///< the model's count of changes to its relations, when the range was given one
+  std::size_t seen_;          ///< that count when the range was made
 };
 
 }  // namespace model

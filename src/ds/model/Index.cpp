@@ -115,7 +115,7 @@ RelationRange Index::in(const std::map<std::string, std::vector<std::size_t>>& t
                         const std::string& kind) const {
   const auto found = table.find(key);
   if (found == table.end()) return RelationRange();
-  return RelationRange(model_.relations_, found->second, kind);
+  return RelationRange(model_.relations_, found->second, kind, &model_.relationsMoved_);
 }
 
 RelationRange Index::relationsFrom(const std::string& id) const { return in(model_.indexed_.from, id, ""); }
@@ -138,7 +138,7 @@ RelationRange Index::relationsOfKinds(const std::vector<std::string>& kinds) con
     if (found != model_.indexed_.kind.end()) positions.insert(positions.end(), found->second.begin(), found->second.end());
   }
   std::sort(positions.begin(), positions.end());
-  return RelationRange(model_.relations_, std::move(positions));
+  return RelationRange(model_.relations_, std::move(positions), &model_.relationsMoved_);
 }
 
 std::size_t Index::count() const { return model_.relations_.size(); }

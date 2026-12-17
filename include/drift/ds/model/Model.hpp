@@ -246,6 +246,9 @@ class Model {
   std::map<std::string, std::set<std::string>> speaks_;
   std::map<std::string, drift::core::rules::Tabulated> tables_;
   mutable Indexed indexed_;  ///< kept in step by declare, relate and rename; its tree is built when asked
+  /// how many times the relations or their positions moved: relate, rename and orderRelations count; a range read in
+  /// place checks it in a debug build, so a walk across a change fails instead of reading what moved (DS-1258)
+  std::size_t relationsMoved_ = 0;
   /// the specs it was read from (REQ-00906-1): one, unnamed, unless a workspace was given others
   Specs specs_;
   /// the specs written names point into that were not read (REQ-00910-1)

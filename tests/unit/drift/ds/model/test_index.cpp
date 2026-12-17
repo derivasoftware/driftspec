@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <stdexcept>
+
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 
@@ -121,6 +123,23 @@ TEST_F(TestIndex, ARangeMovedKeepsWhatItHolds) {
   EXPECT_EQ(walked(moved, true, model), ends(model.index().ofKinds({"uses", "inherits"}), true));
   drift::ds::model::RelationRange filtered(model.index().relationsFromOfKind("p@m::B", "uses"));
   EXPECT_EQ(walked(filtered, true, model), (std::vector<std::string>{"uses p@m::A"}));
+}
+
+#ifndef NDEBUG
+TEST_F(TestIndex, ARangeReadAfterTheModelChangedItsRelationsFailsInADebugBuild) {
+  // DS-1258: valid while the model is not changed; a debug build turns a walk across a change into a failure
+  const auto range = model.index().relationsFrom("p@m::B");
+  model.relate({"uses", "p@m::B", "p@m::B", {}, ""});
+  EXPECT_THROW((void)*range.begin(), std::logic_error);
+}
+#endif
+
+TEST_F(TestIndex, ARangeMadeAfterAChangeReadsTheModelAsItIs) {
+  model.relate({"uses", "p@m::B", "p@m::B", {}, ""});
+  model.orderRelations();
+  std::vector<std::string> seen;
+  for (const Relation& r : model.index().relationsFrom("p@m::B")) seen.push_back(r.kind + " " + r.to);
+  EXPECT_EQ(seen, ends(model.index().from("p@m::B"), true));
 }
 
 TEST_F(TestIndex, EveryRelationOfAKindComesInTheOrderStated) {
