@@ -88,14 +88,28 @@ LeftOut History::add(const std::string& revision, const std::string& title, cons
   return LeftOut::Unread;
 }
 
-bool History::writtenFails(const Files& written, const Files& without) const {
-  std::vector<std::pair<std::string, std::string>> taken;  // the files as written that lost a retired construct
-  for (const auto& [path, text] : written)
-    if (const auto cut = without.find(path); cut != without.end() && cut->second != text) taken.push_back({path, text});
+bool History::writtenFails(const Files& written, const Files& without) {
+  std::map<std::string, WrittenVerdict> kept;              // what this version asks: its files that lost a construct, and theirs only
+  std::vector<std::pair<std::string, std::string>> taken;  // those whose text the last version did not hold: parsed
+  bool fails = false;
+  for (const auto& [path, text] : written) {
+    const auto cut = without.find(path);
+    if (cut == without.end() || cut->second == text) continue;
+    if (const auto held = verdicts_.find(path); held != verdicts_.end() && held->second.text == text) {
+      fails = fails || held->second.breaks;
+      kept[path] = held->second;
+    } else {
+      taken.push_back({path, text});
+    }
+  }
   drift::core::parse::Parser parser{parse::DriftSpecLanguage::language()};
-  for (const auto& file : parser.parseAll(taken, *executor_))
-    if (Api::breaksSyntax(file)) return true;
-  return false;
+  for (const auto& file : parser.parseAll(taken, *executor_)) {
+    const bool breaks = Api::breaksSyntax(file);
+    fails = fails || breaks;
+    kept[file.path] = WrittenVerdict{written.at(file.path), breaks};
+  }
+  verdicts_ = std::move(kept);
+  return fails;
 }
 
 LeftOut History::append(Tick tick, const Files& files, const std::vector<std::string>& specs, std::unique_ptr<Workspace> read) {

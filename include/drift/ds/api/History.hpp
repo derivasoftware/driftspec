@@ -15,6 +15,7 @@
 #include "drift/ds/api/LineEntry.hpp"
 #include "drift/ds/api/Tick.hpp"
 #include "drift/ds/api/Workspace.hpp"
+#include "drift/ds/api/WrittenVerdict.hpp"
 #include "drift/ds/export/ILearntHints.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 
@@ -71,7 +72,7 @@ class History {
   /// Whether a file a retired construct was taken out of gives E-SYNTAX as written, those files alone parsed and nothing
   /// more. When the version without the constructs reads, its other files read too, so this says whether the version
   /// as written reads (DS-1248).
-  bool writtenFails(const Files& written, const Files& without) const;
+  bool writtenFails(const Files& written, const Files& without);
   /// A read version appended: a step, or Same when it equals the last.
   LeftOut append(Tick tick, const Files& files, const std::vector<std::string>& specs, std::unique_ptr<Workspace> read);
   const model::Metamodel& metamodel_;
@@ -90,6 +91,7 @@ class History {
   std::vector<LineEntry> entries_;
   std::vector<std::string> lineSteps_;
   Files last_;
+  std::map<std::string, WrittenVerdict> verdicts_;  // the last version's: a file written the same is not parsed again (DS-1248)
   std::string why_;
   std::string read_;
 };
