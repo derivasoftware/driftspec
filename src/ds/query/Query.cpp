@@ -122,7 +122,7 @@ bool Query::within(const drift::core::finding::Location& at, const std::string& 
       const drift::core::finding::Location& span = e->location;
       if (span.file == at.file && at.line >= span.line && at.line <= std::max(span.line, span.endLine)) return true;
     }
-    for (const auto& r : index.fromOfKind(next, "contains")) pending.push_back(r.to);
+    for (const auto& r : index.relationsFromOfKind(next, "contains")) pending.push_back(r.to);
   }
   return false;
 }
@@ -221,10 +221,10 @@ std::vector<Answer> Query::artefacts(const std::string& id) const {
   // what the entity realises, satisfies or is bound by, then what verifies each of those
   std::vector<Answer> out;
   const model::Index index = model_.index();
-  for (const auto& r : index.from(id)) {
+  for (const auto& r : index.relationsFrom(id)) {
     if (r.kind != "realises" && r.kind != "satisfies" && r.kind != "constrained-by") continue;
     out.push_back({r.kind, r.to, ""});
-    for (const auto& v : index.to(r.to))
+    for (const auto& v : index.relationsTo(r.to))
       if (v.kind == "verifies") out.push_back({"verified-by", v.from, r.to});
   }
   return out;
@@ -232,13 +232,13 @@ std::vector<Answer> Query::artefacts(const std::string& id) const {
 
 std::vector<Answer> Query::behaviours(const std::string& id) const {
   std::vector<Answer> out;
-  for (const auto& r : model_.index().toOfKind(id, "behaviour-of")) {
+  for (const auto& r : model_.index().relationsToOfKind(id, "behaviour-of")) {
     const model::Entity* b = model_.find(r.from);
     out.push_back(b ? entityAnswer(*b, b->fields.count("scenario") ? b->fields.at("scenario") : "") : Answer{"behaviour", r.from, ""});
   }
   const model::Entity* asked = model_.find(id);
   if (!asked || asked->kind != model::Kind::Class) return out;
-  for (const auto& r : model_.index().from(id)) {  // a class's behaviours are its machine's and its operations' (DS-53)
+  for (const auto& r : model_.index().relationsFrom(id)) {  // a class's behaviours are its machine's and its operations' (DS-53)
     const model::Entity* member = r.kind == "contains" ? model_.find(r.to) : nullptr;
     if (!member || member->kind != model::Kind::Method) continue;
     for (auto& answer : behaviours(member->id)) out.push_back(answer);
@@ -284,7 +284,7 @@ std::vector<Answer> Query::specs() const {
 
 std::vector<Answer> Query::coupling() const {
   std::vector<Answer> out;
-  for (const auto& r : model_.index().ofKinds({"couples-structural", "couples-transient"})) {
+  for (const auto& r : model_.index().relationsOfKinds({"couples-structural", "couples-transient"})) {
     const model::Entity* seq = model_.find(r.from);
     out.push_back({r.kind, r.to, (seq ? seq->name + " in " + seq->scope : r.from)});
   }

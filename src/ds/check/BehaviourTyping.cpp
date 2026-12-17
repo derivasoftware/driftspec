@@ -40,7 +40,7 @@ std::vector<drift::core::finding::Finding> BehaviourTyping::run() {
     const model::Entity& e = pair.second;
     if (e.kind == model::Kind::Frame && e.field("kind") == "ref") refs.push_back(&e);
     if (e.kind != model::Kind::Sequence) continue;
-    for (const auto& r : model_->index().fromOfKind(e.id, "behaviour-of")) {
+    for (const auto& r : model_->index().relationsFromOfKind(e.id, "behaviour-of")) {
       const model::Entity* of = model_->find(r.to);
       if (of && of->kind == model::Kind::Requirement)
         stories_.emplace(std::make_pair(of->name, e.field("scenario")), &e);
@@ -345,7 +345,7 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
   if (sender.empty() && box && subject->kind != model::Kind::UseCase && !told) sender = subject->id;
   if (!sender.empty() && sender != typeId) {
     bool said = false;
-    for (const auto& r : model_->index().fromOfKind(sender, "sends")) said = said || r.to == typeId;
+    for (const auto& r : model_->index().relationsFromOfKind(sender, "sends")) said = said || r.to == typeId;
     if (!said) model_->relate({"sends", sender, typeId, message.location, ""});
   }
   const std::string opId = typeId + "::" + message.op;

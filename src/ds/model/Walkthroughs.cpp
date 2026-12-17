@@ -14,7 +14,7 @@ std::vector<Walkthrough> Walkthroughs::of(const Model& model) {
     const Entity& d = pair.second;
     if (d.kind != Kind::Diagram || d.field("kind") != "walkthrough") continue;
     Walkthrough w{d.id, d.name, d.field("title"), {}};
-    for (const auto& c : model.index().fromOfKind(d.id, "contains")) {
+    for (const auto& c : model.index().relationsFromOfKind(d.id, "contains")) {
       const Entity* s = model.find(c.to);
       if (!s || s->kind != Kind::Step) continue;
       WalkStep step;
@@ -24,13 +24,13 @@ std::vector<Walkthrough> Walkthroughs::of(const Model& model) {
       step.show = s->field("show");
       step.scenario = s->field("scenario");
       step.text = s->field("text");
-      for (const auto& r : model.index().fromOfKind(s->id, "shows"))
+      for (const auto& r : model.index().relationsFromOfKind(s->id, "shows"))
         if (model.find(r.to)) step.diagram = r.to;
-      for (const auto& r : model.index().fromOfKind(s->id, "focuses"))
+      for (const auto& r : model.index().relationsFromOfKind(s->id, "focuses"))
         if (model.find(r.to)) step.focus.push_back(r.to);
-      for (const auto& r : model.index().fromOfKind(s->id, "highlights"))
+      for (const auto& r : model.index().relationsFromOfKind(s->id, "highlights"))
         if (model.find(r.to)) step.highlight.push_back(r.to);
-      for (const auto& r : model.index().fromOfKind(s->id, "points-at"))
+      for (const auto& r : model.index().relationsFromOfKind(s->id, "points-at"))
         if (model.find(r.to)) step.at = r.to;
       w.steps.push_back(step);
     }

@@ -416,7 +416,7 @@ void PlayDesign::artefacts(const model::Model& model, drift::core::emit::ISink& 
     if (e.expected) continue;
     if (e.kind != model::Kind::Requirement && e.kind != model::Kind::Constraint && e.kind != model::Kind::UseCase) continue;
     std::string parent;  // a use case sits under what it satisfies, as the page has always shown it
-    for (const auto& r : model.index().from(e.id))
+    for (const auto& r : model.index().relationsFrom(e.id))
       if (r.kind == "refines" || (e.kind == model::Kind::UseCase && r.kind == "satisfies")) parent = r.to;
     listed.push_back(&e);
     entries.push_back({e.id, metamodel_.nameOf(e.kind), parent});

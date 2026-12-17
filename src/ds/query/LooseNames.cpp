@@ -72,7 +72,7 @@ bool LooseNames::qualifies(const std::string& written, const std::string& id) {
 
 void LooseNames::ofType(const model::Entity& holder, const std::string& type, std::vector<Answer>& out) const {
   std::set<std::string> linked;  // the last names of what the holder's types relate
-  for (const auto& r : model_.index().from(holder.id)) {
+  for (const auto& r : model_.index().relationsFrom(holder.id)) {
     const std::string last = lastOf(r.to);
     linked.insert(last.substr(0, last.find('<')));
   }
@@ -111,7 +111,7 @@ void LooseNames::ofReceiver(const model::Entity& message, std::vector<Answer>& o
     const model::Entity* e = model_.find(id);
     if (e && e->kind == model::Kind::Attribute) names.insert(e->name);
   }
-  for (const auto& r : model_.index().fromOfKind(message.scope, "behaviour-of")) {
+  for (const auto& r : model_.index().relationsFromOfKind(message.scope, "behaviour-of")) {
     const model::Entity* subject = model_.find(r.to);
     if (!subject) continue;
     for (const model::Param& p : subject->params) names.insert(p.name);

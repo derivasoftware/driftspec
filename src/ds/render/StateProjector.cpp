@@ -48,7 +48,7 @@ drift::core::render::IrDocument StateProjector::project(const model::Entity& dia
           kinds.push_back("attributes");
         }
         std::vector<std::string> binds;
-        for (const auto& r : model_.index().from(id)) {
+        for (const auto& r : model_.index().relationsFrom(id)) {
           if (r.kind == "satisfies" || r.kind == "constrained-by") binds.push_back(r.to);
         }
         if (!binds.empty()) {

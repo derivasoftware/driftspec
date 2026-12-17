@@ -16,7 +16,7 @@ BehaviourLayer::BehaviourLayer(const model::Model& model, const drift::core::sce
 void BehaviourLayer::decorate(drift::core::scene::SceneDocument& out_document) {
   index_.clear();  // each build writes its behaviours anew
   calls_.clear();
-  for (const auto& r : model_.index().ofKind("calls")) calls_[r.from] = r.to;
+  for (const auto& r : model_.index().relationsOfKind("calls")) calls_[r.from] = r.to;
   tours(out_document);
 }
 

@@ -19,6 +19,7 @@
 #include "drift/ds/model/EntityLookup.hpp"
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Index.hpp"
+#include "drift/ds/model/Relation.hpp"
 #include "drift/ds/model/Severity.hpp"
 #include "drift/ds/model/Specs.hpp"
 
@@ -120,18 +121,6 @@ struct Entity {
   /// reading of a number field. False, out_number untouched, when it is not written, holds anything but the
   /// digits 0 to 9 or is too large for an int; then it is no number, and never an abort (DS-337).
   bool number(const std::string& key, int& out_number) const;
-};
-
-/// A typed relation between two identities.
-struct Relation {
-  std::string kind;  ///< contains, refines, verifies, realises, inherits, uses, owns, refs, shares, instantiates, ...
-  std::string from;
-  std::string to;
-  drift::core::finding::Location location;
-  std::string multiplicity;  ///< for owns/refs/shares: "1", "0..1" or "*" (R16); empty otherwise
-  /// a contains written with @contains (DS-894 C1, DS-950): the container holds a box whose home is elsewhere. It is
-  /// the same contains to every reader; the tree alone tells it from a home, so a box has one parent there (I2)
-  bool capture = false;
 };
 
 /// The resolved workspace: entities by identity, relations and findings, written in the language of the metamodel
@@ -257,6 +246,9 @@ class Model {
   std::map<std::string, std::set<std::string>> speaks_;
   std::map<std::string, drift::core::rules::Tabulated> tables_;
   mutable Indexed indexed_;  ///< kept in step by declare, relate and rename; its tree is built when asked
+  /// how many times the relations or their positions moved: relate, rename and orderRelations count; a range read in
+  /// place checks it in a debug build, so a walk across a change fails instead of reading what moved (DS-1258)
+  std::size_t relationsMoved_ = 0;
   /// the specs it was read from (REQ-00906-1): one, unnamed, unless a workspace was given others
   Specs specs_;
   /// the specs written names point into that were not read (REQ-00910-1)

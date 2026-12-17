@@ -200,7 +200,7 @@ drift::core::render::IrDocument ClassProjector::project(const model::Entity& ent
     if (shows("requirements")) {
       // the artefacts this entity realises or is bound by, one note
       std::vector<std::string> lines;
-      for (const auto& r : model_.index().from(id)) {
+      for (const auto& r : model_.index().relationsFrom(id)) {
         if (r.kind != "satisfies" && r.kind != "constrained-by") continue;
         const model::Entity* a = model_.find(r.to);
         if (!a || a->expected) continue;
@@ -359,7 +359,7 @@ drift::core::render::IrDocument ClassProjector::closeBoxes(drift::core::render::
   }
   std::vector<model::Relation> read;
   for (const std::string& source : sources)
-    for (const model::Relation& r : model_.index().from(source))
+    for (const model::Relation& r : model_.index().relationsFrom(source))
       if (r.kind == "consumes" || r.kind == "uses" || r.kind == "calls") read.push_back(r);
   for (const auto& r : read) {
     const model::Entity* target = model_.find(r.to);

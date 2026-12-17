@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import types
 import typing
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from typing import Any, TypeVar
 
 try:
@@ -271,6 +271,38 @@ class TypedModel:
     def of(self, cls: type[E]) -> tuple[E, ...]:
         """The entities of the class, those of its subclasses included: of(Callable) gives methods and functions."""
         return tuple(e for e in self.entities.values() if isinstance(e, cls))
+
+
+class Mapped:
+    """A collection read through a function, again on every pass: each record is made as it is read and kept by no
+    one (DS-1239). record is the function of one item to its record (typed Any: the name Callable is a domain kind's)."""
+
+    def __init__(self, items: Iterable, record: Any):
+        self.items, self.record = items, record
+
+    def __iter__(self) -> Iterator[dict]:
+        return map(self.record, self.items)
+
+
+def records(model: Any) -> Mapping:
+    """A loaded model's entities and relations in the shape of the records the engine hands Python, read from the
+    model's own Entity and Relation objects: typed() needs no second copy of the model kept beside it (DS-1239)."""
+    return {
+        "entities": Mapped(
+            model.entities.values(),
+            lambda e: {
+                "id": e.id,
+                "kind": e.kind,
+                "name": e.name,
+                "fields": e.fields,
+                "flags": e.flags,
+            },
+        ),
+        "relations": Mapped(
+            model.relations,
+            lambda r: {"kind": r.kind, "from": r.source, "to": r.target},
+        ),
+    }
 
 
 def typed(

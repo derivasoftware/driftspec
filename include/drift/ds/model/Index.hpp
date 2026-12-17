@@ -11,13 +11,13 @@
 #include <vector>
 
 #include "drift/ds/model/DeclaredNames.hpp"
+#include "drift/ds/model/RelationRange.hpp"
 
 namespace drift {
 namespace ds {
 namespace model {
 
 class Model;
-struct Relation;
 
 /// What the model keeps beside its entities and relations so a question by identity needs no pass
 /// over them (DS-171): where each relation is, by its ends and its kind; what each scope declares;
@@ -77,6 +77,14 @@ class Index {
   /// The relations that leave `id`, in the order stated, read in place as `from` answers them copied: for a check that
   /// only looks at them (DS-1230, CST-00030-1). Valid while the walk lasts.
   void visitFrom(const std::string& id, const std::function<void(const Relation&)>& visit) const;
+  /// The same answers as from, to, fromOfKind, toOfKind, ofKind and ofKinds, read in place instead of copied
+  /// (DS-1258, CST-00030-1): walked with range-for, valid while the model is not changed.
+  RelationRange relationsFrom(const std::string& id) const;
+  RelationRange relationsTo(const std::string& id) const;
+  RelationRange relationsFromOfKind(const std::string& id, const std::string& kind) const;
+  RelationRange relationsToOfKind(const std::string& id, const std::string& kind) const;
+  RelationRange relationsOfKind(const std::string& kind) const;
+  RelationRange relationsOfKinds(const std::vector<std::string>& kinds) const;
   /// How many relations the model states.
   std::size_t count() const;
   /// The identities declared in `scope` (their scope is that one), expected ones included, by identity.
@@ -118,6 +126,7 @@ class Index {
   std::vector<Relation> at(const std::map<std::string, std::vector<std::size_t>>& table, const std::string& key) const;
   std::vector<Relation> atOfKind(const std::map<std::string, std::vector<std::size_t>>& table, const std::string& key,
                                  const std::string& kind) const;
+  RelationRange in(const std::map<std::string, std::vector<std::size_t>>& table, const std::string& key, const std::string& kind) const;
   void tree() const;
   void spans() const;
   const Model& model_;

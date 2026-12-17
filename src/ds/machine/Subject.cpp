@@ -14,7 +14,7 @@ const model::Entity* Subject::attribute(const std::string& name) const {
 std::vector<std::string> Subject::values(const std::string& name) const {
   const model::Entity* a = attribute(name);
   if (!a || a->field("default") == "true" || a->field("default") == "false") return {"false", "true"};
-  for (const auto& r : model_.index().from(a->id)) {
+  for (const auto& r : model_.index().relationsFrom(a->id)) {
     if (r.kind != "uses" && r.kind != "owns" && r.kind != "refs" && r.kind != "shares") continue;
     const model::Entity* type = model_.find(r.to);
     if (!type || type->kind != model::Kind::Enum) continue;

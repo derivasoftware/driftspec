@@ -1655,6 +1655,44 @@ module ds {
       never depends(c, driftspec@drift@ds::model::Indexed)
     }
 
+    class RelationIterator <<==, !=, *, ++>> {   // one step through a RelationRange: the relation at a position, of the range's kind (DS-1258)
+      @requirement REQ-00001-1
+      @constraint CST-00030-1
+      - relations_: const std::vector<Relation>*
+      - at_: const std::size_t*
+      - end_: const std::size_t*
+      - kind_: const std::string*
+      - moved_: const std::size_t*            // the model's count of changes to its relations: checked at each read in a debug build
+      - seen_: std::size_t
+      + RelationIterator(relations: const std::vector<Relation>*, at: const std::size_t*, end: const std::size_t*, kind: const std::string*, moved: const std::size_t*, seen: std::size_t)
+      operator *() -> Relation                // the relation where it stands, in the model
+      operator ++() -> RelationIterator       // to the next of the range's kind
+      operator ==(other: RelationIterator) -> bool
+      operator !=(other: RelationIterator) -> bool
+      - skip() -> void                       // past the relations not of the range's kind
+      - checked() -> void                    // every read of a relation: refused in a debug build after the model changed its relations
+    }
+
+    class RelationRange <<=>> {             // relations the index answers, read in place: no copy, no call through a std::function (DS-1258)
+      @requirement REQ-00001-1
+      @constraint CST-00030-1
+      @constraint CST-00008-3
+      - relations_: const std::vector<Relation>*
+      - owned_: std::vector<std::size_t>      // positions merged from several lists, kept by the range itself
+      - first_: const std::size_t*
+      - last_: const std::size_t*
+      - kind_: std::string                    // its own copy: a range made from a literal stays sound through its loop
+      - moved_: const std::size_t*
+      - seen_: std::size_t
+      + RelationRange()
+      + RelationRange(relations: std::vector<Relation>, positions: std::vector<std::size_t>, kind: std::string, moved: const std::size_t*)
+      + RelationRange(relations: std::vector<Relation>, owned: std::vector<std::size_t>, moved: const std::size_t*)
+      + begin() -> RelationIterator
+      + end() -> RelationIterator
+      + empty() -> bool
+      operator =(other: RelationRange) -> RelationRange   // neither copied nor moved into: its positions may be its own
+    }
+
     class Index {                            // the questions the model answers by identity, in the order it states them (DS-171)
       @requirement REQ-00001-1
       @constraint CST-00001-3
@@ -1681,6 +1719,24 @@ module ds {
       + visitReaching(ids: std::set<std::string>, visit: std::function<void(const Relation&)>) -> void {  // what reaches a few boxes, read in place (DS-929)
         @constraint CST-00030-1
       }
+      + relationsFrom(id: std::string) -> RelationRange {          // what from answers, read in place (DS-1258)
+        @constraint CST-00030-1
+      }
+      + relationsTo(id: std::string) -> RelationRange {
+        @constraint CST-00030-1
+      }
+      + relationsFromOfKind(id: std::string, kind: std::string) -> RelationRange {
+        @constraint CST-00030-1
+      }
+      + relationsToOfKind(id: std::string, kind: std::string) -> RelationRange {
+        @constraint CST-00030-1
+      }
+      + relationsOfKind(kind: std::string) -> RelationRange {
+        @constraint CST-00030-1
+      }
+      + relationsOfKinds(kinds: std::vector<std::string>) -> RelationRange {
+        @constraint CST-00030-1
+      }
       + count() -> std::size_t
       + members(scope: std::string) -> std::vector<std::string>
       + scopedUnder(prefix: std::string) -> std::vector<std::string>   // the ids whose scope starts with it, built when first asked (DS-931)
@@ -1696,6 +1752,7 @@ module ds {
       + named(package: std::string, name: std::string) -> std::vector<std::string>
       - at(table: std::map<std::string, std::vector<std::size_t>>, key: std::string) -> std::vector<Relation>
       - atOfKind(table: std::map<std::string, std::vector<std::size_t>>, key: std::string, kind: std::string) -> std::vector<Relation>
+      - in(table: std::map<std::string, std::vector<std::size_t>>, key: std::string, kind: std::string) -> RelationRange
       - tree() -> void
       - spans() -> void
     }
@@ -1746,6 +1803,7 @@ module ds {
       - speaks_: std::map<std::string, std::set<std::string>>      // what each rule's ranges cover (DS-271)
       - owns many tables_: std::map<std::string, driftcore@drift@core::rules::Tabulated>
       - owns indexed_: Indexed
+      - relationsMoved_: std::size_t           // how many times the relations or their positions moved; a range checks it in a debug build (DS-1258)
       - owns lookup_: EntityLookup              // entities_ by identity in constant time (DS-703)
       - owns specs_: Specs                      // the specs it was read from (REQ-00906-1)
       - many unread_: std::set<std::string>     // the specs names point into that were not read (REQ-00910-1)

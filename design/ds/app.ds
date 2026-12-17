@@ -283,6 +283,7 @@ module ds {
     }
 
     // the program's main hands its command line here (DS-311): C++ starts a program at a function, so it is app's one
+    // its command line lives until the process ends, with the model its command opened: the system takes the memory back whole (DS-1231)
     function main(argv: std::vector<std::string>) -> int
 
     // ---- the command line: one CLI11 application, the verbs it runs, the exit codes it decides --------------------
@@ -296,6 +297,7 @@ module ds {
       - owns manual_: model::Manual                  // its manual: the commands' exit codes for their help (DS-342)
       - owns look_: render::Look                    // the style and notation every drawing is written in, made once (DS-393, DS-647)
       - owns commands_: CommandFactory
+      - owns ran_: std::unique_ptr<ICommand>         // the verb its last run ran, kept with what it opened (DS-1231)
       + CommandLine()
       + run(argv: std::vector<std::string>) -> int   // what cannot be read, NotImplemented and BadRequest: said, exit 2
       - execute(argv: std::vector<std::string>) -> int
@@ -333,6 +335,7 @@ module ds {
       - jobs_: std::size_t                   // -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
       - json_: bool
       - all_: bool                           // --all: every break of a rule its own finding (DS-1140)
+      - owns many opened_: std::vector<std::unique_ptr<api::Workspace>>   // its last run's workspaces, kept as long as the command (DS-1231)
       + CheckCommand(metamodel: model::Metamodel)
       + name() -> std::string
       + summary() -> std::string
@@ -348,6 +351,7 @@ module ds {
       - workspace_: std::string
       - many with_: std::vector<std::string>   // --with: the other workspaces read beside it, each a spec (REQ-00906-1)
       - jobs_: std::size_t                   // -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
+      - owns many opened_: std::vector<std::unique_ptr<api::Workspace>>   // its last run's workspaces, kept as long as the command (DS-1231)
       + ExportCommand(metamodel: model::Metamodel)
       + name() -> std::string
       + summary() -> std::string
@@ -363,6 +367,7 @@ module ds {
       - before_: std::string                 // the folder of the version before
       - after_: std::string                  // the folder of the version after
       - jobs_: std::size_t                   // -j, --jobs: parsed and matched at once; the output is the same
+      - owns many opened_: std::vector<std::unique_ptr<api::Workspace>>   // its last run's workspaces, kept as long as the command (DS-1231)
       + DeltaCommand(metamodel: model::Metamodel)
       + name() -> std::string
       + summary() -> std::string
@@ -378,6 +383,7 @@ module ds {
       - format_: std::string                 // html or json
       - output_: std::string
       - jobs_: std::size_t                   // -j, --jobs: parsed and matched at once; the output is the same
+      - owns many opened_: std::vector<std::unique_ptr<api::Workspace>>   // its last run's workspaces, kept as long as the command (DS-1231)
       + HistoryCommand(metamodel: model::Metamodel)
       + name() -> std::string
       + summary() -> std::string
@@ -405,6 +411,7 @@ module ds {
       - width_: int
       - height_: int
       - embed_: bool
+      - owns many opened_: std::vector<std::unique_ptr<api::Workspace>>   // its last run's workspaces, kept as long as the command (DS-1231)
       + RenderCommand(metamodel: model::Metamodel, look: render::Look)
       + name() -> std::string
       + summary() -> std::string
@@ -428,6 +435,7 @@ module ds {
       - question_: std::string
       - subject_: std::string
       - json_: bool
+      - owns many opened_: std::vector<std::unique_ptr<api::Workspace>>   // its last run's workspaces, kept as long as the command (DS-1231)
       + QueryCommand(metamodel: model::Metamodel)
       + name() -> std::string
       + summary() -> std::string
