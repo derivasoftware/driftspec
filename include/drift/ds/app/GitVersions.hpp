@@ -1,7 +1,10 @@
 #ifndef DRIFTSPEC_APP_GITVERSIONS_HPP
 #define DRIFTSPEC_APP_GITVERSIONS_HPP
 
+#include <cstdio>
+#include <functional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "drift/ds/api/Workspace.hpp"
@@ -28,8 +31,21 @@ class GitVersions {
   /// The folder's .ds files at a revision, by path, in the order of their paths; std::invalid_argument for a revision
   /// as line refuses it.
   api::Files filesAt(const std::string& revision) const;
+  /// Each version of a line, oldest first, handed to `visit` with the folder's .ds files at it, as filesAt reads them:
+  /// read in three git processes for the whole line, not two per version (DS-1250). The first version's tree, what
+  /// each later one changed in the folder against its first parent, and every file's content, read as the line goes.
+  /// A line whose changes git does not give in its own order is read version by version, as filesAt reads it.
+  void along(const std::vector<Revision>& line, const std::function<void(const Revision&, const api::Files&)>& visit) const;
 
  private:
+  /// The folder's .ds files at a revision as ls-tree lists them: each one's object and its path under the folder.
+  std::vector<std::pair<std::string, std::string>> blobsAt(const std::string& revision) const;
+  /// Whether a path git names is one of the folder's .ds files, and the path under the folder when it is.
+  bool ofTheFolder(const std::string& path, std::string& out_under) const;
+  /// The name a file under the folder is handed by: as Disk names the files of the folder on the disk.
+  std::string named(const std::string& under) const;
+  /// One object's content from cat-file --batch's output, read as it comes: "<object> blob <size>\n<content>\n".
+  static bool nextBlob(FILE* batch, std::string& out_text);
   /// What a git command writes on its standard output, and whether it ended well.
   static bool run(const std::string& command, std::string& out_text);
   /// A merge commit's merge request, read from its body into `out_revision` (DS-1153): the number GitLab's "See merge
