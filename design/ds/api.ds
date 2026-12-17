@@ -493,7 +493,8 @@ module ds {
       - line_: bool                              // whether each step keeps its LineStep (DS-1153)
       - owns before_: std::unique_ptr<Workspace> // the version before, what the next step is read against
       - owns spare_: std::unique_ptr<Workspace>  // read before and no longer held: the next version is read over it (DS-1247)
-      - owns beforeFacts_: std::unique_ptr<driftcore@drift@core::facts::FactBase>   // with line: the version before as facts, kept for the next step (DS-1246)
+      - owns beforeFacts_: std::unique_ptr<driftcore@drift@core::facts::FactBase>   // the version before as facts, kept for the next step (DS-1246); held for the timeline too (DS-1280)
+      - owns beforeSide_: std::unique_ptr<driftcore@drift@core::delta::LadderSide>   // the version before as the ladder reads it, built once, handed to the next step (DS-1280)
       - owns beforePrint_: std::unique_ptr<driftcore@drift@core::delta::Print>     // with line: the version before printed (DS-1246)
       - many entries_: std::vector<LineEntry>
       - many lineSteps_: std::vector<std::string>

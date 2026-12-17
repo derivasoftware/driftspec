@@ -116,14 +116,15 @@ LeftOut History::append(Tick tick, const Files& files, const std::vector<std::st
   const std::string revision = tick.revision;
   const Workspace& workspace = *read;
   hints_->add(workspace.model());
-  drift::core::facts::FactBase facts;
-  exporter::FactsExport(metamodel_).fill(workspace.model(), specs, facts);
-  // with the line, a version's facts are read again by its own step and by the next one: copied before the timeline
-  // takes them, not filled again (DS-1246)
-  std::unique_ptr<drift::core::facts::FactBase> now = line_ ? std::make_unique<drift::core::facts::FactBase>(facts) : nullptr;
+  // the version's facts and its ladder side, built once and held: the timeline matches them with the version before,
+  // held here since its own step, so it neither writes that version out nor builds its side again; the next step hands
+  // them in as the version before (DS-1280). With the line, its own step and the next one read the same facts (DS-1246)
+  auto now = std::make_unique<drift::core::facts::FactBase>();
+  exporter::FactsExport(metamodel_).fill(workspace.model(), specs, *now);
+  std::unique_ptr<drift::core::delta::LadderSide> side = ladder_.side(*now, drift::core::delta::Side::After);
   // the step's pairs, matched once by the timeline and read again by the line's overlay (DS-1279)
   std::optional<drift::core::delta::Correspondence> pairs;
-  if (!timeline_.append(revision, std::move(facts), pairs)) {
+  if (!timeline_.append(revision, beforeSide_.get(), *side, pairs)) {  // equal to the last: the one held stays
     spare_ = std::move(read);
     return LeftOut::Same;
   }
@@ -140,13 +141,14 @@ LeftOut History::append(Tick tick, const Files& files, const std::vector<std::st
                           static_cast<std::int64_t>(before_->entityCount()), static_cast<std::int64_t>(workspace.entityCount()), ""});
       lineSteps_.push_back(step.json(last));
     }
-    beforeFacts_ = std::move(now);
     beforePrint_ = std::move(print);
     spare_ = std::move(before_);  // the version before last: the next version is read over it
     before_ = std::move(read);
-    return LeftOut::No;
+  } else {
+    spare_ = std::move(read);
   }
-  spare_ = std::move(read);
+  beforeSide_ = std::move(side);  // the side first: it reads the facts it replaces until it goes
+  beforeFacts_ = std::move(now);
   return LeftOut::No;
 }
 
