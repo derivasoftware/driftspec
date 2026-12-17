@@ -50,18 +50,18 @@ std::set<std::string> ClassBoxes::containers(const model::Model& model, const st
   // modules of the selected classes become containers (R2), and so do nested packages (the HLD
   // boxes); the outermost package is the drawing itself
   std::set<std::string> out;
-  auto up = [](const std::string& s) {
-    return model::Scope(model::Scope(s).outer().text()).box().text();
-  };  // ds@ds::b → ds@ds, app@core@model → app@core
   // every box is drawn, with or without children (DS-218): a container taken is drawn itself, and the boxes
   // around anything taken are drawn around it; a package scope (p@q@) names the package p@q
   for (const auto& id : taken) {
     const model::Entity* e = model.find(id);
     if (!e || (!isBox(*e) && !isContainer(*e))) continue;
     const std::string start = isContainer(*e) ? id : model::Scope(e->scope).box().text();
-    for (std::string s = start; !s.empty(); s = up(s)) {
+    for (std::string s = start; !s.empty();) {
       const model::Entity* m = model.find(s);
       if (m && isContainer(*m)) out.insert(s);
+      // the box outside, cut in place: ds@ds::b -> ds@ds, app@core@model -> app@core (DS-1229)
+      s.resize(model::Scope::outerLength(s));
+      if (!s.empty() && s.back() == '@') s.pop_back();
     }
   }
   return out;
