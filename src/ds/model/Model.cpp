@@ -157,6 +157,7 @@ void Model::relate(Relation relation) {
   derived_.forget();
   // a relation the metamodel does not declare is a defect of ds, not of the specification read
   if (!metamodel_->relationOf(relation.kind)) throw std::logic_error("the metamodel does not declare the relation '" + relation.kind + "'");
+  ++relationsMoved_;                          // the vector may grow into new memory: a range made before reads what moved (DS-1258)
   relations_.push_back(std::move(relation));  // handed over, not copied (DS-726)
   const Relation& kept = relations_.back();
   const std::size_t position = relations_.size() - 1;
@@ -175,6 +176,7 @@ void Model::indexEntity(const Entity& entity, bool enters) {
 }
 
 void Model::indexAgain() {
+  ++relationsMoved_;
   indexed_ = Indexed();
   for (const auto& pair : entities_) indexEntity(pair.second, true);
   for (std::size_t position = 0; position < relations_.size(); ++position) {
@@ -310,6 +312,7 @@ void Model::orderRelations() {
 }
 
 void Model::indexMoved(const std::vector<std::size_t>& placed) {
+  ++relationsMoved_;
   for (auto* table : {&indexed_.from, &indexed_.to, &indexed_.kind})
     for (auto& pair : *table) {
       for (std::size_t& position : pair.second) position = placed[position];

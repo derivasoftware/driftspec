@@ -84,7 +84,7 @@ void TraceLayer::verifications(drift::core::scene::SceneDocument& out_document) 
 
 // what each refines, binds, realises and proves, and the nodes that answer to it
 void TraceLayer::answers(drift::core::scene::SceneDocument& out_document) const {
-  for (const auto& r : model_.index().ofKinds({"refines", "inherits", "satisfies", "realises", "verifies", "constrained-by"})) {
+  for (const auto& r : model_.index().relationsOfKinds({"refines", "inherits", "satisfies", "realises", "verifies", "constrained-by"})) {
     if ((r.kind == "refines" || r.kind == "inherits") && at_.count(r.from)) {  // or the use case it specialises
       out_document.requirements[at_.at(r.from)].parent = r.to;
     } else if (r.kind == "satisfies" && at_.count(r.from) && out_document.requirements[at_.at(r.from)].kind == "usecase") {

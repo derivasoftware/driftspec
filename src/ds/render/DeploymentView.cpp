@@ -76,9 +76,9 @@ void DeploymentView::place(const std::string& deployment, const std::string& nod
   out.nodes.push_back(container);
   // the names it holds more than once: libdriftspec holds ds::render and core::render, two boxes of one name
   std::map<std::string, int> named;
-  for (const model::Relation& r : model_.index().fromOfKind(deployment, "contains"))
+  for (const model::Relation& r : model_.index().relationsFromOfKind(deployment, "contains"))
     if (const model::Entity* held = model_.find(r.to)) ++named[held->name];
-  for (const model::Relation& r : model_.index().fromOfKind(deployment, "contains")) {
+  for (const model::Relation& r : model_.index().relationsFromOfKind(deployment, "contains")) {
     const model::Entity* held = model_.find(r.to);
     if (!held) continue;
     // its own identity where it is drawn in its home; elsewhere the node it is drawn in and its name, or its identity

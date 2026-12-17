@@ -33,7 +33,7 @@ void Machine::note(std::vector<std::string>& all, const std::string& name) {
 }
 
 Machine::Machine(const model::Model& model, const model::Entity& machine) : model_(model), machine_(machine) {
-  for (const auto& r : model_.index().fromOfKind(machine_.id, "behaviour-of")) subject_ = r.to;
+  for (const auto& r : model_.index().relationsFromOfKind(machine_.id, "behaviour-of")) subject_ = r.to;
   if (subject_.empty()) subject_ = model::Identity(machine_.id).machineSubject().text();
 }
 
