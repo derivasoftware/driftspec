@@ -8,9 +8,12 @@
 #include "drift/core/emit/JsonSink.hpp"
 #include "drift/core/exec/ExecutorFactory.hpp"
 #include "drift/core/facts/FactBase.hpp"
+#include "drift/core/parse/Parser.hpp"
+#include "drift/ds/api/Api.hpp"
 #include "drift/ds/api/LineStep.hpp"
 #include "drift/ds/export/FactsExport.hpp"
 #include "drift/ds/export/HintsFactory.hpp"
+#include "drift/ds/parse/DriftSpecLanguage.hpp"
 #include "drift/ds/parse/Retired.hpp"
 
 namespace drift {
@@ -50,10 +53,8 @@ LeftOut History::add(const std::string& revision, const std::string& title, cons
   read_.clear();
   if (files.empty()) return LeftOut::NoFiles;
   Tick tick{revision, title, author, date, mr, about, ""};
-  std::unique_ptr<Workspace> workspace = readOf(files, specs);
-  const std::string why = syntaxOf(*workspace);
-  if (why.empty()) return append(std::move(tick), files, specs, std::move(workspace));
-  // a version written in a construct the grammar has since retired is read once more without it, and marked (DS-1154)
+  // a version written in a construct the grammar has since retired is read without it, and marked (DS-1154). Taken out
+  // first: such a version is read once, never read whole only to find it does not parse (DS-1248)
   Files without = files;
   std::string marks;
   for (const parse::Retired& retired : parse::Retired::all()) {
@@ -68,17 +69,32 @@ LeftOut History::add(const std::string& revision, const std::string& title, cons
     if (took) marks += (marks.empty() ? "" : ", ") + retired.mark();
   }
   if (!marks.empty()) {
-    workspace->reload(without, false);
-    if (syntaxOf(*workspace).empty()) {
+    std::unique_ptr<Workspace> cut = readOf(without, specs);
+    // marked only when the version as written does not read: what was taken out may have been no construct at all
+    if (syntaxOf(*cut).empty() && writtenFails(files, without)) {
       tick.read = marks;
       read_ = marks;
-      return append(std::move(tick), without, specs, std::move(workspace));
+      return append(std::move(tick), without, specs, std::move(cut));
     }
+    spare_ = std::move(cut);  // read again, as written, over it
   }
+  std::unique_ptr<Workspace> workspace = readOf(files, specs);
+  const std::string why = syntaxOf(*workspace);
+  if (why.empty()) return append(std::move(tick), files, specs, std::move(workspace));
   spare_ = std::move(workspace);  // read again for the next version
   why_ = why;
   if (line_) entries_.push_back({tick, -1, {}, 0, 0, why_});  // a gap in the chart, said why
   return LeftOut::Unread;
+}
+
+bool History::writtenFails(const Files& written, const Files& without) const {
+  std::vector<std::pair<std::string, std::string>> taken;  // the files as written that lost a retired construct
+  for (const auto& [path, text] : written)
+    if (const auto cut = without.find(path); cut != without.end() && cut->second != text) taken.push_back({path, text});
+  drift::core::parse::Parser parser{parse::DriftSpecLanguage::language()};
+  for (const auto& file : parser.parseAll(taken, *executor_))
+    if (Api::breaksSyntax(file)) return true;
+  return false;
 }
 
 LeftOut History::append(Tick tick, const Files& files, const std::vector<std::string>& specs, std::unique_ptr<Workspace> read) {

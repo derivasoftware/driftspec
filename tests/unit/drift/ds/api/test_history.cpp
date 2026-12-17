@@ -168,6 +168,21 @@ TEST_F(TestHistory, AVersionWithARetiredConstructReadsWithoutItMarked) {
   EXPECT_FALSE(doc["ticks"][1].contains("read"));  // read as written: nothing said
 }
 
+/// A line of prose that only looks like a retired construct is no construct: the version reads as written, marked with
+/// nothing and its text whole, though the construct is taken out before a version is read (DS-1248, REQ-01696-1).
+TEST_F(TestHistory, ProseThatOnlyLooksLikeARetiredConstructIsReadAsWritten) {
+  drift::ds::api::History history(metamodel, 1, false);
+  const std::string prose =
+      "    requirement REQ-00001-1 {\n      title: the till\n      text:\n        once written as\n"
+      "        extern module std {\n        }\n        and now text\n    }\n";
+  EXPECT_EQ(drift::ds::api::LeftOut::No, history.add("r0", "prose", "a", "2026-11-01", shop(prose), {"design"}));
+  EXPECT_EQ(history.read(), "");
+  EXPECT_NE(history.last().at("design/shop.ds").find("extern module std {"), std::string::npos);  // as written
+  const auto doc = nlohmann::json::parse(history.json());
+  ASSERT_EQ(doc["ticks"].size(), 1u);
+  EXPECT_FALSE(doc["ticks"][0].contains("read"));
+}
+
 /// The boxes are read from the metamodel, the kinds of the structure another of the structure may be declared inside,
 /// and the enum, which the viewer draws as a card though it holds its values as a field. A deployment holds what it
 /// contains (DS-950), so it is one.

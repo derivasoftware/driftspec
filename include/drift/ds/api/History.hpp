@@ -68,6 +68,9 @@ class History {
   /// The version's files read as a workspace: the spare one reloaded when there is one, so that a file whose text is
   /// unchanged is not parsed again (DS-1247); made new the first time.
   std::unique_ptr<Workspace> readOf(const Files& files, const std::vector<std::string>& specs);
+  /// Whether the version as written gives E-SYNTAX, known from the files the retired constructs were taken out of
+  /// alone, parsed and nothing more: the others are as the version read without them, which read (DS-1248).
+  bool writtenFails(const Files& written, const Files& without) const;
   /// A read version appended: a step, or Same when it equals the last.
   LeftOut append(Tick tick, const Files& files, const std::vector<std::string>& specs, std::unique_ptr<Workspace> read);
   const model::Metamodel& metamodel_;
