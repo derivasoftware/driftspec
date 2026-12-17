@@ -161,7 +161,7 @@ endif()
 # label by halving, the same pixels; moved to the tag's commit after the merge.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  ce13606740af72771eaf673215fc7814e2455794)
+  251cd1fe8c6246350bc7bc97699f6cbf981dce4c)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
