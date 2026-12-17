@@ -154,12 +154,10 @@ void Index::tree() const {
       if (it->second == id) return true;
     return false;
   };
-  // `held` under `holder`, unless something holds it already or the link would close a cycle: one lookup for the first
+  // `held` under `holder`, unless something holds it already or the link would close a cycle
   const auto hold = [&indexed, &above](const std::string& holder, const std::string& held) {
-    const auto slot = indexed.parent.lower_bound(held);
-    if (slot != indexed.parent.end() && slot->first == held) return;
-    if (above(holder, held)) return;
-    indexed.parent.emplace_hint(slot, held, holder);
+    if (indexed.parent.count(held) || above(holder, held)) return;
+    indexed.parent.emplace(held, holder);
     indexed.children[holder].push_back(held);
   };
   const auto contains = indexed.kind.find("contains");
@@ -241,7 +239,8 @@ std::vector<std::string> Index::childrenOfKind(const std::string& id, const std:
 }
 
 // Every node of the tree numbered once, in pre-order from each top: entering a node, then its children in the order
-// the tree holds them, then leaving it. A node's descendants are those entered after it and left no later.
+// the tree holds them, then leaving it. A node's descendants are those entered after it and left no later. The tops
+// come in no order: only how the intervals nest is read.
 void Index::spans() const {
   tree();
   Indexed& indexed = model_.indexed_;

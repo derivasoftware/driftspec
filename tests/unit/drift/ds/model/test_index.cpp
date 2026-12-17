@@ -164,6 +164,51 @@ TEST_F(TestIndex, ALinkThatWouldCloseACycleIsLeftOutOfTheTree) {
   EXPECT_EQ(model.index().parent("p"), "");
 }
 
+TEST_F(TestIndex, ALongerCycleIsLeftOutAndEveryWalkUpEnds) {
+  // DS-1236: no walk carries a guard against cycles; the tree never takes the link that would close one
+  model.declare(entity(Kind::Package, "q"));
+  model.declare(entity(Kind::Package, "r"));
+  model.relate({"contains", "p", "q", {}, ""});
+  model.relate({"contains", "q", "r", {}, ""});
+  model.relate({"contains", "r", "p", {}, ""});  // r holds p would close p > q > r > p
+  EXPECT_EQ(model.index().parent("r"), "q");
+  EXPECT_EQ(model.index().parent("p"), "");
+  EXPECT_EQ(model.index().holders("r"), (std::vector<std::string>{"q", "p"}));
+  EXPECT_TRUE(model.index().descends("p@m::A::run", "p"));
+  EXPECT_FALSE(model.index().descends("p", "r"));
+}
+
+TEST_F(TestIndex, RelationsPutInOrderMoveTheTreeWhenTheContainsChangeTheirOrder) {
+  // DS-1236: the first contains of a box holds it; ordering by source puts "a" before "z", so "a" holds it now
+  model.declare(entity(Kind::Package, "z"));
+  model.declare(entity(Kind::Package, "a"));
+  model.declare(entity(Kind::Class, "x"));
+  model.relate({"contains", "z", "x", {}, ""});
+  model.relate({"contains", "a", "x", {}, ""});
+  EXPECT_EQ(model.index().parent("x"), "z");  // asked before the order: the tree is built
+  model.orderRelations();
+  EXPECT_EQ(model.index().parent("x"), "a");
+  EXPECT_EQ(model.index().children("a"), std::vector<std::string>{"x"});
+  EXPECT_TRUE(model.index().children("z").empty());
+  EXPECT_TRUE(model.index().descends("x", "a"));
+}
+
+TEST_F(TestIndex, RelationsPutInOrderKeepTheTreeWhenTheContainsKeepTheirOrder) {
+  // DS-1236: only the uses and the inherits move; the contains keep their order, and the tree answers as before
+  model.declare(entity(Kind::Module, "p@n", "p@"));
+  model.relate({"contains", "p", "p@n", {}, ""});      // after p > p@m, and ordered after it too
+  model.relate({"uses", "p@m::A", "p@m::B", {}, ""});  // from p@m::A: ordered before the relations from p@m::B
+  const std::string before = model.index().parent("p@m");
+  const std::vector<std::string> held = model.index().children("p@m");
+  const std::vector<std::string> up = model.index().holders("p@m::A::run");
+  model.orderRelations();
+  EXPECT_EQ(model.index().parent("p@m"), before);
+  EXPECT_EQ(model.index().children("p@m"), held);
+  EXPECT_EQ(model.index().children("p"), (std::vector<std::string>{"p@m", "p@n"}));
+  EXPECT_EQ(model.index().holders("p@m::A::run"), up);
+  EXPECT_TRUE(model.index().descends("p@m::A::run", "p"));
+}
+
 TEST_F(TestIndex, TheTreeFollowsWhatIsDeclaredAfterItWasAsked) {
   EXPECT_TRUE(model.index().children("p@m::B").empty());
   model.declare(entity(Kind::Method, "p@m::B::stop", "p@m::B"));

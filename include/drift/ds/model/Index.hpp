@@ -27,10 +27,12 @@ struct Indexed {
   std::map<std::string, std::vector<std::size_t>> from;  ///< the relations that leave an identity, by position
   std::map<std::string, std::vector<std::size_t>> to;    ///< the relations that reach it
   std::map<std::string, std::vector<std::size_t>> kind;  ///< the relations of one kind
-  DeclaredNames declared;                     ///< what each scope declares, an artefact's revisions, a package's classes and enums by name
-  std::map<std::string, std::string> parent;  ///< what holds each entity
-  std::map<std::string, std::vector<std::string>> children;  ///< what each entity holds
-  bool treeStale = true;                                     ///< the tree is built again at the next question
+  DeclaredNames declared;  ///< what each scope declares, an artefact's revisions, a package's classes and enums by name
+  // what holds what, asked only by identity: hashed, as ids share long prefixes a sorted map compares again and again
+  // (DS-1236)
+  std::unordered_map<std::string, std::string> parent;                 ///< what holds each entity
+  std::unordered_map<std::string, std::vector<std::string>> children;  ///< what each entity holds, in the order held
+  bool treeStale = true;                                               ///< the tree is built again at the next question
   // Built when first asked and dropped whenever the tree is built again (DS-506). The model keeps all of this in a
   // `mutable` member because a const reader's question fills it, with no lock: one thread at a time asks a model
   // (CST-00732-1).
