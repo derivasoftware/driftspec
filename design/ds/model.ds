@@ -1670,6 +1670,7 @@ module ds {
       operator ==(other: RelationIterator) -> bool
       operator !=(other: RelationIterator) -> bool
       - skip() -> void                       // past the relations not of the range's kind
+      - checked() -> void                    // every read of a relation: refused in a debug build after the model changed its relations
     }
 
     class RelationRange <<=>> {             // relations the index answers, read in place: no copy, no call through a std::function (DS-1258)

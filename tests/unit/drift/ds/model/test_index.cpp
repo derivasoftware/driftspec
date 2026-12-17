@@ -132,6 +132,17 @@ TEST_F(TestIndex, ARangeReadAfterTheModelChangedItsRelationsFailsInADebugBuild) 
   model.relate({"uses", "p@m::B", "p@m::B", {}, ""});
   EXPECT_THROW((void)*range.begin(), std::logic_error);
 }
+
+TEST_F(TestIndex, AKindedRangeReadAfterTheModelChangedItsRelationsFailsInADebugBuild) {
+  // the kind is read from each relation while stepping: begin and ++ are refused too, not only the read
+  const auto range = model.index().relationsFromOfKind("p@m::B", "uses");
+  model.relate({"uses", "p@m::B", "p@m::B", {}, ""});
+  EXPECT_THROW((void)range.begin(), std::logic_error);
+  const auto inherits = model.index().relationsFromOfKind("p@m::B", "inherits");  // B: inherits, then uses
+  auto it = inherits.begin();                                                     // on the inherits
+  model.relate({"uses", "p@m::A", "p@m::A", {}, ""});
+  EXPECT_THROW(++it, std::logic_error);  // stepping reads the uses' kind
+}
 #endif
 
 TEST_F(TestIndex, ARangeMadeAfterAChangeReadsTheModelAsItIs) {

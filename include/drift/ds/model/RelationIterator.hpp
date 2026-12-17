@@ -29,11 +29,7 @@ class RelationIterator {
     skip();
   }
   const Relation& operator*() const {
-#ifndef NDEBUG
-    // a debug build refuses here when the model changed the relations since the range was made: a defect of ds, not of
-    // the specification read, as relate's own refusal is (DS-1258, CST-00030-1)
-    if (moved_ && *moved_ != seen_) throw std::logic_error("a relation read in place after the model changed its relations");
-#endif
+    checked();
     return (*relations_)[*at_];
   }
   RelationIterator& operator++() {
@@ -47,7 +43,19 @@ class RelationIterator {
  private:
   void skip() {
     if (kind_->empty()) return;
-    while (at_ != end_ && (*relations_)[*at_].kind != *kind_) ++at_;
+    while (at_ != end_) {
+      checked();  // the kind is read from the relation too
+      if ((*relations_)[*at_].kind == *kind_) return;
+      ++at_;
+    }
+  }
+  // Every read of a relation comes through here. A debug build refuses it when the model changed its relations since
+  // the range was made: a defect of ds, not of the specification read, as relate's own refusal is (DS-1258,
+  // CST-00030-1).
+  void checked() const {
+#ifndef NDEBUG
+    if (moved_ && *moved_ != seen_) throw std::logic_error("a relation read in place after the model changed its relations");
+#endif
   }
   const std::vector<Relation>* relations_;
   const std::size_t* at_;
