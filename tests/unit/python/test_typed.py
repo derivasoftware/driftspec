@@ -12,6 +12,8 @@ __covers__ = (
     typed.Typing,
     typed.Fields,
     typed.TypedModel,
+    typed.Mapped,
+    typed.records,
     typed.keyword,
     typed.typed,
     typed.load,
@@ -142,6 +144,39 @@ class TestTypedParts:
         }
         _, data, dropped = typed.Typing(records).entity(RECORDS["entities"][3])
         assert data["behaviour_of_id"] == "p@m::C" and dropped == ["behaviour-of REQ-1"]
+
+    def test_records_give_a_models_entities_and_relations_as_the_engine_writes_them_on_every_pass(
+        self,
+    ):
+        """DS-1239: typed() reads a model's own objects in the records' shape, made as they are read."""
+        from types import SimpleNamespace as Obj
+
+        entities = {
+            e["id"]: Obj(
+                id=e["id"],
+                kind=e["kind"],
+                name=e["name"],
+                fields=e["fields"],
+                flags=tuple(e.get("flags", ())),
+            )
+            for e in RECORDS["entities"]
+        }
+        relations = [
+            Obj(kind=r["kind"], source=r["from"], target=r["to"])
+            for r in RECORDS["relations"]
+        ]
+        read = typed.records(Obj(entities=entities, relations=relations))
+        assert list(read["entities"]) == list(
+            read["entities"]
+        )  # a Mapped is read again on every pass
+        assert [r["id"] for r in read["entities"]] == [
+            e["id"] for e in RECORDS["entities"]
+        ]
+        assert list(read["relations"]) == [
+            {"kind": r["kind"], "from": r["from"], "to": r["to"]}
+            for r in RECORDS["relations"]
+        ]
+        assert typed.typed(read).entities == typed.typed(RECORDS).entities
 
     def test_keyword_refuses_two_kinds_of_one_last_word(self):
         table = {"d:a.item": kinds.Class, "d:b.item": kinds.Method}

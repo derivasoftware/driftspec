@@ -27,7 +27,7 @@ WORKSPACES = ["design"] + [
 def drift(workspace: str) -> list[str]:
     """What of the workspace's records no generated class holds or validates, one line each."""
     model = driftspec.load(os.path.join(ROOT, workspace))
-    records = model.__dict__["_records"]
+    records = typed.records(model)
     typing = typed.Typing(records)
     out = []
     for e in records["entities"]:
@@ -89,11 +89,25 @@ class TestTyped:
         assert tm.findings == model.findings and tm.relations == model.relations
 
     def test_typing_a_model_leaves_it_equal_to_the_same_model_untyped(self):
-        """REQ-00086-1 holds: the records kept beside the model are no field of it."""
+        """REQ-00086-1 holds: the typed model kept beside the model is no field of it."""
         source = os.path.join(ROOT, "examples", "lending")
         model = driftspec.load(source)
         model.typed()
         assert model == driftspec.load(source)
+
+    @pytest.mark.parametrize("workspace", WORKSPACES)
+    def test_a_model_types_from_its_own_entities_as_from_the_engines_records(
+        self, workspace
+    ):
+        """REQ-01688-1 (DS-1239): the model keeps no copy of the engine's records, and typed() from its own entities
+        and relations gives the entities that typing the engine's records gives, each equal."""
+        source = os.path.join(ROOT, workspace)
+        model = driftspec.load(source)
+        assert "_records" not in model.__dict__
+        _outcome, built, _message = driftspec.Workspace(source)._native.run(
+            "hand-model", {}
+        )
+        assert model.typed().entities == typed.typed(built).entities
 
     def test_typed_load_is_load_then_typed(self):
         source = os.path.join(ROOT, "examples", "lending")
