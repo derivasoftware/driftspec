@@ -119,16 +119,21 @@ and `ds-macos-arm64.tar.gz`. There are no builds for ARM Linux, ARM Windows or I
 from source there.
 
 To build from a checkout you need a C++17 compiler, CMake 3.21 or later and git. The build fetches
-what it needs: driftcore, the drift family's language-free core, from
-[deriva's GitLab](https://gitlab.semantiqa.dev/deriva/drift/driftcore) at the release pinned in
-`CMakeLists.txt` (`fleet_package(driftcore …)`), which needs access to it, and the other libraries
-at pinned versions.
+what it needs: driftcore, the drift family's language-free core, at the release pinned in
+`CMakeLists.txt` (`fleet_package(driftcore …)`), and the other libraries at pinned versions.
+`CMakeLists.txt` names driftcore on [deriva's GitLab](https://gitlab.semantiqa.dev/deriva/drift/driftcore);
+from anywhere else, pass these two definitions to take the same commit from
+[GitHub](https://github.com/derivasoftware/driftcore) instead:
 
 ```bash
-pip install ".[lsp]"                                  # ds and the Python package
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j 4 --target ds   # ds alone
+pip install ".[lsp]" -C cmake.define.FLEET_GIT=https://github.com/derivasoftware -C cmake.define.FLEET_PINNED=ON   # ds and the Python package
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DFLEET_GIT=https://github.com/derivasoftware -DFLEET_PINNED=ON
+cmake --build build -j 4 --target ds                   # ds alone
 cmake --install build --prefix ~/.local                # ds into ~/.local/bin
 ```
+
+The same applies to `pip install driftspec` when pip builds it from the source distribution: pass the
+two `-C cmake.define…` settings.
 
 Each release is built and tested on GitHub on Linux, Windows and macOS. Before they are attached,
 the wheels for Linux (glibc), Windows and macOS are installed and tried on a clean machine of their

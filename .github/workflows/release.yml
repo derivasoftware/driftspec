@@ -13,7 +13,9 @@ on:
 permissions:
   contents: read
 
-# driftcore comes from its public repository at the pin CMakeLists.txt declares (DS-914), as for anyone else
+# driftcore from its GitHub repository at the commit CMakeLists.txt pins: CMakeLists.txt names deriva's GitLab (DS-1018),
+# which no runner here reaches, so every build is given -DFLEET_GIT=https://github.com/derivasoftware -DFLEET_PINNED=ON,
+# the two definitions the README gives anyone outside deriva (DS-1226, SVER-00026-5)
 
 jobs:
   # a tag whose version (its v left off) is not the one pyproject.toml and grammar/tree-sitter.json name builds
@@ -48,6 +50,7 @@ jobs:
       - uses: pypa/cibuildwheel@v4.2.1
         env:
           CIBW_ARCHS: ${{ matrix.archs }}
+          CIBW_CONFIG_SETTINGS: cmake.define.FLEET_GIT=https://github.com/derivasoftware cmake.define.FLEET_PINNED=ON
       - uses: actions/upload-artifact@v7.0.1
         with:
           name: wheel-${{ matrix.os }}
@@ -91,7 +94,7 @@ jobs:
         shell: bash
         run: |
           gen=""; [ "$RUNNER_OS" = Windows ] && gen="-G Ninja"
-          cmake -S . -B build $gen -DCMAKE_BUILD_TYPE=Release
+          cmake -S . -B build $gen -DCMAKE_BUILD_TYPE=Release -DFLEET_GIT=https://github.com/derivasoftware -DFLEET_PINNED=ON
           cmake --build build --config Release --target ds --parallel 4
       - name: pack
         shell: bash
@@ -120,7 +123,7 @@ jobs:
           git clone --depth 1 https://github.com/emscripten-core/emsdk.git .emsdk
           .emsdk/emsdk install "$EMSDK_VERSION" && .emsdk/emsdk activate "$EMSDK_VERSION"
           source .emsdk/emsdk_env.sh
-          emcmake cmake -S . -B build-wasm -DCMAKE_BUILD_TYPE=Release
+          emcmake cmake -S . -B build-wasm -DCMAKE_BUILD_TYPE=Release -DFLEET_GIT=https://github.com/derivasoftware -DFLEET_PINNED=ON
           cmake --build build-wasm --parallel 4
           python3 playground/build.py --wasm build-wasm --out site
           cd site && zip -qr ../driftspec-site.zip .
@@ -215,7 +218,7 @@ jobs:
           python -m venv v
           if [ "$RUNNER_OS" = Windows ]; then bin=v/Scripts; else bin=v/bin; fi
           sdist=$(ls assets/driftspec-*.tar.gz)
-          "$bin/python" -m pip install -v --no-binary driftspec "$sdist[lsp]" > install.log 2>&1 || { tail -80 install.log; exit 1; }
+          "$bin/python" -m pip install -v --no-binary driftspec "$sdist[lsp]" -C cmake.define.FLEET_GIT=https://github.com/derivasoftware -C cmake.define.FLEET_PINNED=ON > install.log 2>&1 || { tail -80 install.log; exit 1; }
           grep -E "fleet:|third party:" install.log
           grep -q "fleet: driftcore from https://github.com/derivasoftware/driftcore.git @ .* (pinned)" install.log
           # GITHUB_PATH takes a path of the system's own: on Windows not Git Bash's /d/a/..., but D:\a\...
