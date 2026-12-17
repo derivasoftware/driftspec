@@ -10,7 +10,7 @@ namespace query {
 
 std::vector<std::string> Calls::behaviours(const std::string& subject) const {
   std::vector<std::string> out;
-  for (const auto& r : model_.index().toOfKind(subject, "behaviour-of")) {
+  for (const auto& r : model_.index().relationsToOfKind(subject, "behaviour-of")) {
     const model::Entity* sequence = model_.find(r.from);
     if (sequence && sequence->kind == model::Kind::Sequence) out.push_back(r.from);
   }
@@ -70,11 +70,11 @@ void Calls::walk(const std::string& node, std::vector<std::string>& fragments, c
   std::set<std::string> handled = caught;
   const model::Entity* here = model_.find(node);
   if (here && here->field("kind") == "attempt")
-    for (const auto& r : model_.index().fromOfKind(node, "contains")) {
+    for (const auto& r : model_.index().relationsFromOfKind(node, "contains")) {
       const model::Entity* h = model_.find(r.to);
       if (h && h->field("kind") == "handler" && !h->field("failure").empty()) handled.insert(h->field("failure"));
     }
-  for (const auto& r : model_.index().fromOfKind(node, "contains")) {
+  for (const auto& r : model_.index().relationsFromOfKind(node, "contains")) {
     const model::Entity* e = model_.find(r.to);
     if (!e) continue;
     if (e->kind == model::Kind::Message) {

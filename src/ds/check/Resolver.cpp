@@ -118,7 +118,7 @@ bool Resolver::derives(const std::string& derived, const std::string& base) cons
     pending.pop_back();
     if (current == base) return true;
     if (!seen.insert(current).second) continue;
-    for (const auto& r : model_.index().fromOfKind(current, "inherits")) {
+    for (const auto& r : model_.index().relationsFromOfKind(current, "inherits")) {
       pending.push_back(r.to);
     }
   }
@@ -134,7 +134,7 @@ const model::Entity* Resolver::member(const std::string& type, const std::string
     for (const auto& t : level) {
       if (!seen.insert(t).second) continue;
       if (const model::Entity* m = model_.find(t + "::" + name)) return m;
-      for (const auto& r : model_.index().fromOfKind(t, "inherits")) next.push_back(r.to);
+      for (const auto& r : model_.index().relationsFromOfKind(t, "inherits")) next.push_back(r.to);
     }
     level.swap(next);
   }
@@ -155,7 +155,7 @@ std::vector<std::string> Resolver::overloadsOf(const std::string& type, const st
         const model::Entity* m = model_.find(id);
         if (m && (argc < 0 || m->takes(argc))) found.push_back(id);
       }
-      for (const auto& r : model_.index().fromOfKind(t, "inherits")) next.push_back(r.to);
+      for (const auto& r : model_.index().relationsFromOfKind(t, "inherits")) next.push_back(r.to);
     }
     if (!found.empty()) return found;  // the nearest that has any, as a member is found
     level.swap(next);

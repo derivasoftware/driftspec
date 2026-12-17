@@ -121,7 +121,7 @@ bool SequenceBuilder::handles(const std::string& frame, const std::string& failu
 
 bool SequenceBuilder::mayFail(const model::Entity& message, const std::string& failure) const {
   if (message.field("fails") == failure) return true;
-  for (const auto& call : model_.index().fromOfKind(message.id, "calls")) {
+  for (const auto& call : model_.index().relationsFromOfKind(message.id, "calls")) {
     const model::Entity* called = model_.find(call.to);
     if (!called) continue;
     for (const std::string& name : drift::core::text::splitTrimmed(called->field("escapes"), ','))
