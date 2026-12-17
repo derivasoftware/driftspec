@@ -4,6 +4,7 @@
 #include <map>
 #include <set>
 #include <sstream>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -65,9 +66,14 @@ void DependencyCheck::checkDependencies() {
     }
     return out;
   };
-  const auto inside = [&chain](const std::string& id, const std::string& box) {
-    const auto boxes = chain(id);
-    return std::find(boxes.begin(), boxes.end(), box) != boxes.end();
+  // whether `box` is the identity or a box it lives in: its scopes walked in one buffer, cut in place (DS-1229)
+  std::string walk;
+  const auto inside = [&walk](const std::string& id, const std::string& box) {
+    for (walk.assign(id); !walk.empty(); walk.resize(model::Scope::outerLength(walk))) {
+      const bool package = walk.back() == '@';  // a package scope names its package: p@q@ -> p@q
+      if (std::string_view(walk).substr(0, walk.size() - (package ? 1 : 0)) == box) return true;
+    }
+    return false;
   };
   std::map<std::string, std::set<std::string>> called;  // a box that declares, and the interfaces its behaviours call
   for (const auto& r : model_->index().relationsOfKind("calls")) {
@@ -130,8 +136,9 @@ void DependencyCheck::checkDependencies() {
   for (const auto& d : declared) {
     bool behaves = false;
     for (const auto& pair : model_->entities()) {
+      if (pair.second.kind != model::Kind::Sequence) continue;  // only a sequence has a subject to ask for (DS-1229)
       const std::string subject = model::Identity(pair.first).subject().text();
-      if (pair.second.kind == model::Kind::Sequence && !subject.empty() && inside(subject, d.first)) {
+      if (!subject.empty() && inside(subject, d.first)) {
         behaves = true;
         break;
       }

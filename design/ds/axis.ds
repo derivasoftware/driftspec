@@ -111,7 +111,7 @@ module ds {
       + static bondOf(relation: std::string) -> std::string {
         @requirement REQ-00137-1
       }
-      - static outerOf(id: std::string) -> std::string
+      - static stepOut(id: std::string) -> void   // the box outside, cut in place (DS-1229)
       - static pathTo(id: std::string) -> std::vector<std::string>
       - static closes(e: model::Entity) -> bool
       - static names(metamodel: model::Metamodel, pattern: std::string, box: model::Entity) -> bool
