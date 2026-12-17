@@ -87,7 +87,6 @@ class History {
   std::unique_ptr<Workspace> spare_;   ///< a workspace read before and no longer held: the next version is read over it
   std::unique_ptr<drift::core::facts::FactBase> beforeFacts_;  ///< with `line`: the version before as facts (DS-1246)
   std::unique_ptr<drift::core::delta::Print> beforePrint_;     ///< with `line`: the version before printed (DS-1246)
-  std::unique_ptr<exporter::ILearntHints> lineHints_;          ///< with `line`: the hints of the version before and this one (DS-1246)
   std::vector<LineEntry> entries_;
   std::vector<std::string> lineSteps_;
   Files last_;

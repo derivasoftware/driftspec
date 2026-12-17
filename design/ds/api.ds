@@ -410,7 +410,7 @@ module ds {
       + overlayFrom(before: Workspace, beforeName: std::string, afterName: std::string) -> driftcore@drift@core::viewer::DeltaOverlay {   // the same changes as driftcore's overlay itself (DS-1153)
         @requirement REQ-01610-1
       }
-      + static overlayOf(executor: driftcore@drift@core::exec::IExecutor, hints: driftcore@drift@core::delta::IMatchHints, was: driftcore@drift@core::facts::FactBase, wasPrint: driftcore@drift@core::delta::Print, now: driftcore@drift@core::facts::FactBase, nowPrint: driftcore@drift@core::delta::Print, beforeName: std::string, afterName: std::string) -> driftcore@drift@core::viewer::DeltaOverlay {   // the same, from two versions already as facts and printed: a line keeps each from one step to the next (DS-1246)
+      + static overlayOf(pairs: driftcore@drift@core::delta::Correspondence, was: driftcore@drift@core::facts::FactBase, wasPrint: driftcore@drift@core::delta::Print, now: driftcore@drift@core::facts::FactBase, nowPrint: driftcore@drift@core::delta::Print, beforeName: std::string, afterName: std::string) -> driftcore@drift@core::viewer::DeltaOverlay {   // the same, from two versions already as facts and printed: a line keeps each from one step to the next (DS-1246), and the pairs from its timeline's step (DS-1279)
         @requirement REQ-01610-1
       }
       + drawnBoxes(boxes: std::vector<std::string>, width: int) -> std::string {   // the boxes drawn as one class diagram in svg, over a copy of the model (DS-1153)
@@ -492,7 +492,6 @@ module ds {
       - owns spare_: std::unique_ptr<Workspace>  // read before and no longer held: the next version is read over it (DS-1247)
       - owns beforeFacts_: std::unique_ptr<driftcore@drift@core::facts::FactBase>   // with line: the version before as facts, kept for the next step (DS-1246)
       - owns beforePrint_: std::unique_ptr<driftcore@drift@core::delta::Print>     // with line: the version before printed (DS-1246)
-      - owns lineHints_: std::unique_ptr<exporter::ILearntHints>   // with line: the version before's hints and this one's, a step's own (DS-1246); made by exporter::HintsFactory
       - many entries_: std::vector<LineEntry>
       - many lineSteps_: std::vector<std::string>
       + History(metamodel: model::Metamodel, jobs: std::size_t, line: bool)
