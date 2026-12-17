@@ -1,5 +1,6 @@
 #include "drift/ds/axis/Cut.hpp"
 
+#include <algorithm>
 #include <vector>
 
 #include "drift/core/text/Text.hpp"
@@ -10,11 +11,16 @@ namespace drift {
 namespace ds {
 namespace axis {
 
-std::string Cut::outerOf(const std::string& id) { return model::Scope(model::Scope(id).outer().text()).box().text(); }
+// the box outside: the outer scope, a package's own @ dropped, cut in place; each is a start of the id (DS-1229)
+void Cut::stepOut(std::string& id) {
+  id.resize(model::Scope::outerLength(id));
+  if (!id.empty() && id.back() == '@') id.pop_back();
+}
 
 std::vector<std::string> Cut::pathTo(const std::string& id) {
   std::vector<std::string> path;
-  for (std::string s = id; !s.empty(); s = outerOf(s)) path.insert(path.begin(), s);
+  for (std::string s = id; !s.empty(); stepOut(s)) path.push_back(s);
+  std::reverse(path.begin(), path.end());  // the outermost first
   return path;
 }
 
@@ -93,10 +99,12 @@ std::string Cut::bondOf(const std::string& relation) {
 }
 
 std::string Cut::standsAmong(const std::string& id, const std::set<std::string>& boxes) {
-  for (const auto& step : pathTo(id)) {
-    if (boxes.count(step)) return step;
-  }
-  return "";
+  // the outermost of them on the way to the id: walked outward in one buffer, the last one met kept (DS-1229)
+  std::string step = id;
+  std::size_t outermost = std::string::npos;
+  for (; !step.empty(); stepOut(step))
+    if (boxes.count(step)) outermost = step.size();
+  return outermost == std::string::npos ? std::string() : id.substr(0, outermost);
 }
 
 std::string Cut::startOf(const std::string& pattern) {
