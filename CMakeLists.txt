@@ -150,10 +150,12 @@ endif()
 # level by workspace or by source; pinned at the tag's commit. v0.3.0:
 # v0.2.122's content under the Owner's minor step for the release he accepted
 # (DS-1226). v0.3.1 (DS-1249): the viewer's route() keeps its search in arrays
-# and a heap, the same lines; pinned at the tag's commit.
+# and a heap, the same lines; pinned at the tag's commit. v0.3.2 (DS-1273): a
+# rule or table whose where binds its ranges is decided from the where's side,
+# not by walking their product, the same findings; pinned at the tag's commit.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  21415e62d093494b9b8c1e88f5e27d6948fa1595)
+  b41df49fc61a444ab21e217b7eb6bdc1e389cce3)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
