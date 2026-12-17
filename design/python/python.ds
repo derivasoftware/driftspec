@@ -65,8 +65,7 @@ package driftspec@driftspec {
       findings and relations. driftspec.typed.load(source) is load(source).typed(). It needs pydantic 2, the extra
       driftspec[typed]: without it import driftspec and load() work and driftspec.typed names the extra. A state's
       rules are held untyped (dicts of any value): each rule holds its literals, records themselves, and dd has no
-      nested record type yet (DS-1214). typed() reads the model's own entities and relations: the model keeps no second
-      copy of the records for it (DS-1239), and stays equal to the same model untyped.
+      nested record type yet (DS-1214). The model stays equal to the same model untyped.
     rationale:
       DS-1170 (S2), the Owner's ask of 2026-12-15: ds's domain as Python objects, an app's Pydantic models inheriting or
       composing them, for the release of 2026-12-19. His rulings: pydantic an extra, refs as ids with navigation, no
