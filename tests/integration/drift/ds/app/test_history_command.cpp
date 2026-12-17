@@ -212,6 +212,32 @@ TEST_F(TestHistoryCommand, AVersionWrittenWithARetiredConstructIsReadWithoutItAn
   EXPECT_GE(entries[2]["step"].get<int>(), 0);
 }
 
+/// What only looks like a retired construct is not one: a requirement's prose holding a line that opens an extern
+/// module reads as written, so its version is read as written, marked with nothing, its text whole (DS-1154,
+/// REQ-01696-1). The construct is taken out before a version is read (DS-1248); the version as written decides.
+TEST_F(TestHistoryCommand, ProseThatOnlyLooksLikeARetiredConstructIsReadAsWritten) {
+  std::string prose = design("Bag");  // a change of its own, so the version is a step
+  prose.insert(prose.find("    class Till"),
+               "    requirement REQ-00001-1 {\n      title: the till\n      text:\n        the catalogue was once written as\n"
+               "        extern module std {\n        }\n        and is now text\n    }\n");
+  commit(prose, "the catalogue as prose");
+  const Ran json = run({"ds", "history", (root / "design").string(), "-f", "json"});
+  ASSERT_EQ(json.code, 0) << json.err;
+  const auto doc = nlohmann::json::parse(json.out);
+  ASSERT_EQ(doc["ticks"].size(), 3u) << json.out;
+  EXPECT_EQ(doc["ticks"][2]["title"], "the catalogue as prose");
+  EXPECT_FALSE(doc["ticks"][2].contains("read")) << doc["ticks"][2];
+  EXPECT_EQ(json.err.find("without extern"), std::string::npos) << json.err;
+  const Ran line = run({"ds", "history", (root / "design").string(), "-f", "line"});
+  ASSERT_EQ(line.code, 0) << line.err;
+  const std::vector<nlohmann::json> lines = linesOf(line.out);
+  ASSERT_GE(lines.size(), 2u) << line.out;
+  EXPECT_FALSE(lines[0]["entries"].back().contains("read")) << lines[0]["entries"].back();
+  bool added = false;  // the requirement is in the step: the version was read
+  for (const auto& item : lines.back()["items"]) added = added || (item["key"] == "REQ-00001-1" && item["change"] == "added");
+  EXPECT_TRUE(added) << lines.back()["items"];
+}
+
 /// A step lists each element it changed with its kind of change, a changed enum's values as the items they gained,
 /// and draws the boxes it touched on the side after, the till with its new row marked added (DS-1153, REQ-01610-1).
 TEST_F(TestHistoryCommand, AStepSaysEachChangeWithItsFieldsAndDrawsTheBoxesItTouched) {
