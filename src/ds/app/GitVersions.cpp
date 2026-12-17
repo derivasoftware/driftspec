@@ -188,7 +188,20 @@ void GitVersions::along(const std::vector<Revision>& line, const std::function<v
   }
   bool inOrder = changed.size() + 1 == line.size();
   for (size_t k = 0; inOrder && k < changed.size(); ++k) inOrder = changed[k].first == line[k + 1].id;
-  if (!inOrder) {  // a line git does not give its changes in its own order: version by version
+  // the changes are each commit's against its first parent: laid over the first version's tree only when that version
+  // is on the last one's first-parent line, which it is when the oldest commit of that line after it has it as its
+  // first parent. A first version on a side branch, or no ancestor at all, is read version by version (DS-1250)
+  if (inOrder && line.size() > 1) {
+    std::string chain;
+    inOrder =
+        run("git -C " + quoted(root_) + " rev-list --first-parent --reverse --parents " + quoted(line.front().id + ".." + line.back().id),
+            chain);
+    const size_t space = chain.find(' ');
+    inOrder = inOrder && space != std::string::npos && chain.compare(space + 1, line.front().id.size(), line.front().id) == 0;
+    const size_t after = space + 1 + line.front().id.size();
+    inOrder = inOrder && after <= chain.size() && (after == chain.size() || chain[after] == ' ' || chain[after] == '\n');
+  }
+  if (!inOrder) {  // a line git does not give in its own order, or one that starts off it: version by version
     for (const Revision& revision : line) visit(revision, filesAt(revision.id));
     return;
   }

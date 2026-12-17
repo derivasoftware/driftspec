@@ -34,7 +34,8 @@ class GitVersions {
   /// Each version of a line, oldest first, handed to `visit` with the folder's .ds files at it, as filesAt reads them:
   /// read in three git processes for the whole line, not two per version (DS-1250). The first version's tree, what
   /// each later one changed in the folder against its first parent, and every file's content, read as the line goes.
-  /// A line whose changes git does not give in its own order is read version by version, as filesAt reads it.
+  /// A line whose changes git does not give in its own order, or whose first version is off the last one's first-parent
+  /// line (a side branch's commit, or no ancestor of it), is read version by version, as filesAt reads it.
   void along(const std::vector<Revision>& line, const std::function<void(const Revision&, const api::Files&)>& visit) const;
 
  private:

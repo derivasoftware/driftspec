@@ -113,4 +113,17 @@ TEST_F(TestGitVersionsAlong, ARangeStartsAtItsFirstVersionAndHoldsWhatFilesAtRea
   sameAsFilesAt(versions, {});
 }
 
+TEST_F(TestGitVersionsAlong, ARangeFromASideBranchHoldsWhatFilesAtReadsAtEachVersion) {
+  // a first version off the last one's first-parent line: the main line's changes after the branch point are not
+  // changes to it, so each version is read as filesAt reads it (w2:p23 on !805)
+  const drift::ds::app::GitVersions versions((root / "design").string());
+  std::string side;
+  std::ifstream(root / ".git" / "refs" / "heads" / "side") >> side;
+  ASSERT_EQ(side.size(), 40u);
+  const std::vector<drift::ds::app::Revision> range = versions.line(side, "");
+  ASSERT_GE(range.size(), 3u);  // the side commit, then e on the line and what came after
+  EXPECT_EQ(range.front().id, side);
+  sameAsFilesAt(versions, range);
+}
+
 }  // namespace
