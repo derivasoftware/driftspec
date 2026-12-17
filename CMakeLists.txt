@@ -156,10 +156,11 @@ endif()
 # v0.3.3 (DS-1216): the viewer routes in a Worker when the page can start one,
 # the same lines; pinned at the tag's commit. v0.3.4 (DS-1279): a timeline step
 # hands out the ladder's pairs it matched, so the Delta tab matches each step
-# once; pinned at the tag's commit.
+# once; pinned at the tag's commit. v0.3.5 (DS-1280): a line's walk hands the
+# timeline its sides, built once per version; pinned at the tag's commit.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  fa8821cbbf51724f8cf86ee9fc4422f31a40abe4)
+  0d39b7177efafa34043f3921939af7c8175a0156)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
