@@ -110,7 +110,8 @@ drift::core::viewer::DeltaOverlay Workspace::overlayFrom(const Workspace& before
   exporter::MatchHints hints;
   hints.add(before.model_);
   hints.add(model_);
-  return overlayOf(*executor_, hints, was, drift::core::delta::Print(was), now, drift::core::delta::Print(now), beforeName, afterName);
+  const drift::core::delta::Correspondence pairs = drift::core::delta::Ladder(*executor_, hints).match(was, now);
+  return overlayOf(pairs, was, drift::core::delta::Print(was), now, drift::core::delta::Print(now), beforeName, afterName);
 }
 
 drift::core::viewer::DeltaOverlay Workspace::overlayOf(const drift::core::delta::Correspondence& pairs,
