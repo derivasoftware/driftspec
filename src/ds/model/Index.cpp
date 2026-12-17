@@ -145,38 +145,39 @@ void Index::tree() const {
   indexed.span.clear();
   indexed.holders.clear();
   indexed.byScope.clear();
+  // Whether `id` is `start` or holds it. No walk needs a guard against a cycle: every link below enters only when this
+  // says it closes none, so the links already in the tree hold none and every walk up them ends (DS-1236: the guard
+  // was a set of strings built per link).
   const auto above = [&indexed](const std::string& start, const std::string& id) {
-    std::set<std::string> seen;
-    for (auto it = indexed.parent.find(start); it != indexed.parent.end() && seen.insert(it->first).second;
-         it = indexed.parent.find(it->second))
+    if (start == id) return true;
+    for (auto it = indexed.parent.find(start); it != indexed.parent.end(); it = indexed.parent.find(it->second))
       if (it->second == id) return true;
-    return start == id;
+    return false;
+  };
+  // `held` under `holder`, unless something holds it already or the link would close a cycle: one lookup for the first
+  const auto hold = [&indexed, &above](const std::string& holder, const std::string& held) {
+    const auto slot = indexed.parent.lower_bound(held);
+    if (slot != indexed.parent.end() && slot->first == held) return;
+    if (above(holder, held)) return;
+    indexed.parent.emplace_hint(slot, held, holder);
+    indexed.children[holder].push_back(held);
   };
   const auto contains = indexed.kind.find("contains");
   if (contains != indexed.kind.end()) {
     for (const std::size_t position : contains->second) {
       const Relation& r = model_.relations_[position];
-      if (!r.capture && !indexed.parent.count(r.to) && !above(r.from, r.to)) {
-        indexed.parent[r.to] = r.from;
-        indexed.children[r.from].push_back(r.to);
-      }
+      if (!r.capture) hold(r.from, r.to);
     }
   }
   for (const auto& pair : model_.entities_) {
     const Entity& e = pair.second;
     if (e.expected) continue;
-    if (!indexed.parent.count(e.id) && !e.scope.empty() && e.scope != e.id && model_.find(e.scope) && !above(e.scope, e.id)) {
-      indexed.parent[e.id] = e.scope;
-      indexed.children[e.scope].push_back(e.id);
-    }
+    if (!e.scope.empty() && e.scope != e.id && !indexed.parent.count(e.id) && model_.find(e.scope)) hold(e.scope, e.id);
   }
   if (contains != indexed.kind.end()) {
     for (const std::size_t position : contains->second) {  // a box only captured, as one nobody declares: held where captured
       const Relation& r = model_.relations_[position];
-      if (r.capture && !indexed.parent.count(r.to) && !above(r.from, r.to)) {
-        indexed.parent[r.to] = r.from;
-        indexed.children[r.from].push_back(r.to);
-      }
+      if (r.capture) hold(r.from, r.to);
     }
   }
   indexed.treeStale = false;
