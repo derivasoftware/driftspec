@@ -78,6 +78,9 @@ class Api {
   std::string render(const Files& files, const std::string& diagram, const std::string& format, int width) const;
   /// The viewer as one page, framed on the identities given (a diagram's, an entity's).
   std::string page(const Files& files, const std::string& title, const std::vector<std::string>& focus) const;
+  /// Whether a parsed file gives E-SYNTAX when bound: it does not parse, or it nests deeper than kDeepest. A version
+  /// reads with no E-SYNTAX exactly when none of its files does (DS-1248).
+  static bool breaksSyntax(const drift::core::parse::ParsedFile& file);
 
  private:
   /// The block a file leaves open, read from its indentation (CST-00007-1, DS-304, DS-477).

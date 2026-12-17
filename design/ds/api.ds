@@ -123,6 +123,7 @@ module ds {
     method: test
     tests:
       tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.AVersionWrittenWithARetiredConstructIsReadWithoutItAndMarked
+      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.ProseThatOnlyLooksLikeARetiredConstructIsReadAsWritten
   }
 
   // ---- the line: what each MR changed, for the viewer's Delta tab (DS-1153) --------------------------------------
@@ -483,6 +484,7 @@ module ds {
       - timeline_: driftcore@drift@core::delta::Timeline
       - many ticks_: std::vector<Tick>
       - last_: Files
+      - verdicts_: std::map<std::string, WrittenVerdict>   // the files the last version lost a construct from, as written, and whether each gives E-SYNTAX (DS-1248)
       - why_: std::string
       - read_: std::string                       // how the last version read without a retired construct (DS-1154)
       - line_: bool                              // whether each step keeps its LineStep (DS-1153)
@@ -503,6 +505,10 @@ module ds {
       }
       - static syntaxOf(workspace: Workspace) -> std::string
       - readOf(files: Files, specs: std::vector<std::string>) -> std::unique_ptr<Workspace>   // the spare one reloaded: a file whose text is unchanged is not parsed again (DS-1247)
+      // whether a file a retired construct was taken out of gives E-SYNTAX as written, those files alone parsed (DS-1248)
+      - writtenFails(written: Files, without: Files) -> bool {   // a file written as the last version wrote it keeps its verdict
+        @requirement REQ-01696-1
+      }
       - append(tick: Tick, files: Files, specs: std::vector<std::string>, read: std::unique_ptr<Workspace>) -> LeftOut {
         @requirement REQ-01696-1
       }
@@ -568,6 +574,13 @@ module ds {
       + now: driftcore@drift@core::facts::FactBase
       + pairs: driftcore@drift@core::delta::Correspondence
       + delta: driftcore@drift@core::delta::ModelDelta
+    }
+
+    // a file a retired construct was taken out of, as written, and whether it gives E-SYNTAX so (DS-1248)
+    dataclass WrittenVerdict {
+      @requirement REQ-01696-1
+      + text: std::string
+      + breaks: bool
     }
 
     // why a version a history is handed adds no step (DS-1082)
@@ -824,6 +837,11 @@ module ds {
         @requirement REQ-00262-1
       }
       + static expectedAt(text: std::string, line: int, column: int) -> std::string
+      // whether a file gives E-SYNTAX when bound: it does not parse, or it nests too deep; what ds history asks of the
+      // files a retired construct was taken out of (DS-1248)
+      + static breaksSyntax(file: driftcore@drift@core::parse::ParsedFile) -> bool {
+        @requirement REQ-01696-1
+      }
       + severities() -> std::string            // the severity table, as JSON: name, fails, keptApart, editor (DS-386)
       // the format named, drawn as the workspace draws it; one that is none of the five fails NotImplemented, never
       // a text drawing instead (DS-453)

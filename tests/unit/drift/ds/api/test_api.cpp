@@ -27,6 +27,21 @@ TEST_F(TestApi, ACleanWorkspaceChecksWithNoFindingAndItsCounts) {
   EXPECT_GT(out["entities"].get<int>(), 3);
 }
 
+/// A file gives E-SYNTAX when it does not parse or nests deeper than the 400 blocks a file may (REQ-00785-1); one that
+/// reads gives none. What ds history asks of a file a retired construct was taken out of (DS-1248, REQ-01696-1).
+TEST_F(TestApi, AFileBreaksSyntaxWhenItDoesNotParseOrNestsTooDeep) {
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  EXPECT_FALSE(drift::ds::api::Api::breaksSyntax(parser.parseText("a.ds", files.at("a.ds"))));
+  EXPECT_TRUE(drift::ds::api::Api::breaksSyntax(parser.parseText("b.ds", "package p {\n  module m {\n")));
+  std::string deep = "package p {\n";  // a package, 399 modules and a class: 401 blocks
+  for (int i = 0; i < 399; ++i) deep += "module m" + std::to_string(i) + " {\n";
+  deep += "class C { }\n";
+  for (int i = 0; i < 399; ++i) deep += "}\n";
+  const drift::core::parse::ParsedFile tooDeep = parser.parseText("c.ds", deep + "}\n");
+  EXPECT_FALSE(tooDeep.hasSyntaxErrors);
+  EXPECT_TRUE(drift::ds::api::Api::breaksSyntax(tooDeep));
+}
+
 TEST_F(TestApi, TheModelExportsItsEntitiesByIdentity) {
   const auto out = nlohmann::json::parse(drift::ds::api::Api(metamodel).exportModel(files));
   bool found = false;
