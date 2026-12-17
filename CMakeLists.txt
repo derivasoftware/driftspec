@@ -145,12 +145,12 @@ endif()
 # mark (DS-1154) and corridor lanes clear of the boxes (DS-1112). v0.2.115 adds
 # only RELEASING.md to v0.2.114. v0.2.119 (DS-1162): the viewer's rework, its
 # map-played walkthrough steps among it; pinned at the tag's commit. v0.2.120
-# (DS-1264): each scene node carries its language, an appended column. DS-952
-# (driftcore !184, prepared pin until its release): the scene names the
-# workspaces read together.
+# (DS-1264): each scene node carries its language, an appended column. v0.2.122
+# (DS-952): the scene names the workspaces read together, and the viewer's high
+# level by workspace or by source; pinned at the tag's commit.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  b48ec8cf8e0be5065c1056c241d0d79df0e89f9a)
+  bfea899442ecb1d1ec5df44c96651a5cec329276)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
