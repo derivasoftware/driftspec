@@ -12,7 +12,9 @@ on:
 permissions:
   contents: read
 
-# driftcore comes from its public repository at the pin CMakeLists.txt declares (DS-914), as for anyone else
+# driftcore from its GitHub repository at the commit CMakeLists.txt pins: CMakeLists.txt names deriva's GitLab (DS-1018),
+# which no runner here reaches, so every build is given -DFLEET_GIT=https://github.com/derivasoftware -DFLEET_PINNED=ON,
+# the two definitions the README gives anyone outside deriva (DS-1226, SVER-00026-5)
 env:
   # Python reads and writes files as UTF-8 on Windows too, as on Linux and macOS (DS-915): its default there is cp1252
   PYTHONUTF8: '1'
@@ -39,7 +41,7 @@ jobs:
         shell: bash
         run: |
           gen=""; [ "$RUNNER_OS" = Windows ] && gen="-G Ninja"
-          cmake -S . -B build $gen -DCMAKE_BUILD_TYPE=Release \
+          cmake -S . -B build $gen -DCMAKE_BUILD_TYPE=Release -DFLEET_GIT=https://github.com/derivasoftware -DFLEET_PINNED=ON \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
       - name: build
         # GitHub's runners have 3 or 4 cores; an unbounded build runs them out of memory
@@ -72,13 +74,13 @@ jobs:
         run: |
           pip install "pygls>=2.0" pytest
           cmake -S . -B build-py -DCMAKE_BUILD_TYPE=Release -DDS_PYTHON=ON -DPython_EXECUTABLE="$(which python)" \
-            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+            -DFLEET_GIT=https://github.com/derivasoftware -DFLEET_PINNED=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
           cmake --build build-py --parallel 4
       - name: test
         run: PYTHONPATH=build-py/python python -m pytest -q
       - name: install
         # and what pip gives a user: ds and the package from the wheel
         run: |
-          pip install .
+          pip install . -C cmake.define.FLEET_GIT=https://github.com/derivasoftware -C cmake.define.FLEET_PINNED=ON
           ds --version
           ds check examples/hola
