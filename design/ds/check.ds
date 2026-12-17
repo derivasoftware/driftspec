@@ -1079,6 +1079,11 @@ module ds {
       - refs model_: model::Model
       - levels_: std::unordered_map<std::string, std::vector<std::string>>   // a scope's levels, once per scope (DS-733)
       - candidate_: std::string                                             // the candidate a level qualifies, one buffer
+      - package_: std::string                                               // namesakes' package, one buffer (DS-1229)
+      - simple_: std::string                                                // namesakes' name without its arity, one buffer
+      - member_: std::string                                                // the member looked for at one level, one buffer
+      - walk_: std::string                                                  // the scope privateOnTheWay walks, one buffer
+      - many chain_: std::vector<std::size_t>                               // privateOnTheWay's scope lengths, one buffer
       - levelsOf(scope: std::string) -> std::vector<std::string> {
         @requirement REQ-00381-1
       }
