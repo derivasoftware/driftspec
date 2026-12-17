@@ -1452,7 +1452,14 @@ package driftspec@driftspec {
       + get(id: str) -> kinds.DomainEntity | None
       + of(cls: type[E]) -> tuple[E, ...]
     }
+    class Mapped {                             // a collection read through a function on every pass, each record made as it is read (DS-1239)
+      @requirement REQ-01688-1
+      + items: Iterable
+      + record: Any                            // the function of one item to its record
+      + __iter__() -> Iterator[dict]
+    }
     function keyword(table: dict[str, type[DomainEntity]]) -> dict[str, type[DomainEntity]]   // two kinds of one last word refused
+    function records(model: Any) -> Mapping   // a model's entities and relations in the records' shape, from its own objects (DS-1239)
     function typed(records: Mapping, findings: list | None, relations: list | None) -> TypedModel
     function load(source) -> TypedModel
   }

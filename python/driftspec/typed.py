@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import types
 import typing
-from collections.abc import Callable, Iterable, Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from typing import Any, TypeVar
 
 try:
@@ -275,9 +275,9 @@ class TypedModel:
 
 class Mapped:
     """A collection read through a function, again on every pass: each record is made as it is read and kept by no
-    one (DS-1239)."""
+    one (DS-1239). record is the function of one item to its record (typed Any: the name Callable is a domain kind's)."""
 
-    def __init__(self, items: Iterable, record: Callable[[Any], dict]):
+    def __init__(self, items: Iterable, record: Any):
         self.items, self.record = items, record
 
     def __iter__(self) -> Iterator[dict]:
