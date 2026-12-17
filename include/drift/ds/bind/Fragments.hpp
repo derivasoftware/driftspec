@@ -31,6 +31,8 @@ class Fragments {
   /// The bind ends: what it left is what the next one takes, and the files it no longer reads are let go.
   void end();
 
+  /// Whether it holds none for the next bind.
+  bool empty() const { return held_.empty(); }
   /// How many files the last bind wrote again from their fragment, and how many it bound.
   std::size_t replayed() const { return replayed_; }
   std::size_t bound() const { return bound_; }

@@ -25,8 +25,8 @@ namespace bind {
 /// It holds its own values, never the model's.
 class Fragment {
  public:
-  /// The fragment of the file that reads `text`, empty until it binds.
-  explicit Fragment(std::string text);
+  /// The fragment of the file that reads `text`, empty until it binds: the text kept as its length and its hash.
+  explicit Fragment(const std::string& text);
 
   /// Before a read or a write of `id`: what the model holds of it, kept the first time the file touches it.
   void touched(const std::string& id, const model::Entity* now);
@@ -53,10 +53,11 @@ class Fragment {
  private:
   void wrote(WriteKind kind, std::size_t at);
 
-  std::string text_;
-  std::map<std::string, std::optional<model::Entity>> found_;  ///< by identity: none, or the entity as it was found
-  std::vector<std::pair<WriteKind, std::size_t>> order_;       ///< each write: what it was, and where its value is
-  std::vector<model::Entity> entities_;                        ///< declared and refined
+  std::size_t length_;                                       ///< the text's
+  std::size_t text_;                                         ///< its hash
+  std::map<std::string, std::optional<std::size_t>> found_;  ///< by identity: none, or the entity's fingerprint as found
+  std::vector<std::pair<WriteKind, std::size_t>> order_;     ///< each write: what it was, and where its value is
+  std::vector<model::Entity> entities_;                      ///< declared and refined
   std::vector<WrittenRelation> relations_;
   std::vector<drift::core::finding::Finding> findings_;
   std::vector<WrittenField> fields_;  ///< annotated and added up

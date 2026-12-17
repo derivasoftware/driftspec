@@ -1,16 +1,17 @@
 #include "drift/ds/bind/Fragment.hpp"
 
+#include <functional>
 #include <utility>
 
 namespace drift {
 namespace ds {
 namespace bind {
 
-Fragment::Fragment(std::string text) : text_(std::move(text)) {}
+Fragment::Fragment(const std::string& text) : length_(text.size()), text_(std::hash<std::string>{}(text)) {}
 
 void Fragment::touched(const std::string& id, const model::Entity* now) {
   if (found_.count(id)) return;  // found before this file wrote it: what it wrote since follows from what it found
-  found_.emplace(id, now ? std::optional<model::Entity>(*now) : std::nullopt);
+  found_.emplace(id, now ? std::optional<std::size_t>(now->fingerprint()) : std::nullopt);
 }
 
 void Fragment::wrote(WriteKind kind, std::size_t at) { order_.emplace_back(kind, at); }
@@ -76,11 +77,11 @@ void Fragment::notedEvent(const Event& event) {
 }
 
 bool Fragment::holds(const std::string& text, const model::Model& model) const {
-  if (text != text_) return false;
+  if (text.size() != length_ || std::hash<std::string>{}(text) != text_) return false;
   for (const auto& [id, was] : found_) {
     const model::Entity* now = model.find(id);
     if (!now != !was) return false;
-    if (now && *now != *was) return false;
+    if (now && now->fingerprint() != *was) return false;
   }
   return true;
 }

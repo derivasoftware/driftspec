@@ -78,7 +78,7 @@ TEST(TestBindContext, ItRecordsWhatItWritesAndWhatItFoundFirst) {
   ASSERT_TRUE(fragment.holds("package p {\n}\n", again));
   fragment.replay(again, againNotes);
   ASSERT_NE(again.find("p"), nullptr);
-  EXPECT_EQ(*again.find("p"), *model.find("p"));
+  EXPECT_EQ(again.find("p")->fingerprint(), model.find("p")->fingerprint());
   // a model where what it found is not as it was: it does not hold
   drift::ds::model::Model other{metamodel};
   EXPECT_FALSE(fragment.holds("package p {\n}\n", other)) << "it found shop declared";

@@ -507,8 +507,9 @@ module ds {
       + holds(text: std::string, model: model::Model) -> bool   // the same text, and every entity it touched held as it found it
       + replay(model: model::Model, notes: Notes) -> void       // its writes, again, in their order
       - wrote(kind: WriteKind, at: std::size_t) -> void
-      - text_: std::string
-      - owns many found_: std::map<std::string, std::optional<model::Entity>>   // by identity: none, or the entity as found
+      - length_: std::size_t                 // the text's length
+      - text_: std::size_t                   // the text's hash
+      - found_: std::map<std::string, std::optional<std::size_t>>   // by identity: none, or the entity's fingerprint as found
       - owns many order_: std::vector<std::pair<WriteKind, std::size_t>>       // each write: what it was, where its value is
       - owns many entities_: std::vector<model::Entity>                         // declared and refined
       - owns many relations_: std::vector<WrittenRelation>
@@ -528,6 +529,7 @@ module ds {
       + end() -> void
       + replayed() -> std::size_t
       + bound() -> std::size_t
+      + empty() -> bool                      // none held for the next bind
       - names_: std::vector<std::string>     // the specs' names, as the last bind read them
       - folders_: std::vector<std::string>
       - written_: std::set<std::string>      // the top packages written
