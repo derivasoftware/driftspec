@@ -189,23 +189,19 @@ void Index::tree() const {
     indexed.parent.emplace(held, holder);
     indexed.children[holder].push_back(held);
   };
-  const auto contains = indexed.kind.find("contains");
-  if (contains != indexed.kind.end()) {
-    for (const std::size_t position : contains->second) {
-      const Relation& r = model_.relations_[position];
-      if (!r.capture) hold(r.from, r.to);
-    }
+  const std::uint32_t contains = first(indexed.kind, "contains");
+  for (std::uint32_t at = contains; at != RelationChains::kEnd; at = indexed.kind.after(at)) {
+    const Relation& r = model_.relations_[at];
+    if (!r.capture) hold(r.from, r.to);
   }
   for (const auto& pair : model_.entities_) {
     const Entity& e = pair.second;
     if (e.expected) continue;
     if (!e.scope.empty() && e.scope != e.id && !indexed.parent.count(e.id) && model_.find(e.scope)) hold(e.scope, e.id);
   }
-  if (contains != indexed.kind.end()) {
-    for (const std::size_t position : contains->second) {  // a box only captured, as one nobody declares: held where captured
-      const Relation& r = model_.relations_[position];
-      if (r.capture) hold(r.from, r.to);
-    }
+  for (std::uint32_t at = contains; at != RelationChains::kEnd; at = indexed.kind.after(at)) {
+    const Relation& r = model_.relations_[at];  // a box only captured, as one nobody declares: held where captured
+    if (r.capture) hold(r.from, r.to);
   }
   indexed.treeStale = false;
 }
