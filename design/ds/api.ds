@@ -96,6 +96,7 @@ module ds {
       tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.AFolderOutsideGitHasNoHistory
       tests/integration/drift/ds/app/test_git_versions_along.cpp::TestGitVersionsAlong.EachVersionAlongTheLineHoldsWhatFilesAtReadsAtIt
       tests/integration/drift/ds/app/test_git_versions_along.cpp::TestGitVersionsAlong.ARangeStartsAtItsFirstVersionAndHoldsWhatFilesAtReads
+      tests/integration/drift/ds/app/test_git_versions_along.cpp::TestGitVersionsAlong.ARangeFromASideBranchHoldsWhatFilesAtReadsAtEachVersion
   }
 
   // ---- a version written in a construct the grammar has retired, read without it (DS-1154) ----------------------
