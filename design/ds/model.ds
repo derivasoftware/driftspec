@@ -1663,6 +1663,10 @@ module ds {
       - end_: const std::size_t*
       - kind_: const std::string*
       + RelationIterator(relations: const std::vector<Relation>*, at: const std::size_t*, end: const std::size_t*, kind: const std::string*)
+      operator *() -> Relation                // the relation where it stands, in the model
+      operator ++() -> RelationIterator       // to the next of the range's kind
+      operator ==(other: RelationIterator) -> bool
+      operator !=(other: RelationIterator) -> bool
       - skip() -> void                       // past the relations not of the range's kind
     }
 
@@ -1681,6 +1685,7 @@ module ds {
       + begin() -> RelationIterator
       + end() -> RelationIterator
       + empty() -> bool
+      operator =(other: RelationRange) -> RelationRange   // neither copied nor moved into: its positions may be its own
     }
 
     class Index {                            // the questions the model answers by identity, in the order it states them (DS-171)
