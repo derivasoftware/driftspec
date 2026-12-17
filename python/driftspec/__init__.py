@@ -121,13 +121,12 @@ class Model:
 
     def typed(self) -> TypedModel:
         """The model's entities as the classes generated from the driftspec domain (driftspec.typed.TypedModel), built
-        once from the records the engine handed Python and kept; needs pydantic 2, the extra driftspec[typed]."""
+        once from the model's own entities and relations and kept; needs pydantic 2, the extra driftspec[typed]."""
         kept = self.__dict__.get("_typed")
         if kept is None:
             from . import typed as typing_
 
-            kept = self.__dict__["_typed"] = typing_.typed(self.__dict__.get("_records", {"entities": [], "relations": []}),
-                                                         self.findings, self.relations)
+            kept = self.__dict__["_typed"] = typing_.typed(typing_.records(self), self.findings, self.relations)
         return kept
 
     def of_kind(self, kind: str) -> Iterator[Entity]:
@@ -262,7 +261,6 @@ def _model(data: Mapping) -> Model:
         for rule, list_ in data.get("breaches", {}).items()
     }
     model = Model(entities, relations, [_finding(f) for f in data["findings"]], data.get("metamodel", {}), breaches)
-    model.__dict__["_records"] = data  # what typed() builds from, kept beside the fields: equality reads only fields
     return model
 
 

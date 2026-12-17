@@ -74,10 +74,11 @@ int CommandLine::execute(const std::vector<std::string>& argv) const {
     const int code = app.exit(e);
     return code == 0 ? 0 : 2;  // help is not a failure; a wrong command line is bad usage
   }
-  for (const auto& [sub, command] : verbs) {
+  for (auto& [sub, command] : verbs) {
     if (!sub->parsed()) continue;
     const service::Outcome outcome = command->run();
     if (!outcome.message.empty()) std::cerr << outcome.message << "\n";  // why it did not end well, as ds has said it
+    ran_ = std::move(command);  // kept, with the model it opened, as long as the command line (DS-1231)
     return exitOf(outcome);
   }
   return 2;  // CLI11 requires one verb: a parse that names none was said above

@@ -47,7 +47,10 @@ service::Outcome CheckCommand::run() const {
   const std::vector<std::string> specs = Disk::specsOf(workspace_, with_);  // the workspace, then each --with
   const std::string why = Disk::whyNotWorkspaces(specs);
   if (!why.empty()) return {"bad-usage", why};  // no workspace to check: the command line is wrong, not the design
-  api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::filesOf(specs), api::Output::Findings, "", jobs_, "", "", specs);
+  opened_.clear();
+  opened_.emplace_back(
+      new api::Workspace(api::Workspace::madeFor(metamodel_, Disk::filesOf(specs), api::Output::Findings, "", jobs_, "", "", specs)));
+  api::Workspace& workspace = *opened_.back();  // kept as long as the command (DS-1231)
   // the one report of a check, described into the sink of its technology (DS-399): with --json the JSON sink, indented
   // as ds check --json has always printed it (DS-398), else the text sink; the workspace as it was given is where the
   // report says the open coverage is listed (DS-431)
@@ -75,7 +78,10 @@ service::Outcome ExportCommand::run() const {
   const std::vector<std::string> specs = Disk::specsOf(workspace_, with_);  // the workspace, then each --with
   const std::string why = Disk::whyNotWorkspaces(specs);
   if (!why.empty()) return {"no-workspace", why};
-  api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::filesOf(specs), api::Output::Model, "", jobs_, "", "", specs);
+  opened_.clear();
+  opened_.emplace_back(
+      new api::Workspace(api::Workspace::madeFor(metamodel_, Disk::filesOf(specs), api::Output::Model, "", jobs_, "", "", specs)));
+  api::Workspace& workspace = *opened_.back();  // kept as long as the command (DS-1231)
   const auto sink =
       drift::core::emit::SinkFactory::json(true);  // indented, as ds export has always printed it; written whole or not at all
   const service::Outcome outcome = workspace.run("hand-model", {}, *sink);
@@ -109,8 +115,13 @@ service::Outcome DeltaCommand::run() const {
     const std::string why = Disk::whyNotWorkspaces(*specs);
     if (!why.empty()) return {"no-workspace", why};
   }
-  const api::Workspace before = api::Workspace::madeFor(metamodel_, Disk::filesOf(was), api::Output::Model, "", jobs_, "", "", was);
-  const api::Workspace after = api::Workspace::madeFor(metamodel_, Disk::filesOf(now), api::Output::Model, "", jobs_, "", "", now);
+  opened_.clear();  // both kept as long as the command (DS-1231)
+  opened_.emplace_back(
+      new api::Workspace(api::Workspace::madeFor(metamodel_, Disk::filesOf(was), api::Output::Model, "", jobs_, "", "", was)));
+  opened_.emplace_back(
+      new api::Workspace(api::Workspace::madeFor(metamodel_, Disk::filesOf(now), api::Output::Model, "", jobs_, "", "", now)));
+  const api::Workspace& before = *opened_.front();
+  const api::Workspace& after = *opened_.back();
   Output().write(action_ == "changes" ? after.changesFrom(before, before_, after_) : after.matchedFrom(before), "\n");
   return {"default"};
 }
@@ -178,7 +189,10 @@ service::Outcome HistoryCommand::run() const {
     return {"default"};
   }
   // the last version's page, as ds render writes it, carrying the boxes' lives: the global map and the replay
-  api::Workspace last = api::Workspace::madeFor(metamodel_, history.last(), api::Output::Viewer, "", jobs_, workspace_, "", {workspace_});
+  opened_.clear();
+  opened_.emplace_back(new api::Workspace(
+      api::Workspace::madeFor(metamodel_, history.last(), api::Output::Viewer, "", jobs_, workspace_, "", {workspace_})));
+  api::Workspace& last = *opened_.back();  // kept as long as the command (DS-1231)
   service::Request asked{
       {{"format", "html"}, {"workspace", workspace_}, {"title", Disk::titleOf(workspace_) + " · history"}, {"lives", history.lives()}}};
   const auto sink = drift::core::emit::SinkFactory::of("text", false);
@@ -223,8 +237,10 @@ service::Outcome RenderCommand::run() const {
   // the viewer shows the findings and what every step derives; a drawing, only what it draws (DS-376)
   // the report and its tables read the whole as well (DS-197, DS-195)
   const bool viewer = format_ == "html" || format_ == "json" || format_ == "report" || format_ == "csv" || format_ == "md";
-  api::Workspace workspace = api::Workspace::madeFor(metamodel_, Disk::filesOf(specs), viewer ? api::Output::Viewer : api::Output::Drawing,
-                                                     diagram_, jobs_, input_, "", specs);
+  opened_.clear();
+  opened_.emplace_back(new api::Workspace(api::Workspace::madeFor(
+      metamodel_, Disk::filesOf(specs), viewer ? api::Output::Viewer : api::Output::Drawing, diagram_, jobs_, input_, "", specs)));
+  api::Workspace& workspace = *opened_.back();  // kept as long as the command (DS-1231)
   if (!viewer && diagram_.empty()) return {"bad-usage", "which diagram? ds query " + input_ + " diagrams lists them"};
   // every format is see-design's (DS-474): the structure in JSON, the scene and the IR indented for a reader and a
   // layout and its cells compact, a line after (DS-398); a drawing in svg or text and the page in the text sink, as
@@ -308,8 +324,10 @@ service::Outcome QueryCommand::run() const {
   const std::string why = Disk::whyNotWorkspaces(specs);
   if (!why.empty()) return {"no-workspace", why};
   // made for this question about this subject: it checks only what the question reads (DS-932)
-  api::Workspace workspace =
-      api::Workspace::madeFor(metamodel_, Disk::filesOf(specs), api::Output::Answers, subject_, jobs_, "", question_, specs);
+  opened_.clear();
+  opened_.emplace_back(new api::Workspace(
+      api::Workspace::madeFor(metamodel_, Disk::filesOf(specs), api::Output::Answers, subject_, jobs_, "", question_, specs)));
+  api::Workspace& workspace = *opened_.back();  // kept as long as the command (DS-1231)
   // the answers (DS-126), described into the sink of their technology (DS-399): with --json the JSON sink (DS-398),
   // else the text sink
   const auto sink = drift::core::emit::SinkFactory::of(json_ ? "json" : "text", false);
