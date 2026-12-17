@@ -310,19 +310,12 @@ void Model::orderRelations() {
 }
 
 void Model::indexMoved(const std::vector<std::size_t>& placed) {
-  // What holds what is read from the contains relations in their order, and from nothing else a move changes: when
-  // they keep their order among themselves, the tree built from them is the one already built (DS-1236).
-  bool containsKeptOrder = true;
-  const auto contains = indexed_.kind.find("contains");
-  if (contains != indexed_.kind.end())
-    for (std::size_t i = 1; i < contains->second.size() && containsKeptOrder; ++i)
-      containsKeptOrder = placed[contains->second[i - 1]] < placed[contains->second[i]];
   for (auto* table : {&indexed_.from, &indexed_.to, &indexed_.kind})
     for (auto& pair : *table) {
       for (std::size_t& position : pair.second) position = placed[position];
       std::sort(pair.second.begin(), pair.second.end());  // in the order stated again
     }
-  if (!containsKeptOrder) indexed_.treeStale = true;  // what holds what follows the contains in their new order
+  indexed_.treeStale = true;  // what holds what follows the contains in their new order
 }
 
 void Model::sortFindings() {
