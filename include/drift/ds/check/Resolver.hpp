@@ -67,6 +67,12 @@ class Resolver {
   bool keepsQualified(const std::string& level, const std::string& name) const;
   mutable std::unordered_map<std::string, std::vector<std::string>> levels_;
   mutable std::string candidate_;  ///< the last candidate keepsQualified wrote
+  // buffers that keep their room between calls, so a lookup builds no string of its own (DS-1229)
+  mutable std::string package_;             ///< the package namesakes asks
+  mutable std::string simple_;              ///< the name namesakes asks, without its arity
+  mutable std::string member_;              ///< the member member and overloadsOf look for at one level
+  mutable std::string walk_;                ///< the scope privateOnTheWay walks
+  mutable std::vector<std::size_t> chain_;  ///< the lengths of the scopes out of privateOnTheWay's start
 };
 
 }  // namespace check
