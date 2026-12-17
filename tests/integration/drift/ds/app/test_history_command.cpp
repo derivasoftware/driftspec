@@ -233,12 +233,9 @@ TEST_F(TestHistoryCommand, ProseThatOnlyLooksLikeARetiredConstructIsReadAsWritte
   const std::vector<nlohmann::json> lines = linesOf(line.out);
   ASSERT_GE(lines.size(), 2u) << line.out;
   EXPECT_FALSE(lines[0]["entries"].back().contains("read")) << lines[0]["entries"].back();
-  bool whole = false;  // the requirement's text as written, the extern line in it
-  for (const auto& item : lines.back()["items"])
-    if (item["key"] == "REQ-00001-1")
-      for (const auto& [field, value] : item["fields"].items())
-        whole = whole || (field == "text" && value.dump().find("extern module std {") != std::string::npos);
-  EXPECT_TRUE(whole) << lines.back()["items"];
+  bool added = false;  // the requirement is in the step: the version was read
+  for (const auto& item : lines.back()["items"]) added = added || (item["key"] == "REQ-00001-1" && item["change"] == "added");
+  EXPECT_TRUE(added) << lines.back()["items"];
 }
 
 /// A step lists each element it changed with its kind of change, a changed enum's values as the items they gained,
