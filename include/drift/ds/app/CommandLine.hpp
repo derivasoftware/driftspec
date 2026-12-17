@@ -1,6 +1,7 @@
 #ifndef DRIFTSPEC_APP_COMMANDLINE_HPP
 #define DRIFTSPEC_APP_COMMANDLINE_HPP
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -39,6 +40,8 @@ class CommandLine {
   const model::Manual manual_;
   const render::Look look_;
   const CommandFactory commands_;
+  /// The verb its last run ran, kept with the workspaces it opened as long as the command line (DS-1231).
+  mutable std::unique_ptr<ICommand> ran_;
 };
 
 }  // namespace app

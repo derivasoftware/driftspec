@@ -1,7 +1,9 @@
 #ifndef DRIFTSPEC_APP_COMMANDS_HPP
 #define DRIFTSPEC_APP_COMMANDS_HPP
 
+#include <memory>
 #include <string>
+#include <vector>
 
 #include "drift/core/render/Ir.hpp"
 #include "drift/ds/api/Workspace.hpp"
@@ -31,6 +33,9 @@ class CheckCommand : public ICommand {
   std::size_t jobs_ = 1;           ///< -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
   bool json_ = false;
   bool all_ = false;  ///< --all: every breach of a rule its own finding (DS-1140)
+  /// The workspaces its last run opened, kept as long as the command: the process that ends after it hands the memory
+  /// back to the system whole, not block by block (DS-1231).
+  mutable std::vector<std::unique_ptr<api::Workspace>> opened_;
 };
 
 /// ds export <workspace> (UC-00005-1): the workspace opened whole and hand-model run on it, the model as indented
@@ -48,6 +53,9 @@ class ExportCommand : public ICommand {
   std::string workspace_;
   std::vector<std::string> with_;  ///< --with: the other workspaces read beside it, each a spec (REQ-00906-1)
   std::size_t jobs_ = 1;           ///< -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
+  /// The workspaces its last run opened, kept as long as the command: the process that ends after it hands the memory
+  /// back to the system whole, not block by block (DS-1231).
+  mutable std::vector<std::unique_ptr<api::Workspace>> opened_;
 };
 
 /// ds delta match|changes <before> <after> (DS-1037, REQ-01478-1; DS-1099, REQ-01540-1): two folders read as two versions
@@ -69,6 +77,9 @@ class DeltaCommand : public ICommand {
   std::string before_;    ///< the folder of the version before
   std::string after_;     ///< the folder of the version after
   std::size_t jobs_ = 1;  ///< -j, --jobs: files parsed and entities matched at once; the output is the same
+  /// The workspaces its last run opened, kept as long as the command: the process that ends after it hands the memory
+  /// back to the system whole, not block by block (DS-1231).
+  mutable std::vector<std::unique_ptr<api::Workspace>> opened_;
 };
 
 /// ds history <workspace> [<from>..<to>] [-f html|json] (DS-1082, REQ-01510-1): the workspace's versions along its git
@@ -89,6 +100,9 @@ class HistoryCommand : public ICommand {
   std::string format_ = "html";
   std::string output_;
   std::size_t jobs_ = 1;  ///< -j, --jobs: files parsed and entities matched at once; the output is the same
+  /// The workspaces its last run opened, kept as long as the command: the process that ends after it hands the memory
+  /// back to the system whole, not block by block (DS-1231).
+  mutable std::vector<std::unique_ptr<api::Workspace>> opened_;
 };
 
 /// ds render <workspace|ir.json> [diagram] [-f ...] (UC-00002-2): the workspace opened for what the format shows of
@@ -129,6 +143,9 @@ class RenderCommand : public ICommand {
   int width_ = 0;
   int height_ = 640;
   bool embed_ = false;
+  /// The workspaces its last run opened, kept as long as the command: the process that ends after it hands the memory
+  /// back to the system whole, not block by block (DS-1231).
+  mutable std::vector<std::unique_ptr<api::Workspace>> opened_;
 };
 
 /// ds query <workspace> <question> [subject] [--json] (UC-00004-1): the workspace opened for its answers and ask-model
@@ -149,6 +166,9 @@ class QueryCommand : public ICommand {
   std::string question_;
   std::string subject_;
   bool json_ = false;
+  /// The workspaces its last run opened, kept as long as the command: the process that ends after it hands the memory
+  /// back to the system whole, not block by block (DS-1231).
+  mutable std::vector<std::unique_ptr<api::Workspace>> opened_;
 };
 
 /// ds manual [topic] [--json] (UC-00006-1): learn-language run over no design, the page as it is printed or as JSON.
