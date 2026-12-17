@@ -56,6 +56,28 @@ TEST_F(TestCommandLine, TheVerbNamedRunsAndItsOutcomeIsItsExitCodeWithWhatItSays
   EXPECT_EQ(topic.err.back(), '\n');
 }
 
+// a command line keeps the verb it ran, and the model that verb opened, until the next run or its end (DS-1231): run
+// again, it answers each verb as a command line of its own does
+TEST_F(TestCommandLine, OneCommandLineRunAgainAnswersEachVerbAsAFreshOneDoes) {
+  const auto ranOn = [](drift::ds::app::CommandLine& line, const std::vector<std::string>& words) {
+    ::testing::internal::CaptureStdout();
+    ::testing::internal::CaptureStderr();
+    const int code = line.run(words);
+    const std::string out = ::testing::internal::GetCapturedStdout();
+    return Ran{code, out, ::testing::internal::GetCapturedStderr()};
+  };
+  drift::ds::app::CommandLine line;
+  for (const std::vector<std::string> words :
+       {std::vector<std::string>{"ds", "check", hola}, {"ds", "export", hola}, {"ds", "query", hola, "diagrams"}, {"ds", "check", hola}}) {
+    const Ran again = ranOn(line, words);
+    const Ran fresh = run(words);
+    EXPECT_EQ(again.code, fresh.code) << words[1];
+    EXPECT_EQ(again.out, fresh.out) << words[1];
+    EXPECT_EQ(again.err, fresh.err) << words[1];
+    EXPECT_FALSE(again.out.empty()) << words[1];
+  }
+}
+
 class TestMain : public CommandLines {};
 
 TEST_F(TestMain, TheCommandLineRunsOnItsOwnThreadToItsExitCode) {
