@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <stdexcept>
+
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 
@@ -65,6 +67,90 @@ TEST_F(TestIndex, WhatLeavesAnEntityIsReadInPlaceAsFromAnswersIt) {
     EXPECT_EQ(ends(walked, true), ends(model.index().from(id), true)) << id;
     for (const Relation* r : where) EXPECT_EQ(r->from, id);
   }
+}
+
+// What a range read in place yields, as `ends` reads a copy: the kind and the other end of each, in the order walked;
+// each one where the model keeps it.
+std::vector<std::string> walked(const drift::ds::model::RelationRange& range, bool to, const Model& model) {
+  std::vector<std::string> out;
+  for (const Relation& r : range) {
+    out.push_back(r.kind + " " + (to ? r.to : r.from));
+    bool inPlace = false;
+    model.index().visitAll([&](const Relation& kept) { inPlace = inPlace || &kept == &r; });
+    EXPECT_TRUE(inPlace) << r.kind << " " << r.from << " " << r.to;
+  }
+  return out;
+}
+
+TEST_F(TestIndex, EveryRangeAnswersAsItsCopyInPlace) {
+  // DS-1258: the same relations, in the same order, as each copy hands out, read where the model keeps them
+  model.relate({"uses", "p@m::B", "p@m::B", {}, ""});
+  const auto& index = model.index();
+  for (const std::string id : {"p@m::A", "p@m::B", "p@m::A::run", "p", "p@m::Nobody"}) {
+    EXPECT_EQ(walked(index.relationsFrom(id), true, model), ends(index.from(id), true)) << id;
+    EXPECT_EQ(walked(index.relationsTo(id), false, model), ends(index.to(id), false)) << id;
+    for (const std::string kind : {"uses", "inherits", "contains", "owns"}) {
+      EXPECT_EQ(walked(index.relationsFromOfKind(id, kind), true, model), ends(index.fromOfKind(id, kind), true)) << id << kind;
+      EXPECT_EQ(walked(index.relationsToOfKind(id, kind), false, model), ends(index.toOfKind(id, kind), false)) << id << kind;
+    }
+  }
+  for (const std::string kind : {"uses", "inherits", "contains", "owns"})
+    EXPECT_EQ(walked(index.relationsOfKind(kind), true, model), ends(index.ofKind(kind), true)) << kind;
+  const std::vector<std::vector<std::string>> sets = {{"uses", "inherits"}, {"inherits", "uses"}, {"owns"}, {}, {"contains", "uses"}};
+  for (const auto& kinds : sets) EXPECT_EQ(walked(index.relationsOfKinds(kinds), true, model), ends(index.ofKinds(kinds), true));
+}
+
+TEST_F(TestIndex, ARangeIsEmptyWhenItHoldsNothingOfItsKind) {
+  EXPECT_FALSE(model.index().relationsFromOfKind("p@m::B", "uses").empty());
+  EXPECT_TRUE(model.index().relationsFromOfKind("p@m::B", "owns").empty());  // relations leave it, none of that kind
+  EXPECT_TRUE(model.index().relationsFrom("p@m::Nobody").empty());
+  EXPECT_TRUE(model.index().relationsOfKinds({}).empty());
+}
+
+TEST_F(TestIndex, ARangeMadeFromATemporaryKindWalksSoundly) {
+  // the kind is the range's own copy: the temporary it was made from is gone before the loop's first step
+  std::vector<std::string> seen;
+  for (const Relation& r : model.index().relationsFromOfKind(std::string("p@m::B"), std::string("uses"))) seen.push_back(r.to);
+  EXPECT_EQ(seen, std::vector<std::string>{"p@m::A"});
+  seen.clear();
+  for (const Relation& r : model.index().relationsOfKinds(std::vector<std::string>{"inherits", "uses"})) seen.push_back(r.from);
+  EXPECT_EQ(seen, (std::vector<std::string>{"p@m::B", "p@m::A::run", "p@m::B"}));
+}
+
+TEST_F(TestIndex, ARangeMovedKeepsWhatItHolds) {
+  drift::ds::model::RelationRange merged = model.index().relationsOfKinds({"uses", "inherits"});
+  drift::ds::model::RelationRange moved(std::move(merged));
+  EXPECT_EQ(walked(moved, true, model), ends(model.index().ofKinds({"uses", "inherits"}), true));
+  drift::ds::model::RelationRange filtered(model.index().relationsFromOfKind("p@m::B", "uses"));
+  EXPECT_EQ(walked(filtered, true, model), (std::vector<std::string>{"uses p@m::A"}));
+}
+
+#ifndef NDEBUG
+TEST_F(TestIndex, ARangeReadAfterTheModelChangedItsRelationsFailsInADebugBuild) {
+  // DS-1258: valid while the model is not changed; a debug build turns a walk across a change into a failure
+  const auto range = model.index().relationsFrom("p@m::B");
+  model.relate({"uses", "p@m::B", "p@m::B", {}, ""});
+  EXPECT_THROW((void)*range.begin(), std::logic_error);
+}
+
+TEST_F(TestIndex, AKindedRangeReadAfterTheModelChangedItsRelationsFailsInADebugBuild) {
+  // the kind is read from each relation while stepping: begin and ++ are refused too, not only the read
+  const auto range = model.index().relationsFromOfKind("p@m::B", "uses");
+  model.relate({"uses", "p@m::B", "p@m::B", {}, ""});
+  EXPECT_THROW((void)range.begin(), std::logic_error);
+  const auto inherits = model.index().relationsFromOfKind("p@m::B", "inherits");  // B: inherits, then uses
+  auto it = inherits.begin();                                                     // on the inherits
+  model.relate({"uses", "p@m::A", "p@m::A", {}, ""});
+  EXPECT_THROW(++it, std::logic_error);  // stepping reads the uses' kind
+}
+#endif
+
+TEST_F(TestIndex, ARangeMadeAfterAChangeReadsTheModelAsItIs) {
+  model.relate({"uses", "p@m::B", "p@m::B", {}, ""});
+  model.orderRelations();
+  std::vector<std::string> seen;
+  for (const Relation& r : model.index().relationsFrom("p@m::B")) seen.push_back(r.kind + " " + r.to);
+  EXPECT_EQ(seen, ends(model.index().from("p@m::B"), true));
 }
 
 TEST_F(TestIndex, EveryRelationOfAKindComesInTheOrderStated) {

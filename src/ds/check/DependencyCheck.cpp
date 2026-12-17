@@ -45,7 +45,7 @@ void DependencyCheck::checkDependencies() {
   std::map<std::pair<std::string, std::string>, drift::core::finding::Location> written;
   std::map<std::string, std::string> offeredBy;           // an interface and the box that offers it
   std::map<std::string, std::set<std::string>> realised;  // a class and the interfaces it realises
-  for (const auto& r : model_->index().ofKinds({"consumes", "exposes", "realises"})) {
+  for (const auto& r : model_->index().relationsOfKinds({"consumes", "exposes", "realises"})) {
     if (r.kind == "consumes") {
       declared[r.from].insert(r.to);
       written[{r.from, r.to}] = r.location;
@@ -70,7 +70,7 @@ void DependencyCheck::checkDependencies() {
     return std::find(boxes.begin(), boxes.end(), box) != boxes.end();
   };
   std::map<std::string, std::set<std::string>> called;  // a box that declares, and the interfaces its behaviours call
-  for (const auto& r : model_->index().ofKind("calls")) {
+  for (const auto& r : model_->index().relationsOfKind("calls")) {
     std::string subject = model::Identity(r.from).subject().text();
     const model::Entity* op = model_->find(r.to);
     if (subject.empty() || !op) continue;

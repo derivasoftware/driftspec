@@ -153,9 +153,13 @@ endif()
 # and a heap, the same lines; pinned at the tag's commit. v0.3.2 (DS-1273): a
 # rule or table whose where binds its ranges is decided from the where's side,
 # not by walking their product, the same findings; pinned at the tag's commit.
+# v0.3.3 (DS-1216): the viewer routes in a Worker when the page can start one,
+# the same lines; pinned at the tag's commit. DS-1279: driftcore !190's head (a
+# timeline step hands out the ladder's pairs), moved to its tag's commit when
+# !190 merges.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  9305cfc4e3415d4cdea5c7a22fc5fc47c2f9a33f)
+  ac5381102291589192ea1597e7cc4b44509cda02)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)

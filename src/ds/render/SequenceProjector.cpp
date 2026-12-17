@@ -44,7 +44,7 @@ drift::core::render::IrDocument SequenceProjector::project(const model::Entity& 
     std::string subjectId = model::Identity(seq->id).subject().text();
     // the subject the binder resolved: a story written in a package is scoped by it, the requirement it tells is not
     // (DDEV-1707)
-    for (const auto& r : model_.index().fromOfKind(seq->id, "behaviour-of")) subjectId = r.to;
+    for (const auto& r : model_.index().relationsFromOfKind(seq->id, "behaviour-of")) subjectId = r.to;
     const model::Entity* subject = model_.find(subjectId);
     // a requirement's story is written between the boxes too, and asked from outside (DDEV-1700)
     const bool outside = subject && (subject->kind == model::Kind::UseCase || subject->kind == model::Kind::Requirement);

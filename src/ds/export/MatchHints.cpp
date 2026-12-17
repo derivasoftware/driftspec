@@ -24,7 +24,7 @@ void MatchHints::add(const model::Model& model) {
       afterLineages_[id] = id.substr(0, id.size() - e.name.size()) + artefact.withoutRevision().text();
     }
   }
-  for (const auto& r : model.index().ofKind("inherits")) parents_[r.from].push_back(r.to);
+  for (const auto& r : model.index().relationsOfKind("inherits")) parents_[r.from].push_back(r.to);
 }
 
 std::string MatchHints::name(std::string_view key, std::string_view) const {
