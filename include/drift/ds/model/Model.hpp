@@ -1,6 +1,7 @@
 #ifndef DRIFTSPEC_MODEL_MODEL_HPP
 #define DRIFTSPEC_MODEL_MODEL_HPP
 
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <set>
@@ -230,9 +231,11 @@ class Model {
   void indexEntity(const Entity& entity, bool enters);
   /// Everything indexed, built again from the entities and the relations (after a rename).
   void indexAgain();
-  /// The relations were put in another order, `placed[old]` their new positions: what is indexed by position follows
-  /// them, in place; the entities, which did not move, are not entered again (DS-1234).
-  void indexMoved(const std::vector<std::size_t>& placed);
+  /// The relations were put in another order: what is indexed by position follows them, each list linked again in the
+  /// new order; the entities, which did not move, are not entered again (DS-1234, DS-1256).
+  void indexMoved();
+  /// A relation at `position` joins the lists of its ends and its kind (DS-1256).
+  void link(const Relation& relation, std::uint32_t position);
   /// Never null: a model is always written in one. Its own, for what it declares, relates, renames and covers; a
   /// reader of the model is handed the metamodel by whoever holds it (DS-351).
   const Metamodel* metamodel_;

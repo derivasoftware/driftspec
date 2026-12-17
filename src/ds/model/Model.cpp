@@ -94,10 +94,10 @@ const Entity& Model::declare(Entity entity) {
   if (existing.fields.empty() && !entity.fields.empty()) {
     existing.location = entity.location;
     // what holds it holds it where it is: the containment moves with it
-    const auto reaching = indexed_.to.find(existing.id);
-    if (reaching != indexed_.to.end())
-      for (const std::size_t position : reaching->second)
-        if (relations_[position].kind == "contains") relations_[position].location = entity.location;
+    const auto name = indexed_.names.find(existing.id);
+    if (name != drift::core::memory::Strings::none())
+      for (std::uint32_t at = indexed_.to.first(name); at != RelationChains::kEnd; at = indexed_.to.after(at))
+        if (relations_[at].kind == "contains") relations_[at].location = entity.location;
   }
   return existing;
 }
@@ -157,14 +157,20 @@ void Model::relate(Relation relation) {
   derived_.forget();
   // a relation the metamodel does not declare is a defect of ds, not of the specification read
   if (!metamodel_->relationOf(relation.kind)) throw std::logic_error("the metamodel does not declare the relation '" + relation.kind + "'");
+  // the index numbers a relation's place in 32 bits, its last value meaning none (DS-1256)
+  if (relations_.size() >= RelationChains::kEnd) throw std::length_error("more relations than the model's index can number");
   ++relationsMoved_;                          // the vector may grow into new memory: a range made before reads what moved (DS-1258)
   relations_.push_back(std::move(relation));  // handed over, not copied (DS-726)
   const Relation& kept = relations_.back();
-  const std::size_t position = relations_.size() - 1;
-  indexed_.from[kept.from].push_back(position);
-  indexed_.to[kept.to].push_back(position);
-  indexed_.kind[kept.kind].push_back(position);
+  link(kept, static_cast<std::uint32_t>(relations_.size() - 1));
   if (kept.kind == "contains") indexed_.treeStale = true;
+}
+
+void Model::link(const Relation& relation, std::uint32_t position) {
+  // each end and the kind named once, interned; the position joins each one's list (DS-1256)
+  indexed_.from.link(indexed_.names.intern(relation.from), position);
+  indexed_.to.link(indexed_.names.intern(relation.to), position);
+  indexed_.kind.link(indexed_.names.intern(relation.kind), position);
 }
 
 void Model::indexEntity(const Entity& entity, bool enters) {
@@ -179,12 +185,7 @@ void Model::indexAgain() {
   ++relationsMoved_;
   indexed_ = Indexed();
   for (const auto& pair : entities_) indexEntity(pair.second, true);
-  for (std::size_t position = 0; position < relations_.size(); ++position) {
-    const Relation& r = relations_[position];
-    indexed_.from[r.from].push_back(position);
-    indexed_.to[r.to].push_back(position);
-    indexed_.kind[r.kind].push_back(position);
-  }
+  for (std::size_t position = 0; position < relations_.size(); ++position) link(relations_[position], static_cast<std::uint32_t>(position));
 }
 
 bool Model::rename(const std::string& from, const std::string& to) {
@@ -300,24 +301,20 @@ void Model::orderRelations() {
   std::vector<std::size_t> order(relations_.size());
   std::iota(order.begin(), order.end(), std::size_t{0});
   std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return before(relations_[a], relations_[b]); });
-  std::vector<std::size_t> placed(order.size());
   std::vector<Relation> ordered;
   ordered.reserve(relations_.size());
-  for (std::size_t now = 0; now < order.size(); ++now) {
-    placed[order[now]] = now;
-    ordered.push_back(std::move(relations_[order[now]]));
-  }
+  for (const std::size_t was : order) ordered.push_back(std::move(relations_[was]));
   relations_.swap(ordered);
-  indexMoved(placed);
+  indexMoved();
 }
 
-void Model::indexMoved(const std::vector<std::size_t>& placed) {
+void Model::indexMoved() {
   ++relationsMoved_;
-  for (auto* table : {&indexed_.from, &indexed_.to, &indexed_.kind})
-    for (auto& pair : *table) {
-      for (std::size_t& position : pair.second) position = placed[position];
-      std::sort(pair.second.begin(), pair.second.end());  // in the order stated again
-    }
+  // each list linked again in the new order, one pass; the names stay, and the entities, which did not move (DS-1256)
+  indexed_.from.clear();
+  indexed_.to.clear();
+  indexed_.kind.clear();
+  for (std::size_t position = 0; position < relations_.size(); ++position) link(relations_[position], static_cast<std::uint32_t>(position));
   indexed_.treeStale = true;  // what holds what follows the contains in their new order
 }
 

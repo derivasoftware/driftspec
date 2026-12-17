@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>
@@ -55,6 +56,14 @@ TEST_F(TestRelationRange, ItsKindIsItsOwnCopy) {
   const RelationRange range(relations, positions, kind);
   kind = "uses";  // the caller's string changes; the range keeps the kind it was made with
   EXPECT_EQ(ends(range), std::vector<std::string>{"owns a>c"});
+}
+
+TEST_F(TestRelationRange, OnAChainItWalksTheKeysRelationsInPlace) {
+  const std::uint32_t next[] = {2, 0xFFFFFFFFu, 0xFFFFFFFFu};  // a key's chain: 0 -> 2
+  const RelationRange range(relations, 0u, next);
+  EXPECT_EQ(ends(range), (std::vector<std::string>{"uses a>b", "uses c>a"}));
+  EXPECT_EQ(&*range.begin(), &relations[0]);
+  EXPECT_TRUE(RelationRange(relations, 1u, next, "uses").empty());  // the chain 1 holds only an owns
 }
 
 }  // namespace

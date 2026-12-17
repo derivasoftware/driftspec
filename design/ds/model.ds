@@ -1456,9 +1456,10 @@ module ds {
       @requirement REQ-00001-1
       @constraint CST-00008-3
       @constraint CST-00732-1
-      + from: std::map<std::string, std::vector<std::size_t>>
-      + to: std::map<std::string, std::vector<std::size_t>>
-      + kind: std::map<std::string, std::vector<std::size_t>>
+      + names: drift::core::memory::Strings   // every identity a relation leaves or reaches, and every kind, interned once (DS-1256)
+      + owns from: RelationChains            // the relations that leave an identity, in the order stated
+      + owns to: RelationChains              // the relations that reach it
+      + owns kind: RelationChains            // the relations of one kind
       + owns declared: DeclaredNames         // what each scope declares, an artefact's revisions, a package's classes and enums by name (DS-764)
       + parent: std::unordered_map<std::string, std::string>
       + children: std::unordered_map<std::string, std::vector<std::string>>
@@ -1655,6 +1656,19 @@ module ds {
       never depends(c, driftspec@drift@ds::model::Indexed)
     }
 
+    class RelationChains {                   // the relations of each key threaded through their positions: a key's first and last, each position's next (DS-1256)
+      @requirement REQ-00001-1
+      @constraint CST-00030-1
+      - head_: std::vector<std::uint32_t>     // each key's first position
+      - tail_: std::vector<std::uint32_t>     // each key's last, where the next joins
+      - next_: std::vector<std::uint32_t>     // each position's next of the same key
+      + link(key: std::uint32_t, position: std::uint32_t) -> void   // after every position linked before it
+      + first(key: std::uint32_t) -> std::uint32_t                  // none for a key with no position
+      + after(position: std::uint32_t) -> std::uint32_t
+      + next() -> const std::uint32_t*
+      + clear() -> void
+    }
+
     class RelationIterator <<==, !=, *, ++>> {   // one step through a RelationRange: the relation at a position, of the range's kind (DS-1258)
       @requirement REQ-00001-1
       @constraint CST-00030-1
@@ -1664,7 +1678,13 @@ module ds {
       - kind_: const std::string*
       - moved_: const std::size_t*            // the model's count of changes to its relations: checked at each read in a debug build
       - seen_: std::size_t
+      - position_: std::uint32_t              // where it stands on a chain (DS-1256)
+      - next_: const std::uint32_t*            // the chain's next of each position; none for a list of positions
       + RelationIterator(relations: const std::vector<Relation>*, at: const std::size_t*, end: const std::size_t*, kind: const std::string*, moved: const std::size_t*, seen: std::size_t)
+      + RelationIterator(relations: const std::vector<Relation>*, first: std::uint32_t, next: const std::uint32_t*, kind: const std::string*, moved: const std::size_t*, seen: std::size_t)
+      - done() -> bool
+      - here() -> std::size_t
+      - step() -> void
       operator *() -> Relation                // the relation where it stands, in the model
       operator ++() -> RelationIterator       // to the next of the range's kind
       operator ==(other: RelationIterator) -> bool
@@ -1687,6 +1707,9 @@ module ds {
       + RelationRange()
       + RelationRange(relations: std::vector<Relation>, positions: std::vector<std::size_t>, kind: std::string, moved: const std::size_t*)
       + RelationRange(relations: std::vector<Relation>, owned: std::vector<std::size_t>, moved: const std::size_t*)
+      + RelationRange(relations: std::vector<Relation>, first: std::uint32_t, next: const std::uint32_t*, kind: std::string, moved: const std::size_t*)   // one key's chain (DS-1256)
+      - chainFirst_: std::uint32_t
+      - chainNext_: const std::uint32_t*
       + begin() -> RelationIterator
       + end() -> RelationIterator
       + empty() -> bool
@@ -1750,9 +1773,11 @@ module ds {
       + holders(id: std::string) -> std::vector<std::string>                             // parent after parent, memoised (DS-506)
       + revisionOf(artefact: std::string) -> std::string
       + named(package: std::string, name: std::string) -> std::vector<std::string>
-      - at(table: std::map<std::string, std::vector<std::size_t>>, key: std::string) -> std::vector<Relation>
-      - atOfKind(table: std::map<std::string, std::vector<std::size_t>>, key: std::string, kind: std::string) -> std::vector<Relation>
-      - in(table: std::map<std::string, std::vector<std::size_t>>, key: std::string, kind: std::string) -> RelationRange
+      - at(table: RelationChains, key: std::string) -> std::vector<Relation>
+      - atOfKind(table: RelationChains, key: std::string, kind: std::string) -> std::vector<Relation>
+      - in(table: RelationChains, key: std::string, kind: std::string) -> RelationRange
+      - first(table: RelationChains, key: std::string) -> std::uint32_t            // the key's first position, or none: a key no relation names
+      - positions(table: RelationChains, key: std::string) -> std::vector<std::size_t>
       - tree() -> void
       - spans() -> void
     }
@@ -1838,7 +1863,8 @@ module ds {
       + keep(key: std::string, value: std::shared_ptr<const void>) -> void   // until an entity or relation changes: declare, annotate, refine, relate, rename (DS-926)
       - indexEntity(entity: Entity, enters: bool) -> void
       - indexAgain() -> void
-      - indexMoved(placed: std::vector<std::size_t>) -> void   // the relations reordered: the index follows them in place (DS-1234)
+      - indexMoved() -> void   // the relations reordered: each list of the index linked again in the new order (DS-1234, DS-1256)
+      - link(relation: Relation, position: std::uint32_t) -> void   // a relation joins the lists of its ends and its kind (DS-1256)
       + declare(entity: Entity) -> Entity {   // what the model keeps comes back to be read: only annotate and refine change it
         @constraint CST-00002-1
         @requirement REQ-00164-1
@@ -1978,12 +2004,12 @@ module ds {
     sequence Model::orderRelations {
       // by what they leave, as stated; what leaves a package or a module, which reopen in any file, by where it goes
       // and its kind too (DS-349); the relations move once into their places and the index follows them (DS-1234)
-      -> indexMoved(placed)
+      -> indexMoved()
     }
 
     sequence Model::indexMoved {
-      loop each position indexed, by each end and by kind {
-        // where its relation went; each list sorted again, in the order stated
+      loop each relation, in its new place {
+        -> link(relation, position)
       }
       // the tree of what holds what is built again at the next question
     }
@@ -1999,9 +2025,14 @@ module ds {
       opt the metamodel does not declare that kind: a defect of ds, not of the design read / undeclared {
         return
       }
+      -> link(relation, position)
       opt it is a contains / contains {
         // the tree of what holds what is built again at the next question
       }
+    }
+
+    sequence Model::link {
+      // each end and the kind interned once; the position joins each one's list, after every position before it
     }
 
     sequence Model::indexEntity {
