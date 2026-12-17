@@ -95,14 +95,16 @@ std::vector<std::string> Resolver::ambiguous(const std::string& name, const std:
 }
 
 std::vector<std::string> Resolver::namesakes(const std::string& name, const std::string& scope) const {
-  const std::string package = model::Scope(scope).package().text();
-  if (package.empty()) return {};  // written from the top package: no package to ask
+  const std::string_view package = model::Scope::packageOf(scope);  // read in place (DS-1229)
+  if (package.empty()) return {};                                   // written from the top package: no package to ask
   const auto open = name.find('<');
-  const std::string simple = name.substr(0, open);
-  const std::string arity = open == std::string::npos ? "" : name.substr(open);
+  const std::string_view arity = open == std::string::npos ? std::string_view() : std::string_view(name).substr(open);
+  // the package and the simple name written into the resolver's buffers, which keep their room between calls
+  package_.assign(package);
+  simple_.assign(name, 0, open);
   // the model keeps the declared classes and enums by package and name: the arity is told on that short list
   std::vector<std::string> found;
-  for (const std::string& id : model_.index().named(package, simple)) {
+  for (const std::string& id : model_.index().named(package_, simple_)) {
     const bool templated = !id.empty() && id.back() == '>';
     if (arity.empty() ? templated : id.size() < arity.size() || id.compare(id.size() - arity.size(), arity.size(), arity) != 0) continue;
     found.push_back(id);
@@ -133,7 +135,8 @@ const model::Entity* Resolver::member(const std::string& type, const std::string
     std::vector<std::string> next;
     for (const auto& t : level) {
       if (!seen.insert(t).second) continue;
-      if (const model::Entity* m = model_.find(t + "::" + name)) return m;
+      member_.assign(t).append("::").append(name);  // one buffer for every level's candidate (DS-1229)
+      if (const model::Entity* m = model_.find(member_)) return m;
       for (const auto& r : model_.index().relationsFromOfKind(t, "inherits")) next.push_back(r.to);
     }
     level.swap(next);
@@ -149,9 +152,9 @@ std::vector<std::string> Resolver::overloadsOf(const std::string& type, const st
     std::vector<std::string> next, found;
     for (const auto& t : level) {
       if (!seen.insert(t).second) continue;
-      const std::string bare = t + "::" + name;
+      member_.assign(t).append("::").append(name);  // the bare identity an overload of the level has (DS-1229)
       for (const auto& id : model_.index().members(t)) {
-        if (id.size() <= bare.size() || id.back() != ')' || model::Identity(id).bare().text() != bare) continue;
+        if (id.size() <= member_.size() || id.back() != ')' || model::Identity(id).bare().text() != member_) continue;
         const model::Entity* m = model_.find(id);
         if (m && (argc < 0 || m->takes(argc))) found.push_back(id);
       }
@@ -189,13 +192,16 @@ std::vector<std::string> Resolver::functionOverloads(const std::string& name, co
 
 std::string Resolver::privateOnTheWay(const std::string& from, const std::string& target) const {
   // every scope out of `from` is a start of it: the chain is their lengths, cut in place, no scope built (DS-1232)
-  std::vector<std::size_t> chain;
-  for (std::string s = from; !s.empty(); s.resize(model::Scope::outerLength(s))) chain.push_back(s.size());
+  // the chain and the walk in the resolver's buffers, which keep their room between calls (DS-1229)
+  std::vector<std::size_t>& chain = chain_;
+  chain.clear();
+  for (walk_.assign(from); !walk_.empty(); walk_.resize(model::Scope::outerLength(walk_))) chain.push_back(walk_.size());
   const auto inChain = [&](std::string_view scope) {
     return std::find(chain.begin(), chain.end(), scope.size()) != chain.end() && from.compare(0, scope.size(), scope) == 0;
   };
   // down from the first container they share: a child is seen from inside its parent, so siblings see each other
-  for (std::string t = target; !t.empty() && !inChain(t);) {
+  std::string& t = walk_;
+  for (t.assign(target); !t.empty() && !inChain(t);) {
     const model::Entity* e = model_.find(t);
     if (!e) return "";
     const auto visibility = e->fields.find("visibility");
