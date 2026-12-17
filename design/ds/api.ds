@@ -94,6 +94,9 @@ module ds {
       tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.WritesTheLastVersionsPageWithTheLives
       tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.ReadsWhatGitHoldsNotWhatItWouldExport
       tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.AFolderOutsideGitHasNoHistory
+      tests/integration/drift/ds/app/test_git_versions_along.cpp::TestGitVersionsAlong.EachVersionAlongTheLineHoldsWhatFilesAtReadsAtIt
+      tests/integration/drift/ds/app/test_git_versions_along.cpp::TestGitVersionsAlong.ARangeStartsAtItsFirstVersionAndHoldsWhatFilesAtReads
+      tests/integration/drift/ds/app/test_git_versions_along.cpp::TestGitVersionsAlong.ARangeFromASideBranchHoldsWhatFilesAtReadsAtEachVersion
   }
 
   // ---- a version written in a construct the grammar has retired, read without it (DS-1154) ----------------------
@@ -102,8 +105,8 @@ module ds {
     @refines REQ-01510-1
     title: ds history shall read a version written with a construct the grammar has since retired by reading it without that construct, as a step marked with what it was read without
     text:
-      A version that does not read is read once more with every construct of parse::Retired, the list kept next to the
-      grammar, taken out of its files, each line it held left empty. If it then reads, it is a step like any other,
+      A version that does not read as written is read without every construct of parse::Retired, the list kept next to
+      the grammar, taken out of its files, each line it held left empty. If it then reads, it is a step like any other,
       its tick marked "without <construct> (<card>)" (today extern, retired by DS-18): in the JSON's tick and the line's
       entry as read, and on stderr as read <revision> <title> without ... . A version read as written is marked with
       nothing. One that still does not read is left out as before, with the first syntax error of the version as

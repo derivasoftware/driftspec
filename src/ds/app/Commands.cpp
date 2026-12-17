@@ -164,9 +164,10 @@ service::Outcome HistoryCommand::run() const {
     return {"bad-usage", e.what()};
   }
   api::History history(metamodel_, jobs_, format_ == "line");
-  for (const Revision& revision : line) {
-    const api::LeftOut left = history.add(revision.id, revision.title, revision.author, revision.date, git.filesAt(revision.id),
-                                          {workspace_}, revision.mr, revision.about);
+  // the whole line in three git processes, each version's files read as the walk reaches it (DS-1250)
+  git.along(line, [&](const Revision& revision, const api::Files& files) {
+    const api::LeftOut left =
+        history.add(revision.id, revision.title, revision.author, revision.date, files, {workspace_}, revision.mr, revision.about);
     // a version that changes nothing in the design is no news; one that holds none or does not read is named
     if (left == api::LeftOut::NoFiles)
       std::cerr << "left out " << revision.id.substr(0, 10) << " " << revision.title << ": it holds no .ds file\n";
@@ -174,7 +175,7 @@ service::Outcome HistoryCommand::run() const {
       std::cerr << "left out " << revision.id.substr(0, 10) << " " << revision.title << ": it does not read: " << history.why() << "\n";
     if (left == api::LeftOut::No && !history.read().empty())  // read without a retired construct (DS-1154)
       std::cerr << "read " << revision.id.substr(0, 10) << " " << revision.title << " " << history.read() << "\n";
-  }
+  });
   if (history.steps() == 0) return {"no-history", "no version of " + workspace_ + " in that range reads"};
   if (format_ == "json") {
     const Output output(output_);

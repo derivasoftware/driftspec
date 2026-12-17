@@ -488,6 +488,14 @@ module ds {
       + why() -> std::string                 // "" when its versions can be read
       + line(from: std::string, to: std::string) -> std::vector<Revision> fails std::invalid_argument   // first-parent, oldest first
       + filesAt(revision: std::string) -> api::Files fails std::invalid_argument
+      // each version of a line with its files, in three git processes for the whole line, not two per version (DS-1250)
+      + along(line: std::vector<Revision>, visit: std::function<void(const Revision&, const api::Files&)>) -> void fails std::invalid_argument {
+        @requirement REQ-01510-1
+      }
+      - blobsAt(revision: std::string) -> std::vector<std::pair<std::string, std::string>> fails std::invalid_argument   // ls-tree: object, path under the folder
+      - ofTheFolder(path: std::string, out_under: std::string) -> bool   // one of the folder's .ds files, and its path under it
+      - named(under: std::string) -> std::string                          // as Disk names a file of the folder
+      - static nextBlob(batch: FILE*, out_text: std::string) -> bool       // one object from cat-file --batch, read as it comes
       - static run(command: std::string, out_text: std::string) -> bool
       - static mergeRequestOf(body: std::string, out_revision: Revision) -> void {   // a merge commit's MR number and title (DS-1153)
         @requirement REQ-01610-1
