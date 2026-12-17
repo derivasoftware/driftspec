@@ -40,7 +40,7 @@ void RulesLayer::decorate(drift::core::scene::SceneDocument& out_document) {
         text.erase(0, at + 2);
       }
     }
-    for (const auto& rel : model_.index().fromOfKind(e.id, "satisfies")) r.requirements.push_back(rel.to);
+    for (const auto& rel : model_.index().relationsFromOfKind(e.id, "satisfies")) r.requirements.push_back(rel.to);
     const auto broken = model_.breaches().find(e.id);
     if (broken != model_.breaches().end())
       for (const auto& b : broken->second) {

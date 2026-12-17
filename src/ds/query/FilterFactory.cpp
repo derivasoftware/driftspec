@@ -207,7 +207,7 @@ std::set<std::string> RequirementsFilter::select(const model::Model& model) cons
     const std::string to = next.front();
     next.pop_front();
     for (const auto& kind : kinds) {
-      for (const auto& r : model.index().toOfKind(to, kind)) {
+      for (const auto& r : model.index().relationsToOfKind(to, kind)) {
         if (selected.count(r.from)) continue;
         const model::Entity* from = model.find(r.from);
         if (!from || from->expected) continue;

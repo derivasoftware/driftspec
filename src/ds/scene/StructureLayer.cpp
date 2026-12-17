@@ -26,7 +26,7 @@ void StructureLayer::decorate(drift::core::scene::SceneDocument& out_document) {
 void StructureLayer::links(drift::core::scene::SceneDocument& out_document) const {
   std::map<std::tuple<std::string, std::string, std::string>, drift::core::scene::Link> links;
   std::map<std::tuple<std::string, std::string, std::string>, std::set<std::string>> sequences;
-  for (const auto& r : model_.index().ofKinds({"inherits", "realises", "owns", "shares", "refs", "uses", "consumes", "calls"})) {
+  for (const auto& r : model_.index().relationsOfKinds({"inherits", "realises", "owns", "shares", "refs", "uses", "consumes", "calls"})) {
     const std::string from = map_.land(r.from), to = map_.land(r.to);
     if (from.empty() || to.empty() || from == to || map_.parentOf(from) == to || map_.parentOf(to) == from) continue;  // within one box
     const std::string kind = r.kind;  // drawn as written: inheriting is inheritance (DS-301)

@@ -29,7 +29,7 @@ Projection::Projection(const model::Model& model, const model::Metamodel& metamo
       break;
     }
   }
-  for (const auto& r : model.index().ofKinds({"satisfies", "constrained-by", "inherits", "realises"})) {
+  for (const auto& r : model.index().relationsOfKinds({"satisfies", "constrained-by", "inherits", "realises"})) {
     if (r.kind == "satisfies" || r.kind == "constrained-by") linked_[r.from].push_back(r.to);
     if (r.kind == "inherits" || r.kind == "realises") bases_[r.from].push_back(r.to);
   }

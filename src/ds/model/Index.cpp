@@ -111,6 +111,36 @@ void Index::visitFrom(const std::string& id, const std::function<void(const Rela
   for (const std::size_t position : found->second) visit(model_.relations_[position]);
 }
 
+RelationRange Index::in(const std::map<std::string, std::vector<std::size_t>>& table, const std::string& key,
+                        const std::string& kind) const {
+  const auto found = table.find(key);
+  if (found == table.end()) return RelationRange();
+  return RelationRange(model_.relations_, found->second, kind);
+}
+
+RelationRange Index::relationsFrom(const std::string& id) const { return in(model_.indexed_.from, id, ""); }
+
+RelationRange Index::relationsTo(const std::string& id) const { return in(model_.indexed_.to, id, ""); }
+
+RelationRange Index::relationsFromOfKind(const std::string& id, const std::string& kind) const {
+  return in(model_.indexed_.from, id, kind);
+}
+
+RelationRange Index::relationsToOfKind(const std::string& id, const std::string& kind) const { return in(model_.indexed_.to, id, kind); }
+
+RelationRange Index::relationsOfKind(const std::string& kind) const { return in(model_.indexed_.kind, kind, ""); }
+
+RelationRange Index::relationsOfKinds(const std::vector<std::string>& kinds) const {
+  // each kind's positions are in the order stated: together, sorted, they are again; the range keeps the merge
+  std::vector<std::size_t> positions;
+  for (const auto& kind : kinds) {
+    const auto found = model_.indexed_.kind.find(kind);
+    if (found != model_.indexed_.kind.end()) positions.insert(positions.end(), found->second.begin(), found->second.end());
+  }
+  std::sort(positions.begin(), positions.end());
+  return RelationRange(model_.relations_, std::move(positions));
+}
+
 std::size_t Index::count() const { return model_.relations_.size(); }
 
 std::vector<std::string> Index::members(const std::string& scope) const { return model_.indexed_.declared.members(scope); }

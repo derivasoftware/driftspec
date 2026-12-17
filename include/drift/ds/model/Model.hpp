@@ -19,6 +19,7 @@
 #include "drift/ds/model/EntityLookup.hpp"
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Index.hpp"
+#include "drift/ds/model/Relation.hpp"
 #include "drift/ds/model/Severity.hpp"
 #include "drift/ds/model/Specs.hpp"
 
@@ -120,18 +121,6 @@ struct Entity {
   /// reading of a number field. False, out_number untouched, when it is not written, holds anything but the
   /// digits 0 to 9 or is too large for an int; then it is no number, and never an abort (DS-337).
   bool number(const std::string& key, int& out_number) const;
-};
-
-/// A typed relation between two identities.
-struct Relation {
-  std::string kind;  ///< contains, refines, verifies, realises, inherits, uses, owns, refs, shares, instantiates, ...
-  std::string from;
-  std::string to;
-  drift::core::finding::Location location;
-  std::string multiplicity;  ///< for owns/refs/shares: "1", "0..1" or "*" (R16); empty otherwise
-  /// a contains written with @contains (DS-894 C1, DS-950): the container holds a box whose home is elsewhere. It is
-  /// the same contains to every reader; the tree alone tells it from a home, so a box has one parent there (I2)
-  bool capture = false;
 };
 
 /// The resolved workspace: entities by identity, relations and findings, written in the language of the metamodel

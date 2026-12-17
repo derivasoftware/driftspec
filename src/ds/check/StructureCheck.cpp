@@ -56,7 +56,7 @@ void StructureCheck::checkOwnershipCycles() {
     drift::core::finding::Location location;
   };
   std::map<std::string, std::vector<Edge>> owns;
-  for (const auto& r : model_->index().ofKind("owns")) {
+  for (const auto& r : model_->index().relationsOfKind("owns")) {
     const model::Entity* attribute = model_->find(r.from);
     const model::Entity* part = model_->find(r.to);
     if (!attribute || !part || part->expected) continue;
@@ -104,7 +104,7 @@ void StructureCheck::checkRefinesUpward() {
     const char after = inner[outer.size()];
     return outer.back() == '@' || after == '@' || after == ':';
   };
-  for (const auto& r : model_->index().ofKind("refines")) {
+  for (const auto& r : model_->index().relationsOfKind("refines")) {
     const model::Entity* child = model_->find(r.from);
     const model::Entity* parent = model_->find(r.to);
     if (!child || !parent || parent->expected || child->scope.empty() || parent->scope.empty()) continue;

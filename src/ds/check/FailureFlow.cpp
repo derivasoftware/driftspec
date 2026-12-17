@@ -48,7 +48,7 @@ void FailureFlow::markUnknown() {
     const model::Entity& seq = pair.second;
     if (seq.kind != model::Kind::Sequence || seq.expected) continue;
     std::string operation;
-    for (const auto& r : model_->index().fromOfKind(seq.id, "behaviour-of")) operation = r.to;
+    for (const auto& r : model_->index().relationsFromOfKind(seq.id, "behaviour-of")) operation = r.to;
     if (operation.empty() || told(operation)) continue;
     const model::SequenceTree tree(*model_, seq.id);
     for (const auto& id : tree.messages()) {
@@ -78,7 +78,7 @@ std::set<std::string> FailureFlow::handledAround(const std::string& step) const 
     if (!frame || frame->kind != model::Kind::Frame || frame->field("kind") != "attempt") continue;
     const model::Entity* from = model_->find(below);
     if (from && from->kind == model::Kind::Frame && from->field("kind") == "handler") continue;
-    for (const auto& r : model_->index().from(up)) {
+    for (const auto& r : model_->index().relationsFrom(up)) {
       const model::Entity* h = r.kind == "contains" ? model_->find(r.to) : nullptr;
       if (h && h->kind == model::Kind::Frame && h->field("kind") == "handler") out.insert(h->field("failure"));
     }
@@ -96,7 +96,7 @@ std::string FailureFlow::originOf(const std::string& step, const std::string& se
 }
 
 bool FailureFlow::hasBehaviour(const std::string& operation) const {
-  if (!model_->index().toOfKind(operation, "behaviour-of").empty()) return true;
+  if (!model_->index().relationsToOfKind(operation, "behaviour-of").empty()) return true;
   return false;
 }
 
@@ -111,7 +111,7 @@ std::vector<FailureBehaviour> FailureFlow::behaviours() const {
     const model::Entity& seq = pair.second;
     if (seq.kind != model::Kind::Sequence || seq.expected) continue;
     std::string operation;
-    for (const auto& r : model_->index().fromOfKind(seq.id, "behaviour-of")) operation = r.to;
+    for (const auto& r : model_->index().relationsFromOfKind(seq.id, "behaviour-of")) operation = r.to;
     if (operation.empty() || told(operation)) continue;
     FailureBehaviour behaviour{seq.id, operation, {}};
     const model::SequenceTree tree(*model_, seq.id);

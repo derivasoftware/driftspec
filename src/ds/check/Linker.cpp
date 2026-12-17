@@ -81,7 +81,7 @@ void Linker::linkCaptures(const std::vector<const bind::Reference*>& captures) {
       continue;
     }
     if (nestsRead.insert(r.from).second)  // what it nests, held before any capture
-      for (const model::Relation& n : model_->index().fromOfKind(r.from, "contains")) holding.insert({r.from, n.to});
+      for (const model::Relation& n : model_->index().relationsFromOfKind(r.from, "contains")) holding.insert({r.from, n.to});
     // core@memory::* : the modules and deployments its box nests, its direct children only (DS-950 Q2)
     const bool pattern = r.target.size() > 3 && r.target.compare(r.target.size() - 3, 3, "::*") == 0;
     const std::string written = pattern ? r.target.substr(0, r.target.size() - 3) : r.target;
@@ -102,7 +102,7 @@ void Linker::linkCaptures(const std::vector<const bind::Reference*>& captures) {
       continue;
     }
     std::vector<std::string> children;
-    for (const model::Relation& n : model_->index().fromOfKind(box->id, "contains")) {
+    for (const model::Relation& n : model_->index().relationsFromOfKind(box->id, "contains")) {
       const model::Entity* child = n.capture ? nullptr : model_->find(n.to);
       if (child && !child->expected && (child->kind == model::Kind::Module || child->kind == model::Kind::Deployment))
         children.push_back(child->id);
@@ -452,7 +452,7 @@ void Linker::checkTemplateBound(const bind::Reference& reference) {
 // as one written beside the class: its identity is the subject it resolves to (B1, B2)
 void Linker::unifyBehaviours() {
   std::vector<std::pair<std::string, std::string>> moves;  // old id, new id
-  for (const auto& r : model_->index().ofKind("behaviour-of")) {
+  for (const auto& r : model_->index().relationsOfKind("behaviour-of")) {
     const model::Entity* seq = model_->find(r.from);
     const model::Entity* subject = model_->find(r.to);
     if (!seq || !subject || subject->expected) continue;
