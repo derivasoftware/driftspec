@@ -382,6 +382,7 @@ module ds {
       - specs_: std::vector<std::string>      // the folders of the workspaces given, its own first (REQ-00906-1)
       - given_: bool                          // made for an output: every reload checks what it reads
       - owns many parsed_: std::map<std::string, driftcore@drift@core::parse::ParsedFile>  // each file as last parsed: a reload parses only what changed
+      - owns fragments_: bind::Fragments      // each file as last bound, beside its parse: written again while it reads the same (DS-1255)
       - owns selection_: check::Selection     // the steps its model is checked with: all its use cases asked (DS-408)
       - stale_: bool
       - loads_: std::size_t
@@ -640,8 +641,8 @@ module ds {
         tests/integration/python/test_workspace.py::TestWorkspace::test_an_identity_is_written_as_the_engine_writes_it
     }
 
-    verification VER-00255-1 {
-      status: approved
+    verification VER-00255-2 {
+      status: draft
       @requirement REQ-00107-2
       title: Integration tests confirm a workspace loaded again in place answers as one made anew from the same files, both ways across a file that stops parsing, and what it answered before stays as it was
       text: DS-420, the long-lived workspace the language server keeps and DS-408 absorbs.
@@ -649,6 +650,11 @@ module ds {
       tests:
         tests/integration/python/test_workspace.py::TestReload::test_a_reload_answers_as_a_workspace_made_anew_from_the_same_files
         tests/integration/python/test_workspace.py::TestReload::test_a_file_that_stops_parsing_and_parses_again_reloads_both_ways
+        tests/integration/drift/ds/api/test_bound_again.cpp::TestBoundAgain.AFileReadTheSameIsWrittenAgainFromItsFragment
+        tests/integration/drift/ds/api/test_bound_again.cpp::TestBoundAgain.AFileThatFoundWhatAnotherFileNoLongerDeclaresIsBoundAgain
+        tests/integration/drift/ds/api/test_bound_again.cpp::TestBoundAgain.APackageDeclaredInTwoFilesAddsUpWhicheverChanges
+        tests/integration/drift/ds/api/test_bound_again.cpp::TestBoundAgain.AnotherTopPackageBindsEveryFileAgain
+        tests/integration/drift/ds/api/test_bound_again.cpp::TestBoundAgain.AFileNoLongerReadLeavesNoFragment
     }
 
     // A reload: each file whose text it holds kept as parsed, the rest parsed; one made for an output is bound and
@@ -657,7 +663,7 @@ module ds {
       local api: Api
       -> parse(files)
       -> files() -> parsed
-      -> api.bound(parsed, specs_) -> bound
+      -> api.bound(parsed, specs_, fragments_) -> bound
       -> Api::stepsFor(output_, model, diagram_, question_) -> selection
       -> api.checked(bound, selection) -> model
     }
@@ -667,7 +673,7 @@ module ds {
       local api: Api
       local use: service::IUseCase
       -> useCases_.of(name) -> use
-      -> api.bound(parsed, specs_) -> bound
+      -> api.bound(parsed, specs_, fragments_) -> bound
       -> use.needs(model, request) -> needs
       -> api.checked(bound, selection) -> model
       -> use.run(model, request, sink) -> outcome
@@ -829,6 +835,13 @@ module ds {
         @requirement REQ-00262-1
         @requirement REQ-00906-1
       }
+      + bound(files: std::vector<driftcore@drift@core::parse::ParsedFile>, specs: std::vector<std::string>, fragments: bind::Fragments) -> Bound {   // each file written again from its fragment where that stands for binding it (DS-1255)
+        @requirement REQ-00107-2
+      }
+      - boundWith(files: std::vector<driftcore@drift@core::parse::ParsedFile>, specs: std::vector<std::string>, fragments: bind::Fragments) -> Bound {   // what both share: no fragments, none kept
+        @requirement REQ-00262-1
+        @requirement REQ-00107-2
+      }
       + checked(bound: Bound, selection: check::Selection) -> model::Model {
         @requirement REQ-00262-1
       }
@@ -889,12 +902,28 @@ module ds {
       return model
     }
 
+    // a load's first half (DS-408), alone or with the fragments the last one left (DS-1255): the same pass
+    sequence Api::bound(std::vector<driftcore@drift@core::parse::ParsedFile>, std::vector<std::string>) {
+      -> boundWith(files, specs, none) -> bound
+      return bound
+    }
+
+    sequence Api::bound(std::vector<driftcore@drift@core::parse::ParsedFile>, std::vector<std::string>, bind::Fragments) {
+      -> boundWith(files, specs, fragments) -> bound
+      return bound
+    }
+
     // a load's first half (DS-408): the files bound into one model, each that is not UTF-8 or does not parse said once
-    // and kept among the broken
-    sequence Api::bound {
+    // and kept among the broken. With fragments (DS-1255), a file whose fragment holds in the model as bound so far
+    // is written again from it, in the same place of the pass; any other is bound and leaves its fragment.
+    sequence Api::boundWith {
       local model: model::Model
       local binder: bind::Binder
       local broken: std::set<std::string>
+      local made: bind::Fragment
+      opt fragments are kept / begun {
+        -> fragments.begin(specs)
+      }
       loop each file {
         opt it is not UTF-8 / not-utf8 {
           -> model.report(encoding)        // E-ENCODING, at its first byte that is not (DS-411)
@@ -903,7 +932,18 @@ module ds {
           -> model.report(syntax)          // E-SYNTAX, where the file stops parsing, or where a block left open starts
         }
         // a file that is not UTF-8 has the empty tree: nothing of it is bound
-        -> binder.bind(file)
+        alt its fragment holds here / replayed {
+          -> fragments.take(path, spec) -> held
+          -> held.holds(text, model) -> holds
+          -> binder.replay(held)
+          -> fragments.keep(path, spec, held, holds)
+        } else {
+          -> binder.bind(file, made)
+          -> fragments.keep(path, spec, made, none)
+        }
+      }
+      opt fragments are kept / ended {
+        -> fragments.end()
       }
       self -> binder.takeNotes() -> notes   // the binder ends here: its notes move (DS-885)
       return bound

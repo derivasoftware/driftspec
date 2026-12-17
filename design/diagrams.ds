@@ -26,7 +26,7 @@ diagram doors-and-use-cases {                     // how the doors reach the eng
 diagram how-a-file-becomes-a-model {              // a load: the files parsed, the trees bound into the model
   kind: sequence
   include: driftspec@drift@ds::api::Workspace::reload
-  depth: 2
+  depth: 3
 }
 
 diagram how-a-name-binds {                        // a node to its binder, a written name to what it means

@@ -1,0 +1,72 @@
+#ifndef DRIFTSPEC_BIND_FRAGMENT_HPP
+#define DRIFTSPEC_BIND_FRAGMENT_HPP
+
+#include <cstddef>
+#include <map>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "drift/ds/bind/Notes.hpp"
+#include "drift/ds/bind/Written.hpp"
+#include "drift/ds/model/Model.hpp"
+
+namespace drift {
+namespace ds {
+namespace bind {
+
+/// What binding one file did, kept beside its parsed tree (DS-1255): every write it made into the model and the notes,
+/// in the order it made them, and what the model held of each entity the file touched before it wrote any. A later
+/// version whose file reads the same, in the same specs, and whose model holds those entities as they were found,
+/// writes the same: the binders are deterministic and read the model only through the bind context, which records
+/// here. So the fragment is written again in place of binding the file, and the model ends as the single pass leaves it.
+///
+/// It holds its own values, never the model's.
+class Fragment {
+ public:
+  /// The fragment of the file that reads `text`, empty until it binds.
+  explicit Fragment(std::string text);
+
+  /// Before a read or a write of `id`: what the model holds of it, kept the first time the file touches it.
+  void touched(const std::string& id, const model::Entity* now);
+  // each write the file makes, after the ones before it
+  void declared(const model::Entity& entity);
+  void related(const model::Relation& relation);
+  void reported(const drift::core::finding::Finding& finding);
+  void annotated(const std::string& id, const std::string& key, const std::string& value);
+  void addedUp(const std::string& id, const std::string& key, const std::string& value);
+  void refined(const model::Entity& later);
+  void stated(const std::string& id, const drift::core::rules::Formula& formula);
+  void referredUnread(const std::string& spec);
+  void satisfiedUnread(const std::string& artefact);
+  void notedReference(const Reference& reference);
+  void notedMessage(const Message& message);
+  void notedEvent(const Event& event);
+
+  /// Whether writing this fragment into `model` is binding the file that reads `text` there: the same text, and every
+  /// entity the file touched held by the model as the file found it.
+  bool holds(const std::string& text, const model::Model& model) const;
+  /// Its writes, again, into `model` and `notes`, in their order.
+  void replay(model::Model& model, Notes& notes) const;
+
+ private:
+  void wrote(WriteKind kind, std::size_t at);
+
+  std::string text_;
+  std::map<std::string, std::optional<model::Entity>> found_;  ///< by identity: none, or the entity as it was found
+  std::vector<std::pair<WriteKind, std::size_t>> order_;       ///< each write: what it was, and where its value is
+  std::vector<model::Entity> entities_;                        ///< declared and refined
+  std::vector<WrittenRelation> relations_;
+  std::vector<drift::core::finding::Finding> findings_;
+  std::vector<WrittenField> fields_;  ///< annotated and added up
+  std::vector<WrittenFormula> formulas_;
+  std::vector<std::string> names_;  ///< specs referred to unread, artefacts satisfied there
+  Notes notes_;
+};
+
+}  // namespace bind
+}  // namespace ds
+}  // namespace drift
+
+#endif  // DRIFTSPEC_BIND_FRAGMENT_HPP

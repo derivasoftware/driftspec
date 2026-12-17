@@ -449,3 +449,41 @@ TEST_F(TestModel, ModelsGivenOneStoreKeepTheirOwnRelations) {
 }
 
 }  // namespace
+
+namespace {
+
+/// Two entities are the same field by field, every one (DS-1255): a parameter, a transition, a rule and its literals,
+/// and where each is written.
+TEST(TestEntityEquality, TwoEntitiesAreTheSameOnlyWhenEveryFieldIs) {
+  drift::ds::model::Entity a;
+  a.id = "p@m::C";
+  a.fields["language"] = "cpp";
+  a.params.push_back({"x", "int", "0"});
+  a.transitions.push_back({"Idle", "Busy", "go", "ready", "done", {"a.ds", 3, 1, 3, 9}});
+  a.rules.push_back({"Open", {{false, "door", "=", "open"}}, {"a.ds", 5, 1, 5, 9}});
+  a.location = {"a.ds", 1, 1, 1, 9};
+  drift::ds::model::Entity b = a;
+  EXPECT_EQ(a, b);
+  EXPECT_FALSE(a != b);
+  b.params[0].defaultValue = "1";
+  EXPECT_NE(a, b);
+  b = a;
+  b.transitions[0].location.endColumn = 10;
+  EXPECT_NE(a, b);
+  b = a;
+  b.rules[0].literals[0].negated = true;
+  EXPECT_NE(a, b);
+  b = a;
+  b.rules[0].state = "Shut";
+  EXPECT_NE(a, b);
+  b = a;
+  b.location.line = 2;
+  EXPECT_NE(a, b);
+  b = a;
+  b.expected = true;
+  EXPECT_NE(a, b);
+  EXPECT_EQ(a.params[0], (drift::ds::model::Param{"x", "int", "0"}));
+  EXPECT_EQ(a.rules[0].literals[0], (drift::ds::model::RuleLiteral{false, "door", "=", "open"}));
+}
+
+}  // namespace

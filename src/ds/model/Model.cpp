@@ -6,6 +6,7 @@
 #include <numeric>
 #include <stdexcept>
 #include <system_error>
+#include <tuple>
 #include <utility>
 
 #include "drift/ds/model/Metamodel.hpp"
@@ -13,6 +14,34 @@
 namespace drift {
 namespace ds {
 namespace model {
+
+bool Param::operator==(const Param& other) const {
+  return std::tie(name, type, defaultValue) == std::tie(other.name, other.type, other.defaultValue);
+}
+
+bool WrittenTransition::operator==(const WrittenTransition& other) const {
+  return std::tie(from, to, event, guard, action) == std::tie(other.from, other.to, other.event, other.guard, other.action) &&
+         std::tie(location.file, location.line, location.column, location.endLine, location.endColumn) ==
+             std::tie(other.location.file, other.location.line, other.location.column, other.location.endLine, other.location.endColumn);
+}
+
+bool RuleLiteral::operator==(const RuleLiteral& other) const {
+  return std::tie(negated, left, op, right) == std::tie(other.negated, other.left, other.op, other.right);
+}
+
+bool WrittenRule::operator==(const WrittenRule& other) const {
+  return state == other.state && literals == other.literals &&
+         std::tie(location.file, location.line, location.column, location.endLine, location.endColumn) ==
+             std::tie(other.location.file, other.location.line, other.location.column, other.location.endLine, other.location.endColumn);
+}
+
+bool Entity::operator==(const Entity& other) const {
+  return std::tie(kind, id, name, scope, fields, flags, params, args, transitions, rules, expected) ==
+             std::tie(other.kind, other.id, other.name, other.scope, other.fields, other.flags, other.params, other.args, other.transitions,
+                      other.rules, other.expected) &&
+         std::tie(location.file, location.line, location.column, location.endLine, location.endColumn) ==
+             std::tie(other.location.file, other.location.line, other.location.column, other.location.endLine, other.location.endColumn);
+}
 
 bool Entity::has(const std::string& flag) const {
   for (const auto& f : flags) {

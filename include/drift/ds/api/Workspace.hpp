@@ -16,6 +16,7 @@
 #include "drift/core/parse/Parser.hpp"
 #include "drift/core/viewer/DeltaOverlay.hpp"
 #include "drift/ds/api/Comparison.hpp"
+#include "drift/ds/bind/Fragments.hpp"
 #include "drift/ds/check/Selection.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
@@ -188,8 +189,9 @@ class Workspace {
   std::shared_ptr<const drift::core::exec::IExecutor> executor_ = drift::core::exec::ExecutorFactory::of();
   bool given_ = false;  ///< made for an output (the doors before DS-409): every reload checks what that output reads
   std::map<std::string, drift::core::parse::ParsedFile> parsed_;  ///< each file as it was last parsed, by its path
-  check::Selection selection_ = check::Selection::of({});         ///< the steps its model is checked with
-  bool stale_ = true;  ///< the files changed since its model was checked, or it was never checked
+  bind::Fragments fragments_;  ///< each file as it was last bound, beside its parse: written again while it reads the same (DS-1255)
+  check::Selection selection_ = check::Selection::of({});  ///< the steps its model is checked with
+  bool stale_ = true;                                      ///< the files changed since its model was checked, or it was never checked
   std::size_t loads_ = 0;
   std::shared_ptr<model::Names> names_ = std::make_shared<model::Names>();  ///< every model it builds keeps its names here (DS-1322)
   model::Model model_;

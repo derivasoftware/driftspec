@@ -1374,16 +1374,17 @@ module ds {
       Package, Module, Requirement, Verification, Interface, Operation, View, Constraint, Class, Enum, Function, Method, Attribute, Operator, Sequence, Message, Frame, State, Diagram, UseCase, Outcome, Rule, Definition, Step, Deployment
     }
 
-    dataclass Param {                        // one parameter as the binder read it: name, type (a template's: name and bound) and default
+    dataclass Param <<==>> {                 // one parameter as the binder read it: name, type (a template's: name and bound) and default
       @requirement REQ-00066-2
       @requirement REQ-00026-2
       + name: std::string
       + type: std::string
       + defaultValue: std::string            // as written; "" when it has none (DS-333)
+      operator ==(other: Param) -> bool
     }
 
     // a state machine's transitions and rules as it writes them, one record each, read once from the syntax (DS-384)
-    dataclass WrittenTransition {
+    dataclass WrittenTransition <<==>> {
       @requirement REQ-00039-1
       + from: std::string
       + to: std::string
@@ -1391,24 +1392,27 @@ module ds {
       + guard: std::string                   // between [ ], without them
       + action: std::string                  // the event it sends: / action
       + owns location: driftcore@drift@core::finding::Location
+      operator ==(other: WrittenTransition) -> bool
     }
 
-    dataclass RuleLiteral {                  // a name of the context, alone or compared with a value; not turns it
+    dataclass RuleLiteral <<==>> {           // a name of the context, alone or compared with a value; not turns it
       @requirement REQ-00039-1
       + negated: bool
       + left: std::string
       + op: std::string
       + right: std::string
+      operator ==(other: RuleLiteral) -> bool
     }
 
-    dataclass WrittenRule {                  // a state a rule computes and the literals that all hold in it (DS-249)
+    dataclass WrittenRule <<==>> {           // a state a rule computes and the literals that all hold in it (DS-249)
       @requirement REQ-00039-1
       + state: std::string
       + owns many literals: std::vector<RuleLiteral>
       + owns location: driftcore@drift@core::finding::Location
+      operator ==(other: WrittenRule) -> bool
     }
 
-    dataclass Entity {                       // one declared (or expected, R6) entity of the workspace
+    dataclass Entity <<==, !=>> {            // one declared (or expected, R6) entity of the workspace
       @requirement REQ-00001-1
       + kind: Kind
       + id: std::string
@@ -1431,6 +1435,8 @@ module ds {
       }
       + field(key: std::string) -> std::string
       + number(key: std::string, out_number: int) -> bool   // a field written as a whole number an int holds; no number otherwise, never an abort (DS-337)
+      operator ==(other: Entity) -> bool     // field by field, every one: what a binder could read of one found reads the same of the other (DS-1255)
+      operator !=(other: Entity) -> bool
     }
 
     sequence Entity::has {

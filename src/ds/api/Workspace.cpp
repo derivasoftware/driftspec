@@ -55,7 +55,7 @@ void Workspace::reload(const Files& files, bool delta) {
   if (!given_) return;  // loaded when a use case asks, for what it needs (DS-408)
   // made for an output: checked now, with the steps that output reads, as the Api loads it (DS-376, DS-420)
   Api api(metamodel_, names_);
-  Bound bound = api.bound(this->files(), specs_);
+  Bound bound = api.bound(this->files(), specs_, fragments_);
   selection_ = Api::stepsFor(output_, bound.model, diagram_, question_);
   model_ = api.checked(std::move(bound), selection_);
   stale_ = false;
@@ -182,7 +182,7 @@ void Workspace::prepare(const std::string& name, const service::Request& request
   const std::unique_ptr<service::IUseCase> use = useCases_.of(name);
   const Api api(metamodel_, names_);
   if (stale_) {  // bound once: what the use case reads of the bound model says what is checked
-    Bound bound = api.bound(files(), specs_);
+    Bound bound = api.bound(files(), specs_, fragments_);
     selection_ = selection_.joined(use->needs(bound.model, request));
     model_ = api.checked(std::move(bound), selection_);
     stale_ = false;
@@ -193,7 +193,7 @@ void Workspace::prepare(const std::string& name, const service::Request& request
   if (selection_.covers(needs)) return;
   // a checked model takes no more steps: bound again, with every step asked so far
   selection_ = selection_.joined(needs);
-  model_ = api.checked(api.bound(files(), specs_), selection_);
+  model_ = api.checked(api.bound(files(), specs_, fragments_), selection_);
   ++loads_;
 }
 

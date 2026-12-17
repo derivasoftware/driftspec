@@ -67,6 +67,7 @@ struct Param {
   std::string name;
   std::string type;
   std::string defaultValue;
+  bool operator==(const Param& other) const;
 };
 
 /// One transition of a state machine as it is written (DS-384): from a state to another on an event, with the guard
@@ -78,6 +79,7 @@ struct WrittenTransition {
   std::string guard;   ///< the condition between [ ], without them
   std::string action;  ///< the event it sends: / action
   drift::core::finding::Location location;
+  bool operator==(const WrittenTransition& other) const;
 };
 
 /// One literal of a state's rule as it is written: a name of the context, alone or compared with a value; not turns it.
@@ -86,6 +88,7 @@ struct RuleLiteral {
   std::string left;
   std::string op;  ///< "=", "!=", or "" for a name alone
   std::string right;
+  bool operator==(const RuleLiteral& other) const;
 };
 
 /// A state a rule computes, as it is written (DS-249, DS-384): the state and the literals that all hold in it.
@@ -93,6 +96,7 @@ struct WrittenRule {
   std::string state;
   std::vector<RuleLiteral> literals;
   drift::core::finding::Location location;
+  bool operator==(const WrittenRule& other) const;
 };
 
 struct Entity {
@@ -111,6 +115,11 @@ struct Entity {
   std::vector<WrittenRule> rules;
   drift::core::finding::Location location;
   bool expected = false;  ///< referenced somewhere but declared nowhere
+
+  /// The same entity, field by field: every member above is compared, so what a binder could read of one found is
+  /// read the same of the other (DS-1255). A member added above is added here.
+  bool operator==(const Entity& other) const;
+  bool operator!=(const Entity& other) const { return !(*this == other); }
 
   bool has(const std::string& flag) const;
   /// The parameters a call must pass: those written with no default (DS-333).
