@@ -26,7 +26,7 @@ class RelationIterator {
       : relations_(relations), at_(at), end_(end), kind_(kind) {
     skip();
   }
-  reference operator*() const { return (*relations_)[*at_]; }
+  const Relation& operator*() const { return (*relations_)[*at_]; }
   RelationIterator& operator++() {
     ++at_;
     skip();

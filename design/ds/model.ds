@@ -1655,7 +1655,7 @@ module ds {
       never depends(c, driftspec@drift@ds::model::Indexed)
     }
 
-    class RelationIterator {                 // one step through a RelationRange: the relation at a position, of the range's kind (DS-1258)
+    class RelationIterator <<==, !=, *, ++>> {   // one step through a RelationRange: the relation at a position, of the range's kind (DS-1258)
       @requirement REQ-00001-1
       @constraint CST-00030-1
       - relations_: const std::vector<Relation>*
@@ -1670,7 +1670,7 @@ module ds {
       - skip() -> void                       // past the relations not of the range's kind
     }
 
-    class RelationRange {                    // relations the index answers, read in place: no copy, no call through a std::function (DS-1258)
+    class RelationRange <<=>> {             // relations the index answers, read in place: no copy, no call through a std::function (DS-1258)
       @requirement REQ-00001-1
       @constraint CST-00030-1
       @constraint CST-00008-3
