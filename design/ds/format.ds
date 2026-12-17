@@ -302,7 +302,7 @@ module ds {
       @requirement REQ-00106-4
       @requirement REQ-00070-1   // the page ds writes is driftcore's viewer (DS-1072)
       @requirement REQ-00071-2   // the page ds writes is driftcore's viewer (DS-1072)
-      @requirement REQ-00075-6   // the page ds writes is driftcore's viewer (DS-1072)
+      @requirement REQ-00075-7   // the page ds writes is driftcore's viewer (DS-1072)
       @requirement REQ-00077-1   // the page ds writes is driftcore's viewer (DS-1072)
       @requirement REQ-00092-3   // the page ds writes is driftcore's viewer (DS-1072)
       @requirement REQ-00244-1   // the page ds writes is driftcore's viewer (DS-1072)
