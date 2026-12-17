@@ -11,22 +11,27 @@ namespace drift {
 namespace ds {
 namespace model {
 
-std::vector<Relation> Index::at(const std::map<std::string, std::vector<std::size_t>>& table, const std::string& key) const {
-  std::vector<Relation> out;
-  const auto found = table.find(key);
-  if (found == table.end()) return out;
-  out.reserve(found->second.size());
-  for (const std::size_t position : found->second) out.push_back(model_.relations_[position]);
+std::uint32_t Index::first(const RelationChains& table, const std::string& key) const {
+  const auto name = model_.indexed_.names.find(key);  // a key no relation names is no name, and no list
+  return name == drift::core::memory::Strings::none() ? RelationChains::kEnd : table.first(name);
+}
+
+std::vector<std::size_t> Index::positions(const RelationChains& table, const std::string& key) const {
+  std::vector<std::size_t> out;
+  for (std::uint32_t at = first(table, key); at != RelationChains::kEnd; at = table.after(at)) out.push_back(at);
   return out;
 }
 
-std::vector<Relation> Index::atOfKind(const std::map<std::string, std::vector<std::size_t>>& table, const std::string& key,
-                                      const std::string& kind) const {
+std::vector<Relation> Index::at(const RelationChains& table, const std::string& key) const {
   std::vector<Relation> out;
-  const auto found = table.find(key);
-  if (found == table.end()) return out;
-  for (const std::size_t position : found->second)
-    if (model_.relations_[position].kind == kind) out.push_back(model_.relations_[position]);
+  for (std::uint32_t at = first(table, key); at != RelationChains::kEnd; at = table.after(at)) out.push_back(model_.relations_[at]);
+  return out;
+}
+
+std::vector<Relation> Index::atOfKind(const RelationChains& table, const std::string& key, const std::string& kind) const {
+  std::vector<Relation> out;
+  for (std::uint32_t at = first(table, key); at != RelationChains::kEnd; at = table.after(at))
+    if (model_.relations_[at].kind == kind) out.push_back(model_.relations_[at]);
   return out;
 }
 
@@ -44,22 +49,21 @@ std::vector<Relation> Index::toOfKind(const std::string& id, const std::string& 
 
 std::vector<Relation> Index::touching(const std::string& id) const {
   // the two lists are in the order stated: merged, a relation from an entity to itself comes once
-  static const std::vector<std::size_t> kNone;
-  const auto leaving = model_.indexed_.from.find(id);
-  const auto reaching = model_.indexed_.to.find(id);
-  const std::vector<std::size_t>& a = leaving == model_.indexed_.from.end() ? kNone : leaving->second;
-  const std::vector<std::size_t>& b = reaching == model_.indexed_.to.end() ? kNone : reaching->second;
+  const RelationChains& leaving = model_.indexed_.from;
+  const RelationChains& reaching = model_.indexed_.to;
+  std::uint32_t a = first(leaving, id), b = first(reaching, id);
   std::vector<Relation> out;
-  out.reserve(a.size() + b.size());
-  std::size_t i = 0, j = 0;
-  while (i < a.size() || j < b.size()) {
-    if (j == b.size() || (i < a.size() && a[i] < b[j])) {
-      out.push_back(model_.relations_[a[i++]]);
-    } else if (i == a.size() || b[j] < a[i]) {
-      out.push_back(model_.relations_[b[j++]]);
+  while (a != RelationChains::kEnd || b != RelationChains::kEnd) {
+    if (b == RelationChains::kEnd || (a != RelationChains::kEnd && a < b)) {
+      out.push_back(model_.relations_[a]);
+      a = leaving.after(a);
+    } else if (a == RelationChains::kEnd || b < a) {
+      out.push_back(model_.relations_[b]);
+      b = reaching.after(b);
     } else {  // the same relation, by both ends
-      out.push_back(model_.relations_[a[i++]]);
-      ++j;
+      out.push_back(model_.relations_[a]);
+      a = leaving.after(a);
+      b = reaching.after(b);
     }
   }
   return out;
@@ -69,15 +73,15 @@ std::vector<Relation> Index::ofKind(const std::string& kind) const { return at(m
 
 std::vector<Relation> Index::ofKinds(const std::vector<std::string>& kinds) const {
   // each kind's positions are in the order stated: together, sorted, they are again
-  std::vector<std::size_t> positions;
+  std::vector<std::size_t> merged;
   for (const auto& kind : kinds) {
-    const auto found = model_.indexed_.kind.find(kind);
-    if (found != model_.indexed_.kind.end()) positions.insert(positions.end(), found->second.begin(), found->second.end());
+    const std::vector<std::size_t> some = positions(model_.indexed_.kind, kind);
+    merged.insert(merged.end(), some.begin(), some.end());
   }
-  std::sort(positions.begin(), positions.end());
+  std::sort(merged.begin(), merged.end());
   std::vector<Relation> out;
-  out.reserve(positions.size());
-  for (const std::size_t position : positions) out.push_back(model_.relations_[position]);
+  out.reserve(merged.size());
+  for (const std::size_t position : merged) out.push_back(model_.relations_[position]);
   return out;
 }
 
@@ -90,32 +94,28 @@ void Index::visitAll(const std::function<void(const Relation&)>& visit) const {
 void Index::visitReaching(const std::set<std::string>& ids, const std::function<void(const Relation&)>& visit) const {
   // each identity's positions are in the order stated, and a relation reaches one identity: together, sorted, they
   // are the model's order again, each relation once
-  std::vector<std::size_t> positions;
-  for (const auto& id : ids) {
-    const auto found = model_.indexed_.to.find(id);
-    if (found != model_.indexed_.to.end()) positions.insert(positions.end(), found->second.begin(), found->second.end());
-  }
-  std::sort(positions.begin(), positions.end());
-  for (const std::size_t position : positions) visit(model_.relations_[position]);
+  std::vector<std::size_t> merged;
+  for (const auto& id : ids)
+    for (std::uint32_t at = first(model_.indexed_.to, id); at != RelationChains::kEnd; at = model_.indexed_.to.after(at))
+      merged.push_back(at);
+  std::sort(merged.begin(), merged.end());
+  for (const std::size_t position : merged) visit(model_.relations_[position]);
 }
 
 void Index::visitOfKind(const std::string& kind, const std::function<void(const Relation&)>& visit) const {
-  const auto found = model_.indexed_.kind.find(kind);
-  if (found == model_.indexed_.kind.end()) return;
-  for (const std::size_t position : found->second) visit(model_.relations_[position]);
+  const RelationChains& table = model_.indexed_.kind;
+  for (std::uint32_t at = first(table, kind); at != RelationChains::kEnd; at = table.after(at)) visit(model_.relations_[at]);
 }
 
 void Index::visitFrom(const std::string& id, const std::function<void(const Relation&)>& visit) const {
-  const auto found = model_.indexed_.from.find(id);
-  if (found == model_.indexed_.from.end()) return;
-  for (const std::size_t position : found->second) visit(model_.relations_[position]);
+  const RelationChains& table = model_.indexed_.from;
+  for (std::uint32_t at = first(table, id); at != RelationChains::kEnd; at = table.after(at)) visit(model_.relations_[at]);
 }
 
-RelationRange Index::in(const std::map<std::string, std::vector<std::size_t>>& table, const std::string& key,
-                        const std::string& kind) const {
-  const auto found = table.find(key);
-  if (found == table.end()) return RelationRange();
-  return RelationRange(model_.relations_, found->second, kind, &model_.relationsMoved_);
+RelationRange Index::in(const RelationChains& table, const std::string& key, const std::string& kind) const {
+  const std::uint32_t at = first(table, key);
+  if (at == RelationChains::kEnd) return RelationRange();
+  return RelationRange(model_.relations_, at, table.next(), kind, &model_.relationsMoved_);
 }
 
 RelationRange Index::relationsFrom(const std::string& id) const { return in(model_.indexed_.from, id, ""); }
@@ -132,13 +132,12 @@ RelationRange Index::relationsOfKind(const std::string& kind) const { return in(
 
 RelationRange Index::relationsOfKinds(const std::vector<std::string>& kinds) const {
   // each kind's positions are in the order stated: together, sorted, they are again; the range keeps the merge
-  std::vector<std::size_t> positions;
-  for (const auto& kind : kinds) {
-    const auto found = model_.indexed_.kind.find(kind);
-    if (found != model_.indexed_.kind.end()) positions.insert(positions.end(), found->second.begin(), found->second.end());
-  }
-  std::sort(positions.begin(), positions.end());
-  return RelationRange(model_.relations_, std::move(positions), &model_.relationsMoved_);
+  std::vector<std::size_t> merged;
+  for (const auto& kind : kinds)
+    for (std::uint32_t at = first(model_.indexed_.kind, kind); at != RelationChains::kEnd; at = model_.indexed_.kind.after(at))
+      merged.push_back(at);
+  std::sort(merged.begin(), merged.end());
+  return RelationRange(model_.relations_, std::move(merged), &model_.relationsMoved_);
 }
 
 std::size_t Index::count() const { return model_.relations_.size(); }
@@ -190,23 +189,19 @@ void Index::tree() const {
     indexed.parent.emplace(held, holder);
     indexed.children[holder].push_back(held);
   };
-  const auto contains = indexed.kind.find("contains");
-  if (contains != indexed.kind.end()) {
-    for (const std::size_t position : contains->second) {
-      const Relation& r = model_.relations_[position];
-      if (!r.capture) hold(r.from, r.to);
-    }
+  const std::uint32_t contains = first(indexed.kind, "contains");
+  for (std::uint32_t at = contains; at != RelationChains::kEnd; at = indexed.kind.after(at)) {
+    const Relation& r = model_.relations_[at];
+    if (!r.capture) hold(r.from, r.to);
   }
   for (const auto& pair : model_.entities_) {
     const Entity& e = pair.second;
     if (e.expected) continue;
     if (!e.scope.empty() && e.scope != e.id && !indexed.parent.count(e.id) && model_.find(e.scope)) hold(e.scope, e.id);
   }
-  if (contains != indexed.kind.end()) {
-    for (const std::size_t position : contains->second) {  // a box only captured, as one nobody declares: held where captured
-      const Relation& r = model_.relations_[position];
-      if (r.capture) hold(r.from, r.to);
-    }
+  for (std::uint32_t at = contains; at != RelationChains::kEnd; at = indexed.kind.after(at)) {
+    const Relation& r = model_.relations_[at];  // a box only captured, as one nobody declares: held where captured
+    if (r.capture) hold(r.from, r.to);
   }
   indexed.treeStale = false;
 }

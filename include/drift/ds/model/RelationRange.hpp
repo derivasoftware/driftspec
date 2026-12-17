@@ -2,6 +2,7 @@
 #define DRIFTSPEC_MODEL_RELATIONRANGE_HPP
 
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>
@@ -32,6 +33,10 @@ class RelationRange {
         kind_(std::move(kind)),
         moved_(moved),
         seen_(moved ? *moved : 0) {}
+  /// The relations on one key's chain through the model's index (DS-1256): from `first`, each next read from `next`.
+  RelationRange(const std::vector<Relation>& relations, std::uint32_t first, const std::uint32_t* next, std::string kind = "",
+                const std::size_t* moved = nullptr)
+      : relations_(&relations), kind_(std::move(kind)), moved_(moved), seen_(moved ? *moved : 0), chainFirst_(first), chainNext_(next) {}
   /// The relations at positions this range keeps itself: several lists merged into the order stated.
   RelationRange(const std::vector<Relation>& relations, std::vector<std::size_t>&& owned, const std::size_t* moved = nullptr)
       : relations_(&relations),
@@ -49,13 +54,21 @@ class RelationRange {
         last_(other.last_),
         kind_(std::move(other.kind_)),
         moved_(other.moved_),
-        seen_(other.seen_) {}
+        seen_(other.seen_),
+        chainFirst_(other.chainFirst_),
+        chainNext_(other.chainNext_) {}
   RelationRange(const RelationRange&) = delete;
   RelationRange& operator=(const RelationRange&) = delete;
   RelationRange& operator=(RelationRange&&) = delete;
 
-  RelationIterator begin() const { return RelationIterator(relations_, first_, last_, &kind_, moved_, seen_); }
-  RelationIterator end() const { return RelationIterator(relations_, last_, last_, &kind_, moved_, seen_); }
+  RelationIterator begin() const {
+    if (chainNext_) return RelationIterator(relations_, chainFirst_, chainNext_, &kind_, moved_, seen_);
+    return RelationIterator(relations_, first_, last_, &kind_, moved_, seen_);
+  }
+  RelationIterator end() const {
+    if (chainNext_) return RelationIterator(relations_, kChainEnd, chainNext_, &kind_, moved_, seen_);
+    return RelationIterator(relations_, last_, last_, &kind_, moved_, seen_);
+  }
   /// Whether it holds no relation (of its kind, when it keeps to one).
   bool empty() const { return begin() == end(); }
 
@@ -67,6 +80,9 @@ class RelationRange {
   std::string kind_;
   const std::size_t* moved_ = nullptr;
   std::size_t seen_ = 0;
+  static constexpr std::uint32_t kChainEnd = 0xFFFFFFFFu;
+  std::uint32_t chainFirst_ = kChainEnd;      ///< a chain's first position
+  const std::uint32_t* chainNext_ = nullptr;  ///< a chain's next of each position; none for a list of positions
 };
 
 }  // namespace model

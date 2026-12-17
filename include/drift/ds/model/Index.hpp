@@ -10,7 +10,9 @@
 #include <utility>
 #include <vector>
 
+#include "drift/core/memory/Strings.hpp"
 #include "drift/ds/model/DeclaredNames.hpp"
+#include "drift/ds/model/RelationChains.hpp"
 #include "drift/ds/model/RelationRange.hpp"
 
 namespace drift {
@@ -24,10 +26,13 @@ class Model;
 /// the declared revisions of each artefact; and what holds what, as a tree. The model keeps it in
 /// step with every declare, relate and rename; nothing here is a fact of its own.
 struct Indexed {
-  std::map<std::string, std::vector<std::size_t>> from;  ///< the relations that leave an identity, by position
-  std::map<std::string, std::vector<std::size_t>> to;    ///< the relations that reach it
-  std::map<std::string, std::vector<std::size_t>> kind;  ///< the relations of one kind
-  DeclaredNames declared;  ///< what each scope declares, an artefact's revisions, a package's classes and enums by name
+  // Each relation's ends and kind as interned names, the relations of each threaded through their positions: relating
+  // one interns three names and links three positions, with no map node, key or list of its own (DS-1256).
+  drift::core::memory::Strings names;  ///< every identity a relation leaves or reaches, and every relation kind
+  RelationChains from;                 ///< the relations that leave an identity, in the order stated
+  RelationChains to;                   ///< the relations that reach it
+  RelationChains kind;                 ///< the relations of one kind
+  DeclaredNames declared;              ///< what each scope declares, an artefact's revisions, a package's classes and enums by name
   // what holds what, asked only by identity: hashed, as ids share long prefixes a sorted map compares again and again
   // (DS-1236)
   std::unordered_map<std::string, std::string> parent;                 ///< what holds each entity
@@ -123,10 +128,11 @@ class Index {
 
  private:
   void throughCaptures(const std::string& path, int depth, std::vector<std::string>& found) const;
-  std::vector<Relation> at(const std::map<std::string, std::vector<std::size_t>>& table, const std::string& key) const;
-  std::vector<Relation> atOfKind(const std::map<std::string, std::vector<std::size_t>>& table, const std::string& key,
-                                 const std::string& kind) const;
-  RelationRange in(const std::map<std::string, std::vector<std::size_t>>& table, const std::string& key, const std::string& kind) const;
+  std::vector<Relation> at(const RelationChains& table, const std::string& key) const;
+  std::vector<Relation> atOfKind(const RelationChains& table, const std::string& key, const std::string& kind) const;
+  RelationRange in(const RelationChains& table, const std::string& key, const std::string& kind) const;
+  std::uint32_t first(const RelationChains& table, const std::string& key) const;                 ///< key's first position, or kEnd
+  std::vector<std::size_t> positions(const RelationChains& table, const std::string& key) const;  ///< key's, in order
   void tree() const;
   void spans() const;
   const Model& model_;

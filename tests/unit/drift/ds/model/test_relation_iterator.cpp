@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -45,6 +46,22 @@ TEST_F(TestRelationIterator, NothingOfItsKindLeftAndItIsAtTheEnd) {
   const RelationIterator end(&relations, positions.data() + 3, positions.data() + 3, &none);
   EXPECT_TRUE(begin == end);
   EXPECT_FALSE(begin != end);
+}
+
+TEST_F(TestRelationIterator, OnAChainItStepsFromEachPositionToItsNext) {
+  const std::uint32_t next[] = {2, 0xFFFFFFFFu, 1};  // 0 -> 2 -> 1
+  std::vector<std::string> seen;
+  const RelationIterator end(&relations, 0xFFFFFFFFu, next, &any);
+  for (RelationIterator it(&relations, 0u, next, &any); it != end; ++it) seen.push_back((*it).from + ">" + (*it).to);
+  EXPECT_EQ(seen, (std::vector<std::string>{"a>b", "c>a", "a>c"}));
+}
+
+TEST_F(TestRelationIterator, OnAChainItSkipsTheRelationsNotOfItsKind) {
+  const std::uint32_t next[] = {1, 2, 0xFFFFFFFFu};
+  std::vector<std::string> seen;
+  const RelationIterator end(&relations, 0xFFFFFFFFu, next, &uses);
+  for (RelationIterator it(&relations, 0u, next, &uses); it != end; ++it) seen.push_back((*it).to);
+  EXPECT_EQ(seen, (std::vector<std::string>{"b", "a"}));
 }
 
 }  // namespace
