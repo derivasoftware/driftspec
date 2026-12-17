@@ -387,8 +387,9 @@ TEST_F(TestQualification, TheViewerIsOnePageWithTheWholeModelInside) {
   const auto at = run.out.find("const PACKED='");
   ASSERT_NE(at, std::string::npos);  // the scene travels packed inside the page
   EXPECT_GT(run.out.find('\'', at + 14), at + 100);
-  // the whole viewer costs less than the scene unpacked plus its code: 96 KiB since the viewer's rework (DS-1162, the Owner)
-  EXPECT_LT(run.out.size(), scene.out.size() + 96u * 1024u);
+  // the whole viewer costs less than the scene unpacked plus its code: 112 KiB since the high level's perspectives
+  // (DS-952, the Owner; 96 KiB after the viewer's rework, DS-1162)
+  EXPECT_LT(run.out.size(), scene.out.size() + 112u * 1024u);
 }
 
 // UC-00002-2: the report is one page with every requirement and every diagram the workspace draws (DS-197)

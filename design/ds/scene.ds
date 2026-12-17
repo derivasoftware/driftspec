@@ -106,7 +106,7 @@ module ds {
     tags: render, scene, behaviour
   }
 
-  requirement REQ-00075-6 {
+  requirement REQ-00075-7 {
     status: draft
     @refines SREQ-00013-1
     @class driftcore@drift@core::format::common::Packing
@@ -121,7 +121,7 @@ module ds {
       pack. A short loader inflates the code with the browser's own
       DecompressionStream and runs it, and says so when the browser has
       none. Unpacking a pack gives back the text it was made from. What the
-      page carries beside its scene stays under 96 KB, the scene's pack under
+      page carries beside its scene stays under 112 KB, the scene's pack under
       128 bytes for each node it lays out, and the embedded frame within 16
       KB of the page it escapes.
     rationale:
@@ -145,7 +145,11 @@ module ds {
       palette, walkthroughs in the diagram view, delta on closed blocks) took
       the tool from about 51 KB to about 86 KB; minifying its code would
       not bring it under 64 KB, and 86 KB is not much. The bound goes to
-      96 KB. Revises REQ-00075-5.
+      96 KB. Owner, 2026-12-17 (DS-952): the high level's perspectives (several
+      workspaces apart or by their source, a card's doors asked for first,
+      wires round the cards) took the tool from about 97 KB to about 103 KB,
+      over the 96 KB the rework left room under. The bound goes to 112 KB.
+      Revises REQ-00075-6.
     tags: render, scene, size
   }
 
@@ -479,9 +483,9 @@ module ds {
         tests/integration/viewer/tours.test.ts::a behaviour written once is replayed by every tour that calls it
     }
 
-    verification VER-00084-6 {
+    verification VER-00084-7 {
       status: draft
-      @requirement REQ-00075-6
+      @requirement REQ-00075-7
       title: Integration tests confirm ds's design page and frame carry packs that unpack to the whole scene and to the viewer's code, within their size bounds
       method: test
       tests:
