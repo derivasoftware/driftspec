@@ -149,10 +149,11 @@ endif()
 # (DS-952): the scene names the workspaces read together, and the viewer's high
 # level by workspace or by source; pinned at the tag's commit. v0.3.0:
 # v0.2.122's content under the Owner's minor step for the release he accepted
-# (DS-1226).
+# (DS-1226). v0.3.1 (DS-1249): the viewer's route() keeps its search in arrays
+# and a heap, the same lines; pinned at the tag's commit.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  69036c2346787006873b01abcd15526500839231)
+  21415e62d093494b9b8c1e88f5e27d6948fa1595)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
