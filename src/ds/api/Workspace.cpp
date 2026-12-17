@@ -110,15 +110,14 @@ drift::core::viewer::DeltaOverlay Workspace::overlayFrom(const Workspace& before
   exporter::MatchHints hints;
   hints.add(before.model_);
   hints.add(model_);
-  return overlayOf(*executor_, hints, was, drift::core::delta::Print(was), now, drift::core::delta::Print(now), beforeName, afterName);
+  const drift::core::delta::Correspondence pairs = drift::core::delta::Ladder(*executor_, hints).match(was, now);
+  return overlayOf(pairs, was, drift::core::delta::Print(was), now, drift::core::delta::Print(now), beforeName, afterName);
 }
 
-drift::core::viewer::DeltaOverlay Workspace::overlayOf(const drift::core::exec::IExecutor& executor,
-                                                       const drift::core::delta::IMatchHints& hints,
+drift::core::viewer::DeltaOverlay Workspace::overlayOf(const drift::core::delta::Correspondence& pairs,
                                                        const drift::core::facts::FactBase& was, const drift::core::delta::Print& wasPrint,
                                                        const drift::core::facts::FactBase& now, const drift::core::delta::Print& nowPrint,
                                                        const std::string& beforeName, const std::string& afterName) {
-  const drift::core::delta::Correspondence pairs = drift::core::delta::Ladder(executor, hints).match(was, now);
   const drift::core::delta::ModelDelta delta = drift::core::delta::Print::diff(wasPrint, nowPrint, pairs);
   drift::core::delta::Tick from;
   from.revision = beforeName;

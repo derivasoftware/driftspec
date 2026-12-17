@@ -83,14 +83,13 @@ class Workspace {
   /// The same changes as driftcore's DeltaOverlay itself, for a caller that reads its marks (DS-1153, REQ-01610-1): a
   /// design's line reads each step's marks to say what changed and to draw the boxes it touched.
   drift::core::viewer::DeltaOverlay overlayFrom(const Workspace& before, const std::string& beforeName, const std::string& afterName) const;
-  /// The same overlay from two versions already written as facts and printed, with hints that hold those two versions
-  /// (MatchHints after adding the one before, then this one): what overlayFrom computes once it has them, for a caller
-  /// that keeps each version's facts and print from one step to the next (a design's line, DS-1246).
-  static drift::core::viewer::DeltaOverlay overlayOf(const drift::core::exec::IExecutor& executor,
-                                                     const drift::core::delta::IMatchHints& hints, const drift::core::facts::FactBase& was,
-                                                     const drift::core::delta::Print& wasPrint, const drift::core::facts::FactBase& now,
-                                                     const drift::core::delta::Print& nowPrint, const std::string& beforeName,
-                                                     const std::string& afterName);
+  /// The same overlay from two versions already written as facts and printed, and the ladder's pairs between them: what
+  /// overlayFrom computes once it has them, for a caller that keeps each version's facts and print from one step to the
+  /// next (a design's line, DS-1246) and has the pairs from its timeline's step, not matched again (DS-1279).
+  static drift::core::viewer::DeltaOverlay overlayOf(const drift::core::delta::Correspondence& pairs,
+                                                     const drift::core::facts::FactBase& was, const drift::core::delta::Print& wasPrint,
+                                                     const drift::core::facts::FactBase& now, const drift::core::delta::Print& nowPrint,
+                                                     const std::string& beforeName, const std::string& afterName);
   /// Run the use case of that name over the design it holds (DS-408), describing into the sink it is lent: the model is
   /// bound once per reload and checked with every step the use cases asked of it so far (a load cannot take more steps
   /// once checked, so one that needs more is bound again from the parsed files, never parsed again).

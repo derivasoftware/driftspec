@@ -154,10 +154,12 @@ endif()
 # rule or table whose where binds its ranges is decided from the where's side,
 # not by walking their product, the same findings; pinned at the tag's commit.
 # v0.3.3 (DS-1216): the viewer routes in a Worker when the page can start one,
-# the same lines; pinned at the tag's commit.
+# the same lines; pinned at the tag's commit. v0.3.4 (DS-1279): a timeline step
+# hands out the ladder's pairs it matched, so the Delta tab matches each step
+# once; pinned at the tag's commit.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  41d157338317b11edbed7643a972bafea9cbb6a1)
+  fa8821cbbf51724f8cf86ee9fc4422f31a40abe4)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
