@@ -504,7 +504,7 @@ module ds {
       }
       - static syntaxOf(workspace: Workspace) -> std::string
       - readOf(files: Files, specs: std::vector<std::string>) -> std::unique_ptr<Workspace>   // the spare one reloaded: a file whose text is unchanged is not parsed again (DS-1247)
-      // whether the version as written does not read, from the files a retired construct was taken out of, parsed alone (DS-1248)
+      // whether a file a retired construct was taken out of gives E-SYNTAX as written, those files alone parsed (DS-1248)
       - writtenFails(written: Files, without: Files) -> bool {
         @requirement REQ-01696-1
       }

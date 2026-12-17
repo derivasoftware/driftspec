@@ -68,15 +68,16 @@ LeftOut History::add(const std::string& revision, const std::string& title, cons
     }
     if (took) marks += (marks.empty() ? "" : ", ") + retired.mark();
   }
-  if (!marks.empty()) {
+  // read without them only when the version as written does not read: what was taken out may be no construct at all
+  // (prose that only looks like one), and the files it was taken out of alone say so, parsed and nothing more
+  if (!marks.empty() && writtenFails(files, without)) {
     std::unique_ptr<Workspace> cut = readOf(without, specs);
-    // marked only when the version as written does not read: what was taken out may have been no construct at all
-    if (syntaxOf(*cut).empty() && writtenFails(files, without)) {
+    if (syntaxOf(*cut).empty()) {
       tick.read = marks;
       read_ = marks;
       return append(std::move(tick), without, specs, std::move(cut));
     }
-    spare_ = std::move(cut);  // read again, as written, over it
+    spare_ = std::move(cut);  // still does not read: read as written, over it, for the first syntax error it has
   }
   std::unique_ptr<Workspace> workspace = readOf(files, specs);
   const std::string why = syntaxOf(*workspace);

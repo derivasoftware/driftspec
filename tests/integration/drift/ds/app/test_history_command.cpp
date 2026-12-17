@@ -216,9 +216,11 @@ TEST_F(TestHistoryCommand, AVersionWrittenWithARetiredConstructIsReadWithoutItAn
 /// module reads as written, so its version is read as written, marked with nothing, its text whole (DS-1154,
 /// REQ-01696-1). The construct is taken out before a version is read (DS-1248); the version as written decides.
 TEST_F(TestHistoryCommand, ProseThatOnlyLooksLikeARetiredConstructIsReadAsWritten) {
-  commit(withColours("Red, Green, Blue, Black", false,
-                     "the catalogue of names was once written as\n        extern module std {\n        }\n        and is now text"),
-         "the catalogue as prose");
+  std::string prose = design("Bag");  // a change of its own, so the version is a step
+  prose.insert(prose.find("    class Till"),
+               "    requirement REQ-00001-1 {\n      title: the till\n      text:\n        the catalogue was once written as\n"
+               "        extern module std {\n        }\n        and is now text\n    }\n");
+  commit(prose, "the catalogue as prose");
   const Ran json = run({"ds", "history", (root / "design").string(), "-f", "json"});
   ASSERT_EQ(json.code, 0) << json.err;
   const auto doc = nlohmann::json::parse(json.out);
