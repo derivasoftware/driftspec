@@ -258,7 +258,7 @@ Bound Api::boundWith(const std::vector<drift::core::parse::ParsedFile>& files, c
       fragments->keep(parsed.path, spec, std::move(*held), true);
       continue;
     }
-    bind::Fragment made(parsed);
+    bind::Fragment made(parsed, model.sharedNames());
     binder.bind(parsed, &made);
     fragments->keep(parsed.path, spec, std::move(made), false);
   }

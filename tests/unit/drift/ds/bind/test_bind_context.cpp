@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <memory>
+
 #include "drift/core/parse/Parser.hpp"
 #include "drift/ds/bind/BindContext.hpp"
 #include "drift/ds/bind/Dispatch.hpp"
@@ -64,7 +66,7 @@ TEST(TestBindContext, ItRecordsWhatItWritesAndWhatItFoundFirst) {
   drift::ds::model::Entity shop;
   shop.id = "shop";
   model.declare(shop);  // what another file bound before
-  drift::ds::bind::Fragment fragment(file);
+  drift::ds::bind::Fragment fragment(file, std::make_shared<drift::ds::model::Names>());
   const drift::ds::bind::BindContext ctx{model, notes, reader, metamodel, dispatch, "", "", &fragment};
   EXPECT_NE(ctx.find("shop"), nullptr);
   drift::ds::model::Entity p;

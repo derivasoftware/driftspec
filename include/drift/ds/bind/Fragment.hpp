@@ -27,11 +27,12 @@ namespace bind {
 /// would be taken for the same (code-f3, 2026-12-18: accidental, about 1e-13 over a whole history). The file itself is
 /// compared exactly: a workspace keeps a file's parsed tree exactly while its text is byte for byte the same.
 ///
-/// It holds its own values, never the model's.
+/// It holds its own values, never the model's: what repeats as names in the run's store, the rest as text.
 class Fragment {
  public:
-  /// The fragment of `file`, empty until it binds: the file kept as its parsed tree, held weakly.
-  explicit Fragment(const drift::core::parse::ParsedFile& file);
+  /// The fragment of `file`, empty until it binds: the file kept as its parsed tree, held weakly; its names held in
+  /// `names`, the store of the run its models share (DS-1322).
+  Fragment(const drift::core::parse::ParsedFile& file, std::shared_ptr<model::Names> names);
 
   /// Before a read or a write of `id`: what the model holds of it, kept the first time the file touches it.
   void touched(const std::string& id, const model::Entity* now);
@@ -57,17 +58,26 @@ class Fragment {
 
  private:
   void wrote(WriteKind kind, std::size_t at);
+  Name heldName(const std::string& text) const;
+  WrittenPlace heldPlace(const drift::core::finding::Location& at) const;
+  drift::core::finding::Location place(const WrittenPlace& at) const;
+  std::string text(Name name) const;
+  WrittenEntity heldEntity(const model::Entity& entity) const;
+  model::Entity entity(const WrittenEntity& written) const;
 
-  std::weak_ptr<TSTree> tree_;                               ///< the file's parsed tree: the same one only while the text is the same
-  std::map<std::string, std::optional<std::size_t>> found_;  ///< by identity: none, or the entity's fingerprint as found
-  std::vector<std::pair<WriteKind, std::size_t>> order_;     ///< each write: what it was, and where its value is
-  std::vector<model::Entity> entities_;                      ///< declared and refined
+  std::shared_ptr<model::Names> names_;                   ///< the run's name store: what its names are held in
+  std::weak_ptr<TSTree> tree_;                            ///< the file's parsed tree: the same one only while the text is the same
+  std::map<Name, std::optional<std::size_t>> found_;      ///< by identity: none, or the entity's fingerprint as found
+  std::vector<std::pair<WriteKind, std::size_t>> order_;  ///< each write: what it was, and where its value is
+  std::vector<WrittenEntity> entities_;                   ///< declared and refined
   std::vector<WrittenRelation> relations_;
   std::vector<drift::core::finding::Finding> findings_;
   std::vector<WrittenField> fields_;  ///< annotated and added up
   std::vector<WrittenFormula> formulas_;
-  std::vector<std::string> names_;  ///< specs referred to unread, artefacts satisfied there
-  Notes notes_;
+  std::vector<Name> unread_;  ///< specs referred to unread, artefacts satisfied there
+  std::vector<WrittenReference> references_;
+  std::vector<WrittenMessage> messages_;
+  std::vector<WrittenEvent> events_;
 };
 
 }  // namespace bind

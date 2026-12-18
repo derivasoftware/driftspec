@@ -19,7 +19,7 @@ drift::core::parse::ParsedFile parsed(const std::string& text) {
 TEST(TestFragment, ItWritesAgainWhatTheFileWroteInItsOrder) {
   const drift::ds::model::Metamodel metamodel;
   const drift::core::parse::ParsedFile file = parsed("package a {\n}\n");
-  drift::ds::bind::Fragment fragment(file);
+  drift::ds::bind::Fragment fragment(file, std::make_shared<drift::ds::model::Names>());
   drift::ds::model::Entity a;
   a.id = "a";
   drift::ds::model::Entity b;
@@ -69,7 +69,7 @@ TEST(TestFragment, ItHoldsOnlyWhereTheTextAndWhatItFoundAreTheSame) {
   shop.id = "shop";
   shop.fields["language"] = "cpp";
   const drift::core::parse::ParsedFile file = parsed("package shop {\n}\n");
-  drift::ds::bind::Fragment fragment(file);
+  drift::ds::bind::Fragment fragment(file, std::make_shared<drift::ds::model::Names>());
   fragment.touched("shop", &shop);
   fragment.touched("new", nullptr);
   fragment.touched("shop", nullptr);  // touched again after the file wrote it: what it found first stays
@@ -102,7 +102,7 @@ TEST(TestFragment, ATreeFreedIsNotTheFile) {
   std::unique_ptr<drift::ds::bind::Fragment> fragment;
   {
     const drift::core::parse::ParsedFile gone = parsed("package a {\n}\n");
-    fragment = std::make_unique<drift::ds::bind::Fragment>(gone);
+    fragment = std::make_unique<drift::ds::bind::Fragment>(gone, std::make_shared<drift::ds::model::Names>());
   }
   EXPECT_FALSE(fragment->holds(parsed("package a {\n}\n"), model));
 }

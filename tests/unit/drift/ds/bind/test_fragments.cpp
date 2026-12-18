@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <memory>
 #include <utility>
 
 #include "drift/core/parse/Parser.hpp"
@@ -14,7 +15,7 @@ using Tops = std::map<std::string, std::vector<std::string>>;
 /// A fragment of a file, empty: what the cache hands on is whatever it is given.
 drift::ds::bind::Fragment fragmentOf(const std::string& path) {
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
-  return drift::ds::bind::Fragment(parser.parseText(path, "package p {\n}\n"));
+  return drift::ds::bind::Fragment(parser.parseText(path, "package p {\n}\n"), std::make_shared<drift::ds::model::Names>());
 }
 
 /// What a bind leaves is what the next takes (DS-1255); a file no longer read leaves none; the counts are the last
