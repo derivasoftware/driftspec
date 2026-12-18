@@ -35,7 +35,8 @@ void ArtefactBinder::bind(TSNode node, const BindContext& ctx) const {
   fields_.bind(node, ctx, e);
   const std::string title = ctx.reader.fieldText(node, Field::title);
   if (!title.empty()) e.fields["title"] = std::string(drift::core::text::trimWhitespace(title));  // the one-line form
-  ctx.declare(e);
+  const model::Kind kind = e.kind;
+  const model::Entity& declared = ctx.declare(std::move(e));  // the model takes it, not a copy (DS-1286)
   if (!owner.empty()) {
     // nesting gives the relation (R3): a verification verifies the requirement it is in,
     // a requirement refines the requirement it is in, anything else is about its owner
@@ -45,21 +46,21 @@ void ArtefactBinder::bind(TSNode node, const BindContext& ctx) const {
     // to the requirement or obeys the constraint (Owner, 2026-11-15; DS-217). In a box it gives its level
     const bool inDesign = ownerEntity && ownerEntity->kind != model::Kind::Package && ownerEntity->kind != model::Kind::Module &&
                           ownerEntity->kind != model::Kind::Requirement;
-    if (inDesign && e.kind == model::Kind::Requirement) {
-      ctx.relate({"satisfies", owner, e.id, loc, ""});
-    } else if (inDesign && e.kind == model::Kind::Constraint) {
-      ctx.relate({"constrained-by", owner, e.id, loc, ""});
+    if (inDesign && kind == model::Kind::Requirement) {
+      ctx.relate({"satisfies", owner, declared.id, loc, ""});
+    } else if (inDesign && kind == model::Kind::Constraint) {
+      ctx.relate({"constrained-by", owner, declared.id, loc, ""});
     } else {
       std::string relation = "about";
-      if (inRequirement && e.kind == model::Kind::Verification) relation = "verifies";
-      if (inRequirement && e.kind == model::Kind::Requirement) relation = "refines";
-      ctx.relate({relation, e.id, owner, loc, ""});
+      if (inRequirement && kind == model::Kind::Verification) relation = "verifies";
+      if (inRequirement && kind == model::Kind::Requirement) relation = "refines";
+      ctx.relate({relation, declared.id, owner, loc, ""});
     }
   }
   // a parent: field is kept as written: one representation per concept, nesting or @refines, and the field is
   // W-PARENT-IGNORED, generated from the driftspec domain (ArtefactChecks, DS-596)
-  annotations_.bind(node, ctx, e.id, scope);
-  ctx.within(scope, e.id).children(node);  // nested verifications and constraints
+  annotations_.bind(node, ctx, declared.id, scope);
+  ctx.within(scope, declared.id).children(node);  // nested verifications and constraints
 }
 
 }  // namespace bind

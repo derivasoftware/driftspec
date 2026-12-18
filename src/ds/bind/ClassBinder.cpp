@@ -28,8 +28,8 @@ void ClassBinder::declareOperator(const BindContext& ctx, const model::Entity& c
   op.scope = cls.id;
   op.location = location;
   op.fields["symbol"] = symbol;
-  ctx.declare(op);
-  ctx.relate({"contains", cls.id, op.id, location, ""});
+  const model::Entity& declared = ctx.declare(std::move(op));  // the model takes it, not a copy (DS-1286)
+  ctx.relate({"contains", cls.id, declared.id, location, ""});
 }
 
 void ClassBinder::bind(TSNode node, const BindContext& ctx) const {
@@ -86,7 +86,7 @@ void ClassBinder::bind(TSNode node, const BindContext& ctx) const {
 
   TSNode body = ctx.reader.child(node, Field::body);
   fields_.bind(body, ctx, e);
-  const model::Entity& declared = ctx.declare(e);
+  const model::Entity& declared = ctx.declare(std::move(e));
   if (!owner.empty()) ctx.relate({"contains", owner, declared.id, loc, ""});
   // a base is written as the code writes it (IFormat<scene::SceneDocument>) and kept so; its first name is what the
   // class inherits, and only when the design declares it: class Error : Exception is text, no arrow (DS-18)
@@ -100,7 +100,7 @@ void ClassBinder::bind(TSNode node, const BindContext& ctx) const {
     if (model::ArtefactName::matches(written)) {
       Reference ref{declared.id, written, scope, "inherits", model::Kind::Class, loc, "", {}};
       ref.soft = true;
-      ctx.refer(ref);
+      ctx.refer(std::move(ref));
       continue;
     }
     // a star selects many, in a diagram's include or a rule's range; a base is one class (DS-619, audit SIN-19): `: *`
@@ -133,12 +133,12 @@ void ClassBinder::bind(TSNode node, const BindContext& ctx) const {
                   "",
                   args};
     ref.soft = true;
-    ctx.refer(ref);
+    ctx.refer(std::move(ref));
   }
   for (const auto& b : bounds) {
     Reference bound{declared.id, b.second, scope, "bounded-by", model::Kind::Class, loc, "", {}};
     bound.soft = true;  // a bound nobody designs is text, as a base is
-    ctx.refer(bound);
+    ctx.refer(std::move(bound));
   }
   for (const auto& symbol : operators) declareOperator(ctx, declared, symbol, loc);
   if (ts_node_is_null(body)) return;

@@ -50,34 +50,35 @@ void StateBinder::bind(TSNode node, const BindContext& ctx) const {
          ts_node_is_null(guard) ? "" : std::string(drift::core::text::trimWhitespace(ctx.reader.fieldText(guard, Field::body))),
          ctx.reader.fieldText(t, Field::action), ctx.locationOf(t)});
   }
-  ctx.declare(e);
-  ctx.refer({e.id, entityName, scope, "behaviour-of", model::Kind::Class, loc, "", {}});
-  annotations_.bind(node, ctx, e.id, scope);
+  const model::Entity& declared = ctx.declare(std::move(e));  // the model takes it, not a copy (DS-1286)
+  ctx.refer({declared.id, entityName, scope, "behaviour-of", model::Kind::Class, loc, "", {}});
+  annotations_.bind(node, ctx, declared.id, scope);
   std::vector<std::string> finals;  // what every `final` line names, in order (DS-442)
   const uint32_t n = ts_node_named_child_count(node);
   for (uint32_t j = 0; j < n; ++j) {
     TSNode t = ts_node_named_child(node, j);
-    if (TreeReader::is(t, "initial")) ctx.annotate(e.id, "initial", ctx.reader.fieldText(t, Field::name));
+    if (TreeReader::is(t, "initial")) ctx.annotate(declared.id, "initial", ctx.reader.fieldText(t, Field::name));
     if (TreeReader::is(t, "final")) {
       for (TSNode name : ctx.reader.childrenNamed(t, Field::name)) finals.push_back(ctx.reader.textOf(name));
-      ctx.annotate(e.id, "final", join(finals, ", "));
+      ctx.annotate(declared.id, "final", join(finals, ", "));
     }
     if (TreeReader::is(t, "view")) {
       model::Entity v;
       v.kind = model::Kind::View;
       v.name = ctx.reader.fieldText(t, Field::name);
-      v.id = e.id + "::" + v.name;
-      v.scope = e.id;
+      v.id = declared.id + "::" + v.name;
+      v.scope = declared.id;
       v.location = ctx.locationOf(t);
       fields_.bind(t, ctx, v);
-      ctx.declare(v);
-      ctx.relate({"contains", e.id, v.id, v.location, ""});
-      annotations_.bind(t, ctx, v.id, scope);
+      const drift::core::finding::Location at = v.location;
+      const std::string& vertex = ctx.declare(std::move(v)).id;
+      ctx.relate({"contains", declared.id, vertex, at, ""});
+      annotations_.bind(t, ctx, vertex, scope);
     }
     if (!TreeReader::is(t, "transition")) continue;
-    ctx.noteEvent({e.id, entityName, scope, ctx.reader.fieldText(t, Field::event), false, ctx.locationOf(t)});
+    ctx.noteEvent({declared.id, entityName, scope, ctx.reader.fieldText(t, Field::event), false, ctx.locationOf(t)});
     const std::string action = ctx.reader.fieldText(t, Field::action);
-    if (!action.empty()) ctx.noteEvent({e.id, entityName, scope, action, true, ctx.locationOf(t)});
+    if (!action.empty()) ctx.noteEvent({declared.id, entityName, scope, action, true, ctx.locationOf(t)});
   }
 }
 

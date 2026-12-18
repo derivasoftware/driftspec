@@ -45,7 +45,7 @@ void ExtensionBinder::bind(TSNode node, const BindContext& ctx, const std::strin
     expected.location = loc;
     expected.expected = true;
     expected.flags.push_back("extension");
-    ctx.declare(expected);
+    ctx.declare(std::move(expected));
   }
   annotations_.bind(node, ctx, id, scope);
 }

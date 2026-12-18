@@ -43,6 +43,9 @@ std::unique_ptr<Workspace> History::readOf(const Files& files, const std::vector
     return std::make_unique<Workspace>(
         Workspace::madeFor(metamodel_, files, Output::Model, "", jobs_, specs.empty() ? "" : specs.front(), "", specs, names_));
   std::unique_ptr<Workspace> workspace = std::move(spare_);
+  // the fragments of the version read last go with it (DS-1255): with `line` that is the one held as before; else it
+  // is this one
+  if (before_) workspace->takeFragmentsOf(*before_);
   workspace->reload(files, false);
   return workspace;
 }

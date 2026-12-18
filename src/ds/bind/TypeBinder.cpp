@@ -89,7 +89,7 @@ std::string TypeBinder::bind(TSNode type, const BindContext& ctx, const std::str
     // the multiplicity is the one written (many, optional); an ownership without one holds one (DS-18)
     ref.multiplicity = isOwnership(relation) ? (multiplicity.empty() ? "1" : multiplicity) : "";
     ref.soft = true;
-    ctx.refer(ref);
+    ctx.refer(std::move(ref));
   }
   return text;
 }

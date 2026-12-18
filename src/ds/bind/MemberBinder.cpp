@@ -91,11 +91,18 @@ void MemberBinder::bind(TSNode m, const BindContext& ctx, const model::Entity& c
 
   if (member.kind == model::Kind::Operator && ctx.find(member.id)) {
     ctx.refine(member);  // declared by the header set: the body refines it
-  } else {
-    ctx.declare(member);
-    ctx.relate({"contains", cls.id, member.id, loc, ""});
+    bodies_.bind(m, ctx, member, scope);
+    return;
   }
-  bodies_.bind(m, ctx, member, scope);
+  // the model takes the member, not a copy (DS-1286); its body is bound on what it reads of it: kind, place, fields
+  model::Entity written;
+  written.kind = member.kind;
+  written.location = member.location;
+  written.fields = member.fields;
+  const model::Entity& declared = ctx.declare(std::move(member));
+  written.id = declared.id;
+  ctx.relate({"contains", cls.id, declared.id, loc, ""});
+  bodies_.bind(m, ctx, written, scope);
 }
 
 }  // namespace bind

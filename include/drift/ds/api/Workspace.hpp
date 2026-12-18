@@ -16,6 +16,7 @@
 #include "drift/core/parse/Parser.hpp"
 #include "drift/core/viewer/DeltaOverlay.hpp"
 #include "drift/ds/api/Comparison.hpp"
+#include "drift/ds/bind/Fragments.hpp"
 #include "drift/ds/check/Selection.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
@@ -67,6 +68,15 @@ class Workspace {
   /// taken when none is kept. Without it, nothing is printed and delta() is "null": a caller that never asks pays
   /// nothing. A workspace that checks only when a use case asks has no model at its reload and gives "null".
   void reload(const Files& files, bool delta = true);
+  /// Takes what `other` read last for its next reload (DS-1255): its fragments, moved and not copied, so two
+  /// workspaces read one after the other keep one set between them; and its parsed files, whose trees are shared, so
+  /// a file whose text is the same is the same tree its fragment was bound from.
+  void takeFragmentsOf(Workspace& other) {
+    if (other.fragments_.empty()) return;  // it holds none: handed on already, or it never bound
+    fragments_ = std::move(other.fragments_);
+    other.fragments_ = bind::Fragments();
+    parsed_ = other.parsed_;
+  }
   /// What the last reload changed, as JSON through driftcore's emit (drift::core::delta::ModelDelta); "null" when it
   /// printed nothing.
   const std::string& delta() const { return delta_; }
@@ -188,8 +198,9 @@ class Workspace {
   std::shared_ptr<const drift::core::exec::IExecutor> executor_ = drift::core::exec::ExecutorFactory::of();
   bool given_ = false;  ///< made for an output (the doors before DS-409): every reload checks what that output reads
   std::map<std::string, drift::core::parse::ParsedFile> parsed_;  ///< each file as it was last parsed, by its path
-  check::Selection selection_ = check::Selection::of({});         ///< the steps its model is checked with
-  bool stale_ = true;  ///< the files changed since its model was checked, or it was never checked
+  bind::Fragments fragments_;  ///< each file as it was last bound, beside its parse: written again while it reads the same (DS-1255)
+  check::Selection selection_ = check::Selection::of({});  ///< the steps its model is checked with
+  bool stale_ = true;                                      ///< the files changed since its model was checked, or it was never checked
   std::size_t loads_ = 0;
   std::shared_ptr<model::Names> names_ = std::make_shared<model::Names>();  ///< every model it builds keeps its names here (DS-1322)
   model::Model model_;
