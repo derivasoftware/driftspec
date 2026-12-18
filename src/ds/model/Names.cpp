@@ -57,7 +57,7 @@ Names::Id Names::intern(std::string_view text) {
     large_.emplace_back(new char[text.size()]);
     at = large_.back().get();
   } else {
-    if (room_ - used_ < text.size()) {
+    if (blocks_.empty() || room_ - used_ < text.size()) {  // none yet, the empty name included, or no room
       blocks_.emplace_back(new char[kBlock]);
       used_ = 0;
       room_ = kBlock;
