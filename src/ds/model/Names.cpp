@@ -10,12 +10,25 @@ namespace model {
 Names::Names() : slots_(64, 0), owner_(std::this_thread::get_id()) {}
 
 std::uint32_t Names::hash(std::string_view text) {
-  std::uint64_t h = 1469598103934665603ull;  // FNV-1a, then mixed: ids that share long prefixes spread
-  for (const char c : text) h = (h ^ static_cast<unsigned char>(c)) * 1099511628211ull;
+  // a word at a time, the length mixed in: ids are long and share their prefixes. An id is given in the order the
+  // names arrive, never by this hash, so what ds writes does not depend on it
+  constexpr std::uint64_t kOdd = 0x9E3779B97F4A7C15ull;
+  std::uint64_t h = kOdd ^ text.size();
+  const char* p = text.data();
+  std::size_t n = text.size();
+  for (; n >= 8; n -= 8, p += 8) {
+    std::uint64_t w;
+    std::memcpy(&w, p, 8);
+    h = (h ^ w) * kOdd;
+    h ^= h >> 29;
+  }
+  std::uint64_t tail = 0;
+  if (n) std::memcpy(&tail, p, n);
+  h = (h ^ tail ^ (std::uint64_t{n} << 56)) * kOdd;
   h ^= h >> 33;
-  h *= 0xff51afd7ed558ccdull;
+  h *= 0xFF51AFD7ED558CCDull;
   h ^= h >> 33;
-  return static_cast<std::uint32_t>(h);
+  return static_cast<std::uint32_t>(h ^ (h >> 32));
 }
 
 std::size_t Names::slotOf(std::string_view text, std::uint32_t h) const {
