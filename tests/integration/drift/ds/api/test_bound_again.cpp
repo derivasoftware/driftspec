@@ -26,10 +26,18 @@ class TestBoundAgain : public ::testing::Test {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::bind::Fragments fragments;
 
-  std::vector<drift::core::parse::ParsedFile> parsed(const Files& files) const {
+  std::map<std::string, drift::core::parse::ParsedFile> kept;  ///< as a workspace keeps them: parsed again only when changed
+
+  std::vector<drift::core::parse::ParsedFile> parsed(const Files& files) {
     drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+    std::map<std::string, drift::core::parse::ParsedFile> now;
+    for (const auto& [path, text] : files) {
+      const auto held = kept.find(path);
+      now[path] = held != kept.end() && held->second.text == text ? held->second : parser.parseText(path, text);
+    }
+    kept = now;
     std::vector<drift::core::parse::ParsedFile> out;
-    for (const auto& [path, text] : files) out.push_back(parser.parseText(path, text));
+    for (const auto& p : now) out.push_back(p.second);
     return out;
   }
 

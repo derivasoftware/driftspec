@@ -490,7 +490,7 @@ module ds {
 
     class Fragment {                         // what binding one file wrote, in order, and what it found of the model (DS-1255)
       @requirement REQ-00107-2
-      + Fragment(text: std::string)
+      + Fragment(file: driftcore@drift@core::parse::ParsedFile)   // kept as its parsed tree, held weakly
       + touched(id: std::string, now: model::Entity) -> void   // kept the first time the file touches it
       + declared(entity: model::Entity) -> void
       + related(relation: model::Relation) -> void
@@ -504,11 +504,10 @@ module ds {
       + notedReference(reference: Reference) -> void
       + notedMessage(message: Message) -> void
       + notedEvent(event: Event) -> void
-      + holds(text: std::string, model: model::Model) -> bool   // the same text, and every entity it touched held as it found it
+      + holds(file: driftcore@drift@core::parse::ParsedFile, model: model::Model) -> bool   // the same parsed tree, and every entity it touched held as found, by fingerprint
       + replay(model: model::Model, notes: Notes) -> void       // its writes, again, in their order
       - wrote(kind: WriteKind, at: std::size_t) -> void
-      - length_: std::size_t                 // the text's length
-      - text_: std::size_t                   // the text's hash
+      - tree_: std::weak_ptr<TSTree>         // the file's parsed tree: the same one only while its text is the same
       - found_: std::map<std::string, std::optional<std::size_t>>   // by identity: none, or the entity's fingerprint as found
       - owns many order_: std::vector<std::pair<WriteKind, std::size_t>>       // each write: what it was, where its value is
       - owns many entities_: std::vector<model::Entity>                         // declared and refined
@@ -543,8 +542,12 @@ module ds {
 
     // A file read the same, in the same specs, is written again from its fragment where the model holds every entity
     // the file touched as the file found it; else it is bound, and what it wrote and found kept (DS-1255).
+    // The assumption it rests on (code-f3, 2026-12-18): the file is compared exactly, as the same parsed tree, which a
+    // workspace keeps only while the text is byte for byte the same; an entity found is compared by its 64-bit
+    // fingerprint, so the model is the single pass's up to an accidental collision of that hash (about 1e-13 over a
+    // whole history; no adversary writes a local history to collide it).
     sequence Fragment::holds {
-      opt the text differs / changed {
+      opt it is another tree / changed {
         return false
       }
       loop each entity found {

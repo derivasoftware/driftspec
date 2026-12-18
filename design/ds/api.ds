@@ -383,7 +383,7 @@ module ds {
       - given_: bool                          // made for an output: every reload checks what it reads
       - owns many parsed_: std::map<std::string, driftcore@drift@core::parse::ParsedFile>  // each file as last parsed: a reload parses only what changed
       - owns fragments_: bind::Fragments      // each file as last bound, beside its parse: written again while it reads the same (DS-1255)
-      + takeFragmentsOf(other: Workspace) -> void {   // moved, not copied: two workspaces read one after the other keep one set (DS-1255)
+      + takeFragmentsOf(other: Workspace) -> void {   // its fragments moved and its parsed files shared: one set, and a file the same is the same tree (DS-1255)
         @requirement REQ-00107-2
       }
       - owns selection_: check::Selection     // the steps its model is checked with: all its use cases asked (DS-408)

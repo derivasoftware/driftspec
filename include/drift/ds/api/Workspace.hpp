@@ -68,12 +68,14 @@ class Workspace {
   /// taken when none is kept. Without it, nothing is printed and delta() is "null": a caller that never asks pays
   /// nothing. A workspace that checks only when a use case asks has no model at its reload and gives "null".
   void reload(const Files& files, bool delta = true);
-  /// Takes the fragments `other` bound with, moved and not copied, for its next reload (DS-1255): two workspaces read
-  /// one after the other keep one set between them.
+  /// Takes what `other` read last for its next reload (DS-1255): its fragments, moved and not copied, so two
+  /// workspaces read one after the other keep one set between them; and its parsed files, whose trees are shared, so
+  /// a file whose text is the same is the same tree its fragment was bound from.
   void takeFragmentsOf(Workspace& other) {
     if (other.fragments_.empty()) return;  // it holds none: handed on already, or it never bound
     fragments_ = std::move(other.fragments_);
     other.fragments_ = bind::Fragments();
+    parsed_ = other.parsed_;
   }
   /// What the last reload changed, as JSON through driftcore's emit (drift::core::delta::ModelDelta); "null" when it
   /// printed nothing.

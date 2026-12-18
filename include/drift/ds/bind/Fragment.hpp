@@ -3,11 +3,13 @@
 
 #include <cstddef>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include "drift/core/parse/Parser.hpp"
 #include "drift/ds/bind/Notes.hpp"
 #include "drift/ds/bind/Written.hpp"
 #include "drift/ds/model/Model.hpp"
@@ -18,15 +20,18 @@ namespace bind {
 
 /// What binding one file did, kept beside its parsed tree (DS-1255): every write it made into the model and the notes,
 /// in the order it made them, and what the model held of each entity the file touched before it wrote any. A later
-/// version whose file reads the same, in the same specs, and whose model holds those entities as they were found,
-/// writes the same: the binders are deterministic and read the model only through the bind context, which records
-/// here. So the fragment is written again in place of binding the file, and the model ends as the single pass leaves it.
+/// version whose file is the same parsed tree, in the same specs, and whose model holds those entities as they were
+/// found, writes the same: the binders are deterministic and read the model only through the bind context, which
+/// records here. So the fragment is written again in place of binding the file, and the model ends as the single pass
+/// leaves it, up to one assumption: an entity found is kept as its 64-bit fingerprint, so two that differ but share it
+/// would be taken for the same (code-f3, 2026-12-18: accidental, about 1e-13 over a whole history). The file itself is
+/// compared exactly: a workspace keeps a file's parsed tree exactly while its text is byte for byte the same.
 ///
 /// It holds its own values, never the model's.
 class Fragment {
  public:
-  /// The fragment of the file that reads `text`, empty until it binds: the text kept as its length and its hash.
-  explicit Fragment(const std::string& text);
+  /// The fragment of `file`, empty until it binds: the file kept as its parsed tree, held weakly.
+  explicit Fragment(const drift::core::parse::ParsedFile& file);
 
   /// Before a read or a write of `id`: what the model holds of it, kept the first time the file touches it.
   void touched(const std::string& id, const model::Entity* now);
@@ -44,17 +49,16 @@ class Fragment {
   void notedMessage(const Message& message);
   void notedEvent(const Event& event);
 
-  /// Whether writing this fragment into `model` is binding the file that reads `text` there: the same text, and every
-  /// entity the file touched held by the model as the file found it.
-  bool holds(const std::string& text, const model::Model& model) const;
+  /// Whether writing this fragment into `model` is binding `file` there: the same parsed tree, and every entity the
+  /// file touched held by the model as the file found it (by its fingerprint).
+  bool holds(const drift::core::parse::ParsedFile& file, const model::Model& model) const;
   /// Its writes, again, into `model` and `notes`, in their order.
   void replay(model::Model& model, Notes& notes) const;
 
  private:
   void wrote(WriteKind kind, std::size_t at);
 
-  std::size_t length_;                                       ///< the text's
-  std::size_t text_;                                         ///< its hash
+  std::weak_ptr<TSTree> tree_;                               ///< the file's parsed tree: the same one only while the text is the same
   std::map<std::string, std::optional<std::size_t>> found_;  ///< by identity: none, or the entity's fingerprint as found
   std::vector<std::pair<WriteKind, std::size_t>> order_;     ///< each write: what it was, and where its value is
   std::vector<model::Entity> entities_;                      ///< declared and refined

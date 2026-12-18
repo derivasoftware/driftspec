@@ -253,12 +253,12 @@ Bound Api::boundWith(const std::vector<drift::core::parse::ParsedFile>& files, c
     // written again where its fragment stands for binding it here, in the same place of the pass; else bound (DS-1255)
     const std::string spec = model.specs().specOf(parsed.path);
     std::optional<bind::Fragment> held = fragments->take(parsed.path, spec);
-    if (held && held->holds(parsed.text, model)) {
+    if (held && held->holds(parsed, model)) {
       binder.replay(*held);
       fragments->keep(parsed.path, spec, std::move(*held), true);
       continue;
     }
-    bind::Fragment made(parsed.text);
+    bind::Fragment made(parsed);
     binder.bind(parsed, &made);
     fragments->keep(parsed.path, spec, std::move(made), false);
   }

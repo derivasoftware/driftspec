@@ -1,13 +1,12 @@
 #include "drift/ds/bind/Fragment.hpp"
 
-#include <functional>
 #include <utility>
 
 namespace drift {
 namespace ds {
 namespace bind {
 
-Fragment::Fragment(const std::string& text) : length_(text.size()), text_(std::hash<std::string>{}(text)) {}
+Fragment::Fragment(const drift::core::parse::ParsedFile& file) : tree_(file.tree) {}
 
 void Fragment::touched(const std::string& id, const model::Entity* now) {
   if (found_.count(id)) return;  // found before this file wrote it: what it wrote since follows from what it found
@@ -76,8 +75,10 @@ void Fragment::notedEvent(const Event& event) {
   notes_.events.push_back(event);
 }
 
-bool Fragment::holds(const std::string& text, const model::Model& model) const {
-  if (text.size() != length_ || std::hash<std::string>{}(text) != text_) return false;
+bool Fragment::holds(const drift::core::parse::ParsedFile& file, const model::Model& model) const {
+  // the tree this fragment bound, still alive and the file's: a tree freed and another at its place is not it
+  const std::shared_ptr<TSTree> tree = tree_.lock();
+  if (!tree || tree != file.tree) return false;
   for (const auto& [id, was] : found_) {
     const model::Entity* now = model.find(id);
     if (!now != !was) return false;

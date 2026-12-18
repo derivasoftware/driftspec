@@ -64,7 +64,7 @@ TEST(TestBindContext, ItRecordsWhatItWritesAndWhatItFoundFirst) {
   drift::ds::model::Entity shop;
   shop.id = "shop";
   model.declare(shop);  // what another file bound before
-  drift::ds::bind::Fragment fragment("package p {\n}\n");
+  drift::ds::bind::Fragment fragment(file);
   const drift::ds::bind::BindContext ctx{model, notes, reader, metamodel, dispatch, "", "", &fragment};
   EXPECT_NE(ctx.find("shop"), nullptr);
   drift::ds::model::Entity p;
@@ -75,13 +75,13 @@ TEST(TestBindContext, ItRecordsWhatItWritesAndWhatItFoundFirst) {
   drift::ds::model::Model again{metamodel};
   again.declare(shop);
   drift::ds::bind::Notes againNotes;
-  ASSERT_TRUE(fragment.holds("package p {\n}\n", again));
+  ASSERT_TRUE(fragment.holds(file, again));
   fragment.replay(again, againNotes);
   ASSERT_NE(again.find("p"), nullptr);
   EXPECT_EQ(again.find("p")->fingerprint(), model.find("p")->fingerprint());
   // a model where what it found is not as it was: it does not hold
   drift::ds::model::Model other{metamodel};
-  EXPECT_FALSE(fragment.holds("package p {\n}\n", other)) << "it found shop declared";
+  EXPECT_FALSE(fragment.holds(file, other)) << "it found shop declared";
 }
 
 }  // namespace
