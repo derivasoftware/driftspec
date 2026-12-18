@@ -391,7 +391,7 @@ module ds {
       - delta_: std::string                   // what the last reload changed, as JSON, or "null"
       // loaded in the language it is given (DS-341), for every question unless it is loaded to draw one diagram (DS-376)
       // made for an output, the doors' until DS-409: checked at once with what that output reads
-      + static madeFor(metamodel: model::Metamodel, files: Files, output: Output, diagram: std::string, jobs: std::size_t, folder: std::string, question: std::string, specs: std::vector<std::string>, names: std::shared_ptr<model::Names>) -> Workspace {
+      + static madeFor(metamodel: model::Metamodel, files: Files, output: Output, diagram: std::string, jobs: std::size_t, folder: std::string, question: std::string, specs: std::vector<std::string>, names: std::shared_ptr<model::Names> = nullptr) -> Workspace {
         @requirement REQ-00522-1
         @requirement REQ-00906-1               // specs: the folders of the workspaces given, its own first
         // folder: every drawing names its files from it (REQ-00763-1)

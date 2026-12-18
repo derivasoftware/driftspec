@@ -26,8 +26,8 @@ class Names {
   static constexpr Id kNone = 0xFFFFFFFFu;  ///< no name: a text the store does not hold
 
   Names();
-  Names(const Names&) = delete;  ///< shared, never copied: a copy would leave every view pointing into the other
-  Names& operator=(const Names&) = delete;
+  Names(const Names& other) = delete;  ///< shared, never copied: a copy would leave every view pointing into the other
+  Names& operator=(const Names& other) = delete;
 
   /// Its id, adding it when new; `text` may be a view of a name it holds.
   Id intern(std::string_view text);

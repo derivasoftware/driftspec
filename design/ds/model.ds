@@ -1655,12 +1655,12 @@ module ds {
       never depends(c, driftspec@drift@ds::model::Indexed)
     }
 
-    class Names {                            // every name the models of one run keep, each once, at an address that never moves (DS-1322)
+    class Names <<=>> {                      // every name the models of one run keep, each once, at an address that never moves (DS-1322)
       @requirement REQ-00001-1
       @constraint CST-00030-1
       @constraint CST-00732-1                // single-threaded by contract: the store is the models', and one thread at a time asks a model
       + kNone: Id                             // no name: a text the store does not hold
-      + kBlock: std::size_t
+      - kBlock: std::size_t                   // a block of text; a longer name gets one of its own
       - many slots_: std::vector<std::uint32_t>   // text to id: an id plus one, 0 empty, under three quarters full
       - many hashes_: std::vector<std::uint32_t>
       - many texts_: std::vector<std::string_view>  // id to its text, in the blocks
@@ -1671,6 +1671,7 @@ module ds {
       - bytes_: std::size_t
       - owner_: std::thread::id               // the thread that made it: a debug build refuses any other
       + Names()
+      operator =(other: Names) -> Names       // neither copied nor assigned: shared, every view would point into the other
       + intern(text: std::string_view) -> Id  // its id, added when new
       + held(text: std::string_view) -> std::string_view   // the text it keeps for it, added when new: good for the store's life
       + find(text: std::string_view) -> Id    // its id, or none; adds nothing
