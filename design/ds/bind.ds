@@ -156,7 +156,7 @@ module ds {
       title: a binder and a part depend on the context they are given and never on the model itself, so every write of a file goes through its context
       @requirement REQ-00172-1
       for class c in driftspec@drift@ds::bind
-      where c != driftspec@drift@ds::bind::Binder, c != driftspec@drift@ds::bind::BindContext
+      where c != driftspec@drift@ds::bind::Binder, c != driftspec@drift@ds::bind::BindContext, c != driftspec@drift@ds::bind::Fragment, c != driftspec@drift@ds::bind::Fragments
       never depends(c, driftspec@drift@ds::model::Model)
     }
 
@@ -200,7 +200,10 @@ module ds {
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel     // what an annotation means, and which ones it knows (DS-341)
       + Binder(model: model::Model, metamodel: model::Metamodel)
-      + bind(file: driftcore@drift@core::parse::ParsedFile) -> void
+      + bind(file: driftcore@drift@core::parse::ParsedFile, record: Fragment) -> void   // with a fragment, what binding the file wrote and found is kept there (DS-1255)
+      + replay(fragment: Fragment) -> void {   // a file's fragment written again in place of binding it (DS-1255)
+        @requirement REQ-00107-2
+      }
       - owns notes_: Notes
       + notes() -> Notes
       + takeNotes() -> Notes                 // handed over when binding is done, moved and not copied (DS-885)
@@ -248,22 +251,52 @@ module ds {
       self -> ctx.children(node)
     }
 
-    // The context's writes are the model's (DS-355): each passes its argument on, so a binder holds no model.
+    // The context's writes are the model's (DS-355): each passes its argument on, so a binder holds no model. With a
+    // fragment to record into (DS-1255), each is kept there in its order, and an entity read or written is first
+    // touched: what the model held of it before the file wrote it is kept, the only way a binder reads the model.
     sequence BindContext::declare {
-      self -> model.declare(entity) -> declared
+      -> touch(entity.id)
+      opt a fragment records / recording {
+        self -> record_.declared(entity)
+      }
+      self -> model_.declare(entity) -> declared
       return declared
     }
 
     sequence BindContext::relate {
-      self -> model.relate(relation)
+      opt a fragment records / recording {
+        self -> record_.related(relation)
+      }
+      self -> model_.relate(relation)
     }
 
     sequence BindContext::annotate {
-      self -> model.annotate(id, key, value)
+      -> touch(id)
+      opt a fragment records / recording {
+        self -> record_.annotated(id, key, value)
+      }
+      self -> model_.annotate(id, key, value)
     }
 
     sequence BindContext::refine {
-      self -> model.refine(later)
+      -> touch(later.id)
+      opt a fragment records / recording {
+        self -> record_.refined(later)
+      }
+      self -> model_.refine(later)
+    }
+
+    sequence BindContext::find {
+      -> touch(id)
+      self -> model_.find(id) -> found
+      return found
+    }
+
+    sequence BindContext::touch {
+      opt a fragment records / recording {
+        self -> model_.find(id) -> now
+        self -> record_.touched(id, now)
+      }
     }
 
     // What an annotation means is the metamodel's (DS-341): the relation its word makes, and for a word it
@@ -390,9 +423,11 @@ module ds {
       @requirement REQ-00199-1
       @requirement REQ-00172-1
       @requirement REQ-00053-3
-      + BindContext(model: model::Model, notes: Notes, reader: driftcore@drift@core::parse::TreeReader, metamodel: model::Metamodel, dispatch: Dispatch, scope: std::string, owner: std::string)   // given whole (DS-424)
-      + refs model: model::Model
-      + refs notes: Notes
+      @requirement REQ-00107-2
+      + BindContext(model: model::Model, notes: Notes, reader: driftcore@drift@core::parse::TreeReader, metamodel: model::Metamodel, dispatch: Dispatch, scope: std::string, owner: std::string, record: Fragment)   // given whole (DS-424)
+      - refs model_: model::Model            // its own: a binder reads and writes it through the calls below (DS-1255)
+      - refs notes_: Notes
+      - refs record_: Fragment               // the fragment of the file being bound, or none (DS-1255)
       + refs reader: driftcore@drift@core::parse::TreeReader
       + scope: std::string
       + owner: std::string
@@ -419,6 +454,185 @@ module ds {
       }
       + noteMessage(message: Message) -> void
       + noteEvent(event: Event) -> void
+      + specs() -> model::Specs              // the specs the files are read in, the same for every file (REQ-00906-1)
+      + referUnread(spec: std::string) -> void   // a spec a name written points into, not read (REQ-00910-1)
+      - touch(id: std::string) -> void       // before an entity is read or written: what the model held of it, for the fragment (DS-1255)
+    }
+
+    // What binding a file wrote, kept beside its parsed tree to be written again while the file reads the same (DS-1255)
+    enum WriteKind {
+      @requirement REQ-00107-2
+      Declare, Relate, Report, Annotate, AddUp, Refine, State, ReferUnread, SatisfiedUnread, Reference, Message, Event
+    }
+
+    // Name: a fragment's name, model::Names::Id, its id in the run's name store (DS-1322): what repeats is held so
+    dataclass WrittenPlace {                 // where something is written, its file a name in the run's store (DS-1322)
+      @requirement REQ-00107-2
+      + file: Name
+      + line: int
+      + column: int
+      + endLine: int
+      + endColumn: int
+    }
+
+    dataclass WrittenParam {                 // a parameter as written: its name and type names, its default as text
+      @requirement REQ-00107-2
+      + name: Name
+      + type: Name
+      + defaultValue: std::string
+    }
+
+    dataclass WrittenEntity {                // an entity as a file declared or refined it: its names held, field values as text
+      @requirement REQ-00107-2
+      + kind: model::Kind
+      + id: Name
+      + name: Name
+      + scope: Name
+      + fields: std::vector<std::pair<Name, std::string>>   // by key, a value is reworded from version to version: kept as text
+      + flags: std::vector<Name>
+      + owns many params: std::vector<WrittenParam>
+      + args: std::vector<Name>
+      + owns many transitions: std::vector<model::WrittenTransition>
+      + owns many rules: std::vector<model::WrittenRule>
+      + owns location: WrittenPlace
+      + expected: bool
+    }
+
+    dataclass WrittenRelation {              // a relation as written, by its public fields: a fragment holds nothing of a model's own (DS-1284)
+      @requirement REQ-00107-2
+      + kind: Name
+      + from: Name
+      + to: Name
+      + owns location: WrittenPlace
+      + multiplicity: Name
+      + capture: bool
+    }
+
+    dataclass WrittenField {                 // a field written on an entity: annotated, or added up (DS-989)
+      @requirement REQ-00107-2
+      + id: Name
+      + key: Name
+      + value: std::string
+    }
+
+    dataclass WrittenFormula {               // what a rule, a definition or a table states, by its identity
+      @requirement REQ-00107-2
+      + id: std::string
+      + owns formula: driftcore@drift@core::rules::Formula
+    }
+
+    dataclass WrittenReference {             // a name written for the checker (Reference), its names held
+      @requirement REQ-00107-2
+      + from: Name
+      + target: Name
+      + scope: Name
+      + relation: Name
+      + expectedKind: model::Kind
+      + owns location: WrittenPlace
+      + multiplicity: Name
+      + args: std::vector<Name>
+      + soft: bool
+      + reversed: bool
+    }
+
+    dataclass WrittenMessage {               // a message of a behaviour (Message), its names held
+      @requirement REQ-00107-2
+      + sequence: Name
+      + message: Name
+      + to: Name
+      + op: Name
+      + argc: int
+      + owns location: WrittenPlace
+      + returns: bool
+    }
+
+    dataclass WrittenEvent {                 // an event or an action of a state machine (Event), its names held
+      @requirement REQ-00107-2
+      + state: Name
+      + entity: Name
+      + scope: Name
+      + event: Name
+      + action: bool
+      + owns location: WrittenPlace
+    }
+
+    class Fragment {                         // what binding one file wrote, in order, and what it found of the model (DS-1255)
+      @requirement REQ-00107-2
+      + Fragment(file: driftcore@drift@core::parse::ParsedFile, names: std::shared_ptr<model::Names>)   // kept as its parsed tree, held weakly; its names in the run's store
+      + touched(id: std::string, now: model::Entity) -> void   // kept the first time the file touches it
+      + declared(entity: model::Entity) -> void
+      + related(relation: model::Relation) -> void
+      + reported(finding: driftcore@drift@core::finding::Finding) -> void
+      + annotated(id: std::string, key: std::string, value: std::string) -> void
+      + addedUp(id: std::string, key: std::string, value: std::string) -> void
+      + refined(later: model::Entity) -> void
+      + stated(id: std::string, formula: driftcore@drift@core::rules::Formula) -> void
+      + referredUnread(spec: std::string) -> void
+      + satisfiedUnread(artefact: std::string) -> void
+      + notedReference(reference: Reference) -> void
+      + notedMessage(message: Message) -> void
+      + notedEvent(event: Event) -> void
+      + holds(file: driftcore@drift@core::parse::ParsedFile, model: model::Model) -> bool   // the same parsed tree, and every entity it touched held as found, by fingerprint
+      + replay(model: model::Model, notes: Notes) -> void       // its writes, again, in their order
+      - wrote(kind: WriteKind, at: std::size_t) -> void
+      - heldName(text: std::string) -> Name
+      - heldPlace(at: driftcore@drift@core::finding::Location) -> WrittenPlace
+      - place(at: WrittenPlace) -> driftcore@drift@core::finding::Location
+      - text(name: Name) -> std::string
+      - heldEntity(entity: model::Entity) -> WrittenEntity
+      - entity(written: WrittenEntity) -> model::Entity
+      - names_: std::shared_ptr<model::Names>   // the run's name store: what its names are held in (DS-1322)
+      - tree_: std::weak_ptr<TSTree>         // the file's parsed tree: the same one only while its text is the same
+      - found_: std::map<Name, std::optional<std::size_t>>   // by identity: none, or the entity's fingerprint as found
+      - owns many order_: std::vector<std::pair<WriteKind, std::size_t>>       // each write: what it was, where its value is
+      - owns many entities_: std::vector<WrittenEntity>                         // declared and refined
+      - owns many relations_: std::vector<WrittenRelation>
+      - owns many findings_: std::vector<driftcore@drift@core::finding::Finding>
+      - owns many fields_: std::vector<WrittenField>
+      - owns many formulas_: std::vector<WrittenFormula>
+      - unread_: std::vector<Name>      // specs referred to unread, artefacts satisfied there
+      - owns many references_: std::vector<WrittenReference>
+      - owns many messages_: std::vector<WrittenMessage>
+      - owns many events_: std::vector<WrittenEvent>
+    }
+
+    class Fragments {                        // each file's fragment as the last bind left it, by path (DS-1255)
+      @requirement REQ-00107-2
+      @requirement REQ-00906-1
+      + begin(specs: model::Specs) -> void   // what was left in other specs goes: names, folders, top packages written
+      + take(path: std::string, spec: std::string) -> std::optional<Fragment>   // none when the file was read in another spec
+      + keep(path: std::string, spec: std::string, fragment: Fragment, replayed: bool) -> void
+      + end() -> void
+      + replayed() -> std::size_t
+      + bound() -> std::size_t
+      + empty() -> bool                      // none held for the next bind
+      - names_: std::vector<std::string>     // the specs' names, as the last bind read them
+      - folders_: std::vector<std::string>
+      - written_: std::set<std::string>      // the top packages written
+      - specOf_: std::map<std::string, std::string>   // each file's spec, as the bind that left its fragment read it
+      - nextSpecOf_: std::map<std::string, std::string>
+      - owns many held_: std::map<std::string, Fragment>   // what the last bind left
+      - owns many next_: std::map<std::string, Fragment>   // what this one leaves
+      - replayed_: std::size_t
+      - bound_: std::size_t
+    }
+
+    // A file read the same, in the same specs, is written again from its fragment where the model holds every entity
+    // the file touched as the file found it; else it is bound, and what it wrote and found kept (DS-1255).
+    // The assumption it rests on (code-f3, 2026-12-18): the file is compared exactly, as the same parsed tree, which a
+    // workspace keeps only while the text is byte for byte the same; an entity found is compared by its 64-bit
+    // fingerprint, so the model is the single pass's up to an accidental collision of that hash (about 1e-13 over a
+    // whole history; no adversary writes a local history to collide it).
+    sequence Fragment::holds {
+      opt it is another tree / changed {
+        return false
+      }
+      loop each entity found {
+        opt the model holds it otherwise / moved {
+          return false
+        }
+      }
+      return true
     }
     class Notes {                            // what binding leaves for the checker, the only thing it reads of bind (DS-354)
       @requirement REQ-00053-3

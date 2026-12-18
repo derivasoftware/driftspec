@@ -449,3 +449,44 @@ TEST_F(TestModel, ModelsGivenOneStoreKeepTheirOwnRelations) {
 }
 
 }  // namespace
+
+namespace {
+
+/// An entity's fingerprint reads every member (DS-1255): the same entity gives the same number, and a change to any
+/// member, a parameter, a transition, a rule and its literals and where each is written among them, gives another.
+TEST(TestEntityFingerprint, AChangeToAnyMemberChangesIt) {
+  drift::ds::model::Entity a;
+  a.id = "p@m::C";
+  a.name = "C";
+  a.scope = "p@m";
+  a.fields["language"] = "cpp";
+  a.flags.push_back("abstract");
+  a.params.push_back({"x", "int", "0"});
+  a.args.push_back("y");
+  a.transitions.push_back({"Idle", "Busy", "go", "ready", "done", {"a.ds", 3, 1, 3, 9}});
+  a.rules.push_back({"Open", {{false, "door", "=", "open"}}, {"a.ds", 5, 1, 5, 9}});
+  a.location = {"a.ds", 1, 1, 1, 9};
+  EXPECT_EQ(a.fingerprint(), drift::ds::model::Entity(a).fingerprint());
+  const std::vector<void (*)(drift::ds::model::Entity&)> changes = {
+      [](drift::ds::model::Entity& e) { e.kind = drift::ds::model::Kind::Module; },
+      [](drift::ds::model::Entity& e) { e.name = "D"; },
+      [](drift::ds::model::Entity& e) { e.scope = "p"; },
+      [](drift::ds::model::Entity& e) { e.fields["language"] = "go"; },
+      [](drift::ds::model::Entity& e) { e.flags.push_back("static"); },
+      [](drift::ds::model::Entity& e) { e.params[0].defaultValue = "1"; },
+      [](drift::ds::model::Entity& e) { e.args.clear(); },
+      [](drift::ds::model::Entity& e) { e.transitions[0].guard = "set"; },
+      [](drift::ds::model::Entity& e) { e.transitions[0].location.endColumn = 10; },
+      [](drift::ds::model::Entity& e) { e.rules[0].literals[0].negated = true; },
+      [](drift::ds::model::Entity& e) { e.rules[0].location.line = 6; },
+      [](drift::ds::model::Entity& e) { e.location.file = "b.ds"; },
+      [](drift::ds::model::Entity& e) { e.expected = true; },
+  };
+  for (std::size_t i = 0; i < changes.size(); ++i) {
+    drift::ds::model::Entity b = a;
+    changes[i](b);
+    EXPECT_NE(a.fingerprint(), b.fingerprint()) << "change " << i;
+  }
+}
+
+}  // namespace

@@ -112,6 +112,11 @@ struct Entity {
   drift::core::finding::Location location;
   bool expected = false;  ///< referenced somewhere but declared nowhere
 
+  /// The entity in one number, read from every member above (DS-1255): two that differ in any member differ here but
+  /// by a 64-bit collision. What a binder found of an entity is kept as this, not as a copy. A member added above is
+  /// added to it.
+  std::size_t fingerprint() const;
+
   bool has(const std::string& flag) const;
   /// The parameters a call must pass: those written with no default (DS-333).
   int required() const;

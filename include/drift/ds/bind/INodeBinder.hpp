@@ -10,7 +10,7 @@ namespace drift {
 namespace ds {
 namespace bind {
 
-struct BindContext;
+class BindContext;
 
 /// What binds one construct of the language (DS-355): the kinds of node it takes, and how one of them is declared into
 /// the model. A binder keeps nothing between nodes; it writes only through the context it is given.

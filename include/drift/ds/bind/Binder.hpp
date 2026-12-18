@@ -14,6 +14,7 @@
 #include "drift/ds/bind/ExtensionBinder.hpp"
 #include "drift/ds/bind/FieldBinder.hpp"
 #include "drift/ds/bind/FormulaBinder.hpp"
+#include "drift/ds/bind/Fragment.hpp"
 #include "drift/ds/bind/INodeBinder.hpp"
 #include "drift/ds/bind/MemberBinder.hpp"
 #include "drift/ds/bind/MemberBodyBinder.hpp"
@@ -36,7 +37,10 @@ class Binder {
   /// Binds into `model`, reading the language from `metamodel` (DS-341): what an annotation means, which ones it knows.
   Binder(model::Model& model, const model::Metamodel& metamodel);
   Binder(const Binder&) = delete;  // the binders hold the parts it owns, and the table points at the binders
-  void bind(const drift::core::parse::ParsedFile& file);
+  /// Binds `file`; with a fragment to record into, keeps there what binding it wrote and found (DS-1255).
+  void bind(const drift::core::parse::ParsedFile& file, Fragment* record = nullptr);
+  /// Writes `fragment` again in place of binding its file: what binding it wrote, in the same order (DS-1255).
+  void replay(const Fragment& fragment);
 
   /// What binding leaves for the checker (DS-354): the checker reads this, never the binder.
   const Notes& notes() const { return notes_; }

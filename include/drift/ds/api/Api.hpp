@@ -8,6 +8,7 @@
 
 #include "drift/core/parse/Parser.hpp"
 #include "drift/ds/api/Workspace.hpp"
+#include "drift/ds/bind/Fragments.hpp"
 #include "drift/ds/bind/Notes.hpp"
 #include "drift/ds/check/Selection.hpp"
 #include "drift/ds/model/Metamodel.hpp"
@@ -52,6 +53,10 @@ class Api {
   /// of the check run yet. `specs` are the folders of the workspaces given, the reader's own first: with two or more,
   /// each is a spec, its artefacts spec:ID (REQ-00906-1, REQ-00907-1).
   Bound bound(const std::vector<drift::core::parse::ParsedFile>& files, const std::vector<std::string>& specs = {}) const;
+  /// The same, writing each file again from the fragment `fragments` holds of it where that stands for binding it,
+  /// and leaving there each file's fragment for the next (DS-1255): the model is the single pass's.
+  Bound bound(const std::vector<drift::core::parse::ParsedFile>& files, const std::vector<std::string>& specs,
+              bind::Fragments& fragments) const;
   /// The second half: the model checked with the steps chosen, what only echoes a broken file withdrawn, the findings
   /// in file and line order. load is bound, then checked with the steps its output reads.
   model::Model checked(Bound bound, const check::Selection& selection) const;
@@ -85,6 +90,9 @@ class Api {
   static bool breaksSyntax(const drift::core::parse::ParsedFile& file);
 
  private:
+  /// What bound and bound with fragments share: `fragments` is none when nothing is kept.
+  Bound boundWith(const std::vector<drift::core::parse::ParsedFile>& files, const std::vector<std::string>& specs,
+                  bind::Fragments* fragments) const;
   /// The block a file leaves open, read from its indentation (CST-00007-1, DS-304, DS-477).
   static Unclosed unclosedBlock(const std::string& text);
   /// The most blocks a file may nest, one inside the other (the Owner, 2026-12-04); our own files nest 8 at most.

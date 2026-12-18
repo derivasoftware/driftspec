@@ -184,10 +184,21 @@ std::vector<std::string> Api::topPackagesOf(const drift::core::parse::ParsedFile
 bool Api::breaksSyntax(const drift::core::parse::ParsedFile& file) { return file.hasSyntaxErrors || tooDeepAt(file) > 0; }
 
 Bound Api::bound(const std::vector<drift::core::parse::ParsedFile>& files, const std::vector<std::string>& specs) const {
+  return boundWith(files, specs, nullptr);
+}
+
+Bound Api::bound(const std::vector<drift::core::parse::ParsedFile>& files, const std::vector<std::string>& specs,
+                 bind::Fragments& fragments) const {
+  return boundWith(files, specs, &fragments);
+}
+
+Bound Api::boundWith(const std::vector<drift::core::parse::ParsedFile>& files, const std::vector<std::string>& specs,
+                     bind::Fragments* fragments) const {
   model::Model model(metamodel_, names_);
   std::map<std::string, std::vector<std::string>> tops;
   for (const auto& parsed : files) tops[parsed.path] = topPackagesOf(parsed);
   model.readFrom(model::Specs::of(specs, tops));
+  if (fragments) fragments->begin(model.specs());
   bind::Binder binder(model, metamodel_);
   std::set<std::string> broken;
   for (const auto& parsed : files) {
@@ -235,8 +246,23 @@ Bound Api::bound(const std::vector<drift::core::parse::ParsedFile>& files, const
                                       {parsed.path, deep, 1}));
       continue;
     }
-    binder.bind(parsed);  // a file that is not UTF-8 has the empty tree: nothing of it is bound
+    if (!fragments) {
+      binder.bind(parsed);  // a file that is not UTF-8 has the empty tree: nothing of it is bound
+      continue;
+    }
+    // written again where its fragment stands for binding it here, in the same place of the pass; else bound (DS-1255)
+    const std::string spec = model.specs().specOf(parsed.path);
+    std::optional<bind::Fragment> held = fragments->take(parsed.path, spec);
+    if (held && held->holds(parsed, model)) {
+      binder.replay(*held);
+      fragments->keep(parsed.path, spec, std::move(*held), true);
+      continue;
+    }
+    bind::Fragment made(parsed, model.sharedNames());
+    binder.bind(parsed, &made);
+    fragments->keep(parsed.path, spec, std::move(made), false);
   }
+  if (fragments) fragments->end();
   return {std::move(model), binder.takeNotes(), std::move(broken)};  // the binder ends here: its notes move (DS-885)
 }
 

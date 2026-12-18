@@ -1431,6 +1431,19 @@ module ds {
       }
       + field(key: std::string) -> std::string
       + number(key: std::string, out_number: int) -> bool   // a field written as a whole number an int holds; no number otherwise, never an abort (DS-337)
+      + fingerprint() -> std::size_t {       // the entity in one number, from every member: what a binder found is kept as this (DS-1255)
+        @requirement REQ-00107-2
+      }
+    }
+
+    class Fingerprint {                      // values mixed one after another into one number: what an entity found is kept as (DS-1255)
+      @requirement REQ-00107-2
+      + Fingerprint(seed: std::size_t)
+      + add(value: std::size_t) -> void      // one value more, after the ones before it
+      + addText(text: std::string) -> void   // a text, as its hash
+      + addPlace(at: driftcore@drift@core::finding::Location) -> void   // its file, then line, column, end line, end column
+      + value() -> std::size_t
+      - hash_: std::size_t
     }
 
     sequence Entity::has {
