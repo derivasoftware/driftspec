@@ -424,6 +424,13 @@ if(MSVC)
   target_link_options(ds PRIVATE /STACK:536870912) # the 512 MB the work gets on
                                                    # POSIX (DS-283)
 endif()
+# Start-up (DS-1233): with libstdc++ shared, the dynamic loader spent 2.09M of a
+# 3.93M-instruction start binding its symbols, on every run however small the
+# workspace. Linked in, start-up is 2.10M and the loader 0.38M. GCC on Linux
+# only: AppleClang and MSVC link their own runtime and take neither flag.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  target_link_options(ds PRIVATE -static-libstdc++ -static-libgcc)
+endif()
 
 # ---- unit and integration tests: one executable per directory of tests
 # (DS-473), test_<level>_<path>, e.g. tests/unit/drift/ds/model ->
@@ -432,6 +439,15 @@ endif()
 # executable per file; 245 executables linked the whole engine each, and linking
 # them cost more than their tests. ----
 enable_testing()
+# a build that drops the start-up link options (DS-1233) is caught: ds needs no
+# shared libstdc++ or libgcc_s
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  add_test(
+    NAME ds_links_its_cxx_runtime_in
+    COMMAND
+      sh -c
+      "! readelf -d \"$<TARGET_FILE:ds>\" | grep -qE 'libstdc\\+\\+|libgcc_s'")
+endif()
 # directories whose files keep an executable each: tests/unit/drift/ds/parse,
 # where test_parser.cpp and test_queries.cpp each define their own fixture class
 # TestParser, which gtest refuses in one executable (DS-473, the Owner's choice)
