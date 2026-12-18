@@ -99,10 +99,11 @@ void SequenceBinder::bindSteps(const BindContext& ctx, TSNode node, const model:
       m.args = args;
       m.fields["argc"] = std::to_string(argc);
       m.name = TreeReader::is(c, "return") ? "return" : TreeReader::is(c, "fail") ? "fail" : m.fields["to"] + "." + m.fields["op"];
-      ctx.declare(m);
-      ctx.relate({"contains", current.empty() ? sequenceId : current, m.id, loc, ""});
+      std::string target = m.field("to"), op = m.field("op");     // read, not added: the model keeps the fields written
+      const std::string& message = ctx.declare(std::move(m)).id;  // the model takes it, not a copy (DS-1286)
+      ctx.relate({"contains", current.empty() ? sequenceId : current, message, loc, ""});
       ctx.noteMessage(
-          {sequenceId, m.id, m.fields["to"], m.fields["op"], argc, loc, TreeReader::is(c, "return") || TreeReader::is(c, "fail")});
+          {sequenceId, message, std::move(target), std::move(op), argc, loc, TreeReader::is(c, "return") || TreeReader::is(c, "fail")});
       ++out_order;
     } else if (TreeReader::is(c, "loop") || TreeReader::is(c, "alt") || TreeReader::is(c, "opt") || TreeReader::is(c, "attempt") ||
                TreeReader::is(c, "handler") || TreeReader::is(c, "group")) {
@@ -118,10 +119,10 @@ void SequenceBinder::bindSteps(const BindContext& ctx, TSNode node, const model:
       const std::string scenario = ctx.reader.fieldText(c, Field::scenario);
       if (!scenario.empty() && !TreeReader::is(c, "alt")) f.fields["scenario"] = scenario;  // an alt's sides name their own
       fields_.bind(c, ctx, f);  // the fields written in its body, a note among them (REQ-00032-2): kept, never dropped
-      ctx.declare(f);
-      ctx.relate({"contains", current.empty() ? sequenceId : current, f.id, loc, ""});
+      const std::string& frame = ctx.declare(std::move(f)).id;  // the model takes it, not a copy (DS-1286)
+      ctx.relate({"contains", current.empty() ? sequenceId : current, frame, loc, ""});
       // an alt holds its first side as a branch; the else, when written, opens the second
-      const std::string inside = TreeReader::is(c, "alt") ? branch(ctx, c, sequenceId, f.id, 0, "branch", "", scenario) : f.id;
+      const std::string inside = TreeReader::is(c, "alt") ? branch(ctx, c, sequenceId, frame, 0, "branch", "", scenario) : frame;
       bindSteps(ctx, c, *ctx.find(sequenceId), inside, out_order, out_frames);
     } else if (TreeReader::is(c, "ref")) {
       // another story told here, closed: the story it names and the lifelines it stands over, holding no step (DDEV-1701)
@@ -141,8 +142,7 @@ void SequenceBinder::bindSteps(const BindContext& ctx, TSNode node, const model:
         if (field && std::string(field) == "over") over.push_back(std::string(ctx.reader.textOf(ts_node_named_child(c, j))));
       }
       f.fields["over"] = join(over, ", ");
-      ctx.declare(f);
-      ctx.relate({"contains", current.empty() ? sequenceId : current, f.id, loc, ""});
+      ctx.relate({"contains", current.empty() ? sequenceId : current, ctx.declare(std::move(f)).id, loc, ""});
     }
   }
 }
@@ -158,9 +158,10 @@ std::string SequenceBinder::branch(const BindContext& ctx, TSNode at, const std:
   b.fields["kind"] = "branch";
   if (!condition.empty()) b.fields["condition"] = condition;  // an else if's own; the first side's is the alt's
   if (!scenario.empty()) b.fields["scenario"] = scenario;
-  ctx.declare(b);
-  ctx.relate({"contains", alt, b.id, b.location, ""});
-  return b.id;
+  const drift::core::finding::Location written = b.location;
+  const std::string& branchId = ctx.declare(std::move(b)).id;  // the model takes it, not a copy (DS-1286)
+  ctx.relate({"contains", alt, branchId, written, ""});
+  return branchId;
 }
 
 void SequenceBinder::bind(TSNode c, const BindContext& ctx) const {
@@ -185,7 +186,7 @@ void SequenceBinder::bind(TSNode c, const BindContext& ctx) const {
   e.fields["subject"] = subject;
   if (!scenario.empty()) e.fields["scenario"] = scenario;
   fields_.bind(c, ctx, e);
-  const model::Entity& declared = ctx.declare(e);
+  const model::Entity& declared = ctx.declare(std::move(e));
   if (!owner.empty()) ctx.relate({"contains", owner, declared.id, loc, ""});
   ctx.refer({declared.id, subject, scope, "behaviour-of", model::Kind::Class, loc, "", {}});
   annotations_.bind(c, ctx, declared.id, scope);

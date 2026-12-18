@@ -27,9 +27,8 @@ void DiagramBinder::bind(TSNode node, const BindContext& ctx) const {
   e.id = model::Identity::ofDiagram(e.name).text();
   e.location = loc;
   fields_.bind(node, ctx, e);
-  formulas_.bind(node, ctx, e);  // a table's rows and columns (DS-268)
-  ctx.declare(e);
-  bindSteps(node, ctx, e);
+  formulas_.bind(node, ctx, e);                     // a table's rows and columns (DS-268)
+  bindSteps(node, ctx, ctx.declare(std::move(e)));  // the model takes it, not a copy (DS-1286)
 }
 
 // a walkthrough's steps, each its own entity in the order written, named by its place (DS-468): what it shows and
@@ -60,7 +59,7 @@ void DiagramBinder::bindSteps(TSNode node, const BindContext& ctx, const model::
       if (written.empty()) return;
       bind::Reference r{step.id, written, "", relation, expected, step.location, "", {}};
       r.soft = true;  // what names nothing is told by the walkthrough's check, not the linker (DS-469)
-      ctx.refer(r);
+      ctx.refer(std::move(r));
     };
     if (!step.field("show").empty()) refer(model::Identity::ofDiagram(step.field("show")).text(), "shows", model::Kind::Diagram);
     for (const auto& id : drift::core::text::splitTrimmed(step.field("focus"), ',')) refer(id, "focuses", model::Kind::Class);

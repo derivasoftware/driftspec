@@ -21,7 +21,7 @@ void DeploymentBinder::bind(TSNode node, const BindContext& ctx) const {
   e.scope = scope;
   e.location = ctx.locationOf(node);
   fields_.bind(node, ctx, e);
-  const model::Entity& declared = ctx.declare(e);
+  const model::Entity& declared = ctx.declare(std::move(e));
   if (!owner.empty()) ctx.relate({"contains", owner, declared.id, declared.location, ""});
   annotations_.bind(node, ctx, declared.id, declared.id);  // @contains: what it holds from elsewhere
   ctx.within(declared.id, declared.id).children(node);     // what it nests: modules and deployments

@@ -29,9 +29,9 @@ void InterfaceBinder::bind(TSNode node, const BindContext& ctx) const {
   e.scope = scope;
   e.location = loc;
   fields_.bind(node, ctx, e);
-  ctx.declare(e);
-  if (!owner.empty()) ctx.relate({"exposes", owner, e.id, loc, ""});
-  annotations_.bind(node, ctx, e.id, scope);
+  const model::Entity& declared = ctx.declare(std::move(e));  // the model takes it, not a copy (DS-1286)
+  if (!owner.empty()) ctx.relate({"exposes", owner, declared.id, loc, ""});
+  annotations_.bind(node, ctx, declared.id, scope);
   const Overloads overloads(ctx.reader, node);  // read once for every operation (DS-928)
   const uint32_t n = ts_node_named_child_count(node);
   for (uint32_t j = 0; j < n; ++j) {
@@ -40,18 +40,19 @@ void InterfaceBinder::bind(TSNode node, const BindContext& ctx) const {
     model::Entity o;
     o.kind = model::Kind::Operation;
     o.name = ctx.reader.fieldText(op, Field::name);
-    o.id = SignatureBinder::identityOf(ctx.reader, op, e.id + "::" + o.name, overloads);  // an overload carries its types (DS-455)
-    o.scope = e.id;
+    o.id = SignatureBinder::identityOf(ctx.reader, op, declared.id + "::" + o.name, overloads);  // an overload carries its types (DS-455)
+    o.scope = declared.id;
     o.location = ctx.locationOf(op);
     signatures_.bind(op, ctx, o, scope, {});
     fields_.bind(op, ctx, o);
-    ctx.declare(o);
-    ctx.relate({"contains", e.id, o.id, o.location, ""});
+    const drift::core::finding::Location at = o.location;
+    const model::Entity& operation = ctx.declare(std::move(o));
+    ctx.relate({"contains", declared.id, operation.id, at, ""});
     const std::string realised = ctx.reader.fieldText(op, Field::realises);  // operation greet(...) : UC-00001-1
     if (!realised.empty())  // the use case it realises: an artefact link, resolved and pinned (DS-116)
       ctx.refer(
-          {o.id, std::string(drift::core::text::trimWhitespace(realised)), scope, "realises", model::Kind::UseCase, o.location, "", {}});
-    annotations_.bind(op, ctx, o.id, scope);
+          {operation.id, std::string(drift::core::text::trimWhitespace(realised)), scope, "realises", model::Kind::UseCase, at, "", {}});
+    annotations_.bind(op, ctx, operation.id, scope);
   }
 }
 
