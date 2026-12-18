@@ -184,7 +184,7 @@ std::vector<std::string> Api::topPackagesOf(const drift::core::parse::ParsedFile
 bool Api::breaksSyntax(const drift::core::parse::ParsedFile& file) { return file.hasSyntaxErrors || tooDeepAt(file) > 0; }
 
 Bound Api::bound(const std::vector<drift::core::parse::ParsedFile>& files, const std::vector<std::string>& specs) const {
-  model::Model model(metamodel_);
+  model::Model model(metamodel_, names_);
   std::map<std::string, std::vector<std::string>> tops;
   for (const auto& parsed : files) tops[parsed.path] = topPackagesOf(parsed);
   model.readFrom(model::Specs::of(specs, tops));

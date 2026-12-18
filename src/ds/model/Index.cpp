@@ -12,8 +12,8 @@ namespace ds {
 namespace model {
 
 std::uint32_t Index::first(const RelationChains& table, const std::string& key) const {
-  const auto name = model_.indexed_.names.find(key);  // a key no relation names is no name, and no list
-  return name == drift::core::memory::Strings::none() ? RelationChains::kEnd : table.first(name);
+  const auto name = model_.names_->find(key);  // a key no relation names may be no name, and has no list
+  return name == Names::kNone ? RelationChains::kEnd : table.first(name);
 }
 
 std::vector<std::size_t> Index::positions(const RelationChains& table, const std::string& key) const {

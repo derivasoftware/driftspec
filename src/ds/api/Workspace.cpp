@@ -25,8 +25,9 @@ namespace api {
 
 Workspace Workspace::madeFor(const model::Metamodel& metamodel, const Files& files, Output output, const std::string& diagram,
                              std::size_t jobs, const std::string& folder, const std::string& question,
-                             const std::vector<std::string>& specs) {
+                             const std::vector<std::string>& specs, std::shared_ptr<model::Names> names) {
   Workspace made{service::UseCaseFactory(metamodel)};
+  if (names) made.names_ = std::move(names);                                    // before the first model is bound (DS-1322)
   if (jobs > 1) made.executor_ = drift::core::exec::ExecutorFactory::of(jobs);  // -jN, asked for
   made.output_ = output;
   made.diagram_ = diagram;
@@ -53,7 +54,7 @@ void Workspace::reload(const Files& files, bool delta) {
   stale_ = true;
   if (!given_) return;  // loaded when a use case asks, for what it needs (DS-408)
   // made for an output: checked now, with the steps that output reads, as the Api loads it (DS-376, DS-420)
-  Api api(metamodel_);
+  Api api(metamodel_, names_);
   Bound bound = api.bound(this->files(), specs_);
   selection_ = Api::stepsFor(output_, bound.model, diagram_, question_);
   model_ = api.checked(std::move(bound), selection_);
@@ -179,7 +180,7 @@ service::Outcome Workspace::run(const std::string& name, const service::Request&
 
 void Workspace::prepare(const std::string& name, const service::Request& request) {
   const std::unique_ptr<service::IUseCase> use = useCases_.of(name);
-  const Api api(metamodel_);
+  const Api api(metamodel_, names_);
   if (stale_) {  // bound once: what the use case reads of the bound model says what is checked
     Bound bound = api.bound(files(), specs_);
     selection_ = selection_.joined(use->needs(bound.model, request));
@@ -217,7 +218,7 @@ std::string Workspace::exportModel() const {
   return sink->result();
 }
 
-std::string Workspace::report() const { return Api(metamodel_).report(model_); }
+std::string Workspace::report() const { return Api(metamodel_, names_).report(model_); }
 
 std::string Workspace::find(const std::string& id) const {
   const auto sink = drift::core::emit::SinkFactory::json(false);

@@ -41,7 +41,7 @@ std::unique_ptr<Workspace> History::readOf(const Files& files, const std::vector
   // not parsed again (DS-1247)
   if (!spare_)
     return std::make_unique<Workspace>(
-        Workspace::madeFor(metamodel_, files, Output::Model, "", jobs_, specs.empty() ? "" : specs.front(), "", specs));
+        Workspace::madeFor(metamodel_, files, Output::Model, "", jobs_, specs.empty() ? "" : specs.front(), "", specs, names_));
   std::unique_ptr<Workspace> workspace = std::move(spare_);
   workspace->reload(files, false);
   return workspace;

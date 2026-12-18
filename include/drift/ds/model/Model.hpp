@@ -20,6 +20,7 @@
 #include "drift/ds/model/EntityLookup.hpp"
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/Index.hpp"
+#include "drift/ds/model/Names.hpp"
 #include "drift/ds/model/Relation.hpp"
 #include "drift/ds/model/Severity.hpp"
 #include "drift/ds/model/Specs.hpp"
@@ -128,7 +129,13 @@ struct Entity {
 /// it is given, which outlives it (DS-341).
 class Model {
  public:
-  explicit Model(const Metamodel& metamodel) : metamodel_(&metamodel) {}
+  /// `names`, when given, is the store the models of one run share (DS-1322); else the model makes its own.
+  explicit Model(const Metamodel& metamodel, std::shared_ptr<Names> names = nullptr)
+      : metamodel_(&metamodel), names_(names ? std::move(names) : std::make_shared<Names>()) {}
+  /// Every name its relations keep, each once at an address that never moves; shared with its copies and with the
+  /// other models of its run, and open to any part of ds that would hold a name the same way (DS-1322).
+  Names& names() const { return *names_; }
+  const std::shared_ptr<Names>& sharedNames() const { return names_; }
   /// The specs it is read from (REQ-00906-1), set before anything is bound: what an artefact written in a file is.
   void readFrom(Specs specs) { specs_ = std::move(specs); }
   const Specs& specs() const { return specs_; }
@@ -239,6 +246,7 @@ class Model {
   /// Never null: a model is always written in one. Its own, for what it declares, relates, renames and covers; a
   /// reader of the model is handed the metamodel by whoever holds it (DS-351).
   const Metamodel* metamodel_;
+  std::shared_ptr<Names> names_;  ///< never null; a copy of the model shares it (DS-1322)
   std::map<std::string, Entity> entities_;
   mutable EntityLookup lookup_;  ///< entities_ by identity in constant time; a const question builds it (DS-703)
   std::vector<Relation> relations_;

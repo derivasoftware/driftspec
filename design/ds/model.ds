@@ -1456,7 +1456,6 @@ module ds {
       @requirement REQ-00001-1
       @constraint CST-00008-3
       @constraint CST-00732-1
-      + names: drift::core::memory::Strings   // every identity a relation leaves or reaches, and every kind, interned once (DS-1256)
       + owns from: RelationChains            // the relations that leave an identity, in the order stated
       + owns to: RelationChains              // the relations that reach it
       + owns kind: RelationChains            // the relations of one kind
@@ -1656,6 +1655,38 @@ module ds {
       never depends(c, driftspec@drift@ds::model::Indexed)
     }
 
+    class Names <<=>> {                      // every name the models of one run keep, each once, at an address that never moves (DS-1322)
+      @requirement REQ-00001-1
+      @constraint CST-00030-1
+      @constraint CST-00732-1                // single-threaded by contract: the store is the models', and one thread at a time asks a model
+      // -jN puts two things on executor threads and neither reaches a model: Parser::parseAll (file texts, tree-sitter),
+      // and the delta Ladder's match and side, over FactBases FactsExport filled on the calling thread, with MatchHints
+      // that copied what it reads from the models when added. A debug build refuses any use from another thread.
+      + kNone: Id                             // no name: a text the store does not hold
+      - kBlock: std::size_t                   // a block of text; a longer name gets one of its own
+      - many slots_: std::vector<std::uint32_t>   // text to id: an id plus one, 0 empty, under three quarters full
+      - many hashes_: std::vector<std::uint32_t>
+      - many texts_: std::vector<std::string_view>  // id to its text, in the blocks
+      - many blocks_: std::vector<std::unique_ptr<char[]>>   // the text, in blocks that never move
+      - many large_: std::vector<std::unique_ptr<char[]>>    // a long name, each in a block of its own
+      - used_: std::size_t
+      - room_: std::size_t
+      - bytes_: std::size_t
+      - owner_: std::thread::id               // the thread that made it: a debug build refuses any other
+      + Names()
+      operator =(other: Names) -> Names       // neither copied nor assigned: shared, every view would point into the other
+      + intern(text: std::string_view) -> Id  // its id, added when new
+      + held(text: std::string_view) -> std::string_view   // the text it keeps for it, added when new: good for the store's life
+      + find(text: std::string_view) -> Id    // its id, or none; adds nothing
+      + text(id: Id) -> std::string_view      // never moves
+      + size() -> std::size_t
+      + bytes() -> std::size_t
+      - owned() -> void                       // refused in a debug build from another thread than its own
+      - static hash(text: std::string_view) -> std::uint32_t
+      - slotOf(text: std::string_view, h: std::uint32_t) -> std::size_t
+      - grow() -> void
+    }
+
     class RelationChains {                   // the relations of each key threaded through their positions: a key's first and last, each position's next (DS-1256)
       @requirement REQ-00001-1
       @constraint CST-00030-1
@@ -1831,6 +1862,7 @@ module ds {
       - speaks_: std::map<std::string, std::set<std::string>>      // what each rule's ranges cover (DS-271)
       - owns many tables_: std::map<std::string, driftcore@drift@core::rules::Tabulated>
       - owns indexed_: Indexed
+      - shares names_: std::shared_ptr<Names>   // never null; its copies and the other models of its run share it (DS-1322)
       - relationsMoved_: std::size_t           // how many times the relations or their positions moved; a range checks it in a debug build (DS-1258)
       - owns lookup_: EntityLookup              // entities_ by identity in constant time (DS-703)
       - owns specs_: Specs                      // the specs it was read from (REQ-00906-1)
@@ -1839,7 +1871,9 @@ module ds {
       - many failuresUnknown_: std::set<std::string>   // the operations whose escaping failures are not all known
       - many satisfiedUnread_: std::set<std::string>   // the artefacts a link names a realiser for in a spec not read
       - owns derived_: Derived                  // what readers worked out, dropped on an entity or relation change, never copied or moved (DS-926)
-      + Model(metamodel: Metamodel)
+      + Model(metamodel: Metamodel, names: std::shared_ptr<Names>)   // the store of its run when given, else its own (DS-1322)
+      + names() -> Names                      // every name its relations keep, once, where it never moves; open to any part of ds that would hold a name so
+      + sharedNames() -> std::shared_ptr<Names>
       + readFrom(specs: Specs) -> void {     // set before anything is bound: what an artefact written in a file is
         @requirement REQ-00906-1
       }

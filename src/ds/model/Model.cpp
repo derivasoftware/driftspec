@@ -94,8 +94,8 @@ const Entity& Model::declare(Entity entity) {
   if (existing.fields.empty() && !entity.fields.empty()) {
     existing.location = entity.location;
     // what holds it holds it where it is: the containment moves with it
-    const auto name = indexed_.names.find(existing.id);
-    if (name != drift::core::memory::Strings::none())
+    const auto name = names_->find(existing.id);
+    if (name != Names::kNone)
       for (std::uint32_t at = indexed_.to.first(name); at != RelationChains::kEnd; at = indexed_.to.after(at))
         if (relations_[at].kind == "contains") relations_[at].location = entity.location;
   }
@@ -168,9 +168,10 @@ void Model::relate(Relation relation) {
 
 void Model::link(const Relation& relation, std::uint32_t position) {
   // each end and the kind named once, interned; the position joins each one's list (DS-1256)
-  indexed_.from.link(indexed_.names.intern(relation.from), position);
-  indexed_.to.link(indexed_.names.intern(relation.to), position);
-  indexed_.kind.link(indexed_.names.intern(relation.kind), position);
+  // each end and the kind by its id in the model's names, which hold them already (DS-1322)
+  indexed_.from.link(names_->intern(relation.from), position);
+  indexed_.to.link(names_->intern(relation.to), position);
+  indexed_.kind.link(names_->intern(relation.kind), position);
 }
 
 void Model::indexEntity(const Entity& entity, bool enters) {
