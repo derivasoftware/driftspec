@@ -426,4 +426,26 @@ TEST_F(TestModel, ADuplicateOfAnotherKindSaysWhatTheFirstWasWithItsArticle) {
   EXPECT_NE(model.findings()[1].message.find(", as a class)"), std::string::npos) << model.findings()[1].message;
 }
 
+TEST_F(TestModel, ACopySharesItsNames) {
+  // the drawing is a copy (DS-1116): it keeps its names in the same store as the design (DS-1322)
+  model.relate({"uses", "p@m::A", "p@m::B", {}, ""});
+  const Model drawing = model;
+  EXPECT_EQ(&drawing.names(), &model.names());
+  EXPECT_EQ(model.sharedNames().use_count(), 2);
+}
+
+TEST_F(TestModel, ModelsGivenOneStoreKeepTheirOwnRelations) {
+  // a history's versions share their names; each still answers only what it relates (DS-1322)
+  const auto names = std::make_shared<drift::ds::model::Names>();
+  Model first(metamodel, names), second(metamodel, names);
+  first.relate({"uses", "p@m::A", "p@m::B", {}, ""});
+  second.relate({"owns", "p@m::C", "p@m::A", {}, "1"});
+  EXPECT_EQ(&first.names(), &second.names());
+  EXPECT_NE(names->find("p@m::B"), drift::ds::model::Names::kNone);
+  EXPECT_TRUE(second.index().relationsFrom("p@m::A").empty());  // the store holds A; second relates nothing from it
+  EXPECT_EQ(first.index().from("p@m::A").size(), 1u);
+  EXPECT_EQ(second.index().to("p@m::A").size(), 1u);
+  EXPECT_TRUE(first.index().relationsTo("p@m::A").empty());
+}
+
 }  // namespace

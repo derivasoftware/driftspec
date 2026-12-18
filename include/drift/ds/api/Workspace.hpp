@@ -50,10 +50,11 @@ class Workspace {
   /// every drawing names each file from there (REQ-00763-1); "" when the files were named by the caller. Made for the
   /// answers of one `question`, about `diagram` as its subject, it checks only what that question reads (DS-932).
   /// `specs` are the folders of the workspaces its files were read from, its own first: with two or more, each is a
-  /// spec (REQ-00906-1).
+  /// spec (REQ-00906-1). `names`, when given, is the store its models share with others: a history's (DS-1322).
   static Workspace madeFor(const model::Metamodel& metamodel, const Files& files, Output output = Output::Model,
                            const std::string& diagram = "", std::size_t jobs = 1, const std::string& folder = "",
-                           const std::string& question = "", const std::vector<std::string>& specs = {});
+                           const std::string& question = "", const std::vector<std::string>& specs = {},
+                           std::shared_ptr<model::Names> names = nullptr);
   /// A workspace that lives as long as its caller (DS-408): made by aggregating the use cases it serves (the factory,
   /// one reference to the metamodel, kept as it is given) and through them the metamodel, which outlives it; it holds
   /// no design until reload gives it files, and loads what each use case it runs needs.
@@ -190,6 +191,7 @@ class Workspace {
   check::Selection selection_ = check::Selection::of({});         ///< the steps its model is checked with
   bool stale_ = true;  ///< the files changed since its model was checked, or it was never checked
   std::size_t loads_ = 0;
+  std::shared_ptr<model::Names> names_ = std::make_shared<model::Names>();  ///< every model it builds keeps its names here (DS-1322)
   model::Model model_;
   std::optional<drift::core::delta::Print> print_;  ///< the model as the last reload printed it (DS-1036)
   std::string delta_ = "null";

@@ -84,7 +84,9 @@ class History {
   std::vector<Tick> ticks_;
   bool line_ = false;
   std::unique_ptr<Workspace> before_;  ///< the version before, with `line`: what the next step is read against
-  std::unique_ptr<Workspace> spare_;   ///< a workspace read before and no longer held: the next version is read over it
+  /// every version's models keep their names here, once: a name the next version reads again is not kept again (DS-1322)
+  std::shared_ptr<model::Names> names_ = std::make_shared<model::Names>();
+  std::unique_ptr<Workspace> spare_;  ///< a workspace read before and no longer held: the next version is read over it
   std::unique_ptr<drift::core::facts::FactBase> beforeFacts_;   ///< the version before as facts (DS-1246, DS-1280)
   std::unique_ptr<drift::core::delta::LadderSide> beforeSide_;  ///< the version before as the ladder reads it (DS-1280)
   std::unique_ptr<drift::core::delta::Print> beforePrint_;      ///< with `line`: the version before printed (DS-1246)

@@ -38,7 +38,9 @@ struct Unclosed {
 
 class Api {
  public:
-  explicit Api(const model::Metamodel& metamodel) : metamodel_(metamodel) {}
+  /// `names`, when given, is the store every model it binds shares (DS-1322); else each model makes its own.
+  explicit Api(const model::Metamodel& metamodel, std::shared_ptr<model::Names> names = nullptr)
+      : metamodel_(metamodel), names_(std::move(names)) {}
   /// The findings of the workspace, then its counts: what `ds check --json` prints, built by report.
   std::string check(const Files& files) const;
   /// The files parsed, bound and checked, findings in file and line order: how every caller loads a
@@ -100,6 +102,7 @@ class Api {
                                                                       const std::string& text);
 
   const model::Metamodel& metamodel_;
+  std::shared_ptr<model::Names> names_;  ///< what the models it binds keep their names in; null: each its own
 };
 
 }  // namespace api

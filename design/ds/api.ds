@@ -385,12 +385,13 @@ module ds {
       - owns selection_: check::Selection     // the steps its model is checked with: all its use cases asked (DS-408)
       - stale_: bool
       - loads_: std::size_t
+      - shares names_: std::shared_ptr<model::Names>   // every model it builds keeps its names here (DS-1322)
       - owns model_: model::Model
       - print_: std::optional<driftcore@drift@core::delta::Print>   // the checked model printed, to diff the next one against (DS-1036)
       - delta_: std::string                   // what the last reload changed, as JSON, or "null"
       // loaded in the language it is given (DS-341), for every question unless it is loaded to draw one diagram (DS-376)
       // made for an output, the doors' until DS-409: checked at once with what that output reads
-      + static madeFor(metamodel: model::Metamodel, files: Files, output: Output, diagram: std::string, jobs: std::size_t, folder: std::string, question: std::string, specs: std::vector<std::string>) -> Workspace {
+      + static madeFor(metamodel: model::Metamodel, files: Files, output: Output, diagram: std::string, jobs: std::size_t, folder: std::string, question: std::string, specs: std::vector<std::string>, names: std::shared_ptr<model::Names>) -> Workspace {
         @requirement REQ-00522-1
         @requirement REQ-00906-1               // specs: the folders of the workspaces given, its own first
         // folder: every drawing names its files from it (REQ-00763-1)
@@ -493,6 +494,7 @@ module ds {
       - line_: bool                              // whether each step keeps its LineStep (DS-1153)
       - owns before_: std::unique_ptr<Workspace> // the version before, what the next step is read against
       - owns spare_: std::unique_ptr<Workspace>  // read before and no longer held: the next version is read over it (DS-1247)
+      - shares names_: std::shared_ptr<model::Names>   // every version's models keep their names here, once (DS-1322)
       - owns beforeFacts_: std::unique_ptr<driftcore@drift@core::facts::FactBase>   // the version before as facts, kept for the next step (DS-1246); held for the timeline too (DS-1280)
       - owns beforeSide_: std::unique_ptr<driftcore@drift@core::delta::LadderSide>   // the version before as the ladder reads it, built once, handed to the next step (DS-1280)
       - owns beforePrint_: std::unique_ptr<driftcore@drift@core::delta::Print>     // with line: the version before printed (DS-1246)
@@ -815,7 +817,8 @@ module ds {
       @interface engine                      // the class the binary interface is linked against
       @requirement REQ-00085-2
       - refs metamodel_: model::Metamodel
-      + Api(metamodel: model::Metamodel)
+      - shares names_: std::shared_ptr<model::Names>   // what the models it binds keep their names in; none: each its own (DS-1322)
+      + Api(metamodel: model::Metamodel, names: std::shared_ptr<model::Names>)
       + check(files: Files) -> std::string
       + load(files: std::vector<driftcore@drift@core::parse::ParsedFile>, output: Output, diagram: std::string) -> model::Model {
         @requirement REQ-00167-1

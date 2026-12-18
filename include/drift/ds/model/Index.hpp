@@ -10,7 +10,6 @@
 #include <utility>
 #include <vector>
 
-#include "drift/core/memory/Strings.hpp"
 #include "drift/ds/model/DeclaredNames.hpp"
 #include "drift/ds/model/RelationChains.hpp"
 #include "drift/ds/model/RelationRange.hpp"
@@ -26,13 +25,12 @@ class Model;
 /// the declared revisions of each artefact; and what holds what, as a tree. The model keeps it in
 /// step with every declare, relate and rename; nothing here is a fact of its own.
 struct Indexed {
-  // Each relation's ends and kind as interned names, the relations of each threaded through their positions: relating
-  // one interns three names and links three positions, with no map node, key or list of its own (DS-1256).
-  drift::core::memory::Strings names;  ///< every identity a relation leaves or reaches, and every relation kind
-  RelationChains from;                 ///< the relations that leave an identity, in the order stated
-  RelationChains to;                   ///< the relations that reach it
-  RelationChains kind;                 ///< the relations of one kind
-  DeclaredNames declared;              ///< what each scope declares, an artefact's revisions, a package's classes and enums by name
+  // The relations of each end and each kind threaded through their positions, by the name's id in the model's Names:
+  // relating one links three positions, with no map node, key or list of its own (DS-1256, DS-1322).
+  RelationChains from;     ///< the relations that leave an identity, in the order stated
+  RelationChains to;       ///< the relations that reach it
+  RelationChains kind;     ///< the relations of one kind
+  DeclaredNames declared;  ///< what each scope declares, an artefact's revisions, a package's classes and enums by name
   // what holds what, asked only by identity: hashed, as ids share long prefixes a sorted map compares again and again
   // (DS-1236)
   std::unordered_map<std::string, std::string> parent;                 ///< what holds each entity
