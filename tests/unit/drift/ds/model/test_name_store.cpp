@@ -11,12 +11,12 @@ namespace {
 using drift::ds::model::Names;
 
 /// Every name the models of one run keep, each once, where it never moves (DS-1322).
-class TestNames : public ::testing::Test {
+class TestNameStore : public ::testing::Test {
  protected:
   Names names;
 };
 
-TEST_F(TestNames, ANameIsKeptOnceUnderOneId) {
+TEST_F(TestNameStore, ANameIsKeptOnceUnderOneId) {
   const Names::Id a = names.intern("p@m::A");
   EXPECT_EQ(names.intern(std::string("p@m::A")), a);
   EXPECT_NE(names.intern("p@m::B"), a);
@@ -24,14 +24,14 @@ TEST_F(TestNames, ANameIsKeptOnceUnderOneId) {
   EXPECT_EQ(names.text(a), "p@m::A");
 }
 
-TEST_F(TestNames, FindAddsNothing) {
+TEST_F(TestNameStore, FindAddsNothing) {
   EXPECT_EQ(names.find("p@m::A"), Names::kNone);
   EXPECT_EQ(names.size(), 0u);
   const Names::Id a = names.intern("p@m::A");
   EXPECT_EQ(names.find("p@m::A"), a);
 }
 
-TEST_F(TestNames, ItsTextNeverMovesWhateverIsAddedAfter) {
+TEST_F(TestNameStore, ItsTextNeverMovesWhateverIsAddedAfter) {
   const std::string_view kept = names.held("app@core::Engine");
   const char* where = kept.data();
   for (int i = 0; i < 100000; ++i) names.intern("p@m::Class" + std::to_string(i));  // blocks added, the table grown
@@ -40,7 +40,7 @@ TEST_F(TestNames, ItsTextNeverMovesWhateverIsAddedAfter) {
   EXPECT_EQ(names.find("p@m::Class99999"), names.intern("p@m::Class99999"));
 }
 
-TEST_F(TestNames, ALongNameIsKeptWholeInABlockOfItsOwn) {
+TEST_F(TestNameStore, ALongNameIsKeptWholeInABlockOfItsOwn) {
   const std::string longName(40000, 'x');
   const std::string_view before = names.held("p@m::A");
   const std::string_view kept = names.held(longName);
@@ -50,20 +50,20 @@ TEST_F(TestNames, ALongNameIsKeptWholeInABlockOfItsOwn) {
   EXPECT_EQ(names.bytes(), longName.size() + 12);
 }
 
-TEST_F(TestNames, AViewOfANameItHoldsInternsAsThatName) {
+TEST_F(TestNameStore, AViewOfANameItHoldsInternsAsThatName) {
   const std::string_view kept = names.held("p@m::A");
   EXPECT_EQ(names.intern(kept), names.find("p@m::A"));
   EXPECT_EQ(names.size(), 1u);
 }
 
-TEST_F(TestNames, TheEmptyNameIsAName) {
+TEST_F(TestNameStore, TheEmptyNameIsAName) {
   const Names::Id none = names.intern("");
   EXPECT_EQ(names.text(none), "");
   EXPECT_EQ(names.find(""), none);
 }
 
 #ifndef NDEBUG
-TEST_F(TestNames, AnotherThreadIsRefusedInADebugBuild) {
+TEST_F(TestNameStore, AnotherThreadIsRefusedInADebugBuild) {
   // single-threaded by contract (CST-00732-1): a server that asked from another thread fails here, not in a race
   bool refused = false;
   std::thread other([&] {
