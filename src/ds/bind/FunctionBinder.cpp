@@ -35,9 +35,15 @@ void FunctionBinder::bind(TSNode node, const BindContext& ctx) const {
       TypeBinder::params(ctx.reader, ctx.reader.child(node, Field::params));  // a templated function (DS-18)
   if (!own.empty()) e.fields["template"] = join(own, ", ");
   signatures_.bind(node, ctx, e, scope, own);
-  ctx.declare(e);
-  if (!owner.empty()) ctx.relate({"contains", owner, e.id, e.location, ""});
-  bodies_.bind(node, ctx, e, scope);  // annotations, rules and nested artefacts, as a method's
+  // the model takes the function, not a copy (DS-1286); its body is bound on what it reads of it: kind, place, fields
+  model::Entity written;
+  written.kind = e.kind;
+  written.location = e.location;
+  written.fields = e.fields;
+  const model::Entity& declared = ctx.declare(std::move(e));
+  written.id = declared.id;
+  if (!owner.empty()) ctx.relate({"contains", owner, declared.id, written.location, ""});
+  bodies_.bind(node, ctx, written, scope);  // annotations, rules and nested artefacts, as a method's
 }
 
 }  // namespace bind

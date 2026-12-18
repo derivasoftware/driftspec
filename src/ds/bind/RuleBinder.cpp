@@ -34,9 +34,9 @@ void RuleBinder::bind(TSNode node, const BindContext& ctx) const {
   e.location = loc;
   fields_.bind(node, ctx, e);
   formulas_.bind(node, ctx, e);
-  ctx.declare(e);
-  if (!owner.empty()) ctx.relate({"contains", owner, e.id, loc, ""});
-  annotations_.bind(node, ctx, e.id, scope);
+  const model::Entity& declared = ctx.declare(std::move(e));  // the model takes it, not a copy (DS-1286)
+  if (!owner.empty()) ctx.relate({"contains", owner, declared.id, loc, ""});
+  annotations_.bind(node, ctx, declared.id, scope);
 }
 
 }  // namespace bind
