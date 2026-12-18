@@ -19,7 +19,11 @@ namespace model {
 ///
 /// Single-threaded by contract (CST-00732-1): one thread at a time asks a model, and the store is the models'. A debug
 /// build refuses any use from a thread other than the one that made it, so a server or a language service that asks
-/// models from another thread fails a test instead of racing.
+/// models from another thread fails a test instead of racing. -jN puts two things on executor threads, and neither
+/// reaches a model: Parser::parseAll parses file texts with tree-sitter (Workspace::parse, History::add), and the delta
+/// Ladder (match, side) works on FactBases that FactsExport filled on the calling thread, with MatchHints that copied
+/// what it reads from the models into maps of its own when added. The models, and so the store, stay on the thread
+/// that binds and checks them.
 class Names {
  public:
   using Id = std::uint32_t;
