@@ -9,48 +9,39 @@
 #include <system_error>
 #include <utility>
 
+#include "drift/ds/model/Fingerprint.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 
 namespace drift {
 namespace ds {
 namespace model {
 
-namespace {
-/// One value more into a fingerprint, after the ones before it.
-void mix(std::size_t& out_hash, std::size_t value) { out_hash ^= value + 0x9e3779b97f4a7c15ULL + (out_hash << 6) + (out_hash >> 2); }
-void mixText(std::size_t& out_hash, const std::string& text) { mix(out_hash, std::hash<std::string>{}(text)); }
-void mixPlace(std::size_t& out_hash, const drift::core::finding::Location& at) {
-  mixText(out_hash, at.file);
-  for (const int n : {at.line, at.column, at.endLine, at.endColumn}) mix(out_hash, static_cast<std::size_t>(n));
-}
-}  // namespace
-
 std::size_t Entity::fingerprint() const {
-  std::size_t h = static_cast<std::size_t>(kind);
-  for (const std::string* text : {&id, &name, &scope}) mixText(h, *text);
-  mix(h, fields.size());
-  for (const auto& [key, value] : fields) mixText(h, key), mixText(h, value);
-  mix(h, flags.size());
-  for (const auto& flag : flags) mixText(h, flag);
-  mix(h, params.size());
-  for (const auto& p : params) mixText(h, p.name), mixText(h, p.type), mixText(h, p.defaultValue);
-  mix(h, args.size());
-  for (const auto& a : args) mixText(h, a);
-  mix(h, transitions.size());
+  Fingerprint h(static_cast<std::size_t>(kind));
+  for (const std::string* text : {&id, &name, &scope}) h.addText(*text);
+  h.add(fields.size());
+  for (const auto& [key, value] : fields) h.addText(key), h.addText(value);
+  h.add(flags.size());
+  for (const auto& flag : flags) h.addText(flag);
+  h.add(params.size());
+  for (const auto& p : params) h.addText(p.name), h.addText(p.type), h.addText(p.defaultValue);
+  h.add(args.size());
+  for (const auto& a : args) h.addText(a);
+  h.add(transitions.size());
   for (const auto& t : transitions) {
-    for (const std::string* text : {&t.from, &t.to, &t.event, &t.guard, &t.action}) mixText(h, *text);
-    mixPlace(h, t.location);
+    for (const std::string* text : {&t.from, &t.to, &t.event, &t.guard, &t.action}) h.addText(*text);
+    h.addPlace(t.location);
   }
-  mix(h, rules.size());
+  h.add(rules.size());
   for (const auto& r : rules) {
-    mixText(h, r.state);
-    mix(h, r.literals.size());
-    for (const auto& l : r.literals) mix(h, l.negated ? 1 : 0), mixText(h, l.left), mixText(h, l.op), mixText(h, l.right);
-    mixPlace(h, r.location);
+    h.addText(r.state);
+    h.add(r.literals.size());
+    for (const auto& l : r.literals) h.add(l.negated ? 1 : 0), h.addText(l.left), h.addText(l.op), h.addText(l.right);
+    h.addPlace(r.location);
   }
-  mixPlace(h, location);
-  mix(h, expected ? 1 : 0);
-  return h;
+  h.addPlace(location);
+  h.add(expected ? 1 : 0);
+  return h.value();
 }
 
 bool Entity::has(const std::string& flag) const {
