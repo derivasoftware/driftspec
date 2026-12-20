@@ -166,7 +166,7 @@ endif()
 # at the change's commit until driftcore tags it at its merge, then at the tag's.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  4b5028853736becf7a76441611004053ff72c595)
+  9cb0e82e392ad2f21928c4ca05e0df6a7f490575)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
