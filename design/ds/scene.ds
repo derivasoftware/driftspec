@@ -292,7 +292,7 @@ module ds {
     requirement REQ-01739-1 {
       tags: render, scene
       status: approved
-      @refines REQ-01730-1
+      @refines REQ-01730-2
       title: The scene shall declare ds's words to driftcore with their roles, give each box its role and tags and each row its parts, so driftcore composes every row's label as ds writes it
       text:
         ds declares each kind of its metamodel with its role, the category the metamodel gives it (DS-427) and, for a
