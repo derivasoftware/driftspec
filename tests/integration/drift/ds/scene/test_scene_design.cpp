@@ -111,9 +111,12 @@ TEST_F(TestSceneOfTheDesign, ThePageOfTheDesignCarriesEveryNodeAndNothingClosesI
   const std::string scene = packedIn(page);
   for (const auto& n : nodes) EXPECT_NE(scene.find("\"" + n.id + "\""), std::string::npos) << n.id;
   EXPECT_EQ(page.find("</script>"), page.rfind("</script>"));  // the scene inside never ends the viewer's script
-  // REQ-00075-7: what the tool adds to a scene is bounded, the scene grows with the design it draws
-  // the core's placer travels packed beside the scene, a resource of its own and not the tool's (DS-1349, DS-1348)
-  EXPECT_LT(page.size() - packOf(page).size() - packOf(page, "const PLACER='").size(), 112u * 1024u);
+  // REQ-00075-8: what the tool adds to a scene is bounded, the scene grows with the design it draws; the core's placer
+  // travels packed beside the scene, a resource of its own, bounded on its own and not counted as the tool's (DS-1351)
+  const std::string placer = packOf(page, "const PLACER='");
+  EXPECT_FALSE(placer.empty());
+  EXPECT_LT(page.size() - packOf(page).size() - placer.size(), 112u * 1024u);
+  EXPECT_LT(placer.size(), 96u * 1024u);
   EXPECT_LT(packOf(page).size(), 128u * nodes.size());  // each node with its relations, artefacts and behaviours
 }
 
