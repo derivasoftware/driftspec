@@ -11,18 +11,16 @@ namespace drift {
 namespace ds {
 namespace scene {
 
-/// Where every box goes (REQ-00069-2): each package, module, interface, unit and row placed inside
-/// its parent, once, with and without private members; the base document the layers draw over.
+/// The base document the layers draw over (REQ-00069-2): each package, module, interface, unit and row with its
+/// measures, in ds's order of reading, and ds's placement profile; driftcore places every box from them, with and
+/// without private members (REQ-01730-2). ds places none (DS-1348).
 class Layout {
  public:
-  /// Places the boxes of `model`, written in `metamodel`, which names the kind of each (DS-351).
+  /// The scene of `model`, written in `metamodel`, which names the kind of each (DS-351).
   Layout(const model::Model& model, const model::Metamodel& metamodel);
   drift::core::scene::SceneDocument place() const;
 
  private:
-  /// The rectangle that holds every node, or every node with a lean place.
-  static drift::core::layout::Box bounds(const std::vector<drift::core::scene::Node>& nodes, bool lean);
-
   const model::Model& model_;
   const model::Metamodel& metamodel_;
 };

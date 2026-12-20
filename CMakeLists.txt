@@ -162,9 +162,12 @@ endif()
 # halving, the same pixels; pinned at the tag's commit. v0.3.7 (DS-1334): the
 # core places a scene that carries a placement profile from its nodes' measures,
 # the boxes still optional; ds gives both (DS-1346); pinned at the tag's commit.
+# v0.3.10 (DS-1348, DS-1335): the core places every scene, the tool giving no
+# box; a scene declares its words, each node's role and tags and a row's parts,
+# and the core composes the row's label; pinned at the tag's commit.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  817d2ac73bf8fbbb6c3158e53f308efdccac720d)
+  a72313141bf294e7ae95a7a7991adb3041f8efaf)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)

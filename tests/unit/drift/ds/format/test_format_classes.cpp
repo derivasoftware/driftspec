@@ -97,10 +97,8 @@ drift::core::scene::SceneDocument onePackage() {
   n.id = "p";
   n.kind = "package";
   n.label = "p";
-  n.full = {0, 0, 100, 50};
+  n.measures.head = 100;  // the core places it (DS-1348)
   doc.nodes.push_back(n);
-  doc.world = {0, 0, 100, 50};
-  doc.leanWorld = doc.world;
   return doc;
 }
 
