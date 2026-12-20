@@ -68,6 +68,18 @@ std::vector<SceneTag> SceneWords::tags() {
   return out;
 }
 
+const std::string& SceneWords::style() {
+  // the look of ds's own words, in the core's rule language; a word left out takes its role's (the core's layer)
+  static const std::string text =
+      "kind class: letter C, chip CLS, accent hue-1\n"
+      "kind interface: letter I, chip INT, accent hue-2\n"
+      "kind dataclass: letter D, chip DAT, accent hue-3\n"
+      "kind enum: letter E, chip ENM, accent hue-4\n"
+      "kind function: letter F, chip FN, accent hue-5\n"
+      "kind abstract: letter A, chip ABS, accent hue-6, italic\n";
+  return text;
+}
+
 drift::core::scene::SceneDocument SceneWords::declared(const model::Metamodel& metamodel) {
   drift::core::scene::SceneDocument d;
   d.kinds = kinds(metamodel);

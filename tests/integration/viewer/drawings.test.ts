@@ -93,8 +93,8 @@ describe('a drawing at rest, the same on every page', () => {
   });
 
   test('a tip wears the colour of the kind of card it touches and is drawn at three quarters of its size', () => {
-    assert.equal(decided.colourOfCard('pr-box pr-classifier-class'), '--k-class');
-    assert.equal(decided.colourOfCard('pr-box pr-classifier-enum pr-stereotype-enum'), '--k-enum');
+    assert.equal(decided.colourOfCard('pr-box pr-classifier-class'), '--hue-1');
+    assert.equal(decided.colourOfCard('pr-box pr-classifier-enum pr-stereotype-enum'), '--hue-4');
     assert.equal(decided.colourOfCard('pr-box pr-classifier-package'), undefined);  // a package keeps the tip as drawn
     assert.equal(decided.colourOfCard(null), null);
     const markers = [...svg(workspace(false), 'CL_P').matchAll(/<marker [^>]*>/g)].map((m) => attr(m[0], 'markerWidth'));

@@ -22,6 +22,7 @@ namespace {
 
 using drift::core::scene::SceneDocument;
 using drift::core::scene::StyleLayer;
+using drift::core::scene::StyleSource;
 using Files = std::map<std::string, std::string>;
 
 /// A design's style blocks (DS-1336): each kept whole with its file and line, the design's layer of the scene's rules,
@@ -70,6 +71,22 @@ TEST_F(TestSceneStyles, AStyleBlockParsesAtTheTopOfAFileAsOnePieceOfText) {
   EXPECT_TRUE(parser.parseText("in.ds", "package shop {\n  style {\n    id shop: dim\n  }\n}\n").hasSyntaxErrors);
 }
 
+/// The design's sources of a scene, ds's layer before them aside (DS-1337).
+std::vector<StyleSource> designOf(const SceneDocument& doc) {
+  std::vector<StyleSource> out;
+  for (const auto& s : doc.styles)
+    if (s.layer == StyleLayer::Design) out.push_back(s);
+  return out;
+}
+
+/// The rules written of one layer, by its word.
+std::vector<nlohmann::json> rulesOf(const nlohmann::json& written, const std::string& layer) {
+  std::vector<nlohmann::json> out;
+  for (const auto& r : written["looks"]["rules"])
+    if (r[0] == layer) out.push_back(r);
+  return out;
+}
+
 /// A block is kept whole, from just after its opening brace, with its file and the line of that brace: the design's
 /// layer of the scene, which driftcore resolves into the looks the scene writes.
 TEST_F(TestSceneStyles, AStyleBlockIsKeptWholeWithItsFileAndLineAndReachesTheScene) {
@@ -77,19 +94,20 @@ TEST_F(TestSceneStyles, AStyleBlockIsKeptWholeWithItsFileAndLineAndReachesTheSce
   ASSERT_EQ(model.styles().size(), 1u);
   EXPECT_EQ(model.styles()[0].text, "\n  in shop@pay: dim\n");
   const SceneDocument doc = sceneOf(model);
-  ASSERT_EQ(doc.styles.size(), 1u);
-  EXPECT_EQ(doc.styles[0].layer, StyleLayer::Design);
-  EXPECT_EQ(doc.styles[0].file, "design/style.ds");
-  EXPECT_EQ(doc.styles[0].line, 2);
-  EXPECT_EQ(doc.styles[0].text, "\n  in shop@pay: dim\n");
+  const auto design = designOf(doc);
+  ASSERT_EQ(design.size(), 1u);
+  EXPECT_EQ(design[0].file, "design/style.ds");
+  EXPECT_EQ(design[0].line, 2);
+  EXPECT_EQ(design[0].text, "\n  in shop@pay: dim\n");
   const auto sink = drift::core::emit::SinkFactory::json(false);
   drift::ds::format::DescriptionFactory::scene(doc)->describe(*sink);
   const auto written = nlohmann::json::parse(sink->result());
-  EXPECT_EQ(written["looks"]["sources"][0], nlohmann::json::parse(R"(["design","design/style.ds",2,"\n  in shop@pay: dim\n"])"));
-  EXPECT_EQ(written["looks"]["rules"][0], nlohmann::json::parse(R"(["design","design/style.ds",3,"in shop@pay"])"));
+  EXPECT_EQ(written["looks"]["sources"].back(), nlohmann::json::parse(R"(["design","design/style.ds",2,"\n  in shop@pay: dim\n"])"));
+  ASSERT_EQ(rulesOf(written, "design").size(), 1u);
+  EXPECT_EQ(rulesOf(written, "design")[0], nlohmann::json::parse(R"(["design","design/style.ds",3,"in shop@pay"])"));
   EXPECT_TRUE(codes(model, "E-STYLE-RULE").empty());
-  // a design without a block is written as before: no sources, no looks
-  EXPECT_TRUE(sceneOf(modelOf({{"design/shop.ds", shop}})).styles.empty());
+  // a design without a block carries ds's layer alone (DS-1337)
+  EXPECT_TRUE(designOf(sceneOf(modelOf({{"design/shop.ds", shop}}))).empty());
 }
 
 /// Several blocks are the design's layer by file and line; with several workspaces read, the reader's own come last,
@@ -99,13 +117,13 @@ TEST_F(TestSceneStyles, TheBlocksGoByFileAndLineAndTheReadersWorkspaceLast) {
                        {"me/a.ds", shop + "style {\n  id shop@pay: dim\n}\n"},
                        {"lib/l.ds", "package lib {\n}\nstyle {\n  id shop@cart: dim\n}\n"}};
   std::vector<std::string> order;
-  for (const auto& s : sceneOf(modelOf(files)).styles) order.push_back(s.file + ":" + std::to_string(s.line));
+  for (const auto& s : designOf(sceneOf(modelOf(files)))) order.push_back(s.file + ":" + std::to_string(s.line));
   EXPECT_EQ(order, (std::vector<std::string>{"lib/l.ds:3", "me/a.ds:12", "me/b.ds:1", "me/b.ds:4"}));
   order.clear();
-  for (const auto& s : sceneOf(modelOf(files, {"me", "lib"})).styles) order.push_back(s.file + ":" + std::to_string(s.line));
+  for (const auto& s : designOf(sceneOf(modelOf(files, {"me", "lib"})))) order.push_back(s.file + ":" + std::to_string(s.line));
   EXPECT_EQ(order, (std::vector<std::string>{"lib/l.ds:3", "me/a.ds:12", "me/b.ds:1", "me/b.ds:4"}));
   order.clear();
-  for (const auto& s : sceneOf(modelOf(files, {"lib", "me"})).styles) order.push_back(s.file + ":" + std::to_string(s.line));
+  for (const auto& s : designOf(sceneOf(modelOf(files, {"lib", "me"})))) order.push_back(s.file + ":" + std::to_string(s.line));
   EXPECT_EQ(order, (std::vector<std::string>{"me/a.ds:12", "me/b.ds:1", "me/b.ds:4", "lib/l.ds:3"}));
 }
 
@@ -121,11 +139,11 @@ TEST_F(TestSceneStyles, ARuleThatCannotBeReadIsAnErrorWhereItIsWritten) {
   for (const auto& f : model.findings())
     if (f.code == "E-STYLE-RULE") EXPECT_EQ(f.severity, drift::ds::model::Severity::error);
   const SceneDocument doc = sceneOf(model);
-  ASSERT_EQ(doc.styles.size(), 1u);
+  ASSERT_EQ(designOf(doc).size(), 1u);
   const auto sink = drift::core::emit::SinkFactory::json(false);
   drift::ds::format::DescriptionFactory::scene(doc)->describe(*sink);
   const auto written = nlohmann::json::parse(sink->result());
-  EXPECT_EQ(written["looks"]["rules"].size(), 1u);
+  EXPECT_EQ(rulesOf(written, "design").size(), 1u);
   EXPECT_EQ(written["looks"]["problems"].size(), 2u);
 }
 

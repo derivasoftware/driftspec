@@ -166,10 +166,12 @@ endif()
 # a node's role, tags and parts (DS-1335); ds gives measures only; pinned at the
 # tag's commit. v0.3.11 (DS-1351): the page carries the placer packed; pinned at
 # the tag's commit. v0.3.12 (DS-1336): one rule language for the presentation
-# layer, read and resolved by the core; pinned at the tag's commit.
+# layer, read and resolved by the core; pinned at the tag's commit. v0.3.13
+# (DS-1337): the viewer's vocabularies are layers of rules, the core's by role
+# and a tool's by kind; pinned at the tag's commit.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  96591b5426477581bd887eb1071c5e3fbc5a5a3d)
+  12a0230bdeebbee883b36f03ac013686635e2c72)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
