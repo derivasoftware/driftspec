@@ -165,10 +165,11 @@ endif()
 # v0.3.10: the scene carries no box, the core places every scene (DS-1348), and
 # a node's role, tags and parts (DS-1335); ds gives measures only; pinned at the
 # tag's commit. v0.3.11 (DS-1351): the page carries the placer packed; pinned at
-# the tag's commit.
+# the tag's commit. v0.3.12 (DS-1336): one rule language for the presentation
+# layer, read and resolved by the core; pinned at the tag's commit.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  578b0434e2d0ae7c4c495c1297ee94d480d482cf)
+  96591b5426477581bd887eb1071c5e3fbc5a5a3d)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
