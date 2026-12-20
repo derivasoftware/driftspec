@@ -159,10 +159,12 @@ endif()
 # once; pinned at the tag's commit. v0.3.5 (DS-1280): a line's walk hands the
 # timeline its sides, built once per version; pinned at the tag's commit. v0.3.6
 # (DS-1281): a zoom frame finds once what it looked up and cuts a long label by
-# halving, the same pixels; pinned at the tag's commit.
+# halving, the same pixels; pinned at the tag's commit. v0.3.7 (DS-1334): the
+# core places a scene that carries a placement profile from its nodes' measures,
+# the boxes still optional; ds gives both (DS-1346); pinned at the tag's commit.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  fed931cf42bf5176ae1b1c9c41fe2aed5c00685e)
+  817d2ac73bf8fbbb6c3158e53f308efdccac720d)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)

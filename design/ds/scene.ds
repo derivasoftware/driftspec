@@ -253,6 +253,41 @@ module ds {
       }
     }
 
+    requirement REQ-01730-1 {
+      tags: render, scene
+      status: approved
+      @refines REQ-00069-2
+      title: The scene shall give each box its measures, the children of each in the order ds reads them and ds's placement profile, so driftcore places every box where ds would
+      text:
+        Each unit's node carries the width its head asks for, the bases ds writes after its name (Console ◁ Channel)
+        included; each row's, the width of its text and of its name alone; each package's and module's, the width of
+        its name. The nodes come each before its children, and the children of every box in the order ds reads them,
+        before anything is sorted by size: a module's variables first, then by kind, private ones and functions last,
+        longer names first; rows as written. The document carries ds's placement profile: how tall a head and a row
+        are, how wide a unit may be, the room around a module's and a package's shelves and its ports, and which of
+        driftcore's arranging rules ds switches on (a tree of inheritance or realisation as one block, base above;
+        trees first; interfaces as a package's ports; a package's boxes after those they inherit from). driftcore
+        places the scene from them (driftcore REQ-01726-1, REQ-01728-1): every box where ds's own projection places
+        it, and a unit whose private members are hidden keeps a head as wide as its name and bases ask. The boxes ds
+        places stay in the document beside them until the core alone places (DS-1348).
+      rationale:
+        DS-1333's spike (frictions 1, 2 and 7): a scene of boxes cannot be placed again after a style changes a size,
+        and a head's width cannot be told from the scene, so the core cut ViewerPage's head with private members
+        hidden. The order of reading is ds's convention, not the model's: ds gives it and the core keeps it through
+        the rules that depend on size. DS-1346.
+      verification VER-01730-1 {
+        status: approved
+        title: Integration tests confirm the core places every box of ds's design, with and without private members, where ds places it, from the measures and profile the scene carries; a head with its bases is not cut; a module's children come in ds's order of reading
+        method: test
+        tests:
+          tests/integration/drift/ds/scene/test_scene_measures.cpp::TestSceneMeasures.TheCorePlacesEveryBoxOfTheDesignWhereDsPlacesIt
+          tests/integration/drift/ds/scene/test_scene_measures.cpp::TestSceneMeasures.WithPrivateMembersHiddenTheCorePlacesEveryBoxWhereDsPlacesIt
+          tests/integration/drift/ds/scene/test_scene_measures.cpp::TestSceneMeasures.AUnitsHeadAsksForItsBasesAndIsNotCutWithPrivateMembersHidden
+          tests/integration/drift/ds/scene/test_scene_measures.cpp::TestSceneMeasures.AModulesChildrenComeInTheOrderDsReadsThem
+          tests/integration/drift/ds/scene/test_scene_measures.cpp::TestSceneMeasures.TheDocumentCarriesDsPlacementProfile
+      }
+    }
+
     requirement REQ-00339-1 {
       tags: architecture, scene
       status: approved
@@ -702,6 +737,7 @@ module ds {
       @requirement REQ-00076-1
       @requirement REQ-00093-1
       @requirement REQ-00189-2                 // it places with an engine that knows no model (DS-392)
+      @requirement REQ-01730-1                 // the document carries the measures and the profile driftcore places from (DS-1346)
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel     // the language of the model: the kind of each box by name (DS-351)
       + Layout(model: model::Model, metamodel: model::Metamodel)
@@ -726,28 +762,39 @@ module ds {
       -> engine.place(fullGraph) -> fullPlaced
       -> lean.root() -> leanRoot
       -> engine.place(leanGraph) -> leanPlaced
+      -> full.reading() -> order                 // the nodes in ds's order of reading, with their measures (DS-1346)
+      -> Projection::profile() -> placement      // how ds sizes and arranges, for driftcore's placer
       -> bounds(nodes, false) -> world
       -> bounds(nodes, true) -> leanWorld
       return document
     }
 
     // what the scene places (DS-389): the model as nested frames, each sized by what it shows and its children in
-    // the order they are read, with what each box drawn says it is; how the frames are packed is the packer's
+    // the order they are read, with what each box drawn says it is; how the frames are packed is the packer's. Each
+    // node carries that room as its measures and profile() says how ds sizes and arranges, for driftcore (DS-1346)
     class Projection {
       @requirement REQ-00069-2
       @requirement REQ-00076-1
       @requirement REQ-00093-1
+      @requirement REQ-01730-1
       - refs metamodel_: model::Metamodel
       - lean_: bool                           // private members are left out
       - byScope_: std::map<std::string, std::vector<const model::Entity*>>
       - linked_: std::map<std::string, std::vector<std::string>>   // requirements and constraints, by what is linked to them
       - bases_: std::map<std::string, std::vector<std::string>>    // what each class inherits from or realises
       - owns nodes_: std::map<std::string, driftcore@drift@core::scene::Node>
+      - read_: std::map<std::string, std::vector<std::string>>   // each node's children in the order read, by its identity
       - language_: std::map<std::string, std::string>   // each entity's language, its own box's or the nearest one's (DS-1264)
       - owns root_: driftcore@drift@core::layout::Frame
       + Projection(model: model::Model, metamodel: model::Metamodel, lean: bool)
       + root() -> driftcore@drift@core::layout::Frame
       + nodes() -> std::map<std::string, driftcore@drift@core::scene::Node>
+      + reading() -> std::vector<std::string> {
+        @requirement REQ-01730-1                 // each node before its children, the children in ds's order of reading
+      }
+      + static profile() -> driftcore@drift@core::scene::PlacementProfile {
+        @requirement REQ-01730-1                 // the sizes below as driftcore's placement profile
+      }
       - package(e: model::Entity, parent: std::string) -> driftcore@drift@core::layout::Frame
       - module(e: model::Entity, parent: std::string) -> driftcore@drift@core::layout::Frame
       - interface(e: model::Entity, parent: std::string) -> driftcore@drift@core::layout::Frame
@@ -764,6 +811,9 @@ module ds {
       - static leaf(id: std::string, w: double, h: double) -> driftcore@drift@core::layout::Frame
       - static visibility(e: model::Entity) -> std::string
       - static signature(name: std::string, params: std::vector<model::Param>, returns: std::string) -> std::string
+      - static textWidth(text: std::string) -> double
+      - static titleWidth(characters: double) -> double
+      - static nameOf(label: std::string) -> std::string
       // its sizes in scene units, members since DS-477
       - kRow: double
       - kHead: double
@@ -782,6 +832,11 @@ module ds {
       - kOperationRow: double
       - kTopGap: double
       - kTreeGap: double
+      - kTextRoom: double
+      - kTitleScale: double
+      - kTitleRoom: double
+      - kBoxCharWidth: double
+      - kBoxHeadRoom: double
     }
 
 
