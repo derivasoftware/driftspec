@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "CoreBoxes.hpp"
 #include "drift/core/parse/Parser.hpp"
 #include "drift/core/scene/Map.hpp"
 #include "drift/ds/bind/Binder.hpp"
@@ -67,12 +68,17 @@ TEST_F(TestLayout, EveryBoxIsPlacedInsideItsParentAndTheSameModelPlacesTheSameWa
   for (const auto& n : placed.nodes) by[n.id] = n;
   ASSERT_TRUE(by.count("p@m::A") && by.count("p@m"));
   EXPECT_EQ(by["p@m::A"].parent, "p@m");
-  const auto& a = by["p@m::A"].full;
-  const auto& m = by["p@m"].full;
+  const drift::ds::testing::CoreBoxes boxes(placed);  // as driftcore places the scene (DS-1348)
+  const auto& a = boxes.full("p@m::A");
+  const auto& m = boxes.full("p@m");
   EXPECT_TRUE(a.x >= m.x && a.y >= m.y && a.x + a.w <= m.x + m.w && a.y + a.h <= m.y + m.h);
   const auto again = drift::ds::scene::Layout(model, metamodel).place();
   ASSERT_EQ(again.nodes.size(), placed.nodes.size());
-  for (size_t i = 0; i < placed.nodes.size(); ++i) EXPECT_EQ(again.nodes[i].full.x, placed.nodes[i].full.x);
+  const drift::ds::testing::CoreBoxes boxesAgain(again);
+  for (size_t i = 0; i < placed.nodes.size(); ++i) {
+    EXPECT_EQ(again.nodes[i].id, placed.nodes[i].id);
+    EXPECT_EQ(boxesAgain.full(again.nodes[i].id).x, boxes.full(placed.nodes[i].id).x);
+  }
 }
 
 class TestStructureLayer : public SceneOf {};

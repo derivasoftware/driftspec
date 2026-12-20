@@ -388,8 +388,11 @@ TEST_F(TestQualification, TheViewerIsOnePageWithTheWholeModelInside) {
   ASSERT_NE(at, std::string::npos);  // the scene travels packed inside the page
   EXPECT_GT(run.out.find('\'', at + 14), at + 100);
   // the whole viewer costs less than the scene unpacked plus its code: 112 KiB since the high level's perspectives
-  // (DS-952, the Owner; 96 KiB after the viewer's rework, DS-1162)
-  EXPECT_LT(run.out.size(), scene.out.size() + 112u * 1024u);
+  // (DS-952, the Owner; 96 KiB after the viewer's rework, DS-1162). The core's placer travels packed beside the scene, a
+  // resource of its own, not the viewer's code: it is not counted (DS-1349, DS-1348)
+  const auto placerAt = run.out.find("const PLACER='");
+  const std::size_t placer = placerAt == std::string::npos ? 0 : run.out.find('\'', placerAt + 14) - placerAt;
+  EXPECT_LT(run.out.size() - placer, scene.out.size() + 112u * 1024u);
 }
 
 // UC-00002-2: the report is one page with every requirement and every diagram the workspace draws (DS-197)

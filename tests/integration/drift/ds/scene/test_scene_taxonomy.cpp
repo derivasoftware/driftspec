@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "CoreBoxes.hpp"
 #include "drift/core/emit/JsonSink.hpp"
 #include "drift/core/parse/Parser.hpp"
 #include "drift/core/viewer/ViewerPage.hpp"
@@ -65,13 +66,12 @@ class TestSceneOfTheTaxonomy : public ::testing::Test {
 };
 
 TEST_F(TestSceneOfTheTaxonomy, HeirsSitInARowBelowTheirBaseCentredOverThem) {
-  const auto& style = at("hola@core::Style");
-  const auto& formal = at("hola@core::Formal");
-  const auto& casual = at("hola@core::Casual");
-  baseOverItsHeirs(style.full, {formal.full, casual.full});
-  ASSERT_TRUE(style.lean && formal.lean && casual.lean);
-  baseOverItsHeirs(style.leanBox, {formal.leanBox, casual.leanBox});
-  EXPECT_EQ(formal.parent, "hola@core");  // the tree only groups: the heirs stay children of their module
+  const drift::ds::testing::CoreBoxes placed(doc);  // as driftcore places the scene (DS-1348)
+  const std::string style = "hola@core::Style", formal = "hola@core::Formal", casual = "hola@core::Casual";
+  baseOverItsHeirs(placed.full(style), {placed.full(formal), placed.full(casual)});
+  ASSERT_TRUE(placed.hasLean(style) && placed.hasLean(formal) && placed.hasLean(casual));
+  baseOverItsHeirs(placed.lean(style), {placed.lean(formal), placed.lean(casual)});
+  EXPECT_EQ(at(formal).parent, "hola@core");  // the tree only groups: the heirs stay children of their module
 }
 
 TEST_F(TestSceneOfTheTaxonomy, AbstractIsTheStereotypeTheCheckerDerives) {
@@ -90,16 +90,18 @@ TEST_F(TestSceneOfTheTaxonomy, AClassThatInheritsIsDrawnInheritingWhateverItsBas
 }
 
 TEST_F(TestSceneOfTheTaxonomy, TheModuleThatHoldsTheBasesComesBeforeTheModulesThatInherit) {
-  // placed before them: the document gives the modules in the order they are read, the placer orders them (REQ-01730-1)
-  const auto& core = at("hola@core").full;
-  for (const auto* heir : {&at("hola@app").full, &at("hola@server").full})
+  // placed before them: the document gives the modules in the order they are read, the placer orders them (REQ-01730-2)
+  const drift::ds::testing::CoreBoxes placed(doc);
+  const auto& core = placed.full("hola@core");
+  for (const auto* heir : {&placed.full("hola@app"), &placed.full("hola@server")})
     EXPECT_TRUE(heir->y > core.y || (heir->y == core.y && heir->x > core.x));  // read after it
 }
 
 TEST_F(TestSceneOfTheTaxonomy, AHeaderThatNamesABaseInAnotherModuleIsWideEnoughForIt) {
   // Console ◁ Channel: the box counts the base's name as part of its title
-  const auto& console = at("hola@app::Console").full;
-  const auto& plain = at("hola@app::main").full;
+  const drift::ds::testing::CoreBoxes placed(doc);
+  const auto& console = placed.full("hola@app::Console");
+  const auto& plain = placed.full("hola@app::main");
   EXPECT_GT(console.w, plain.w);
 }
 
