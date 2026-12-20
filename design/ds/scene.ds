@@ -331,6 +331,31 @@ module ds {
       }
     }
 
+    requirement REQ-01750-1 {
+      tags: render, scene, style
+      status: draft
+      @refines REQ-01739-1
+      title: The scene shall hand ds's layer of rules, the look of each kind ds writes, so the viewer draws ds's boxes as it drew them before its tables became rules
+      text:
+        ds hands driftcore its layer, a source of the tool's layer in the scene's styles before the design's style
+        blocks, written in the core's rule language (driftcore REQ-01747-1): a class has the letter C, the chip CLS and
+        the accent hue-1, an interface I, INT and hue-2, a dataclass D, DAT and hue-3, an enum E, ENM and hue-4, a
+        function F, FN and hue-5, and an abstract class A, ABS and hue-6, its name in italic. These are the looks the
+        viewer's tables gave them, so with the core's layer and ds's a ds design is drawn as before; a word ds writes
+        and its layer leaves out takes its role's look from the core's layer. ds's layer names only words ds declares.
+      rationale:
+        DS-1337: the viewer keeps no table of ds's words any more (driftcore REQ-01746-1); ds brings their look as
+        rules, so the Owner reads and overrides it with a style block in the same language.
+      verification VER-01750-1 {
+        status: draft
+        title: Integration tests confirm ds's scene carries its layer first among its sources, read with no problem against the words ds declares, each kind with the letter, chip and accent it had, and an abstract class in italic
+        method: test
+        tests:
+          tests/integration/drift/ds/scene/test_scene_words.cpp::TestSceneWords.DsHandsItsLayerFirstReadWithNoProblem
+          tests/integration/drift/ds/scene/test_scene_words.cpp::TestSceneWords.EachKindKeepsTheLetterChipAndAccentItHad
+      }
+    }
+
     requirement REQ-00339-1 {
       tags: architecture, scene
       status: approved
