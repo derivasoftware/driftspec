@@ -9,6 +9,7 @@
 #include "drift/core/layout/Frame.hpp"
 #include "drift/core/scene/PlacementProfile.hpp"
 #include "drift/core/scene/SceneDocument.hpp"
+#include "drift/core/scene/Vocabulary.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 
@@ -90,10 +91,23 @@ class Projection {
   static double titleWidth(double characters);
   /// A row's name alone, what a unit laid out as a list writes: no visibility, nothing from its ( or : on.
   static std::string nameOf(const std::string& label);
-  static std::string signature(const std::string& name, const std::vector<model::Param>& params, const std::string& returns);
+  /// A call's parts: its name, its parameters by name, its return as written when it has one (DS-1335).
+  static drift::core::scene::Member call(const std::string& name, const std::vector<model::Param>& params, const std::string& returns);
+  /// A member's parts: an attribute's name and type, a method's or an operator's as a call.
+  static drift::core::scene::Member member(const model::Entity& m);
+  /// A member's flags as tags: abstract, static, const, constructor, destructor, many, optional.
+  static std::vector<drift::core::scene::Tag> flags(const model::Entity& m);
+  /// A class's stereotypes, as the checker derives them, as tags.
+  static std::vector<drift::core::scene::Tag> stereotypes(const model::Entity& e);
+  /// Whether a class is a contract: it has methods besides its constructors and destructors, all abstract.
+  bool contract(const model::Entity& e) const;
+  /// A row's label as driftcore composes it from its parts, with the notation ds declares for its kind.
+  std::string label(const std::string& stereotype, const std::string& vis, const drift::core::scene::Member& member,
+                    const std::vector<drift::core::scene::Tag>& tags) const;
 
   const model::Metamodel& metamodel_;
   bool lean_;
+  drift::core::scene::Vocabulary words_;  // the words ds declares to driftcore, which composes a row's label (DS-1335)
   std::map<std::string, std::vector<const model::Entity*>> byScope_;
   std::map<std::string, std::vector<std::string>> linked_;  // requirements and constraints, by the entity linked to them
   std::map<std::string, std::vector<std::string>> bases_;   // what each class inherits from or realises

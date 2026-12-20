@@ -289,6 +289,39 @@ module ds {
       }
     }
 
+    requirement REQ-01739-1 {
+      tags: render, scene
+      status: approved
+      @refines REQ-01730-2
+      title: The scene shall declare ds's words to driftcore with their roles, give each box its role and tags and each row its parts, so driftcore composes every row's label as ds writes it
+      text:
+        ds declares each kind of its metamodel with its role, the category the metamodel gives it (DS-427) and, for a
+        row, its notation, and the scene's own words beside them: a package, a module and a deployment are containers,
+        an interface a contract, a class a type, a dataclass and an enum values, a function a function, every row a
+        member (driftcore REQ-01735-1). A class whose methods, its constructors and destructors aside, are all abstract
+        says its own role, contract; one with some abstract keeps type and carries the tag abstract. A box's tags are
+        the stereotypes the checker derives for it (value, abstract, equatable, ordered, hashable, printable), a
+        member's its flags (abstract, static, const, constructor, destructor, many, optional); ds writes none in a
+        label. Each row carries its parts: an attribute its name and type, a method, an operator and a function's
+        signature their name, their parameters by name and their return when written, an enum's value its name, an
+        operation its name and command. driftcore composes each row's label from them (driftcore REQ-01737-1), the
+        text ds measures, which is the label ds wrote before, byte for byte; the boxes stay where they were.
+      rationale:
+        DS-1335, after DS-1329's spike (frictions 3 and 4): the viewer guessed a box's role and parsed a row's label
+        again to lay a unit out as a table; the stereotype abstract stays for the viewer's drawing until its tables
+        become rules (DS-1337).
+      verification VER-01739-1 {
+        status: approved
+        title: Integration tests confirm every row's label is the one driftcore composes from its parts, as ds wrote it, a class whose methods are all abstract is a contract and one with some a type tagged abstract, a member's flags and a class's stereotypes are its tags, and every kind is declared with the metamodel's category
+        method: test
+        tests:
+          tests/integration/drift/ds/scene/test_scene_words.cpp::TestSceneWords.EveryRowsLabelIsTheOneTheCoreComposesFromItsParts
+          tests/integration/drift/ds/scene/test_scene_words.cpp::TestSceneWords.AClassWhoseMethodsAreAllAbstractIsAContractAndOneWithSomeATypeTaggedAbstract
+          tests/integration/drift/ds/scene/test_scene_words.cpp::TestSceneWords.AMembersFlagsAndAClassStereotypesAreItsTags
+          tests/integration/drift/ds/scene/test_scene_words.cpp::TestSceneWords.EachKindIsDeclaredWithItsRoleAndTheMetamodelsCategory
+      }
+    }
+
     requirement REQ-00339-1 {
       tags: architecture, scene
       status: approved
@@ -767,8 +800,10 @@ module ds {
       @requirement REQ-00076-1
       @requirement REQ-00093-1
       @requirement REQ-01730-2
+      @requirement REQ-01739-1                 // each node's role and tags, each row's parts, its label composed by driftcore (DS-1335)
       - refs metamodel_: model::Metamodel
       - lean_: bool                           // private members are left out
+      - words_: driftcore@drift@core::scene::Vocabulary   // the words ds declares, which compose a row's label (DS-1335)
       - byScope_: std::map<std::string, std::vector<const model::Entity*>>
       - linked_: std::map<std::string, std::vector<std::string>>   // requirements and constraints, by what is linked to them
       - bases_: std::map<std::string, std::vector<std::string>>    // what each class inherits from or realises
@@ -800,7 +835,12 @@ module ds {
       - stereotypeOf(e: model::Entity) -> std::string
       - static leaf(id: std::string, w: double, h: double) -> driftcore@drift@core::layout::Frame
       - static visibility(e: model::Entity) -> std::string
-      - static signature(name: std::string, params: std::vector<model::Param>, returns: std::string) -> std::string
+      - static call(name: std::string, params: std::vector<model::Param>, returns: std::string) -> driftcore@drift@core::scene::Member
+      - static member(m: model::Entity) -> driftcore@drift@core::scene::Member
+      - static flags(m: model::Entity) -> std::vector<driftcore@drift@core::scene::Tag>
+      - static stereotypes(e: model::Entity) -> std::vector<driftcore@drift@core::scene::Tag>
+      - contract(e: model::Entity) -> bool
+      - label(stereotype: std::string, vis: std::string, member: driftcore@drift@core::scene::Member, tags: std::vector<driftcore@drift@core::scene::Tag>) -> std::string
       - static textWidth(text: std::string) -> double
       - static titleWidth(characters: double) -> double
       - static nameOf(label: std::string) -> std::string
@@ -928,11 +968,22 @@ module ds {
       + decorate(out_document: driftcore@drift@core::scene::SceneDocument) -> void
     }
 
+    // the words ds writes in its scene, declared to driftcore: each kind with its role, category and notation, the tags
+    class SceneWords {
+      @requirement REQ-01739-1
+      + static kinds(metamodel: model::Metamodel) -> std::vector<driftcore@drift@core::scene::SceneKind>
+      + static tags() -> std::vector<driftcore@drift@core::scene::SceneTag>
+      + static declared(metamodel: model::Metamodel) -> driftcore@drift@core::scene::SceneDocument
+      - static roleOf(kind: model::Kind) -> driftcore@drift@core::scene::Role
+      - static notationOf(kind: model::Kind) -> std::string
+    }
+
     // ---- the scene: the entry point the rest of ds uses -------------------------------------------
     // built once: it places, makes the map and takes the layers, and keeps them
     class Scene : IScene {
       @requirement REQ-00069-2
       @requirement REQ-01725-1   // the workspaces read together, by their roots (DS-952)
+      @requirement REQ-01739-1   // declares ds's words to driftcore (DS-1335)
       - owns base_: driftcore@drift@core::scene::SceneDocument
       - owns map_: driftcore@drift@core::scene::Map
       - owns many layers_: std::vector<std::unique_ptr<ILayer>>
