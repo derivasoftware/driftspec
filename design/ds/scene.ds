@@ -331,38 +331,6 @@ module ds {
       }
     }
 
-    requirement REQ-01748-1 {
-      tags: render, scene, grammar
-      status: draft
-      @refines REQ-01730-2
-      title: A design shall write the presentation layer's rules in style blocks, and the scene shall hand them to driftcore whole, with their file and line, as the design's layer
-      text:
-        A .ds file may hold style blocks at its top, beside its packages and diagrams: style, then the rules between
-        braces, in driftcore's rule language (driftcore REQ-01741-1). ds reads none of the rules: it keeps each block
-        whole, its text from just after its opening brace, with its file and the line of that brace, and the scene
-        hands every block to driftcore as the design's layer (driftcore REQ-01743-1), by file and by line, the reader's
-        own workspace's last when several are read, so its rules win within the layer. A rule driftcore cannot read is
-        an error of check where it is written, E-STYLE-RULE in driftcore's words, and is left out of the scene; the
-        other rules are read. ds render writes the scene with a warning for each rule left out and for each rule that
-        matches nothing, with its file and line, and ends as it would without them. A file read again from the
-        fragment its binding left keeps its blocks and its errors. A design with no block is written as before.
-      rationale:
-        DS-1336: the design says how its scene looks (DS-76), with the same rules every layer writes (DS-1337), and the
-        rules are read in one place, driftcore, so ds's grammar only takes the block whole.
-      verification VER-01748-1 {
-        status: draft
-        title: Grammar and integration tests confirm a style block parses at the top of a file, is kept whole with its file and line and reaches the scene as the design's layer in file and line order with the reader's last, a rule driftcore cannot read is an E-STYLE-RULE error where it is written, render warns of rules left out and rules that match nothing, and a file written again from its fragment keeps its blocks
-        method: test
-        tests:
-          tests/integration/drift/ds/scene/test_scene_styles.cpp::TestSceneStyles.AStyleBlockParsesAtTheTopOfAFileAsOnePieceOfText
-          tests/integration/drift/ds/scene/test_scene_styles.cpp::TestSceneStyles.AStyleBlockIsKeptWholeWithItsFileAndLineAndReachesTheScene
-          tests/integration/drift/ds/scene/test_scene_styles.cpp::TestSceneStyles.TheBlocksGoByFileAndLineAndTheReadersWorkspaceLast
-          tests/integration/drift/ds/scene/test_scene_styles.cpp::TestSceneStyles.ARuleThatCannotBeReadIsAnErrorWhereItIsWritten
-          tests/integration/drift/ds/scene/test_scene_styles.cpp::TestSceneStyles.RenderWarnsOfARuleLeftOutAndOneThatMatchesNothing
-          tests/integration/drift/ds/scene/test_scene_styles.cpp::TestSceneStyles.AFileWrittenAgainFromItsFragmentKeepsItsBlocks
-      }
-    }
-
     requirement REQ-00339-1 {
       tags: architecture, scene
       status: approved
