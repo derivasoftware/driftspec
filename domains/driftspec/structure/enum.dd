@@ -3,6 +3,12 @@ domain driftspec {
     entity enum : common.classifier "a closed set of values" {
       attribute visibility: visibility? syntax "- when private to its parent, + otherwise"
       attribute values: names = [] syntax "its values"
+
+      drawn {
+        letter: E
+        chip: ENM
+        accent: hue-4
+      }
     }
   }
 }

@@ -386,6 +386,7 @@ regenerate:
         - src/ds/model/Codes.cpp
         - python/driftspec/kinds/*.py  # the domain's kinds as Pydantic models and their design (DS-1170)
         - design/python/kinds.ds
+        - src/ds/scene/SceneLooks.cpp  # the domain's looks (DS-1353)
         - tools/regenerate.py
         - tests/integration/python/test_regenerate.py
         - .clang-format  # the style the files are formatted in

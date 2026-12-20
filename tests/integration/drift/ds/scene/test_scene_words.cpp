@@ -19,6 +19,7 @@
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
 #include "drift/ds/scene/ModelIdentities.hpp"
 #include "drift/ds/scene/Scene.hpp"
+#include "drift/ds/scene/SceneLooks.hpp"
 #include "drift/ds/scene/SceneWords.hpp"
 
 namespace {
@@ -158,26 +159,28 @@ TEST_F(TestSceneWords, EachKindIsDeclaredWithItsRoleAndTheMetamodelsCategory) {
   EXPECT_NO_THROW(Vocabulary{drift::ds::scene::SceneWords::declared(metamodel)});
 }
 
-/// ds hands its layer first among its sources, the tool's, read by driftcore with no problem against the words ds
-/// declares; the design's style blocks come after it (REQ-01750-1).
-TEST_F(TestSceneWords, DsHandsItsLayerFirstReadWithNoProblem) {
+/// ds hands its own layer right after its domain's looks, the last source of the tool's layer, read by driftcore with
+/// no problem against the words ds declares; the design's style blocks come after it (REQ-01750-2).
+TEST_F(TestSceneWords, DsHandsItsLayerAfterTheDomainsReadWithNoProblem) {
   const SceneDocument doc = sceneOf(design + "style {\n  kind dataclass: bold\n}\n");
-  ASSERT_EQ(doc.styles.size(), 2u);
-  EXPECT_EQ(doc.styles[0].layer, drift::core::scene::StyleLayer::Tool);
-  EXPECT_EQ(doc.styles[0].text, drift::ds::scene::SceneWords::style());
-  EXPECT_EQ(doc.styles[1].layer, drift::core::scene::StyleLayer::Design);
+  const size_t own = drift::ds::scene::SceneLooks::domain().size();
+  ASSERT_EQ(doc.styles.size(), own + 2);
+  EXPECT_EQ(doc.styles[own].layer, drift::core::scene::StyleLayer::Tool);
+  EXPECT_EQ(doc.styles[own].text, drift::ds::scene::SceneWords::style());
+  EXPECT_EQ(doc.styles[own + 1].layer, drift::core::scene::StyleLayer::Design);
   std::set<std::string> declared;
   for (const auto& k : doc.kinds) declared.insert(k.name);
   for (const auto& t : doc.tags) declared.insert(t.name);
-  const drift::core::scene::StyleSheet sheet({doc.styles[0]}, declared);
+  const drift::core::scene::StyleSheet sheet({doc.styles[own]}, declared);
   EXPECT_TRUE(sheet.problems().empty());
-  EXPECT_EQ(sheet.rules().size(), 6u);
+  EXPECT_EQ(sheet.rules().size(), 2u);
   for (const auto& w : drift::core::viewer::SceneDescription(doc, drift::ds::scene::ModelIdentities::shared()).warnings())
     ADD_FAILURE() << w.file << ":" << w.line << ": " << w.message;
 }
 
 /// Each kind ds writes keeps the letter, chip and accent the viewer's tables gave it, an abstract class its name in
-/// italic, and a kind ds's layer leaves out takes its role's look from the core's layer (REQ-01750-1).
+/// italic, from the domain's looks or ds's own layer, and a kind no layer of the tool names takes its role's look from
+/// the core's layer (REQ-01750-2).
 TEST_F(TestSceneWords, EachKindKeepsTheLetterChipAndAccentItHad) {
   const SceneDocument doc = sceneOf(R"(package p {
   module m {
