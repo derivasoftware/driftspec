@@ -290,7 +290,7 @@ module ds {
 
     requirement REQ-01739-1 {
       tags: render, scene
-      status: draft
+      status: approved
       @refines REQ-01730-1
       title: The scene shall declare ds's words to driftcore with their roles, give each box its role and tags and each row its parts, so driftcore composes every row's label as ds writes it
       text:
@@ -310,7 +310,7 @@ module ds {
         again to lay a unit out as a table; the stereotype abstract stays for the viewer's drawing until its tables
         become rules (DS-1337).
       verification VER-01739-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm every row's label is the one driftcore composes from its parts, as ds wrote it, a class whose methods are all abstract is a contract and one with some a type tagged abstract, a member's flags and a class's stereotypes are its tags, and every kind is declared with the metamodel's category
         method: test
         tests:
