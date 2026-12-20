@@ -107,7 +107,7 @@ module ds {
   }
 
   requirement REQ-00075-8 {
-    status: draft
+    status: approved
     @refines SREQ-00013-1
     @class driftcore@drift@core::format::common::Packing
     @function driftcore@drift@core::text::base64
@@ -529,7 +529,7 @@ module ds {
     }
 
     verification VER-00084-8 {
-      status: draft
+      status: approved
       @requirement REQ-00075-8
       title: Integration tests confirm ds's design page and frame carry packs that unpack to the whole scene and to the viewer's code, and the core's placer as a pack of its own, each within its size bound
       method: test
