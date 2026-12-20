@@ -17,7 +17,8 @@ Layout::Layout(const model::Model& model, const model::Metamodel& metamodel) : m
 
 // The model is projected and packed twice, once per variant; the full one's order is kept, the lean one fills its
 // shelves no wider than the full one came out, so hiding private members never widens a box, only shortens it, and
-// every node that has a lean place gets it.
+// every node that has a lean place gets it. The document carries each node's measures and ds's placement profile
+// besides, so driftcore places the same boxes from them (DS-1346).
 drift::core::scene::SceneDocument Layout::place() const {
   const std::unique_ptr<drift::core::layout::IEngine> engine = drift::core::layout::EngineFactory::packing();
   const Projection full(model_, metamodel_, false);
@@ -42,27 +43,30 @@ drift::core::scene::SceneDocument Layout::place() const {
   const auto at = [](const drift::core::layout::Placement& placed, std::size_t number) {
     return number < placed.boxes.size() ? placed.boxes[number] : drift::core::layout::Box{};
   };
-  drift::core::scene::SceneDocument doc;
-  // nodes in drawing order: parents before children, as the full projection reads them, which is the order its
-  // frames are numbered in (the root is 0)
-  std::size_t fullNext = 1;
-  std::function<void(const drift::core::layout::Frame&)> walk = [&](const drift::core::layout::Frame& f) {
-    const std::size_t number = fullNext++;
-    const auto n = full.nodes().find(f.id);
-    if (n != full.nodes().end()) {  // a tree of a taxonomy groups units without being drawn
-      drift::core::scene::Node node = n->second;
-      node.full = at(fullPlaced, number);
-      if (lean.nodes().count(f.id)) {
-        node.lean = true;
-        const auto l = leanNumber.find(f.id);
-        node.leanBox = l == leanNumber.end() ? drift::core::layout::Box{} : at(leanPlaced, l->second);
-      }
-      doc.nodes.push_back(node);
-    }
-    for (const drift::core::layout::Frame& k : f.kids) walk(k);
-    for (const drift::core::layout::Frame& p : f.ports) walk(p);
+  // every frame's box by its identity: the engine numbers the frames in the order the graph is read (the root is 0)
+  std::map<std::string_view, drift::core::layout::Box> fullBox;
+  std::size_t fullNext = 0;
+  std::function<void(const drift::core::layout::Frame&)> numberFull = [&](const drift::core::layout::Frame& f) {
+    fullBox[f.id] = at(fullPlaced, fullNext++);
+    for (const drift::core::layout::Frame& k : f.kids) numberFull(k);
+    for (const drift::core::layout::Frame& p : f.ports) numberFull(p);
   };
-  for (const drift::core::layout::Frame& t : full.root().kids) walk(t);
+  numberFull(full.root());
+  drift::core::scene::SceneDocument doc;
+  // nodes in ds's order of reading, each before its children, with their measures and ds's profile: driftcore's
+  // placer places them from these (DS-1346); the boxes placed here stay beside them until the core alone places
+  for (const std::string& id : full.reading()) {
+    drift::core::scene::Node node = full.nodes().at(id);
+    const auto box = fullBox.find(id);
+    node.full = box == fullBox.end() ? drift::core::layout::Box{} : box->second;
+    if (lean.nodes().count(id)) {
+      node.lean = true;
+      const auto l = leanNumber.find(id);
+      node.leanBox = l == leanNumber.end() ? drift::core::layout::Box{} : at(leanPlaced, l->second);
+    }
+    doc.nodes.push_back(std::move(node));
+  }
+  doc.placement = Projection::profile();
   doc.world = bounds(doc.nodes, false);
   doc.leanWorld = bounds(doc.nodes, true);
   return doc;

@@ -1,10 +1,13 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "drift/core/parse/Parser.hpp"
+#include "drift/core/scene/Placer.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
 #include "drift/ds/check/Steps.hpp"
@@ -20,7 +23,7 @@ namespace {
 /// of each other keep that order, and so do modules that inherit from each other.
 class TestSceneOrderOfModules : public ::testing::Test {
  protected:
-  /// The modules of package p as the scene places them, for a design written as text.
+  /// The modules of package p in the order the scene places them, for a design written as text.
   static std::vector<std::string> modules(const std::string& text) {
     const drift::ds::model::Metamodel metamodel;
     drift::ds::model::Model model{metamodel};
@@ -29,9 +32,16 @@ class TestSceneOrderOfModules : public ::testing::Test {
     binder.bind(parser.parseText("order.ds", text));
     drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
     const drift::core::scene::SceneDocument doc = drift::ds::scene::Scene(model, metamodel).build();
+    // where driftcore places them from ds's measures and profile, as the scene is written (REQ-01730-1): shelf by
+    // shelf, left to right; the document gives them in the order they are read
+    const drift::core::scene::PlacedScene placed = drift::core::scene::Placer(doc, *doc.placement).place({});
+    std::vector<std::pair<std::pair<double, double>, std::string>> at;
+    for (std::size_t i = 0; i < doc.nodes.size(); ++i)
+      if (doc.nodes[i].parent == "p" && doc.nodes[i].kind == "module")
+        at.push_back({{placed.boxes[i].y, placed.boxes[i].x}, doc.nodes[i].id});
+    std::sort(at.begin(), at.end());
     std::vector<std::string> out;
-    for (const auto& n : doc.nodes)
-      if (n.parent == "p" && n.kind == "module") out.push_back(n.id);
+    for (const auto& a : at) out.push_back(a.second);
     return out;
   }
 };

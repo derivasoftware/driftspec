@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "drift/core/layout/Frame.hpp"
+#include "drift/core/scene/PlacementProfile.hpp"
 #include "drift/core/scene/SceneDocument.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
@@ -17,7 +18,9 @@ namespace scene {
 
 /// What the scene places (DS-389): the model as nested frames, each package, module, interface, unit and row sized by
 /// what it shows and its children in the order they are read, with what each box drawn says it is. How the frames are
-/// packed is the Packer's; the projection decides only what goes in each box and how much room it asks for.
+/// packed is the Packer's; the projection decides only what goes in each box and how much room it asks for. Each node
+/// carries that room as its measures, its children kept in ds's order of reading, and profile() says how ds sizes and
+/// arranges boxes, so driftcore's placer places the scene from them (DS-1346).
 class Projection {
  public:
   /// The frames of `model`, written in `metamodel`; `lean` leaves out private members.
@@ -28,6 +31,12 @@ class Projection {
   /// What each box drawn says it is, by its identity, still without a place. A frame that only groups, a tree of a
   /// taxonomy or the root, has none.
   const std::map<std::string, drift::core::scene::Node>& nodes() const;
+  /// Every node's identity, each before its children and the children of each in ds's order of reading: by kind,
+  /// private ones and functions last, longer names first, a module's variables first, rows as written. The order the
+  /// placer reads, before anything is sorted by size (DS-1346).
+  std::vector<std::string> reading() const;
+  /// How ds sizes and arranges its boxes, the sizes below as driftcore's placement profile (DS-1346).
+  static drift::core::scene::PlacementProfile profile();
 
  private:
   // Sizes in scene units (DS-477: members, no hidden namespace). A row is one member; a unit is sized by its longest row.
@@ -47,7 +56,12 @@ class Projection {
   static constexpr double kInterfaceW = 360;
   static constexpr double kOperationRow = 30;
   static constexpr double kTopGap = 120;
-  static constexpr double kTreeGap = 44;  // between a base and the row of what inherits from it: room for the trunk
+  static constexpr double kTreeGap = 44;      // between a base and the row of what inherits from it: room for the trunk
+  static constexpr double kTextRoom = 18;     // a row's or a head's room around its text
+  static constexpr double kTitleScale = 1.6;  // a unit's title is written larger than its rows
+  static constexpr double kTitleRoom = 14;
+  static constexpr double kBoxCharWidth = 7.2;  // a package's or module's name, as the viewer writes it (DS-1333)
+  static constexpr double kBoxHeadRoom = 40;
 
   drift::core::layout::Frame package(const model::Entity& e, const std::string& parent);
   drift::core::layout::Frame module(const model::Entity& e, const std::string& parent);
@@ -70,6 +84,12 @@ class Projection {
   /// A box of a size with nothing arranged in it yet.
   static drift::core::layout::Frame leaf(const std::string& id, double w, double h);
   static std::string visibility(const model::Entity& e);
+  /// How wide a row's text of so many characters asks its box to be.
+  static double textWidth(const std::string& text);
+  /// How wide a unit's head asks its box to be, for a title of so many characters, its bases included.
+  static double titleWidth(double characters);
+  /// A row's name alone, what a unit laid out as a list writes: no visibility, nothing from its ( or : on.
+  static std::string nameOf(const std::string& label);
   static std::string signature(const std::string& name, const std::vector<model::Param>& params, const std::string& returns);
 
   const model::Metamodel& metamodel_;
@@ -78,7 +98,8 @@ class Projection {
   std::map<std::string, std::vector<std::string>> linked_;  // requirements and constraints, by the entity linked to them
   std::map<std::string, std::vector<std::string>> bases_;   // what each class inherits from or realises
   std::map<std::string, drift::core::scene::Node> nodes_;
-  std::map<std::string, std::string> language_;  // each entity's language, its own box's or the nearest one's (DS-1264)
+  std::map<std::string, std::vector<std::string>> read_;  // each node's children in the order read, by its identity ("" the top)
+  std::map<std::string, std::string> language_;           // each entity's language, its own box's or the nearest one's (DS-1264)
   drift::core::layout::Frame root_;
 };
 

@@ -29,7 +29,6 @@ class TestSceneOfTheTaxonomy : public ::testing::Test {
   drift::ds::model::Model model{metamodel};
   drift::core::scene::SceneDocument doc;
   std::map<std::string, const drift::core::scene::Node*> byId;
-  std::map<std::string, size_t> order;
 
   void SetUp() override {
     drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
@@ -37,10 +36,7 @@ class TestSceneOfTheTaxonomy : public ::testing::Test {
     for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_EXAMPLES_DIR) + "/hola")) binder.bind(f);
     drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
     doc = drift::ds::scene::Scene(model, metamodel).build();
-    for (size_t i = 0; i < doc.nodes.size(); ++i) {
-      byId[doc.nodes[i].id] = &doc.nodes[i];
-      order[doc.nodes[i].id] = i;
-    }
+    for (size_t i = 0; i < doc.nodes.size(); ++i) byId[doc.nodes[i].id] = &doc.nodes[i];
   }
 
   const drift::core::scene::Node& at(const std::string& id) const {
@@ -94,8 +90,7 @@ TEST_F(TestSceneOfTheTaxonomy, AClassThatInheritsIsDrawnInheritingWhateverItsBas
 }
 
 TEST_F(TestSceneOfTheTaxonomy, TheModuleThatHoldsTheBasesComesBeforeTheModulesThatInherit) {
-  EXPECT_LT(order.at("hola@core"), order.at("hola@app"));
-  EXPECT_LT(order.at("hola@core"), order.at("hola@server"));
+  // placed before them: the document gives the modules in the order they are read, the placer orders them (REQ-01730-1)
   const auto& core = at("hola@core").full;
   for (const auto* heir : {&at("hola@app").full, &at("hola@server").full})
     EXPECT_TRUE(heir->y > core.y || (heir->y == core.y && heir->x > core.x));  // read after it
