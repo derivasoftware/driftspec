@@ -69,13 +69,10 @@ std::vector<SceneTag> SceneWords::tags() {
 }
 
 const std::string& SceneWords::style() {
-  // the look of ds's own words, in the core's rule language; a word left out takes its role's (the core's layer)
+  // the look of the words ds's scene adds, in the core's rule language; the domain's kinds take theirs from its drawn
+  // blocks (SceneLooks, DS-1353), and a word no layer of the tool names takes its role's (the core's layer)
   static const std::string text =
-      "kind class: letter C, chip CLS, accent hue-1\n"
-      "kind interface: letter I, chip INT, accent hue-2\n"
       "kind dataclass: letter D, chip DAT, accent hue-3\n"
-      "kind enum: letter E, chip ENM, accent hue-4\n"
-      "kind function: letter F, chip FN, accent hue-5\n"
       "kind abstract: letter A, chip ABS, accent hue-6, italic\n";
   return text;
 }

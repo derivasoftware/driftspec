@@ -16,7 +16,7 @@ std::unique_ptr<drift::core::format::ADescription> DescriptionFactory::scene(con
 
 std::vector<drift::core::scene::StyleProblem> DescriptionFactory::warnings(const drift::core::scene::SceneDocument& document) {
   // only the design's blocks have something to say: ds's own layer reads with no problem and matches no warning
-  // (REQ-01750-1), so a scene with no block of the design is not resolved a second time for nothing (DS-1337)
+  // (REQ-01750-2), so a scene with no block of the design is not resolved a second time for nothing (DS-1337)
   if (std::none_of(document.styles.begin(), document.styles.end(),
                    [](const drift::core::scene::StyleSource& s) { return s.layer != drift::core::scene::StyleLayer::Tool; }))
     return {};

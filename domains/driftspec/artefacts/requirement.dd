@@ -8,6 +8,12 @@ domain driftspec {
       attribute parent: name? "ignored: nesting or @refines say it (W-PARENT-IGNORED)"  // ignored (W-PARENT-IGNORED)
       attribute extension: bool = false
       ref refines -> requirement [0..*] : traces  inverse refined-by
+
+      drawn {
+        letter: R
+        chip: REQ
+        accent: hue-7
+      }
     }
 
     check W-PARENT-IGNORED : warning {
@@ -43,14 +49,6 @@ domain driftspec {
       for requirement r where r.status == approved
       never empty(r.verified-by)
       message "{r} is approved and nothing verifies it"
-    }
-
-    notation {
-      requirement: card  badge "REQ"
-    }
-
-    palette {
-      requirement: c-req
     }
   }
 }

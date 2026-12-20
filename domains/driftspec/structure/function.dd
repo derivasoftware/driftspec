@@ -12,6 +12,12 @@ domain driftspec {
       attribute escapes: names = [] derived "the failures that escape it, from where they start and where they are handled"  // DS-188
       attribute escape: map<text, text> = {} derived "how a failure escapes it: the operations it comes up through, and the behaviour that starts it"
       attribute template: names = [] syntax "its own template parameters"
+
+      drawn {
+        letter: F
+        chip: FN
+        accent: hue-5
+      }
     }
   }
 }

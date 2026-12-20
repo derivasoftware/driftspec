@@ -5,6 +5,7 @@
 
 #include "drift/ds/scene/Layout.hpp"
 #include "drift/ds/scene/ModelIdentities.hpp"
+#include "drift/ds/scene/SceneLooks.hpp"
 #include "drift/ds/scene/SceneWords.hpp"
 
 namespace drift {
@@ -23,10 +24,13 @@ Scene::Scene(const model::Model& model, const model::Metamodel& metamodel)
   // several workspaces read together (REQ-00906-1): each one's root, the top package its spec is named after, so the
   // viewer tells a workspace from a box at the top of one (REQ-01725-1, DS-952); one workspace names none
   if (model.specs().several()) base_.specs = model.specs().names();
-  // ds's layer first, the look of each kind ds writes (DS-1337), then the design's style blocks; driftcore reads and
-  // resolves them, the core's layer below them all, and places by what they say (DS-1336)
-  base_.styles = styles(model);
-  base_.styles.insert(base_.styles.begin(), {drift::core::scene::StyleLayer::Tool, "", 1, SceneWords::style()});
+  // the tool's layer first: its domain's looks, one source per drawn block (DS-1353), then ds's own words (DS-1337);
+  // then the design's style blocks. driftcore reads and resolves them, the core's layer below them all, and places by
+  // what they say (DS-1336)
+  base_.styles = SceneLooks::domain();
+  base_.styles.push_back({drift::core::scene::StyleLayer::Tool, "", 1, SceneWords::style()});
+  const auto design = styles(model);
+  base_.styles.insert(base_.styles.end(), design.begin(), design.end());
 }
 
 std::vector<drift::core::scene::StyleSource> Scene::styles(const model::Model& model) {
