@@ -106,7 +106,7 @@ module ds {
     tags: render, scene, behaviour
   }
 
-  requirement REQ-00075-7 {
+  requirement REQ-00075-8 {
     status: draft
     @refines SREQ-00013-1
     @class driftcore@drift@core::format::common::Packing
@@ -121,9 +121,11 @@ module ds {
       pack. A short loader inflates the code with the browser's own
       DecompressionStream and runs it, and says so when the browser has
       none. Unpacking a pack gives back the text it was made from. What the
-      page carries beside its scene stays under 112 KB, the scene's pack under
-      128 bytes for each node it lays out, and the embedded frame within 16
-      KB of the page it escapes.
+      page carries beside its scene and the core's placer stays under 112 KB;
+      the placer travels as a resource of its own, driftcore's placer.wasm
+      packed as driftcore compiles it in (PLACER), under 96 KB; the scene's
+      pack stays under 128 bytes for each node it lays out, and the embedded
+      frame within 16 KB of the page it escapes.
     rationale:
       Owner, 2026-11-06: keep the page small and usable. After writing each
       behaviour once the page weighed 147 KB, and the frame 196 KB because
@@ -149,7 +151,14 @@ module ds {
       workspaces apart or by their source, a card's doors asked for first,
       wires round the cards) took the tool from about 97 KB to about 103 KB,
       over the 96 KB the rework left room under. The bound goes to 112 KB.
-      Revises REQ-00075-6.
+      Revises REQ-00075-6. Owner, 2026-12-20 (DS-1351): driftcore's placer
+      in wasm (DS-1349), which every page of one workspace carries since
+      DS-1346 gives the scene its measures, added 79 KB packed and took what
+      the page carries beside its scene to 183 KB; the viewer's own code
+      stayed at about 106 KB. The placer is driftcore's build, not ds's code,
+      and grows apart from it: it is bounded on its own, at its 79 KB with
+      a fifth more room, 96 KB, and the 112 KB keep bounding the viewer's
+      code. Revises REQ-00075-7.
     tags: render, scene, size
   }
 
@@ -519,10 +528,10 @@ module ds {
         tests/integration/viewer/tours.test.ts::a behaviour written once is replayed by every tour that calls it
     }
 
-    verification VER-00084-7 {
+    verification VER-00084-8 {
       status: draft
-      @requirement REQ-00075-7
-      title: Integration tests confirm ds's design page and frame carry packs that unpack to the whole scene and to the viewer's code, within their size bounds
+      @requirement REQ-00075-8
+      title: Integration tests confirm ds's design page and frame carry packs that unpack to the whole scene and to the viewer's code, and the core's placer as a pack of its own, each within its size bound
       method: test
       tests:
         tests/integration/drift/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.ThePageOfTheDesignCarriesEveryNodeAndNothingClosesItsScript
