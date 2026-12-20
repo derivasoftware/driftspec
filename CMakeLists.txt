@@ -163,10 +163,10 @@ endif()
 # core places a scene that carries a placement profile from its nodes' measures,
 # the boxes still optional; ds gives both (DS-1346); pinned at the tag's commit.
 # DS-1351: the placer compiled in packed, PLACER a resource of its own; pinned
-# at the change's commit until driftcore tags it at its merge, then at the tag's.
+# at v0.3.11's tag commit.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  8e9c9e4ea77086db9fbe7423591d8972e645e9cc)
+  578b0434e2d0ae7c4c495c1297ee94d480d482cf)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
