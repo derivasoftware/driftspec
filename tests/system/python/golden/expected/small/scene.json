@@ -127,7 +127,8 @@
       "kind",
       "count",
       "multiplicity",
-      "behaviours"
+      "behaviours",
+      "role"
     ],
     "node": [
       "id",
@@ -139,7 +140,11 @@
       "requirements",
       "full",
       "lean",
-      "language"
+      "language",
+      "measures",
+      "role",
+      "tags",
+      "member"
     ],
     "requirement": [
       "id",
@@ -193,7 +198,8 @@
       "owns",
       1,
       "1",
-      []
+      [],
+      "ownership"
     ],
     [
       7,
@@ -203,7 +209,8 @@
       "",
       [
         0
-      ]
+      ],
+      "use"
     ],
     [
       9,
@@ -211,7 +218,8 @@
       "owns",
       1,
       "1",
-      []
+      [],
+      "ownership"
     ],
     [
       11,
@@ -221,7 +229,8 @@
       "",
       [
         2
-      ]
+      ],
+      "use"
     ],
     [
       3,
@@ -231,7 +240,8 @@
       "",
       [
         1
-      ]
+      ],
+      "use"
     ]
   ],
   "nodes": [
@@ -255,7 +265,16 @@
         318,
         392
       ],
-      ""
+      "",
+      [
+        47.2,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "container",
+      [],
+      null
     ],
     [
       "p@m",
@@ -277,7 +296,16 @@
         198,
         242
       ],
-      ""
+      "",
+      [
+        47.2,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "container",
+      [],
+      null
     ],
     [
       "p@m::Leaf",
@@ -299,7 +327,16 @@
         150,
         50
       ],
-      ""
+      "",
+      [
+        98.58,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "type",
+      [],
+      null
     ],
     [
       "p@m::Leaf::work",
@@ -321,7 +358,25 @@
         150,
         11
       ],
-      ""
+      "",
+      [
+        0.0,
+        81.2,
+        33.8,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "work",
+        [
+          "n"
+        ],
+        "bool",
+        "",
+        "",
+        ""
+      ]
     ],
     [
       "p@m::Leaf::step",
@@ -343,7 +398,23 @@
         150,
         11
       ],
-      ""
+      "",
+      [
+        0.0,
+        77.25,
+        33.8,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "step",
+        [],
+        "none",
+        "",
+        "",
+        ""
+      ]
     ],
     [
       "p@m::A",
@@ -365,7 +436,16 @@
         150,
         39
       ],
-      ""
+      "",
+      [
+        79.62,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "type",
+      [],
+      null
     ],
     [
       "p@m::A::leaf",
@@ -382,7 +462,23 @@
         11
       ],
       null,
-      ""
+      "",
+      [
+        0.0,
+        65.4,
+        33.8,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "leaf",
+        null,
+        "Leaf",
+        "",
+        "",
+        ""
+      ]
     ],
     [
       "p@m::A::run",
@@ -404,7 +500,23 @@
         150,
         11
       ],
-      ""
+      "",
+      [
+        0.0,
+        73.30000000000001,
+        29.85,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "run",
+        [],
+        "none",
+        "",
+        "",
+        ""
+      ]
     ],
     [
       "p@m::B",
@@ -426,7 +538,16 @@
         150,
         39
       ],
-      ""
+      "",
+      [
+        79.62,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "type",
+      [],
+      null
     ],
     [
       "p@m::B::leaf",
@@ -443,7 +564,23 @@
         11
       ],
       null,
-      ""
+      "",
+      [
+        0.0,
+        65.4,
+        33.8,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "leaf",
+        null,
+        "Leaf",
+        "",
+        "",
+        ""
+      ]
     ],
     [
       "p@m::B::ghost",
@@ -460,7 +597,23 @@
         11
       ],
       null,
-      ""
+      "",
+      [
+        0.0,
+        81.2,
+        37.75,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "ghost",
+        null,
+        "Missing",
+        "",
+        "",
+        ""
+      ]
     ],
     [
       "p@m::B::run",
@@ -482,9 +635,110 @@
         150,
         11
       ],
-      ""
+      "",
+      [
+        0.0,
+        73.30000000000001,
+        29.85,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "run",
+        [],
+        "none",
+        "",
+        "",
+        ""
+      ]
     ]
   ],
+  "placement": {
+    "iface": {
+      "fixedW": 360.0,
+      "head": 56.0,
+      "inset": 10.0,
+      "maxW": 430.0,
+      "minH": 0.0,
+      "minW": 150.0,
+      "pad": 20.0,
+      "rowH": 22.0,
+      "step": 30.0
+    },
+    "ifacesFirst": true,
+    "inheritOrder": true,
+    "inherits": [
+      "inherits",
+      "realises"
+    ],
+    "module": {
+      "atLeast": 260.0,
+      "bottom": 24.0,
+      "factor": 1.5,
+      "gap": 22.0,
+      "left": 24.0,
+      "portGap": 0.0,
+      "portLeft": 0.0,
+      "portTop": 0.0,
+      "right": 24.0,
+      "top": 46.0
+    },
+    "package": {
+      "atLeast": 0.0,
+      "bottom": 60.0,
+      "factor": 1.6,
+      "gap": 70.0,
+      "left": 60.0,
+      "portGap": 20.0,
+      "portLeft": 300.0,
+      "portTop": 130.0,
+      "right": 60.0,
+      "top": 90.0
+    },
+    "ports": true,
+    "room": {
+      "atLeast": 0.0,
+      "bottom": 0.0,
+      "factor": 1.6,
+      "gap": 0.0,
+      "left": 0.0,
+      "portGap": 0.0,
+      "portLeft": 0.0,
+      "portTop": 0.0,
+      "right": 0.0,
+      "top": 0.0
+    },
+    "roomForModules": false,
+    "root": {
+      "atLeast": 0.0,
+      "bottom": 0.0,
+      "factor": 1.6,
+      "gap": 120.0,
+      "left": 0.0,
+      "portGap": 0.0,
+      "portLeft": 0.0,
+      "portTop": 0.0,
+      "right": 0.0,
+      "top": 0.0
+    },
+    "sortByHeight": true,
+    "treeDrop": 44.0,
+    "treeGap": 22.0,
+    "trees": true,
+    "treesFirst": true,
+    "unit": {
+      "fixedW": 0.0,
+      "head": 22.0,
+      "inset": 0.0,
+      "maxW": 430.0,
+      "minH": 0.0,
+      "minW": 150.0,
+      "pad": 6.0,
+      "rowH": 11.0,
+      "step": 11.0
+    }
+  },
   "requirements": [],
   "rules": [],
   "titles": {},

@@ -73,6 +73,14 @@ class TestSceneOfTheDesign : public ::testing::Test {
     return page.substr(at, page.find('\'', at) - at);
   }
 
+  /// The core's placer packed beside a placed scene (driftcore DS-1349): the core's, not what ds adds.
+  static std::string placerOf(const std::string& page) {
+    const auto mark = page.find("const PLACER='");
+    if (mark == std::string::npos) return "";
+    const auto at = mark + std::string("const PLACER='").size();
+    return page.substr(at, page.find('\'', at) - at);
+  }
+
   static std::string packedIn(const std::string& page) { return drift::core::format::common::Packing::unpack(packOf(page)); }
 };
 
@@ -102,7 +110,7 @@ TEST_F(TestSceneOfTheDesign, ThePageOfTheDesignCarriesEveryNodeAndNothingClosesI
   for (const auto& n : nodes) EXPECT_NE(scene.find("\"" + n.id + "\""), std::string::npos) << n.id;
   EXPECT_EQ(page.find("</script>"), page.rfind("</script>"));  // the scene inside never ends the viewer's script
   // REQ-00075-7: what the tool adds to a scene is bounded, the scene grows with the design it draws
-  EXPECT_LT(page.size() - packOf(page).size(), 112u * 1024u);
+  EXPECT_LT(page.size() - packOf(page).size() - placerOf(page).size(), 112u * 1024u);
   EXPECT_LT(packOf(page).size(), 128u * nodes.size());  // each node with its relations, artefacts and behaviours
 }
 
