@@ -255,7 +255,7 @@ module ds {
 
     requirement REQ-01730-1 {
       tags: render, scene
-      status: draft
+      status: approved
       @refines REQ-00069-2
       title: The scene shall give each box its measures, the children of each in the order ds reads them and ds's placement profile, so driftcore places every box where ds would
       text:
@@ -276,7 +276,7 @@ module ds {
         hidden. The order of reading is ds's convention, not the model's: ds gives it and the core keeps it through
         the rules that depend on size. DS-1346.
       verification VER-01730-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm the core places every box of ds's design, with and without private members, where ds places it, from the measures and profile the scene carries; a head with its bases is not cut; a module's children come in ds's order of reading
         method: test
         tests:
