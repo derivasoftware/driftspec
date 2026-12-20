@@ -331,28 +331,62 @@ module ds {
       }
     }
 
-    requirement REQ-01750-1 {
+    requirement REQ-01750-2 {
       tags: render, scene, style
-      status: approved
+      status: draft
       @refines REQ-01739-1
-      title: The scene shall hand ds's layer of rules, the look of each kind ds writes, so the viewer draws ds's boxes as it drew them before its tables became rules
+      title: The scene shall hand ds's own layer of rules after its domain's looks, the look of each word ds writes that its domain does not, so the viewer draws ds's boxes as it drew them before its tables became rules
       text:
-        ds hands driftcore its layer, a source of the tool's layer in the scene's styles before the design's style
-        blocks, written in the core's rule language (driftcore REQ-01747-1): a class has the letter C, the chip CLS and
-        the accent hue-1, an interface I, INT and hue-2, a dataclass D, DAT and hue-3, an enum E, ENM and hue-4, a
-        function F, FN and hue-5, and an abstract class A, ABS and hue-6, its name in italic. These are the looks the
-        viewer's tables gave them, so with the core's layer and ds's a ds design is drawn as before; a word ds writes
-        and its layer leaves out takes its role's look from the core's layer. ds's layer names only words ds declares.
+        After its domain's looks (REQ-01755-1), ds hands driftcore its own layer, a source of the tool's layer in the
+        scene's styles before the design's style blocks, written in the core's rule language (driftcore REQ-01747-1):
+        a dataclass has the letter D, the chip DAT and the accent hue-3, and an abstract class A, ABS and hue-6, its
+        name in italic. It names no kind of the domain: a class, an interface, an enum and a function take the looks
+        the viewer's tables gave them (C, CLS, hue-1; I, INT, hue-2; E, ENM, hue-4; F, FN, hue-5) from the domain's
+        drawn blocks, so with the core's layer, the domain's and ds's a ds design is drawn as before; a word ds writes
+        and no layer of the tool names takes its role's look from the core's layer. ds's layer names only words ds
+        declares.
       rationale:
         DS-1337: the viewer keeps no table of ds's words any more (driftcore REQ-01746-1); ds brings their look as
-        rules, so the Owner reads and overrides it with a style block in the same language.
-      verification VER-01750-1 {
-        status: approved
-        title: Integration tests confirm ds's scene carries its layer first among its sources, read with no problem against the words ds declares, each kind with the letter, chip and accent it had, and an abstract class in italic
+        rules, so the Owner reads and overrides it with a style block in the same language. DS-1353: what is the
+        domain's look is written in the domain, once; ds's own layer keeps the words its scene adds, which no domain
+        entity is.
+      verification VER-01750-2 {
+        status: draft
+        title: Integration tests confirm ds's scene carries its own layer right after its domain's looks, read with no problem against the words ds declares, naming no kind of the domain, each kind with the letter, chip and accent it had, and an abstract class in italic
         method: test
         tests:
-          tests/integration/drift/ds/scene/test_scene_words.cpp::TestSceneWords.DsHandsItsLayerFirstReadWithNoProblem
+          tests/integration/drift/ds/scene/test_scene_words.cpp::TestSceneWords.DsHandsItsLayerAfterTheDomainsReadWithNoProblem
           tests/integration/drift/ds/scene/test_scene_words.cpp::TestSceneWords.EachKindKeepsTheLetterChipAndAccentItHad
+          tests/integration/drift/ds/scene/test_scene_looks.cpp::TestSceneLooks.DsOwnLayerNamesNoKindOfTheDomain
+      }
+    }
+
+    requirement REQ-01755-1 {
+      tags: render, scene, style, domain
+      status: draft
+      @refines REQ-01739-1
+      title: The scene shall hand its domain's looks, the drawn blocks of domains/driftspec, as the first sources of ds's tool layer, one source per block at its file and line
+      text:
+        ds's domain declares how its instances are drawn by default (driftdomain REQ-01752-1): a drawn block in an
+        entity of domains/driftspec. The look generator of the driftdomain the pin names writes them as
+        src/ds/scene/SceneLooks.cpp (driftdomain REQ-01753-1), checked in and made again by tools/regenerate.py, and
+        the scene hands them first among its styles, before ds's own layer (REQ-01750-2) and the design's style
+        blocks: one source of the tool's layer per block, at its .dd file and line, so the viewer's trace names where
+        a default look is changed. A requirement is drawn with the letter R, the chip REQ and the accent hue-7, a
+        constraint K, CST and hue-7, a verification V, VER and hue-7, and a use case U, UC and hue-8. The generated
+        layer reads with no problem against the words ds declares.
+      rationale:
+        DS-1353: before it a requirement was drawn as any type, T on its role's colour, because no layer named it;
+        the domain is where ds's kinds are defined, so it says how they look, and ds writes no table of them.
+      verification VER-01755-1 {
+        status: draft
+        title: Integration tests confirm ds's scene hands its domain's looks first, one source per drawn block at its file and line, read with no problem against the words ds declares, and a requirement, a constraint, a verification and a use case drawn as the domain says
+        method: test
+        tests:
+          tests/integration/drift/ds/scene/test_scene_looks.cpp::TestSceneLooks.TheDomainsLooksAreTheToolLayerFirst
+          tests/integration/drift/ds/scene/test_scene_looks.cpp::TestSceneLooks.EachSourceIsADrawnBlockOfTheDomain
+          tests/integration/drift/ds/scene/test_scene_looks.cpp::TestSceneLooks.TheGeneratedLayerHasNoProblem
+          tests/integration/drift/ds/scene/test_scene_looks.cpp::TestSceneLooks.AnArtefactIsDrawnAsTheDomainSays
       }
     }
 
@@ -1008,7 +1042,7 @@ module ds {
       + static kinds(metamodel: model::Metamodel) -> std::vector<driftcore@drift@core::scene::SceneKind>
       + static tags() -> std::vector<driftcore@drift@core::scene::SceneTag>
       + static style() -> std::string {   // ds's layer of rules: the look of each kind ds writes (DS-1337)
-        @requirement REQ-01750-1
+        @requirement REQ-01750-2
       }
       + static declared(metamodel: model::Metamodel) -> driftcore@drift@core::scene::SceneDocument
       - static roleOf(kind: model::Kind) -> driftcore@drift@core::scene::Role
