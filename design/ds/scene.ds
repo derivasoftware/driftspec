@@ -333,7 +333,7 @@ module ds {
 
     requirement REQ-01750-2 {
       tags: render, scene, style
-      status: draft
+      status: approved
       @refines REQ-01739-1
       title: The scene shall hand ds's own layer of rules after its domain's looks, the look of each word ds writes that its domain does not, so the viewer draws ds's boxes as it drew them before its tables became rules
       text:
@@ -351,7 +351,7 @@ module ds {
         domain's look is written in the domain, once; ds's own layer keeps the words its scene adds, which no domain
         entity is.
       verification VER-01750-2 {
-        status: draft
+        status: approved
         title: Integration tests confirm ds's scene carries its own layer right after its domain's looks, read with no problem against the words ds declares, naming no kind of the domain, each kind with the letter, chip and accent it had, and an abstract class in italic
         method: test
         tests:
@@ -363,7 +363,7 @@ module ds {
 
     requirement REQ-01755-1 {
       tags: render, scene, style, domain
-      status: draft
+      status: approved
       @refines REQ-01739-1
       title: The scene shall hand its domain's looks, the drawn blocks of domains/driftspec, as the first sources of ds's tool layer, one source per block at its file and line
       text:
@@ -379,7 +379,7 @@ module ds {
         DS-1353: before it a requirement was drawn as any type, T on its role's colour, because no layer named it;
         the domain is where ds's kinds are defined, so it says how they look, and ds writes no table of them.
       verification VER-01755-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm ds's scene hands its domain's looks first, one source per drawn block at its file and line, read with no problem against the words ds declares, and a requirement, a constraint, a verification and a use case drawn as the domain says
         method: test
         tests:
