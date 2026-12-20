@@ -110,7 +110,7 @@ Outcome SeeDesign::run(const model::Model& model, const Request& request, drift:
   if (format == "json") {
     const drift::core::scene::SceneDocument document = viewer(model);
     format::DescriptionFactory::scene(document)->describe(sink);
-    return {"default"};
+    return {"default", warnings(document)};
   }
   if (format == "html") return page(model, request, sink);
   if (format == "report") return report(model, request, sink);
@@ -177,7 +177,16 @@ Outcome SeeDesign::page(const model::Model& model, const Request& request, drift
   // a sink of their own; the page, written whole, is handed to the sink lent
   const auto inside = drift::core::emit::SinkFactory::json(false);
   sink.verbatim(format::FormatFactory::scene().at("html")->write(document, options, *inside));
-  return {"default"};
+  return {"default", warnings(document)};
+}
+
+std::string SeeDesign::warnings(const drift::core::scene::SceneDocument& document) {
+  if (document.styles.empty()) return "";
+  std::string out;
+  for (const auto& w : format::DescriptionFactory::warnings(document))
+    out += (out.empty() ? "" : "\n") + std::string("warning: ") + (w.file.empty() ? "" : w.file + ":" + std::to_string(w.line) + ": ") +
+           w.message;
+  return out;
 }
 
 Outcome SeeDesign::drawn(const model::Model& model, const std::string& format, const Request& request,

@@ -370,3 +370,27 @@ diagram WALK_Buy {
       (field
         (name)
         (line_text)))))
+
+========================================
+the presentation layer's rules of a design: a style block at the top of a file, its body one piece of text (DS-1336)
+========================================
+
+style {
+  in shop@pay: dim   // the payments, out of the way
+  id "shop@cart::Cart": layout table
+  link realises: draw arrow,
+    color #4f8f7a
+}
+package shop {
+}
+style {}
+
+---
+
+(source_file
+  (style
+    (style_body))
+  (package
+    (name))
+  (style
+    (style_body)))

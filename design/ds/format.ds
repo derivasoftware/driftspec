@@ -281,6 +281,9 @@ module ds {
     class DescriptionFactory {
       @requirement REQ-00106-4
       + static scene(document: driftcore@drift@core::scene::SceneDocument) -> std::unique_ptr<driftcore@drift@core::format::ADescription>
+      + static warnings(document: driftcore@drift@core::scene::SceneDocument) -> std::vector<driftcore@drift@core::scene::StyleProblem> {   // what the scene's rules leave to say (DS-1336)
+        @requirement REQ-01748-1
+      }
       + static report(report: check::Report, workspace: std::string) -> std::unique_ptr<driftcore@drift@core::format::ADescription>   // the workspace as the door was given it; "" by default, for a door that has none
       + static answers(answers: std::vector<query::Answer>) -> std::unique_ptr<driftcore@drift@core::format::ADescription>
       + static ir(document: driftcore@drift@core::render::IrDocument) -> std::unique_ptr<driftcore@drift@core::format::ADescription>   // a diagram's render-IR (DS-418)

@@ -158,6 +158,11 @@ SECTIONS = [
         ],
     ),
     (
+        "Style blocks",
+        "The presentation layer's rules of a design, at the top of a file: taken whole, read by driftcore (DS-1336).",
+        ["style", "style_body"],
+    ),
+    (
         "Annotations, fields and names",
         "What every body shares: an annotation, a field, a name, a number.",
         [

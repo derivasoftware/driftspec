@@ -78,6 +78,8 @@
 [ "rule" "definition" "for" "where" "holds" "never" "if" "not" "is" "in" "arg" "has" "column" ] @keyword
 [ "usecase" "outcome" ] @keyword
 [ "step" ] @keyword
+[ "style" ] @keyword
+(style_body) @string.special
 [ "owns" "refs" "shares" "abstract" "static" "const" ] @keyword.modifier
 [ "matches" ] @keyword.operator
 [ "name" "id" "kind" ] @function.builtin

@@ -404,6 +404,9 @@ module ds {
         @requirement REQ-00762-1
       }
       - static formats() -> std::vector<std::string>    // the formats it is asked in, for a message
+      + static warnings(document: driftcore@drift@core::scene::SceneDocument) -> std::string {   // warning: FILE:LINE: what, a line each; "" when none (DS-1336)
+        @requirement REQ-01748-1
+      }
     }
 
     class AskModel : IUseCase {                         // UC-00004-1: ask the model

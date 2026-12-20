@@ -998,6 +998,9 @@ module ds {
       - owns many layers_: std::vector<std::unique_ptr<ILayer>>
       + Scene(model: model::Model, metamodel: model::Metamodel)   // the language it hands what places and what decorates (DS-351)
       + build() -> driftcore@drift@core::scene::SceneDocument
+      + static styles(model: model::Model) -> std::vector<driftcore@drift@core::scene::StyleSource> {   // the design's layer: by file and line, the reader's workspace last (DS-1336)
+        @requirement REQ-01748-1
+      }
     }
 
     // the base document passed through every layer, in order

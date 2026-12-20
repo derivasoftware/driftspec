@@ -326,6 +326,12 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
        "links. A link that follows its target to the target's next revision is no change; a draft, and a status alone, never are.",
        "Write it as the next revision, <ID>-(N+1), for the Owner to approve, and remove <ID>-N in the same commit, its references moved to "
        "the new one (CST-00022-2)."},
+      {Code::E_STYLE_RULE, "E-STYLE-RULE", Severity::error,
+       "A rule of a style block cannot be read: its selector has a key the rule language does not have, or no colon ends it, or it sets a "
+       "property the presentation layer does not know or a value that property does not take. The rule is left out of the scene and the "
+       "others are read; the viewer draws as if it were not written.",
+       "Write it as the message says: a selector of role, node, kind, tag, visibility, in or id (link, then kind, role, from or to, for a "
+       "relation), a colon and a space, then each property and its value, separated by commas."},
   };
   // a finding is made by its slot: a row out of the order of Code, or a Code with no row, would give another code
   for (std::size_t i = 0; i < out.size(); ++i)
