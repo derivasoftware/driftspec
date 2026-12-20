@@ -136,6 +136,11 @@ void Fragment::notedEvent(const Event& e) {
   events_.push_back({heldName(e.state), heldName(e.entity), heldName(e.scope), heldName(e.event), e.action, heldPlace(e.location)});
 }
 
+void Fragment::styled(const model::StyleBlock& block) {
+  wrote(WriteKind::Style, styles_.size());
+  styles_.push_back({heldPlace(block.location), block.text});
+}
+
 bool Fragment::holds(const drift::core::parse::ParsedFile& file, const model::Model& model) const {
   // the tree this fragment bound, still alive and the file's: a tree freed and another at its place is not it
   const std::shared_ptr<TSTree> tree = tree_.lock();
@@ -213,6 +218,9 @@ void Fragment::replay(model::Model& model, Notes& notes) const {
         notes.events.push_back({text(w.state), text(w.entity), text(w.scope), text(w.event), w.action, place(w.location)});
         break;
       }
+      case WriteKind::Style:
+        model.style({place(styles_[at].location), styles_[at].text});
+        break;
     }
   }
 }

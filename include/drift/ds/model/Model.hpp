@@ -60,6 +60,13 @@ enum class Kind {
 
 class Metamodel;
 
+/// A style block as written (DS-1336): where it is, and its text from just after its opening brace to just before its
+/// closing one, the presentation layer's rules driftcore reads.
+struct StyleBlock {
+  drift::core::finding::Location location;
+  std::string text;
+};
+
 /// One declared (or expected, R6) entity of the workspace.
 /// One parameter as the binder read it: its name and its type as written (a template's: its name and bound), and the
 /// default a call may leave it as, as written; "" when it has none (DS-333).
@@ -162,6 +169,10 @@ class Model {
   /// An artefact whose @<kind> link (@class X in a requirement) names an entity of a spec that was not read: satisfied there, as far as
   /// anyone can tell, so never "unrealised" (REQ-00961-1).
   void satisfiedUnread(const std::string& artefact) { satisfiedUnread_.insert(artefact); }
+  /// A style block of a file read (DS-1336), after the ones before it.
+  void style(StyleBlock block) { styles_.push_back(std::move(block)); }
+  /// The style blocks of the files read, in the order they were bound.
+  const std::vector<StyleBlock>& styles() const { return styles_; }
   const std::set<std::string>& satisfiedUnread() const { return satisfiedUnread_; }
   /// An entity enters the model, or meets the one it keeps under that identity (R6, DS-222): what the model
   /// keeps comes back to be read. Only annotate and refine change it afterwards (DS-346).
@@ -275,6 +286,8 @@ class Model {
   std::set<std::string> failuresUnknown_;
   /// the artefacts a link names a realiser for in a spec that was not read (REQ-00961-1)
   std::set<std::string> satisfiedUnread_;
+  /// the style blocks of the files read (DS-1336)
+  std::vector<StyleBlock> styles_;
   mutable Derived derived_;  ///< readers' answers, dropped on an entity or relation change, never copied or moved (DS-926)
 };
 

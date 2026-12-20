@@ -169,6 +169,52 @@ ds check design -j8                 # parse eight files at a time
 - **`N` is capped** at the number of threads your machine has: `-j4000` is not an error.
 - **The number is required.** `-j` alone, `-j0` or a word is bad usage (exit 2).
 
+## How the viewer draws it: `style`
+
+A design can say how its scene looks. A `style` block goes at the top of any file, beside
+packages and diagrams, and holds rules: a selector, a colon and a space, then each property and
+its value.
+
+```ds
+package shop {
+  module cart {
+    class Cart {
+      - lines: int
+    }
+  }
+  module pay {
+    class Card {
+    }
+  }
+}
+style {
+  in shop@pay: dim              // the payments, out of the way
+  id shop@cart::Cart: layout table, bold
+  tag abstract: italic
+  link realises: draw arrow, color #4f8f7a
+}
+```
+
+- **driftcore reads the rules, not ds.** The language is the same for every layer: the core's,
+  ds's, the design's, an agent's and the reader's. A later layer wins. Within a layer the more
+  specific rule wins, then the one written later.
+- **The selector** is a mix of `role`, `node`, `kind`, `tag`, `visibility`, `in` and `id`. A
+  relation's rule starts with `link`, then `kind`, `role`, `from` or `to`. `tag w` matches any
+  value and `tag w=v` only that value. `|` gives alternatives: `kind class|enum`.
+- **Several blocks** form the design's layer by file and by line. With `--with`, your own
+  workspace's blocks come last, so they win.
+- **A rule that cannot be read** is an error, E-STYLE-RULE, where it is written. It is left out
+  and the other rules are read:
+
+```ds wrong
+style {
+  colour shop@cart: bold
+}
+```
+
+- **A rule that matches nothing** is no finding. `ds render` writes the page and warns on its
+  error output: `warning: design/style.ds:3: the rule "id shop@gone" matches nothing`.
+
 ## Findings
 
 A finding has a code, a place and a sentence: `E-…` is an error, `W-…` a warning. `ds manual

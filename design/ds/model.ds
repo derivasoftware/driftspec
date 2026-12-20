@@ -1374,6 +1374,11 @@ module ds {
       Package, Module, Requirement, Verification, Interface, Operation, View, Constraint, Class, Enum, Function, Method, Attribute, Operator, Sequence, Message, Frame, State, Diagram, UseCase, Outcome, Rule, Definition, Step, Deployment
     }
 
+    dataclass StyleBlock {                   // a style block as written: where it is, and its text between its braces (DS-1336)
+      @requirement REQ-01748-1
+      + owns location: driftcore@drift@core::finding::Location
+      + text: std::string
+    }
     dataclass Param {                        // one parameter as the binder read it: name, type (a template's: name and bound) and default
       @requirement REQ-00066-2
       @requirement REQ-00026-2
@@ -1883,6 +1888,7 @@ module ds {
       - many callsUnread_: std::set<std::string>       // the messages whose call goes into a spec not read (REQ-00961-1)
       - many failuresUnknown_: std::set<std::string>   // the operations whose escaping failures are not all known
       - many satisfiedUnread_: std::set<std::string>   // the artefacts a link names a realiser for in a spec not read
+      - owns many styles_: std::vector<StyleBlock>       // the style blocks of the files read, as bound (DS-1336)
       - owns derived_: Derived                  // what readers worked out, dropped on an entity or relation change, never copied or moved (DS-926)
       + Model(metamodel: Metamodel, names: std::shared_ptr<Names>)   // the store of its run when given, else its own (DS-1322)
       + names() -> Names                      // every name its relations keep, once, where it never moves; open to any part of ds that would hold a name so
@@ -1908,6 +1914,10 @@ module ds {
         @requirement REQ-00961-1
       }
       + satisfiedUnread() -> std::set<std::string>
+      + style(block: StyleBlock) -> void {     // a style block of a file read, after the ones before it (DS-1336)
+        @requirement REQ-01748-1
+      }
+      + styles() -> std::vector<StyleBlock>
       + index() -> Index
       + derived(key: std::string) -> std::shared_ptr<const void>   // a reader's answer kept under its key; null when none (DS-926)
       + keep(key: std::string, value: std::shared_ptr<const void>) -> void   // until an entity or relation changes: declare, annotate, refine, relate, rename (DS-926)

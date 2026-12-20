@@ -304,7 +304,9 @@ wasm:
     - . .emsdk/emsdk_env.sh
     - emcmake cmake -S . -B build-wasm -DCMAKE_BUILD_TYPE=Release
     - echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
-    - cmake --build build-wasm --parallel "${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}"
+    # ds's own targets only: driftcore's placer.wasm comes packed in the core, and its LTO link refuses the
+    # -fwasm-exceptions ds compiles everything with (DS-1336)
+    - cmake --build build-wasm --parallel "${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}" --target ds_wasm driftspec_grammar_wasm
     - ls -l build-wasm/ds.js build-wasm/ds.wasm build-wasm/tree-sitter-driftspec.wasm
   artifacts:
     # the engine and the grammar the page's editor is coloured by (DS-269)

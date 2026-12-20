@@ -104,6 +104,11 @@ class BindContext {
     if (record_) record_->referredUnread(spec);
     model_.referUnread(spec);
   }
+  /// A style block of the file (DS-1336).
+  void style(model::StyleBlock block) const {
+    if (record_) record_->styled(block);
+    model_.style(std::move(block));
+  }
   /// The identity of an artefact written `written` in a file at `at`: ID, or spec:ID with several specs read (REQ-00907-1).
   std::string artefact(const std::string& written, const drift::core::finding::Location& at) const {
     return specs().artefact(written, at.file);

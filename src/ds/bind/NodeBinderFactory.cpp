@@ -12,6 +12,7 @@
 #include "drift/ds/bind/RuleBinder.hpp"
 #include "drift/ds/bind/SequenceBinder.hpp"
 #include "drift/ds/bind/StateBinder.hpp"
+#include "drift/ds/bind/StyleBinder.hpp"
 #include "drift/ds/bind/UseCaseBinder.hpp"
 #include "drift/ds/bind/VariableBinder.hpp"
 
@@ -39,6 +40,7 @@ std::vector<std::unique_ptr<INodeBinder>> NodeBinderFactory::make(const FieldBin
   out.push_back(std::make_unique<FunctionBinder>(signatures, bodies));
   out.push_back(std::make_unique<VariableBinder>(members));
   out.push_back(std::make_unique<SequenceBinder>(fields, annotations, types));
+  out.push_back(std::make_unique<StyleBinder>());
   return out;
 }
 

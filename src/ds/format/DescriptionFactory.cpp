@@ -12,6 +12,11 @@ std::unique_ptr<drift::core::format::ADescription> DescriptionFactory::scene(con
   return std::make_unique<drift::core::viewer::SceneDescription>(document, scene::ModelIdentities::shared());
 }
 
+std::vector<drift::core::scene::StyleProblem> DescriptionFactory::warnings(const drift::core::scene::SceneDocument& document) {
+  if (document.styles.empty()) return {};
+  return drift::core::viewer::SceneDescription(document, scene::ModelIdentities::shared()).warnings();
+}
+
 std::unique_ptr<drift::core::format::ADescription> DescriptionFactory::report(const check::Report& report, const std::string& workspace) {
   return std::make_unique<ReportDescription>(report, workspace);
 }
