@@ -375,7 +375,8 @@
       "count",
       "multiplicity",
       "behaviours",
-      "role"
+      "role",
+      "look"
     ],
     "node": [
       "id",
@@ -391,7 +392,8 @@
       "measures",
       "role",
       "tags",
-      "member"
+      "member",
+      "look"
     ],
     "requirement": [
       "id",
@@ -446,7 +448,8 @@
       1,
       "1",
       [],
-      "ownership"
+      "ownership",
+      8
     ],
     [
       8,
@@ -455,7 +458,8 @@
       1,
       "1",
       [],
-      "use"
+      "use",
+      9
     ],
     [
       11,
@@ -464,7 +468,8 @@
       1,
       "",
       [],
-      "use"
+      "use",
+      10
     ],
     [
       10,
@@ -475,7 +480,8 @@
       [
         4
       ],
-      "use"
+      "use",
+      11
     ],
     [
       10,
@@ -486,7 +492,8 @@
       [
         1
       ],
-      "use"
+      "use",
+      11
     ],
     [
       10,
@@ -497,7 +504,8 @@
       [
         1
       ],
-      "use"
+      "use",
+      11
     ],
     [
       10,
@@ -509,7 +517,8 @@
         1,
         4
       ],
-      "use"
+      "use",
+      11
     ],
     [
       2,
@@ -518,7 +527,8 @@
       1,
       "",
       [],
-      "hierarchy"
+      "hierarchy",
+      12
     ],
     [
       5,
@@ -527,7 +537,8 @@
       2,
       "",
       [],
-      "use"
+      "use",
+      10
     ],
     [
       5,
@@ -539,7 +550,8 @@
         0,
         3
       ],
-      "use"
+      "use",
+      11
     ],
     [
       31,
@@ -548,7 +560,8 @@
       1,
       "",
       [],
-      "hierarchy"
+      "hierarchy",
+      12
     ],
     [
       21,
@@ -557,7 +570,8 @@
       1,
       "",
       [],
-      "use"
+      "use",
+      10
     ],
     [
       34,
@@ -566,7 +580,8 @@
       1,
       "",
       [],
-      "hierarchy"
+      "hierarchy",
+      12
     ],
     [
       27,
@@ -575,7 +590,8 @@
       1,
       "1",
       [],
-      "use"
+      "use",
+      9
     ],
     [
       28,
@@ -586,7 +602,8 @@
       [
         2
       ],
-      "use"
+      "use",
+      11
     ],
     [
       28,
@@ -595,7 +612,8 @@
       1,
       "",
       [],
-      "use"
+      "use",
+      10
     ],
     [
       28,
@@ -606,7 +624,8 @@
       [
         2
       ],
-      "use"
+      "use",
+      11
     ],
     [
       25,
@@ -615,7 +634,8 @@
       1,
       "*",
       [],
-      "ownership"
+      "ownership",
+      8
     ],
     [
       26,
@@ -624,7 +644,8 @@
       1,
       "1",
       [],
-      "use"
+      "use",
+      13
     ],
     [
       24,
@@ -633,7 +654,8 @@
       1,
       "1",
       [],
-      "ownership"
+      "ownership",
+      8
     ],
     [
       15,
@@ -642,7 +664,8 @@
       1,
       "*",
       [],
-      "ownership"
+      "ownership",
+      8
     ],
     [
       16,
@@ -651,7 +674,8 @@
       1,
       "",
       [],
-      "use"
+      "use",
+      10
     ],
     [
       17,
@@ -660,7 +684,8 @@
       1,
       "",
       [],
-      "use"
+      "use",
+      10
     ],
     [
       42,
@@ -669,7 +694,8 @@
       1,
       "",
       [],
-      "hierarchy"
+      "hierarchy",
+      12
     ],
     [
       48,
@@ -680,7 +706,8 @@
       [
         5
       ],
-      "use"
+      "use",
+      11
     ],
     [
       48,
@@ -692,7 +719,8 @@
         5,
         6
       ],
-      "use"
+      "use",
+      11
     ],
     [
       48,
@@ -701,7 +729,8 @@
       1,
       "",
       [],
-      "use"
+      "use",
+      10
     ],
     [
       48,
@@ -712,7 +741,8 @@
       [
         6
       ],
-      "use"
+      "use",
+      11
     ],
     [
       46,
@@ -721,7 +751,8 @@
       1,
       "1",
       [],
-      "use"
+      "use",
+      9
     ],
     [
       47,
@@ -730,7 +761,8 @@
       1,
       "1",
       [],
-      "ownership"
+      "ownership",
+      8
     ],
     [
       51,
@@ -742,7 +774,8 @@
         7,
         8
       ],
-      "use"
+      "use",
+      11
     ],
     [
       51,
@@ -751,7 +784,8 @@
       1,
       "",
       [],
-      "use"
+      "use",
+      10
     ],
     [
       53,
@@ -760,7 +794,8 @@
       1,
       "",
       [],
-      "use"
+      "use",
+      10
     ],
     [
       53,
@@ -769,7 +804,8 @@
       2,
       "",
       [],
-      "use"
+      "use",
+      10
     ],
     [
       53,
@@ -781,9 +817,592 @@
         9,
         10
       ],
-      "use"
+      "use",
+      11
     ]
   ],
+  "looks": {
+    "kinds": {
+      "*": 14,
+      "breaks": 15,
+      "calls": 11,
+      "consumes": 16,
+      "depends": 17,
+      "inherits": 12,
+      "owns": 8,
+      "realises": 18,
+      "refs": 13,
+      "shares": 9,
+      "uses": 10
+    },
+    "problems": [],
+    "rules": [
+      [
+        "core",
+        "core.style",
+        5,
+        "role type"
+      ],
+      [
+        "core",
+        "core.style",
+        6,
+        "role contract"
+      ],
+      [
+        "core",
+        "core.style",
+        7,
+        "role value"
+      ],
+      [
+        "core",
+        "core.style",
+        8,
+        "role function"
+      ],
+      [
+        "core",
+        "core.style",
+        9,
+        "node package"
+      ],
+      [
+        "core",
+        "core.style",
+        10,
+        "node module"
+      ],
+      [
+        "core",
+        "core.style",
+        14,
+        "link"
+      ],
+      [
+        "core",
+        "core.style",
+        15,
+        "link depends"
+      ],
+      [
+        "core",
+        "core.style",
+        16,
+        "link breaks"
+      ],
+      [
+        "core",
+        "core.style",
+        17,
+        "link consumes"
+      ],
+      [
+        "core",
+        "core.style",
+        18,
+        "link inherits"
+      ],
+      [
+        "core",
+        "core.style",
+        19,
+        "link realises"
+      ],
+      [
+        "core",
+        "core.style",
+        20,
+        "link owns"
+      ],
+      [
+        "core",
+        "core.style",
+        21,
+        "link shares"
+      ],
+      [
+        "core",
+        "core.style",
+        22,
+        "link refs"
+      ],
+      [
+        "core",
+        "core.style",
+        23,
+        "link uses"
+      ],
+      [
+        "core",
+        "core.style",
+        24,
+        "link calls"
+      ],
+      [
+        "tool",
+        "",
+        1,
+        "kind class"
+      ],
+      [
+        "tool",
+        "",
+        2,
+        "kind interface"
+      ],
+      [
+        "tool",
+        "",
+        3,
+        "kind dataclass"
+      ],
+      [
+        "tool",
+        "",
+        4,
+        "kind enum"
+      ],
+      [
+        "tool",
+        "",
+        5,
+        "kind function"
+      ],
+      [
+        "tool",
+        "",
+        6,
+        "kind abstract"
+      ]
+    ],
+    "sets": [
+      [],
+      [
+        [
+          "chip",
+          "PKG",
+          4,
+          -1
+        ],
+        [
+          "letter",
+          "P",
+          4,
+          -1
+        ]
+      ],
+      [
+        [
+          "chip",
+          "MOD",
+          5,
+          -1
+        ],
+        [
+          "letter",
+          "M",
+          5,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-1",
+          17,
+          -1
+        ],
+        [
+          "chip",
+          "CLS",
+          17,
+          -1
+        ],
+        [
+          "letter",
+          "C",
+          17,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-5",
+          21,
+          -1
+        ],
+        [
+          "chip",
+          "FN",
+          21,
+          -1
+        ],
+        [
+          "letter",
+          "F",
+          21,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-3",
+          19,
+          -1
+        ],
+        [
+          "chip",
+          "DAT",
+          19,
+          -1
+        ],
+        [
+          "letter",
+          "D",
+          19,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-6",
+          22,
+          -1
+        ],
+        [
+          "chip",
+          "ABS",
+          22,
+          -1
+        ],
+        [
+          "italic",
+          "yes",
+          22,
+          -1
+        ],
+        [
+          "letter",
+          "A",
+          22,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-2",
+          18,
+          -1
+        ],
+        [
+          "chip",
+          "INT",
+          18,
+          -1
+        ],
+        [
+          "letter",
+          "I",
+          18,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "rule",
+          12,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          12,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          12,
+          -1
+        ],
+        [
+          "head",
+          "none",
+          12,
+          -1
+        ],
+        [
+          "tail",
+          "diamond",
+          12,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "rule",
+          13,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          13,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          13,
+          -1
+        ],
+        [
+          "head",
+          "none",
+          13,
+          -1
+        ],
+        [
+          "tail",
+          "hollow",
+          13,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "muted",
+          15,
+          -1
+        ],
+        [
+          "dash",
+          "5 4",
+          15,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          15,
+          -1
+        ],
+        [
+          "head",
+          "open",
+          15,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "accent",
+          16,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          16,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          16,
+          -1
+        ],
+        [
+          "head",
+          "arrow",
+          16,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "rule",
+          10,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          10,
+          -1
+        ],
+        [
+          "draw",
+          "arrow",
+          10,
+          -1
+        ],
+        [
+          "head",
+          "triangle",
+          10,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "rule",
+          14,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          14,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          14,
+          -1
+        ],
+        [
+          "head",
+          "open",
+          14,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "muted",
+          6,
+          -1
+        ],
+        [
+          "head",
+          "arrow",
+          6,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "bad",
+          8,
+          -1
+        ],
+        [
+          "dash",
+          "6 4",
+          8,
+          -1
+        ],
+        [
+          "head",
+          "arrow",
+          8,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "accent",
+          9,
+          -1
+        ],
+        [
+          "dash",
+          "5 4",
+          9,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          9,
+          -1
+        ],
+        [
+          "head",
+          "open",
+          9,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "rule",
+          7,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          7,
+          -1
+        ],
+        [
+          "head",
+          "open",
+          7,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "rule",
+          11,
+          -1
+        ],
+        [
+          "dash",
+          "6 4",
+          11,
+          -1
+        ],
+        [
+          "draw",
+          "arrow",
+          11,
+          -1
+        ],
+        [
+          "head",
+          "triangle",
+          11,
+          -1
+        ]
+      ]
+    ],
+    "sources": [
+      [
+        "core",
+        "core.style",
+        1,
+        "// The core's layer (DS-1337, REQ-01746-1): the first layer of every scene. It names the core's roles, its node kinds\n// and its relation kinds, and no word of any tool; a tool brings the look of its own words in its layer, and a word no\n// layer gives a look takes its role's. The colours are tokens of the viewer's palette, so they follow its theme.\n\nrole type: accent role-type, letter T, chip TYP\nrole contract: accent role-contract, letter I, chip INT\nrole value: accent role-value, letter V, chip VAL\nrole function: accent role-function, letter F, chip FN\nnode package: letter P, chip PKG\nnode module: letter M, chip MOD\n\n// how each relation kind is drawn: its dash, its ends and its colour; * is several kinds drawn as one. Its draw is the\n// reader's default: arrow, on in the reader's list (inheritance); touch, lit when a box is touched, in its light token\nlink: head arrow, color muted\nlink depends: dash none, head open, color rule\nlink breaks: dash 6 4, head arrow, color bad\nlink consumes: dash 5 4, head open, color accent, draw touch\nlink inherits: dash none, head triangle, color rule, draw arrow\nlink realises: dash 6 4, head triangle, color rule, draw arrow\nlink owns: dash none, head none, tail diamond, color rule, draw touch\nlink shares: dash none, head none, tail hollow, color rule, draw touch\nlink refs: dash none, head open, color rule, draw touch\nlink uses: dash 5 4, head open, color muted, draw touch\nlink calls: dash none, head arrow, color accent, draw touch\n"
+      ],
+      [
+        "tool",
+        "",
+        1,
+        "kind class: letter C, chip CLS, accent hue-1\nkind interface: letter I, chip INT, accent hue-2\nkind dataclass: letter D, chip DAT, accent hue-3\nkind enum: letter E, chip ENM, accent hue-4\nkind function: letter F, chip FN, accent hue-5\nkind abstract: letter A, chip ABS, accent hue-6, italic\n"
+      ]
+    ],
+    "unmatched": []
+  },
   "nodes": [
     [
       "hola",
@@ -814,7 +1433,8 @@
       ],
       "container",
       [],
-      null
+      null,
+      1
     ],
     [
       "hola@app",
@@ -845,7 +1465,8 @@
       ],
       "container",
       [],
-      null
+      null,
+      2
     ],
     [
       "hola@app::Console",
@@ -876,7 +1497,8 @@
       ],
       "type",
       [],
-      null
+      null,
+      3
     ],
     [
       "hola@app::Console::colour",
@@ -909,7 +1531,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@app::Console::write",
@@ -949,7 +1572,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@app::main",
@@ -982,7 +1606,8 @@
       ],
       "function",
       [],
-      null
+      null,
+      4
     ],
     [
       "hola@app::main#sig",
@@ -1022,7 +1647,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@app::App",
@@ -1055,7 +1681,8 @@
       ],
       "type",
       [],
-      null
+      null,
+      3
     ],
     [
       "hola@app::App::greeter",
@@ -1088,7 +1715,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@app::App::console",
@@ -1121,7 +1749,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@app::App::run",
@@ -1161,7 +1790,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@app::App::print",
@@ -1196,7 +1826,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@app::App::fail",
@@ -1231,7 +1862,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core",
@@ -1262,7 +1894,8 @@
       ],
       "container",
       [],
-      null
+      null,
+      2
     ],
     [
       "hola@core::GreetingCache",
@@ -1293,7 +1926,8 @@
       ],
       "type",
       [],
-      null
+      null,
+      3
     ],
     [
       "hola@core::GreetingCache::entries",
@@ -1328,7 +1962,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core::GreetingCache::find",
@@ -1368,7 +2003,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core::GreetingCache::keep",
@@ -1408,7 +2044,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core::Greeting",
@@ -1441,7 +2078,8 @@
       [
         "value"
       ],
-      null
+      null,
+      5
     ],
     [
       "hola@core::Greeting::text",
@@ -1479,7 +2117,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core::Channel",
@@ -1512,7 +2151,8 @@
       [
         "abstract"
       ],
-      null
+      null,
+      6
     ],
     [
       "hola@core::Channel::deliver",
@@ -1552,7 +2192,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core::Channel::write",
@@ -1594,7 +2235,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core::Greeter",
@@ -1627,7 +2269,8 @@
       ],
       "type",
       [],
-      null
+      null,
+      3
     ],
     [
       "hola@core::Greeter::style",
@@ -1660,7 +2303,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core::Greeter::history",
@@ -1695,7 +2339,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core::Greeter::locale",
@@ -1728,7 +2373,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core::Greeter::cache",
@@ -1761,7 +2407,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core::Greeter::greet",
@@ -1801,7 +2448,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core::Greeter::valid",
@@ -1841,7 +2489,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core::Greeter::format",
@@ -1876,7 +2525,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core::Casual",
@@ -1907,7 +2557,8 @@
       ],
       "type",
       [],
-      null
+      null,
+      3
     ],
     [
       "hola@core::Casual::emoji",
@@ -1940,7 +2591,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core::Casual::apply",
@@ -1980,7 +2632,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core::Formal",
@@ -2011,7 +2664,8 @@
       ],
       "type",
       [],
-      null
+      null,
+      3
     ],
     [
       "hola@core::Formal::apply",
@@ -2051,7 +2705,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core::Locale",
@@ -2084,7 +2739,8 @@
       [
         "value"
       ],
-      null
+      null,
+      5
     ],
     [
       "hola@core::Locale::language",
@@ -2122,7 +2778,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core::Locale::region",
@@ -2160,7 +2817,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@core::Style",
@@ -2193,7 +2851,8 @@
       [
         "abstract"
       ],
-      null
+      null,
+      6
     ],
     [
       "hola@core::Style::apply",
@@ -2235,7 +2894,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@server",
@@ -2266,7 +2926,8 @@
       ],
       "container",
       [],
-      null
+      null,
+      2
     ],
     [
       "hola@server::Response",
@@ -2297,7 +2958,8 @@
       ],
       "type",
       [],
-      null
+      null,
+      3
     ],
     [
       "hola@server::Response::status",
@@ -2335,7 +2997,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@server::Response::write",
@@ -2375,7 +3038,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@server::Server",
@@ -2408,7 +3072,8 @@
       ],
       "type",
       [],
-      null
+      null,
+      3
     ],
     [
       "hola@server::Server::greeter",
@@ -2441,7 +3106,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@server::Server::response",
@@ -2474,7 +3140,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@server::Server::greet",
@@ -2514,7 +3181,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@server::Server::reject",
@@ -2549,7 +3217,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ],
     [
       "hola@shell",
@@ -2582,7 +3251,8 @@
       ],
       "contract",
       [],
-      null
+      null,
+      7
     ],
     [
       "hola@shell::greet",
@@ -2622,7 +3292,8 @@
         "",
         "",
         "hola <name>"
-      ]
+      ],
+      0
     ],
     [
       "hola@web",
@@ -2655,7 +3326,8 @@
       ],
       "contract",
       [],
-      null
+      null,
+      7
     ],
     [
       "hola@web::greet",
@@ -2693,7 +3365,8 @@
         "",
         "",
         ""
-      ]
+      ],
+      0
     ]
   ],
   "placement": {

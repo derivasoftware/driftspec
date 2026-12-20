@@ -1007,6 +1007,9 @@ module ds {
       @requirement REQ-01739-1
       + static kinds(metamodel: model::Metamodel) -> std::vector<driftcore@drift@core::scene::SceneKind>
       + static tags() -> std::vector<driftcore@drift@core::scene::SceneTag>
+      + static style() -> std::string {   // ds's layer of rules: the look of each kind ds writes (DS-1337)
+        @requirement REQ-01750-1
+      }
       + static declared(metamodel: model::Metamodel) -> driftcore@drift@core::scene::SceneDocument
       - static roleOf(kind: model::Kind) -> driftcore@drift@core::scene::Role
       - static notationOf(kind: model::Kind) -> std::string

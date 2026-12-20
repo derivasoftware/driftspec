@@ -21,6 +21,8 @@ class SceneWords {
  public:
   static std::vector<drift::core::scene::SceneKind> kinds(const model::Metamodel& metamodel);
   static std::vector<drift::core::scene::SceneTag> tags();
+  /// ds's layer of rules (DS-1337): the letter, chip and accent of each kind it writes, as the viewer drew them
+  static const std::string& style();
   /// A document that holds only the words, for driftcore's Vocabulary.
   static drift::core::scene::SceneDocument declared(const model::Metamodel& metamodel);
 

@@ -2,16 +2,22 @@
 
 #include <algorithm>
 #include <map>
+#include <nlohmann/json.hpp>
+#include <set>
 #include <string>
 #include <vector>
 
+#include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/parse/Parser.hpp"
+#include "drift/core/scene/StyleSheet.hpp"
 #include "drift/core/scene/Vocabulary.hpp"
+#include "drift/core/viewer/SceneDescription.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 #include "drift/ds/parse/DriftSpecLanguage.hpp"
+#include "drift/ds/scene/ModelIdentities.hpp"
 #include "drift/ds/scene/Scene.hpp"
 #include "drift/ds/scene/SceneWords.hpp"
 
@@ -150,6 +156,80 @@ TEST_F(TestSceneWords, EachKindIsDeclaredWithItsRoleAndTheMetamodelsCategory) {
   EXPECT_EQ(role["dataclass"], Role::Value);
   EXPECT_EQ(category["dataclass"], "");
   EXPECT_NO_THROW(Vocabulary{drift::ds::scene::SceneWords::declared(metamodel)});
+}
+
+/// ds hands its layer first among its sources, the tool's, read by driftcore with no problem against the words ds
+/// declares; the design's style blocks come after it (REQ-01750-1).
+TEST_F(TestSceneWords, DsHandsItsLayerFirstReadWithNoProblem) {
+  const SceneDocument doc = sceneOf(design + "style {\n  kind dataclass: bold\n}\n");
+  ASSERT_EQ(doc.styles.size(), 2u);
+  EXPECT_EQ(doc.styles[0].layer, drift::core::scene::StyleLayer::Tool);
+  EXPECT_EQ(doc.styles[0].text, drift::ds::scene::SceneWords::style());
+  EXPECT_EQ(doc.styles[1].layer, drift::core::scene::StyleLayer::Design);
+  std::set<std::string> declared;
+  for (const auto& k : doc.kinds) declared.insert(k.name);
+  for (const auto& t : doc.tags) declared.insert(t.name);
+  const drift::core::scene::StyleSheet sheet({doc.styles[0]}, declared);
+  EXPECT_TRUE(sheet.problems().empty());
+  EXPECT_EQ(sheet.rules().size(), 6u);
+  for (const auto& w : drift::core::viewer::SceneDescription(doc, drift::ds::scene::ModelIdentities::shared()).warnings())
+    ADD_FAILURE() << w.file << ":" << w.line << ": " << w.message;
+}
+
+/// Each kind ds writes keeps the letter, chip and accent the viewer's tables gave it, an abstract class its name in
+/// italic, and a kind ds's layer leaves out takes its role's look from the core's layer (REQ-01750-1).
+TEST_F(TestSceneWords, EachKindKeepsTheLetterChipAndAccentItHad) {
+  const SceneDocument doc = sceneOf(R"(package p {
+  module m {
+    class Cart {
+      + n: int
+    }
+    class Shape {
+      + abstract area() -> int
+      + name() -> std::string
+    }
+    interface api {
+      kind: cli
+    }
+    dataclass Money {
+      + cents: int
+    }
+    enum Coin {
+      Copper
+    }
+    function total() -> int
+  }
+}
+)");
+  auto sink = drift::core::emit::SinkFactory::json(false);
+  drift::core::viewer::SceneDescription(doc, drift::ds::scene::ModelIdentities::shared()).describe(*sink);
+  const nlohmann::json scene = nlohmann::json::parse(sink->result());
+  const auto& fields = scene["fields"]["node"];
+  const auto column = [&](const std::string& name) {
+    return static_cast<int>(std::find(fields.begin(), fields.end(), name) - fields.begin());
+  };
+  const auto look = [&](const std::string& st) {
+    std::map<std::string, std::string> out;
+    for (const auto& n : scene["nodes"])
+      if (n[column("kind")] != "row" && n[column("stereotype")] == st) {
+        for (const auto& v : scene["looks"]["sets"][n[column("look")].get<int>()]) out[v[0]] = v[1];
+        return out;
+      }
+    ADD_FAILURE() << "no box is a " << st;
+    return out;
+  };
+  const std::map<std::string, std::vector<std::string>> had = {{"class", {"C", "CLS", "hue-1"}},     {"interface", {"I", "INT", "hue-2"}},
+                                                               {"dataclass", {"D", "DAT", "hue-3"}}, {"enum", {"E", "ENM", "hue-4"}},
+                                                               {"function", {"F", "FN", "hue-5"}},   {"abstract", {"A", "ABS", "hue-6"}}};
+  for (const auto& [st, l] : had) {
+    const auto got = look(st);
+    EXPECT_EQ(got.count("letter") ? got.at("letter") : "", l[0]) << st;
+    EXPECT_EQ(got.count("chip") ? got.at("chip") : "", l[1]) << st;
+    EXPECT_EQ(got.count("accent") ? got.at("accent") : "", l[2]) << st;
+  }
+  EXPECT_EQ(look("abstract")["italic"], "yes");
+  EXPECT_EQ(look("class").count("italic"), 0u);
+  EXPECT_EQ(look("module")["chip"], "MOD");  // the core's layer, by its node kind
 }
 
 }  // namespace

@@ -23,7 +23,10 @@ Scene::Scene(const model::Model& model, const model::Metamodel& metamodel)
   // several workspaces read together (REQ-00906-1): each one's root, the top package its spec is named after, so the
   // viewer tells a workspace from a box at the top of one (REQ-01725-1, DS-952); one workspace names none
   if (model.specs().several()) base_.specs = model.specs().names();
-  base_.styles = styles(model);  // driftcore reads and resolves them, and places by what they say (DS-1336)
+  // ds's layer first, the look of each kind ds writes (DS-1337), then the design's style blocks; driftcore reads and
+  // resolves them, the core's layer below them all, and places by what they say (DS-1336)
+  base_.styles = styles(model);
+  base_.styles.insert(base_.styles.begin(), {drift::core::scene::StyleLayer::Tool, "", 1, SceneWords::style()});
 }
 
 std::vector<drift::core::scene::StyleSource> Scene::styles(const model::Model& model) {

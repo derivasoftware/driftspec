@@ -157,16 +157,17 @@ TEST_F(TestSceneOfTheDesign, AReadersStylesheetLandsAfterTheViewersAndCannotClos
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())
                                .write(drift::ds::scene::Scene(model, metamodel).build(),
-                                      {"design", ":root{--k-class:#e06c75}</style><script>bad()</script>"}, sink);
-  const auto theme = page.find("--k-class:#e06c75");
+                                      {"design", ":root{--hue-1:#e06c75}</style><script>bad()</script>"}, sink);
+  const auto theme = page.find("--hue-1:#e06c75");
   ASSERT_NE(theme, std::string::npos);
   // the viewer's own styles travel packed and go in before the theme, which wins
   const auto at = page.find("const STYLE='") + std::string("const STYLE='").size();
-  // the viewer's own class colour, as its theme writes it (DS-393): the viewer's colours are driftcore's (DS-1186)
+  // the viewer's own colour of ds's classes, as its theme writes it (DS-393): the viewer's colours are driftcore's
+  // (DS-1186), the series ds's layer gives its kinds (DS-1337)
   std::string own;
   const auto pages = drift::core::viewer::ViewerPalette::pages();  // held: the map pages() returns is a temporary
   for (const auto& t : pages.at("viewer"))
-    if (t.name == "k-class") own = "--k-class:" + t.light;
+    if (t.name == "hue-1") own = "--hue-1:" + t.light;
   ASSERT_FALSE(own.empty());
   EXPECT_NE(drift::core::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at)).find(own), std::string::npos);
   EXPECT_NE(page.find("insertBefore(st,document.getElementById('theme'))"), std::string::npos);

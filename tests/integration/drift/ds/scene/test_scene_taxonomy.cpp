@@ -9,6 +9,7 @@
 #include "CoreBoxes.hpp"
 #include "drift/core/emit/JsonSink.hpp"
 #include "drift/core/parse/Parser.hpp"
+#include "drift/core/viewer/Assets.hpp"
 #include "drift/core/viewer/ViewerPage.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
@@ -109,12 +110,17 @@ TEST_F(TestSceneOfTheTaxonomy, TheViewerLightsRelationsUpAndDocksItsPanels) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())
                                .write(drift::ds::scene::Scene(model, metamodel).build(), {"hola"}, sink);
-  // only inheritance is a family of lines; the rest of the relations light up in their colour
+  // only inheritance is drawn at rest; the rest of the relations light up in their colour, as the core's layer says
+  // (DS-1337): its draw is the reader's default, and the light of each kind a token of the palette
   const auto at = page.find("const VIEWER='") + std::string("const VIEWER='").size();
   const std::string code =
       drift::core::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at));  // the viewer travels packed
-  EXPECT_NE(code.find("const FAMILY={inherits:'inheritance',realises:'inheritance'}"), std::string::npos);
-  for (const char* colour : {"--r-owns", "--r-agg", "--r-uses", "--r-calls"}) EXPECT_NE(page.find(colour), std::string::npos) << colour;
+  EXPECT_NE(code.find("const atRest=k=>kindDraw(k)==='arrow';"), std::string::npos);
+  const std::string core = drift::core::viewer::Assets::coreStyle();
+  EXPECT_NE(core.find("link inherits: dash none, head triangle, color rule, draw arrow"), std::string::npos);
+  EXPECT_NE(core.find("link owns: dash none, head none, tail diamond, color rule, draw touch"), std::string::npos);
+  for (const char* colour : {"--light-owns", "--light-refs", "--light-shares", "--light-uses", "--light-consumes", "--light-calls"})
+    EXPECT_NE(page.find(colour), std::string::npos) << colour;
   // the card docks on the right at the width the reader left it, the tour plays beside the drawing, and on a phone the
   // tour hides the card (DS-1162)
   const auto from = page.find("const STYLE='") + std::string("const STYLE='").size();
