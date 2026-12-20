@@ -10,13 +10,7 @@ using drift::core::scene::Role;
 using drift::core::scene::SceneKind;
 using drift::core::scene::SceneTag;
 
-namespace {
-
-// a row's notation as ds writes it: the visibility always, a call's parameters by name, a return only when written
-const char* const kAttribute = "{vis} {name}: {type}";
-const char* const kCall = "{vis} {name}({params}){ → type}";
-
-Role roleOf(model::Kind kind) {
+Role SceneWords::roleOf(model::Kind kind) {
   switch (kind) {
     case model::Kind::Package:
     case model::Kind::Module:
@@ -38,21 +32,19 @@ Role roleOf(model::Kind kind) {
   }
 }
 
-std::string notationOf(model::Kind kind) {
-  switch (kind) {
+std::string SceneWords::notationOf(model::Kind kind) {
+  switch (kind) {  // a row as ds writes it: the visibility always, a call's parameters by name, a return only when written
     case model::Kind::Attribute:
-      return kAttribute;
+      return "{vis} {name}: {type}";
     case model::Kind::Method:
     case model::Kind::Operator:
-      return kCall;
+      return "{vis} {name}({params}){ → type}";
     case model::Kind::Operation:
       return "{name}{  ·  detail}";  // an interface's operation and its command
     default:
       return "";
   }
 }
-
-}  // namespace
 
 std::vector<SceneKind> SceneWords::kinds(const model::Metamodel& metamodel) {
   std::vector<SceneKind> out;

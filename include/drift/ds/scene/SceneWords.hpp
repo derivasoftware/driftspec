@@ -1,6 +1,7 @@
 #ifndef DRIFTSPEC_SCENE_SCENEWORDS_HPP
 #define DRIFTSPEC_SCENE_SCENEWORDS_HPP
 
+#include <string>
 #include <vector>
 
 #include "drift/core/scene/SceneDocument.hpp"
@@ -22,6 +23,13 @@ class SceneWords {
   static std::vector<drift::core::scene::SceneTag> tags();
   /// A document that holds only the words, for driftcore's Vocabulary.
   static drift::core::scene::SceneDocument declared(const model::Metamodel& metamodel);
+
+ private:
+  /// A kind's role: package, module and deployment containers, interface a contract, enum a value, function a
+  /// function, a member a member, the rest types.
+  static drift::core::scene::Role roleOf(model::Kind kind);
+  /// A row kind's notation; "" for a kind that is no row.
+  static std::string notationOf(model::Kind kind);
 };
 
 }  // namespace scene

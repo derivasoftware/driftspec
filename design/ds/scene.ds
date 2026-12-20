@@ -984,6 +984,8 @@ module ds {
       + static kinds(metamodel: model::Metamodel) -> std::vector<driftcore@drift@core::scene::SceneKind>
       + static tags() -> std::vector<driftcore@drift@core::scene::SceneTag>
       + static declared(metamodel: model::Metamodel) -> driftcore@drift@core::scene::SceneDocument
+      - static roleOf(kind: model::Kind) -> driftcore@drift@core::scene::Role
+      - static notationOf(kind: model::Kind) -> std::string
     }
 
     // ---- the scene: the entry point the rest of ds uses -------------------------------------------
