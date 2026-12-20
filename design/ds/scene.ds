@@ -333,7 +333,7 @@ module ds {
 
     requirement REQ-01750-1 {
       tags: render, scene, style
-      status: draft
+      status: approved
       @refines REQ-01739-1
       title: The scene shall hand ds's layer of rules, the look of each kind ds writes, so the viewer draws ds's boxes as it drew them before its tables became rules
       text:
@@ -347,7 +347,7 @@ module ds {
         DS-1337: the viewer keeps no table of ds's words any more (driftcore REQ-01746-1); ds brings their look as
         rules, so the Owner reads and overrides it with a style block in the same language.
       verification VER-01750-1 {
-        status: draft
+        status: approved
         title: Integration tests confirm ds's scene carries its layer first among its sources, read with no problem against the words ds declares, each kind with the letter, chip and accent it had, and an abstract class in italic
         method: test
         tests:
