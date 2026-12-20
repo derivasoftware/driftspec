@@ -8,6 +8,7 @@
 
 #include "drift/core/emit/JsonSink.hpp"
 #include "drift/core/parse/Parser.hpp"
+#include "drift/core/scene/Placer.hpp"
 #include "drift/core/viewer/ViewerPage.hpp"
 #include "drift/core/viewer/ViewerPalette.hpp"
 #include "drift/ds/bind/Binder.hpp"
@@ -21,22 +22,28 @@
 
 namespace {
 
-/// The scene of ds's own design (REQ-00069-2): every box of the model has one place,
-/// inside its parent, apart from its siblings, with and without private members.
+/// The scene of ds's own design (REQ-00069-2): every box of the model has one place, as the core places it from the
+/// scene's measures (DS-1348), inside its parent, apart from its siblings, with and without private members.
 class TestSceneOfTheDesign : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
   std::vector<drift::core::scene::Node> nodes;
   std::map<std::string, const drift::core::scene::Node*> byId;
+  drift::core::scene::PlacedScene full;  ///< the core's boxes, every member drawn, by node index
+  drift::core::scene::PlacedScene lean;  ///< private members hidden, following them
 
   void SetUp() override {
     drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
     drift::ds::bind::Binder binder(model, metamodel);
     for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_SOURCE_DIR) + "/design")) binder.bind(f);
     drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
-    nodes = drift::ds::scene::Scene(model, metamodel).build().nodes;
+    const drift::core::scene::SceneDocument doc = drift::ds::scene::Scene(model, metamodel).build();
+    nodes = doc.nodes;
     for (const auto& n : nodes) byId[n.id] = &n;
+    const drift::core::scene::Placer placer(doc, doc.placement);
+    full = placer.place({});
+    lean = placer.place({{"*", "hide-private", "yes"}}, &full.widths);
   }
 
   static bool inside(const drift::core::layout::Box& in, const drift::core::layout::Box& out) {
@@ -47,29 +54,32 @@ class TestSceneOfTheDesign : public ::testing::Test {
     return a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
   }
 
-  void nestsAndKeepsApart(bool lean) {
-    std::map<std::string, std::vector<const drift::core::scene::Node*>> siblings;
-    for (const auto& n : nodes) {
-      if (lean && !n.lean) continue;
-      const drift::core::layout::Box& box = lean ? n.leanBox : n.full;
+  void nestsAndKeepsApart(bool hidden) {
+    const drift::core::scene::PlacedScene& placed = hidden ? lean : full;
+    std::map<std::string, std::size_t> at;
+    for (std::size_t i = 0; i < nodes.size(); ++i) at[nodes[i].id] = i;
+    std::map<std::string, std::vector<std::size_t>> siblings;
+    for (std::size_t i = 0; i < nodes.size(); ++i) {
+      const auto& n = nodes[i];
+      if (!placed.shown[i]) continue;
       if (!n.parent.empty() && n.kind != "interface") {  // an interface sits on its package's border, as a port
-        const drift::core::scene::Node* p = byId.at(n.parent);
-        EXPECT_TRUE(inside(box, lean ? p->leanBox : p->full)) << n.id << (lean ? " (lean)" : "");
+        EXPECT_TRUE(inside(placed.boxes[i], placed.boxes[at.at(n.parent)])) << n.id << (hidden ? " (lean)" : "");
       }
-      siblings[n.parent].push_back(&n);
+      siblings[n.parent].push_back(i);
     }
     for (const auto& s : siblings) {
       for (size_t i = 0; i < s.second.size(); ++i)
         for (size_t j = i + 1; j < s.second.size(); ++j) {
-          const auto* a = s.second[i];
-          const auto* b = s.second[j];
-          EXPECT_TRUE(apart(lean ? a->leanBox : a->full, lean ? b->leanBox : b->full)) << a->id << " and " << b->id;
+          const std::size_t a = s.second[i], b = s.second[j];
+          EXPECT_TRUE(apart(placed.boxes[a], placed.boxes[b])) << nodes[a].id << " and " << nodes[b].id;
         }
     }
   }
 
-  static std::string packOf(const std::string& page) {
-    const auto at = page.find("const PACKED='") + std::string("const PACKED='").size();
+  static std::string packOf(const std::string& page, const std::string& mark = "const PACKED='") {
+    const auto found = page.find(mark);
+    if (found == std::string::npos) return "";
+    const auto at = found + mark.size();
     return page.substr(at, page.find('\'', at) - at);
   }
 
@@ -102,7 +112,8 @@ TEST_F(TestSceneOfTheDesign, ThePageOfTheDesignCarriesEveryNodeAndNothingClosesI
   for (const auto& n : nodes) EXPECT_NE(scene.find("\"" + n.id + "\""), std::string::npos) << n.id;
   EXPECT_EQ(page.find("</script>"), page.rfind("</script>"));  // the scene inside never ends the viewer's script
   // REQ-00075-7: what the tool adds to a scene is bounded, the scene grows with the design it draws
-  EXPECT_LT(page.size() - packOf(page).size(), 112u * 1024u);
+  // the core's placer travels packed beside the scene, a resource of its own and not the tool's (DS-1349, DS-1348)
+  EXPECT_LT(page.size() - packOf(page).size() - packOf(page, "const PLACER='").size(), 112u * 1024u);
   EXPECT_LT(packOf(page).size(), 128u * nodes.size());  // each node with its relations, artefacts and behaviours
 }
 
@@ -205,9 +216,9 @@ TEST_F(TestSceneOfTheDesign, EachBehaviourOfTheDesignIsWrittenOnce) {
 }
 
 TEST_F(TestSceneOfTheDesign, HidingPrivateMembersMakesNoBoxWider) {
-  for (const auto& n : nodes) {
-    if (!n.lean || n.kind == "row") continue;
-    EXPECT_LE(n.leanBox.w, n.full.w + 0.01) << n.id;
+  for (std::size_t i = 0; i < nodes.size(); ++i) {
+    if (!lean.shown[i] || nodes[i].kind == "row") continue;
+    EXPECT_LE(lean.boxes[i].w, full.boxes[i].w + 0.01) << nodes[i].id;
   }
 }
 
@@ -215,7 +226,7 @@ TEST_F(TestSceneOfTheDesign, EveryBoxNestsInItsParentApartFromItsSiblings) { nes
 
 TEST_F(TestSceneOfTheDesign, WithPrivateMembersHiddenEveryBoxStillNestsAndKeepsApart) {
   int hidden = 0;
-  for (const auto& n : nodes) hidden += n.lean ? 0 : 1;
+  for (std::size_t i = 0; i < nodes.size(); ++i) hidden += lean.shown[i] ? 0 : 1;
   EXPECT_GT(hidden, 30);
   nestsAndKeepsApart(true);
 }

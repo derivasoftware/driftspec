@@ -32,9 +32,9 @@ class TestSceneOrderOfModules : public ::testing::Test {
     binder.bind(parser.parseText("order.ds", text));
     drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
     const drift::core::scene::SceneDocument doc = drift::ds::scene::Scene(model, metamodel).build();
-    // where driftcore places them from ds's measures and profile, as the scene is written (REQ-01730-1): shelf by
+    // where driftcore places them from ds's measures and profile, as the scene is written (REQ-01730-2): shelf by
     // shelf, left to right; the document gives them in the order they are read
-    const drift::core::scene::PlacedScene placed = drift::core::scene::Placer(doc, *doc.placement).place({});
+    const drift::core::scene::PlacedScene placed = drift::core::scene::Placer(doc, doc.placement).place({});
     std::vector<std::pair<std::pair<double, double>, std::string>> at;
     for (std::size_t i = 0; i < doc.nodes.size(); ++i)
       if (doc.nodes[i].parent == "p" && doc.nodes[i].kind == "module")

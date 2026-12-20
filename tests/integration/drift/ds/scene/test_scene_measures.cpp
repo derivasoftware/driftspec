@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "DsPlacement.hpp"
 #include "drift/core/parse/Parser.hpp"
 #include "drift/core/scene/Placer.hpp"
 #include "drift/ds/api/Api.hpp"
@@ -19,11 +20,18 @@
 namespace {
 
 /// The scene gives each box its measures, its children in ds's order of reading and ds's placement profile, and
-/// driftcore's placer places every box from them where ds places it (REQ-01730-1, DS-1346).
+/// driftcore's placer places every box from them where ds placed it (REQ-01730-2, DS-1346); the scene carries no box
+/// of ds's (DS-1348), so ds's placement is the tests' own (DsPlacement).
 class TestSceneMeasures : public ::testing::Test {
  protected:
-  /// The scene of the workspaces in `dirs`, read together as ds render reads one with --with.
-  static drift::core::scene::SceneDocument sceneOf(const std::vector<std::string>& dirs) {
+  /// A scene and where ds placed its boxes.
+  struct Placed {
+    drift::core::scene::SceneDocument doc;
+    drift::ds::testing::DsPlacement ds;
+  };
+
+  /// The scene of the workspaces in `dirs`, read together as ds render reads one with --with, and ds's boxes.
+  static Placed sceneOf(const std::vector<std::string>& dirs) {
     const drift::ds::model::Metamodel metamodel;
     drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
     std::vector<drift::core::parse::ParsedFile> files;
@@ -32,11 +40,11 @@ class TestSceneMeasures : public ::testing::Test {
     const drift::ds::api::Api api(metamodel);
     const drift::ds::model::Model model =
         api.checked(api.bound(files, dirs.size() > 1 ? dirs : std::vector<std::string>{}), drift::ds::check::Selection::every());
-    return drift::ds::scene::Scene(model, metamodel).build();
+    return {drift::ds::scene::Scene(model, metamodel).build(), drift::ds::testing::DsPlacement(model, metamodel)};
   }
 
-  /// The scene of a design written as text.
-  static drift::core::scene::SceneDocument sceneOf(const std::string& text) {
+  /// The scene of a design written as text, and ds's boxes.
+  static Placed sceneOf(const std::string& text) {
     const drift::ds::model::Metamodel metamodel;
     drift::ds::model::Model model{metamodel};
     drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
@@ -45,7 +53,7 @@ class TestSceneMeasures : public ::testing::Test {
     EXPECT_FALSE(file.hasSyntaxErrors) << file.errorDetail;
     binder.bind(file);
     drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
-    return drift::ds::scene::Scene(model, metamodel).build();
+    return {drift::ds::scene::Scene(model, metamodel).build(), drift::ds::testing::DsPlacement(model, metamodel)};
   }
 
   static ::testing::AssertionResult same(const drift::core::layout::Box& core, const drift::core::layout::Box& ds) {
@@ -58,16 +66,18 @@ class TestSceneMeasures : public ::testing::Test {
 
   /// Every node placed by the core with every member drawn where ds placed it, and with private members hidden,
   /// following it, where ds placed it then; a node ds leaves out then, the core hides.
-  static void placedAsDs(const drift::core::scene::SceneDocument& doc, bool lean) {
-    ASSERT_TRUE(doc.placement.has_value());
-    const drift::core::scene::Placer placer(doc, *doc.placement);
+  static void placedAsDs(const Placed& scene, bool lean) {
+    const drift::core::scene::SceneDocument& doc = scene.doc;
+    const std::map<std::string, drift::core::layout::Box>& ds = lean ? scene.ds.lean() : scene.ds.full();
+    const drift::core::scene::Placer placer(doc, doc.placement);
     const drift::core::scene::PlacedScene full = placer.place({});
     const drift::core::scene::PlacedScene placed = lean ? placer.place({{"*", "hide-private", "yes"}}, &full.widths) : full;
     ASSERT_EQ(placed.boxes.size(), doc.nodes.size());
     for (std::size_t i = 0; i < doc.nodes.size(); ++i) {
       const drift::core::scene::Node& n = doc.nodes[i];
-      EXPECT_EQ(placed.shown[i], lean ? n.lean : true) << n.id;
-      if (placed.shown[i] && (lean ? n.lean : true)) EXPECT_TRUE(same(placed.boxes[i], lean ? n.leanBox : n.full)) << n.id;
+      const auto at = ds.find(n.id);
+      EXPECT_EQ(placed.shown[i], at != ds.end()) << n.id;
+      if (placed.shown[i] && at != ds.end()) EXPECT_TRUE(same(placed.boxes[i], at->second)) << n.id;
     }
   }
 
@@ -82,11 +92,11 @@ class TestSceneMeasures : public ::testing::Test {
 
 // the acceptance of DS-1333's proposal: the same box per node, in driftcore's design and in ds's read with it
 TEST_F(TestSceneMeasures, TheCorePlacesEveryBoxOfTheDesignWhereDsPlacesIt) {
-  const drift::core::scene::SceneDocument core = sceneOf(std::vector<std::string>{DRIFTCORE_DESIGN_DIR});
-  EXPECT_GT(core.nodes.size(), 1000u);
+  const Placed core = sceneOf(std::vector<std::string>{DRIFTCORE_DESIGN_DIR});
+  EXPECT_GT(core.doc.nodes.size(), 1000u);
   placedAsDs(core, false);
-  const drift::core::scene::SceneDocument both = sceneOf(std::vector<std::string>{design(), DRIFTCORE_DESIGN_DIR});
-  EXPECT_GT(both.nodes.size(), 3000u);
+  const Placed both = sceneOf(std::vector<std::string>{design(), DRIFTCORE_DESIGN_DIR});
+  EXPECT_GT(both.doc.nodes.size(), 3000u);
   placedAsDs(both, false);
 }
 
@@ -97,7 +107,7 @@ TEST_F(TestSceneMeasures, WithPrivateMembersHiddenTheCorePlacesEveryBoxWhereDsPl
 
 // DS-1333's friction 2: the bases ds writes after a unit's name are no link of the scene, so only ds can measure them
 TEST_F(TestSceneMeasures, AUnitsHeadAsksForItsBasesAndIsNotCutWithPrivateMembersHidden) {
-  const drift::core::scene::SceneDocument doc = sceneOf(
+  const Placed scene = sceneOf(
       "package p {\n"
       "  module m {\n"
       "    class AFairlyLongNameForABase { + f() -> void }\n"
@@ -108,6 +118,7 @@ TEST_F(TestSceneMeasures, AUnitsHeadAsksForItsBasesAndIsNotCutWithPrivateMembers
       "    }\n"
       "  }\n"
       "}\n");
+  const drift::core::scene::SceneDocument& doc = scene.doc;
   const drift::core::scene::Node* page = node(doc, "p@m::Page");
   ASSERT_NE(page, nullptr);
   const drift::core::scene::Node* base = node(doc, "p@m::AFairlyLongNameForABase");
@@ -115,32 +126,32 @@ TEST_F(TestSceneMeasures, AUnitsHeadAsksForItsBasesAndIsNotCutWithPrivateMembers
   EXPECT_GT(page->measures.head, base->measures.head);  // its head asks for its bases, a shorter name though it is
   for (const auto& n : doc.nodes)
     if (n.parent == page->id && n.visibility == "+") EXPECT_GT(page->measures.head, n.measures.text) << n.id;
-  ASSERT_TRUE(doc.placement.has_value());
-  const drift::core::scene::Placer placer(doc, *doc.placement);
+  const drift::core::scene::Placer placer(doc, doc.placement);
   const drift::core::scene::PlacedScene full = placer.place({});
   const drift::core::scene::PlacedScene lean = placer.place({{"*", "hide-private", "yes"}}, &full.widths);
   const std::size_t at = static_cast<std::size_t>(page - doc.nodes.data());
-  EXPECT_LT(lean.boxes[at].w, full.boxes[at].w);                                                // the private member made it wider
-  EXPECT_DOUBLE_EQ(lean.boxes[at].w, std::min(doc.placement->unit.maxW, page->measures.head));  // its head is not cut
-  EXPECT_TRUE(same(lean.boxes[at], page->leanBox));
+  EXPECT_LT(lean.boxes[at].w, full.boxes[at].w);                                               // the private member made it wider
+  EXPECT_DOUBLE_EQ(lean.boxes[at].w, std::min(doc.placement.unit.maxW, page->measures.head));  // its head is not cut
+  EXPECT_TRUE(same(lean.boxes[at], scene.ds.lean().at(page->id)));
 }
 
 // DS-1333's friction 7: the order is ds's convention, given before anything is sorted by size
 TEST_F(TestSceneMeasures, AModulesChildrenComeInTheOrderDsReadsThem) {
   const drift::core::scene::SceneDocument doc = sceneOf(
-      "package p {\n"
-      "  module m {\n"
-      "    class A {\n"
-      "      + a1: int\n"
-      "      + a2: int\n"
-      "      + a3: int\n"
-      "    }\n"
-      "    - class Bbbbbb { + f() -> void }\n"
-      "    function run() -> void\n"
-      "    class Cccc { + g() -> void }\n"
-      "    + limit: int = 3\n"
-      "  }\n"
-      "}\n");
+                                                    "package p {\n"
+                                                    "  module m {\n"
+                                                    "    class A {\n"
+                                                    "      + a1: int\n"
+                                                    "      + a2: int\n"
+                                                    "      + a3: int\n"
+                                                    "    }\n"
+                                                    "    - class Bbbbbb { + f() -> void }\n"
+                                                    "    function run() -> void\n"
+                                                    "    class Cccc { + g() -> void }\n"
+                                                    "    + limit: int = 3\n"
+                                                    "  }\n"
+                                                    "}\n")
+                                                    .doc;
   std::vector<std::string> kids;
   for (const auto& n : doc.nodes)
     if (n.parent == "p@m") kids.push_back(n.id);
@@ -154,16 +165,16 @@ TEST_F(TestSceneMeasures, AModulesChildrenComeInTheOrderDsReadsThem) {
 
 TEST_F(TestSceneMeasures, TheDocumentCarriesDsPlacementProfile) {
   const drift::core::scene::SceneDocument doc = sceneOf(
-      "package p {\n"
-      "  interface I {\n"
-      "    operation o() -> int\n"
-      "  }\n"
-      "  module m {\n"
-      "    class A { + f(x) -> int }\n"
-      "  }\n"
-      "}\n");
-  ASSERT_TRUE(doc.placement.has_value());
-  const drift::core::scene::PlacementProfile& p = *doc.placement;
+                                                    "package p {\n"
+                                                    "  interface I {\n"
+                                                    "    operation o() -> int\n"
+                                                    "  }\n"
+                                                    "  module m {\n"
+                                                    "    class A { + f(x) -> int }\n"
+                                                    "  }\n"
+                                                    "}\n")
+                                                    .doc;
+  const drift::core::scene::PlacementProfile& p = doc.placement;
   EXPECT_DOUBLE_EQ(p.unit.head, 22);
   EXPECT_DOUBLE_EQ(p.unit.step, 11);
   EXPECT_DOUBLE_EQ(p.unit.minW, 150);
