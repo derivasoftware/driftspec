@@ -380,7 +380,7 @@ TEST_F(TestRuleEvaluation, AFieldComparedInAWhereWaitsForItsVariableAndBindsNoth
   EXPECT_NE(broken[1].find("b = p@core::C::make"), std::string::npos);
 }
 
-// The budgets in instructions of a Release build (DDEV-1655, CST-00001-3): half again what each executed on a
+// The budgets in instructions of a Release build (DDEV-1655, CST-00001-4): half again what each executed on a
 // development machine (2026-12-07, i5-10600K), a margin for another processor's library routines; the walks each one
 // replaced took about ten times as long.
 constexpr std::uint64_t kNeverOverEveryPairBudget = 50'000'000;                 // measured 33.8 million
@@ -390,7 +390,7 @@ constexpr std::uint64_t kEachTupleOnceBudget = 120'000'000;                     
 constexpr std::uint64_t kManyTuplesBudget = 410'000'000;                        // measured 274.2 million (542.4 before DS-885)
 
 // REQ-00348-1: a never rule ranging over every pair of 600 classes (360,000 bindings) whose claim answers from five
-// inherits facts is answered from its claim's side: decided within its budget of instructions (CST-00001-3), where
+// inherits facts is answered from its claim's side: decided within its budget of instructions (CST-00001-4), where
 // walking its ranges took about ten times as long (330 ms against 30, DS-707).
 TEST_F(TestRuleEvaluation, ANeverOverEveryPairOfAWideRangeIsAnsweredFromItsFewClaimFacts) {
 #ifdef DS_EVIDENCE_BUILD

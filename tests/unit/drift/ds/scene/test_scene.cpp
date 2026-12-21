@@ -152,7 +152,12 @@ TEST_F(TestScene, ThePageIsTheViewerWithTheSceneAndTheTitleInside) {
   EXPECT_EQ(page.find("\"p@m::A::run\""), std::string::npos);
   EXPECT_NE(page.find("a&lt;b \u00b7 DriftSpec"), std::string::npos);
   EXPECT_EQ(page.find("/*SCENE*/"), std::string::npos);
-  EXPECT_EQ(page.find("/*TITLE*/"), std::string::npos);
+  // the viewer's code travels packed when the core compiles, its title's mark inside: the loader fills it from the
+  // page's TITLE, escaped, and the mark shows nowhere else (driftcore v0.3.18, DS-1357)
+  EXPECT_NE(page.find("const TITLE='a&lt;b';"), std::string::npos);
+  const std::string fills = "(await inflate(VIEWER)).split('/*TITLE*/').join(TITLE)";
+  EXPECT_EQ(page.find("/*TITLE*/"), page.find(fills) + fills.find("/*TITLE*/"));
+  EXPECT_EQ(page.find("/*TITLE*/"), page.rfind("/*TITLE*/"));
 }
 
 /// The links of a scene: each relation of the model between two of its nodes, with what produces it.

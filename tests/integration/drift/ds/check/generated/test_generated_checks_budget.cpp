@@ -1,6 +1,6 @@
 // VER-01656-1 (DS-1184, REQ-01656-1): what the checks driftdomain generates cost inside ds, the host they run in,
-// under CST-00001-3.
-// Over CST-00001-3's workspace of a hundred classes, and the same shape at two hundred, the model is read, bound and
+// under CST-00001-4.
+// Over CST-00001-4's workspace of a hundred classes, and the same shape at two hundred, the model is read, bound and
 // checked once; then the generated classes' run(), every class tools/regenerate.py generates, is counted alone over
 // that checked model with prueba's instruction counter (Budget). What it counts is the generated code and nothing
 // of the document, the parse or the binding around it (coherence audit 2026-12-15, finding 2). DriftSpec's own design
@@ -45,14 +45,14 @@ using drift::ds::test::BudgetCount;
 class TestGeneratedChecksBudget : public ::testing::Test {
  protected:
   /// The generated checks' budget over a hundred classes, in instructions of a Release build: half again what they
-  /// executed on a development machine, the margin CST-00001-3's budgets take (DS-1184, 2026-12-15, i5 hybrid laptop:
+  /// executed on a development machine, the margin CST-00001-4's budgets take (DS-1184, 2026-12-15, i5 hybrid laptop:
   /// 1.28 million at a hundred classes, 2.67 million at two hundred, 20.0 million on DriftSpec's design; the whole
   /// ds check of the hundred classes is 32.8 million, so the generated checks are about four percent of it).
   static constexpr std::uint64_t kBudget = 2'000'000;
 
   const drift::ds::model::Metamodel metamodel;  // made before the count, as the engine makes it once (DS-341)
 
-  /// CST-00001-3's workspace at `n` classes, the one TestQualification draws, in a directory this run owns: stamped,
+  /// CST-00001-4's workspace at `n` classes, the one TestQualification draws, in a directory this run owns: stamped,
   /// so a directory another user left in a shared /tmp is never in its way (a CI runner's, pipeline 25265).
   static std::string workspace(const std::string& name, int n) {
     const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
