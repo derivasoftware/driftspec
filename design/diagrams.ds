@@ -223,7 +223,7 @@ diagram what-the-scene-holds {                    // the whole model placed once
 
 diagram what-the-viewer-shows {                   // the page ds writes: embedded, its card, tours, requirements and perspectives, and how a document is written
   kind: requirement
-  include: REQ-00070-1, REQ-00071-2, REQ-00075-8, REQ-00077-1
+  include: REQ-00070-1, REQ-00071-2, REQ-00075-9, REQ-00077-1
   include: REQ-00078-1, REQ-00083-1, REQ-00099-1, REQ-00106-4
   show: requirements
 }

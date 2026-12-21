@@ -459,8 +459,8 @@ package driftspec {
     tags: release, licence
   }
 
-  constraint CST-00001-3 {
-    status: approved
+  constraint CST-00001-4 {
+    status: draft
     category: performance
     bok: BOK-00002-1
     title: Every command of the tool shall complete within its budget of executed instructions on a workspace of a hundred classes
@@ -469,10 +469,11 @@ package driftspec {
       classes with their relations, behaviours and diagrams executes, in a
       Release build, fewer user-space instructions than each command's budget:
       50 million to check, 65 million to export, 185 million to draw a class
-      diagram, 50 million to draw a sequence diagram and 125 million to draw
+      diagram, 50 million to draw a sequence diagram and 135 million to draw
       the whole model; loading it through the Python API and drawing one
       diagram, 55 million. Revises CST-00001-2, which promised a hundred
-      milliseconds (DDEV-1655).
+      milliseconds (DDEV-1655), and CST-00001-3, which gave the whole model
+      125 million (DS-1356).
     rationale:
       Measured at the proof of concept: five milliseconds for the engine's own
       design, eight for a synthetic hundred-class document; a hundred
@@ -483,7 +484,13 @@ package driftspec {
       machine, while the instructions it executed did not move (144,321,937 to
       144,322,013 over twenty runs, DDEV-1655). A budget keeps the property as
       the tool grows; it applies to every command, which is why it is a
-      constraint and not a capability.
+      constraint and not a capability. Owner, 2026-12-21 (DS-1356):
+      driftcore v0.3.17 (the epic DS-1332: the one painter, the trace panel
+      drawn by its kinds' looks) took drawing the whole model from 122.4 to
+      127.2 million, all of it inside the core's page, which deflates the
+      viewer's grown code on every render; ds's own work did not move. The
+      budget goes to 135 million, and driftcore packs its constant code once
+      (DS-1357).
     tags: performance
   }
 
