@@ -2,7 +2,7 @@
 //
 // Milliseconds ask the machine as much as the product: the same hundred classes drew in 27 ms on an idle machine and
 // in 156 ms on the same machine with every core busy. The instructions executed did not move (144,321,937 to
-// 144,322,013 over twenty runs). So a budget is written "fewer than N instructions in a Release build" (CST-00001-3).
+// 144,322,013 over twenty runs). So a budget is written "fewer than N instructions in a Release build" (CST-00001-4).
 //
 // The counter is prueba's (prueba::Instructions), the fleet's test harness. prueba is private, so a build with no
 // copy of it (an outsider's, DS-914) has no counter, and the budget skips saying so, as it does where the machine

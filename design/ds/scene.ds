@@ -106,7 +106,7 @@ module ds {
     tags: render, scene, behaviour
   }
 
-  requirement REQ-00075-8 {
+  requirement REQ-00075-9 {
     status: approved
     @refines SREQ-00013-1
     @class driftcore@drift@core::format::common::Packing
@@ -121,7 +121,7 @@ module ds {
       pack. A short loader inflates the code with the browser's own
       DecompressionStream and runs it, and says so when the browser has
       none. Unpacking a pack gives back the text it was made from. What the
-      page carries beside its scene and the core's placer stays under 112 KB;
+      page carries beside its scene and the core's placer stays under 120 KB;
       the placer travels as a resource of its own, driftcore's placer.wasm
       packed as driftcore compiles it in (PLACER), under 96 KB; the scene's
       pack stays under 128 bytes for each node it lays out, and the embedded
@@ -158,7 +158,11 @@ module ds {
       stayed at about 106 KB. The placer is driftcore's build, not ds's code,
       and grows apart from it: it is bounded on its own, at its 79 KB with
       a fifth more room, 96 KB, and the 112 KB keep bounding the viewer's
-      code. Revises REQ-00075-7.
+      code. Revises REQ-00075-7. Owner, 2026-12-21 (DS-1356): driftcore
+      v0.3.17 (the one painter, the trace panel drawn by its kinds' looks)
+      grew the viewer's code and took what the page carries beside its scene
+      and the placer from about 109 KB to about 114 KB, over the 112 KB.
+      The bound goes to 120 KB. Revises REQ-00075-8.
     tags: render, scene, size
   }
 
@@ -620,9 +624,9 @@ module ds {
         tests/integration/viewer/tours.test.ts::a behaviour written once is replayed by every tour that calls it
     }
 
-    verification VER-00084-8 {
+    verification VER-00084-9 {
       status: approved
-      @requirement REQ-00075-8
+      @requirement REQ-00075-9
       title: Integration tests confirm ds's design page and frame carry packs that unpack to the whole scene and to the viewer's code, and the core's placer as a pack of its own, each within its size bound
       method: test
       tests:

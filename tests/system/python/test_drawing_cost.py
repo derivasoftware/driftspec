@@ -1,4 +1,4 @@
-"""CST-00001-3 from outside: a hundred classes load and draw within a budget of instructions, and one class diagram
+"""CST-00001-4 from outside: a hundred classes load and draw within a budget of instructions, and one class diagram
 drawn costs what it shows, not what the design holds (DS-931).
 
 Counted, not timed (DDEV-1655): the instructions executed for the same work are the same on an idle machine and a
@@ -65,7 +65,7 @@ def test_one_class_diagram_is_drawn_at_the_same_cost_whatever_the_size_of_the_de
             "no instruction counter: prueba is not importable here (put <prueba>/src on PYTHONPATH)"
         )
     instructions.skip_unless_counting()
-    # CST-00001-3's own promise: a workspace of a hundred classes (34 modules of three) loaded and one of its diagrams
+    # CST-00001-4's own promise: a workspace of a hundred classes (34 modules of three) loaded and one of its diagrams
     # drawn within its budget
     loaded_and_drawn = instructions.count(
         lambda: driftspec.Workspace(folder).render("CL_M0", "svg")

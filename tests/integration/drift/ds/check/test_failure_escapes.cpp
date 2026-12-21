@@ -58,7 +58,7 @@ TEST_F(TestFailureEscapes, CallsThatCallEachOtherEndWithWhatEitherLetsEscape) {
 
 // A chain of 150 calls, each operation calling the next and the last failing (REQ-00111-1, VER-01441-1): written so
 // that each pass carries the failure up one call, 150 passes; each message is read once for all of them, not once a
-// pass (DS-885). Budget: half again the measure, Release (CST-00001-3).
+// pass (DS-885). Budget: half again the measure, Release (CST-00001-4).
 constexpr std::uint64_t kCallChainBudget = 160'000'000;  // measured 105.3 million; ds check of this chain: 504 million before DS-885
 
 TEST_F(TestFailureEscapes, AFailureUpAChainOfCallsIsReadOnceForEveryPass) {
