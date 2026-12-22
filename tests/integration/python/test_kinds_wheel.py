@@ -46,9 +46,7 @@ class TestKindsWheel:
     def test_the_extra_asks_for_it_on_linux_alone_and_driftspecs_build_never_names_driftdomain(
         self,
     ):
-        assert (
-            "typed = [\"driftspec-kinds>=0.5.4; sys_platform == 'linux'\"]" in PYPROJECT
-        )
+        assert "typed = [\"driftspec-kinds; sys_platform == 'linux'\"]" in PYPROJECT
         assert "driftdomain" not in PYPROJECT.split("[tool.ruff]")[0]
         build = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
         assert "find_package(driftdomain" not in build and "python/kinds" not in build
