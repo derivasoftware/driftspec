@@ -14,7 +14,6 @@ keyword names, its fields as the domain types them, its relations as the refs th
 
 from __future__ import annotations
 
-import json
 import keyword
 import re
 from collections.abc import Iterable, Iterator, Mapping
@@ -105,7 +104,7 @@ class Typing:
             "instances": [self.entity(e)[0] for e in self.records["entities"]],
         }
         store = kinds.Store()
-        store.load(json.dumps(document))
+        store.load(document)
         return store
 
     @staticmethod

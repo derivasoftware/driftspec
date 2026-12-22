@@ -7,7 +7,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "driftspec"
-version = "0.5.3"
+version = "0.5.4"
 description = "DriftSpec: a software design as text, checked, drawn and asked"
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -26,8 +26,9 @@ classifiers = [
 [project.optional-dependencies]
 lsp = ["pygls>=2.0"]
 # the model as the classes generated from the driftspec domain: driftspec.typed over the native module of the wheel
-# driftspec-kinds, published with this one at its version, for Linux only until DS-1370 (DS-1170, DS-1366)
-typed = ["driftspec-kinds; sys_platform == 'linux'"]
+# driftspec-kinds, published with this one at its version, for Linux only until DS-1370 (DS-1170, DS-1366);
+# from 0.5.4 on, whose Store.load takes the document as dicts (DS-1378)
+typed = ["driftspec-kinds>=0.5.4; sys_platform == 'linux'"]
 
 [project.scripts]
 driftspec-lsp = "driftspec.lsp:main"

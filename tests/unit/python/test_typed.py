@@ -116,6 +116,23 @@ class TestTypedParts:
         assert list(c.satisfies) == [r] and r.tags == ("a", "b")
         assert model.get("nothing") is None
 
+    def test_the_store_is_given_the_records_as_they_are_with_no_json_between(
+        self, monkeypatch
+    ):
+        given = []
+
+        class Store:
+            def load(self, document):
+                given.append(document)
+
+        monkeypatch.setattr(typed.kinds, "Store", Store)
+        typed.Typing(RECORDS).store()
+        (document,) = given
+        assert document["ir"] == "dd-ir/0"
+        assert [i["name"] for i in document["instances"]] == [
+            e["id"] for e in RECORDS["entities"]
+        ]
+
     def test_a_ref_reaches_an_entity_whose_id_has_a_colon(self):
         """dd reads what is before a name's one colon as a domain: diagram:W is no W of a domain called diagram."""
         records = {
