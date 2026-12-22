@@ -119,6 +119,8 @@ cpp-test:
     - cmake -S "$CMAKE_SOURCE_DIR" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release -DPRUEBA_INCLUDE_DIR="${PRUEBA_INCLUDE_DIR:-}"
     - echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
     - cmake --build "$BUILD_DIR" --parallel "${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}"
+    # ds carries its C++ runtime (DS-1233): a ctest, not a gtest program, so the loop below does not run it
+    - ctest --test-dir "$BUILD_DIR" -R '^ds_links_its_cxx_runtime_in$' --no-tests=error --output-on-failure
     - |
       set -euo pipefail
       runs="$BUILD_DIR/test-runs.txt" failed="$BUILD_DIR/tests-failed.txt"
