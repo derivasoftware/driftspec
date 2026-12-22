@@ -1,6 +1,7 @@
 domain driftspec {
   module structure {
-    entity function : common.callable "a free function of a module" {
+    entity function : common.callable concept "a free function of a module" {
+      tags structural, design
       trait artefacts.holds-artefacts
       trait logic.holds-rules
       attribute params: params = [] syntax "the parameters, name: type"

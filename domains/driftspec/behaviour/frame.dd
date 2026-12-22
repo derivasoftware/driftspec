@@ -1,6 +1,7 @@
 domain driftspec {
   module behaviour {
     entity frame : dynamic "a loop, alt, opt, attempt or group around the steps it holds, in the order written; an alt holds its sides as branches, an attempt its handlers; a ref stands closed for another story, over the lifelines it names" {
+      tags design
       trait sequenced
       attribute kind: frame-kind? syntax "loop, alt, opt, attempt, group, ref, branch for a side of an alt, handler of an attempt"
       attribute story: name? syntax "the requirement whose story a ref stands for"

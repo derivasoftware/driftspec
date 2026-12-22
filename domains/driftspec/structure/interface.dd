@@ -1,6 +1,7 @@
 domain driftspec {
   module structure {
-    entity interface : common.classifier "an external interface of a process or a library" {
+    entity interface : common.classifier concept "an external interface of a process or a library" {
+      tags structural, design
       trait behaviour.sender
       attribute kind: interface-kind? "what the interface is to who uses it"  // closed
       attribute transport: name? "how it travels"

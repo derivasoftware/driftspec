@@ -1,6 +1,7 @@
 domain driftspec {
   module structure {
-    entity class : common.classifier "a class or a dataclass" {
+    entity class : common.classifier concept "a class or a dataclass" {
+      tags structural, design
       trait behaviour.sender
       trait artefacts.holds-artefacts
       trait logic.holds-rules

@@ -1,7 +1,8 @@
 domain driftspec {
   module artefacts {
     // a rule what it binds obeys: logic, with the lifecycle (REQ-01683-1, DS-1203)
-    entity constraint : logic "a requirement every instance of what it binds obeys" {
+    entity constraint : logic concept "a requirement every instance of what it binds obeys" {
+      tags artefacts
       trait common.lifecycle
       attribute category: name? "the category it applies to"
       attribute bok: names = [] "the guides that ground it"
