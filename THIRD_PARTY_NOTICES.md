@@ -13,7 +13,7 @@ GoogleTest builds the tests only and is not in anything DriftSpec ships.
 | [CLI11](https://github.com/CLIUtils/CLI11) | 2.4.2 | BSD-3-Clause | ds |
 | [miniz](https://github.com/richgel999/miniz) | 3.0.2 | MIT | ds, the wheel, ds.wasm |
 | [Emscripten](https://github.com/emscripten-core/emscripten) runtime and system libraries | 7.0.0 | MIT or University of Illinois/NCSA; its libc++ and libc keep their own (Apache-2.0 with LLVM exception, MIT) | ds.wasm, tree-sitter-driftspec.wasm |
-| [GCC](https://gcc.gnu.org) runtime libraries, libstdc++ and libgcc | those of the GCC that builds `ds` | GPL-3.0-or-later with the GCC Runtime Library Exception 3.1; parts of libstdc++ keep their own (below) | ds for Linux, alone and in the wheel |
+| [GCC](https://gcc.gnu.org) runtime libraries, libstdc++ and libgcc | those of the GCC that builds `ds` | GPL-3.0-or-later with the GCC Runtime Library Exception 3.1; parts of libstdc++ keep their own (below) | ds for Linux, alone and in the wheel; the musl wheel's module |
 | [GoogleTest](https://github.com/google/googletest) | 1.14.0 | BSD-3-Clause | the tests only |
 
 The site of the playground serves everything it loads itself, and asks nothing of other servers
@@ -159,7 +159,8 @@ THE SOFTWARE.
 ## GCC runtime libraries
 
 Built with GCC on Linux, `ds` links libstdc++ and libgcc into itself, so it starts sooner and needs neither on
-the system (DS-1233). The other builds of `ds`, the Python module and ds.wasm don't take them this way. Both
+the system (DS-1233). The other builds of `ds`, the Python module and ds.wasm don't take them this way; the
+wheel for musl Linux also carries both as shared libraries, which auditwheel puts beside the Python module. Both
 libraries are Copyright (C) Free Software Foundation, Inc., under the GNU General Public License, version 3 or
 later (<https://www.gnu.org/licenses/gpl-3.0.html>), with the exception below. The exception lets a program
 compiled with GCC carry them under the program's own terms: `ds` stays under Apache-2.0. Their source is GCC's,
