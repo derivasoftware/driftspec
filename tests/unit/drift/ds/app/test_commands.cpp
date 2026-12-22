@@ -202,7 +202,7 @@ TEST(TestHistoryCommand, IsTheHistoryVerbAndRefusesAPathWithNoWorkspace) {
   CLI::App app;
   CLI::App* sub = app.add_subcommand("history");
   command.declare(*sub);
-  app.parse("history -f json /no/such/workspace", false);
+  app.parse("history -f json no/such/workspace", false);  // no slash first: on Windows CLI11 reads that as an option
   EXPECT_EQ(command.run().name, "no-workspace");
 }
 
