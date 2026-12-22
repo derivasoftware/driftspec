@@ -1,11 +1,15 @@
 """driftspec.typed's parts over records written for the purpose (DS-1170, DS-1366): what the engine hands Python, typed."""
 
+import importlib.metadata
+import importlib.util
+
 import pytest
 
 pytest.importorskip(
     "driftspec_kinds",
     reason="driftspec.typed needs the wheel driftspec-kinds, the extra driftspec[typed]",
 )
+import driftspec  # noqa: E402
 from driftspec import kinds, typed  # noqa: E402
 from driftspec._shapes import SHAPES  # noqa: E402
 
@@ -15,6 +19,7 @@ __covers__ = (
     typed.TypedModel,
     typed.Mapped,
     typed.missing,
+    typed.another_version,
     typed.records,
     typed.typed,
     typed.load,
@@ -198,6 +203,34 @@ class TestTypedParts:
             {"kind": r["kind"], "from": r["from"], "to": r["to"]}
             for r in RECORDS["relations"]
         ]
+
+    def test_a_driftspec_kinds_of_another_version_is_refused_saying_what_to_upgrade(
+        self, monkeypatch
+    ):
+        """An upgrade of driftspec alone: its store may not take what this one gives it (DS-1378)."""
+        monkeypatch.setattr(importlib.metadata, "version", lambda name: "0.0.1")
+        assert typed.another_version() == "0.0.1"
+        spec = importlib.util.find_spec("driftspec.typed")
+        with pytest.raises(ImportError) as refused:
+            spec.loader.exec_module(importlib.util.module_from_spec(spec))
+        assert str(refused.value) == (
+            f"driftspec {driftspec.__version__} needs driftspec-kinds {driftspec.__version__}, and 0.0.1 is installed: "
+            "pip install --upgrade driftspec driftspec-kinds"
+        )
+
+    def test_a_driftspec_kinds_of_this_version_or_with_no_wheel_is_taken(
+        self, monkeypatch
+    ):
+        monkeypatch.setattr(
+            importlib.metadata, "version", lambda name: driftspec.__version__
+        )
+        assert typed.another_version() is None
+
+        def none(name):
+            raise importlib.metadata.PackageNotFoundError(name)
+
+        monkeypatch.setattr(importlib.metadata, "version", none)
+        assert typed.another_version() is None
 
     def test_the_classes_of_another_domain_are_told_by_what_they_lack(self):
         """An extra left behind by an upgrade of driftspec alone is refused at import, not read with fields missing."""

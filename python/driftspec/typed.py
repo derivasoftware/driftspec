@@ -14,12 +14,13 @@ keyword names, its fields as the domain types them, its relations as the refs th
 
 from __future__ import annotations
 
+import importlib.metadata
 import keyword
 import re
 from collections.abc import Iterable, Iterator, Mapping
 from typing import Any, TypeVar
 
-from . import kinds
+from . import __version__, kinds
 from ._shapes import SHAPES
 
 E = TypeVar("E", bound=kinds.Entity)
@@ -215,6 +216,21 @@ def missing(shapes: Mapping[str, Mapping]) -> list[str]:
     return out
 
 
+def another_version() -> str | None:
+    """The version of the installed driftspec-kinds when it is not this driftspec's, else None: the two are published
+    together, and the extra cannot name the version (DS-1378). A module on the path with no wheel tells none."""
+    try:
+        installed = importlib.metadata.version("driftspec-kinds")
+    except importlib.metadata.PackageNotFoundError:
+        return None
+    return None if installed == __version__ else installed
+
+
+if other := another_version():
+    raise ImportError(
+        f"driftspec {__version__} needs driftspec-kinds {__version__}, and {other} is installed: "
+        "pip install --upgrade driftspec driftspec-kinds"
+    )
 if apart := missing(SHAPES):
     raise ImportError(
         f"the driftspec-kinds installed is not this driftspec's (it lacks {', '.join(apart[:3])}): "

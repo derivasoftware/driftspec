@@ -1493,6 +1493,7 @@ package driftspec@driftspec {
       + __iter__() -> Iterator[dict]
     }
     function missing(shapes: Mapping[str, Mapping]) -> list[str]   // what the installed classes lack: of another domain, refused
+    function another_version() -> str | None
     function records(model: Any) -> Mapping   // a model's entities and relations in the records' shape, from its own objects (DS-1239)
     function typed(records: Mapping, findings: list | None, relations: list | None) -> TypedModel
     function load(source) -> TypedModel
