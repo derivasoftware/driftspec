@@ -438,49 +438,49 @@
       [
         "tool",
         "domains/driftspec/artefacts/constraint.dd",
-        10,
+        11,
         "kind constraint"
       ],
       [
         "tool",
         "domains/driftspec/artefacts/requirement.dd",
-        12,
+        13,
         "kind requirement"
       ],
       [
         "tool",
         "domains/driftspec/artefacts/usecase.dd",
-        17,
+        18,
         "kind usecase"
       ],
       [
         "tool",
         "domains/driftspec/artefacts/verification.dd",
-        16,
+        17,
         "kind verification"
       ],
       [
         "tool",
         "domains/driftspec/structure/class.dd",
-        25,
+        26,
         "kind class"
       ],
       [
         "tool",
         "domains/driftspec/structure/enum.dd",
-        7,
+        8,
         "kind enum"
       ],
       [
         "tool",
         "domains/driftspec/structure/function.dd",
-        16,
+        17,
         "kind function"
       ],
       [
         "tool",
         "domains/driftspec/structure/interface.dd",
-        10,
+        11,
         "kind interface"
       ],
       [
@@ -995,49 +995,49 @@
       [
         "tool",
         "domains/driftspec/artefacts/constraint.dd",
-        10,
+        11,
         "kind constraint: letter K, chip CST, accent hue-7\n"
       ],
       [
         "tool",
         "domains/driftspec/artefacts/requirement.dd",
-        12,
+        13,
         "kind requirement: letter R, chip REQ, accent hue-7\n"
       ],
       [
         "tool",
         "domains/driftspec/artefacts/usecase.dd",
-        17,
+        18,
         "kind usecase: letter U, chip UC, accent hue-8\n"
       ],
       [
         "tool",
         "domains/driftspec/artefacts/verification.dd",
-        16,
+        17,
         "kind verification: letter V, chip VER, accent hue-7\n"
       ],
       [
         "tool",
         "domains/driftspec/structure/class.dd",
-        25,
+        26,
         "kind class: letter C, chip CLS, accent hue-1\n"
       ],
       [
         "tool",
         "domains/driftspec/structure/enum.dd",
-        7,
+        8,
         "kind enum: letter E, chip ENM, accent hue-4\n"
       ],
       [
         "tool",
         "domains/driftspec/structure/function.dd",
-        16,
+        17,
         "kind function: letter F, chip FN, accent hue-5\n"
       ],
       [
         "tool",
         "domains/driftspec/structure/interface.dd",
-        10,
+        11,
         "kind interface: letter I, chip INT, accent hue-2\n"
       ],
       [

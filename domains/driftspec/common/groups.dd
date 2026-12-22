@@ -1,0 +1,7 @@
+// the semantic groups of the domain's entities (DS-1376): they overlap, where a module is a namespace; an entity says
+// the ones it is in with tags. What is static, dynamic, logic or a view its base already says
+domain driftspec {
+  tag structural "what the code is made of: its boxes, its types and their members, and what is built of them"
+  tag artefacts "what is promised, and how it is proved"
+  tag design "what a designer writes to say how the system is and how it behaves"
+}

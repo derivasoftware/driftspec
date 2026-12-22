@@ -1,7 +1,8 @@
 domain driftspec {
   module artefacts {
     // a promise about what the system is: static, with the lifecycle (REQ-01683-1, DS-1203)
-    entity requirement : static "what the system or a module promises" {
+    entity requirement : static concept "what the system or a module promises" {
+      tags artefacts
       trait common.lifecycle
       trait holds-artefacts
       trait holds-verifications

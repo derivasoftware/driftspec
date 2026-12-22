@@ -2,6 +2,7 @@ domain driftspec {
   module structure {
     module members {
       entity operation : common.callable "an operation an interface offers" {
+        tags structural, design
         attribute params: params = [] syntax "the parameters, name: type"  // name: type
         attribute returns: type? syntax "what it gives back"
         attribute types: names = [] derived "every type name its parameters and what it gives back name, declared or not, once each"  // DS-1142

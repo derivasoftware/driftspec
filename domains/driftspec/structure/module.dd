@@ -1,6 +1,7 @@
 domain driftspec {
   module structure {
-    entity module : box "a namespace of the code inside a package; modules nest and reopen" {
+    entity module : box concept "a namespace of the code inside a package; modules nest and reopen" {
+      tags structural, design
       trait behaviour.sender
       trait consumer
       trait artefacts.holds-artefacts

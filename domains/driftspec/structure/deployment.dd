@@ -2,7 +2,8 @@
 // modules and deployments it holds; one declared elsewhere it holds with @contains, which ds resolves (REQ-01601-1)
 domain driftspec {
   module structure {
-    entity deployment : common.structure "what is built and shipped: a library, an executable or a bundle; it nests modules and deployments, and holds one declared elsewhere with @contains" {
+    entity deployment : common.structure concept "what is built and shipped: a library, an executable or a bundle; it nests modules and deployments, and holds one declared elsewhere with @contains" {
+      tags structural, design
       attribute kind: deployment-kind? "library (linked into another deployment), executable (run as a process) or bundle (shipped as one thing that holds other deployments)"  // closed
       attribute version: name? "its version, when written"
       attribute title: text? "what it is"

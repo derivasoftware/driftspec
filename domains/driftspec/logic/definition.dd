@@ -1,6 +1,7 @@
 domain driftspec {
   module logic {
-    entity definition : logic "a relation derived from others: its parameters, and each case in which it holds for them" {
+    entity definition : logic concept "a relation derived from others: its parameters, and each case in which it holds for them" {
+      tags design
       trait artefacts.traceable
       trait artefacts.constrainable
       attribute title: text? "what it names, in one sentence"

@@ -1,7 +1,8 @@
 domain driftspec {
   module structure {
     // structure -> static
-    entity package : box top "a box of the system: organisation above the code; packages nest and reopen" {           // top: it may stand outside any package
+    entity package : box concept top "a box of the system: organisation above the code; packages nest and reopen" {   // top: it may stand outside any package
+      tags structural, design
       trait behaviour.sender
       trait consumer
       trait artefacts.holds-artefacts
