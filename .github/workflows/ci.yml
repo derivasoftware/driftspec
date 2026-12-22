@@ -64,6 +64,10 @@ jobs:
       - uses: actions/setup-python@v6.0.0
         with:
           python-version: '3.12'
+      # node, which the tests of the playground's page and its editor run: named, not left to the runner's image
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: '22'
       - uses: hendrikmuhs/ccache-action@v1.2.24
         with:
           key: python-ubuntu
@@ -72,15 +76,47 @@ jobs:
         # as GitLab builds it: the package beside its native module and the playground's library,
         # which the playground's tests load from the build
         run: |
-          pip install "pygls>=2.0" pytest
+          pip install "pygls>=2.0" "pydantic>=2" pytest  # pydantic: driftspec[typed] (DS-1170)
           cmake -S . -B build-py -DCMAKE_BUILD_TYPE=Release -DDS_PYTHON=ON -DPython_EXECUTABLE="$(which python)" \
             -DFLEET_GIT=https://github.com/derivasoftware -DFLEET_PINNED=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
           cmake --build build-py --parallel 4
       - name: test
-        run: PYTHONPATH=build-py/python python -m pytest -q
+        # DS: the ds just built, which the tests that run the command take (DS-349); without it they fail or skip
+        run: |
+          DS="$PWD/build-py/ds" PYTHONPATH=build-py/python python -m pytest -q
+          # what only a Python before 3.12 does, collect garbage inside a call (REQ-00741-1, REQ-00742-1): the same
+          # extension, on 3.10, as GitLab's python job
+          pip install -q uv
+          PYTHONPATH=build-py/python uv run --no-project --managed-python --python 3.10 --with pytest python -m pytest -q tests/integration/python/test_workspace_threads.py
       - name: install
         # and what pip gives a user: ds and the package from the wheel
         run: |
           pip install . -C cmake.define.FLEET_GIT=https://github.com/derivasoftware -C cmake.define.FLEET_PINNED=ON
           ds --version
           ds check examples/hola
+
+  # the playground's page as the release builds it (release.yml's site job), opened in a headless Chromium, as GitLab's
+  # wasm and playground-site jobs do (DS-903): what breaks it is seen on main, not on the day of a release (DS-1369)
+  site:
+    name: playground site · ubuntu-latest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v6.0.0
+        with:
+          python-version: '3.12'
+      - name: build
+        env:
+          EMSDK_VERSION: "7.0.0"   # the version GitLab's wasm job builds with
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git .emsdk
+          .emsdk/emsdk install "$EMSDK_VERSION" && .emsdk/emsdk activate "$EMSDK_VERSION"
+          source .emsdk/emsdk_env.sh
+          emcmake cmake -S . -B build-wasm -DCMAKE_BUILD_TYPE=Release -DFLEET_GIT=https://github.com/derivasoftware -DFLEET_PINNED=ON
+          cmake --build build-wasm --parallel 4 --target ds_wasm driftspec_grammar_wasm
+          python3 playground/build.py --wasm build-wasm --out site
+      - name: test in a browser
+        run: |
+          pip install pytest "playwright==1.65.3"  # GitLab's version
+          python -m playwright install --with-deps chromium
+          PLAYGROUND_SITE="$PWD/site" python -m pytest -q tests/system/browser

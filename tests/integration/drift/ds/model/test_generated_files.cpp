@@ -1,7 +1,9 @@
 // The files generated from the driftspec domain (DS-965): each opens naming its generator, its domain and the domain's
 // revision, and says it is changed only by generating it again (CST-00943-1, GUIDE-generated-code).
 #include <gtest/gtest.h>
+#ifndef _WIN32
 #include <sys/wait.h>
+#endif
 
 #include <cstdlib>
 #include <filesystem>
@@ -20,6 +22,16 @@ std::string opening(const std::string& path) {
   std::getline(in, first);
   std::getline(in, second);
   return first + "\n" + second;
+}
+
+/// The exit code of a command the shell runs, -1 when it did not exit: on Windows system gives it as it is.
+int exitCode(const std::string& command) {
+  const int status = std::system(command.c_str());
+#ifdef _WIN32
+  return status;
+#else
+  return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+#endif
 }
 
 }  // namespace
@@ -41,7 +53,7 @@ TEST(TestGeneratedFiles, EachGeneratedFileIsWhatItsRevisionGeneratesByteForByte)
   // tools/regenerate.py makes the files again with the driftdomain installed in the python3 on the PATH, which must be
   // the version at the revision they name, and fails on any byte; with none installed it exits 77 (DS-970)
   const std::string command = "python3 \"" + (fs::path(DRIFTSPEC_SOURCE_DIR) / "tools" / "regenerate.py").string() + "\"";
-  const int status = std::system(command.c_str());
-  if (WIFEXITED(status) && WEXITSTATUS(status) == 77) GTEST_SKIP() << "driftdomain is not installed: " << command;
-  EXPECT_EQ(status, 0) << command;
+  const int code = exitCode(command);
+  if (code == 77) GTEST_SKIP() << "driftdomain is not installed: " << command;
+  EXPECT_EQ(code, 0) << command;
 }
