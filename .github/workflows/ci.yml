@@ -76,7 +76,7 @@ jobs:
         # as GitLab builds it: the package beside its native module and the playground's library,
         # which the playground's tests load from the build
         run: |
-          pip install "pygls>=2.0" "pydantic>=2" pytest  # pydantic: driftspec[typed] (DS-1170)
+          pip install "pygls>=2.0" pytest  # the tests of driftspec[typed] skip: its wheel is in the fleet's registry only (DS-1366)
           cmake -S . -B build-py -DCMAKE_BUILD_TYPE=Release -DDS_PYTHON=ON -DPython_EXECUTABLE="$(which python)" \
             -DFLEET_GIT=https://github.com/derivasoftware -DFLEET_PINNED=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
           cmake --build build-py --parallel 4

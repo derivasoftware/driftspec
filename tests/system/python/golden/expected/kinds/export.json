@@ -5228,7 +5228,8 @@
         "meaning": "a transition runs an operation",
         "to": [
           "method",
-          "operation"
+          "operation",
+          "attribute"
         ]
       },
       {

@@ -385,7 +385,7 @@ std::vector<RelationSpec> Metamodel::buildRelations() const {
       made(rel("couples-structural", "a behaviour reaches a type through an attribute", {S},
                {Cl, E, I})),  // an interface held by refs (DS-209)
       made(rel("on", "a transition fires on an operation", {St}, {Me, Op})),
-      made(rel("does", "a transition runs an operation", {St}, {Me, Op})),
+      made(rel("does", "a transition runs an operation", {St}, {Me, Op, A})),  // an attribute that holds a function (DS-1366)
       rel("consumes", "a box depends on an interface another box offers (@consumes)", {P, M, Cl}, {I}),
       made(rel("sends", "in a scenario written between them, one participant sends a message to another", {P, M, I, Cl},
                {P, M, I, Cl, E, F})),

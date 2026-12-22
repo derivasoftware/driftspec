@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING
 
 from . import _native
 
-if TYPE_CHECKING:  # driftspec.typed needs pydantic, the extra's: imported when typed() is asked
+if TYPE_CHECKING:  # driftspec.typed needs driftspec-kinds, the extra's: imported when typed() is asked
     from .typed import TypedModel
 
 __version__ = _native.version()  # the engine's, as ds --version says it (DS-278)
@@ -121,7 +121,7 @@ class Model:
 
     def typed(self) -> TypedModel:
         """The model's entities as the classes generated from the driftspec domain (driftspec.typed.TypedModel), built
-        once from the model's own entities and relations and kept; needs pydantic 2, the extra driftspec[typed]."""
+        once from the model's own entities and relations and kept; needs driftspec-kinds, the extra driftspec[typed]."""
         kept = self.__dict__.get("_typed")
         if kept is None:
             from . import typed as typing_
