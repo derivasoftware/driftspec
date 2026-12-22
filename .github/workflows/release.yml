@@ -124,7 +124,9 @@ jobs:
           .emsdk/emsdk install "$EMSDK_VERSION" && .emsdk/emsdk activate "$EMSDK_VERSION"
           source .emsdk/emsdk_env.sh
           emcmake cmake -S . -B build-wasm -DCMAKE_BUILD_TYPE=Release -DFLEET_GIT=https://github.com/derivasoftware -DFLEET_PINNED=ON
-          cmake --build build-wasm --parallel 4
+          # ds's own targets only, as GitLab's wasm job: driftcore's placer.wasm comes packed in the core, and its LTO
+          # link refuses the -fwasm-exceptions ds compiles everything with (DS-1336)
+          cmake --build build-wasm --parallel 4 --target ds_wasm driftspec_grammar_wasm
           python3 playground/build.py --wasm build-wasm --out site
           cd site && zip -qr ../driftspec-site.zip .
       - uses: actions/upload-artifact@v7.0.1
