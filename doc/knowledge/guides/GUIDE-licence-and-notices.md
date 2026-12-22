@@ -51,6 +51,11 @@ system libraries. Statically linked code is a copy of that code. MIT and BSD
 both allow it on one condition: the copyright notice and the licence text go
 with every copy, binary ones included.
 
+The compiler's own runtime counts too when it is linked in. `ds` for Linux carries GCC's libstdc++ and libgcc,
+which are GPL-3.0-or-later with the GCC Runtime Library Exception. The exception lets a program compiled with
+GCC carry them under the program's own terms, so `ds` stays under Apache 2.0. libstdc++ also holds code under
+other licences (the Standard Template Library, Ryu), and those do ask for their notice.
+
 So each shipped thing that contains that code carries a file that names each
 library, the version built and its licence. Naming the version matters: the
 notice is a statement about what is inside this particular binary, and a

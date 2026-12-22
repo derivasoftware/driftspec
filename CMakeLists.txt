@@ -450,10 +450,11 @@ if(MSVC)
   target_link_options(ds PRIVATE /STACK:536870912) # the 512 MB the work gets on
                                                    # POSIX (DS-283)
 endif()
-# Start-up (DS-1233): with libstdc++ shared, the dynamic loader spent 2.09M of a
-# 3.93M-instruction start binding its symbols, on every run however small the
-# workspace. Linked in, start-up is 2.10M and the loader 0.38M. GCC on Linux
-# only: AppleClang and MSVC link their own runtime and take neither flag.
+# Start-up (DS-1233): with libstdc++ shared, the dynamic loader spent 2.19M of a
+# 4.20M-instruction start binding its symbols, on every run however small the
+# workspace. Linked in, start-up is 2.38M and the loader 0.40M. GCC on Linux
+# only: AppleClang and MSVC link their own runtime and take neither flag. Both
+# libraries are then in ds, so THIRD_PARTY_NOTICES.md names them.
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_link_options(ds PRIVATE -static-libstdc++ -static-libgcc)
 endif()

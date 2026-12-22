@@ -2,6 +2,7 @@
 
 DriftSpec is built with the software below. The tool, the Python wheel and the engine compiled to
 WebAssembly carry code from the first five; their licences require this notice to go with them.
+On Linux, `ds` also carries the C++ runtime of the GCC it is built with.
 GoogleTest builds the tests only and is not in anything DriftSpec ships.
 
 | Component | Version | Licence | In |
@@ -12,6 +13,7 @@ GoogleTest builds the tests only and is not in anything DriftSpec ships.
 | [CLI11](https://github.com/CLIUtils/CLI11) | 2.4.2 | BSD-3-Clause | ds |
 | [miniz](https://github.com/richgel999/miniz) | 3.0.2 | MIT | ds, the wheel, ds.wasm |
 | [Emscripten](https://github.com/emscripten-core/emscripten) runtime and system libraries | 7.0.0 | MIT or University of Illinois/NCSA; its libc++ and libc keep their own (Apache-2.0 with LLVM exception, MIT) | ds.wasm, tree-sitter-driftspec.wasm |
+| [GCC](https://gcc.gnu.org) runtime libraries, libstdc++ and libgcc | those of the GCC that builds `ds` | GPL-3.0-or-later with the GCC Runtime Library Exception 3.1; parts of libstdc++ keep their own (below) | ds for Linux, alone and in the wheel |
 | [GoogleTest](https://github.com/google/googletest) | 1.14.0 | BSD-3-Clause | the tests only |
 
 The site of the playground serves everything it loads itself, and asks nothing of other servers
@@ -153,6 +155,120 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
+
+## GCC runtime libraries
+
+Built with GCC on Linux, `ds` links libstdc++ and libgcc into itself, so it starts sooner and needs neither on
+the system (DS-1233). The other builds of `ds`, the Python module and ds.wasm don't take them this way. Both
+libraries are Copyright (C) Free Software Foundation, Inc., under the GNU General Public License, version 3 or
+later (<https://www.gnu.org/licenses/gpl-3.0.html>), with the exception below. The exception lets a program
+compiled with GCC carry them under the program's own terms: `ds` stays under Apache-2.0. Their source is GCC's,
+at <https://gcc.gnu.org>.
+
+```text
+GCC RUNTIME LIBRARY EXCEPTION
+
+Version 3.1, 31 March 2009
+
+Copyright (C) 2009 Free Software Foundation, Inc. <http://fsf.org/>
+
+Everyone is permitted to copy and distribute verbatim copies of this
+license document, but changing it is not allowed.
+
+This GCC Runtime Library Exception ("Exception") is an additional
+permission under section 7 of the GNU General Public License, version
+3 ("GPLv3"). It applies to a given file (the "Runtime Library") that
+bears a notice placed by the copyright holder of the file stating that
+the file is governed by GPLv3 along with this Exception.
+
+When you use GCC to compile a program, GCC may combine portions of
+certain GCC header files and runtime libraries with the compiled
+program. The purpose of this Exception is to allow compilation of
+non-GPL (including proprietary) programs to use, in this way, the
+header files and runtime libraries covered by this Exception.
+
+0. Definitions.
+
+A file is an "Independent Module" if it either requires the Runtime
+Library for execution after a Compilation Process, or makes use of an
+interface provided by the Runtime Library, but is not otherwise based
+on the Runtime Library.
+
+"GCC" means a version of the GNU Compiler Collection, with or without
+modifications, governed by version 3 (or a specified later version) of
+the GNU General Public License (GPL) with the option of using any
+subsequent versions published by the FSF.
+
+"GPL-compatible Software" is software whose conditions of propagation,
+modification and use would permit combination with GCC in accord with
+the license of GCC.
+
+"Target Code" refers to output from any compiler for a real or virtual
+target processor architecture, in executable form or suitable for
+input to an assembler, loader, linker and/or execution
+phase. Notwithstanding that, Target Code does not include data in any
+format that is used as a compiler intermediate representation, or used
+for producing a compiler intermediate representation.
+
+The "Compilation Process" transforms code entirely represented in
+non-intermediate languages designed for human-written code, and/or in
+Java Virtual Machine byte code, into Target Code. Thus, for example,
+use of source code generators and preprocessors need not be considered
+part of the Compilation Process, since the Compilation Process can be
+understood as starting with the output of the generators or
+preprocessors.
+
+A Compilation Process is "Eligible" if it is done using GCC, alone or
+with other GPL-compatible software, or if it is done without using any
+work based on GCC. For example, using non-GPL-compatible Software to
+optimize any GCC intermediate representations would not qualify as an
+Eligible Compilation Process.
+
+1. Grant of Additional Permission.
+
+You have permission to propagate a work of Target Code formed by
+combining the Runtime Library with Independent Modules, even if such
+propagation would otherwise violate the terms of GPLv3, provided that
+all Target Code was generated by Eligible Compilation Processes. You
+may then convey such a combination under terms of your choice,
+consistent with the licensing of the Independent Modules.
+
+2. No Weakening of GCC Copyleft.
+
+The availability of this Exception does not imply any general
+presumption that third-party software is unaffected by the copyleft
+requirements of the license of GCC.
+```
+
+libstdc++ holds code that keeps its own notice. Its containers and algorithms come from the Standard Template
+Library:
+
+```text
+Copyright (c) 1994
+Hewlett-Packard Company
+
+Permission to use, copy, modify, distribute and sell this software
+and its documentation for any purpose is hereby granted without fee,
+provided that the above copyright notice appear in all copies and
+that both that copyright notice and this permission notice appear
+in supporting documentation.  Hewlett-Packard Company makes no
+representations about the suitability of this software for any
+purpose.  It is provided "as is" without express or implied warranty.
+
+Copyright (c) 1996
+Silicon Graphics Computer Systems, Inc.
+
+Permission to use, copy, modify, distribute and sell this software
+and its documentation for any purpose is hereby granted without fee,
+provided that the above copyright notice appear in all copies and
+that both that copyright notice and this permission notice appear
+in supporting documentation.  Silicon Graphics makes no
+representations about the suitability of this software for any
+purpose.  It is provided "as is" without express or implied warranty.
+```
+
+Its writing of floating-point numbers is [Ryu](https://github.com/ulfjack/ryu), Copyright 2018 Ulf Adams, taken here under the
+Apache License, Version 2.0, whose text is in LICENSE.
 
 ## GoogleTest
 
