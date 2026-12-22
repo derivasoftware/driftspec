@@ -172,10 +172,11 @@ endif()
 # DS-1332 whole, the one painter (DS-1338), the agent's channel (DS-1339), a
 # colour no token of the palette holds a broken rule (DS-1354) and the trace
 # panel drawn by its kinds' looks (DS-1355), with the viewer packed when the
-# core compiles (DS-1357); pinned at the tag's commit.
+# core compiles (DS-1357); pinned at the tag's commit. v0.4.0: v0.3.18's content
+# under the Owner's minor step for release 3 (DS-1360).
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  17ee48503425d62db6d7441af0df10e044dbac53)
+  aa5e7e7edd899dbc05eb0e65cbf244d5be30a73a)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
