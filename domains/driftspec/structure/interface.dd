@@ -16,7 +16,7 @@ domain driftspec {
     }
 
     // W-FIELD-VALUE (common/diagnostic.dd says how): a interface's kind
-    check W-FIELD-VALUE : warning {
+    diagnostic W-FIELD-VALUE {
       for structure.interface x, v in outside(x.kind)
       values { kind: kind(x), all: join(members(interface-kind), ", ") }
       message "{kind} {x} has kind: {v}, which is none of {all}"

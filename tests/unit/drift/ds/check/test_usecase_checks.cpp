@@ -51,3 +51,29 @@ TEST(TestUseCaseChecks, AUseCaseIsRealisedByAnOperationOrBySpecialisationAtAnyDe
 TEST(TestUseCaseChecks, ItNeedsTheLinkerThatRelatesARealisationAndABase) {
   EXPECT_EQ(drift::ds::check::UseCaseChecks::needs(), (std::vector<std::string>{"linker"}));
 }
+
+// DS-1379: the diagnostic says `never empty(u.realised-by), count(s in closure(u.specialised-by) where ...) = 0`; the
+// check it comes from said `always not empty(...) or any(...)`. One that is found, and what is not, whatever the count.
+TEST(TestUseCaseChecks, AUseCaseNoneOfWhoseSpecialisationsIsRealisedIsFoundWithEachOfThem) {
+  EXPECT_EQ(unrealised("package p {\n"
+                       "  usecase UC-00001-1 {\n    title: Base\n  }\n"
+                       "  usecase UC-00002-1 : UC-00001-1 {\n    title: One way\n  }\n"
+                       "  usecase UC-00003-1 : UC-00001-1 {\n    title: Another\n  }\n"
+                       "}\n"),
+            (std::set<std::string>{"UC-00001-1", "UC-00002-1", "UC-00003-1"}));
+}
+
+TEST(TestUseCaseChecks, AUseCaseWithOneOrMoreSpecialisationsRealisedIsNotFound) {
+  EXPECT_EQ(unrealised("package p {\n"
+                       "  usecase UC-00001-1 {\n    title: One of two realised\n  }\n"
+                       "  usecase UC-00002-1 : UC-00001-1 {\n    title: Realised\n  }\n"
+                       "  usecase UC-00003-1 : UC-00001-1 {\n    title: Not realised\n  }\n"
+                       "  usecase UC-00004-1 {\n    title: Two of two realised\n  }\n"
+                       "  usecase UC-00005-1 : UC-00004-1 {\n    title: Realised\n  }\n"
+                       "  usecase UC-00006-1 : UC-00004-1 {\n    title: Realised too\n  }\n"
+                       "  interface shell {\n    kind: cli\n"
+                       "    operation two() -> none : UC-00002-1\n    operation five() -> none : UC-00005-1\n"
+                       "    operation six() -> none : UC-00006-1\n  }\n"
+                       "}\n"),
+            (std::set<std::string>{"UC-00003-1"}));
+}
