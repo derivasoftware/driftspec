@@ -30,6 +30,10 @@ class TestRelease:
             assert (
                 f"| {version} |" in NOTICES
             ), name  # the version that is built, in the table
+        # the compiler's own runtime, which ds links in with GCC on Linux (DS-1233)
+        assert "-static-libstdc++ -static-libgcc" in cmake
+        assert "## GCC runtime libraries" in NOTICES
+        assert "GCC RUNTIME LIBRARY EXCEPTION" in NOTICES
 
     def test_every_package_the_build_takes_by_name_has_its_notice(self):
         # driftcore and any other package of the fleet, taken by name (cmake/fleet.cmake, DS-577), and by a public pin
