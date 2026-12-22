@@ -53,7 +53,7 @@ package driftspec@driftspec {
 
   // DS-1170: the model as the classes generated from the driftspec domain
   requirement REQ-01688-1 {
-    status: draft
+    status: approved
     @refines REQ-00086-1
     title: The Python face shall give a loaded model's entities as instances of the classes generated from the driftspec domain, beside its generic entities, built from the records the engine describes
     text:
@@ -75,7 +75,7 @@ package driftspec@driftspec {
       untyped: code-f3's ruling of 2026-12-15, a new dd field type being the Owner's call (DS-1214).
     tags: python, typed, drift-family
     verification VER-01688-1 {
-      status: draft
+      status: approved
       title: Integration tests type ds's examples and records written for the purpose, and find entities by id and by class, refs followed both ways, lists, signs, families and parameters typed, a state's rules and a walkthrough's steps kept, the model unchanged, no check of the store offered, and the extra named without its wheel
       method: test
       tests:
@@ -115,7 +115,7 @@ package driftspec@driftspec {
 
   // DS-1366: the driftspec domain as a wheel of its own
   requirement REQ-01769-1 {
-    status: draft
+    status: approved
     @refines REQ-00086-1
     title: The Python face shall build the driftspec domain's classes as a wheel of its own, driftspec-kinds, at driftspec's version
     text:
@@ -128,7 +128,7 @@ package driftspec@driftspec {
       apart, driftspec's own wheel stays the size it was and builds where it did.
     tags: python, typed, packaging, drift-family
     verification VER-01769-1 {
-      status: draft
+      status: approved
       title: Integration tests find driftspec-kinds installed at driftspec's version, its module typed and holding a class for every kind of the domain, and driftspec's wheel asking for it on Linux alone
       method: test
       tests:
