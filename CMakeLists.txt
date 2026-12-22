@@ -30,6 +30,14 @@ else()
     $<$<COMPILE_LANGUAGE:CXX>:-Wall> $<$<COMPILE_LANGUAGE:CXX>:-Wextra>
     $<$<COMPILE_LANGUAGE:CXX>:-Wpedantic>)
 endif()
+# A product and a sum are rounded one after the other on every processor: GCC
+# and Clang fuse them where the processor can (FMA: arm64, and x86-64-v3, the
+# default of Ubuntu 26.04's amd64v3 GCC), and a measure of the scene then
+# differs in its last digit (DS-1369). MSVC does not fuse unless asked, nor can
+# WebAssembly.
+if(NOT MSVC AND NOT EMSCRIPTEN)
+  add_compile_options(-ffp-contract=off)
+endif()
 # Built with Emscripten (emcmake), the tree gives the engine for a page in a
 # browser and nothing else (REQ-00113-1); the engine throws and catches, and
 # WebAssembly exceptions keep that.
@@ -159,10 +167,28 @@ endif()
 # once; pinned at the tag's commit. v0.3.5 (DS-1280): a line's walk hands the
 # timeline its sides, built once per version; pinned at the tag's commit. v0.3.6
 # (DS-1281): a zoom frame finds once what it looked up and cuts a long label by
-# halving, the same pixels; pinned at the tag's commit.
+# halving, the same pixels; pinned at the tag's commit. v0.3.7 (DS-1334): the
+# core places a scene that carries a placement profile from its nodes' measures,
+# the boxes still optional; ds gives both (DS-1346); pinned at the tag's commit.
+# v0.3.10: the scene carries no box, the core places every scene (DS-1348), and
+# a node's role, tags and parts (DS-1335); ds gives measures only; pinned at the
+# tag's commit. v0.3.11 (DS-1351): the page carries the placer packed; pinned at
+# the tag's commit. v0.3.12 (DS-1336): one rule language for the presentation
+# layer, read and resolved by the core; pinned at the tag's commit. v0.3.13
+# (DS-1337): the viewer's vocabularies are layers of rules, the core's by role
+# and a tool's by kind; pinned at the tag's commit. v0.3.18 (DS-1356): the epic
+# DS-1332 whole, the one painter (DS-1338), the agent's channel (DS-1339), a
+# colour no token of the palette holds a broken rule (DS-1354) and the trace
+# panel drawn by its kinds' looks (DS-1355), with the viewer packed when the
+# core compiles (DS-1357); pinned at the tag's commit. v0.4.0: v0.3.18's content
+# under the Owner's minor step for release 3 (DS-1360). v0.4.1 (DS-1369): it
+# builds on GitHub's runners, and a drawing's numbers are the same on every
+# processor; pinned at the tag's commit. v0.4.3 (DS-1371): two versions pair the
+# same whatever compiler built the core, and its texts are UTF-8 under MSVC;
+# pinned at the tag's commit.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  fed931cf42bf5176ae1b1c9c41fe2aed5c00685e)
+  b2b5d5ece485473a2611701e557908159c0ed54a)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
@@ -557,8 +583,10 @@ if(DS_NODE)
   # vitest (DS-329) comes from the package.json at the root: npm ci installs it
   add_test(
     NAME viewer_tours
+    # --dir, not a filter: a filter also matches driftcore's viewer tests, which
+    # a build inside the checkout fetches with its sources (DS-1369)
     COMMAND ${DS_NODE} ${CMAKE_SOURCE_DIR}/node_modules/vitest/vitest.mjs run
-            ${CMAKE_SOURCE_DIR}/tests/integration/viewer
+            --dir ${CMAKE_SOURCE_DIR}/tests/integration/viewer
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   set_tests_properties(
     viewer_tours

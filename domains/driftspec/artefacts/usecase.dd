@@ -1,7 +1,8 @@
 domain driftspec {
   module artefacts {
     // what the system does: dynamic, with the lifecycle (REQ-01683-1, DS-1203)
-    entity usecase : dynamic "a contract an interface operation realises: what goes in, what comes out, the outcomes it ends in" {
+    entity usecase : dynamic concept "a contract an interface operation realises: what goes in, what comes out, the outcomes it ends in" {
+      tags artefacts, design
       trait common.lifecycle
       trait common.classifier-user
       trait traceable
@@ -13,6 +14,12 @@ domain driftspec {
       attribute escape: map<text, text> = {} derived "how a failure escapes it: the operations it comes up through, and the behaviour that starts it"
       ref outcomes -> outcome [0..*] : contains  inverse holder
       ref inherits -> usecase [0..*] : depends  inverse specialised-by
+
+      drawn {
+        letter: U
+        chip: UC
+        accent: hue-8
+      }
     }
 
     // StructureCheck::checkCycles over inherits: each cycle once; a use case's cycle is of use cases alone (DS-1027),
@@ -33,14 +40,6 @@ domain driftspec {
 
     words {
       usecase: "use case"
-    }
-
-    notation {
-      usecase: capsule  badge "UC"
-    }
-
-    palette {
-      usecase: c-state
     }
   }
 }

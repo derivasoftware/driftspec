@@ -387,9 +387,15 @@ TEST_F(TestQualification, TheViewerIsOnePageWithTheWholeModelInside) {
   const auto at = run.out.find("const PACKED='");
   ASSERT_NE(at, std::string::npos);  // the scene travels packed inside the page
   EXPECT_GT(run.out.find('\'', at + 14), at + 100);
-  // the whole viewer costs less than the scene unpacked plus its code: 112 KiB since the high level's perspectives
-  // (DS-952, the Owner; 96 KiB after the viewer's rework, DS-1162)
-  EXPECT_LT(run.out.size(), scene.out.size() + 112u * 1024u);
+  // the whole viewer costs less than the scene unpacked plus its code: 120 KiB since driftcore v0.3.17 grew the viewer
+  // (DS-1356, the Owner; 112 KiB after the high level's perspectives, DS-952). The core's placer travels packed beside the
+  // scene, a resource of its own, not the viewer's code: it is not counted there, and it is bounded on its own, 96 KiB
+  // (REQ-00075-9, DS-1351)
+  const auto placerAt = run.out.find("const PLACER='");
+  ASSERT_NE(placerAt, std::string::npos);
+  const std::size_t placer = run.out.find('\'', placerAt + 14) - placerAt - 14;
+  EXPECT_LT(run.out.size() - placer, scene.out.size() + 120u * 1024u);
+  EXPECT_LT(placer, 96u * 1024u);
 }
 
 // UC-00002-2: the report is one page with every requirement and every diagram the workspace draws (DS-197)
@@ -792,7 +798,7 @@ TEST_F(TestQualification, ALargeClassDiagramIsDrawnAsTextWithinBoundedMemory) {
 #endif
 }
 
-// CST-00001-3: every command within its budget of instructions on a hundred classes, with behaviours and diagrams, in a
+// CST-00001-4: every command within its budget of instructions on a hundred classes, with behaviours and diagrams, in a
 // Release build (DDEV-1655: counted, not timed, so the answer is the same on a loaded runner)
 TEST_F(TestQualification, AHundredClassesCheckAndDrawWithinTheirInstructionBudgets) {
 #ifdef DS_EVIDENCE_BUILD
@@ -801,15 +807,16 @@ TEST_F(TestQualification, AHundredClassesCheckAndDrawWithinTheirInstructionBudge
   GTEST_SKIP() << "the evidence build counts no budget; cpp-test counts it";
 #endif
   const std::string tmp = scratch("ds-perf");
-  drift::ds::test::HundredClasses::write(tmp + "/big.ds");  // CST-00001-3's workspace, shared with VER-01656-1's
+  drift::ds::test::HundredClasses::write(tmp + "/big.ds");  // CST-00001-4's workspace, shared with VER-01656-1's
   // each command's budget, in instructions of the whole ds process (and the shell that starts it): half again what it
   // executed on a development machine (DDEV-1655, 2026-12-07, i5-10600K: 32.8, 42.5, 123.1, 30.8 and 80.7 million), a
-  // margin for another processor's library routines
+  // margin for another processor's library routines; drawing the whole model, 135 million since driftcore v0.3.17 deflates
+  // the viewer's grown code on every render (DS-1356, the Owner; driftcore packs it once in DS-1357)
   const std::map<std::string, std::uint64_t> budgets = {{"check", 50'000'000},
                                                         {"export", 65'000'000},
                                                         {"render CL_Big", 185'000'000},
                                                         {"render SEQ_Run", 50'000'000},
-                                                        {"render", 125'000'000}};
+                                                        {"render", 135'000'000}};
   std::string skipped;
   for (const std::string& args :
        {"check " + tmp, "export " + tmp, "render " + tmp + " CL_Big -f svg", "render " + tmp + " SEQ_Run -f svg", "render " + tmp}) {

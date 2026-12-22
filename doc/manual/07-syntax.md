@@ -25,7 +25,7 @@ Two tokens are read by the scanner, not by a production:
 What a file holds at the top, and what a package, a module and a deployment take.
 
 ```
-source_file ::= (package | diagram)*
+source_file ::= (package | diagram | style)*
 package ::= visibility? "package" package_prefix* name "{" package_item* "}"
 package_item ::= field
                | annotation
@@ -233,6 +233,15 @@ column ::= "column" name ":" (column_field | property_term | column_related | co
 column_field ::= name "." name
 column_related ::= name "where" literals
 column_holds ::= "holds" literals
+```
+
+## Style blocks
+
+The presentation layer's rules of a design, at the top of a file: taken whole, read by driftcore (DS-1336).
+
+```
+style ::= "style" style_body
+style_body ::= "{" /[^}]*/ "}"
 ```
 
 ## Annotations, fields and names

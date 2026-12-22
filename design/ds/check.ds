@@ -158,7 +158,7 @@ module ds {
     verification VER-01656-1 {
       status: draft
       @requirement REQ-01656-1
-      @constraint CST-00001-3                  // the budget it is counted under: one more proof of CST-00001-3's, inside ds check
+      @constraint CST-00001-4                  // the budget it is counted under: one more proof of CST-00001-4's, inside ds check
       title: An integration test counts the generated checks alone inside the check of a hundred and two hundred classes, holds them to their budget and to linear growth, and reports them on DriftSpec's design
       text:
         The workspace is the one TestQualification draws for CST-00001-3, at a hundred classes and at two hundred. It
@@ -817,7 +817,7 @@ module ds {
       @constraint CST-00722-1
       @requirement REQ-00757-1
       @requirement REQ-00969-1
-      @constraint CST-00001-3
+      @constraint CST-00001-4
       @requirement REQ-00754-1
       @requirement REQ-00154-1
       @requirement REQ-00250-1
@@ -1270,7 +1270,7 @@ module ds {
     // step it makes, so the names the steps are keyed by stay theirs.
     enum Step {
       @requirement REQ-00085-2
-      @constraint CST-00001-3
+      @constraint CST-00001-4
       Linker, Behaviour, Derivation, Failures, Interfaces, UseCases, Diagrams, Scenarios, FailureChecks, Structure, Dependencies, Rules, Levels, States, Order, Walkthroughs
     }
 
@@ -1280,7 +1280,7 @@ module ds {
     class Selection {
       @requirement REQ-01630-1
       @requirement REQ-00085-2
-      @constraint CST-00001-3
+      @constraint CST-00001-4
       - owns steps_: std::set<Step>
       - everyBreach_: bool                            // every breach of a rule its own finding (DS-1140)
       + static every() -> Selection                   // what the findings, the export, a query and the viewer read

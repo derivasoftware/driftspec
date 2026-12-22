@@ -23,7 +23,8 @@ TEST(TestNodeBinderFactory, ItMakesOneBinderOfEachConstruct) {
   const drift::ds::bind::MemberBinder members{types, signatures, bodies};
   const auto binders =
       drift::ds::bind::NodeBinderFactory::make(fields, annotations, extensions, types, signatures, formulas, bodies, members);
-  ASSERT_EQ(binders.size(), 14u);  // a module's variables have their own (DS-26), a deployment its own (DS-950)
+  ASSERT_EQ(binders.size(),
+            15u);  // a module's variables have their own (DS-26), a deployment its own (DS-950), a style block its own (DS-1336)
   std::set<std::string> kinds;
   for (const auto& b : binders) {
     ASSERT_NE(b, nullptr);

@@ -1,6 +1,7 @@
 domain driftspec {
   module behaviour {
     entity message : dynamic "one step of a sequence: a call, a return or a fail" {
+      tags design
       attribute from: name? syntax "who sends it"
       attribute to: name? syntax "who receives it"
       attribute op: name? syntax "the operation called"

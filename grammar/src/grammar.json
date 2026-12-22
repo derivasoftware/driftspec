@@ -15,6 +15,47 @@
           {
             "type": "SYMBOL",
             "name": "diagram"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "style"
+          }
+        ]
+      }
+    },
+    "style": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "style"
+        },
+        {
+          "type": "FIELD",
+          "name": "body",
+          "content": {
+            "type": "SYMBOL",
+            "name": "style_body"
+          }
+        }
+      ]
+    },
+    "style_body": {
+      "type": "TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "{"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[^}]*"
+          },
+          {
+            "type": "STRING",
+            "value": "}"
           }
         ]
       }

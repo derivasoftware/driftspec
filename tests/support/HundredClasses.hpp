@@ -1,4 +1,4 @@
-// CST-00001-3's workspace (DDEV-1655, DS-1184): what ds's commands are held to their budgets of instructions on. The
+// CST-00001-4's workspace (DDEV-1655, DS-1184): what ds's commands are held to their budgets of instructions on. The
 // qualification test draws it at a hundred classes; the generated checks' budget counts it at a hundred and two hundred.
 #pragma once
 

@@ -49,6 +49,7 @@ class Fragment {
   void notedReference(const Reference& reference);
   void notedMessage(const Message& message);
   void notedEvent(const Event& event);
+  void styled(const model::StyleBlock& block);
 
   /// Whether writing this fragment into `model` is binding `file` there: the same parsed tree, and every entity the
   /// file touched held by the model as the file found it (by its fingerprint).
@@ -78,6 +79,7 @@ class Fragment {
   std::vector<WrittenReference> references_;
   std::vector<WrittenMessage> messages_;
   std::vector<WrittenEvent> events_;
+  std::vector<WrittenStyle> styles_;
 };
 
 }  // namespace bind

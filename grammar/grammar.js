@@ -30,7 +30,12 @@ module.exports = grammar({
   conflicts: $ => [[$.message]],
 
   rules: {
-    source_file: $ => repeat(choice($.package, $.diagram)),
+    source_file: $ => repeat(choice($.package, $.diagram, $.style)),
+
+    // the presentation layer's rules of the design (DS-1336): read whole by driftcore, which is the one that reads the
+    // rule language; the grammar takes the block as one piece of text up to its closing brace
+    style: $ => seq('style', field('body', $.style_body)),
+    style_body: $ => token(seq('{', /[^}]*/, '}')),
 
     comment: $ => token(seq('//', /[^\n]*/)),
 

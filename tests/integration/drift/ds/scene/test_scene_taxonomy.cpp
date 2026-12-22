@@ -6,8 +6,10 @@
 #include <string>
 #include <vector>
 
+#include "CoreBoxes.hpp"
 #include "drift/core/emit/JsonSink.hpp"
 #include "drift/core/parse/Parser.hpp"
+#include "drift/core/viewer/Assets.hpp"
 #include "drift/core/viewer/ViewerPage.hpp"
 #include "drift/ds/bind/Binder.hpp"
 #include "drift/ds/check/Checker.hpp"
@@ -29,7 +31,6 @@ class TestSceneOfTheTaxonomy : public ::testing::Test {
   drift::ds::model::Model model{metamodel};
   drift::core::scene::SceneDocument doc;
   std::map<std::string, const drift::core::scene::Node*> byId;
-  std::map<std::string, size_t> order;
 
   void SetUp() override {
     drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
@@ -37,10 +38,7 @@ class TestSceneOfTheTaxonomy : public ::testing::Test {
     for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_EXAMPLES_DIR) + "/hola")) binder.bind(f);
     drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
     doc = drift::ds::scene::Scene(model, metamodel).build();
-    for (size_t i = 0; i < doc.nodes.size(); ++i) {
-      byId[doc.nodes[i].id] = &doc.nodes[i];
-      order[doc.nodes[i].id] = i;
-    }
+    for (size_t i = 0; i < doc.nodes.size(); ++i) byId[doc.nodes[i].id] = &doc.nodes[i];
   }
 
   const drift::core::scene::Node& at(const std::string& id) const {
@@ -69,13 +67,12 @@ class TestSceneOfTheTaxonomy : public ::testing::Test {
 };
 
 TEST_F(TestSceneOfTheTaxonomy, HeirsSitInARowBelowTheirBaseCentredOverThem) {
-  const auto& style = at("hola@core::Style");
-  const auto& formal = at("hola@core::Formal");
-  const auto& casual = at("hola@core::Casual");
-  baseOverItsHeirs(style.full, {formal.full, casual.full});
-  ASSERT_TRUE(style.lean && formal.lean && casual.lean);
-  baseOverItsHeirs(style.leanBox, {formal.leanBox, casual.leanBox});
-  EXPECT_EQ(formal.parent, "hola@core");  // the tree only groups: the heirs stay children of their module
+  const drift::ds::testing::CoreBoxes placed(doc);  // as driftcore places the scene (DS-1348)
+  const std::string style = "hola@core::Style", formal = "hola@core::Formal", casual = "hola@core::Casual";
+  baseOverItsHeirs(placed.full(style), {placed.full(formal), placed.full(casual)});
+  ASSERT_TRUE(placed.hasLean(style) && placed.hasLean(formal) && placed.hasLean(casual));
+  baseOverItsHeirs(placed.lean(style), {placed.lean(formal), placed.lean(casual)});
+  EXPECT_EQ(at(formal).parent, "hola@core");  // the tree only groups: the heirs stay children of their module
 }
 
 TEST_F(TestSceneOfTheTaxonomy, AbstractIsTheStereotypeTheCheckerDerives) {
@@ -94,17 +91,18 @@ TEST_F(TestSceneOfTheTaxonomy, AClassThatInheritsIsDrawnInheritingWhateverItsBas
 }
 
 TEST_F(TestSceneOfTheTaxonomy, TheModuleThatHoldsTheBasesComesBeforeTheModulesThatInherit) {
-  EXPECT_LT(order.at("hola@core"), order.at("hola@app"));
-  EXPECT_LT(order.at("hola@core"), order.at("hola@server"));
-  const auto& core = at("hola@core").full;
-  for (const auto* heir : {&at("hola@app").full, &at("hola@server").full})
+  // placed before them: the document gives the modules in the order they are read, the placer orders them (REQ-01730-2)
+  const drift::ds::testing::CoreBoxes placed(doc);
+  const auto& core = placed.full("hola@core");
+  for (const auto* heir : {&placed.full("hola@app"), &placed.full("hola@server")})
     EXPECT_TRUE(heir->y > core.y || (heir->y == core.y && heir->x > core.x));  // read after it
 }
 
 TEST_F(TestSceneOfTheTaxonomy, AHeaderThatNamesABaseInAnotherModuleIsWideEnoughForIt) {
   // Console ◁ Channel: the box counts the base's name as part of its title
-  const auto& console = at("hola@app::Console").full;
-  const auto& plain = at("hola@app::main").full;
+  const drift::ds::testing::CoreBoxes placed(doc);
+  const auto& console = placed.full("hola@app::Console");
+  const auto& plain = placed.full("hola@app::main");
   EXPECT_GT(console.w, plain.w);
 }
 
@@ -112,12 +110,17 @@ TEST_F(TestSceneOfTheTaxonomy, TheViewerLightsRelationsUpAndDocksItsPanels) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())
                                .write(drift::ds::scene::Scene(model, metamodel).build(), {"hola"}, sink);
-  // only inheritance is a family of lines; the rest of the relations light up in their colour
+  // only inheritance is drawn at rest; the rest of the relations light up in their colour, as the core's layer says
+  // (DS-1337): its draw is the reader's default, and the light of each kind a token of the palette
   const auto at = page.find("const VIEWER='") + std::string("const VIEWER='").size();
   const std::string code =
       drift::core::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at));  // the viewer travels packed
-  EXPECT_NE(code.find("const FAMILY={inherits:'inheritance',realises:'inheritance'}"), std::string::npos);
-  for (const char* colour : {"--r-owns", "--r-agg", "--r-uses", "--r-calls"}) EXPECT_NE(page.find(colour), std::string::npos) << colour;
+  EXPECT_NE(code.find("const atRest=k=>kindDraw(k)==='arrow';"), std::string::npos);
+  const std::string core = drift::core::viewer::Assets::coreStyle();
+  EXPECT_NE(core.find("link inherits: dash none, head triangle, color rule, draw arrow"), std::string::npos);
+  EXPECT_NE(core.find("link owns: dash none, head none, tail diamond, color rule, draw touch"), std::string::npos);
+  for (const char* colour : {"--light-owns", "--light-refs", "--light-shares", "--light-uses", "--light-consumes", "--light-calls"})
+    EXPECT_NE(page.find(colour), std::string::npos) << colour;
   // the card docks on the right at the width the reader left it, the tour plays beside the drawing, and on a phone the
   // tour hides the card (DS-1162)
   const auto from = page.find("const STYLE='") + std::string("const STYLE='").size();

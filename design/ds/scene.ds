@@ -106,8 +106,8 @@ module ds {
     tags: render, scene, behaviour
   }
 
-  requirement REQ-00075-7 {
-    status: draft
+  requirement REQ-00075-9 {
+    status: approved
     @refines SREQ-00013-1
     @class driftcore@drift@core::format::common::Packing
     @function driftcore@drift@core::text::base64
@@ -121,9 +121,11 @@ module ds {
       pack. A short loader inflates the code with the browser's own
       DecompressionStream and runs it, and says so when the browser has
       none. Unpacking a pack gives back the text it was made from. What the
-      page carries beside its scene stays under 112 KB, the scene's pack under
-      128 bytes for each node it lays out, and the embedded frame within 16
-      KB of the page it escapes.
+      page carries beside its scene and the core's placer stays under 120 KB;
+      the placer travels as a resource of its own, driftcore's placer.wasm
+      packed as driftcore compiles it in (PLACER), under 96 KB; the scene's
+      pack stays under 128 bytes for each node it lays out, and the embedded
+      frame within 16 KB of the page it escapes.
     rationale:
       Owner, 2026-11-06: keep the page small and usable. After writing each
       behaviour once the page weighed 147 KB, and the frame 196 KB because
@@ -149,7 +151,18 @@ module ds {
       workspaces apart or by their source, a card's doors asked for first,
       wires round the cards) took the tool from about 97 KB to about 103 KB,
       over the 96 KB the rework left room under. The bound goes to 112 KB.
-      Revises REQ-00075-6.
+      Revises REQ-00075-6. Owner, 2026-12-20 (DS-1351): driftcore's placer
+      in wasm (DS-1349), which every page of one workspace carries since
+      DS-1346 gives the scene its measures, added 79 KB packed and took what
+      the page carries beside its scene to 183 KB; the viewer's own code
+      stayed at about 106 KB. The placer is driftcore's build, not ds's code,
+      and grows apart from it: it is bounded on its own, at its 79 KB with
+      a fifth more room, 96 KB, and the 112 KB keep bounding the viewer's
+      code. Revises REQ-00075-7. Owner, 2026-12-21 (DS-1356): driftcore
+      v0.3.17 (the one painter, the trace panel drawn by its kinds' looks)
+      grew the viewer's code and took what the page carries beside its scene
+      and the placer from about 109 KB to about 114 KB, over the 112 KB.
+      The bound goes to 120 KB. Revises REQ-00075-8.
     tags: render, scene, size
   }
 
@@ -250,6 +263,134 @@ module ds {
         tests:
           tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
           tests/integration/drift/ds/scene/test_scene_placement.cpp::TestScenePlacement.EveryBoxOfTheSceneIsWhereThePackingEnginePlacesTheProjectionsFrames
+      }
+    }
+
+    requirement REQ-01730-2 {
+      tags: render, scene
+      status: approved
+      @refines REQ-00069-2
+      title: The scene shall give each box its measures, the children of each in the order ds reads them and ds's placement profile, so driftcore places every box where ds would
+      text:
+        Each unit's node carries the width its head asks for, the bases ds writes after its name (Console ◁ Channel)
+        included; each row's, the width of its text and of its name alone; each package's and module's, the width of
+        its name. The nodes come each before its children, and the children of every box in the order ds reads them,
+        before anything is sorted by size: a module's variables first, then by kind, private ones and functions last,
+        longer names first; rows as written. The document carries ds's placement profile: how tall a head and a row
+        are, how wide a unit may be, the room around a module's and a package's shelves and its ports, and which of
+        driftcore's arranging rules ds switches on (a tree of inheritance or realisation as one block, base above;
+        trees first; interfaces as a package's ports; a package's boxes after those they inherit from). driftcore
+        places the scene from them (driftcore REQ-01726-1, REQ-01728-2): every box where ds's own projection packed
+        by the layout's engine places it, and a unit whose private members are hidden keeps a head as wide as its name
+        and bases ask. The document carries no box: ds places none.
+      rationale:
+        DS-1333's spike (frictions 1, 2 and 7): a scene of boxes cannot be placed again after a style changes a size,
+        and a head's width cannot be told from the scene, so the core cut ViewerPage's head with private members
+        hidden. The order of reading is ds's convention, not the model's: ds gives it and the core keeps it through
+        the rules that depend on size. DS-1346. -2 (DS-1348, the spike's proposal step 5): the boxes ds placed leave
+        the document; the tests keep ds's placement as their own, to hold the core's to it box by box.
+      verification VER-01730-2 {
+        status: approved
+        title: Integration tests confirm the core places every box of ds's design, with and without private members, where ds places it, from the measures and profile the scene carries; a head with its bases is not cut; a module's children come in ds's order of reading
+        method: test
+        tests:
+          tests/integration/drift/ds/scene/test_scene_measures.cpp::TestSceneMeasures.TheCorePlacesEveryBoxOfTheDesignWhereDsPlacesIt
+          tests/integration/drift/ds/scene/test_scene_measures.cpp::TestSceneMeasures.WithPrivateMembersHiddenTheCorePlacesEveryBoxWhereDsPlacesIt
+          tests/integration/drift/ds/scene/test_scene_measures.cpp::TestSceneMeasures.AUnitsHeadAsksForItsBasesAndIsNotCutWithPrivateMembersHidden
+          tests/integration/drift/ds/scene/test_scene_measures.cpp::TestSceneMeasures.AModulesChildrenComeInTheOrderDsReadsThem
+          tests/integration/drift/ds/scene/test_scene_measures.cpp::TestSceneMeasures.TheDocumentCarriesDsPlacementProfile
+      }
+    }
+
+    requirement REQ-01739-1 {
+      tags: render, scene
+      status: approved
+      @refines REQ-01730-2
+      title: The scene shall declare ds's words to driftcore with their roles, give each box its role and tags and each row its parts, so driftcore composes every row's label as ds writes it
+      text:
+        ds declares each kind of its metamodel with its role, the category the metamodel gives it (DS-427) and, for a
+        row, its notation, and the scene's own words beside them: a package, a module and a deployment are containers,
+        an interface a contract, a class a type, a dataclass and an enum values, a function a function, every row a
+        member (driftcore REQ-01735-1). A class whose methods, its constructors and destructors aside, are all abstract
+        says its own role, contract; one with some abstract keeps type and carries the tag abstract. A box's tags are
+        the stereotypes the checker derives for it (value, abstract, equatable, ordered, hashable, printable), a
+        member's its flags (abstract, static, const, constructor, destructor, many, optional); ds writes none in a
+        label. Each row carries its parts: an attribute its name and type, a method, an operator and a function's
+        signature their name, their parameters by name and their return when written, an enum's value its name, an
+        operation its name and command. driftcore composes each row's label from them (driftcore REQ-01737-1), the
+        text ds measures, which is the label ds wrote before, byte for byte; the boxes stay where they were.
+      rationale:
+        DS-1335, after DS-1329's spike (frictions 3 and 4): the viewer guessed a box's role and parsed a row's label
+        again to lay a unit out as a table; the stereotype abstract stays for the viewer's drawing until its tables
+        become rules (DS-1337).
+      verification VER-01739-1 {
+        status: approved
+        title: Integration tests confirm every row's label is the one driftcore composes from its parts, as ds wrote it, a class whose methods are all abstract is a contract and one with some a type tagged abstract, a member's flags and a class's stereotypes are its tags, and every kind is declared with the metamodel's category
+        method: test
+        tests:
+          tests/integration/drift/ds/scene/test_scene_words.cpp::TestSceneWords.EveryRowsLabelIsTheOneTheCoreComposesFromItsParts
+          tests/integration/drift/ds/scene/test_scene_words.cpp::TestSceneWords.AClassWhoseMethodsAreAllAbstractIsAContractAndOneWithSomeATypeTaggedAbstract
+          tests/integration/drift/ds/scene/test_scene_words.cpp::TestSceneWords.AMembersFlagsAndAClassStereotypesAreItsTags
+          tests/integration/drift/ds/scene/test_scene_words.cpp::TestSceneWords.EachKindIsDeclaredWithItsRoleAndTheMetamodelsCategory
+      }
+    }
+
+    requirement REQ-01750-2 {
+      tags: render, scene, style
+      status: approved
+      @refines REQ-01739-1
+      title: The scene shall hand ds's own layer of rules after its domain's looks, the look of each word ds writes that its domain does not, so the viewer draws ds's boxes as it drew them before its tables became rules
+      text:
+        After its domain's looks (REQ-01755-1), ds hands driftcore its own layer, a source of the tool's layer in the
+        scene's styles before the design's style blocks, written in the core's rule language (driftcore REQ-01747-1):
+        a dataclass has the letter D, the chip DAT and the accent hue-3, and an abstract class A, ABS and hue-6, its
+        name in italic. It names no kind of the domain: a class, an interface, an enum and a function take the looks
+        the viewer's tables gave them (C, CLS, hue-1; I, INT, hue-2; E, ENM, hue-4; F, FN, hue-5) from the domain's
+        drawn blocks, so with the core's layer, the domain's and ds's a ds design is drawn as before; a word ds writes
+        and no layer of the tool names takes its role's look from the core's layer. ds's layer names only words ds
+        declares.
+      rationale:
+        DS-1337: the viewer keeps no table of ds's words any more (driftcore REQ-01746-1); ds brings their look as
+        rules, so the Owner reads and overrides it with a style block in the same language. DS-1353: what is the
+        domain's look is written in the domain, once; ds's own layer keeps the words its scene adds, which no domain
+        entity is.
+      verification VER-01750-2 {
+        status: approved
+        title: Integration tests confirm ds's scene carries its own layer right after its domain's looks, read with no problem against the words ds declares, naming no kind of the domain, each kind with the letter, chip and accent it had, and an abstract class in italic
+        method: test
+        tests:
+          tests/integration/drift/ds/scene/test_scene_words.cpp::TestSceneWords.DsHandsItsLayerAfterTheDomainsReadWithNoProblem
+          tests/integration/drift/ds/scene/test_scene_words.cpp::TestSceneWords.EachKindKeepsTheLetterChipAndAccentItHad
+          tests/integration/drift/ds/scene/test_scene_looks.cpp::TestSceneLooks.DsOwnLayerNamesNoKindOfTheDomain
+      }
+    }
+
+    requirement REQ-01755-1 {
+      tags: render, scene, style, domain
+      status: approved
+      @refines REQ-01739-1
+      title: The scene shall hand its domain's looks, the drawn blocks of domains/driftspec, as the first sources of ds's tool layer, one source per block at its file and line
+      text:
+        ds's domain declares how its instances are drawn by default (driftdomain REQ-01752-1): a drawn block in an
+        entity of domains/driftspec. The look generator of the driftdomain the pin names writes them as
+        src/ds/scene/SceneLooks.cpp (driftdomain REQ-01753-1), checked in and made again by tools/regenerate.py, and
+        the scene hands them first among its styles, before ds's own layer (REQ-01750-2) and the design's style
+        blocks: one source of the tool's layer per block, at its .dd file and line, so the viewer's trace names where
+        a default look is changed. A requirement is drawn with the letter R, the chip REQ and the accent hue-7, a
+        constraint K, CST and hue-7, a verification V, VER and hue-7, and a use case U, UC and hue-8. The generated
+        layer reads with no problem against the words ds declares.
+      rationale:
+        DS-1353: before it a requirement was drawn as any type, T on its role's colour, because no layer named it;
+        the domain is where ds's kinds are defined, so it says how they look, and ds writes no table of them.
+      verification VER-01755-1 {
+        status: approved
+        title: Integration tests confirm ds's scene hands its domain's looks first, one source per drawn block at its file and line, read with no problem against the words ds declares, and a requirement, a constraint, a verification and a use case drawn as the domain says
+        method: test
+        tests:
+          tests/integration/drift/ds/scene/test_scene_looks.cpp::TestSceneLooks.TheDomainsLooksAreTheToolLayerFirst
+          tests/integration/drift/ds/scene/test_scene_looks.cpp::TestSceneLooks.EachSourceIsADrawnBlockOfTheDomain
+          tests/integration/drift/ds/scene/test_scene_looks.cpp::TestSceneLooks.TheGeneratedLayerHasNoProblem
+          tests/integration/drift/ds/scene/test_scene_looks.cpp::TestSceneLooks.AnArtefactIsDrawnAsTheDomainSays
       }
     }
 
@@ -483,10 +624,10 @@ module ds {
         tests/integration/viewer/tours.test.ts::a behaviour written once is replayed by every tour that calls it
     }
 
-    verification VER-00084-7 {
-      status: draft
-      @requirement REQ-00075-7
-      title: Integration tests confirm ds's design page and frame carry packs that unpack to the whole scene and to the viewer's code, within their size bounds
+    verification VER-00084-9 {
+      status: approved
+      @requirement REQ-00075-9
+      title: Integration tests confirm ds's design page and frame carry packs that unpack to the whole scene and to the viewer's code, and the core's placer as a pack of its own, each within its size bound
       method: test
       tests:
         tests/integration/drift/ds/scene/test_scene_design.cpp::TestSceneOfTheDesign.ThePageOfTheDesignCarriesEveryNodeAndNothingClosesItsScript
@@ -695,13 +836,14 @@ module ds {
     }
 
     // ---- placing the boxes, and the map --------------------------------------------------------
-    // where every box goes, once per variant (lean hides private members): the model projected into frames, then
-    // placed by the layout's packing engine; the base document
+    // the base document: the model projected into frames, each node with its measures in ds's order of reading and
+    // ds's placement profile; driftcore places every box from them, with the layout's packing engine (DS-1348)
     class Layout {
       @requirement REQ-00069-2
       @requirement REQ-00076-1
       @requirement REQ-00093-1
       @requirement REQ-00189-2                 // it places with an engine that knows no model (DS-392)
+      @requirement REQ-01730-2                 // the document carries the measures and the profile driftcore places from, no box (DS-1346, DS-1348)
       - refs model_: model::Model
       - refs metamodel_: model::Metamodel     // the language of the model: the kind of each box by name (DS-351)
       + Layout(model: model::Model, metamodel: model::Metamodel)
@@ -711,43 +853,45 @@ module ds {
         @requirement REQ-00212-1                 // the layout is used here and knows nothing of the scene
         @requirement REQ-00213-1                 // the engine reached through IEngine, from the factory
       }
-      - static bounds(nodes: std::vector<driftcore@drift@core::scene::Node>, lean: bool) -> driftcore@drift@core::layout::Box
     }
 
-    // the model projected and packed once per variant: the lean packing follows the widths the full one kept, so
-    // hiding private members never widens a box, only shortens it
+    // the model projected once, every member drawn: its nodes in ds's order of reading and ds's profile; driftcore
+    // places them, private members hidden under its hide-private rule (DS-1348)
     sequence Layout::place {
       local full: Projection
-      local lean: Projection
-      local engine: driftcore@drift@core::layout::IEngine           // from the layout's EngineFactory
-      local fullGraph: driftcore@drift@core::layout::Graph
-      local leanGraph: driftcore@drift@core::layout::Graph
-      -> full.root() -> fullRoot
-      -> engine.place(fullGraph) -> fullPlaced
-      -> lean.root() -> leanRoot
-      -> engine.place(leanGraph) -> leanPlaced
-      -> bounds(nodes, false) -> world
-      -> bounds(nodes, true) -> leanWorld
+      -> full.reading() -> order                 // the nodes in ds's order of reading, with their measures (DS-1346)
+      -> Projection::profile() -> placement      // how ds sizes and arranges, for driftcore's placer
       return document
     }
 
     // what the scene places (DS-389): the model as nested frames, each sized by what it shows and its children in
-    // the order they are read, with what each box drawn says it is; how the frames are packed is the packer's
+    // the order they are read, with what each box drawn says it is; how the frames are packed is the packer's. Each
+    // node carries that room as its measures and profile() says how ds sizes and arranges, for driftcore (DS-1346)
     class Projection {
       @requirement REQ-00069-2
       @requirement REQ-00076-1
       @requirement REQ-00093-1
+      @requirement REQ-01730-2
+      @requirement REQ-01739-1                 // each node's role and tags, each row's parts, its label composed by driftcore (DS-1335)
       - refs metamodel_: model::Metamodel
       - lean_: bool                           // private members are left out
+      - words_: driftcore@drift@core::scene::Vocabulary   // the words ds declares, which compose a row's label (DS-1335)
       - byScope_: std::map<std::string, std::vector<const model::Entity*>>
       - linked_: std::map<std::string, std::vector<std::string>>   // requirements and constraints, by what is linked to them
       - bases_: std::map<std::string, std::vector<std::string>>    // what each class inherits from or realises
       - owns nodes_: std::map<std::string, driftcore@drift@core::scene::Node>
+      - read_: std::map<std::string, std::vector<std::string>>   // each node's children in the order read, by its identity
       - language_: std::map<std::string, std::string>   // each entity's language, its own box's or the nearest one's (DS-1264)
       - owns root_: driftcore@drift@core::layout::Frame
       + Projection(model: model::Model, metamodel: model::Metamodel, lean: bool)
       + root() -> driftcore@drift@core::layout::Frame
       + nodes() -> std::map<std::string, driftcore@drift@core::scene::Node>
+      + reading() -> std::vector<std::string> {
+        @requirement REQ-01730-2                 // each node before its children, the children in ds's order of reading
+      }
+      + static profile() -> driftcore@drift@core::scene::PlacementProfile {
+        @requirement REQ-01730-2                 // the sizes below as driftcore's placement profile
+      }
       - package(e: model::Entity, parent: std::string) -> driftcore@drift@core::layout::Frame
       - module(e: model::Entity, parent: std::string) -> driftcore@drift@core::layout::Frame
       - interface(e: model::Entity, parent: std::string) -> driftcore@drift@core::layout::Frame
@@ -763,7 +907,15 @@ module ds {
       - stereotypeOf(e: model::Entity) -> std::string
       - static leaf(id: std::string, w: double, h: double) -> driftcore@drift@core::layout::Frame
       - static visibility(e: model::Entity) -> std::string
-      - static signature(name: std::string, params: std::vector<model::Param>, returns: std::string) -> std::string
+      - static call(name: std::string, params: std::vector<model::Param>, returns: std::string) -> driftcore@drift@core::scene::Member
+      - static member(m: model::Entity) -> driftcore@drift@core::scene::Member
+      - static flags(m: model::Entity) -> std::vector<driftcore@drift@core::scene::Tag>
+      - static stereotypes(e: model::Entity) -> std::vector<driftcore@drift@core::scene::Tag>
+      - contract(e: model::Entity) -> bool
+      - label(stereotype: std::string, vis: std::string, member: driftcore@drift@core::scene::Member, tags: std::vector<driftcore@drift@core::scene::Tag>) -> std::string
+      - static textWidth(text: std::string) -> double
+      - static titleWidth(characters: double) -> double
+      - static nameOf(label: std::string) -> std::string
       // its sizes in scene units, members since DS-477
       - kRow: double
       - kHead: double
@@ -782,6 +934,11 @@ module ds {
       - kOperationRow: double
       - kTopGap: double
       - kTreeGap: double
+      - kTextRoom: double
+      - kTitleScale: double
+      - kTitleRoom: double
+      - kBoxCharWidth: double
+      - kBoxHeadRoom: double
     }
 
 
@@ -883,16 +1040,41 @@ module ds {
       + decorate(out_document: driftcore@drift@core::scene::SceneDocument) -> void
     }
 
+    // the words ds writes in its scene, declared to driftcore: each kind with its role, category and notation, the tags
+    class SceneWords {
+      @requirement REQ-01739-1
+      + static kinds(metamodel: model::Metamodel) -> std::vector<driftcore@drift@core::scene::SceneKind>
+      + static tags() -> std::vector<driftcore@drift@core::scene::SceneTag>
+      + static style() -> std::string {   // ds's layer of rules: the look of each kind ds writes (DS-1337)
+        @requirement REQ-01750-2
+      }
+      + static declared(metamodel: model::Metamodel) -> driftcore@drift@core::scene::SceneDocument
+      - static roleOf(kind: model::Kind) -> driftcore@drift@core::scene::Role
+      - static notationOf(kind: model::Kind) -> std::string
+    }
+
+    // how ds's domain draws its instances by default: its drawn blocks, generated by driftdomain's look generator into
+    // src/ds/scene/SceneLooks.cpp and checked in (tools/regenerate.py makes it again) (DS-1353)
+    class SceneLooks {
+      @requirement REQ-01755-1
+      + static domain() -> std::vector<driftcore@drift@core::scene::StyleSource>   // one source of the tool's layer per drawn block, at its file and line
+    }
+
     // ---- the scene: the entry point the rest of ds uses -------------------------------------------
     // built once: it places, makes the map and takes the layers, and keeps them
     class Scene : IScene {
       @requirement REQ-00069-2
       @requirement REQ-01725-1   // the workspaces read together, by their roots (DS-952)
+      @requirement REQ-01739-1   // declares ds's words to driftcore (DS-1335)
+      @requirement REQ-01755-1   // the domain's looks first in its tool layer (DS-1353)
       - owns base_: driftcore@drift@core::scene::SceneDocument
       - owns map_: driftcore@drift@core::scene::Map
       - owns many layers_: std::vector<std::unique_ptr<ILayer>>
       + Scene(model: model::Model, metamodel: model::Metamodel)   // the language it hands what places and what decorates (DS-351)
       + build() -> driftcore@drift@core::scene::SceneDocument
+      + static styles(model: model::Model) -> std::vector<driftcore@drift@core::scene::StyleSource> {   // the design's layer: by file and line, the reader's workspace last (DS-1336)
+        @requirement REQ-01748-1
+      }
     }
 
     // the base document passed through every layer, in order

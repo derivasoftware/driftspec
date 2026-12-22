@@ -1,7 +1,8 @@
 domain driftspec {
   module behaviour {
     // behaviour -> dynamic
-    entity sequence : dynamic "the behaviour of a class, a method, a function, an interface, an operation, a package, a module, a use case or the requirement whose story it tells, as messages in order" {
+    entity sequence : dynamic concept "the behaviour of a class, a method, a function, an interface, an operation, a package, a module, a use case or the requirement whose story it tells, as messages in order" {
+      tags design
       trait sequenced
       trait common.classifier-user
       trait artefacts.traceable

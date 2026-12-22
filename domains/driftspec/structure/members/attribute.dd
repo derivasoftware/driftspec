@@ -2,6 +2,7 @@ domain driftspec {
   module structure {
     module members {
       entity attribute : common.structure "a field of a class, or a variable of a module" {
+        tags structural, design
         trait artefacts.holds-artefacts
         trait logic.holds-rules
         attribute type: type? syntax "its type"
@@ -21,11 +22,6 @@ domain driftspec {
 
       words {
         attribute: "attribute"
-      }
-
-      notation {
-        owns: arrow  tip diamond
-        refs: arrow  dashed  tip open
       }
     }
   }

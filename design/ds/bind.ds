@@ -456,13 +456,17 @@ module ds {
       + noteEvent(event: Event) -> void
       + specs() -> model::Specs              // the specs the files are read in, the same for every file (REQ-00906-1)
       + referUnread(spec: std::string) -> void   // a spec a name written points into, not read (REQ-00910-1)
+      + style(block: model::StyleBlock) -> void {   // a style block of the file (DS-1336)
+        @requirement REQ-01748-1
+      }
       - touch(id: std::string) -> void       // before an entity is read or written: what the model held of it, for the fragment (DS-1255)
     }
 
     // What binding a file wrote, kept beside its parsed tree to be written again while the file reads the same (DS-1255)
     enum WriteKind {
       @requirement REQ-00107-2
-      Declare, Relate, Report, Annotate, AddUp, Refine, State, ReferUnread, SatisfiedUnread, Reference, Message, Event
+      @requirement REQ-01748-1   // Style: a style block (DS-1336)
+      Declare, Relate, Report, Annotate, AddUp, Refine, State, ReferUnread, SatisfiedUnread, Reference, Message, Event, Style
     }
 
     // Name: a fragment's name, model::Names::Id, its id in the run's name store (DS-1322): what repeats is held so
@@ -546,6 +550,11 @@ module ds {
       + returns: bool
     }
 
+    dataclass WrittenStyle {                 // a style block as written (Style, DS-1336): where it is, and its text
+      @requirement REQ-01748-1
+      + owns location: WrittenPlace
+      + text: std::string
+    }
     dataclass WrittenEvent {                 // an event or an action of a state machine (Event), its names held
       @requirement REQ-00107-2
       + state: Name
@@ -572,6 +581,9 @@ module ds {
       + notedReference(reference: Reference) -> void
       + notedMessage(message: Message) -> void
       + notedEvent(event: Event) -> void
+      + styled(block: model::StyleBlock) -> void {   // a style block (DS-1336)
+        @requirement REQ-01748-1
+      }
       + holds(file: driftcore@drift@core::parse::ParsedFile, model: model::Model) -> bool   // the same parsed tree, and every entity it touched held as found, by fingerprint
       + replay(model: model::Model, notes: Notes) -> void       // its writes, again, in their order
       - wrote(kind: WriteKind, at: std::size_t) -> void
@@ -594,6 +606,7 @@ module ds {
       - owns many references_: std::vector<WrittenReference>
       - owns many messages_: std::vector<WrittenMessage>
       - owns many events_: std::vector<WrittenEvent>
+      - owns many styles_: std::vector<WrittenStyle>
     }
 
     class Fragments {                        // each file's fragment as the last bind left it, by path (DS-1255)
@@ -692,6 +705,11 @@ module ds {
       - static realiserRelation(metamodel: model::Metamodel, word: std::string, writer: model::Kind) -> std::string {
         @requirement REQ-00960-1                // satisfies in a requirement, constrained-by in a constraint; "" for no design kind
       }
+    }
+    class StyleBinder : INodeBinder {        // a style block, kept whole with where it is; driftcore reads its rules (DS-1336)
+      @requirement REQ-01748-1
+      + kinds() -> std::vector<std::string>
+      + bind(node: TSNode, ctx: BindContext) -> void   // each rule driftcore leaves out an E-STYLE-RULE where it is written
     }
     class DiagramBinder : INodeBinder {      // a diagram: its fields and the table its clauses say (DS-356)
       - refs fields_: FieldBinder

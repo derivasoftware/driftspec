@@ -30,6 +30,9 @@ class Scene : public IScene {
   /// The scene of `model`, written in `metamodel`, which names the kinds it draws (DS-351).
   Scene(const model::Model& model, const model::Metamodel& metamodel);
   drift::core::scene::SceneDocument build() const override;
+  /// The design's layer of the presentation rules (DS-1336): the style blocks of the files read, by file and line,
+  /// the reader's own workspace's last when several are read, so its rules win within the layer.
+  static std::vector<drift::core::scene::StyleSource> styles(const model::Model& model);
 
  private:
   drift::core::scene::SceneDocument base_;

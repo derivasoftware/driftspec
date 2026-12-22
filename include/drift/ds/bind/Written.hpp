@@ -15,7 +15,21 @@ namespace ds {
 namespace bind {
 
 /// What a write a file's binding made was (DS-1255): each a call of the bind context, in a fragment's order.
-enum class WriteKind { Declare, Relate, Report, Annotate, AddUp, Refine, State, ReferUnread, SatisfiedUnread, Reference, Message, Event };
+enum class WriteKind {
+  Declare,
+  Relate,
+  Report,
+  Annotate,
+  AddUp,
+  Refine,
+  State,
+  ReferUnread,
+  SatisfiedUnread,
+  Reference,
+  Message,
+  Event,
+  Style
+};
 
 /// A name a fragment holds: its id in the run's name store (DS-1322), which keeps its text once and never moves it.
 /// What repeats from file to file and version to version is held so (identities, names, scopes, paths, keys); what is
@@ -104,6 +118,12 @@ struct WrittenMessage {
 };
 
 /// An event or an action of a state machine (bind::Event), its names held.
+/// A style block as written (DS-1336): where it is, and its text.
+struct WrittenStyle {
+  WrittenPlace location;
+  std::string text;
+};
+
 struct WrittenEvent {
   Name state = model::Names::kNone;
   Name entity = model::Names::kNone;

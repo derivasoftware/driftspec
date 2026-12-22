@@ -8,12 +8,14 @@
 #include "drift/ds/model/Identity.hpp"
 #include "drift/ds/model/ModuleVariables.hpp"
 #include "drift/ds/model/WrittenType.hpp"
+#include "drift/ds/scene/SceneWords.hpp"
 
 namespace drift {
 namespace ds {
 namespace scene {
 
-Projection::Projection(const model::Model& model, const model::Metamodel& metamodel, bool lean) : metamodel_(metamodel), lean_(lean) {
+Projection::Projection(const model::Model& model, const model::Metamodel& metamodel, bool lean)
+    : metamodel_(metamodel), lean_(lean), words_(SceneWords::declared(metamodel)) {
   for (const auto& pair : model.entities()) {
     const model::Entity& e = pair.second;
     if (!e.expected) byScope_[e.scope].push_back(&e);
@@ -45,6 +47,59 @@ const drift::core::layout::Frame& Projection::root() const { return root_; }
 
 const std::map<std::string, drift::core::scene::Node>& Projection::nodes() const { return nodes_; }
 
+std::vector<std::string> Projection::reading() const {
+  std::vector<std::string> out;
+  std::vector<std::string> stack{""};  // depth first, a node before its children, the children of each in order
+  while (!stack.empty()) {
+    const std::string at = stack.back();
+    stack.pop_back();
+    if (!at.empty()) out.push_back(at);
+    const auto kids = read_.find(at);
+    if (kids != read_.end()) stack.insert(stack.end(), kids->second.rbegin(), kids->second.rend());
+  }
+  return out;
+}
+
+// the sizes below, as driftcore's placer reads them: the same boxes, measured by ds, arranged by the core (DS-1346)
+drift::core::scene::PlacementProfile Projection::profile() {
+  drift::core::scene::PlacementProfile p;
+  p.unit.head = kHead;
+  p.unit.step = kRow;
+  p.unit.rowH = kRow;
+  p.unit.pad = kUnitPadBottom;
+  p.unit.minW = kUnitMinW;
+  p.unit.maxW = kUnitMaxW;
+  p.iface.head = 56;  // its operations start below its name, one every kOperationRow, each inset by 10
+  p.iface.step = kOperationRow;
+  p.iface.rowH = 22;
+  p.iface.inset = 10;
+  p.iface.pad = 20;
+  p.iface.fixedW = kInterfaceW;
+  p.root.gap = kTopGap;
+  p.root.factor = 1.6;
+  p.package.left = kPackagePad;
+  p.package.top = kPackageHead;
+  p.package.right = kPackagePad;
+  p.package.bottom = kPackagePad;
+  p.package.gap = kBoxGap;
+  p.package.factor = 1.6;
+  p.package.portLeft = kLeftForInterfaces;
+  p.package.portTop = kPackageHead + 40;
+  p.package.portGap = 20;
+  p.module.left = kModulePad;
+  p.module.top = kModuleHead;
+  p.module.right = kModulePad;
+  p.module.bottom = kModulePad;
+  p.module.gap = kUnitGap;
+  p.module.factor = 1.5;
+  p.module.atLeast = 260;
+  p.treeDrop = kTreeGap;
+  p.treeGap = kUnitGap;
+  p.inherits = {"inherits", "realises"};  // a unit hangs under what it inherits from or realises, as bases_ reads them
+  p.roomForModules = false;
+  return p;
+}
+
 drift::core::layout::Frame Projection::package(const model::Entity& e, const std::string& parent) {
   drift::core::layout::Frame f;
   f.id = e.id;
@@ -63,7 +118,8 @@ drift::core::layout::Frame Projection::package(const model::Entity& e, const std
   f.bottom = kPackagePad;
   f.portTop = kPackageHead + 40;  // the interfaces on the border, as ports of the package
   f.portGap = 20;
-  node(e.id, "package", parent, e.name, "package", "+", e.id);
+  node(e.id, "package", parent, e.name, "package", "+", e.id).measures.head =
+      static_cast<double>(drift::core::text::characters(e.name)) * kBoxCharWidth + kBoxHeadRoom;
   return f;
 }
 
@@ -122,7 +178,8 @@ drift::core::layout::Frame Projection::module(const model::Entity& e, const std:
   f.top = kModuleHead;
   f.right = kModulePad;
   f.bottom = kModulePad;
-  node(e.id, "module", parent, e.name, "module", visibility(e), e.id);
+  node(e.id, "module", parent, e.name, "module", visibility(e), e.id).measures.head =
+      static_cast<double>(drift::core::text::characters(e.name)) * kBoxCharWidth + kBoxHeadRoom;
   return f;
 }
 
@@ -133,23 +190,30 @@ drift::core::layout::Frame Projection::interface(const model::Entity& e, const s
     if (op->kind != model::Kind::Operation) continue;
     std::string command = op->field("command");
     command = command.substr(0, command.find(" ["));
-    node(op->id, "row", e.id, op->name + (command.empty() ? "" : "  ·  " + command), "operation", "+", op->id);
+    drift::core::scene::Node& row = node(op->id, "row", e.id, "", "operation", "+", op->id);
+    row.member = drift::core::scene::Member{op->name, std::nullopt, "", "", "", command};
+    row.label = words_.label(row);  // the core composes it from its parts (DS-1335)
+    row.measures.text = textWidth(row.label);
+    row.measures.name = textWidth(op->name);
     f.kids.push_back(leaf(op->id, kInterfaceW - 20, 22));
     f.at.push_back({10, y});
     y += kOperationRow;
   }
   f.h = y + 20;
-  node(e.id, "interface", parent, e.name, "interface", "+", e.id);
+  node(e.id, "interface", parent, e.name, "interface", "+", e.id).measures.head =
+      titleWidth(static_cast<double>(drift::core::text::characters(e.name)));
   return f;
 }
 
 drift::core::layout::Frame Projection::unit(const model::Entity& e, const std::string& parent) {
-  struct Row {  // a member, a value or a function's signature
+  struct Row {  // a member, a value or a function's signature, with its parts and tags (DS-1335)
     std::string id, label, stereotype, vis, from;
+    drift::core::scene::Member member;
+    std::vector<drift::core::scene::Tag> tags;
   };
   std::vector<Row> rows;
   if (e.kind == model::Kind::Function) {
-    rows.push_back({e.id + "#sig", signature(e.name, e.params, e.field("returns")), "signature", "+", ""});
+    rows.push_back({e.id + "#sig", "", "signature", "+", "", call(e.name, e.params, e.field("returns")), {}});
   } else if (e.kind == model::Kind::Enum) {
     const std::string values = e.field("values");
     size_t start = 0;
@@ -159,7 +223,8 @@ drift::core::layout::Frame Projection::unit(const model::Entity& e, const std::s
       std::string v = values.substr(start, end - start);
       v.erase(0, v.find_first_not_of(' '));
       v.erase(v.find_last_not_of(' ') + 1);
-      if (!v.empty()) rows.push_back({e.id + "::" + v, v, "value", "+", ""});
+      if (!v.empty())
+        rows.push_back({e.id + "::" + v, "", "value", "+", "", drift::core::scene::Member{v, std::nullopt, "", "", "", ""}, {}});
       start = end + 1;
     }
   } else {
@@ -175,26 +240,32 @@ drift::core::layout::Frame Projection::unit(const model::Entity& e, const std::s
     for (const model::Entity* m : members) {
       const std::string vis = visibility(*m);
       if (lean_ && vis == "-") continue;
-      const std::string label = m->kind == model::Kind::Attribute
-                                    ? vis + " " + m->name + ": " + model::WrittenType(m->field("type")).unqualified()
-                                    : vis + " " + signature(m->name, m->params, m->field("returns"));
-      rows.push_back({m->id, label, metamodel_.nameOf(m->kind), vis, m->id});
+      rows.push_back({m->id, "", metamodel_.nameOf(m->kind), vis, m->id, member(*m), flags(*m)});
     }
   }
+  for (Row& r : rows) r.label = label(r.stereotype, r.vis, r.member, r.tags);  // the core composes it (DS-1335)
   double title = static_cast<double>(drift::core::text::characters(e.name));
   const auto bases = bases_.find(e.id);  // a header may name what it inherits from: Console ◁ Channel
   if (bases != bases_.end())
     for (const auto& b : bases->second) title += static_cast<double>(drift::core::text::characters(b.substr(b.rfind(':') + 1))) * 0.85 + 3;
-  double widest = title * 1.6 + 14;
+  double widest = title * kTitleScale + kTitleRoom;
   for (const auto& r : rows) widest = std::max(widest, static_cast<double>(drift::core::text::characters(r.label)));
-  const double w = std::max(kUnitMinW, std::min(kUnitMaxW, widest * kCharWidth + 18));
+  const double w = std::max(kUnitMinW, std::min(kUnitMaxW, widest * kCharWidth + kTextRoom));
   drift::core::layout::Frame f = leaf(e.id, w, kHead + static_cast<double>(rows.size()) * kRow + kUnitPadBottom);
   for (size_t i = 0; i < rows.size(); ++i) {
-    node(rows[i].id, "row", e.id, rows[i].label, rows[i].stereotype, rows[i].vis, rows[i].from);
+    drift::core::scene::Node& row = node(rows[i].id, "row", e.id, rows[i].label, rows[i].stereotype, rows[i].vis, rows[i].from);
+    row.member = rows[i].member;
+    row.tags = rows[i].tags;
+    row.measures.text = textWidth(rows[i].label);
+    row.measures.name = textWidth(nameOf(rows[i].label));
     f.kids.push_back(leaf(rows[i].id, w, kRow));
     f.at.push_back({0, kHead + static_cast<double>(i) * kRow});
   }
-  node(e.id, "unit", parent, e.name, stereotypeOf(e), visibility(e), e.id);
+  // the head as ds writes it, its bases after its name (OrthogonalRouter ◁ IRouter): no one else can tell its width
+  drift::core::scene::Node& box = node(e.id, "unit", parent, e.name, stereotypeOf(e), visibility(e), e.id);
+  box.measures.head = titleWidth(title);
+  box.tags = stereotypes(e);
+  if (contract(e)) box.role = drift::core::scene::Role::Contract;
   return f;
 }
 
@@ -204,19 +275,24 @@ drift::core::layout::Frame Projection::variables(const model::Entity& e, std::ve
   // order ModuleVariables gives them, as written (DS-26, DS-983)
   const std::string id = e.id + "#variables";
   std::vector<std::string> labels;
-  double widest = static_cast<double>(drift::core::text::characters(e.name)) * 1.6 + 14;
+  const double title = static_cast<double>(drift::core::text::characters(e.name));
+  double widest = title * kTitleScale + kTitleRoom;
   for (const model::Entity* m : rows) {
-    labels.push_back(visibility(*m) + " " + m->name + ": " + model::WrittenType(m->field("type")).unqualified());
+    labels.push_back(label("attribute", visibility(*m), member(*m), flags(*m)));
     widest = std::max(widest, static_cast<double>(drift::core::text::characters(labels.back())));
   }
-  const double w = std::max(kUnitMinW, std::min(kUnitMaxW, widest * kCharWidth + 18));
+  const double w = std::max(kUnitMinW, std::min(kUnitMaxW, widest * kCharWidth + kTextRoom));
   drift::core::layout::Frame f = leaf(id, w, kHead + static_cast<double>(rows.size()) * kRow + kUnitPadBottom);
   for (size_t i = 0; i < rows.size(); ++i) {
-    node(rows[i]->id, "row", id, labels[i], "attribute", visibility(*rows[i]), rows[i]->id);
+    drift::core::scene::Node& row = node(rows[i]->id, "row", id, labels[i], "attribute", visibility(*rows[i]), rows[i]->id);
+    row.member = member(*rows[i]);
+    row.tags = flags(*rows[i]);
+    row.measures.text = textWidth(labels[i]);
+    row.measures.name = textWidth(nameOf(labels[i]));
     f.kids.push_back(leaf(rows[i]->id, w, kRow));
     f.at.push_back({0, kHead + static_cast<double>(i) * kRow});
   }
-  node(id, "unit", parent, e.name, "variables", visibility(e), e.id);
+  node(id, "unit", parent, e.name, "variables", visibility(e), e.id).measures.head = titleWidth(title);
   return f;
 }
 
@@ -307,6 +383,8 @@ const std::vector<const model::Entity*>& Projection::children(const std::string&
 drift::core::scene::Node& Projection::node(const std::string& id, const std::string& kind, const std::string& parent,
                                            const std::string& label, const std::string& stereotype, const std::string& vis,
                                            const std::string& linkedFrom) {
+  const auto made = nodes_.find(id);
+  if (made == nodes_.end()) read_[parent].push_back(id);  // read in the order its parent reads it
   drift::core::scene::Node& n = nodes_[id];
   n.id = id;
   n.kind = kind;
@@ -340,13 +418,79 @@ drift::core::layout::Frame Projection::leaf(const std::string& id, double w, dou
 
 std::string Projection::visibility(const model::Entity& e) { return e.field("visibility") == "-" ? "-" : "+"; }
 
-std::string Projection::signature(const std::string& name, const std::vector<model::Param>& params, const std::string& returns) {
-  std::string out = name + "(";
-  for (size_t i = 0; i < params.size(); ++i) out += (i ? ", " : "") + params[i].name;
-  out += ")";
-  if (!returns.empty())
-    out += " → " + model::WrittenType(returns).unqualified();  // the return as written: void, None, whatever the code says
+double Projection::textWidth(const std::string& text) {
+  return static_cast<double>(drift::core::text::characters(text)) * kCharWidth + kTextRoom;
+}
+
+double Projection::titleWidth(double characters) { return (characters * kTitleScale + kTitleRoom) * kCharWidth + kTextRoom; }
+
+std::string Projection::nameOf(const std::string& label) {
+  std::string name = label;
+  if (name.size() > 2 && (name[0] == '+' || name[0] == '-') && name[1] == ' ') name = name.substr(2);
+  return name.substr(0, name.find_first_of("(:"));
+}
+
+drift::core::scene::Member Projection::call(const std::string& name, const std::vector<model::Param>& params, const std::string& returns) {
+  drift::core::scene::Member m;
+  m.name = name;
+  m.params = std::vector<std::string>{};
+  for (const auto& p : params) m.params->push_back(p.name);
+  if (!returns.empty()) m.type = model::WrittenType(returns).unqualified();  // the return as written: void, None, whatever the code says
+  return m;
+}
+
+drift::core::scene::Member Projection::member(const model::Entity& m) {
+  if (m.kind != model::Kind::Attribute) return call(m.name, m.params, m.field("returns"));
+  drift::core::scene::Member out;
+  out.name = m.name;
+  out.type = model::WrittenType(m.field("type")).unqualified();
   return out;
+}
+
+std::vector<drift::core::scene::Tag> Projection::flags(const model::Entity& m) {
+  static const std::vector<std::string> kFlags = {"abstract", "static", "const", "constructor", "destructor", "many", "optional"};
+  std::vector<drift::core::scene::Tag> out;
+  for (const std::string& f : kFlags)
+    if (m.has(f)) out.push_back({f, ""});
+  return out;
+}
+
+std::vector<drift::core::scene::Tag> Projection::stereotypes(const model::Entity& e) {
+  std::vector<drift::core::scene::Tag> out;
+  const std::string derived = e.field("stereotypes");  // value, abstract, equatable...: the checker's, comma separated
+  size_t start = 0;
+  while (start < derived.size()) {
+    size_t end = derived.find(',', start);
+    if (end == std::string::npos) end = derived.size();
+    std::string t = derived.substr(start, end - start);
+    t.erase(0, t.find_first_not_of(' '));
+    t.erase(t.find_last_not_of(' ') + 1);
+    if (!t.empty()) out.push_back({t, ""});
+    start = end + 1;
+  }
+  return out;
+}
+
+bool Projection::contract(const model::Entity& e) const {
+  if (e.kind != model::Kind::Class) return false;  // a class whose methods are all abstract is a contract (DS-1335)
+  int methods = 0;
+  for (const model::Entity* m : children(e.id)) {
+    if (m->kind != model::Kind::Method || m->has("constructor") || m->has("destructor")) continue;
+    if (!m->has("abstract")) return false;
+    ++methods;
+  }
+  return methods > 0;
+}
+
+std::string Projection::label(const std::string& stereotype, const std::string& vis, const drift::core::scene::Member& member,
+                              const std::vector<drift::core::scene::Tag>& tags) const {
+  drift::core::scene::Node n;
+  n.kind = "row";
+  n.stereotype = stereotype;
+  n.visibility = vis;
+  n.member = member;
+  n.tags = tags;
+  return words_.label(n);
 }
 
 }  // namespace scene

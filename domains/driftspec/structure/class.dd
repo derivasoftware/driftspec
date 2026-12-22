@@ -1,6 +1,7 @@
 domain driftspec {
   module structure {
-    entity class : common.classifier "a class or a dataclass" {
+    entity class : common.classifier concept "a class or a dataclass" {
+      tags structural, design
       trait behaviour.sender
       trait artefacts.holds-artefacts
       trait logic.holds-rules
@@ -21,6 +22,12 @@ domain driftspec {
       ref realises -> interface [0..*] : depends  inverse realised-by
       ref inherits -> class [0..*] : depends  inverse derived-by
       ref bounded-by -> class [0..*] : depends  inverse bounds
+
+      drawn {
+        letter: C
+        chip: CLS
+        accent: hue-1
+      }
     }
 
     // StructureCheck::checkCycles over inherits: each cycle once; a class's cycle is of classes alone (DS-1027),
@@ -58,16 +65,6 @@ domain driftspec {
       place at m
       binds o, c
       message "{m} takes and gives ({takes}) -> {gives}, and {o}, which {c} realises, takes and gives ({wants}) -> {promised}"
-    }
-
-    notation {
-      class: card  badge "C"
-      inherits: arrow  tip closed
-      realises: arrow  dashed  tip closed
-    }
-
-    palette {
-      class: k-class
     }
   }
 }

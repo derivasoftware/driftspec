@@ -1,7 +1,8 @@
 domain driftspec {
   module logic {
     // logic -> logic
-    entity rule : logic "a design statement that makes a requirement real: what it speaks about, which of them, what holds or must never happen" {
+    entity rule : logic concept "a design statement that makes a requirement real: what it speaks about, which of them, what holds or must never happen" {
+      tags design
       trait artefacts.traceable
       trait artefacts.constrainable
       attribute title: text? "what it states, in one sentence"

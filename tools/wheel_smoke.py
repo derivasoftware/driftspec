@@ -101,19 +101,21 @@ def typed_smoke(examples: pathlib.Path) -> None:
     import driftspec
 
     try:
-        import pydantic  # noqa: F401
+        import driftspec_kinds  # noqa: F401
     except ImportError:
         try:
             import driftspec.typed  # noqa: F401
         except ImportError as missing:
             if "driftspec[typed]" not in str(missing):
-                sys.exit(f"FAILED: driftspec.typed without pydantic says {missing}")
+                sys.exit(
+                    f"FAILED: driftspec.typed without driftspec-kinds says {missing}"
+                )
             return
-        sys.exit("FAILED: driftspec.typed imported without pydantic")
+        sys.exit("FAILED: driftspec.typed imported without driftspec-kinds")
     from driftspec import kinds
 
     typed = driftspec.load(str(examples / "shop")).typed()
-    if not typed.entities or not typed.of(kinds.DomainEntity):
+    if not typed.entities or not typed.of(kinds.Entity):
         sys.exit("FAILED: driftspec's typed model of shop is empty")
 
 

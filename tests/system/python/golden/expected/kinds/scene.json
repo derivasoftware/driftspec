@@ -1,11 +1,11 @@
 {
   "behaviours": [
     [
-      39,
+      5,
       "",
       [
         [
-          33,
+          10,
           "run(name)",
           1,
           "code"
@@ -13,23 +13,23 @@
       ]
     ],
     [
-      33,
+      10,
       "",
       [
         [
-          15,
+          29,
           "valid(name)",
           -1,
           "ok"
         ],
         [
-          14,
+          28,
           "greet(name)",
           2,
           "greeting"
         ],
         [
-          34,
+          11,
           "print(greeting)",
           -1,
           ""
@@ -37,17 +37,17 @@
       ]
     ],
     [
-      14,
+      28,
       "",
       [
         [
-          16,
+          30,
           "format(name)",
           -1,
           "text"
         ],
         [
-          3,
+          40,
           "apply(text)",
           -1,
           "styled"
@@ -55,11 +55,11 @@
       ]
     ],
     [
-      39,
+      5,
       "empty-name",
       [
         [
-          33,
+          10,
           "run(name)",
           4,
           "code"
@@ -67,17 +67,17 @@
       ]
     ],
     [
-      33,
+      10,
       "empty-name",
       [
         [
-          15,
+          29,
           "valid(name)",
           -1,
           "ok"
         ],
         [
-          35,
+          12,
           "fail(reason)",
           -1,
           ""
@@ -85,17 +85,17 @@
       ]
     ],
     [
-      45,
+      48,
       "",
       [
         [
-          15,
+          29,
           "valid(name)",
           -1,
           "ok"
         ],
         [
-          14,
+          28,
           "greet(name)",
           2,
           "greeting"
@@ -103,17 +103,17 @@
       ]
     ],
     [
-      45,
+      48,
       "empty-name",
       [
         [
-          15,
+          29,
           "valid(name)",
           -1,
           "ok"
         ],
         [
-          46,
+          49,
           "reject(reason)",
           -1,
           ""
@@ -125,7 +125,7 @@
       "",
       [
         [
-          39,
+          5,
           "main(name)",
           0,
           "code"
@@ -137,7 +137,7 @@
       "empty-name",
       [
         [
-          39,
+          5,
           "main(name)",
           3,
           "code"
@@ -149,7 +149,7 @@
       "",
       [
         [
-          45,
+          48,
           "greet(name)",
           5,
           "greeting"
@@ -161,7 +161,7 @@
       "empty-name",
       [
         [
-          45,
+          48,
           "greet(name)",
           6,
           "failure"
@@ -201,22 +201,22 @@
       "CL_Hola",
       "class",
       [
-        29,
-        30,
+        1,
+        7,
+        2,
+        5,
+        13,
+        31,
+        20,
+        34,
+        23,
+        18,
+        14,
         36,
         39,
-        1,
-        4,
-        21,
-        7,
-        9,
-        27,
-        17,
-        24,
-        2,
         41,
-        47,
         42,
+        45,
         50,
         52
       ]
@@ -225,11 +225,11 @@
       "HLD_App",
       "class",
       [
-        29,
-        30,
-        36,
-        39,
         1,
+        7,
+        2,
+        5,
+        13,
         41,
         50,
         52
@@ -239,8 +239,8 @@
       "HLD_Hola",
       "class",
       [
-        29,
         1,
+        13,
         41,
         50,
         52
@@ -264,10 +264,10 @@
       "REQ_Hola",
       "requirement",
       [
-        30,
-        39,
-        9,
-        42,
+        7,
+        5,
+        23,
+        45,
         50,
         52
       ]
@@ -276,18 +276,18 @@
       "SEQ_EmptyName",
       "sequence",
       [
-        30,
-        9
+        7,
+        23
       ]
     ],
     [
       "SEQ_Greet",
       "sequence",
       [
-        29,
-        30,
-        9,
-        2,
+        1,
+        7,
+        23,
+        39,
         50
       ]
     ],
@@ -295,9 +295,9 @@
       "SEQ_GreetEmpty",
       "sequence",
       [
-        29,
-        30,
-        9,
+        1,
+        7,
+        23,
         50
       ]
     ],
@@ -305,18 +305,18 @@
       "SEQ_Run",
       "sequence",
       [
-        30,
-        9,
-        2
+        7,
+        23,
+        39
       ]
     ],
     [
       "SEQ_WebGreet",
       "sequence",
       [
-        9,
-        2,
-        42,
+        23,
+        39,
+        45,
         52
       ]
     ],
@@ -338,7 +338,7 @@
       "TOUR_Greet",
       "tour",
       [
-        29,
+        1,
         50
       ]
     ]
@@ -374,7 +374,9 @@
       "kind",
       "count",
       "multiplicity",
-      "behaviours"
+      "behaviours",
+      "role",
+      "look"
     ],
     "node": [
       "id",
@@ -386,7 +388,12 @@
       "requirements",
       "full",
       "lean",
-      "language"
+      "language",
+      "measures",
+      "role",
+      "tags",
+      "member",
+      "look"
     ],
     "requirement": [
       "id",
@@ -435,315 +442,1427 @@
   ],
   "links": [
     [
-      32,
-      36,
+      9,
+      2,
       "owns",
       1,
       "1",
-      []
+      [],
+      "ownership",
+      9
     ],
     [
-      31,
-      9,
+      8,
+      23,
       "shares",
       1,
       "1",
-      []
+      [],
+      "use",
+      10
     ],
     [
-      34,
-      27,
+      11,
+      18,
       "uses",
       1,
       "",
-      []
+      [],
+      "use",
+      11
     ],
     [
-      33,
-      35,
+      10,
+      12,
       "calls",
       1,
       "",
       [
         4
-      ]
+      ],
+      "use",
+      12
     ],
     [
-      33,
-      34,
+      10,
+      11,
       "calls",
       1,
       "",
       [
         1
-      ]
+      ],
+      "use",
+      12
     ],
     [
-      33,
-      14,
+      10,
+      28,
       "calls",
       1,
       "",
       [
         1
-      ]
+      ],
+      "use",
+      12
     ],
     [
-      33,
-      15,
+      10,
+      29,
       "calls",
       2,
       "",
       [
         1,
         4
-      ]
+      ],
+      "use",
+      12
     ],
     [
-      36,
-      21,
+      2,
+      20,
       "inherits",
       1,
       "",
-      []
+      [],
+      "hierarchy",
+      13
     ],
     [
-      39,
-      30,
+      5,
+      7,
       "uses",
       2,
       "",
-      []
+      [],
+      "use",
+      11
     ],
     [
-      39,
-      33,
+      5,
+      10,
       "calls",
       2,
       "",
       [
         0,
         3
-      ]
+      ],
+      "use",
+      12
     ],
     [
-      4,
-      2,
+      31,
+      39,
       "inherits",
       1,
       "",
-      []
+      [],
+      "hierarchy",
+      13
     ],
     [
-      22,
-      27,
+      21,
+      18,
       "uses",
       1,
       "",
-      []
+      [],
+      "use",
+      11
     ],
     [
-      7,
-      2,
+      34,
+      39,
       "inherits",
       1,
       "",
-      []
+      [],
+      "hierarchy",
+      13
     ],
     [
-      13,
-      17,
+      27,
+      14,
       "shares",
       1,
       "1",
-      []
+      [],
+      "use",
+      10
     ],
     [
-      14,
-      16,
+      28,
+      30,
       "calls",
       1,
       "",
       [
         2
-      ]
+      ],
+      "use",
+      12
     ],
     [
-      14,
-      27,
+      28,
+      18,
       "uses",
       1,
       "",
-      []
+      [],
+      "use",
+      11
     ],
     [
-      14,
-      3,
+      28,
+      40,
       "calls",
       1,
       "",
       [
         2
-      ]
+      ],
+      "use",
+      12
     ],
     [
-      11,
-      27,
+      25,
+      18,
       "owns",
       1,
       "*",
-      []
+      [],
+      "ownership",
+      9
     ],
     [
-      12,
-      24,
+      26,
+      36,
       "refs",
       1,
       "1",
-      []
+      [],
+      "use",
+      14
     ],
     [
-      10,
-      2,
+      24,
+      39,
       "owns",
       1,
       "1",
-      []
+      [],
+      "ownership",
+      9
     ],
     [
+      15,
       18,
-      27,
       "owns",
       1,
       "*",
-      []
+      [],
+      "ownership",
+      9
     ],
     [
-      19,
-      27,
+      16,
+      18,
       "uses",
       1,
       "",
-      []
+      [],
+      "use",
+      11
     ],
     [
+      17,
+      18,
+      "uses",
+      1,
+      "",
+      [],
+      "use",
+      11
+    ],
+    [
+      42,
       20,
-      27,
-      "uses",
-      1,
-      "",
-      []
-    ],
-    [
-      47,
-      21,
       "inherits",
       1,
       "",
-      []
+      [],
+      "hierarchy",
+      13
     ],
     [
-      45,
-      14,
+      48,
+      28,
       "calls",
       1,
       "",
       [
         5
-      ]
+      ],
+      "use",
+      12
     ],
     [
-      45,
-      15,
+      48,
+      29,
       "calls",
       2,
       "",
       [
         5,
         6
-      ]
+      ],
+      "use",
+      12
     ],
     [
-      45,
-      27,
+      48,
+      18,
       "uses",
       1,
       "",
-      []
+      [],
+      "use",
+      11
     ],
     [
-      45,
-      46,
+      48,
+      49,
       "calls",
       1,
       "",
       [
         6
-      ]
+      ],
+      "use",
+      12
     ],
     [
-      43,
-      9,
+      46,
+      23,
       "shares",
       1,
       "1",
-      []
+      [],
+      "use",
+      10
     ],
     [
-      44,
       47,
+      42,
       "owns",
       1,
       "1",
-      []
+      [],
+      "ownership",
+      9
     ],
     [
       51,
-      39,
+      5,
       "calls",
       2,
       "",
       [
         7,
         8
-      ]
+      ],
+      "use",
+      12
     ],
     [
       51,
-      27,
+      18,
       "uses",
       1,
       "",
-      []
+      [],
+      "use",
+      11
     ],
     [
       53,
-      27,
+      18,
       "uses",
       1,
       "",
-      []
-    ],
-    [
-      53,
-      42,
-      "uses",
-      2,
-      "",
-      []
+      [],
+      "use",
+      11
     ],
     [
       53,
       45,
+      "uses",
+      2,
+      "",
+      [],
+      "use",
+      11
+    ],
+    [
+      53,
+      48,
       "calls",
       2,
       "",
       [
         9,
         10
-      ]
+      ],
+      "use",
+      12
     ]
   ],
+  "looks": {
+    "artefacts": {
+      "constraint": 20,
+      "requirement": 21,
+      "usecase": 22,
+      "verification": 23
+    },
+    "kinds": {
+      "*": 15,
+      "breaks": 16,
+      "calls": 12,
+      "consumes": 17,
+      "depends": 18,
+      "inherits": 13,
+      "owns": 9,
+      "realises": 19,
+      "refs": 14,
+      "shares": 10,
+      "uses": 11
+    },
+    "problems": [],
+    "rules": [
+      [
+        "core",
+        "core.style",
+        5,
+        "role type"
+      ],
+      [
+        "core",
+        "core.style",
+        6,
+        "role contract"
+      ],
+      [
+        "core",
+        "core.style",
+        7,
+        "role value"
+      ],
+      [
+        "core",
+        "core.style",
+        8,
+        "role function"
+      ],
+      [
+        "core",
+        "core.style",
+        9,
+        "node package"
+      ],
+      [
+        "core",
+        "core.style",
+        10,
+        "node module"
+      ],
+      [
+        "core",
+        "core.style",
+        14,
+        "node package"
+      ],
+      [
+        "core",
+        "core.style",
+        15,
+        "node module"
+      ],
+      [
+        "core",
+        "core.style",
+        16,
+        "node unit"
+      ],
+      [
+        "core",
+        "core.style",
+        17,
+        "node unit visibility -"
+      ],
+      [
+        "core",
+        "core.style",
+        18,
+        "node interface"
+      ],
+      [
+        "core",
+        "core.style",
+        22,
+        "link"
+      ],
+      [
+        "core",
+        "core.style",
+        23,
+        "link depends"
+      ],
+      [
+        "core",
+        "core.style",
+        24,
+        "link breaks"
+      ],
+      [
+        "core",
+        "core.style",
+        25,
+        "link consumes"
+      ],
+      [
+        "core",
+        "core.style",
+        26,
+        "link inherits"
+      ],
+      [
+        "core",
+        "core.style",
+        27,
+        "link realises"
+      ],
+      [
+        "core",
+        "core.style",
+        28,
+        "link owns"
+      ],
+      [
+        "core",
+        "core.style",
+        29,
+        "link shares"
+      ],
+      [
+        "core",
+        "core.style",
+        30,
+        "link refs"
+      ],
+      [
+        "core",
+        "core.style",
+        31,
+        "link uses"
+      ],
+      [
+        "core",
+        "core.style",
+        32,
+        "link calls"
+      ],
+      [
+        "core",
+        "core.style",
+        34,
+        "link inherits|realises"
+      ],
+      [
+        "core",
+        "core.style",
+        37,
+        "artefact requirement"
+      ],
+      [
+        "core",
+        "core.style",
+        38,
+        "artefact constraint"
+      ],
+      [
+        "core",
+        "core.style",
+        39,
+        "artefact usecase"
+      ],
+      [
+        "core",
+        "core.style",
+        40,
+        "artefact verification"
+      ],
+      [
+        "tool",
+        "domains/driftspec/artefacts/constraint.dd",
+        11,
+        "kind constraint"
+      ],
+      [
+        "tool",
+        "domains/driftspec/artefacts/requirement.dd",
+        13,
+        "kind requirement"
+      ],
+      [
+        "tool",
+        "domains/driftspec/artefacts/usecase.dd",
+        18,
+        "kind usecase"
+      ],
+      [
+        "tool",
+        "domains/driftspec/artefacts/verification.dd",
+        17,
+        "kind verification"
+      ],
+      [
+        "tool",
+        "domains/driftspec/structure/class.dd",
+        26,
+        "kind class"
+      ],
+      [
+        "tool",
+        "domains/driftspec/structure/enum.dd",
+        8,
+        "kind enum"
+      ],
+      [
+        "tool",
+        "domains/driftspec/structure/function.dd",
+        17,
+        "kind function"
+      ],
+      [
+        "tool",
+        "domains/driftspec/structure/interface.dd",
+        11,
+        "kind interface"
+      ],
+      [
+        "tool",
+        "",
+        1,
+        "kind dataclass"
+      ],
+      [
+        "tool",
+        "",
+        2,
+        "kind abstract"
+      ]
+    ],
+    "sets": [
+      [],
+      [
+        [
+          "chip",
+          "PKG",
+          4,
+          -1
+        ],
+        [
+          "draw",
+          "frame",
+          6,
+          -1
+        ],
+        [
+          "fill",
+          "pkg",
+          6,
+          -1
+        ],
+        [
+          "letter",
+          "P",
+          4,
+          -1
+        ],
+        [
+          "shape",
+          "round",
+          6,
+          -1
+        ],
+        [
+          "stroke",
+          "line",
+          6,
+          -1
+        ]
+      ],
+      [
+        [
+          "chip",
+          "MOD",
+          5,
+          -1
+        ],
+        [
+          "draw",
+          "frame",
+          7,
+          -1
+        ],
+        [
+          "fill",
+          "mod",
+          7,
+          -1
+        ],
+        [
+          "letter",
+          "M",
+          5,
+          -1
+        ],
+        [
+          "shape",
+          "round",
+          7,
+          -1
+        ],
+        [
+          "stroke",
+          "line",
+          7,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-1",
+          31,
+          -1
+        ],
+        [
+          "chip",
+          "CLS",
+          31,
+          -1
+        ],
+        [
+          "draw",
+          "box",
+          8,
+          -1
+        ],
+        [
+          "fill",
+          "panel",
+          8,
+          -1
+        ],
+        [
+          "letter",
+          "C",
+          31,
+          -1
+        ],
+        [
+          "shape",
+          "round",
+          8,
+          -1
+        ],
+        [
+          "stroke",
+          "rule",
+          8,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-5",
+          33,
+          -1
+        ],
+        [
+          "chip",
+          "FN",
+          33,
+          -1
+        ],
+        [
+          "draw",
+          "box",
+          8,
+          -1
+        ],
+        [
+          "fill",
+          "panel",
+          8,
+          -1
+        ],
+        [
+          "letter",
+          "F",
+          33,
+          -1
+        ],
+        [
+          "shape",
+          "round",
+          8,
+          -1
+        ],
+        [
+          "stroke",
+          "rule",
+          8,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-1",
+          31,
+          -1
+        ],
+        [
+          "chip",
+          "CLS",
+          31,
+          -1
+        ],
+        [
+          "dash",
+          "5 3",
+          9,
+          -1
+        ],
+        [
+          "draw",
+          "box",
+          8,
+          -1
+        ],
+        [
+          "fill",
+          "panel",
+          8,
+          -1
+        ],
+        [
+          "letter",
+          "C",
+          31,
+          -1
+        ],
+        [
+          "shape",
+          "round",
+          8,
+          -1
+        ],
+        [
+          "stroke",
+          "priv",
+          9,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-3",
+          35,
+          -1
+        ],
+        [
+          "chip",
+          "DAT",
+          35,
+          -1
+        ],
+        [
+          "draw",
+          "box",
+          8,
+          -1
+        ],
+        [
+          "fill",
+          "panel",
+          8,
+          -1
+        ],
+        [
+          "letter",
+          "D",
+          35,
+          -1
+        ],
+        [
+          "shape",
+          "round",
+          8,
+          -1
+        ],
+        [
+          "stroke",
+          "rule",
+          8,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-6",
+          36,
+          -1
+        ],
+        [
+          "chip",
+          "ABS",
+          36,
+          -1
+        ],
+        [
+          "draw",
+          "box",
+          8,
+          -1
+        ],
+        [
+          "fill",
+          "panel",
+          8,
+          -1
+        ],
+        [
+          "italic",
+          "yes",
+          36,
+          -1
+        ],
+        [
+          "letter",
+          "A",
+          36,
+          -1
+        ],
+        [
+          "shape",
+          "round",
+          8,
+          -1
+        ],
+        [
+          "stroke",
+          "rule",
+          8,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-2",
+          34,
+          -1
+        ],
+        [
+          "badge",
+          "none",
+          10,
+          -1
+        ],
+        [
+          "chip",
+          "INT",
+          34,
+          -1
+        ],
+        [
+          "draw",
+          "port",
+          10,
+          -1
+        ],
+        [
+          "fill",
+          "panel",
+          10,
+          -1
+        ],
+        [
+          "italic",
+          "yes",
+          10,
+          -1
+        ],
+        [
+          "letter",
+          "I",
+          34,
+          -1
+        ],
+        [
+          "shape",
+          "square",
+          10,
+          -1
+        ],
+        [
+          "stroke",
+          "line",
+          10,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "rule",
+          17,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          17,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          17,
+          -1
+        ],
+        [
+          "head",
+          "none",
+          17,
+          -1
+        ],
+        [
+          "tail",
+          "diamond",
+          17,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "rule",
+          18,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          18,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          18,
+          -1
+        ],
+        [
+          "head",
+          "none",
+          18,
+          -1
+        ],
+        [
+          "tail",
+          "hollow",
+          18,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "muted",
+          20,
+          -1
+        ],
+        [
+          "dash",
+          "5 4",
+          20,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          20,
+          -1
+        ],
+        [
+          "head",
+          "open",
+          20,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "accent",
+          21,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          21,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          21,
+          -1
+        ],
+        [
+          "head",
+          "arrow",
+          21,
+          -1
+        ]
+      ],
+      [
+        [
+          "badge",
+          "◁",
+          22,
+          -1
+        ],
+        [
+          "color",
+          "rule",
+          15,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          15,
+          -1
+        ],
+        [
+          "draw",
+          "arrow",
+          15,
+          -1
+        ],
+        [
+          "head",
+          "triangle",
+          15,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "rule",
+          19,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          19,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          19,
+          -1
+        ],
+        [
+          "head",
+          "open",
+          19,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "muted",
+          11,
+          -1
+        ],
+        [
+          "head",
+          "arrow",
+          11,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "bad",
+          13,
+          -1
+        ],
+        [
+          "dash",
+          "6 4",
+          13,
+          -1
+        ],
+        [
+          "head",
+          "arrow",
+          13,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "accent",
+          14,
+          -1
+        ],
+        [
+          "dash",
+          "5 4",
+          14,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          14,
+          -1
+        ],
+        [
+          "head",
+          "open",
+          14,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "rule",
+          12,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          12,
+          -1
+        ],
+        [
+          "head",
+          "open",
+          12,
+          -1
+        ]
+      ],
+      [
+        [
+          "badge",
+          "◁",
+          22,
+          -1
+        ],
+        [
+          "color",
+          "rule",
+          16,
+          -1
+        ],
+        [
+          "dash",
+          "6 4",
+          16,
+          -1
+        ],
+        [
+          "draw",
+          "arrow",
+          16,
+          -1
+        ],
+        [
+          "head",
+          "triangle",
+          16,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-7",
+          27,
+          -1
+        ],
+        [
+          "chip",
+          "CST",
+          27,
+          -1
+        ],
+        [
+          "letter",
+          "K",
+          27,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-7",
+          28,
+          -1
+        ],
+        [
+          "chip",
+          "REQ",
+          28,
+          -1
+        ],
+        [
+          "letter",
+          "R",
+          28,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-8",
+          29,
+          -1
+        ],
+        [
+          "chip",
+          "UC",
+          29,
+          -1
+        ],
+        [
+          "letter",
+          "U",
+          29,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-7",
+          30,
+          -1
+        ],
+        [
+          "chip",
+          "VER",
+          30,
+          -1
+        ],
+        [
+          "letter",
+          "V",
+          30,
+          -1
+        ]
+      ]
+    ],
+    "sources": [
+      [
+        "core",
+        "core.style",
+        1,
+        "// The core's layer (DS-1337, REQ-01746-1): the first layer of every scene. It names the core's roles, its node kinds\n// and its relation kinds, and no word of any tool; a tool brings the look of its own words in its layer, and a word no\n// layer gives a look takes its role's. The colours are tokens of the viewer's palette, so they follow its theme.\n\nrole type: accent role-type, letter T, chip TYP\nrole contract: accent role-contract, letter I, chip INT\nrole value: accent role-value, letter V, chip VAL\nrole function: accent role-function, letter F, chip FN\nnode package: letter P, chip PKG\nnode module: letter M, chip MOD\n\n// how each node kind is drawn by the viewer's one painter (DS-1338): its form, its corners, its fill and its stroke; a\n// private class's stroke and dash; an interface is italic and its header carries no disc. What no rule sets is its form's\nnode package: draw frame, shape round, fill pkg, stroke line\nnode module: draw frame, shape round, fill mod, stroke line\nnode unit: draw box, shape round, fill panel, stroke rule\nnode unit visibility -: stroke priv, dash 5 3\nnode interface: draw port, shape square, fill panel, stroke line, italic yes, badge none\n\n// how each relation kind is drawn: its dash, its ends and its colour; * is several kinds drawn as one. Its draw is the\n// reader's default: arrow, on in the reader's list (inheritance); touch, lit when a box is touched, in its light token\nlink: head arrow, color muted\nlink depends: dash none, head open, color rule\nlink breaks: dash 6 4, head arrow, color bad\nlink consumes: dash 5 4, head open, color accent, draw touch\nlink inherits: dash none, head triangle, color rule, draw arrow\nlink realises: dash 6 4, head triangle, color rule, draw arrow\nlink owns: dash none, head none, tail diamond, color rule, draw touch\nlink shares: dash none, head none, tail hollow, color rule, draw touch\nlink refs: dash none, head open, color rule, draw touch\nlink uses: dash 5 4, head open, color muted, draw touch\nlink calls: dash none, head arrow, color accent, draw touch\n// a relation's badge names its far end on its source's header when the far end is in another box (DS-1338)\nlink inherits|realises: badge ◁\n\n// each artefact class of the traces panel (DS-1355): its letter, its chip and its colour, until a tool's domain says its own\nartefact requirement: accent req, letter R, chip REQ\nartefact constraint: accent warn, letter K, chip CST\nartefact usecase: accent hue-2, letter U, chip UC\nartefact verification: accent r-uses, letter V, chip VER\n"
+      ],
+      [
+        "tool",
+        "domains/driftspec/artefacts/constraint.dd",
+        11,
+        "kind constraint: letter K, chip CST, accent hue-7\n"
+      ],
+      [
+        "tool",
+        "domains/driftspec/artefacts/requirement.dd",
+        13,
+        "kind requirement: letter R, chip REQ, accent hue-7\n"
+      ],
+      [
+        "tool",
+        "domains/driftspec/artefacts/usecase.dd",
+        18,
+        "kind usecase: letter U, chip UC, accent hue-8\n"
+      ],
+      [
+        "tool",
+        "domains/driftspec/artefacts/verification.dd",
+        17,
+        "kind verification: letter V, chip VER, accent hue-7\n"
+      ],
+      [
+        "tool",
+        "domains/driftspec/structure/class.dd",
+        26,
+        "kind class: letter C, chip CLS, accent hue-1\n"
+      ],
+      [
+        "tool",
+        "domains/driftspec/structure/enum.dd",
+        8,
+        "kind enum: letter E, chip ENM, accent hue-4\n"
+      ],
+      [
+        "tool",
+        "domains/driftspec/structure/function.dd",
+        17,
+        "kind function: letter F, chip FN, accent hue-5\n"
+      ],
+      [
+        "tool",
+        "domains/driftspec/structure/interface.dd",
+        11,
+        "kind interface: letter I, chip INT, accent hue-2\n"
+      ],
+      [
+        "tool",
+        "",
+        1,
+        "kind dataclass: letter D, chip DAT, accent hue-3\nkind abstract: letter A, chip ABS, accent hue-6, italic\n"
+      ]
+    ],
+    "unmatched": []
+  },
   "nodes": [
     [
       "hola",
@@ -765,590 +1884,17 @@
         1036,
         798
       ],
-      ""
-    ],
-    [
-      "hola@core",
-      "module",
-      0,
-      "core",
-      "module",
-      "+",
+      "",
+      [
+        68.8,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "container",
       [],
-      [
-        300,
-        90,
-        384,
-        463
-      ],
-      [
-        300,
-        90,
-        384,
-        397
-      ],
-      ""
-    ],
-    [
-      "hola@core::Style",
-      "unit",
-      1,
-      "Style",
-      "abstract",
-      "+",
-      [],
-      [
-        417,
-        136,
-        150,
-        39
-      ],
-      [
-        417,
-        136,
-        150,
-        39
-      ],
-      ""
-    ],
-    [
-      "hola@core::Style::apply",
-      "row",
-      2,
-      "+ apply(text) → string",
-      "method",
-      "+",
-      [],
-      [
-        417,
-        158,
-        150,
-        11
-      ],
-      [
-        417,
-        158,
-        150,
-        11
-      ],
-      ""
-    ],
-    [
-      "hola@core::Casual",
-      "unit",
-      1,
-      "Casual",
-      "class",
-      "+",
-      [],
-      [
-        324,
-        219,
-        157,
-        50
-      ],
-      [
-        324,
-        219,
-        157,
-        39
-      ],
-      ""
-    ],
-    [
-      "hola@core::Casual::emoji",
-      "row",
-      4,
-      "- emoji: string",
-      "attribute",
-      "-",
-      [],
-      [
-        324,
-        241,
-        157,
-        11
-      ],
       null,
-      ""
-    ],
-    [
-      "hola@core::Casual::apply",
-      "row",
-      4,
-      "+ apply(text) → string",
-      "method",
-      "+",
-      [],
-      [
-        324,
-        252,
-        157,
-        11
-      ],
-      [
-        324,
-        241,
-        157,
-        11
-      ],
-      ""
-    ],
-    [
-      "hola@core::Formal",
-      "unit",
-      1,
-      "Formal",
-      "class",
-      "+",
-      [],
-      [
-        503,
-        219,
-        157,
-        39
-      ],
-      [
-        503,
-        219,
-        157,
-        39
-      ],
-      ""
-    ],
-    [
-      "hola@core::Formal::apply",
-      "row",
-      7,
-      "+ apply(text) → string",
-      "method",
-      "+",
-      [],
-      [
-        503,
-        241,
-        157,
-        11
-      ],
-      [
-        503,
-        241,
-        157,
-        11
-      ],
-      ""
-    ],
-    [
-      "hola@core::Greeter",
-      "unit",
-      1,
-      "Greeter",
-      "class",
-      "+",
-      [
-        "REQ-00001-1"
-      ],
-      [
-        324,
-        291,
-        150,
-        105
-      ],
-      [
-        324,
-        352,
-        150,
-        50
-      ],
-      ""
-    ],
-    [
-      "hola@core::Greeter::style",
-      "row",
-      9,
-      "- style: Style",
-      "attribute",
-      "-",
-      [],
-      [
-        324,
-        313,
-        150,
-        11
-      ],
-      null,
-      ""
-    ],
-    [
-      "hola@core::Greeter::history",
-      "row",
-      9,
-      "- history: vector<Greeting>",
-      "attribute",
-      "-",
-      [],
-      [
-        324,
-        324,
-        150,
-        11
-      ],
-      null,
-      ""
-    ],
-    [
-      "hola@core::Greeter::locale",
-      "row",
-      9,
-      "- locale: Locale",
-      "attribute",
-      "-",
-      [],
-      [
-        324,
-        335,
-        150,
-        11
-      ],
-      null,
-      ""
-    ],
-    [
-      "hola@core::Greeter::cache",
-      "row",
-      9,
-      "- cache: GreetingCache",
-      "attribute",
-      "-",
-      [],
-      [
-        324,
-        346,
-        150,
-        11
-      ],
-      null,
-      ""
-    ],
-    [
-      "hola@core::Greeter::greet",
-      "row",
-      9,
-      "+ greet(name) → Greeting",
-      "method",
-      "+",
-      [],
-      [
-        324,
-        357,
-        150,
-        11
-      ],
-      [
-        324,
-        374,
-        150,
-        11
-      ],
-      ""
-    ],
-    [
-      "hola@core::Greeter::valid",
-      "row",
-      9,
-      "+ valid(name) → bool",
-      "method",
-      "+",
-      [],
-      [
-        324,
-        368,
-        150,
-        11
-      ],
-      [
-        324,
-        385,
-        150,
-        11
-      ],
-      ""
-    ],
-    [
-      "hola@core::Greeter::format",
-      "row",
-      9,
-      "- format(name) → string",
-      "method",
-      "-",
-      [],
-      [
-        324,
-        379,
-        150,
-        11
-      ],
-      null,
-      ""
-    ],
-    [
-      "hola@core::GreetingCache",
-      "unit",
-      1,
-      "GreetingCache",
-      "class",
-      "+",
-      [],
-      [
-        496,
-        291,
-        155,
-        61
-      ],
-      [
-        324,
-        280,
-        155,
-        50
-      ],
-      ""
-    ],
-    [
-      "hola@core::GreetingCache::entries",
-      "row",
-      17,
-      "- entries: map<string, Greeting>",
-      "attribute",
-      "-",
-      [],
-      [
-        496,
-        313,
-        155,
-        11
-      ],
-      null,
-      ""
-    ],
-    [
-      "hola@core::GreetingCache::find",
-      "row",
-      17,
-      "+ find(name) → optional<Greeting>",
-      "method",
-      "+",
-      [],
-      [
-        496,
-        324,
-        155,
-        11
-      ],
-      [
-        324,
-        302,
-        155,
-        11
-      ],
-      ""
-    ],
-    [
-      "hola@core::GreetingCache::keep",
-      "row",
-      17,
-      "+ keep(greeting) → void",
-      "method",
-      "+",
-      [],
-      [
-        496,
-        335,
-        155,
-        11
-      ],
-      [
-        324,
-        313,
-        155,
-        11
-      ],
-      ""
-    ],
-    [
-      "hola@core::Channel",
-      "unit",
-      1,
-      "Channel",
-      "abstract",
-      "+",
-      [],
-      [
-        324,
-        418,
-        150,
-        50
-      ],
-      [
-        501,
-        280,
-        150,
-        50
-      ],
-      ""
-    ],
-    [
-      "hola@core::Channel::deliver",
-      "row",
-      21,
-      "+ deliver(greeting) → void",
-      "method",
-      "+",
-      [],
-      [
-        324,
-        440,
-        150,
-        11
-      ],
-      [
-        501,
-        302,
-        150,
-        11
-      ],
-      ""
-    ],
-    [
-      "hola@core::Channel::write",
-      "row",
-      21,
-      "+ write(text) → void",
-      "method",
-      "+",
-      [],
-      [
-        324,
-        451,
-        150,
-        11
-      ],
-      [
-        501,
-        313,
-        150,
-        11
-      ],
-      ""
-    ],
-    [
-      "hola@core::Locale",
-      "unit",
-      1,
-      "Locale",
-      "dataclass",
-      "+",
-      [],
-      [
-        496,
-        418,
-        150,
-        50
-      ],
-      [
-        496,
-        352,
-        150,
-        50
-      ],
-      ""
-    ],
-    [
-      "hola@core::Locale::language",
-      "row",
-      24,
-      "+ language: string",
-      "attribute",
-      "+",
-      [],
-      [
-        496,
-        440,
-        150,
-        11
-      ],
-      [
-        496,
-        374,
-        150,
-        11
-      ],
-      ""
-    ],
-    [
-      "hola@core::Locale::region",
-      "row",
-      24,
-      "+ region: string",
-      "attribute",
-      "+",
-      [],
-      [
-        496,
-        451,
-        150,
-        11
-      ],
-      [
-        496,
-        385,
-        150,
-        11
-      ],
-      ""
-    ],
-    [
-      "hola@core::Greeting",
-      "unit",
-      1,
-      "Greeting",
-      "dataclass",
-      "+",
-      [],
-      [
-        324,
-        490,
-        150,
-        39
-      ],
-      [
-        324,
-        424,
-        150,
-        39
-      ],
-      ""
-    ],
-    [
-      "hola@core::Greeting::text",
-      "row",
-      27,
-      "+ text: string",
-      "attribute",
-      "+",
-      [],
-      [
-        324,
-        512,
-        150,
-        11
-      ],
-      [
-        324,
-        446,
-        150,
-        11
-      ],
-      ""
+      1
     ],
     [
       "hola@app",
@@ -1370,126 +1916,22 @@
         222,
         231
       ],
-      ""
-    ],
-    [
-      "hola@app::App",
-      "unit",
-      29,
-      "App",
-      "class",
-      "-",
+      "",
       [
-        "REQ-00002-1"
+        61.6,
+        0.0,
+        0.0,
+        -1.0
       ],
-      [
-        778,
-        136,
-        150,
-        83
-      ],
-      [
-        778,
-        258,
-        150,
-        39
-      ],
-      ""
-    ],
-    [
-      "hola@app::App::greeter",
-      "row",
-      30,
-      "- greeter: Greeter",
-      "attribute",
-      "-",
+      "container",
       [],
-      [
-        778,
-        158,
-        150,
-        11
-      ],
       null,
-      ""
-    ],
-    [
-      "hola@app::App::console",
-      "row",
-      30,
-      "- console: Console",
-      "attribute",
-      "-",
-      [],
-      [
-        778,
-        169,
-        150,
-        11
-      ],
-      null,
-      ""
-    ],
-    [
-      "hola@app::App::run",
-      "row",
-      30,
-      "+ run(name) → int",
-      "method",
-      "+",
-      [],
-      [
-        778,
-        180,
-        150,
-        11
-      ],
-      [
-        778,
-        280,
-        150,
-        11
-      ],
-      ""
-    ],
-    [
-      "hola@app::App::print",
-      "row",
-      30,
-      "- print(greeting) → void",
-      "method",
-      "-",
-      [],
-      [
-        778,
-        191,
-        150,
-        11
-      ],
-      null,
-      ""
-    ],
-    [
-      "hola@app::App::fail",
-      "row",
-      30,
-      "- fail(text) → void",
-      "method",
-      "-",
-      [],
-      [
-        778,
-        202,
-        150,
-        11
-      ],
-      null,
-      ""
+      2
     ],
     [
       "hola@app::Console",
       "unit",
-      29,
+      1,
       "Console",
       "class",
       "+",
@@ -1506,12 +1948,22 @@
         174,
         39
       ],
-      ""
+      "",
+      [
+        174.10399999999998,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "type",
+      [],
+      null,
+      3
     ],
     [
       "hola@app::Console::colour",
       "row",
-      36,
+      2,
       "- colour: bool",
       "attribute",
       "-",
@@ -1523,12 +1975,29 @@
         11
       ],
       null,
-      ""
+      "",
+      [
+        0.0,
+        73.30000000000001,
+        41.7,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "colour",
+        null,
+        "bool",
+        "",
+        "",
+        ""
+      ],
+      0
     ],
     [
       "hola@app::Console::write",
       "row",
-      36,
+      2,
       "+ write(text) → void",
       "method",
       "+",
@@ -1545,12 +2014,31 @@
         174,
         11
       ],
-      ""
+      "",
+      [
+        0.0,
+        97.0,
+        37.75,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "write",
+        [
+          "text"
+        ],
+        "void",
+        "",
+        "",
+        ""
+      ],
+      0
     ],
     [
       "hola@app::main",
       "unit",
-      29,
+      1,
       "main",
       "function",
       "+",
@@ -1569,12 +2057,22 @@
         150,
         39
       ],
-      ""
+      "",
+      [
+        98.58,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "function",
+      [],
+      null,
+      4
     ],
     [
       "hola@app::main#sig",
       "row",
-      39,
+      5,
       "main(argv) → int",
       "signature",
       "+",
@@ -1591,7 +2089,1273 @@
         150,
         11
       ],
-      ""
+      "",
+      [
+        0.0,
+        81.2,
+        33.8,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "main",
+        [
+          "argv"
+        ],
+        "int",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@app::App",
+      "unit",
+      1,
+      "App",
+      "class",
+      "-",
+      [
+        "REQ-00002-1"
+      ],
+      [
+        778,
+        136,
+        150,
+        83
+      ],
+      [
+        778,
+        258,
+        150,
+        39
+      ],
+      "",
+      [
+        92.26,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "type",
+      [],
+      null,
+      5
+    ],
+    [
+      "hola@app::App::greeter",
+      "row",
+      7,
+      "- greeter: Greeter",
+      "attribute",
+      "-",
+      [],
+      [
+        778,
+        158,
+        150,
+        11
+      ],
+      null,
+      "",
+      [
+        0.0,
+        89.10000000000001,
+        45.650000000000006,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "greeter",
+        null,
+        "Greeter",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@app::App::console",
+      "row",
+      7,
+      "- console: Console",
+      "attribute",
+      "-",
+      [],
+      [
+        778,
+        169,
+        150,
+        11
+      ],
+      null,
+      "",
+      [
+        0.0,
+        89.10000000000001,
+        45.650000000000006,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "console",
+        null,
+        "Console",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@app::App::run",
+      "row",
+      7,
+      "+ run(name) → int",
+      "method",
+      "+",
+      [],
+      [
+        778,
+        180,
+        150,
+        11
+      ],
+      [
+        778,
+        280,
+        150,
+        11
+      ],
+      "",
+      [
+        0.0,
+        85.15,
+        29.85,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "run",
+        [
+          "name"
+        ],
+        "int",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@app::App::print",
+      "row",
+      7,
+      "- print(greeting) → void",
+      "method",
+      "-",
+      [],
+      [
+        778,
+        191,
+        150,
+        11
+      ],
+      null,
+      "",
+      [
+        0.0,
+        112.80000000000001,
+        37.75,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "print",
+        [
+          "greeting"
+        ],
+        "void",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@app::App::fail",
+      "row",
+      7,
+      "- fail(text) → void",
+      "method",
+      "-",
+      [],
+      [
+        778,
+        202,
+        150,
+        11
+      ],
+      null,
+      "",
+      [
+        0.0,
+        93.05,
+        33.8,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "fail",
+        [
+          "text"
+        ],
+        "void",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core",
+      "module",
+      0,
+      "core",
+      "module",
+      "+",
+      [],
+      [
+        300,
+        90,
+        384,
+        463
+      ],
+      [
+        300,
+        90,
+        384,
+        397
+      ],
+      "",
+      [
+        68.8,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "container",
+      [],
+      null,
+      2
+    ],
+    [
+      "hola@core::GreetingCache",
+      "unit",
+      13,
+      "GreetingCache",
+      "class",
+      "+",
+      [],
+      [
+        496,
+        291,
+        155,
+        61
+      ],
+      [
+        324,
+        280,
+        155,
+        50
+      ],
+      "",
+      [
+        155.46,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "type",
+      [],
+      null,
+      3
+    ],
+    [
+      "hola@core::GreetingCache::entries",
+      "row",
+      14,
+      "- entries: map<string, Greeting>",
+      "attribute",
+      "-",
+      [],
+      [
+        496,
+        313,
+        155,
+        11
+      ],
+      null,
+      "",
+      [
+        0.0,
+        144.4,
+        45.650000000000006,
+        -1.0
+      ],
+      "member",
+      [
+        "many"
+      ],
+      [
+        "entries",
+        null,
+        "map<string, Greeting>",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core::GreetingCache::find",
+      "row",
+      14,
+      "+ find(name) → optional<Greeting>",
+      "method",
+      "+",
+      [],
+      [
+        496,
+        324,
+        155,
+        11
+      ],
+      [
+        324,
+        302,
+        155,
+        11
+      ],
+      "",
+      [
+        0.0,
+        148.35,
+        33.8,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "find",
+        [
+          "name"
+        ],
+        "optional<Greeting>",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core::GreetingCache::keep",
+      "row",
+      14,
+      "+ keep(greeting) → void",
+      "method",
+      "+",
+      [],
+      [
+        496,
+        335,
+        155,
+        11
+      ],
+      [
+        324,
+        313,
+        155,
+        11
+      ],
+      "",
+      [
+        0.0,
+        108.85000000000001,
+        33.8,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "keep",
+        [
+          "greeting"
+        ],
+        "void",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core::Greeting",
+      "unit",
+      13,
+      "Greeting",
+      "dataclass",
+      "+",
+      [],
+      [
+        324,
+        490,
+        150,
+        39
+      ],
+      [
+        324,
+        424,
+        150,
+        39
+      ],
+      "",
+      [
+        123.86000000000001,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "value",
+      [
+        "value"
+      ],
+      null,
+      6
+    ],
+    [
+      "hola@core::Greeting::text",
+      "row",
+      18,
+      "+ text: string",
+      "attribute",
+      "+",
+      [],
+      [
+        324,
+        512,
+        150,
+        11
+      ],
+      [
+        324,
+        446,
+        150,
+        11
+      ],
+      "",
+      [
+        0.0,
+        73.30000000000001,
+        33.8,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "text",
+        null,
+        "string",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core::Channel",
+      "unit",
+      13,
+      "Channel",
+      "abstract",
+      "+",
+      [],
+      [
+        324,
+        418,
+        150,
+        50
+      ],
+      [
+        501,
+        280,
+        150,
+        50
+      ],
+      "",
+      [
+        117.54000000000002,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "type",
+      [
+        "abstract"
+      ],
+      null,
+      7
+    ],
+    [
+      "hola@core::Channel::deliver",
+      "row",
+      20,
+      "+ deliver(greeting) → void",
+      "method",
+      "+",
+      [],
+      [
+        324,
+        440,
+        150,
+        11
+      ],
+      [
+        501,
+        302,
+        150,
+        11
+      ],
+      "",
+      [
+        0.0,
+        120.7,
+        45.650000000000006,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "deliver",
+        [
+          "greeting"
+        ],
+        "void",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core::Channel::write",
+      "row",
+      20,
+      "+ write(text) → void",
+      "method",
+      "+",
+      [],
+      [
+        324,
+        451,
+        150,
+        11
+      ],
+      [
+        501,
+        313,
+        150,
+        11
+      ],
+      "",
+      [
+        0.0,
+        97.0,
+        37.75,
+        -1.0
+      ],
+      "member",
+      [
+        "abstract"
+      ],
+      [
+        "write",
+        [
+          "text"
+        ],
+        "void",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core::Greeter",
+      "unit",
+      13,
+      "Greeter",
+      "class",
+      "+",
+      [
+        "REQ-00001-1"
+      ],
+      [
+        324,
+        291,
+        150,
+        105
+      ],
+      [
+        324,
+        352,
+        150,
+        50
+      ],
+      "",
+      [
+        117.54000000000002,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "type",
+      [],
+      null,
+      3
+    ],
+    [
+      "hola@core::Greeter::style",
+      "row",
+      23,
+      "- style: Style",
+      "attribute",
+      "-",
+      [],
+      [
+        324,
+        313,
+        150,
+        11
+      ],
+      null,
+      "",
+      [
+        0.0,
+        73.30000000000001,
+        37.75,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "style",
+        null,
+        "Style",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core::Greeter::history",
+      "row",
+      23,
+      "- history: vector<Greeting>",
+      "attribute",
+      "-",
+      [],
+      [
+        324,
+        324,
+        150,
+        11
+      ],
+      null,
+      "",
+      [
+        0.0,
+        124.65,
+        45.650000000000006,
+        -1.0
+      ],
+      "member",
+      [
+        "many"
+      ],
+      [
+        "history",
+        null,
+        "vector<Greeting>",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core::Greeter::locale",
+      "row",
+      23,
+      "- locale: Locale",
+      "attribute",
+      "-",
+      [],
+      [
+        324,
+        335,
+        150,
+        11
+      ],
+      null,
+      "",
+      [
+        0.0,
+        81.2,
+        41.7,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "locale",
+        null,
+        "Locale",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core::Greeter::cache",
+      "row",
+      23,
+      "- cache: GreetingCache",
+      "attribute",
+      "-",
+      [],
+      [
+        324,
+        346,
+        150,
+        11
+      ],
+      null,
+      "",
+      [
+        0.0,
+        104.9,
+        37.75,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "cache",
+        null,
+        "GreetingCache",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core::Greeter::greet",
+      "row",
+      23,
+      "+ greet(name) → Greeting",
+      "method",
+      "+",
+      [],
+      [
+        324,
+        357,
+        150,
+        11
+      ],
+      [
+        324,
+        374,
+        150,
+        11
+      ],
+      "",
+      [
+        0.0,
+        112.80000000000001,
+        37.75,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "greet",
+        [
+          "name"
+        ],
+        "Greeting",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core::Greeter::valid",
+      "row",
+      23,
+      "+ valid(name) → bool",
+      "method",
+      "+",
+      [],
+      [
+        324,
+        368,
+        150,
+        11
+      ],
+      [
+        324,
+        385,
+        150,
+        11
+      ],
+      "",
+      [
+        0.0,
+        97.0,
+        37.75,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "valid",
+        [
+          "name"
+        ],
+        "bool",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core::Greeter::format",
+      "row",
+      23,
+      "- format(name) → string",
+      "method",
+      "-",
+      [],
+      [
+        324,
+        379,
+        150,
+        11
+      ],
+      null,
+      "",
+      [
+        0.0,
+        108.85000000000001,
+        41.7,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "format",
+        [
+          "name"
+        ],
+        "string",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core::Casual",
+      "unit",
+      13,
+      "Casual",
+      "class",
+      "+",
+      [],
+      [
+        324,
+        219,
+        157,
+        50
+      ],
+      [
+        324,
+        219,
+        157,
+        39
+      ],
+      "",
+      [
+        157.04000000000002,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "type",
+      [],
+      null,
+      3
+    ],
+    [
+      "hola@core::Casual::emoji",
+      "row",
+      31,
+      "- emoji: string",
+      "attribute",
+      "-",
+      [],
+      [
+        324,
+        241,
+        157,
+        11
+      ],
+      null,
+      "",
+      [
+        0.0,
+        77.25,
+        37.75,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "emoji",
+        null,
+        "string",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core::Casual::apply",
+      "row",
+      31,
+      "+ apply(text) → string",
+      "method",
+      "+",
+      [],
+      [
+        324,
+        252,
+        157,
+        11
+      ],
+      [
+        324,
+        241,
+        157,
+        11
+      ],
+      "",
+      [
+        0.0,
+        104.9,
+        37.75,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "apply",
+        [
+          "text"
+        ],
+        "string",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core::Formal",
+      "unit",
+      13,
+      "Formal",
+      "class",
+      "+",
+      [],
+      [
+        503,
+        219,
+        157,
+        39
+      ],
+      [
+        503,
+        219,
+        157,
+        39
+      ],
+      "",
+      [
+        157.04000000000002,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "type",
+      [],
+      null,
+      3
+    ],
+    [
+      "hola@core::Formal::apply",
+      "row",
+      34,
+      "+ apply(text) → string",
+      "method",
+      "+",
+      [],
+      [
+        503,
+        241,
+        157,
+        11
+      ],
+      [
+        503,
+        241,
+        157,
+        11
+      ],
+      "",
+      [
+        0.0,
+        104.9,
+        37.75,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "apply",
+        [
+          "text"
+        ],
+        "string",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core::Locale",
+      "unit",
+      13,
+      "Locale",
+      "dataclass",
+      "+",
+      [],
+      [
+        496,
+        418,
+        150,
+        50
+      ],
+      [
+        496,
+        352,
+        150,
+        50
+      ],
+      "",
+      [
+        111.22000000000001,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "value",
+      [
+        "value"
+      ],
+      null,
+      6
+    ],
+    [
+      "hola@core::Locale::language",
+      "row",
+      36,
+      "+ language: string",
+      "attribute",
+      "+",
+      [],
+      [
+        496,
+        440,
+        150,
+        11
+      ],
+      [
+        496,
+        374,
+        150,
+        11
+      ],
+      "",
+      [
+        0.0,
+        89.10000000000001,
+        49.6,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "language",
+        null,
+        "string",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core::Locale::region",
+      "row",
+      36,
+      "+ region: string",
+      "attribute",
+      "+",
+      [],
+      [
+        496,
+        451,
+        150,
+        11
+      ],
+      [
+        496,
+        385,
+        150,
+        11
+      ],
+      "",
+      [
+        0.0,
+        81.2,
+        41.7,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "region",
+        null,
+        "string",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@core::Style",
+      "unit",
+      13,
+      "Style",
+      "abstract",
+      "+",
+      [],
+      [
+        417,
+        136,
+        150,
+        39
+      ],
+      [
+        417,
+        136,
+        150,
+        39
+      ],
+      "",
+      [
+        104.9,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "contract",
+      [
+        "abstract"
+      ],
+      null,
+      7
+    ],
+    [
+      "hola@core::Style::apply",
+      "row",
+      39,
+      "+ apply(text) → string",
+      "method",
+      "+",
+      [],
+      [
+        417,
+        158,
+        150,
+        11
+      ],
+      [
+        417,
+        158,
+        150,
+        11
+      ],
+      "",
+      [
+        0.0,
+        104.9,
+        37.75,
+        -1.0
+      ],
+      "member",
+      [
+        "abstract"
+      ],
+      [
+        "apply",
+        [
+          "text"
+        ],
+        "string",
+        "",
+        "",
+        ""
+      ],
+      0
     ],
     [
       "hola@server",
@@ -1613,7 +3377,129 @@
         228,
         181
       ],
-      ""
+      "",
+      [
+        83.2,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "container",
+      [],
+      null,
+      2
+    ],
+    [
+      "hola@server::Response",
+      "unit",
+      41,
+      "Response",
+      "class",
+      "+",
+      [],
+      [
+        324,
+        763,
+        180,
+        50
+      ],
+      [
+        324,
+        603,
+        180,
+        50
+      ],
+      "",
+      [
+        180.42400000000004,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "type",
+      [],
+      null,
+      3
+    ],
+    [
+      "hola@server::Response::status",
+      "row",
+      42,
+      "+ status: int",
+      "attribute",
+      "+",
+      [],
+      [
+        324,
+        785,
+        180,
+        11
+      ],
+      [
+        324,
+        625,
+        180,
+        11
+      ],
+      "",
+      [
+        0.0,
+        69.35,
+        41.7,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "status",
+        null,
+        "int",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "hola@server::Response::write",
+      "row",
+      42,
+      "+ write(text) → void",
+      "method",
+      "+",
+      [],
+      [
+        324,
+        796,
+        180,
+        11
+      ],
+      [
+        324,
+        636,
+        180,
+        11
+      ],
+      "",
+      [
+        0.0,
+        97.0,
+        37.75,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "write",
+        [
+          "text"
+        ],
+        "void",
+        "",
+        "",
+        ""
+      ],
+      0
     ],
     [
       "hola@server::Server",
@@ -1637,12 +3523,22 @@
         150,
         39
       ],
-      ""
+      "",
+      [
+        111.22000000000001,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "type",
+      [],
+      null,
+      3
     ],
     [
       "hola@server::Server::greeter",
       "row",
-      42,
+      45,
       "- greeter: Greeter",
       "attribute",
       "-",
@@ -1654,12 +3550,29 @@
         11
       ],
       null,
-      ""
+      "",
+      [
+        0.0,
+        89.10000000000001,
+        45.650000000000006,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "greeter",
+        null,
+        "Greeter",
+        "",
+        "",
+        ""
+      ],
+      0
     ],
     [
       "hola@server::Server::response",
       "row",
-      42,
+      45,
       "- response: Response",
       "attribute",
       "-",
@@ -1671,12 +3584,29 @@
         11
       ],
       null,
-      ""
+      "",
+      [
+        0.0,
+        97.0,
+        49.6,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "response",
+        null,
+        "Response",
+        "",
+        "",
+        ""
+      ],
+      0
     ],
     [
       "hola@server::Server::greet",
       "row",
-      42,
+      45,
       "+ greet(name) → Greeting",
       "method",
       "+",
@@ -1693,12 +3623,31 @@
         150,
         11
       ],
-      ""
+      "",
+      [
+        0.0,
+        112.80000000000001,
+        37.75,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "greet",
+        [
+          "name"
+        ],
+        "Greeting",
+        "",
+        "",
+        ""
+      ],
+      0
     ],
     [
       "hola@server::Server::reject",
       "row",
-      42,
+      45,
       "- reject(reason) → void",
       "method",
       "-",
@@ -1710,73 +3659,26 @@
         11
       ],
       null,
-      ""
-    ],
-    [
-      "hola@server::Response",
-      "unit",
-      41,
-      "Response",
-      "class",
-      "+",
+      "",
+      [
+        0.0,
+        108.85000000000001,
+        41.7,
+        -1.0
+      ],
+      "member",
       [],
       [
-        324,
-        763,
-        180,
-        50
+        "reject",
+        [
+          "reason"
+        ],
+        "void",
+        "",
+        "",
+        ""
       ],
-      [
-        324,
-        603,
-        180,
-        50
-      ],
-      ""
-    ],
-    [
-      "hola@server::Response::status",
-      "row",
-      47,
-      "+ status: int",
-      "attribute",
-      "+",
-      [],
-      [
-        324,
-        785,
-        180,
-        11
-      ],
-      [
-        324,
-        625,
-        180,
-        11
-      ],
-      ""
-    ],
-    [
-      "hola@server::Response::write",
-      "row",
-      47,
-      "+ write(text) → void",
-      "method",
-      "+",
-      [],
-      [
-        324,
-        796,
-        180,
-        11
-      ],
-      [
-        324,
-        636,
-        180,
-        11
-      ],
-      ""
+      0
     ],
     [
       "hola@shell",
@@ -1800,7 +3702,17 @@
         360,
         106
       ],
-      ""
+      "",
+      [
+        104.9,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "contract",
+      [],
+      null,
+      8
     ],
     [
       "hola@shell::greet",
@@ -1824,7 +3736,24 @@
         340,
         22
       ],
-      ""
+      "",
+      [
+        0.0,
+        100.95,
+        37.75,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "greet",
+        null,
+        "",
+        "",
+        "",
+        "hola <name>"
+      ],
+      0
     ],
     [
       "hola@web",
@@ -1848,7 +3777,17 @@
         360,
         106
       ],
-      ""
+      "",
+      [
+        92.26,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "contract",
+      [],
+      null,
+      8
     ],
     [
       "hola@web::greet",
@@ -1870,9 +3809,111 @@
         340,
         22
       ],
-      ""
+      "",
+      [
+        0.0,
+        37.75,
+        37.75,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "greet",
+        null,
+        "",
+        "",
+        "",
+        ""
+      ],
+      0
     ]
   ],
+  "placement": {
+    "iface": {
+      "fixedW": 360.0,
+      "head": 56.0,
+      "inset": 10.0,
+      "maxW": 430.0,
+      "minH": 0.0,
+      "minW": 150.0,
+      "pad": 20.0,
+      "rowH": 22.0,
+      "step": 30.0
+    },
+    "ifacesFirst": true,
+    "inheritOrder": true,
+    "inherits": [
+      "inherits",
+      "realises"
+    ],
+    "module": {
+      "atLeast": 260.0,
+      "bottom": 24.0,
+      "factor": 1.5,
+      "gap": 22.0,
+      "left": 24.0,
+      "portGap": 0.0,
+      "portLeft": 0.0,
+      "portTop": 0.0,
+      "right": 24.0,
+      "top": 46.0
+    },
+    "package": {
+      "atLeast": 0.0,
+      "bottom": 60.0,
+      "factor": 1.6,
+      "gap": 70.0,
+      "left": 60.0,
+      "portGap": 20.0,
+      "portLeft": 300.0,
+      "portTop": 130.0,
+      "right": 60.0,
+      "top": 90.0
+    },
+    "ports": true,
+    "room": {
+      "atLeast": 0.0,
+      "bottom": 0.0,
+      "factor": 1.6,
+      "gap": 0.0,
+      "left": 0.0,
+      "portGap": 0.0,
+      "portLeft": 0.0,
+      "portTop": 0.0,
+      "right": 0.0,
+      "top": 0.0
+    },
+    "roomForModules": false,
+    "root": {
+      "atLeast": 0.0,
+      "bottom": 0.0,
+      "factor": 1.6,
+      "gap": 120.0,
+      "left": 0.0,
+      "portGap": 0.0,
+      "portLeft": 0.0,
+      "portTop": 0.0,
+      "right": 0.0,
+      "top": 0.0
+    },
+    "sortByHeight": true,
+    "treeDrop": 44.0,
+    "treeGap": 22.0,
+    "trees": true,
+    "treesFirst": true,
+    "unit": {
+      "fixedW": 0.0,
+      "head": 22.0,
+      "inset": 0.0,
+      "maxW": 430.0,
+      "minH": 0.0,
+      "minW": 150.0,
+      "pad": 6.0,
+      "rowH": 11.0,
+      "step": 11.0
+    }
+  },
   "requirements": [
     [
       "CST-00001-1",
@@ -1896,9 +3937,9 @@
       "draft",
       "",
       4,
-      1,
+      13,
       [
-        9
+        23
       ],
       "",
       [],
@@ -1911,10 +3952,10 @@
       "draft",
       "",
       4,
-      29,
+      1,
       [
-        30,
-        39
+        7,
+        5
       ],
       "",
       [],
@@ -1929,7 +3970,7 @@
       6,
       41,
       [
-        42
+        45
       ],
       "",
       [],

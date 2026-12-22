@@ -50,6 +50,9 @@ class SeeDesign : public IUseCase {
   std::string name() const override { return "see-design"; }
   check::Selection needs(const model::Model& bound, const Request& request) const override;
   Outcome run(const model::Model& model, const Request& request, drift::core::emit::ISink& sink) const override;
+  /// What a scene's style rules leave to say (DS-1336): a rule left out and one that matches nothing, a line each,
+  /// warning: FILE:LINE: what; "" for a scene with no rules or none to say. The scene is written all the same.
+  static std::string warnings(const drift::core::scene::SceneDocument& document);
 
  private:
   /// The viewer as one page around the scene (DS-126), handed to the sink as a verbatim text: framed on what the

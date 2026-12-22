@@ -53,37 +53,41 @@ package driftspec@driftspec {
 
   // DS-1170: the model as the classes generated from the driftspec domain
   requirement REQ-01688-1 {
-    status: draft
+    status: approved
     @refines REQ-00086-1
     title: The Python face shall give a loaded model's entities as instances of the classes generated from the driftspec domain, beside its generic entities, built from the records the engine describes
     text:
       Model.typed() gives a TypedModel, built once and kept: each entity of the model an instance of the class
-      driftspec.kinds holds for its kind (ds's keyword is the kind's last word), its fields typed as the domain types
-      them (a list's text as its parts, a visibility's sign as its name, a family as the map of its name, the
-      parameters as records), its relations as the ids its refs name, so a ref's and an inverse's properties give the
-      typed entities. TypedModel gives them by id (get) and by class, subclasses included (of), with the model's
-      findings and relations. driftspec.typed.load(source) is load(source).typed(). It needs pydantic 2, the extra
-      driftspec[typed]: without it import driftspec and load() work and driftspec.typed names the extra. A state's
-      rules are held untyped (dicts of any value): each rule holds its literals, records themselves, and dd has no
-      nested record type yet (DS-1214). The model stays equal to the same model untyped.
+      driftspec.kinds holds for its kind (ds's keyword is the kind's last word), a reference to its value in the
+      domain's C++ store. Its name is its identity (p@m::C::f). Its fields are as the domain types them (a list's
+      text as its parts, a visibility's sign as its name, a family as the map of its name, the parameters as
+      records); its refs and their inverses give the typed entities. TypedModel gives them by id (get) and by class,
+      subclasses included (of), with the model's findings and relations; it offers no check of the store, which knows
+      no design read beside this one. driftspec.typed.load(source) is load(source).typed(). It needs the wheel
+      driftspec-kinds (REQ-01769-1), the extra driftspec[typed]: without it import driftspec and load() work and
+      driftspec.typed names the extra; one of another domain than this driftspec's is refused, naming what it lacks. A
+      state's rules keep their literals as written, records themselves: dd has no nested record type yet (DS-1214).
+      The model stays equal to the same model untyped.
     rationale:
       DS-1170 (S2), the Owner's ask of 2026-12-15: ds's domain as Python objects, an app's Pydantic models inheriting or
-      composing them, for the release of 2026-12-19. His rulings: pydantic an extra, refs as ids with navigation, no
-      domain validators. Built from the records the engine already hands Python (REQ-00263-1), no JSON. state.rules
+      composing them, for the release of 2026-12-19. Since DS-1366 (the Owner, 2026-12-22) the classes are the
+      domain's native face, with no layer for the Pydantic models they were: refs as entities, the name the identity. Built from the records the engine already hands Python (REQ-00263-1), no JSON. state.rules
       untyped: code-f3's ruling of 2026-12-15, a new dd field type being the Owner's call (DS-1214).
     tags: python, typed, drift-family
     verification VER-01688-1 {
-      status: draft
-      title: Integration tests type ds's examples and records written for the purpose, and find entities by id and by class, refs followed both ways, lists, signs, families and parameters typed, a state's rules untyped, the model unchanged, and the extra named without pydantic
+      status: approved
+      title: Integration tests type ds's examples and records written for the purpose, and find entities by id and by class, refs followed both ways, lists, signs, families and parameters typed, a state's rules and a walkthrough's steps kept, the model unchanged, no check of the store offered, and the extra named without its wheel
       method: test
       tests:
         tests/integration/python/test_typed_workspaces.py::TestTyped::test_a_model_typed_gives_its_entities_by_class_and_by_id_its_refs_followed
         tests/integration/python/test_typed_workspaces.py::TestTyped::test_typing_a_model_leaves_it_equal_to_the_same_model_untyped
         tests/integration/python/test_typed_workspaces.py::TestTyped::test_typed_load_is_load_then_typed
         tests/integration/python/test_typed_workspaces.py::TestTyped::test_a_model_types_from_its_own_entities_as_from_the_engines_records
-        tests/integration/python/test_typed_workspaces.py::TestTyped::test_a_states_rules_are_held_untyped
+        tests/integration/python/test_typed_workspaces.py::TestTyped::test_a_states_rules_keep_their_literals
+        tests/integration/python/test_typed_workspaces.py::TestTyped::test_a_walkthrough_gives_its_steps_and_each_step_what_it_shows
+        tests/integration/python/test_typed_workspaces.py::TestTyped::test_the_typed_model_gives_ds_findings_and_no_check_of_its_own
         tests/integration/python/test_typed_workspaces.py::TestTyped::test_lists_signs_families_and_parameters_are_written_as_the_domain_types_them
-        tests/integration/python/test_typed_workspaces.py::TestTyped::test_without_pydantic_typed_names_the_extra_to_install
+        tests/integration/python/test_typed_workspaces.py::TestTyped::test_without_the_kinds_wheel_typed_names_the_extra_to_install
     }
   }
 
@@ -106,6 +110,31 @@ package driftspec@driftspec {
       method: test
       tests:
         tests/integration/python/test_typed_workspaces.py::TestTyped::test_every_entity_is_an_instance_of_its_generated_class_each_field_typed
+    }
+  }
+
+  // DS-1366: the driftspec domain as a wheel of its own
+  requirement REQ-01769-1 {
+    status: approved
+    @refines REQ-00086-1
+    title: The Python face shall build the driftspec domain's classes as a wheel of its own, driftspec-kinds, at driftspec's version
+    text:
+      python/kinds is a CMake project over domains/driftspec: with driftdomain installed it builds one wheel,
+      driftspec_kinds-<version>-cp310-abi3-linux_x86_64.whl, the native module driftspec_kinds with its types, for
+      every Python from 3.10 on. The extra driftspec[typed] installs it, on Linux only until dd builds a domain's wheel
+      for Windows (DS-1370). Building driftspec itself needs no driftdomain.
+    rationale:
+      DS-1366, the Owner's rulings of 2026-12-22: one wheel per domain (DS-1361), the extra on Linux for now. Kept
+      apart, driftspec's own wheel stays the size it was and builds where it did.
+    tags: python, typed, packaging, drift-family
+    verification VER-01769-1 {
+      status: approved
+      title: Integration tests find driftspec-kinds installed at driftspec's version, its module typed and holding a class for every kind of the domain, and driftspec's wheel asking for it on Linux alone
+      method: test
+      tests:
+        tests/integration/python/test_kinds_wheel.py::TestKindsWheel::test_the_wheel_has_driftspecs_version_and_carries_its_module_and_types
+        tests/integration/python/test_kinds_wheel.py::TestKindsWheel::test_every_kind_of_the_domain_has_its_class
+        tests/integration/python/test_kinds_wheel.py::TestKindsWheel::test_the_extra_asks_for_it_on_linux_alone_and_driftspecs_build_never_names_driftdomain
     }
   }
 
@@ -1410,46 +1439,51 @@ package driftspec@driftspec {
     }
   }
 
-  // ---- the model as the classes generated from the driftspec domain (DS-1170) -----------------------
-  // driftspec.kinds is generated by driftdomain (tools/regenerate.py); this module types the engine's records with it.
+  // ---- the model as the classes of the driftspec domain (DS-1170, DS-1366) --------------------------
+  // The classes are the native module driftspec_kinds's, which python/kinds builds from domains/driftspec with driftdomain;
+  // kinds gives them, and typed writes the engine's records into their store.
+  module kinds {
+    @requirement REQ-01688-1
+    @requirement REQ-01769-1
+    + KINDS: dict[str, type[_native.Entity]]   // each class by its kind's qualified name
+  }
+
+  module _shapes {
+    @requirement REQ-01688-1
+    @constraint CST-00943-1
+    + SHAPES: dict[str, dict[str, Any]]        // generated: what each kind holds, by ds's keyword (tools/regenerate.py)
+  }
+
   module typed {
     @requirement REQ-01688-1
-    class TypedState : kinds::logic::State {   // driftspec.kinds.State, its rules untyped until dd types nested records (DS-1214)
-      @requirement REQ-01688-1
-      + rules: tuple[dict[str, Any], ...]
-    }
-    class Typing {                             // ds's records as the domain's entities
+    class Typing {                             // ds's records as the domain's instances
       @requirement REQ-01688-1
       @requirement REQ-01689-1
-      + many refs CLASSES: dict[str, type[DomainEntity]]   // each kind's class by ds's keyword
       + records: Mapping
       + kinds: dict[str, str]
       + refs: dict[str, dict[str, list[str]]]
-      + fields: dict[type, Fields]
+      + many owns fields: dict[str, Fields]
       + related() -> dict[str, dict[str, list[str]]]
-      + entity(e: Mapping) -> tuple[type[kinds.DomainEntity], dict, list[str]]   // its class, its data, what no field holds
-      + entities() -> list[kinds.DomainEntity]
+      + entity(e: Mapping) -> tuple[dict, list[str]]   // its dd-ir/0 instance, and what no member holds
+      + store() -> kinds.Store                 // every entity, in a store of the domain
       + static top_level(text: str) -> list[str]
       + static parameters(fields: Mapping) -> list[dict]
     }
-    class Fields {                             // one generated class's fields by the name ds writes, each with how it is converted
+    class Fields {                             // what one kind holds by the names ds writes, and how each value is converted
       @requirement REQ-01688-1
-      + refs: dict[str, tuple[str, bool]]
-      + by: dict[str, tuple[str, int]]
-      + families: set[str]
-      + static how(held: object) -> int
-      + put(data: dict, written: str, value: object, fields: Mapping) -> bool
-      + ref(data: dict, name: str, targets: list[str]) -> list[str] | None
-      + static inner(annotation: object) -> object
-      + static typed(how: int, value: object) -> object
+      + kind: str
+      + by: dict[str, str]
+      + refs: dict[str, str]
+      + put(attributes: dict, written: str, value: object, fields: Mapping) -> bool
+      + ref(refs: dict, name: str, targets: list[str]) -> list[str] | None
+      + static typed(form: str, value: object) -> object
     }
-    class TypedModel {                         // a model's entities as the generated classes, bound so their refs are followed
+    class TypedModel {                         // a model's entities as the domain's classes, their refs followed in the store
       @requirement REQ-01688-1
-      + refs index: Index
-      + many refs entities: dict[str, DomainEntity]
+      + entities: dict                         // each kinds.Entity by its id, in ds's order
       + findings: list
       + relations: list
-      + get(id: str) -> kinds.DomainEntity | None
+      + get(id: str) -> kinds.Entity | None
       + of(cls: type[E]) -> tuple[E, ...]
     }
     class Mapped {                             // a collection read through a function on every pass, each record made as it is read (DS-1239)
@@ -1458,7 +1492,8 @@ package driftspec@driftspec {
       + record: Any                            // the function of one item to its record
       + __iter__() -> Iterator[dict]
     }
-    function keyword(table: dict[str, type[DomainEntity]]) -> dict[str, type[DomainEntity]]   // two kinds of one last word refused
+    function missing(shapes: Mapping[str, Mapping]) -> list[str]   // what the installed classes lack: of another domain, refused
+    function another_version() -> str | None
     function records(model: Any) -> Mapping   // a model's entities and relations in the records' shape, from its own objects (DS-1239)
     function typed(records: Mapping, findings: list | None, relations: list | None) -> TypedModel
     function load(source) -> TypedModel

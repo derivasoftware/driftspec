@@ -1,7 +1,8 @@
 domain driftspec {
   module logic {
     // dynamic: METADOMAIN-2 §3 lists state under dynamic (DS-1203, code-f3's Q-A)
-    entity state : dynamic "the state machine of a class or the navigation of an interface" {
+    entity state : dynamic concept "the state machine of a class or the navigation of an interface" {
+      tags design
       trait artefacts.traceable
       trait artefacts.constrainable
       attribute initial: name? syntax "the initial state"
@@ -11,7 +12,7 @@ domain driftspec {
       ref views -> behaviour.view [0..*] : contains  inverse holder
       ref behaviour-of -> structure.class | structure.interface [1..1] : of  inverse machine                      // class or interface
       ref on -> structure.members.method | structure.members.operation [0..*] : depends derived  inverse fired-by                            // Me, Op
-      ref does -> structure.members.method | structure.members.operation [0..*] : depends derived  inverse run-by                            // Me, Op
+      ref does -> structure.members.method | structure.members.operation | structure.members.attribute [0..*] : depends derived  inverse run-by  // Me, Op, A: an attribute that holds a function (DS-1366)
     }
 
     words {

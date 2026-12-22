@@ -6,6 +6,7 @@
 #include <set>
 #include <string>
 
+#include "CoreBoxes.hpp"
 #include "drift/core/emit/JsonSink.hpp"
 #include "drift/core/viewer/ViewerPage.hpp"
 #include "drift/ds/format/DescriptionFactory.hpp"
@@ -57,6 +58,9 @@ class TestScene : public ::testing::Test {
     for (const auto& n : drift::ds::scene::Scene(model, metamodel).build().nodes) byId[n.id] = n;
   }
 
+  /// The boxes driftcore places the scene in (DS-1348).
+  drift::ds::testing::CoreBoxes boxes() const { return drift::ds::testing::CoreBoxes(drift::ds::scene::Scene(model, metamodel).build()); }
+
   static bool inside(const drift::core::layout::Box& in, const drift::core::layout::Box& out) {
     return in.x >= out.x && in.y >= out.y && in.x + in.w <= out.x + out.w && in.y + in.h <= out.y + out.h;
   }
@@ -67,7 +71,7 @@ TEST_F(TestScene, EveryBoxSitsInsideItsParent) {
   for (const auto& pair : byId) {
     const auto& n = pair.second;
     if (n.parent.empty()) continue;
-    EXPECT_TRUE(inside(n.full, byId.at(n.parent).full)) << n.id;
+    EXPECT_TRUE(inside(boxes().full(n.id), boxes().full(n.parent))) << n.id;
   }
   EXPECT_EQ(byId.at("p@m::A").kind, "unit");
   EXPECT_EQ(byId.at("p@m").kind, "module");
@@ -86,14 +90,16 @@ class TestBox : public TestScene {};
 class TestSceneDocument : public TestScene {};
 
 TEST_F(TestNode, APrivateMemberHasNoLeanPlaceAndItsClassShrinks) {
-  EXPECT_FALSE(byId.at("p@m::A::helper").lean);
-  EXPECT_TRUE(byId.at("p@m::A::run").lean);
-  EXPECT_LT(byId.at("p@m::A").leanBox.h, byId.at("p@m::A").full.h);
+  const drift::ds::testing::CoreBoxes placed = boxes();
+  EXPECT_FALSE(placed.hasLean("p@m::A::helper"));
+  EXPECT_TRUE(placed.hasLean("p@m::A::run"));
+  EXPECT_LT(placed.lean("p@m::A").h, placed.full("p@m::A").h);
 }
 
 TEST_F(TestBox, ARowIsAsWideAsItsUnitAndOneRowTall) {
-  const auto& row = byId.at("p@m::A::run").full;
-  const auto& unit = byId.at("p@m::A").full;
+  const drift::ds::testing::CoreBoxes placed = boxes();
+  const auto& row = placed.full("p@m::A::run");
+  const auto& unit = placed.full("p@m::A");
   EXPECT_DOUBLE_EQ(row.w, unit.w);
   EXPECT_GT(row.h, 0);
   EXPECT_LT(row.h, unit.h);
@@ -101,10 +107,11 @@ TEST_F(TestBox, ARowIsAsWideAsItsUnitAndOneRowTall) {
 
 TEST_F(TestSceneDocument, TheWorldHoldsEveryNodeInBothVariants) {
   const auto doc = drift::ds::scene::Scene(model, metamodel).build();
+  const drift::ds::testing::CoreBoxes placed(doc);
   for (const auto& n : doc.nodes) {
-    EXPECT_TRUE(inside(n.full, doc.world)) << n.id;
-    if (n.lean) {
-      EXPECT_TRUE(inside(n.leanBox, doc.leanWorld)) << n.id;
+    EXPECT_TRUE(inside(placed.full(n.id), placed.world())) << n.id;
+    if (placed.hasLean(n.id)) {
+      EXPECT_TRUE(inside(placed.lean(n.id), placed.leanWorld())) << n.id;
     }
   }
 }
@@ -145,7 +152,12 @@ TEST_F(TestScene, ThePageIsTheViewerWithTheSceneAndTheTitleInside) {
   EXPECT_EQ(page.find("\"p@m::A::run\""), std::string::npos);
   EXPECT_NE(page.find("a&lt;b \u00b7 DriftSpec"), std::string::npos);
   EXPECT_EQ(page.find("/*SCENE*/"), std::string::npos);
-  EXPECT_EQ(page.find("/*TITLE*/"), std::string::npos);
+  // the viewer's code travels packed when the core compiles, its title's mark inside: the loader fills it from the
+  // page's TITLE, escaped, and the mark shows nowhere else (driftcore v0.3.18, DS-1357)
+  EXPECT_NE(page.find("const TITLE='a&lt;b';"), std::string::npos);
+  const std::string fills = "(await inflate(VIEWER)).split('/*TITLE*/').join(TITLE)";
+  EXPECT_EQ(page.find("/*TITLE*/"), page.find(fills) + fills.find("/*TITLE*/"));
+  EXPECT_EQ(page.find("/*TITLE*/"), page.rfind("/*TITLE*/"));
 }
 
 /// The links of a scene: each relation of the model between two of its nodes, with what produces it.

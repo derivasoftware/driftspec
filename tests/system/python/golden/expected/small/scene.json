@@ -1,11 +1,11 @@
 {
   "behaviours": [
     [
-      11,
+      7,
       "",
       [
         [
-          7,
+          3,
           "work(1)",
           1,
           "done"
@@ -13,17 +13,17 @@
       ]
     ],
     [
-      7,
+      3,
       "",
       [
         [
-          8,
+          4,
           "step()",
           -1,
           ""
         ],
         [
-          8,
+          4,
           "step()",
           -1,
           ""
@@ -31,17 +31,17 @@
       ]
     ],
     [
-      5,
+      11,
       "",
       [
         [
-          7,
+          3,
           "work(2)",
           1,
           "done"
         ],
         [
-          7,
+          3,
           "work(1, 2)",
           1,
           ""
@@ -82,17 +82,17 @@
       "class",
       [
         1,
-        9,
-        2,
-        6
+        5,
+        8,
+        2
       ]
     ],
     [
       "SEQ_Run",
       "sequence",
       [
-        9,
-        6
+        5,
+        2
       ]
     ]
   ],
@@ -127,7 +127,9 @@
       "kind",
       "count",
       "multiplicity",
-      "behaviours"
+      "behaviours",
+      "role",
+      "look"
     ],
     "node": [
       "id",
@@ -139,7 +141,12 @@
       "requirements",
       "full",
       "lean",
-      "language"
+      "language",
+      "measures",
+      "role",
+      "tags",
+      "member",
+      "look"
     ],
     "requirement": [
       "id",
@@ -188,52 +195,860 @@
   ],
   "links": [
     [
-      10,
       6,
+      2,
       "owns",
       1,
       "1",
-      []
+      [],
+      "ownership",
+      4
     ],
     [
-      11,
       7,
+      3,
       "calls",
       1,
       "",
       [
         0
-      ]
+      ],
+      "use",
+      5
     ],
     [
-      3,
-      6,
+      9,
+      2,
       "owns",
       1,
       "1",
-      []
+      [],
+      "ownership",
+      4
     ],
     [
-      5,
-      7,
+      11,
+      3,
       "calls",
       2,
       "",
       [
         2
-      ]
+      ],
+      "use",
+      5
     ],
     [
-      7,
-      8,
+      3,
+      4,
       "calls",
       2,
       "",
       [
         1
-      ]
+      ],
+      "use",
+      5
     ]
   ],
+  "looks": {
+    "artefacts": {
+      "constraint": 15,
+      "requirement": 16,
+      "usecase": 17,
+      "verification": 18
+    },
+    "kinds": {
+      "*": 6,
+      "breaks": 7,
+      "calls": 5,
+      "consumes": 8,
+      "depends": 9,
+      "inherits": 10,
+      "owns": 4,
+      "realises": 11,
+      "refs": 12,
+      "shares": 13,
+      "uses": 14
+    },
+    "problems": [],
+    "rules": [
+      [
+        "core",
+        "core.style",
+        5,
+        "role type"
+      ],
+      [
+        "core",
+        "core.style",
+        6,
+        "role contract"
+      ],
+      [
+        "core",
+        "core.style",
+        7,
+        "role value"
+      ],
+      [
+        "core",
+        "core.style",
+        8,
+        "role function"
+      ],
+      [
+        "core",
+        "core.style",
+        9,
+        "node package"
+      ],
+      [
+        "core",
+        "core.style",
+        10,
+        "node module"
+      ],
+      [
+        "core",
+        "core.style",
+        14,
+        "node package"
+      ],
+      [
+        "core",
+        "core.style",
+        15,
+        "node module"
+      ],
+      [
+        "core",
+        "core.style",
+        16,
+        "node unit"
+      ],
+      [
+        "core",
+        "core.style",
+        17,
+        "node unit visibility -"
+      ],
+      [
+        "core",
+        "core.style",
+        18,
+        "node interface"
+      ],
+      [
+        "core",
+        "core.style",
+        22,
+        "link"
+      ],
+      [
+        "core",
+        "core.style",
+        23,
+        "link depends"
+      ],
+      [
+        "core",
+        "core.style",
+        24,
+        "link breaks"
+      ],
+      [
+        "core",
+        "core.style",
+        25,
+        "link consumes"
+      ],
+      [
+        "core",
+        "core.style",
+        26,
+        "link inherits"
+      ],
+      [
+        "core",
+        "core.style",
+        27,
+        "link realises"
+      ],
+      [
+        "core",
+        "core.style",
+        28,
+        "link owns"
+      ],
+      [
+        "core",
+        "core.style",
+        29,
+        "link shares"
+      ],
+      [
+        "core",
+        "core.style",
+        30,
+        "link refs"
+      ],
+      [
+        "core",
+        "core.style",
+        31,
+        "link uses"
+      ],
+      [
+        "core",
+        "core.style",
+        32,
+        "link calls"
+      ],
+      [
+        "core",
+        "core.style",
+        34,
+        "link inherits|realises"
+      ],
+      [
+        "core",
+        "core.style",
+        37,
+        "artefact requirement"
+      ],
+      [
+        "core",
+        "core.style",
+        38,
+        "artefact constraint"
+      ],
+      [
+        "core",
+        "core.style",
+        39,
+        "artefact usecase"
+      ],
+      [
+        "core",
+        "core.style",
+        40,
+        "artefact verification"
+      ],
+      [
+        "tool",
+        "domains/driftspec/artefacts/constraint.dd",
+        11,
+        "kind constraint"
+      ],
+      [
+        "tool",
+        "domains/driftspec/artefacts/requirement.dd",
+        13,
+        "kind requirement"
+      ],
+      [
+        "tool",
+        "domains/driftspec/artefacts/usecase.dd",
+        18,
+        "kind usecase"
+      ],
+      [
+        "tool",
+        "domains/driftspec/artefacts/verification.dd",
+        17,
+        "kind verification"
+      ],
+      [
+        "tool",
+        "domains/driftspec/structure/class.dd",
+        26,
+        "kind class"
+      ],
+      [
+        "tool",
+        "domains/driftspec/structure/enum.dd",
+        8,
+        "kind enum"
+      ],
+      [
+        "tool",
+        "domains/driftspec/structure/function.dd",
+        17,
+        "kind function"
+      ],
+      [
+        "tool",
+        "domains/driftspec/structure/interface.dd",
+        11,
+        "kind interface"
+      ],
+      [
+        "tool",
+        "",
+        1,
+        "kind dataclass"
+      ],
+      [
+        "tool",
+        "",
+        2,
+        "kind abstract"
+      ]
+    ],
+    "sets": [
+      [],
+      [
+        [
+          "chip",
+          "PKG",
+          4,
+          -1
+        ],
+        [
+          "draw",
+          "frame",
+          6,
+          -1
+        ],
+        [
+          "fill",
+          "pkg",
+          6,
+          -1
+        ],
+        [
+          "letter",
+          "P",
+          4,
+          -1
+        ],
+        [
+          "shape",
+          "round",
+          6,
+          -1
+        ],
+        [
+          "stroke",
+          "line",
+          6,
+          -1
+        ]
+      ],
+      [
+        [
+          "chip",
+          "MOD",
+          5,
+          -1
+        ],
+        [
+          "draw",
+          "frame",
+          7,
+          -1
+        ],
+        [
+          "fill",
+          "mod",
+          7,
+          -1
+        ],
+        [
+          "letter",
+          "M",
+          5,
+          -1
+        ],
+        [
+          "shape",
+          "round",
+          7,
+          -1
+        ],
+        [
+          "stroke",
+          "line",
+          7,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-1",
+          31,
+          -1
+        ],
+        [
+          "chip",
+          "CLS",
+          31,
+          -1
+        ],
+        [
+          "draw",
+          "box",
+          8,
+          -1
+        ],
+        [
+          "fill",
+          "panel",
+          8,
+          -1
+        ],
+        [
+          "letter",
+          "C",
+          31,
+          -1
+        ],
+        [
+          "shape",
+          "round",
+          8,
+          -1
+        ],
+        [
+          "stroke",
+          "rule",
+          8,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "rule",
+          17,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          17,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          17,
+          -1
+        ],
+        [
+          "head",
+          "none",
+          17,
+          -1
+        ],
+        [
+          "tail",
+          "diamond",
+          17,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "accent",
+          21,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          21,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          21,
+          -1
+        ],
+        [
+          "head",
+          "arrow",
+          21,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "muted",
+          11,
+          -1
+        ],
+        [
+          "head",
+          "arrow",
+          11,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "bad",
+          13,
+          -1
+        ],
+        [
+          "dash",
+          "6 4",
+          13,
+          -1
+        ],
+        [
+          "head",
+          "arrow",
+          13,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "accent",
+          14,
+          -1
+        ],
+        [
+          "dash",
+          "5 4",
+          14,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          14,
+          -1
+        ],
+        [
+          "head",
+          "open",
+          14,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "rule",
+          12,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          12,
+          -1
+        ],
+        [
+          "head",
+          "open",
+          12,
+          -1
+        ]
+      ],
+      [
+        [
+          "badge",
+          "◁",
+          22,
+          -1
+        ],
+        [
+          "color",
+          "rule",
+          15,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          15,
+          -1
+        ],
+        [
+          "draw",
+          "arrow",
+          15,
+          -1
+        ],
+        [
+          "head",
+          "triangle",
+          15,
+          -1
+        ]
+      ],
+      [
+        [
+          "badge",
+          "◁",
+          22,
+          -1
+        ],
+        [
+          "color",
+          "rule",
+          16,
+          -1
+        ],
+        [
+          "dash",
+          "6 4",
+          16,
+          -1
+        ],
+        [
+          "draw",
+          "arrow",
+          16,
+          -1
+        ],
+        [
+          "head",
+          "triangle",
+          16,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "rule",
+          19,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          19,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          19,
+          -1
+        ],
+        [
+          "head",
+          "open",
+          19,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "rule",
+          18,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          18,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          18,
+          -1
+        ],
+        [
+          "head",
+          "none",
+          18,
+          -1
+        ],
+        [
+          "tail",
+          "hollow",
+          18,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "muted",
+          20,
+          -1
+        ],
+        [
+          "dash",
+          "5 4",
+          20,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          20,
+          -1
+        ],
+        [
+          "head",
+          "open",
+          20,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-7",
+          27,
+          -1
+        ],
+        [
+          "chip",
+          "CST",
+          27,
+          -1
+        ],
+        [
+          "letter",
+          "K",
+          27,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-7",
+          28,
+          -1
+        ],
+        [
+          "chip",
+          "REQ",
+          28,
+          -1
+        ],
+        [
+          "letter",
+          "R",
+          28,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-8",
+          29,
+          -1
+        ],
+        [
+          "chip",
+          "UC",
+          29,
+          -1
+        ],
+        [
+          "letter",
+          "U",
+          29,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-7",
+          30,
+          -1
+        ],
+        [
+          "chip",
+          "VER",
+          30,
+          -1
+        ],
+        [
+          "letter",
+          "V",
+          30,
+          -1
+        ]
+      ]
+    ],
+    "sources": [
+      [
+        "core",
+        "core.style",
+        1,
+        "// The core's layer (DS-1337, REQ-01746-1): the first layer of every scene. It names the core's roles, its node kinds\n// and its relation kinds, and no word of any tool; a tool brings the look of its own words in its layer, and a word no\n// layer gives a look takes its role's. The colours are tokens of the viewer's palette, so they follow its theme.\n\nrole type: accent role-type, letter T, chip TYP\nrole contract: accent role-contract, letter I, chip INT\nrole value: accent role-value, letter V, chip VAL\nrole function: accent role-function, letter F, chip FN\nnode package: letter P, chip PKG\nnode module: letter M, chip MOD\n\n// how each node kind is drawn by the viewer's one painter (DS-1338): its form, its corners, its fill and its stroke; a\n// private class's stroke and dash; an interface is italic and its header carries no disc. What no rule sets is its form's\nnode package: draw frame, shape round, fill pkg, stroke line\nnode module: draw frame, shape round, fill mod, stroke line\nnode unit: draw box, shape round, fill panel, stroke rule\nnode unit visibility -: stroke priv, dash 5 3\nnode interface: draw port, shape square, fill panel, stroke line, italic yes, badge none\n\n// how each relation kind is drawn: its dash, its ends and its colour; * is several kinds drawn as one. Its draw is the\n// reader's default: arrow, on in the reader's list (inheritance); touch, lit when a box is touched, in its light token\nlink: head arrow, color muted\nlink depends: dash none, head open, color rule\nlink breaks: dash 6 4, head arrow, color bad\nlink consumes: dash 5 4, head open, color accent, draw touch\nlink inherits: dash none, head triangle, color rule, draw arrow\nlink realises: dash 6 4, head triangle, color rule, draw arrow\nlink owns: dash none, head none, tail diamond, color rule, draw touch\nlink shares: dash none, head none, tail hollow, color rule, draw touch\nlink refs: dash none, head open, color rule, draw touch\nlink uses: dash 5 4, head open, color muted, draw touch\nlink calls: dash none, head arrow, color accent, draw touch\n// a relation's badge names its far end on its source's header when the far end is in another box (DS-1338)\nlink inherits|realises: badge ◁\n\n// each artefact class of the traces panel (DS-1355): its letter, its chip and its colour, until a tool's domain says its own\nartefact requirement: accent req, letter R, chip REQ\nartefact constraint: accent warn, letter K, chip CST\nartefact usecase: accent hue-2, letter U, chip UC\nartefact verification: accent r-uses, letter V, chip VER\n"
+      ],
+      [
+        "tool",
+        "domains/driftspec/artefacts/constraint.dd",
+        11,
+        "kind constraint: letter K, chip CST, accent hue-7\n"
+      ],
+      [
+        "tool",
+        "domains/driftspec/artefacts/requirement.dd",
+        13,
+        "kind requirement: letter R, chip REQ, accent hue-7\n"
+      ],
+      [
+        "tool",
+        "domains/driftspec/artefacts/usecase.dd",
+        18,
+        "kind usecase: letter U, chip UC, accent hue-8\n"
+      ],
+      [
+        "tool",
+        "domains/driftspec/artefacts/verification.dd",
+        17,
+        "kind verification: letter V, chip VER, accent hue-7\n"
+      ],
+      [
+        "tool",
+        "domains/driftspec/structure/class.dd",
+        26,
+        "kind class: letter C, chip CLS, accent hue-1\n"
+      ],
+      [
+        "tool",
+        "domains/driftspec/structure/enum.dd",
+        8,
+        "kind enum: letter E, chip ENM, accent hue-4\n"
+      ],
+      [
+        "tool",
+        "domains/driftspec/structure/function.dd",
+        17,
+        "kind function: letter F, chip FN, accent hue-5\n"
+      ],
+      [
+        "tool",
+        "domains/driftspec/structure/interface.dd",
+        11,
+        "kind interface: letter I, chip INT, accent hue-2\n"
+      ],
+      [
+        "tool",
+        "",
+        1,
+        "kind dataclass: letter D, chip DAT, accent hue-3\nkind abstract: letter A, chip ABS, accent hue-6, italic\n"
+      ]
+    ],
+    "unmatched": []
+  },
   "nodes": [
     [
       "p",
@@ -255,7 +1070,17 @@
         318,
         392
       ],
-      ""
+      "",
+      [
+        47.2,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "container",
+      [],
+      null,
+      1
     ],
     [
       "p@m",
@@ -277,85 +1102,17 @@
         198,
         242
       ],
-      ""
-    ],
-    [
-      "p@m::B",
-      "unit",
-      1,
-      "B",
-      "class",
-      "+",
+      "",
+      [
+        47.2,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "container",
       [],
-      [
-        84,
-        136,
-        150,
-        61
-      ],
-      [
-        84,
-        269,
-        150,
-        39
-      ],
-      ""
-    ],
-    [
-      "p@m::B::leaf",
-      "row",
-      2,
-      "- leaf: Leaf",
-      "attribute",
-      "-",
-      [],
-      [
-        84,
-        158,
-        150,
-        11
-      ],
       null,
-      ""
-    ],
-    [
-      "p@m::B::ghost",
-      "row",
-      2,
-      "- ghost: Missing",
-      "attribute",
-      "-",
-      [],
-      [
-        84,
-        169,
-        150,
-        11
-      ],
-      null,
-      ""
-    ],
-    [
-      "p@m::B::run",
-      "row",
-      2,
-      "+ run() → none",
-      "method",
-      "+",
-      [],
-      [
-        84,
-        180,
-        150,
-        11
-      ],
-      [
-        84,
-        291,
-        150,
-        11
-      ],
-      ""
+      2
     ],
     [
       "p@m::Leaf",
@@ -377,12 +1134,22 @@
         150,
         50
       ],
-      ""
+      "",
+      [
+        98.58,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "type",
+      [],
+      null,
+      3
     ],
     [
       "p@m::Leaf::work",
       "row",
-      6,
+      2,
       "+ work(n) → bool",
       "method",
       "+",
@@ -399,12 +1166,31 @@
         150,
         11
       ],
-      ""
+      "",
+      [
+        0.0,
+        81.2,
+        33.8,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "work",
+        [
+          "n"
+        ],
+        "bool",
+        "",
+        "",
+        ""
+      ],
+      0
     ],
     [
       "p@m::Leaf::step",
       "row",
-      6,
+      2,
       "+ step() → none",
       "method",
       "+",
@@ -421,7 +1207,24 @@
         150,
         11
       ],
-      ""
+      "",
+      [
+        0.0,
+        77.25,
+        33.8,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "step",
+        [],
+        "none",
+        "",
+        "",
+        ""
+      ],
+      0
     ],
     [
       "p@m::A",
@@ -443,12 +1246,22 @@
         150,
         39
       ],
-      ""
+      "",
+      [
+        79.62,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "type",
+      [],
+      null,
+      3
     ],
     [
       "p@m::A::leaf",
       "row",
-      9,
+      5,
       "- leaf: Leaf",
       "attribute",
       "-",
@@ -460,12 +1273,29 @@
         11
       ],
       null,
-      ""
+      "",
+      [
+        0.0,
+        65.4,
+        33.8,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "leaf",
+        null,
+        "Leaf",
+        "",
+        "",
+        ""
+      ],
+      0
     ],
     [
       "p@m::A::run",
       "row",
-      9,
+      5,
       "+ run() → none",
       "method",
       "+",
@@ -482,9 +1312,250 @@
         150,
         11
       ],
-      ""
+      "",
+      [
+        0.0,
+        73.30000000000001,
+        29.85,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "run",
+        [],
+        "none",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "p@m::B",
+      "unit",
+      1,
+      "B",
+      "class",
+      "+",
+      [],
+      [
+        84,
+        136,
+        150,
+        61
+      ],
+      [
+        84,
+        269,
+        150,
+        39
+      ],
+      "",
+      [
+        79.62,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "type",
+      [],
+      null,
+      3
+    ],
+    [
+      "p@m::B::leaf",
+      "row",
+      8,
+      "- leaf: Leaf",
+      "attribute",
+      "-",
+      [],
+      [
+        84,
+        158,
+        150,
+        11
+      ],
+      null,
+      "",
+      [
+        0.0,
+        65.4,
+        33.8,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "leaf",
+        null,
+        "Leaf",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "p@m::B::ghost",
+      "row",
+      8,
+      "- ghost: Missing",
+      "attribute",
+      "-",
+      [],
+      [
+        84,
+        169,
+        150,
+        11
+      ],
+      null,
+      "",
+      [
+        0.0,
+        81.2,
+        37.75,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "ghost",
+        null,
+        "Missing",
+        "",
+        "",
+        ""
+      ],
+      0
+    ],
+    [
+      "p@m::B::run",
+      "row",
+      8,
+      "+ run() → none",
+      "method",
+      "+",
+      [],
+      [
+        84,
+        180,
+        150,
+        11
+      ],
+      [
+        84,
+        291,
+        150,
+        11
+      ],
+      "",
+      [
+        0.0,
+        73.30000000000001,
+        29.85,
+        -1.0
+      ],
+      "member",
+      [],
+      [
+        "run",
+        [],
+        "none",
+        "",
+        "",
+        ""
+      ],
+      0
     ]
   ],
+  "placement": {
+    "iface": {
+      "fixedW": 360.0,
+      "head": 56.0,
+      "inset": 10.0,
+      "maxW": 430.0,
+      "minH": 0.0,
+      "minW": 150.0,
+      "pad": 20.0,
+      "rowH": 22.0,
+      "step": 30.0
+    },
+    "ifacesFirst": true,
+    "inheritOrder": true,
+    "inherits": [
+      "inherits",
+      "realises"
+    ],
+    "module": {
+      "atLeast": 260.0,
+      "bottom": 24.0,
+      "factor": 1.5,
+      "gap": 22.0,
+      "left": 24.0,
+      "portGap": 0.0,
+      "portLeft": 0.0,
+      "portTop": 0.0,
+      "right": 24.0,
+      "top": 46.0
+    },
+    "package": {
+      "atLeast": 0.0,
+      "bottom": 60.0,
+      "factor": 1.6,
+      "gap": 70.0,
+      "left": 60.0,
+      "portGap": 20.0,
+      "portLeft": 300.0,
+      "portTop": 130.0,
+      "right": 60.0,
+      "top": 90.0
+    },
+    "ports": true,
+    "room": {
+      "atLeast": 0.0,
+      "bottom": 0.0,
+      "factor": 1.6,
+      "gap": 0.0,
+      "left": 0.0,
+      "portGap": 0.0,
+      "portLeft": 0.0,
+      "portTop": 0.0,
+      "right": 0.0,
+      "top": 0.0
+    },
+    "roomForModules": false,
+    "root": {
+      "atLeast": 0.0,
+      "bottom": 0.0,
+      "factor": 1.6,
+      "gap": 120.0,
+      "left": 0.0,
+      "portGap": 0.0,
+      "portLeft": 0.0,
+      "portTop": 0.0,
+      "right": 0.0,
+      "top": 0.0
+    },
+    "sortByHeight": true,
+    "treeDrop": 44.0,
+    "treeGap": 22.0,
+    "trees": true,
+    "treesFirst": true,
+    "unit": {
+      "fixedW": 0.0,
+      "head": 22.0,
+      "inset": 0.0,
+      "maxW": 430.0,
+      "minH": 0.0,
+      "minW": 150.0,
+      "pad": 6.0,
+      "rowH": 11.0,
+      "step": 11.0
+    }
+  },
   "requirements": [],
   "rules": [],
   "titles": {},
