@@ -7,7 +7,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "driftspec"
-version = "0.5.0"
+version = "0.5.1"
 description = "DriftSpec: a software design as text, checked, drawn and asked"
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -25,8 +25,9 @@ classifiers = [
 
 [project.optional-dependencies]
 lsp = ["pygls>=2.0"]
-# the model as the classes generated from the driftspec domain, Pydantic models (DS-1170): driftspec.typed
-typed = ["pydantic>=2"]
+# the model as the classes generated from the driftspec domain: driftspec.typed over the native module of the wheel
+# driftspec-kinds, published with this one at its version, for Linux only until DS-1370 (DS-1170, DS-1366)
+typed = ["driftspec-kinds; sys_platform == 'linux'"]
 
 [project.scripts]
 driftspec-lsp = "driftspec.lsp:main"
@@ -50,7 +51,7 @@ force-exclude = true
 # driftdomain writes these (tools/regenerate.py, the regenerate job compares them byte for byte); the golden outputs
 # and the probe workspaces are test data, kept as they are (the pre-commit excludes say the same)
 extend-exclude = [
-  "python/driftspec/kinds",
+  "python/driftspec/_shapes.py",
   "tests/system/python/golden/expected",
   "tests/probes",
   "grammar/src",
@@ -72,10 +73,9 @@ extend-ignore = ["E501"]
 "tests/integration/python/test_lsp.py" = ["SIM115", "E741"]
 "tests/system/python/test_editor.py" = ["SIM115", "E741"]
 "tests/unit/python/test_lsp_units.py" = ["E741"]
-# a loop's closure run inside its own iteration (B023); an exact type on purpose (E721); a raise of any kind (B017)
+# a loop's closure run inside its own iteration (B023); an exact type on purpose (E721)
 "tests/integration/python/test_workspace_threads.py" = ["B023"]
 "tests/integration/python/test_workspace_use_cases.py" = ["E721"]
-"tests/unit/python/test_kinds.py" = ["B017"]
 # public exception names (driftspec.NotImplemented, DS-398) and a tool's own: a rename is an API change (N818)
 # F901: `raise NotImplemented(...)` raises driftspec.NotImplemented, not the builtin; ruff's fix would change it
 "python/driftspec/__init__.py" = ["N818", "F901"]
@@ -97,7 +97,7 @@ testpaths = ["tests"]  # not the build folders, which hold the tests of what the
 # its version, driftspec-lsp and driftspec-live, all in tools/wheel_smoke.py, the same on every system.
 build = "cp310-*"
 build-frontend = "build"
-test-extras = ["lsp", "typed"]
+test-extras = ["lsp"]  # driftspec-kinds, the extra typed, is in the fleet's registry only (DS-1366)
 test-command = "python {project}/tools/wheel_smoke.py {project}/examples --version-of {project}/pyproject.toml"
 
 [tool.cibuildwheel.macos]

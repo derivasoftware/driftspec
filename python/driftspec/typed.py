@@ -1,4 +1,4 @@
-"""A loaded model's entities as the classes generated from the driftspec domain (DS-1170): driftspec.kinds.
+"""A loaded model's entities as the classes of the driftspec domain (DS-1170, DS-1366): driftspec.kinds.
 
     import driftspec
     typed = driftspec.load("design/").typed()      # or driftspec.typed.load("design/")
@@ -7,51 +7,31 @@
     requirement = typed.get("REQ-00086-1")
     requirement.verified_by                         # the verifications that name it, typed
 
-It needs pydantic 2, the extra driftspec[typed]; import driftspec and load() need nothing. The entities are built from
-the records the engine hands Python (no JSON), each by the kind its keyword names, its fields typed as the domain types
-them and its relations held as the ids its refs name.
+It needs the wheel driftspec-kinds, the extra driftspec[typed]; import driftspec and load() need nothing. The records the
+engine hands Python become one dd-ir/0 document, loaded whole into the domain's C++ store: each entity of the kind its
+keyword names, its fields as the domain types them, its relations as the refs that hold them.
 """
 
 from __future__ import annotations
 
-import types
-import typing
+import json
+import keyword
+import re
 from collections.abc import Iterable, Iterator, Mapping
 from typing import Any, TypeVar
 
-try:
-    from . import kinds
-    from .kinds import DomainEntity, Index
-except ImportError as missing:  # pydantic is the extra's, not the package's
-    raise ImportError(
-        "driftspec.typed needs pydantic 2: pip install 'driftspec[typed]'"
-    ) from missing
+from . import kinds
+from ._shapes import SHAPES
 
-E = TypeVar("E", bound=kinds.DomainEntity)
-
-
-class TypedState(kinds.State):
-    """A state machine, its rules untyped: the domain types rules as records of texts, but each rule ds writes holds
-    its literals, records themselves, and dd has no nested record type yet (DS-1214, the Owner's to decide). The rest
-    of the kind is the generated class's."""
-
-    rules: tuple[dict[str, Any], ...] = ()
+E = TypeVar("E", bound=kinds.Entity)
 
 
 class Typing:
-    """How one of ds's records becomes the domain's entity: the class its keyword names, each field as the domain types
-    it, each relation the domain holds as a ref as the ids that ref names."""
+    """How ds's records become the domain's instances: the kind each keyword names, each field as the domain types it,
+    each relation the domain holds as a ref under that ref's name."""
 
-    # ds's kind keyword is the last word of the domain's kind: method is driftspec:structure.members.method
-    # filled below, by keyword(), refusing two kinds of one last word
-    CLASSES: dict[str, type[DomainEntity]] = {}
     # the kinds whose written name a field of the domain holds (driftdomain's mapping, written_name)
     WRITTEN = {"method": "label", "step": "label"}
-    VISIBILITY = {
-        "+": "public",
-        "-": "private",
-        "#": "protected",
-    }  # ds writes a visibility as its sign, the domain's enum names it
     # ds's contains, as the domain's ref of that name, by the kinds it joins
     CONTAINS = {
         ("diagram", "step"): "steps",
@@ -65,7 +45,7 @@ class Typing:
         self.records: Mapping = records
         self.kinds: dict[str, str] = {e["id"]: e["kind"] for e in records["entities"]}
         self.refs: dict[str, dict[str, list[str]]] = self.related()
-        self.fields: dict[type, Fields] = {}
+        self.fields: dict[str, Fields] = {k: Fields(s) for k, s in SHAPES.items()}
 
     def related(self) -> dict[str, dict[str, list[str]]]:
         """Each entity's relations by the name of the ref that holds them, its targets in ds's order, each once."""
@@ -85,37 +65,48 @@ class Typing:
                     targets.append(r["to"])
         return out
 
-    def entity(self, e: Mapping) -> tuple[type[kinds.DomainEntity], dict, list[str]]:
-        """The class of the record, the data it is validated from, and what of the record no field of it holds."""
-        cls = self.CLASSES[e["kind"]]
-        fields = self.fields.get(cls) or self.fields.setdefault(cls, Fields(cls))
-        data: dict = {"id": e["id"], "name": e.get("name", "")}
+    def entity(self, e: Mapping) -> tuple[dict, list[str]]:
+        """The record as a dd-ir/0 instance, and what of the record no member of its kind holds."""
+        fields = self.fields[e["kind"]]
+        attributes: dict = {}
+        refs: dict = {}
         if e["kind"] in self.WRITTEN:
-            data[self.WRITTEN[e["kind"]]] = e.get("name", "")
+            attributes[self.WRITTEN[e["kind"]]] = e.get("name", "")
         dropped = [
             f
             for f, v in e.get("fields", {}).items()
-            if not fields.put(data, f, v, e.get("fields", {}))
+            if not fields.put(attributes, f, v, e.get("fields", {}))
         ]
         dropped += [
-            flag for flag in e.get("flags", ()) if not fields.put(data, flag, True, {})
+            flag
+            for flag in e.get("flags", ())
+            if not fields.put(attributes, flag, True, {})
         ]
         for ref, targets in self.refs.get(e["id"], {}).items():
-            left = fields.ref(data, ref, targets)
+            left = fields.ref(refs, ref, targets)
             if left is None:
                 dropped.append(ref)
             dropped += [
                 f"{ref} {t}" for t in left or ()
             ]  # a ref of one that ds gives more targets
-        return cls, data, dropped
+        instance = {
+            "kind": fields.kind,
+            "name": e["id"],
+            "attributes": attributes,
+            "refs": refs,
+        }
+        return instance, dropped
 
-    def entities(self) -> list[kinds.DomainEntity]:
-        """Every entity of the records, typed."""
-        out = []
-        for e in self.records["entities"]:
-            cls, data, _ = self.entity(e)
-            out.append(cls.model_validate(data))
-        return out
+    def store(self) -> kinds.Store:
+        """Every entity of the records, in a store of the domain."""
+        document = {
+            "ir": "dd-ir/0",
+            "workspace": "driftspec",
+            "instances": [self.entity(e)[0] for e in self.records["entities"]],
+        }
+        store = kinds.Store()
+        store.load(json.dumps(document))
+        return store
 
     @staticmethod
     def top_level(text: str) -> list[str]:
@@ -151,120 +142,103 @@ class Typing:
         return out
 
 
-def keyword(table: dict[str, type[DomainEntity]]) -> dict[str, type[DomainEntity]]:
-    """Each concrete kind's class by ds's keyword, its last word; two kinds of one last word are refused."""
-    out: dict[str, type[DomainEntity]] = {}
-    for q, c in table.items():
-        if not c.dd_abstract and out.setdefault(q.rsplit(".", 1)[-1], c) is not c:
-            raise ValueError(
-                f"{q} and {out[q.rsplit('.', 1)[-1]].dd_kind} are both ds's keyword {q.rsplit('.', 1)[-1]}"
-            )
-    return out | {"state": TypedState}
-
-
-Typing.CLASSES = keyword(kinds.KINDS)
-
-
 class Fields:
-    """The fields of one generated class, by the name ds writes (the .dd name), each with how ds's value becomes what
-    the field holds: worked out once per class."""
+    """What one kind holds, by the names ds writes (the .dd names): its shape, and how ds's value becomes what each
+    field holds."""
 
-    PLAIN, SPLIT, INT, SIGN = range(4)
+    # ds writes a visibility as its sign, the domain's enum names it
+    VISIBILITY = {"+": "public", "-": "private", "#": "protected"}
+    # an instance's own names open with their domain, or diagram:HLD would be HLD of a domain called diagram
+    DOMAIN = "driftspec:"
 
-    def __init__(self, cls: type[kinds.DomainEntity]):
-        types_ = {
-            n: self.inner(info.annotation) for n, info in cls.model_fields.items()
-        }
-        self.refs: dict[str, tuple[str, bool]] = {
-            key.split("/", 1)[1]: (f, types_[f] is str)
-            for key, f in kinds.REFS.get(cls.dd_kind, ())
-        }
-        held = {f for f, _ in self.refs.values()}
-        self.by: dict[str, tuple[str, int]] = {}
-        self.families: set[str] = set()
-        for name, info in cls.model_fields.items():
-            if name in held:
-                continue
-            written, t = info.alias or name, types_[name]
-            self.by[written] = (written, self.how(t))
-            if typing.get_origin(t) is dict:
-                self.families.add(written)
+    def __init__(self, shape: Mapping):
+        self.kind: str = shape["kind"]
+        self.by: dict[str, str] = shape["fields"]
+        self.refs: dict[str, str] = shape["refs"]
 
-    @staticmethod
-    def how(held: object) -> int:
-        """How a value of ds becomes what a field of the type holds."""
-        if typing.get_origin(held) in (tuple, frozenset):
-            return Fields.SPLIT
-        if held is int:
-            return Fields.INT
-        if held is kinds.StructureVisibility:
-            return Fields.SIGN
-        return Fields.PLAIN
-
-    def put(self, data: dict, written: str, value: object, fields: Mapping) -> bool:
-        """Puts one of ds's fields into data as the class types it; False when no field of the class holds it."""
+    def put(
+        self, attributes: dict, written: str, value: object, fields: Mapping
+    ) -> bool:
+        """Puts one of ds's fields into attributes as the kind types it; False when no field of the kind holds it."""
         if written == "param_records" or (written == "params" and "params" in self.by):
-            data["params"] = Typing.parameters(fields)
+            attributes["params"] = Typing.parameters(fields)
             return True
-        found = self.by.get(written)
-        if found is not None:
-            data[written] = self.typed(found[1], value)
+        form = self.by.get(written)
+        if form is not None:
+            attributes[written] = self.typed(form, value)
             return True
         for sep in (
             ".",
             " ",
         ):  # a family: local.x, escape.X, exit 0 is the map of its name, keyed by the rest
             family, at, key = written.partition(sep)
-            if at and family in self.families:
-                data.setdefault(family, {})[key] = value
+            if at and self.by.get(family) == "map":
+                attributes.setdefault(family, {})[key] = value
                 return True
         return False
 
-    def ref(self, data: dict, name: str, targets: list[str]) -> list[str] | None:
-        """Puts a ref's targets into data, by the field REFS names for it: the one id of a ref of one, the ids of the
-        rest. Gives the targets it left out (a ref of one given more), or None when the kind has no ref of that name."""
-        found = self.refs.get(name)
-        if found is None:
+    def ref(self, refs: dict, name: str, targets: list[str]) -> list[str] | None:
+        """Puts a ref's targets into refs, the first alone when it names one. Gives the targets it left out, or None
+        when the kind has no ref of that name."""
+        form = self.refs.get(name)
+        if form is None:
             return None
-        data[found[0]] = targets[0] if found[1] else tuple(targets)
-        return list(targets[1:]) if found[1] else []
+        kept = targets[:1] if form == "one" else targets
+        refs[name] = [self.DOMAIN + t for t in kept]
+        return targets[len(kept) :]
 
     @staticmethod
-    def inner(annotation: object) -> object:
-        """The annotation without its None: str | None is str."""
-        args = [a for a in typing.get_args(annotation) if a is not type(None)]
-        union = typing.get_origin(annotation) in (typing.Union, types.UnionType)
-        return args[0] if union and len(args) == 1 else annotation
-
-    @staticmethod
-    def typed(how: int, value: object) -> object:
+    def typed(form: str, value: object) -> object:
         """A value of ds as the field holds it: a list's or a set's text as its parts, an int's text as the int, a
         visibility's sign as its name."""
-        if not isinstance(value, str) or how == Fields.PLAIN:
+        if not isinstance(value, str) or form in ("value", "map"):
             return value
-        if how == Fields.SPLIT:
+        if form == "list":
             return Typing.top_level(value)
-        if how == Fields.INT:
+        if form == "int":
             return int(value)
-        return Typing.VISIBILITY.get(value, value)
+        return Fields.VISIBILITY.get(value, value)
+
+
+def missing(shapes: Mapping[str, Mapping]) -> list[str]:
+    """The kinds and the fields of the shapes that the installed classes have none of: a driftspec-kinds of another
+    domain than this driftspec's."""
+    out = []
+    for shape in shapes.values():
+        cls = kinds.KINDS.get(shape["kind"])
+        if cls is None:
+            out.append(shape["kind"])
+            continue
+        for field in shape["fields"]:
+            name = re.sub(r"[^A-Za-z0-9_]", "_", field)
+            if not hasattr(cls, name + "_" if keyword.iskeyword(name) else name):
+                out.append(f"{shape['kind']}.{field}")
+    return out
+
+
+if apart := missing(SHAPES):
+    raise ImportError(
+        f"the driftspec-kinds installed is not this driftspec's (it lacks {', '.join(apart[:3])}): "
+        "pip install --upgrade driftspec driftspec-kinds"
+    )
 
 
 class TypedModel:
-    """A loaded model's entities as the generated classes, by their ids, bound so their refs and inverses give the
-    typed entities they name; with the model's findings and relations as the model has them."""
+    """A loaded model's entities as the domain's classes, by their ids, their refs and inverses giving the entities
+    they name; with the model's findings and relations as the model has them. The findings are ds's: the store's own
+    check knows no design read beside this one, and would call each of its names undeclared."""
 
     def __init__(
         self,
-        entities: Iterable[kinds.DomainEntity],
+        store: kinds.Store,
         findings: list | None = None,
         relations: list | None = None,
     ):
-        self.index: Index = Index(entities)
-        self.entities: dict[str, DomainEntity] = self.index.entities
+        self.entities = {e.name: e for e in store.entities()}
         self.findings: list = findings or []
         self.relations: list = relations or []
 
-    def get(self, id: str) -> kinds.DomainEntity | None:
+    def get(self, id: str) -> kinds.Entity | None:
         """The entity of the id, or None."""
         return self.entities.get(id)
 
@@ -309,7 +283,7 @@ def typed(
     records: Mapping, findings: list | None = None, relations: list | None = None
 ) -> TypedModel:
     """The records the engine hands Python, typed."""
-    return TypedModel(Typing(records).entities(), findings, relations)
+    return TypedModel(Typing(records).store(), findings, relations)
 
 
 def load(source) -> TypedModel:
