@@ -183,10 +183,12 @@ endif()
 # core compiles (DS-1357); pinned at the tag's commit. v0.4.0: v0.3.18's content
 # under the Owner's minor step for release 3 (DS-1360). v0.4.1 (DS-1369): it
 # builds on GitHub's runners, and a drawing's numbers are the same on every
-# processor; pinned at the tag's commit.
+# processor; pinned at the tag's commit. v0.4.3 (DS-1371): two versions pair the
+# same whatever compiler built the core, and its texts are UTF-8 under MSVC;
+# pinned at the tag's commit.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  7018726628697d4f5c26a5ffa241694a9b88daae)
+  b2b5d5ece485473a2611701e557908159c0ed54a)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)
