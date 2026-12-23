@@ -119,6 +119,8 @@ module ds {
       - static mixed(over: std::string, under: std::string, share: double) -> std::string   // CSS's color-mix(in srgb, over share%, under)
       - static drawnAsThePlayground(out_tokens: std::vector<driftcore@drift@core::theme::Token>, pages: std::map<std::string, std::vector<driftcore@drift@core::theme::Token>>) -> void   // DS-490
       + static viewerAsThePlayground() -> std::vector<driftcore@drift@core::theme::Token>   // what the viewer's tokens must be (DS-495); driftcore writes them (DS-1186)
+      // the colour of each panel of the viewer that takes none of the viewer's own tokens, the same light and dark
+      + static panels() -> std::map<std::string, std::string>
     }
 
   }

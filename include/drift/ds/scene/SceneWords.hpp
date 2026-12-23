@@ -7,6 +7,7 @@
 #include "drift/core/scene/SceneDocument.hpp"
 #include "drift/core/scene/SceneKind.hpp"
 #include "drift/core/scene/SceneTag.hpp"
+#include "drift/core/scene/SceneView.hpp"
 #include "drift/ds/model/Metamodel.hpp"
 
 namespace drift {
@@ -24,6 +25,8 @@ class SceneWords {
   /// ds's own layer of rules (DS-1337), after its domain's looks (DS-1353): the letter, chip and accent of each word
   /// its scene adds, dataclass and abstract, which no entity of the domain is; it names no kind of the domain
   static const std::string& style();
+  /// How ds's page is made: its perspectives, its panels, a card's tabs, a closed module's counts and the words it says.
+  static drift::core::scene::SceneView view();
   /// A document that holds only the words, for driftcore's Vocabulary.
   static drift::core::scene::SceneDocument declared(const model::Metamodel& metamodel);
 

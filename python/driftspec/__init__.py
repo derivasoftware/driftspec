@@ -38,7 +38,7 @@ Source = str | os.PathLike | Mapping[str, str | bytes]
 __all__ = [
     "Location", "FieldPlace", "Entity", "Relation", "Finding", "Model", "Report", "Answer", "Step", "Walked", "Frame", "Tree",
     "Workspace", "files", "read", "load", "check", "expected_at", "render", "page", "qualify", "outer", "box_of",
-    "package_of", "behaviour_of", "subject_of", "scenario_of", "without_revision", "severities", "NotImplemented",
+    "package_of", "behaviour_of", "subject_of", "scenario_of", "without_revision", "severities", "session", "NotImplemented",
 ]
 
 
@@ -536,6 +536,20 @@ def severities() -> list[dict]:
     of it fails (fails), whether it is kept apart as coverage (keptApart), and what an editor shows it as (editor:
     error, warning, information or hint), in the engine's order. A door reads a severity here, never by its name."""
     return json.loads(_native.severities())
+
+
+def session() -> dict:
+    """What the live session says of ds (driftcore's engine.py): how the page and the agent's server are called, what
+    starts one, the folder a workspace keeps its notes in, and the words and the identities a .ds is coloured by."""
+    return {
+        "name": "driftspec live",
+        "command": "driftspec-live",
+        "folder": ".driftspec",
+        "words": ("package module class interface enum struct requirement verification constraint usecase rule definition sequence "
+                  "diagram walkthrough deployment node for where never holds if in status title text rationale tags method tests "
+                  "kind language abstract static").split(),
+        "ids": r"(?:REQ|SREQ|VER|CST|UC)-\d{5}-\d+",
+    }
 
 
 def expected_at(text: str, line: int, column: int) -> list[str]:

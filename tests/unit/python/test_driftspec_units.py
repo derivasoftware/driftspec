@@ -1,6 +1,7 @@
 """driftspec, the package, unit by unit: each function and the Workspace asked of a small design."""
 
 import os
+import re
 
 import driftspec
 import pytest
@@ -14,6 +15,7 @@ from driftspec import (
     page,
     read,
     render,
+    session,
     severities,
 )
 
@@ -25,6 +27,7 @@ __covers__ = (
     render,
     page,
     expected_at,
+    session,
     severities,
     line,
     Workspace,
@@ -74,6 +77,19 @@ def directory(tmp_path):
     (tmp_path / "sub").mkdir()
     (tmp_path / "sub" / "b.ds").write_text("package q { }\n")
     return str(tmp_path)
+
+
+class TestSession:
+    def test_the_live_session_is_called_and_coloured_as_ds_is(self):
+        said = session()
+        assert (said["name"], said["command"], said["folder"]) == (
+            "driftspec live",
+            "driftspec-live",
+            ".driftspec",
+        )
+        assert {"package", "requirement", "never"} <= set(said["words"])
+        assert re.fullmatch(said["ids"], "REQ-00001-1")
+        assert not re.fullmatch(said["ids"], "every-class")
 
 
 class TestSeverities:

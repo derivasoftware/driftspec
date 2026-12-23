@@ -205,6 +205,10 @@ void DrawingPalette::drawnAsThePlayground(std::vector<Token>& out_tokens, const 
     }
 }
 
+std::map<std::string, std::string> DrawingPalette::panels() {
+  return {{"uc", "#f0a"}, {"ver", "#7aa7ff"}, {"dia", "#6fd6c4"}, {"rules", "#c4b5fd"}};
+}
+
 // the viewer looks as the playground (DS-495): each of its tokens is the playground's colour for the same role, a
 // container's and a soft tint mixed from it as the playground mixes them. The viewer's colours are driftcore's to
 // write (ViewerPalette, DS-1186); this says what they must be, and a test holds driftcore's to it (REQ-00333-1)

@@ -101,8 +101,8 @@ TEST_F(TestSceneTrace, ThePageListsTheRequirementsInTheBottomPanel) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())
                                .write(drift::ds::scene::Scene(model, metamodel).build(), {"hola"}, sink);
-  EXPECT_NE(page.find("data-tab=\"reqs\""), std::string::npos);  // a tab beside the tours
   const std::string scene = packedIn(page);
+  EXPECT_NE(scene.find("[\"reqs\",\"requirements\"", scene.find("\"buttons\":")), std::string::npos);  // a tab beside the tours
   EXPECT_NE(scene.find("\"requirement\":[\"id\",\"kind\",\"title\",\"status\",\"text\",\"parent\",\"scope\",\"nodes\",\"signature\","
                        "\"outcomes\",\"binds\"]"),
             std::string::npos);

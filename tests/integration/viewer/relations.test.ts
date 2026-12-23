@@ -20,8 +20,9 @@ describe('the relations the map draws at rest, on the page ds writes', () => {
     const packed = /const VIEWER='([^']*)'/.exec(html);
     assert.ok(packed, "the page packs the viewer's code");
     const viewer = inflateSync(Buffer.from(packed[1], 'base64')).toString();
-    const from = viewer.indexOf('// ---- relations at rest, decided (');
-    const to = viewer.indexOf('// ---- relations at rest, decided: end ----');
+    // the page ships the code without its comments: the part goes from its list of kinds to what the reader keeps on
+    const from = viewer.indexOf('const REL_KINDS=');
+    const to = viewer.indexOf('const REL_ON=');
     assert.ok(from >= 0 && to > from, 'the page carries the part that decides the relations at rest');
     const decided = new Function(`${viewer.slice(from, to)}\nreturn { REL_KINDS, relationsOn };`)() as {
       REL_KINDS: string[];
