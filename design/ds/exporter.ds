@@ -7,7 +7,7 @@ module ds {
 
   // ---- where each field is written, for a host that writes a .ds file (DS-1390) ----------------------------------
   requirement REQ-01772-2 {
-    status: draft
+    status: approved
     @refines SREQ-00006-1
     title: ds shall say, when asked for an entity, where each of its fields is written: the whole of it, from its key to the end of its value, and its value
     text:

@@ -106,7 +106,7 @@ module ds {
 
       requirement REQ-00886-2 {
         tags: language, metamodel, fields
-        status: draft
+        status: approved
         title: A field that takes one value, written twice in one body, shall keep the first and be reported as W-FIELD-REPEATED
         text:
           A field takes one value unless the metamodel makes it a list: names, patterns or records,
@@ -2874,7 +2874,7 @@ module ds {
       }
       requirement REQ-00124-5 {
         tags: language, check, coverage
-        status: draft
+        status: approved
         title: What is not yet written shall be no finding, kept apart as coverage and answered when asked
         text:
           Seven codes say that something is not yet written: an interface operation with no
@@ -2906,13 +2906,13 @@ module ds {
           whoever reads them says whether one is cited.
         verification VER-00140-5 {
           title: Integration and system tests confirm the seven absences are kept apart as coverage, not reported by the check, a verification by test is none of them, and every corpus means exactly the coverage it marks
-          status: draft
+          status: approved
           method: test
         }
       }
       requirement REQ-00045-2 {
         tags: language, artefacts
-        status: draft
+        status: approved
         title: An artefact shall carry title, text, rationale, status and tags; a verification its method; a constraint its category and bok
         text: One-line forms for a requirement and a constraint; draft when no status.
         rationale:
@@ -2920,7 +2920,7 @@ module ds {
           never in the language. A one-line form, requirement REQ-00002-1: title, takes a body later.
         verification VER-00034-2 {
           title: Integration tests confirm an artefact carries title, text, rationale, status and tags; a verification its method; a constraint its category and bok
-          status: draft
+          status: approved
           method: test
         }
       }
