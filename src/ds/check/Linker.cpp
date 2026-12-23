@@ -71,7 +71,7 @@ void Linker::linkCaptures(const std::vector<const bind::Reference*>& captures) {
     const bind::Reference& r = *at;
     const model::Entity* container = model_->find(r.from);
     if (container && container->kind != model::Kind::Deployment) {
-      // only a deployment captures in this slice (DS-950 Q5; a package's captures are DS-894 slice 5): said with the
+      // only a deployment captures (DS-950; a package's captures are DS-894's, not read yet): said with the
       // code a relation between kinds the language does not join takes, and related to nothing
       context_->report(context_->metamodel().finding(model::Code::E_RELATION_KIND,
                                                      r.from + " is a " + metamodel_->nameOf(container->kind) +
@@ -82,7 +82,7 @@ void Linker::linkCaptures(const std::vector<const bind::Reference*>& captures) {
     }
     if (nestsRead.insert(r.from).second)  // what it nests, held before any capture
       for (const model::Relation& n : model_->index().relationsFromOfKind(r.from, "contains")) holding.insert({r.from, n.to});
-    // core@memory::* : the modules and deployments its box nests, its direct children only (DS-950 Q2)
+    // core@memory::* : the modules and deployments its box nests, its direct children only (DS-950)
     const bool pattern = r.target.size() > 3 && r.target.compare(r.target.size() - 3, 3, "::*") == 0;
     const std::string written = pattern ? r.target.substr(0, r.target.size() - 3) : r.target;
     const model::NameForm form = model::NameForm::of(written);
@@ -311,7 +311,7 @@ void Linker::resolveReference(const bind::Reference& reference, const std::strin
   }
   std::string target = resolved;
   if (target.empty()) {
-    // nobody declares it: an EXPECTED node, reported once (R6)
+    // nobody declares it: an EXPECTED node, reported once
     model::Entity expected;
     // what a behaviour is of, named by an artefact's id, is a requirement: no class, method or function has a name of
     // that shape, and a story is told of a requirement, declared here or in argos (DDEV-1707)
@@ -329,8 +329,8 @@ void Linker::resolveReference(const bind::Reference& reference, const std::strin
       expected.id = reference.target;  // absolute
     } else if (reference.target.find("::") != std::string::npos && reference.relation == "behaviour-of" && !story) {
       // what a sequence is of is read from the sequence's module, as its bare name is: a path nobody declares waits
-      // there, not at the package root as a class of that path (Factory::Factory::credential in module forge waits at
-      // p@forge::Factory::Factory::credential, DS-1150)
+      // there, not at the package root as a class of that path (Press::Press::strike in module mint waits at
+      // p@mint::Press::Press::strike, DS-1150)
       expected.id = model::Scope(reference.scope).qualify(reference.target).text();
     } else if (reference.target.find("::") != std::string::npos) {
       expected.id = pkg + reference.target;  // module-qualified, in this package
@@ -346,7 +346,7 @@ void Linker::resolveReference(const bind::Reference& reference, const std::strin
     if (reference.expectedKind != model::Kind::UseCase && context_->reported().insert(target).second) {
       const std::string name = model::Identity(reference.target).diagramName();
       // what a behaviour is of may be a class, a method or a function: not called a class when nothing has the name
-      // (DS-859, LANG-06)
+      // (DS-859)
       const std::string message =
           reference.relation == "behaviour-of" && !story
               ? name + ", which " + reference.from +
@@ -411,7 +411,7 @@ bool Linker::kindAllowed(const bind::Reference& reference, const std::string& ta
     message =
         reference.from + " names the interface " + target + " as its base: a class realises an interface, write @interface " + to->name;
   else
-    for (const model::AnnotationSpec& a : metamodel_->annotations()) {  // the annotation that does join them (DS-859, LANG-06)
+    for (const model::AnnotationSpec& a : metamodel_->annotations()) {  // the annotation that does join them (DS-859)
       // a known annotation, written with its @; not the row of any other word, which only refers
       if (a.name.size() < 2 || a.name[0] != '@' || a.name[1] == '<' || a.relation == "refers" || a.relation == reference.relation) continue;
       const model::RelationSpec* fits = metamodel_->relationOf(a.relation);
@@ -425,7 +425,7 @@ bool Linker::kindAllowed(const bind::Reference& reference, const std::string& ta
   return false;
 }
 
-// Repository<Relation> against class Repository<T: Entity> (R15)
+// Repository<Relation> against class Repository<T: Entity>
 void Linker::checkTemplateBound(const bind::Reference& reference) {
   if (reference.args.empty()) return;
   const std::string templateId = resolver_->resolve(reference.target, reference.scope);
@@ -437,7 +437,7 @@ void Linker::checkTemplateBound(const bind::Reference& reference) {
     const std::string boundId = resolver_->resolve(params[i].type, tpl->scope);
     const std::string argId = resolver_->resolve(reference.args[i], reference.scope);
     const model::Entity* arg = argId.empty() ? nullptr : model_->find(argId);
-    if (boundId.empty() || !arg || arg->expected) continue;  // waits for a declaration (R6)
+    if (boundId.empty() || !arg || arg->expected) continue;  // waits for a declaration
     if (!resolver_->derives(argId, boundId)) {
       context_->report(context_->metamodel().finding(model::Code::E_TEMPLATE_BOUND,
                                                      reference.args[i] + " does not satisfy " + params[i].name + ": " + params[i].type +

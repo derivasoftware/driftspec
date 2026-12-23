@@ -27,7 +27,7 @@ void MemberBodyBinder::bind(TSNode member, const BindContext& ctx, model::Entity
     for (const auto& f : out_entity.fields) ctx.annotate(out_entity.id, f.first, f.second);
   if (ts_node_is_null(body)) return;
   annotations_.bind(body, ctx, out_entity.id, scope);
-  ctx.within(scope, out_entity.id).children(body);  // nested requirements and constraints are about the member (R12)
+  ctx.within(scope, out_entity.id).children(body);  // nested requirements and constraints are about the member
 }
 
 }  // namespace bind

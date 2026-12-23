@@ -189,7 +189,7 @@ TEST_F(TestLayout, ParallelRelationsAreBundledWithTheirLabelsStacked) {
   EXPECT_TRUE(stacked);
 }
 
-/// A drawing carries no style for the old diff mark (DS-878, ARCH-04): the language has no change field, so nothing it
+/// A drawing carries no style for the old diff mark (DS-878): the language has no change field, so nothing it
 /// draws is marked added, removed, changed or renamed, and the styles for it are gone from the palette.
 TEST_F(TestLayout, TheSvgCarriesNoStyleForTheOldDiffMark) {
   const IrDocument doc = IrDocument::parse(R"({"ir": 1, "title": "diff", "nodes": [{"id": "A", "kind": "box", "label": "A"},

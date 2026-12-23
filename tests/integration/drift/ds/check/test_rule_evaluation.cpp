@@ -273,7 +273,7 @@ TEST_F(TestRuleEvaluation, ValuesCompareNumbersAsNumbersAndTheRestAsWritten) {
   EXPECT_EQ(messages("E-RULE-BROKEN"), (std::vector<std::string>{"p@m::text-has-no-order is broken"}));
 }
 
-// SIN-11 (DS-617): true and false are constants, the word a field holds. A bare true was a variable: it bound to
+// DS-617: true and false are constants, the word a field holds. A bare true was a variable: it bound to
 // anything, so `never c.flaky = true` broke over a class whose flaky is false, and restricted nothing.
 TEST_F(TestRuleEvaluation, TrueAndFalseAreConstantsAndCompareWithTheWordAFieldHolds) {
   load(
@@ -381,7 +381,7 @@ TEST_F(TestRuleEvaluation, AFieldComparedInAWhereWaitsForItsVariableAndBindsNoth
 }
 
 // The budgets in instructions of a Release build (DDEV-1655, CST-00001-4): half again what each executed on a
-// development machine (2026-12-07, i5-10600K), a margin for another processor's library routines; the walks each one
+// development machine (i5-10600K), a margin for another processor's library routines; the walks each one
 // replaced took about ten times as long.
 constexpr std::uint64_t kNeverOverEveryPairBudget = 50'000'000;                 // measured 33.8 million
 constexpr std::uint64_t kSmallBoxBeforeAWideRelationBudget = 170'000'000;       // measured 113.3 million
@@ -799,8 +799,8 @@ TEST_F(TestRuleEvaluation, AFieldOrAValueThatCannotBeIsTold) {
   EXPECT_EQ(told("never x satisfies q, x.colour = \"red\""), 0u);  // no kind declares it, but something writes it
 }
 
-// A field nobody writes yet is no error unless it looks like a misspelling of a field that exists (the Owner, for
-// REQ-00752-1): it may come later. One letter off a declared field or a written one is told, naming that field.
+// A field nobody writes yet is no error unless it looks like a misspelling of a field that exists
+// (REQ-00752-1): it may come later. One letter off a declared field or a written one is told, naming that field.
 TEST_F(TestRuleEvaluation, AFieldNobodyWritesIsToldOnlyWhenItLooksLikeAMisspelling) {
   const auto told = [this](const std::string& claim) {
     model = drift::ds::model::Model{metamodel};
@@ -870,7 +870,7 @@ TEST_F(TestRuleEvaluation, AColumnThatFindsNothingKeepsItsRow) {
   EXPECT_EQ(rows("  column id: q.id\n  column by: x.id where x satisfies q\n"), all);
   EXPECT_EQ(rows("  column id: q.id\n  column by: id(x) where x satisfies q\n"), all);
   EXPECT_EQ(rows("  where x satisfies q\n  column id: q.id\n  column by: x.id\n"), (Rows{all[0], all[1]}));  // the table's where
-  // the same where on the line under the column filters the whole table, as before (the Owner)
+  // the same where on the line under the column filters the whole table, as before
   EXPECT_EQ(rows("  column id: q.id\n  column by: x.id\n  where x satisfies q\n"), (Rows{all[0], all[1]}));
   EXPECT_EQ(rows("  column by: q.title\n  column id: q.id where q.title = \"two\"\n"), (Rows{{"two", "REQ-00002-1"}}));
 }
@@ -1169,23 +1169,23 @@ TEST_F(TestRuleEvaluation, ASeverityThatIsNeitherIsAFieldFindingAndDecidedAsAnEr
   EXPECT_TRUE(messages("W-RULE-BROKEN").empty());
 }
 
-// direct containment beside containment at any depth (DS-1141): an implementation's own classes, not its class modules'.
-// forge@gitlab holds Client and the module notes, written in lower case, which holds Note: contains is the box an entity
+// direct containment beside containment at any depth (DS-1141): the plants of a glasshouse itself, not its benches'.
+// garden@glasshouse holds Vine and the module bench, which holds Fern: contains is the box an entity
 // is declared in, in the one beside it at any depth
-const char* const kForge =
-    "package forge {\n"
-    "  requirement REQ-00001-1: An implementation shall keep its classes in its class modules\n"
-    "  module gitlab {\n"
-    "    class Client {}\n"
-    "    module notes {\n"
-    "      class Note {}\n"
+const char* const kGarden =
+    "package garden {\n"
+    "  requirement REQ-00001-1: A glasshouse shall keep its plants on its benches\n"
+    "  module glasshouse {\n"
+    "    class Vine {}\n"
+    "    module bench {\n"
+    "      class Fern {}\n"
     "    }\n"
     "  }\n";
 
 TEST_F(TestRuleEvaluation, ContainsIsTheBoxAnEntityIsDeclaredInAndInIsAnyBoxAroundIt) {
-  load(std::string(kForge) +
-       "  rule own {\n    @requirement REQ-00001-1\n    for module m in forge\n    never m contains c, c is class\n  }\n"
-       "  rule around {\n    @requirement REQ-00001-1\n    for module m in forge\n    never c in m, c is class\n  }\n}\n");
+  load(std::string(kGarden) +
+       "  rule own {\n    @requirement REQ-00001-1\n    for module m in garden\n    never m contains c, c is class\n  }\n"
+       "  rule around {\n    @requirement REQ-00001-1\n    for module m in garden\n    never c in m, c is class\n  }\n}\n");
   // each breach by its binding, the witness after ": " left aside
   const auto bindings = [&] {
     std::set<std::string> out;
@@ -1193,79 +1193,80 @@ TEST_F(TestRuleEvaluation, ContainsIsTheBoxAnEntityIsDeclaredInAndInIsAnyBoxArou
     return out;
   };
   EXPECT_EQ(bindings(),
-            (std::set<std::string>{"forge@own is broken for m = forge@gitlab", "forge@own is broken for m = forge@gitlab::notes",
-                                   "forge@around is broken for m = forge@gitlab", "forge@around is broken for m = forge@gitlab::notes"}));
+            (std::set<std::string>{
+                "garden@own is broken for m = garden@glasshouse", "garden@own is broken for m = garden@glasshouse::bench",
+                "garden@around is broken for m = garden@glasshouse", "garden@around is broken for m = garden@glasshouse::bench"}));
   // a module with no class of its own and one a level down: in breaks it, contains does not
   model = drift::ds::model::Model{metamodel};
-  load(std::string("package forge {\n  requirement REQ-00001-1: An implementation shall keep its classes in its class modules\n"
-                   "  module gitlab {\n    module notes {\n      class Note {}\n    }\n  }\n") +
-       "  rule own {\n    @requirement REQ-00001-1\n    for module m in forge\n    never m contains c, c is class\n  }\n"
-       "  rule around {\n    @requirement REQ-00001-1\n    for module m in forge\n    never c in m, c is class\n  }\n}\n");
-  EXPECT_EQ(bindings(),
-            (std::set<std::string>{"forge@own is broken for m = forge@gitlab::notes", "forge@around is broken for m = forge@gitlab",
-                                   "forge@around is broken for m = forge@gitlab::notes"}));
+  load(std::string("package garden {\n  requirement REQ-00001-1: A glasshouse shall keep its plants on its benches\n"
+                   "  module glasshouse {\n    module bench {\n      class Fern {}\n    }\n  }\n") +
+       "  rule own {\n    @requirement REQ-00001-1\n    for module m in garden\n    never m contains c, c is class\n  }\n"
+       "  rule around {\n    @requirement REQ-00001-1\n    for module m in garden\n    never c in m, c is class\n  }\n}\n");
+  EXPECT_EQ(bindings(), (std::set<std::string>{"garden@own is broken for m = garden@glasshouse::bench",
+                                               "garden@around is broken for m = garden@glasshouse",
+                                               "garden@around is broken for m = garden@glasshouse::bench"}));
   EXPECT_TRUE(messages("W-RULE-NEVER-MATCHES").empty());
 }
 
 // a requirement is in the box it is written in, as in reads it, and contained by none: what holds it is what satisfies it
-// (DS-1141, as ds reads it today; the Owner's to say whether contains should read the written-in box as in does)
+// (DS-1141, as ds reads it today; whether contains should read the written-in box as in does is open)
 TEST_F(TestRuleEvaluation, ARequirementIsInTheBoxItIsWrittenInAndContainedByNone) {
   load(
-      "package forge {\n  requirement REQ-00001-1: An implementation shall keep its classes in its class modules\n"
-      "  module gitlab {\n    class Client {\n      requirement REQ-00002-1: A client shall say who it is\n    }\n  }\n"
-      "  rule written {\n    @requirement REQ-00001-1\n    for requirement r\n    never r in forge@gitlab\n  }\n"
+      "package garden {\n  requirement REQ-00001-1: A glasshouse shall keep its plants on its benches\n"
+      "  module glasshouse {\n    class Vine {\n      requirement REQ-00002-1: A vine shall name its grape\n    }\n  }\n"
+      "  rule written {\n    @requirement REQ-00001-1\n    for requirement r\n    never r in garden@glasshouse\n  }\n"
       "  rule held {\n    @requirement REQ-00001-1\n    for requirement r\n    never x contains r\n  }\n}\n");
   const std::vector<std::string> broken = messages("E-RULE-BROKEN");
   ASSERT_EQ(broken.size(), 1u);
-  EXPECT_NE(broken.front().find("forge@written is broken for r = REQ-00002-1"), std::string::npos) << broken.front();
+  EXPECT_NE(broken.front().find("garden@written is broken for r = REQ-00002-1"), std::string::npos) << broken.front();
 }
 
-// the types a signature names, declared or not (DS-1142): iris's interfaces gave back dict, and no rule could see it
-const char* const kLinks =
-    "package iris {\n"
-    "  requirement REQ-00001-1: An interface shall give back values of the domain\n"
-    "  module forge {\n"
-    "    class Link {}\n"
-    "    interface ILinks {\n"
-    "      operation links(id: str) -> list[dict]\n"
-    "      operation link(id: str) -> Link\n"
-    "      operation raw(data: dict) -> str\n"
+// the types a signature names, declared or not (DS-1142): an interface may give back dict, and no rule could see it
+const char* const kLetters =
+    "package post {\n"
+    "  requirement REQ-00001-1: A counter shall hand over letters, never loose sheets\n"
+    "  module office {\n"
+    "    class Letter {}\n"
+    "    interface ICounter {\n"
+    "      operation letters(id: str) -> list[dict]\n"
+    "      operation letter(id: str) -> Letter\n"
+    "      operation stamp(data: dict) -> str\n"
     "    }\n"
-    "    class Store {\n"
-    "      + cache: dict[str, Link]\n"
+    "    class Locker {\n"
+    "      + kept: dict[str, Letter]\n"
     "      + words: Dictionary\n"
-    "      + find(q: dict) -> Link\n"
+    "      + find(q: dict) -> Letter\n"
     "    }\n"
     "  }\n";
 
 TEST_F(TestRuleEvaluation, ARuleReadsEveryTypeNameASignatureNamesWithHas) {
-  load(std::string(kLinks) +
-       "  rule no-dict {\n    @requirement REQ-00001-1\n    for operation|method o in iris\n    never has(o.types, \"dict\")\n  }\n"
-       "  rule no-dict-held {\n    @requirement REQ-00001-1\n    for attribute a in iris\n    never has(a.types, \"dict\")\n  }\n"
-       "  rule a-link {\n    @requirement REQ-00001-1\n    for operation o in iris@forge::ILinks\n    where o.name = \"link\"\n"
-       "    holds has(o.types, \"Link\")\n  }\n}\n");
+  load(std::string(kLetters) +
+       "  rule no-dict {\n    @requirement REQ-00001-1\n    for operation|method o in post\n    never has(o.types, \"dict\")\n  }\n"
+       "  rule no-dict-held {\n    @requirement REQ-00001-1\n    for attribute a in post\n    never has(a.types, \"dict\")\n  }\n"
+       "  rule a-letter {\n    @requirement REQ-00001-1\n    for operation o in post@office::ICounter\n    where o.name = \"letter\"\n"
+       "    holds has(o.types, \"Letter\")\n  }\n}\n");
   EXPECT_TRUE(messages("E-RULE-UNKNOWN").empty());
   const std::vector<std::string> broken = messages("E-RULE-BROKEN");
   const std::set<std::string> told(broken.begin(), broken.end());
   // in a list's brackets, in a parameter and in what a method gives back; an attribute's type, and not a Dictionary
-  EXPECT_EQ(told,
-            (std::set<std::string>{
-                "iris@no-dict is broken for o = iris@forge::ILinks::links", "iris@no-dict is broken for o = iris@forge::ILinks::raw",
-                "iris@no-dict is broken for o = iris@forge::Store::find", "iris@no-dict-held is broken for a = iris@forge::Store::cache"}));
+  EXPECT_EQ(told, (std::set<std::string>{"post@no-dict is broken for o = post@office::ICounter::letters",
+                                         "post@no-dict is broken for o = post@office::ICounter::stamp",
+                                         "post@no-dict is broken for o = post@office::Locker::find",
+                                         "post@no-dict-held is broken for a = post@office::Locker::kept"}));
   // each name once, in the order written, a declared class among them; a name nothing declares is related to nothing
-  const drift::ds::model::Entity* links = model.find("iris@forge::ILinks::links");
-  ASSERT_NE(links, nullptr);
-  EXPECT_EQ(links->field("types"), "str, list, dict");
-  EXPECT_EQ(model.find("iris@forge::Store::cache")->field("types"), "dict, str, Link");
-  EXPECT_TRUE(model.index().from("iris@forge::ILinks::links").empty());
+  const drift::ds::model::Entity* letters = model.find("post@office::ICounter::letters");
+  ASSERT_NE(letters, nullptr);
+  EXPECT_EQ(letters->field("types"), "str, list, dict");
+  EXPECT_EQ(model.find("post@office::Locker::kept")->field("types"), "dict, str, Letter");
+  EXPECT_TRUE(model.index().from("post@office::ICounter::letters").empty());
 }
 
 // has names a list of names: a field no kind declares so is told, a variable only has reads is unbound, and no
 // definition takes its name (DS-1142)
 TEST_F(TestRuleEvaluation, HasReadsAListOfWhatAPositiveLiteralBindsAndNoDefinitionTakesItsName) {
-  load(std::string(kLinks) +
-       "  rule on-returns {\n    @requirement REQ-00001-1\n    for operation o in iris\n    never has(o.returns, \"dict\")\n  }\n"
-       "  rule unbound {\n    @requirement REQ-00001-1\n    for operation o in iris\n    never has(x.types, \"dict\")\n  }\n"
+  load(std::string(kLetters) +
+       "  rule on-returns {\n    @requirement REQ-00001-1\n    for operation o in post\n    never has(o.returns, \"dict\")\n  }\n"
+       "  rule unbound {\n    @requirement REQ-00001-1\n    for operation o in post\n    never has(x.types, \"dict\")\n  }\n"
        "  definition has(c) {\n    if c is class\n  }\n}\n");
   const std::vector<std::string> unknown = messages("E-RULE-UNKNOWN");
   ASSERT_EQ(unknown.size(), 1u);
@@ -1281,21 +1282,22 @@ TEST_F(TestRuleEvaluation, HasReadsAListOfWhatAPositiveLiteralBindsAndNoDefiniti
 
 // what a behaviour holds: the type names its locals and participants name, a frame's among them (DS-1174)
 TEST_F(TestRuleEvaluation, ARuleReadsTheTypeNamesABehavioursLocalsAndParticipantsNameWithHas) {
-  std::string links(kLinks);
-  links.resize(links.size() - std::string("  }\n").size());  // the module left open for its behaviours
-  load(links +
-       "    sequence Store::find {\n      local rows: list[dict]\n      return q\n    }\n"
-       "    sequence ILinks::link {\n      participant store: Store\n      alt it is kept / kept {\n        local words: Dictionary\n      "
+  std::string letters(kLetters);
+  letters.resize(letters.size() - std::string("  }\n").size());  // the module left open for its behaviours
+  load(letters +
+       "    sequence Locker::find {\n      local rows: list[dict]\n      return q\n    }\n"
+       "    sequence ICounter::letter {\n      participant locker: Locker\n      alt it is kept / kept {\n        local words: "
+       "Dictionary\n      "
        "}\n"
        "      return id\n    }\n  }\n"
-       "  rule no-dict-held {\n    @requirement REQ-00001-1\n    for sequence s in iris\n    never has(s.types, \"dict\")\n  }\n}\n");
+       "  rule no-dict-held {\n    @requirement REQ-00001-1\n    for sequence s in post\n    never has(s.types, \"dict\")\n  }\n}\n");
   EXPECT_TRUE(messages("E-RULE-UNKNOWN").empty());
   const std::vector<std::string> broken = messages("E-RULE-BROKEN");
-  ASSERT_EQ(broken.size(), 1u);  // list[dict] in find's local; a Dictionary and a Store are no dict
-  EXPECT_NE(broken.front().find("iris@no-dict-held is broken for s = iris@forge::Store::find"), std::string::npos) << broken.front();
-  const drift::ds::model::Entity* link = model.find("iris@forge::ILinks::link::sequence");
-  ASSERT_NE(link, nullptr);
-  EXPECT_EQ(link->field("types"), "Store, Dictionary");
+  ASSERT_EQ(broken.size(), 1u);  // list[dict] in find's local; a Dictionary and a Locker are no dict
+  EXPECT_NE(broken.front().find("post@no-dict-held is broken for s = post@office::Locker::find"), std::string::npos) << broken.front();
+  const drift::ds::model::Entity* letter = model.find("post@office::ICounter::letter::sequence");
+  ASSERT_NE(letter, nullptr);
+  EXPECT_EQ(letter->field("types"), "Locker, Dictionary");
 }
 
 // a templated method's or function's own parameters are no type its behaviour holds, as they are none of its signature's (DS-1193):

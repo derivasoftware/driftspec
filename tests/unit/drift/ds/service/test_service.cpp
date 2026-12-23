@@ -220,7 +220,7 @@ TEST_F(TestLearnLanguage, ATopicInOtherCapitalsIsNamedAndTheTopicsComeInShortLin
   EXPECT_LE(std::max(longest, listed.size() - from), 120U);
 }
 
-// a topic one letter off is named too, with the spelling the rest of ds uses (the Owner on !573, DS-855)
+// a topic one letter off is named too, with the spelling the rest of ds uses (DS-855)
 TEST_F(TestLearnLanguage, ATopicOneLetterOffIsNamed) {
   const drift::ds::service::LearnLanguage learn(metamodel);
   const auto sink = drift::core::emit::SinkFactory::json(false);

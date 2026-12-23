@@ -31,9 +31,9 @@ module ds {
         and whether a name points into a spec that was not read. Whether a rule holds is the model's, lent to the
         core's facts.
       rationale:
-        code-f3, 2026-12-15 (DS-1201 T3, DS-1210): ds's engine moves onto the core's facts. Step 3 proved every
+        DS-1201, DS-1210: ds's engine moves onto the core's facts. DS-1201 proved every
         answer the same as ds's own reading of the model on every repository workspace, in CI, with both present;
-        DS-1210 keeps the core's alone. The Owner's ruling of 2026-12-15: cost gates nothing until the end of the
+        DS-1210 keeps the core's alone. Cost gates nothing until the end of the
         consolidation (DS-1208, CST-01666-1).
       verification VER-01667-1 {
         status: approved
@@ -58,7 +58,7 @@ module ds {
         facts what the validator resolved and what the definitions derive, and writes the breaches and the tables
         into the model.
       rationale:
-        Owner, 2026-11-24 (DS-378, DS-380): one class did five things; split, the solver can run over facts
+        DS-378, DS-380: one class did five things; split, the solver can run over facts
         without a design, and each piece can be read and tested on its own.
       verification VER-00212-2 {
         status: approved
@@ -68,7 +68,7 @@ module ds {
           include/drift/ds/check/Evaluator.hpp
           CMakeLists.txt
         rationale:
-          code-f3, 2026-12-15 (DS-1202 slice 1): the search is driftcore's drift::core::rules::Solver<F> and Strata<F>.
+          DS-1202: the search is driftcore's drift::core::rules::Solver<F> and Strata<F>.
           Each static_asserts that F gives the facts surface (assertFactsSurface<F>), so Evaluator.hpp, which holds
           Solver<Facts> and Strata<Facts>, stops compiling if ds's Facts stops being one. Neither can read ds's model:
           driftcore's library target links nothing of driftspec (its CMakeLists.txt: tree-sitter, nlohmann_json,
@@ -93,7 +93,7 @@ module ds {
         wrote into the model, and never holds, calls or makes another step, so a step added, removed or split leaves
         the checker and the other steps as they are.
       rationale:
-        Owner, 2026-11-24 (DS-378, DS-383): a requirement is often an architecture decision, and the rules make it
+        DS-378, DS-383: a requirement is often an architecture decision, and the rules make it
         hold. ContractCheck split into five (DS-382) without touching the checker, because the checker and the steps
         already kept to it.
       verification VER-00214-1 {
@@ -145,10 +145,10 @@ module ds {
         What is counted is their run() over the checked model and nothing of the reading, the binding or the
         document around it.
       rationale:
-        DS-1184, coherence audit 2026-12-15 (finding 2): what a generated check costs is what it executes in the tool
+        DS-1184: what a generated check costs is what it executes in the tool
         that hosts it, and ds is that host. driftdomain's REQ-00912-1 counted the generated command against dd check
-        over an instance document, so parsing and loading that document were most of what it measured and pulled four
-        cards' work onto it. Counted under CST-00001-3, the budget of ds's own commands: on 2026-12-15 the generated
+        over an instance document, so parsing and loading that document were most of what it measured.
+        Counted under CST-00001-3, the budget of ds's own commands: the generated
         checks executed 1.28 million of the 32.8 million instructions of that check, 2.67 million at two hundred
         classes and 20.0 million on DriftSpec's design; the budget is half again the first, the margin CST-00001-3's
         budgets take.
@@ -181,7 +181,7 @@ module ds {
         evaluator's pieces, and what makes the steps is StepFactory's. A function of the module would be a responsibility
         no class names.
       rationale:
-        Owner, 2026-11-24 (DS-378, DS-382, DS-383): the hidden helpers of the steps became members of their step;
+        DS-378, DS-382, DS-383: the hidden helpers of the steps became members of their step;
         the rule keeps a new one from being written outside a class.
       verification VER-00215-1 {
         status: approved
@@ -327,7 +327,7 @@ module ds {
         tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ANeverAnsweredFromItsClaimsSideReportsWhatWalkingItsRangesReported
     }
 
-    // ---- the facts a rule is evaluated over, as ids (DS-765, STORE phase 2) ----
+    // ---- the facts a rule is evaluated over, as ids (DS-765) -------------------
     constraint CST-00710-1 {
       tags: rules, check
       status: approved
@@ -339,9 +339,9 @@ module ds {
         its position among them in the order of the names. A walk over ids is a walk in the order of the names,
         whatever order the model met them in.
       rationale:
-        The first answer of a walk is the witness a breach names, and the identity gate holds every witness byte for
+        The first answer of a walk is the witness a breach names, and every witness is held byte for
         byte. Ids in the order the names arrive would change it; ids that sort as the names let the evaluator join
-        numbers instead of texts without changing a word it says (STORE phase 2).
+        numbers instead of texts without changing a word it says.
     }
 
     verification VER-00710-1 {
@@ -404,7 +404,7 @@ module ds {
         index's order.
       rationale:
         The model's index is the one reading of what holds what (DS-171). Taking a holder from the lists of what boxes
-        hold may name another when two state the same entity (STORE phase 2's spike did).
+        hold may name another when two state the same entity.
       verification VER-00714-1 {
         status: approved
         title: An integration test confirms the facts answer holders and what is held as the index does, an entity two boxes hold included
@@ -461,7 +461,7 @@ module ds {
         declares takes its place in their order.
       rationale:
         The model lists its entities by identity already: sorting every name again cost about 50M instructions on
-        driftspec's design (STORE phase 2), and a design with undeclared ends must still give ids that sort.
+        driftspec's design, and a design with undeclared ends must still give ids that sort.
       verification VER-00713-1 {
         status: approved
         title: An integration test confirms an undeclared end takes its place among the names
@@ -562,7 +562,7 @@ module ds {
         Tuples are told apart by the places their names are kept at, not by their texts. A text kept at two places may be
         found once at each; the definition holds it once, as a set.
       rationale:
-        A definition holds a set, so a second way to a tuple adds nothing (DS-768, STORE phase 2's semi-join). Why this
+        A definition holds a set, so a second way to a tuple adds nothing (DS-768, a semi-join). Why this
         is sound is CST-00722-1.
       verification VER-00720-1 {
         status: approved
@@ -627,8 +627,8 @@ module ds {
         r.status = approved. A word used again, in another literal or as a parameter, is a variable that holds the text:
         n = name(c), n = name(d). So the same word left without quotes in two comparisons is still read as a variable.
       rationale:
-        A word is a variable, and = gave it the text: holds r.status = approved held for everything, in silence (COR-01,
-        DS-798). REQ-00349-1 speaks of the variable whose field is read. This is the other side of the =.
+        A word is a variable, and = gave it the text: holds r.status = approved held for everything, in silence
+        (DS-798). REQ-00349-1 speaks of the variable whose field is read. This is the other side of the =.
       verification VER-00750-1 {
         status: approved
         title: An integration test confirms a value without quotes is told as unsafe, and a text in quotes, two fields, an identity and a word used twice are not
@@ -651,7 +651,7 @@ module ds {
         is counted alone.
       rationale:
         An identity of one word read as a variable: holds m satisfies REQ-00001-1 held for a method that satisfies another
-        requirement, and x in ui was x in any box (COR-02, DS-799).
+        requirement, and x in ui was x in any box (DS-799).
       verification VER-00751-1 {
         status: approved
         title: An integration test confirms a requirement and a package named in a rule are those, and that the variables of the rule stay variables
@@ -676,8 +676,7 @@ module ds {
         told only when it is one letter from a field that exists, declared or written, and has three letters or
         more; the message names that field. Any other such field is no error: it may be written later.
       rationale:
-        Such a rule can never fire, or always holds, in silence. A misspelt relation or kind was told already (COR-04,
-        DS-801). The Owner, 2026-12-04: a field nobody writes yet (holds c.mentor != "") is an error only when it looks
+        Such a rule can never fire, or always holds, in silence. A misspelt relation or kind was told already (DS-801). A field nobody writes yet (holds c.mentor != "") is an error only when it looks
         like a misspelling of a field that exists; otherwise it is no error.
       verification VER-00752-1 {
         status: approved
@@ -699,7 +698,7 @@ module ds {
         matches nothing, when nothing breaks them. A definition whose every case has such a literal matches nothing too.
       rationale:
         holds was "no breach recorded", so a rule nobody evaluated read holds in the view that says whether the model keeps
-        its rules (COR-03, DS-802).
+        its rules (DS-802).
       verification VER-00753-1 {
         status: approved
         title: An integration test confirms a table's verdict of a rule kept, one broken, and each of the rules that are not evaluated
@@ -721,7 +720,7 @@ module ds {
         where with it, and drops the rows that find nothing. So do columns that wait for each other's variable.
       rationale:
         The where filtered the whole table, so a requirement that nothing satisfies, the one looked for, was dropped
-        (DIA-01, DS-803). The Owner, 2026-12-04: a where on the line under a column filters the whole table, as before.
+        (DS-803). A where on the line under a column filters the whole table, as before.
       verification VER-00754-1 {
         status: approved
         title: An integration test confirms the rows a column finds nothing for are kept, one row for each it finds, and that a where of the table still filters
@@ -744,7 +743,7 @@ module ds {
         The breaches are told in the same order as before, the order of the bindings.
       rationale:
         Every binding of the ranges was held before the claim was tried: 4,000 classes and a rule over two ranges took 1.5 GB
-        (PERF-01, DS-842).
+        (DS-842).
       verification VER-00757-1 {
         status: approved
         title: An integration test counts the blocks held at once while a rule over 90,000 pairs that keep it is decided
@@ -764,7 +763,7 @@ module ds {
         the pass before found. It ends when a pass finds none. What the definitions hold is the same.
       rationale:
         Every pass solved every case over all there was, so a chain of 240 classes took 2 s and one of 500 took 20 s
-        (PERF-02, DS-834).
+        (DS-834).
       verification VER-00755-1 {
         status: approved
         title: Integration tests confirm a recursive definition holds what it did, for one call, two calls and two definitions that call each other, and that its steps grow with what it finds
@@ -784,7 +783,7 @@ module ds {
         Only there: elsewhere the order of the answers is the witness's, and the first argument finds them.
       rationale:
         In reaches(a, b), reaches(b, c) the new tuples are read first, so the first call knows its second argument, and read
-        every tuple for each: a chain of 240 classes took eight times what main did (w2:pC, review of !556).
+        every tuple for each: a chain of 240 classes took eight times what it takes read in order.
       verification VER-00756-1 {
         status: approved
         title: An integration test confirms the steps of a definition with two calls to itself, and of one whose step is a definition, stay within a bound
@@ -794,14 +793,14 @@ module ds {
       }
     }
 
-    class Evaluator {                        // ds's rules decided by the core's evaluator over ds's facts and seams (DS-1201 T4-2)
+    class Evaluator {                        // ds's rules decided by the core's evaluator over ds's facts and seams (DS-1201)
       @requirement REQ-01633-1
       @requirement REQ-01630-1
-      @requirement REQ-00096-1                 // through the core's evaluator (DS-1201 T4-2), as each below
+      @requirement REQ-00096-1                 // through the core's evaluator (DS-1201), as each below
       @requirement REQ-00348-1
       @requirement REQ-00349-1
       @constraint CST-00015-1
-      @requirement REQ-00097-1                 // through the core's validator (DS-1201 T4-1), as each below
+      @requirement REQ-00097-1                 // through the core's validator (DS-1201), as each below
       @requirement REQ-00117-1
       @requirement REQ-00196-1
       @requirement REQ-00750-1
@@ -827,7 +826,7 @@ module ds {
       - owns places_: std::unique_ptr<const driftcore@drift@core::rules::IPlaces>
       - owns checks_: driftcore@drift@core::rules::Checks<model::Code>
       - owns output_: std::unique_ptr<driftcore@drift@core::rules::IOutput>   // the breaches, the tables and the restated formulas go into the model
-      - owns evaluator_: driftcore@drift@core::rules::Evaluator<Facts, model::Code>   // the core's: validates, orders, derives, decides and tabulates (DS-1201 T4-2)
+      - owns evaluator_: driftcore@drift@core::rules::Evaluator<Facts, model::Code>   // the core's: validates, orders, derives, decides and tabulates (DS-1201)
       + Evaluator(model: model::Model, metamodel: model::Metamodel, resolver: Resolver, everyBreach: bool)
       + run() -> std::vector<driftcore@drift@core::finding::Finding> {
         @constraint CST-00021-2                // what a check allocates, the core's search included (DS-1202)
@@ -928,7 +927,7 @@ module ds {
       + argsTo(call: std::string) -> std::vector<std::pair<std::string, std::string>>
     }
 
-    // ---- DriftSpec lent to the core's rule engine (DS-1201 T4-0): each seam answered as ds answered it before ----------
+    // ---- DriftSpec lent to the core's rule engine (DS-1201): each seam answered as ds answered it before ----------
     class DsDomain : driftcore@drift@core::rules::IDomain {   // the language from the metamodel, by the names a rule writes
       @requirement REQ-00192-1
       - refs metamodel_: model::Metamodel
@@ -990,7 +989,7 @@ module ds {
       + static of(metamodel: model::Metamodel) -> driftcore@drift@core::rules::Checks<model::Code>
     }
 
-    // DS-706: the rule engine's allocations, held by a budget a test counts (PLAN-RULES-ALLOC, step 1)
+    // DS-706: the rule engine's allocations, held by a budget a test counts
     // DS-783: what deciding the rules searches, counted, so that a slower plan cannot come back unseen
     constraint CST-00719-1 {
       tags: performance, check, rules
@@ -1002,9 +1001,9 @@ module ds {
         A step is a body looked at for its next literal, or a candidate tried for a literal. The count is the same on every
         machine and every run. It bounds what the rules search. What is kept is bounded by CST-00021-2.
       rationale:
-        The Owner, 2026-12-03 (DS-783): a gain is sealed, so that it cannot be lost silently. A step does not depend on
+        DS-783: a gain is sealed, so that it cannot be lost silently. A step does not depend on
         the machine, as a time does. A cheaper step (ids for texts, DS-765, or flat sets, DS-770) is not counted here.
-        Proved: CI counted 1,342,001 steps for 5,886 entities on 2026-12-03, 228 each, under the ceiling of 250. Not
+        Proved: CI counted 1,342,001 steps for 5,886 entities, 228 each, under the ceiling of 250. Not
         proved: that losing one given gain passes 250. The counts with each gain switched off were not taken.
         Four gains have a test of their own, none of them by steps: by time DS-707 (VER-00409-1), DS-768 (VER-00720-1) and
         DS-769 (VER-00721-1), and by time and the order of the answers DS-766 (VER-00718-1).
@@ -1029,9 +1028,9 @@ module ds {
         Reading, binding and checking a workspace allocates no more than that on DriftSpec's own design, every example
         and every corpus. The metamodel is made once, before, as the engine makes it.
       rationale:
-        Owner, 2026-11-30 (DS-684, DS-706): the mass of tiny allocations is what makes a check slow and unsteady.
+        DS-684, DS-706: the mass of tiny allocations is what makes a check slow and unsteady.
         DriftSpec's own design, the heaviest per entity because of its rules, made 734 per entity before DS-706, 498
-        after it and 223 on 2026-12-02, with the rules' facts and the model's names on ids (DS-765, DS-764). Revises
+        after it and 223 with the rules' facts and the model's names on ids (DS-765, DS-764). Revises
         CST-00021-1, whose six hundred and twenty thousand let all of that be lost unseen.
     }
 
@@ -1056,8 +1055,8 @@ module ds {
       title: Checking a design of three thousand classes with no rules of its own shall make at most forty-five allocations per entity of its model (fifty with Microsoft's C++ library), beyond two thousand for the engine's start
       rationale:
         A design's rules allocate several times what reading it does, so the budget of every workspace cannot show a
-        loss in parse, bind or link. Phase 3 took a workspace like this one from 64 to 41 per entity; the one the test writes makes 43, and 48 without DS-764.
-        Revision 2 (DS-915, code-f3's option A): the forty-five hold for the C++ libraries of Linux and macOS (libstdc++,
+        loss in parse, bind or link. Names kept once (DS-764) took a workspace like this one from 64 to 41 per entity; the one the test writes makes 43, and 48 without DS-764.
+        Revision 2 (DS-915): the forty-five hold for the C++ libraries of Linux and macOS (libstdc++,
         libc++); Microsoft's, whose containers allocate when they are made, makes 48.7 for the same design, so with it
         the promise is fifty.
     }
@@ -1588,7 +1587,7 @@ module ds {
     }
 
     class DiagramCheck : ACheck {          // what a diagram names exists, and how deep it asks to be drawn (DS-382)
-      @requirement REQ-00049-4
+      @requirement REQ-00049-5
       + DiagramCheck(context: Context)                 // given what it reads once, when it is made (DS-425)
       - refs context_: Context
       - refs model_: model::Model
@@ -1599,7 +1598,7 @@ module ds {
       + needs() -> std::vector<std::string>
       - check() -> std::vector<driftcore@drift@core::finding::Finding>
       - checkDiagrams() -> void {
-        @requirement REQ-00049-4
+        @requirement REQ-00049-5
       }
       - namesSomething(written: std::string) -> bool   // a pattern a diagram writes names something declared (DS-382)
     }
@@ -1792,7 +1791,7 @@ module ds {
 
     // W-DIAGRAM-DEPTH, generated from the driftspec domain's views module (DS-596), run by DiagramCheck
     class DiagramChecks {
-      @requirement REQ-00049-4
+      @requirement REQ-00049-5
       @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @requirement REQ-01436-1
       @constraint CST-00943-1

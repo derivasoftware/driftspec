@@ -1,4 +1,4 @@
-// e15: a relation between two kinds it never joins (DS-226). A probe of the model audit of 2026-11 (DS-209); the `!` lines are its findings.
+// e15: a relation between two kinds it never joins (DS-226). A probe (DS-209); the `!` lines are its findings.
 package e15shop {
   usecase UC-01501-1 buy(item: string) -> int {
     title: Buy an item

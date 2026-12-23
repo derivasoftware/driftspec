@@ -1,5 +1,5 @@
-// static.v3.ds — third round, static part only.
-// Extends R1–R9 (CL_Diag.v2.ds). Diagnostics the tool would emit start with "!".
+// static.ds — the static part of the language, rule by rule.
+// Diagnostics the tool emits start with "!".
 // Open choices are marked "?".
 //
 //  R10 No includes, no using. A reference is a bare name, resolved from the
@@ -128,7 +128,7 @@ package ds {
       + find(id: std::string) -> std::optional<Entity>   // uses Entity
       + declare(entity: Entity) -> Entity {
         requirement DS-0003-0 {
-          owner: dcoello
+          owner: core-team
           title: Declaring an identity twice shall be an error
           text:
             The second declaration of an identity already declared in the

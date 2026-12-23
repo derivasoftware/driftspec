@@ -55,7 +55,7 @@ TEST_F(TestStatic, TheOracleFindingsAndNothingElse) {
   EXPECT_EQ(byCode["E-OPERATOR-UNDECLARED"], 1);
   EXPECT_EQ(byCode["E-DATACLASS-ABSTRACT"], 1);
   EXPECT_EQ(byCode["E-OWNERSHIP-CYCLE"], 1);
-  EXPECT_EQ(model.findings().size(), 5u);  // Cache, Requirement and std:: nobody designs: text, no finding (R11)
+  EXPECT_EQ(model.findings().size(), 5u);  // Cache, Requirement and std:: nobody designs: text, no finding
 }
 
 TEST_F(TestStatic, ANameNobodyDesignsIsTextAndRelatesNothing) {
@@ -68,11 +68,11 @@ TEST_F(TestStatic, ANameNobodyDesignsIsTextAndRelatesNothing) {
 }
 
 TEST_F(TestStatic, ConstraintsAreArtefactsInBothForms) {
-  // the revision is part of the identity (block 1): DS-C-0001-0, DS-C-0002-1
+  // the revision is part of the identity: DS-C-0001-0, DS-C-0002-1
   EXPECT_EQ(field("DS-C-0001-0", "title"), "The diagnostics core shall not depend on any I/O library");
   EXPECT_EQ(field("DS-C-0002-1", "title"), "Finding codes are stable");
   EXPECT_NE(relation("about", "DS-C-0001-0", "ds"), nullptr);
-  // nested in a class or a member body (R12) says what annotating says (DS-217)
+  // nested in a class or a member body says what annotating says (DS-217)
   EXPECT_NE(relation("constrained-by", "ds@ds::Vector", "DS-C-0003-0"), nullptr);
   EXPECT_NE(relation("satisfies", "ds@ds::Model::declare", "DS-0003-0"), nullptr);
   EXPECT_NE(relation("constrained-by", "ds@ds::Model", "DS-C-0001-0"), nullptr);  // a pinned link

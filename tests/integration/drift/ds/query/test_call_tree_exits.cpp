@@ -12,7 +12,7 @@
 
 namespace {
 
-/// How a function can end is said the same however deep its call tree is drawn (DIA-06).
+/// How a function can end is said the same however deep its call tree is drawn.
 class TestCallTreeExits : public ::testing::Test {
  protected:
   // the exits the root's box says, at a depth

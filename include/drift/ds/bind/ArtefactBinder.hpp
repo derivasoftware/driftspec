@@ -14,8 +14,8 @@ namespace drift {
 namespace ds {
 namespace bind {
 
-/// Binds the process artefacts (DS-355): requirements, verifications and constraints, identified by their id (R5).
-/// Nesting gives the relation (R3), and the artefacts nested in one are bound in it.
+/// Binds the process artefacts (DS-355): requirements, verifications and constraints, identified by their id.
+/// Nesting gives the relation, and the artefacts nested in one are bound in it.
 class ArtefactBinder : public INodeBinder {
  public:
   ArtefactBinder(const FieldBinder& fields, const AnnotationBinder& annotations, const ExtensionBinder& extensions)

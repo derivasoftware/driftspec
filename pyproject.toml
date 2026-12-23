@@ -7,7 +7,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "driftspec"
-version = "0.5.8"
+version = "0.5.9"
 description = "DriftSpec: a software design as text, checked, drawn and asked"
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -92,7 +92,7 @@ testpaths = ["tests"]  # not the build folders, which hold the tests of what the
 
 [tool.cibuildwheel]
 # One wheel per platform (DS-292): the extension targets the stable ABI, so cp310-abi3 serves Python
-# 3.10 and later. Each wheel passes the release's whole gate before it ships (DS-920, RELEASE-0.3 §4):
+# 3.10 and later. Each wheel passes the release's whole gate before it ships (DS-920):
 # ds names this version, the six examples check clean, render to SVG, --json, the Python package and
 # its version, driftspec-lsp and driftspec-live, all in tools/wheel_smoke.py, the same on every system.
 build = "cp310-*"

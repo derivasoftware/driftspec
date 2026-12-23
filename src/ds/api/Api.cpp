@@ -26,7 +26,7 @@ namespace ds {
 namespace api {
 
 // A name is ASCII letters, digits, _ and - (the grammar's NAME): where a file stops at a letter that is none of them, the
-// letter is what to change, and the parser's detail alone does not say so (DS-620, audit SIN-16)
+// letter is what to change, and the parser's detail alone does not say so (DS-620)
 std::string Api::nonAsciiAt(const std::string& text, int line, int column) {
   std::size_t at = 0;
   for (int n = 1; n < line && at != std::string::npos; ++n) {
@@ -45,7 +45,7 @@ std::vector<drift::core::parse::FileError> Api::independentErrors(const std::vec
                                                                   const std::string& text) {
   const auto starts = [](const std::string& text, const char* prefix) { return text.rfind(prefix, 0) == 0; };
   std::vector<drift::core::parse::FileError> out;
-  std::optional<EchoOfAMisspelling> echo;  // after a misspelt opener, what only echoes it (DS-875, NEW-25)
+  std::optional<EchoOfAMisspelling> echo;  // after a misspelt opener, what only echoes it (DS-875)
   for (const auto& e : errors) {
     if (!out.empty() && echo && echo->echoes(e)) continue;
     if (auto opener = EchoOfAMisspelling::of(e, text)) echo = opener;
@@ -117,7 +117,7 @@ model::Model Api::load(const std::vector<drift::core::parse::ParsedFile>& files,
 
 int Api::tooDeepAt(const drift::core::parse::ParsedFile& file) {
   // walked with a cursor, so the depth costs no stack. A level is a block: a named node that ends in its own }, so a
-  // class and its body, which end at the same }, are one (the Owner, 2026-12-04: more than 400 levels is refused)
+  // class and its body, which end at the same }, are one (more than 400 levels is refused)
   TSTreeCursor cursor = ts_tree_cursor_new(ts_tree_root_node(file.tree.get()));
   const std::string& text = file.text;
   std::vector<uint32_t> ends;  // where each node around the cursor ends

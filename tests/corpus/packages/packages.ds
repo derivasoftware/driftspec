@@ -1,4 +1,4 @@
-// Nested packages (decided 2026-10-26). A package holds packages: the HLD
+// Nested packages. A package holds packages: the HLD
 // nests, and it follows the conventions of every other entity. Written nested,
 // braces mean containment; written flat, `package app@render {` reopens render
 // inside app, as a module reopens across files. Every package level adds its

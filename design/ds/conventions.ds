@@ -1,4 +1,4 @@
-// The Owner's design conventions, held over every box of the engine (DS-402, DS-405): what a class is named says
+// The design conventions, held over every box of the engine (DS-402, DS-405): what a class is named says
 // what it is, a family of classes is reached through its interface, and what a class refers to is given to it.
 
 package driftspec@drift {
@@ -15,7 +15,7 @@ module ds {
       makes them. Each is named by what it is, so a reader knows from the name alone whether it is a contract, a
       partial implementation or the place that chooses.
     rationale:
-      Owner, 2026-11-24 (DS-402, DS-405): the conventions the Owner uses in every design, checked by the design itself.
+      DS-402, DS-405: the conventions are the same in every box, so the design itself checks them.
     verification VER-00217-1 {
       status: approved
       title: Integration tests confirm ds's design names its interfaces, abstract classes and factories by what they are, and is told when one is named otherwise
@@ -38,7 +38,7 @@ module ds {
       family, only a factory names one of its classes; everyone else holds, takes and calls the interface, so a
       class added to the family or taken out of it changes nothing that uses it.
     rationale:
-      Owner, 2026-11-24 (DS-402, DS-405): horizontal extension through interfaces; tried on a copy, the rule found
+      DS-402, DS-405: horizontal extension through interfaces; tried on a copy, the rule found
       the exporter reaching a concrete filter (DS-423).
     verification VER-00218-3 {
       status: approved
@@ -64,7 +64,7 @@ module ds {
       over for each use takes what changes with each use through a reset, and nothing else sets it. A dataclass,
       made whole as a value, is not asked.
     rationale:
-      Owner, 2026-11-24 (DS-402, DS-405): what a class refers to is aggregated at construction; tried on a copy, the
+      DS-402, DS-405: what a class refers to is aggregated at construction; tried on a copy, the
       rule found the check steps storing what they read in run() (DS-425) and the bind context with no constructor
       in the design (DS-424).
     verification VER-00219-1 {

@@ -1,5 +1,5 @@
-// inih (benhoyt/inih @ 18d8e283, BSD-3-Clause): a one-file INI parser in C, as round two of the language study
-// designed it (ds-languages/c-inih). The corpus of the calls diagram (DS-674): functions that call each other, two
+// inih (benhoyt/inih @ 18d8e283, BSD-3-Clause): a one-file INI parser in C, designed from
+// its code. The corpus of the calls diagram (DS-674): functions that call each other, two
 // through a parameter, and calls to names the design does not declare.
 // Written as a C practitioner reads it: one module = the ini.h/ini.c pair.
 // extern functions (declared in ini.h) are +, static ones (file-local to ini.c) are -.

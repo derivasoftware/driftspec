@@ -32,22 +32,22 @@ class TestFieldSpec : public Metamodelled {};
 class TestRelationSpec : public Metamodelled {};
 class TestJoins : public Metamodelled {};
 
-TEST_F(TestKindSpec, EachKindIsPartOfTheCategoryTheOwnerGaveIt) {
-  // the Owner's five (DS-427, 2026-11-25): what the design is made of, what it answers to, what it does, what judges
+TEST_F(TestKindSpec, EachKindIsPartOfItsCategory) {
+  // five (DS-427): what the design is made of, what it answers to, what it does, what judges
   // it, what shows it
-  const std::map<std::string, std::string> owner = {
+  const std::map<std::string, std::string> given = {
       {"package", "structure"},   {"module", "structure"},   {"interface", "structure"},  {"operation", "structure"},
       {"class", "structure"},     {"enum", "structure"},     {"function", "structure"},   {"method", "structure"},
       {"attribute", "structure"}, {"operator", "structure"}, {"requirement", "artefact"}, {"verification", "artefact"},
       {"constraint", "artefact"}, {"usecase", "artefact"},   {"outcome", "artefact"},     {"sequence", "behaviour"},
       {"message", "behaviour"},   {"frame", "behaviour"},    {"view", "behaviour"},       {"rule", "logic"},
       {"definition", "logic"},    {"state", "logic"},        {"diagram", "view"},         {"step", "view"},
-      {"deployment", "structure"}};  // what is built and shipped holds structure (DS-950; the Owner's call, Q5)
-  ASSERT_EQ(metamodel.kinds().size(), owner.size());
+      {"deployment", "structure"}};  // what is built and shipped holds structure (DS-950)
+  ASSERT_EQ(metamodel.kinds().size(), given.size());
   for (const auto& k : metamodel.kinds()) {
     const std::string name = metamodel.nameOf(k.kind);
-    ASSERT_TRUE(owner.count(name)) << name;
-    EXPECT_EQ(drift::ds::model::Metamodel::categoryName(k.category), owner.at(name)) << name;
+    ASSERT_TRUE(given.count(name)) << name;
+    EXPECT_EQ(drift::ds::model::Metamodel::categoryName(k.category), given.at(name)) << name;
     EXPECT_EQ(k.category, drift::ds::model::Metamodel::categoryOf(k.kind)) << name;
   }
 }

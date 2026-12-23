@@ -1511,7 +1511,7 @@ async function loadBig(example, after) {
 }
 
 
-// the tour opened straight away (Owner, DS-510): the load is shown, and the coach says what it bought at the card
+// the tour opened straight away (DS-510): the load is shown, and the coach says what it bought at the card
 // that talks about the loaded design
 async function openTour() {
   const tour = state.examples.find((e) => e.id === TOUR_ID);
@@ -2033,7 +2033,7 @@ function paintTable(rows) {
 }
 
 // the columns keep the widths the whole table takes in the engine's order: a sort, a filter or an arrow moves none of
-// them (w2:pC); measured where it is seen, at the first sort or filter, as shares of the table, so it still fits its pane
+// them; measured where it is seen, at the first sort or filter, as shares of the table, so it still fits its pane
 function freeze(p) {
   if (p.frozen) return;
   const table = p.body.querySelector("table");
@@ -2508,7 +2508,7 @@ labelExamples();
 const asked = new URLSearchParams(location.search).get("example") || store.get("ds-playground-chosen");
 const shop = state.examples.find((e) => e.group === "examples" && /shop/i.test(e.name));  // the first visit's fallback, with no tour
 const tourEx = state.examples.find((e) => e.id === TOUR_ID);
-const want = asked || (tourEx || shop || state.examples[0]).name;  // a first visit opens the tour, with its load shown (Owner, DS-510)
+const want = asked || (tourEx || shop || state.examples[0]).name;  // a first visit opens the tour, with its load shown (DS-510)
 const byId = state.examples.find((e) => e.id === want);
 sel.value = byId ? byId.name : state.examples.some((e) => e.name === want) ? want : state.examples[0].name;
 sel.onchange = () => { store.set("ds-playground-chosen", sel.value); loadAny(state.examples.find((e) => e.name === sel.value)); };

@@ -9,7 +9,7 @@
 
 namespace {
 
-/// The answers of a sequence drawn whole: each where it is given, and none below a frame that gave them all (DIA-22).
+/// The answers of a sequence drawn whole: each where it is given, and none below a frame that gave them all.
 class TestLastAnswer : public ::testing::Test {
  protected:
   std::vector<std::string> answers(const std::string& steps, const std::string& asked = "") const {

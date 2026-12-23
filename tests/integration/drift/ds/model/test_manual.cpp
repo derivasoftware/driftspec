@@ -94,7 +94,7 @@ TEST_F(TestManual, EveryExampleOfAGuideChecksCleanAndOneMarkedWrongHasItsFinding
   EXPECT_GT(examples, 0U);
 }
 
-/// A hint that teaches a form teaches one the grammar parses (DS-621, audit A8: SIN-04, DOC-02). Each row is a code,
+/// A hint that teaches a form teaches one the grammar parses (DS-621). Each row is a code,
 /// the form as its "what to do" writes it (so the row fails when the hint changes), and that form written out, which
 /// must parse. W-RULE-NO-CLAIM taught holds: and W-WALK-EMPTY a step on one line, and neither parsed.
 TEST_F(TestManual, EveryFormAHintTeachesParses) {
@@ -151,7 +151,7 @@ TEST_F(TestManual, EveryFormAHintTeachesParses) {
   }
 }
 
-/// Every code the documents name is one the engine reports (DS-621, audit A8: MET-12): the README, CONTRIBUTING and
+/// Every code the documents name is one the engine reports (DS-621): the README, CONTRIBUTING and
 /// every page under doc/ cite no code the catalogue lacks.
 TEST_F(TestManual, EveryCodeTheDocumentsNameIsInTheCatalogue) {
   const std::string root(DRIFTSPEC_SOURCE_DIR);

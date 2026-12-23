@@ -16,7 +16,7 @@ package driftspec@ds {
       text:
         The wheel's build compiles ds beside the extension and installs it where pip puts the
         commands of a package, so ds, driftspec-lsp and driftspec-live arrive together.
-      rationale: Owner, 2026-11-18 (DS-303).
+      rationale: One pip install gives everything, the command too (DS-303).
       tags: cli, python, release
       verification VER-00183-1 {
         status: approved

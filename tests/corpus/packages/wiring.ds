@@ -1,4 +1,4 @@
-// Extension blocks (decided 2026-10-26): the same id declared again with
+// Extension blocks: the same id declared again with
 // annotations only adds relations to an entity defined elsewhere. The render
 // box defines its requirement in packages.ds without knowing who consumes it;
 // this file, the consumer's, says what it refines and what realises it. Remove

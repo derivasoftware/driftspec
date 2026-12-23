@@ -27,8 +27,7 @@ variables:
   # in pyproject.toml at par with it (DDEV-1614; the bump on merge of DDEV-1548 is deprecated), and
   # version-bump checks it. The merge queue resolves the clash between merge requests in flight:
   # the next one rebases, keeps main's version and bumps it once more.
-  # The execution evidence, as gafas and prueba give it to a Python repository:
-  # cpp-evidence builds the project for evidence from outside, runs every test
+  # The execution evidence: cpp-evidence builds the project for evidence from outside, runs every test
   # and hands the reach record to the gate, which requires it (DS-11).
   ARGOS_EVIDENCE: "1"
 
@@ -108,7 +107,7 @@ cpp-test:
     # .cpp-shuffle-tests, DS-1116): an order-dependent defect like driftdomain's DS-1113 passes the written order; 50
     # seeds caught that one in 20 of 20 runs. The ten programs over a second a pass (budget's counts among them) run
     # in the written order only: the other 28 take about 1.9 s a pass, about 12 s for 50 seeds eight at a time on a
-    # laptop runner (RUNNER_JOBS=8); a runner that sets no RUNNER_JOBS skips them and says so (ci-templates !113).
+    # laptop runner (RUNNER_JOBS=8); a runner that sets no RUNNER_JOBS skips them and says so.
     SHUFFLE_SEEDS: "50"
     SHUFFLE_SKIP: "^test_(integration_drift_ds_(api|check|check_budget|emit|exporter|model|scene|service)|jobs_cli|qualification)$"
   # ci-templates' script with its one loop run TEST_JOBS at a time (DS-871). test_integration_drift_ds_check is split
@@ -199,7 +198,7 @@ cpp-pinned:
 # It takes 6 to 10 minutes, longer than everything else in a merge request's pipeline, so it runs every night on main
 # instead (DS-870): a pipeline schedule on main sets ARGOS_ON_DEMAND=sanitized, and every other job steps aside for an
 # on-demand pipeline (base.yml), publish-python and release-assets included. A failure is seen the next morning, on main.
-# In a merge request it is an optional manual step (the Owner): one click runs it, and it never blocks.
+# In a merge request it is an optional manual step: one click runs it, and it never blocks.
 cpp-sanitized:
   extends: [.ccache]
   stage: test
@@ -353,8 +352,8 @@ playground-site:
 # (DS-1190), made again and compared byte for byte (DS-970): driftdomain, the generator, is installed at the revision their header names, from source through FLEET_GIT (its wheel build: dd and the
 # generators), and tools/regenerate.py checks it is the version they name, generates and diffs. Only when the domain,
 # the files, the check, the style or this job change, so a pipeline that touches neither does not pay the dd build. CI_COMMIT_SHA is driftspec's: it
-# is unset for the build, so driftdomain stamps its own revision. Once driftdomain is in the registry (the Owner's
-# licence), the install is one line: pip install "driftdomain==<version>" --index-url <the group's PyPI index>.
+# is unset for the build, so driftdomain stamps its own revision. Once driftdomain is in the registry,
+# the install is one line: pip install "driftdomain==<version>" --index-url <the group's PyPI index>.
 regenerate:
   stage: test
   rules:
@@ -535,7 +534,7 @@ golden:
 # comes only from comparing two versions of the design (ds delta changes, DS-1099), so this job compares design/ as
 # committed at the merge request's merge-base with its head, with the ds cpp-test built (tools/revision_stale.py),
 # prints each finding with its place and the revision to write, and keeps them in revision-stale.json. A finding
-# fails the job, allowed: a yellow, not a red, until the Owner decides it blocks. Measured on main's history: about one
+# fails the job, allowed: a yellow, not a red. Measured on main's history: about one
 # merge in seven (454 findings in 74 of 514 merges, mostly a verification's test list renamed in a refactor).
 revision-stale:
   extends: [.on-mr]
@@ -551,11 +550,10 @@ revision-stale:
     paths: [revision-stale.json]
     expire_in: 1 week
 
-# A release in GitLab's own package registry (DS-638, the Owner's rule: releases only; not PyPI, not GitHub). The
+# A release in GitLab's own package registry (DS-638: releases only; not PyPI, not GitHub). The
 # files a release of the version in grammar/tree-sitter.json is made of: the sdist (built here), the wheel
 # (python-wheel), the engine and grammar for the web (wasm), the playground site (playground-site, as one
-# archive) and their SHA256SUMS. No changelog and no release notes: what changed is in the commits, argos and
-# mando (the Owner, 2026-12-05).
+# archive) and their SHA256SUMS. No changelog and no release notes: what changed is in the commits.
 # release-assets-build makes them on every merge request, so each one proves the release still builds;
 # release-assets uploads them on main's pipeline after each merge, beside publish-python's wheel, to this project's
 # generic packages as driftspec/<v>; a final X.Y.Z only, and never twice (a published version is immutable).

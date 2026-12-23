@@ -264,7 +264,7 @@
       "kind": "lifeline",
       "label": "model_: Model",
       "refs": {
-        "location": "ds/model.ds:1000"
+        "location": "ds/model.ds:999"
       },
       "title": "driftspec@ds@model::Model"
     },

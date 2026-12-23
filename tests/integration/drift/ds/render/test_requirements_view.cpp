@@ -41,17 +41,17 @@ class TestRequirementsView : public ::testing::Test {
 };
 
 TEST_F(TestRequirementsView, TheUmbrellaOfARequirement) {
-  const auto doc = diagram("REQ_Tracker");
+  const auto doc = diagram("REQ_Safety");
   EXPECT_EQ(count(doc, "classifier", "requirement"), 5);   // SREQ-00001-2 and the four that refine it (drift included)
   EXPECT_EQ(count(doc, "classifier", "verification"), 3);  // VER-00050-1, VER-00001-3, VER-00006-1
-  EXPECT_EQ(count(doc, "classifier", "class"), 1);         // Projection realises REQ-00001-2
+  EXPECT_EQ(count(doc, "classifier", "class"), 1);         // Bench realises REQ-00001-2
   EXPECT_EQ(count(doc, "label", "refines"), 4);
   EXPECT_EQ(count(doc, "label", "verified by"), 3);
   EXPECT_EQ(count(doc, "label", "satisfied by"), 1);
   bool titleAsSection = false, statusInStereotype = false;
   for (const auto& n : doc["nodes"]) {
     if (n["id"] != "SREQ-00001-2") continue;
-    titleAsSection = n.contains("sections") && n["sections"][0][0].get<std::string>().rfind("The system shall", 0) == 0;
+    titleAsSection = n.contains("sections") && n["sections"][0][0].get<std::string>().rfind("The workshop shall", 0) == 0;
     statusInStereotype = n["stereotype"] == "requirement, approved, system";
   }
   EXPECT_TRUE(titleAsSection);
@@ -59,17 +59,17 @@ TEST_F(TestRequirementsView, TheUmbrellaOfARequirement) {
 }
 
 TEST_F(TestRequirementsView, ThePackageTreeWithoutDesign) {
-  const auto doc = diagram("REQ_Iris");
+  const auto doc = diagram("REQ_Workshop");
   EXPECT_EQ(count(doc, "classifier", "class"), 0);  // show: verifications leaves design out
   EXPECT_GE(count(doc, "classifier", "requirement"), 7);
   EXPECT_GE(count(doc, "classifier", "constraint"), 2);
 }
 
 TEST_F(TestRequirementsView, AClassDiagramHangsItsArtefactsAsANote) {
-  const auto doc = diagram("CL_Projection");
+  const auto doc = diagram("CL_Bench");
   bool note = false;
   for (const auto& n : doc["nodes"]) {
-    if (n["kind"] == "note" && n["id"] == "iris@projection::Projection::artefacts") {
+    if (n["kind"] == "note" && n["id"] == "workshop@repairs::Bench::artefacts") {
       const std::string label = n["label"];
       note = label.find("REQ-00001-2") != std::string::npos && label.find("CST-00002-1") != std::string::npos;
     }

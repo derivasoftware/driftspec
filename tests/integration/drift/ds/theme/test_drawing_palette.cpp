@@ -57,7 +57,7 @@ TEST(TestDrawingPalette, ItsDrawingsCarryThePinnedStyleSheetsAndBadges) {
 }
 
 /// A drawing opened on its own, or used as an image, is the document itself: no element is above it. Each dark rule of its
-/// stylesheet names it as the root too, so it follows a dark reader as a drawing inside a page does (DS-861, DIA-11).
+/// stylesheet names it as the root too, so it follows a dark reader as a drawing inside a page does (DS-861).
 TEST(TestDrawingPalette, ADrawingThatIsTheWholeDocumentTakesTheDarkPalette) {
   const drift::ds::theme::DrawingPalette palette;
   const std::string sheet = drift::core::theme::SvgStyleSheet().write(drift::core::theme::Theme{palette.palette()});

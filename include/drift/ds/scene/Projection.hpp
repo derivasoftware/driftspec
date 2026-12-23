@@ -80,7 +80,7 @@ class Projection {
   const std::vector<const model::Entity*>& children(const std::string& scope) const;
   drift::core::scene::Node& node(const std::string& id, const std::string& kind, const std::string& parent, const std::string& label,
                                  const std::string& stereotype, const std::string& vis, const std::string& linkedFrom);
-  /// What a box says it is: abstract is derived by the checker (R14), never written.
+  /// What a box says it is: abstract is derived by the checker, never written.
   std::string stereotypeOf(const model::Entity& e) const;
   /// A box of a size with nothing arranged in it yet.
   static drift::core::layout::Frame leaf(const std::string& id, double w, double h);

@@ -23,7 +23,7 @@ TEST_F(TestSyntaxHint, TheTopOfAFileTakesPackagesAndDiagramsAndNoImport) {
   EXPECT_EQ(hint("class Cart {", "at the top of the file"), hint("pakage shop {", "at the top of the file"));
 }
 
-TEST_F(TestSyntaxHint, AStrayBraceOrALoneWordAtTheTopOfAFileHasNoHint) {  // review of !563
+TEST_F(TestSyntaxHint, AStrayBraceOrALoneWordAtTheTopOfAFileHasNoHint) {
   EXPECT_EQ(hint("}", "at the top of the file"), "");
   EXPECT_EQ(hint("foo", "at the top of the file"), "");
 }

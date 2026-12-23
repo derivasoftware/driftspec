@@ -95,7 +95,7 @@ class Api {
                   bind::Fragments* fragments) const;
   /// The block a file leaves open, read from its indentation (CST-00007-1, DS-304, DS-477).
   static Unclosed unclosedBlock(const std::string& text);
-  /// The most blocks a file may nest, one inside the other (the Owner, 2026-12-04); our own files nest 8 at most.
+  /// The most blocks a file may nest, one inside the other; our own files nest 8 at most.
   static constexpr int kDeepest = 400;
   /// The line where a file nests deeper than that, 0 when it does not (REQ-00785-1).
   static int tooDeepAt(const drift::core::parse::ParsedFile& file);

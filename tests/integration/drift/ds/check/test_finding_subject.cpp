@@ -67,7 +67,7 @@ TEST_F(TestFindingSubject, TheExportWritesTheSubjectAsTheReportDoes) {
   EXPECT_EQ(subjectOf(model["findings"], "E-SYNTAX"), "<none>");
 }
 
-/// Every check names the entity its finding is about (DS-478, phase b of DS-426): a workspace that breaks one thing
+/// Every check names the entity its finding is about (DS-478, DS-426): a workspace that breaks one thing
 /// of each check, and every finding but one about a file or a word names an entity the model declares.
 TEST(TestFindingSubjects, EveryCheckNamesTheEntityItsFindingIsAbout) {
   const drift::ds::model::Metamodel metamodel;

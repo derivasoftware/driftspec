@@ -23,7 +23,7 @@ module ds {
         calls of the events, and the fields' lists for how they are joined. A function of the module would be a
         responsibility no class names.
       rationale:
-        Owner, 2026-11-24 (DS-366, DS-367): every module has its architecture decisions and patterns, and its rules
+        DS-366, DS-367: every module has its architecture decisions and patterns, and its rules
         check that they hold; a free function means a responsibility is missing.
       verification VER-00204-1 {
         status: approved
@@ -44,7 +44,7 @@ module ds {
         A machine and its table are read from what the model keeps, for the checks that hold its rules and calls and
         for the drawing of it. The machine asks the model its questions and calls none of what changes it.
       rationale:
-        Owner, 2026-11-24 (DS-366, DS-367): the check and the drawing read the same machine; a reader that changed
+        DS-366, DS-367: the check and the drawing read the same machine; a reader that changed
         the model would change what the next one sees.
       verification VER-00205-1 {
         status: approved

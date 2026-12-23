@@ -148,7 +148,7 @@ std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& s
   // what it takes and where each call goes on: the one walk of a behaviour (DS-130)
   std::vector<query::Taken> steps = query::Walker(model_).steps(seq.id, path, whole ? nullptr : &kept);
   const model::SequenceTree tree(model_, seq.id);  // the frame around each step, where an alt's else begins (DS-172)
-  // the path of a handler draws its handler, and stops its attempt at the step that fails, when the model knows one (DIA-03)
+  // the path of a handler draws its handler, and stops its attempt at the step that fails, when the model knows one
   std::map<std::string, std::string> failing;  // step -> the failure it ends with on this path
   if (!whole) failing = failureOn(tree, steps, kept);
   auto drawn = [&](const std::string& frame) { return whole || kept.count(frame); };
@@ -250,7 +250,7 @@ std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& s
       while (!frame.empty() && !drawn(frame)) frame = tree.frameOf(frame);
       const std::string fails = m->field("fails");  // a path that ends failing is drawn wherever it ends (DS-187)
       // the last return: the arrow back tells it. One of an expanded call whose branches have drawn theirs is drawn as they
-      // are, since an arrow back that named it would read as the answer whatever the branch (DIA-02)
+      // are, since an arrow back that named it would read as the answer whatever the branch
       const bool last = frame.empty() && fails.empty();
       const bool asBranch = last && branched && stack.size() > 1 && !m->field("result").empty();
       if (last && !branched) given = m->field("result");
@@ -334,7 +334,7 @@ std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& s
       title += (title.empty() ? "" : "\n") + std::string(goesOn ? "expanded below: " : "expands to: ") + model_.find(expands)->name;
       if (!goesOn) edge.href = "#" + expands;  // a page that also shows the child lands on it
     }
-    // a callee expanded at an earlier call is not drawn again: the call says so (DIA-08), and the drawing grows with
+    // a callee expanded at an earlier call is not drawn again: the call says so, and the drawing grows with
     // the calls, not with their copies
     const auto seen = goesOn ? expanded_.find(model::Identity(expands).withScenario(followed(taken)).text()) : expanded_.end();
     const bool again = seen != expanded_.end();
@@ -369,7 +369,7 @@ std::string SequenceBuilder::emit(const model::Entity& seq, const std::string& s
     if (!result.empty()) {
       drift::core::render::IrEdge answer = drift::core::render::IrEdge::between(target, from, "message");
       answer.order = order++;
-      // the caller's name for it and, of a call drawn expanded, what the path returns (DIA-02)
+      // the caller's name for it and, of a call drawn expanded, what the path returns
       answer.label = failed != failing.end() || returned.empty() || returned == result ? result : result + " = " + returned;
       answer.dashed = true;
       edges.push_back(answer);

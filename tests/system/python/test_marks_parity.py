@@ -1,4 +1,4 @@
-"""ds's metamodel marks equal its own domain's (DS-1098, the Owner's decision 3 of 2026-12-11; DS-1190).
+"""ds's metamodel marks equal its own domain's (DS-1098, DS-1190).
 
 The driftspec domain (domains/driftspec, ds's own since DS-1190) marks the relations ds makes from what is written
 (derived) and the kinds that know their children by their place (ordered). tools/regenerate.py writes those marks as

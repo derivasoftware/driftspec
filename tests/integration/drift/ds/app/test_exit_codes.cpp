@@ -98,7 +98,7 @@ TEST_F(TestExitCodes, TheHelpOfACommandThatTakesJobsNamesItsDefaultAndItsBound) 
   }
 }
 
-TEST_F(TestExitCodes, AWordThatIsNoCommandIsSaidWithTheCommands) {  // DS-859, LANG-06
+TEST_F(TestExitCodes, AWordThatIsNoCommandIsSaidWithTheCommands) {  // DS-859
   const Ran ran = run({"ds", "chekc", "."});
   EXPECT_EQ(ran.code, 2);
   EXPECT_EQ(ran.err.rfind("ds: chekc is not a command; the commands are ", 0), 0u) << ran.err;
@@ -198,7 +198,7 @@ TEST_F(TestExitCodes, ADocumentIsWrittenToTheFileOutputNames) {
   EXPECT_EQ(written, run({"ds", "render", hola, "-f", "json"}).out);
 }
 
-// DIA-13 (REQ-00763-1): the SVG named each file as the workspace was given, so an absolute path left the machine in it.
+// REQ-00763-1: the SVG named each file as the workspace was given, so an absolute path left the machine in it.
 TEST_F(ExitCodes, ADrawingNamesItsFilesFromTheWorkspace) {
   const auto dir = root / "shop";
   std::filesystem::create_directories(dir / "inner");
@@ -228,7 +228,7 @@ TEST_F(ExitCodes, ADrawingNamesItsFilesFromTheWorkspace) {
   std::filesystem::current_path(cwd);
 }
 
-// DIA-17, DS-778 (REQ-00760-1): each was drawn empty, exit code 0 and no word.
+// DS-778 (REQ-00760-1): each was drawn empty, exit code 0 and no word.
 TEST_F(ExitCodes, AnEmptyDrawingSaysSoAndEndsWell) {
   const auto dir = root / "nothing";
   std::filesystem::create_directories(dir);
@@ -271,7 +271,7 @@ TEST_F(ExitCodes, AnEmptyDrawingSaysSoAndEndsWell) {
   }
 }
 
-// DIA-17 (REQ-00762-1): a misspelled kind was drawn as classes and no word.
+// REQ-00762-1: a misspelled kind was drawn as classes and no word.
 TEST_F(ExitCodes, AKindThatIsNoneIsSaidAndDrawnAsClasses) {
   const auto dir = root / "kinds";
   std::filesystem::create_directories(dir);

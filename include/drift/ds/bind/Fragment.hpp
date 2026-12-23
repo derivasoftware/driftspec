@@ -24,7 +24,7 @@ namespace bind {
 /// found, writes the same: the binders are deterministic and read the model only through the bind context, which
 /// records here. So the fragment is written again in place of binding the file, and the model ends as the single pass
 /// leaves it, up to one assumption: an entity found is kept as its 64-bit fingerprint, so two that differ but share it
-/// would be taken for the same (code-f3, 2026-12-18: accidental, about 1e-13 over a whole history). The file itself is
+/// would be taken for the same (accidental, about 1e-13 over a whole history). The file itself is
 /// compared exactly: a workspace keeps a file's parsed tree exactly while its text is byte for byte the same.
 ///
 /// It holds its own values, never the model's: what repeats as names in the run's store, the rest as text.

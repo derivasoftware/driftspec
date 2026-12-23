@@ -1,4 +1,4 @@
-// A box reopens only its own kind (DS-615, audit SIN-05): a module reopens a module and a package a package; a
+// A box reopens only its own kind (DS-615): a module reopens a module and a package a package; a
 // package, a module and an interface of one name are two declarations of one identity, never one box.
 
 package boxes {

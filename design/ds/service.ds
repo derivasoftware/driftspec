@@ -21,7 +21,7 @@ module ds {
       DescriptionFactory, and returns one of the outcomes its UC declares; the outcomes that happen before a model
       exists (bad-usage, no-workspace) are the door's. UseCaseFactory is the one place naming a use case. What a
       use case describes is byte for byte what its door writes of the same document.
-    rationale: Owner, 2026-11-24 (DS-406, the service layer; sketch proposal-service v4); code-62, 2026-11-25 (DS-407, D1 needs reads the bound model and the request, D2 the door's outcomes stay at the door, D3 the text forms join after DS-399).
+    rationale: DS-406: the service layer. DS-407: needs reads the bound model and the request, the door's outcomes stay at the door, and the text forms join after DS-399.
     tags: service, use-cases
     verification VER-00281-1 {
       status: approved
@@ -53,9 +53,9 @@ module ds {
       can. A format that is none of these fails NotImplemented. What see-design writes is byte for byte what the
       door wrote of the same diagram, page and IR.
     rationale:
-      DS-474 (from DS-409's CLI half, agreed with code-62, 2026-11-25): the command line still drew svg, text
+      DS-474 (from DS-409's CLI half): the command line still drew svg, text
       and the IR at the door, over the workspace's model, and read the viewer's focus and DS-433's unread files
-      there too. Coordinator, 2026-11-25: the drawings reach the sink as a verbatim text, a bridge until DS-463
+      there too. The drawings reach the sink as a verbatim text, a bridge until DS-463
       describes a figure as marks; the unread-file check runs only when the request asks it whole, so an
       editor's preview of a diagram whose file is broken mid-edit still draws, as it always did.
     tags: service, use-cases, render
@@ -129,7 +129,7 @@ module ds {
   }
 
   // how each operation is handled: by its use case's class. The outcomes that happen before a model exists (bad-usage,
-  // no-workspace) are the door's (DS-407, D2) and are handled where the door is (DS-409)
+  // no-workspace) are the door's (DS-407) and are handled where the door is (DS-409)
   sequence check-design::report {
     local checks: service::CheckDesign
     -> checks.report(model) -> report
@@ -210,7 +210,7 @@ module ds {
       @refines REQ-00261-1
       title: ds render shall say on stderr that a diagram's kind is none the language has, and draw it as classes
       rationale:
-        A misspelled kind was drawn as a class diagram with no word (DIA-17, DS-848).
+        A misspelled kind was drawn as a class diagram with no word (DS-848).
       verification VER-00762-1 {
         status: approved
         title: An integration test confirms ds render says a kind is none, ends well, and says nothing of a kind there is
@@ -231,8 +231,8 @@ module ds {
         door translates the outcome and the failures to its own convention (DS-409), so a new door, or a change to
         one, changes no use case.
       rationale:
-        Owner, 2026-11-24 (DS-406): a service layer of use cases, the doors thin adapters over it. DS-476 (DS-410a),
-        2026-11-25: the decision as a rule, which today's design keeps.
+        DS-406: a service layer of use cases, the doors thin adapters over it. DS-476:
+        said as a rule, so the design is held to it.
       tags: architecture, service
       verification VER-00237-1 {
         status: approved
@@ -257,8 +257,8 @@ module ds {
         interfaces name the class that handles each operation: that is the trace from the UC to its class, not a
         use of it.
       rationale:
-        Owner, 2026-11-24 (DS-406): UseCaseFactory is the one place naming the use cases. DS-476 (DS-410a),
-        2026-11-25: tried on a copy, the convention of the families told a Workspace and a Browser that named a use
+        DS-406: UseCaseFactory is the one place naming the use cases. DS-476:
+        tried on a copy, the convention of the families told a Workspace and a Browser that named a use
         case and left a use case that held another untold, so the service adds the rule its siblings need, as bind,
         check and render do.
       tags: architecture, service, conventions

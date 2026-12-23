@@ -1,6 +1,6 @@
 // The consumer's file: what the language requirements refine in the system of
 // driftspec. language.ds knows nothing of this; another consumer brings its own
-// wiring and takes it away (extension blocks, 2026-10-26).
+// wiring and takes it away (extension blocks).
 
 package driftspec@ds {
   requirement REQ-00012-1 {

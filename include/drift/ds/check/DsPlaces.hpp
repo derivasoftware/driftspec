@@ -11,7 +11,7 @@ namespace drift {
 namespace ds {
 namespace check {
 
-/// Where DriftSpec read an entity, lent to the core's rule engine (DS-1201 T4-0): the place its model keeps, absolute
+/// Where DriftSpec read an entity, lent to the core's rule engine (DS-1201): the place its model keeps, absolute
 /// and with its end.
 class DsPlaces : public drift::core::rules::IPlaces {
  public:

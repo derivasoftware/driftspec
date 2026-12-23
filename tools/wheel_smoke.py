@@ -1,4 +1,4 @@
-"""An outsider's smoke test of an installed DriftSpec (RELEASE-0.3.md §4, §5).
+"""An outsider's smoke test of an installed DriftSpec.
 
 Run with the Python of a fresh venv where only the wheel (with [lsp], and [typed] or not) is installed, from any folder:
     python wheel_smoke.py <examples folder> [expected version | --version-of <pyproject.toml>]

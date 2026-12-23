@@ -9,7 +9,7 @@
 
 namespace {
 
-/// What an expanded call returns is drawn (DIA-02): in its reply, or in its body when a branch has an answer of its own.
+/// What an expanded call returns is drawn: in its reply, or in its body when a branch has an answer of its own.
 class TestExpandedAnswer : public ::testing::Test {
  protected:
   std::vector<std::string> labels(const std::string& asked, const std::string& depth = "*") const {

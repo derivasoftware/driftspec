@@ -21,7 +21,7 @@ namespace ds {
 namespace check {
 
 /// Evaluates the structural rules over the model (REQ-00096-1): Datalog with stratified negation over a finite model,
-/// so every rule is decided. The core's evaluator decides them (DS-1201 T4-2): ds lends it the model as facts, its
+/// so every rule is decided. The core's evaluator decides them (DS-1201): ds lends it the model as facts, its
 /// language, names, places and checks through the core's seams, and its formulas as the model keeps them, and is
 /// handed back the breaches, the tables and the restated formulas, which it writes into the model.
 class Evaluator {
@@ -38,13 +38,13 @@ class Evaluator {
 
  private:
   Facts facts_;
-  /// DriftSpec's language, names, places, checks and output, lent through the core rule engine's seams (DS-1201 T4-0)
+  /// DriftSpec's language, names, places, checks and output, lent through the core rule engine's seams (DS-1201)
   std::unique_ptr<const drift::core::rules::IDomain> domain_;
   std::unique_ptr<const drift::core::rules::INames> names_;
   std::unique_ptr<const drift::core::rules::IPlaces> places_;
   drift::core::rules::Checks<model::Code> checks_;
   std::unique_ptr<drift::core::rules::IOutput> output_;
-  drift::core::rules::Evaluator<Facts, model::Code> evaluator_;  ///< the core's (DS-1201 T4-2)
+  drift::core::rules::Evaluator<Facts, model::Code> evaluator_;  ///< the core's (DS-1201)
 };
 
 }  // namespace check

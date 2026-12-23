@@ -48,8 +48,7 @@ package driftspec {
       link to an artefact names a revision; nesting gives the relation
       (a requirement in a requirement refines it, a verification in a
       requirement verifies it) and annotations add relations from elsewhere:
-      a package (an HLD box) and a class realise a requirement the same way
-      (revision 2, decided 2026-10-26).
+      a package (an HLD box) and a class realise a requirement the same way.
     rationale:
       The design and the artefacts about it belong to one model: a box or a
       class realises a requirement, a constraint binds it, a verification proves it.
@@ -102,7 +101,7 @@ package driftspec {
       moves while a reader zooms. It comes in two variants, with every member
       and with public members only, and as JSON from the command line.
     rationale:
-      Owner, 2026-11-05 (DS-67): one diagram of the whole model, information
+      DS-67: one diagram of the whole model, information
       shown on demand, instead of many diagrams drawn apart. Depth is the
       level of abstraction; the scene is what makes it possible.
     tags: render, scene
@@ -115,7 +114,7 @@ package driftspec {
       pip install driftspec puts the ds command in the environment's scripts, next to the package,
       driftspec-lsp and driftspec-live: one installation gives every way of using the engine,
       without a compiler on the reader's side once the release ships built wheels.
-    rationale: Owner, 2026-11-18 (DS-303): the command line was only to be had by building it with CMake.
+    rationale: DS-303: the command line was only to be had by building it with CMake.
     tags: python, cli, release
   }
 
@@ -128,9 +127,9 @@ package driftspec {
       it; draw a diagram; write the viewer. One native module serves every Python from 3.10
       on, and it speaks the JSON of the command line, so a tool sees one contract.
     rationale:
-      Owner, 2026-11-06 (DS-84): argos reads DriftSpec designs through a plugin that ran the
-      binary and parsed its output; a dependency with a pinned version replaces the search for
-      a binary on the PATH, and a language server needs the engine at hand.
+      DS-84: a host that read DriftSpec designs ran the binary and parsed its output; a
+      dependency with a pinned version replaces the search for a binary on the PATH, and a
+      language server needs the engine at hand.
     tags: python, api
   }
 
@@ -144,7 +143,7 @@ package driftspec {
       grammar takes and the names the model declares, and draws the entity or the diagram
       under the cursor, as text or in the viewer.
     rationale:
-      Owner, 2026-11-06 (DS-85): a server in Python on the Python face; the engine stays C++.
+      DS-85: a server in Python on the Python face; the engine stays C++.
     tags: lsp, editor
   }
 
@@ -158,8 +157,8 @@ package driftspec {
       puts notes on them; the reader's selection reaches the one who writes. The same contract serves
       a browser page and an editor's panel, and an agent through MCP.
     rationale:
-      Owner, 2026-11-07 (DS-95, DS-97): DriftSpec as the medium in which a person and an agent talk
-      about a design and watch it change; tried end to end in a spike before consolidating.
+      DS-95, DS-97: DriftSpec as the medium in which a person and an agent talk about a design
+      and watch it change.
     tags: live, viewer, mcp
   }
 
@@ -176,11 +175,11 @@ package driftspec {
     rationale:
       The command line was there and nothing asked for it: the use cases say what goes in and what
       comes out, the operations of the cli interface say how each is typed, and no requirement said
-      that a command exists and owns the arguments and the exits (found by argos as diagrams with no
+      that a command exists and owns the arguments and the exits (its diagrams had no
       requirement, DS-137). It is the owner of the app module in the sense of bottom-up ownership:
       why the module exists; what it does are the use cases, which hang from the requirements they
       serve.
-      Revision 2: ds diff left the tool before its first release (Owner, 2026-11-18, DS-277).
+      Revision 2: ds diff left the tool before its first release (DS-277).
     tags: cli, app
   }
 
@@ -197,9 +196,8 @@ package driftspec {
       stuck, and starts again whenever it is chosen. Each lesson is a test too: replayed with its
       solutions, it ends with a clean model.
     rationale:
-      Owner, 2026-11-15 (DS-201): the way into DriftSpec for a person who has never seen it, and the
-      place to review the syntax by writing the tutorial from the bottom up. Designed in the spike
-      spike/wasm-playground and consolidated in DS-202, DS-203 and DS-204.
+      DS-201: the way into DriftSpec for a person who has never seen it, and the place to review the
+      syntax by writing the tutorial from the bottom up (DS-202, DS-203 and DS-204).
     tags: playground, browser, tutorial
   }
 
@@ -215,10 +213,10 @@ package driftspec {
       command's help repeats. The manual is generated from the metamodel and
       held to the engine, so it cannot drift from the language.
     rationale:
-      Owner, 2026-11-06, like argos: a newcomer agent with only the binary
-      understood what ds does (7/10) but could not write a design without
-      guessing its syntax (3/10, some 35 attempts); the metamodel named every
-      kind and field but not how any of them is written.
+      A newcomer with only the binary understood what ds does (7/10) but
+      could not write a design without guessing its syntax (3/10, some 35
+      attempts); the metamodel named every kind and field but not how any of
+      them is written.
     tags: manual, cli, language
   }
 
@@ -258,7 +256,7 @@ package driftspec {
       package holds packages, written nested or reopened by its full path,
       every level adding its name with @, so that one workspace models one
       system of several packages and the level of an artefact follows from
-      where it is declared (revision 2, decided 2026-10-26); a
+      where it is declared; a
       module is a namespace and opens the white box; classes, data classes
       and enumerations carry attributes and methods with visibility,
       modifiers and types; an attribute owns, references or shares what it
@@ -336,7 +334,7 @@ package driftspec {
       grammar's manifest says MIT. The wheel and the site carry the three files, and so does every
       binary a release attaches.
     rationale:
-      Owner, 2026-11-18 (DS-287): Apache 2.0 for its patent grant and its trademark clause, MIT for
+      DS-287: Apache 2.0 for its patent grant and its trademark clause, MIT for
       the grammar as is the custom of the ecosystem, held by the company.
     tags: release, licence
   }
@@ -351,8 +349,8 @@ package driftspec {
       licence text, and the Emscripten runtime the WebAssembly engine is made with; it goes in the
       wheel and in the site, and with every binary a release attaches.
     rationale:
-      Owner, 2026-11-18 (DS-284), audit for the first release: tree-sitter, nlohmann json and miniz
-      (MIT) and CLI11 (BSD-3-Clause) ask that their notice go with any copy.
+      DS-284: tree-sitter, nlohmann json and miniz (MIT) and CLI11 (BSD-3-Clause)
+      ask that their notice go with any copy.
     tags: release, licence
   }
 

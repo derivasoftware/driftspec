@@ -135,7 +135,7 @@ jobs:
           path: driftspec-site.zip
 
   # each wheel and each ds archive just built is installed on a clean runner and driven as an outsider would, with
-  # the examples taken from the sdist, not the checkout (DS-915, w2:pS's smoke)
+  # the examples taken from the sdist, not the checkout (DS-915)
   smoke:
     name: smoke · ${{ matrix.os }} · py${{ matrix.python }}
     needs: [wheels, sdist, ds]

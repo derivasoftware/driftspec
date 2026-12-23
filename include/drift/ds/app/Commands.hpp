@@ -62,7 +62,7 @@ class ExportCommand : public ICommand {
 /// of one design, each checked whole. match: which entity of the first is which of the second, as driftcore's ladder
 /// pairs them with ds's hints, each pair with what found it. changes: what changed from the first to the second, read
 /// through those pairs, with W-REVISION-STALE on an approved artefact changed under its revision. Indented JSON. ds reads folders only; the
-/// caller hands the versions (a git worktree or archive), as the Owner decided for every drift tool (decision 4).
+/// caller hands the versions (a git worktree or archive), as with every drift tool.
 class DeltaCommand : public ICommand {
  public:
   explicit DeltaCommand(const model::Metamodel& metamodel) : metamodel_(metamodel) {}

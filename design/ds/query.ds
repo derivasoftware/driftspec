@@ -49,7 +49,7 @@ module ds {
         filter's; an entity written as an answer is the query's. A function of the module would be a responsibility
         no class names.
       rationale:
-        Owner, 2026-11-24 (DS-366, DS-385): every module has its architecture decisions and patterns, and its rules
+        DS-366, DS-385: every module has its architecture decisions and patterns, and its rules
         check that they hold; a free function means a responsibility is missing.
       verification VER-00220-1 {
         status: approved
@@ -70,7 +70,7 @@ module ds {
         A question is answered by identity from the model; no behaviour of a class of the query names a type of the
         renderer. What a diagram shows is asked of the query by the renderer, never the other way.
       rationale:
-        Audit MET-06 (DS-633, 2026-11-28): the rule query-draws-nothing answered to REQ-00003-2, which is about
+        DS-633: the rule query-draws-nothing answered to REQ-00003-2, which is about
         answering by identity, not about which way the query and the renderer depend.
       verification VER-00391-1 {
         status: approved
@@ -91,7 +91,7 @@ module ds {
         Query asks the filter of a diagram what it takes through IFilter; which filter a diagram has is FilterFactory's
         to say. An engine that named one filter would change with every kind of diagram.
       rationale:
-        Audit MET-06 (DS-633, 2026-11-28): the rule query-knows-no-filter answered to REQ-00003-2, which is about
+        DS-633: the rule query-knows-no-filter answered to REQ-00003-2, which is about
         answering by identity, not about how the engine reaches its filters.
       verification VER-00389-1 {
         status: approved
@@ -114,7 +114,7 @@ module ds {
         fewer, or is written in types more than three times. A template's own parameters, and a receiver the sequence
         makes (a local, or the result of an earlier call), are not listed. It is an answer, never a finding: a name the design
         does not declare is the code's, and its absence says nothing.
-      rationale: Independent analysis before 0.3, LANG-03 (DS-831): a misspelt name stayed text, and nothing told it from a name of the code.
+      rationale: DS-831: a misspelt name stayed text, and nothing told it from a name of the code.
       tags: query
       verification VER-00786-1 {
         status: approved
@@ -171,7 +171,7 @@ module ds {
         coverage of an identity are those that lie on the entity or on anything it holds, and the coverage
         also those that name it. A file is asked by the end of its path, with '/' or '\\' between its folders, as
         Windows writes one. Every answer to a subject a question takes is as before.
-      rationale: Owner's coordinator, 2026-11-24 (DS-436, D1 exit 1, D2 widen; D3 the include syntax for entities, DS-444): a wrong subject printed nothing with exit 0, which reads as "it has none"; a first-time user asked coverage shop@sales@cart and coverage of a file and got nothing.
+      rationale: DS-436, DS-444: a wrong subject printed nothing with exit 0, which reads as "it has none"; a first-time user asked coverage shop@sales@cart and coverage of a file and got nothing.
       tags: query, cli
       verification VER-00280-1 {
         status: approved
@@ -295,10 +295,10 @@ module ds {
     // one pattern of a diagram's include or exclude, read once: one reading for every kind of diagram (DS-212). An
     // identity; a prefix with * over the identity or the scope (p@m::* is the module p@m and everything in it); a
     // module named as such; a template written without its arity. Taking an entity builds no text (DS-385)
-    class ModelPattern {                     // a pattern read by the core's query::Pattern, its candidates through the model's indexes (DS-1202 slice 2)
+    class ModelPattern {                     // a pattern read by the core's query::Pattern, its candidates through the model's indexes (DS-1202)
       @requirement REQ-00116-1
       @requirement REQ-00200-1
-      - owns pattern_: driftcore@drift@core::query::Pattern   // the core's reading: identity, prefix, container, template (T5)
+      - owns pattern_: driftcore@drift@core::query::Pattern   // the core's reading: identity, prefix, container, template
       + ModelPattern(model: model::Model, text: std::string)
       + takes(entity: model::Entity) -> bool
       + candidates(model: model::Model) -> std::vector<const model::Entity*>   // what it may take, through the indexes (DS-931)
@@ -340,14 +340,14 @@ module ds {
 
     // a behaviour a sequence diagram takes, and the scenario it follows (* for every branch)
     dataclass Behaviour {
-      @requirement REQ-00049-4
+      @requirement REQ-00049-5
       + refs sequence: model::Entity
       + path: std::string
     }
 
     // the behaviours its patterns name (a subject, a scenario, a prefix) and who takes part in them
     class SequenceFilter : IFilter {
-      @requirement REQ-00049-4
+      @requirement REQ-00049-5
       @requirement REQ-00056-1
       @requirement REQ-00129-1
       - refs metamodel_: model::Metamodel     // the language its cut is read in (DS-351)
@@ -373,7 +373,7 @@ module ds {
 
     // one call a behaviour makes, as its sequence writes it (DS-674)
     dataclass Call {
-      @requirement REQ-00340-2
+      @requirement REQ-00340-3
       + message: std::string
       + callee: std::string                 // "" when the design declares none
       + through: std::string                // the parameter it is made through; "" for a direct call
@@ -386,7 +386,7 @@ module ds {
 
     // a declared function a call hands in as an argument, and the callee's parameter it goes to (DS-691)
     dataclass Handed {
-      @requirement REQ-00340-2
+      @requirement REQ-00340-3
       + function: std::string
       + parameter: std::string
     }
@@ -401,7 +401,7 @@ module ds {
 
     // what a subject's behaviours call, every scenario, in the order written (DS-674)
     class Calls {
-      @requirement REQ-00340-2
+      @requirement REQ-00340-3
       @requirement REQ-00341-2
       - refs model_: model::Model
       - many of_: std::map<std::string, std::vector<Call>>          // of(), by subject, once asked (DS-926)
@@ -422,7 +422,7 @@ module ds {
 
     // the functions its patterns take and what they call (DS-674)
     class CallsFilter : IFilter {
-      @requirement REQ-00340-2
+      @requirement REQ-00340-3
       - include_: std::vector<std::string>
       + CallsFilter(include: std::vector<std::string>)
       + select(model: model::Model) -> std::set<std::string>
@@ -569,7 +569,7 @@ module ds {
     // the ways through the behaviours of one model (DS-185)
     class Walker {
       @requirement REQ-00073-2
-      @requirement REQ-00049-4
+      @requirement REQ-00049-5
       - refs model_: model::Model
       + Walker(model: model::Model)
       // the messages a behaviour takes along a scenario, each with where it goes on: the one place that says it

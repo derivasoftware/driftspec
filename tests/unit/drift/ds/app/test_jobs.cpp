@@ -6,7 +6,7 @@ namespace {
 
 using drift::ds::app::Jobs;
 
-/// -j and --jobs take a whole number, 1 or more, and say so in words (DS-859, LANG-06).
+/// -j and --jobs take a whole number, 1 or more, and say so in words (DS-859).
 TEST(TestJobs, AWholeNumberOfOneOrMoreIsTaken) {
   EXPECT_EQ(Jobs::why("1"), "");
   EXPECT_EQ(Jobs::why("16"), "");

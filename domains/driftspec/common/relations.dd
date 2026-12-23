@@ -1,11 +1,10 @@
 // DriftSpec's relation rows (RelationSpec), in the table's order: a meaning and the kinds each end takes, in order;
 // the refs on the kinds say who carries each. contains is derived from the contains refs.
-// Each relation names its base in the core's relation table (DS-1203 MR 2b, the family's REQ-01682-1): traces, of or
+// Each relation names its base in the core's relation table (DS-1203, the family's REQ-01682-1): traces, of or
 // shows where one fits (about leaves an artefact, so traces, as common.lifecycle's ref about says); the rest the plain
 // root relation. satisfies and constrained-by stay under the root: they run from a design entity to an artefact,
-// reversed against traces (no reversed ends, code-f3's Q-B). Whether some of the root's share a base (depends), what
-// contains and the refs' depends become, and exercised-by's base are the Owner's open items. The refs' own bases are
-// unchanged.
+// reversed against traces, and a relation has no reversed ends. Open: whether some of the root's share a base
+// (depends), what contains and the refs' depends become, and exercised-by's base. The refs' own bases are unchanged.
 domain driftspec {
   module common {
     relation contains : relation "the parent holds the child"

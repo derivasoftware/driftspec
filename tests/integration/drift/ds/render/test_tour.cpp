@@ -128,7 +128,7 @@ TEST_F(TestTour, TheSequencePartIsTheSequenceDiagramOfTheSameFields) {
 
 TEST_F(TestTour, OnACutATourStopsAtTheEdgeOfItsOwnBox) {
   // a call into another closed box is drawn, and says what it expands to, but is not followed: what that box does
-  // inside, and whom it calls, belongs to a tour of its own (Owner 2026-12-08, DS-944)
+  // inside, and whom it calls, belongs to a tour of its own (DS-944)
   for (const char* name : {"TOUR_Modules", "TOUR_Packages"}) {
     const auto tour = nlohmann::json::parse(ir(detail, name));
     bool sell = false;

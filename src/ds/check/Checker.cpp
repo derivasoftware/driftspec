@@ -36,7 +36,7 @@ void Checker::run(const bind::Notes& notes) {
   model::Model& model = context_.model();
   for (const auto& key : order())
     for (const auto& f : steps_.at(key)->run()) model.report(f);  // in the order the steps run
-  model.cover();  // what is not yet written is no finding (Owner, 2026-11-15; DS-216): the model keeps it apart
+  model.cover();  // what is not yet written is no finding (DS-216): the model keeps it apart
 }
 
 std::unique_ptr<IChecker> CheckerFactory::make(model::Model& model, const model::Metamodel& metamodel, const Selection& selection) {

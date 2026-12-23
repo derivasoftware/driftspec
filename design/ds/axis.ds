@@ -1,5 +1,5 @@
-// LLD of the axis namespace (drift::ds::axis): the abstraction axis of a design (vision 2b.5, epic
-// DS-205). Containment is the axis; a cut is a flat layer through it. This namespace says what a
+// LLD of the axis namespace (drift::ds::axis): the abstraction axis of a design
+// (DS-205). Containment is the axis; a cut is a flat layer through it. This namespace says what a
 // diagram's cut is and what stands for each entity on it, once, for everything that reads a
 // design at a cut: the query that says what a diagram shows, the drawing of it, and the check
 // that holds a scenario written between boxes to the behaviour below it. Not its jobs:
@@ -21,7 +21,7 @@ module ds {
         What a cut is, what stands for an id on it, how a box is lifted and how a relation reads once lifted are the
         Cut's. A function of the module would be a responsibility no class names.
       rationale:
-        Owner, 2026-11-24 (DS-366, DS-367): every module has its architecture decisions and patterns, and its rules
+        DS-366, DS-367: every module has its architecture decisions and patterns, and its rules
         check that they hold; a free function means a responsibility is missing.
       verification VER-00200-1 {
         status: approved
@@ -42,7 +42,7 @@ module ds {
         A cut is computed from what the model keeps and the diagram writes, and read by the query, the drawing and
         the check alike. The axis asks the model its questions and calls none of what changes it.
       rationale:
-        Owner, 2026-11-24 (DS-366, DS-367): everything that reads a design at a cut reads the same cut; an axis that
+        DS-366, DS-367: everything that reads a design at a cut reads the same cut; an axis that
         changed the model would change what the next reader sees.
       verification VER-00201-1 {
         status: approved

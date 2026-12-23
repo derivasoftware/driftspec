@@ -13,7 +13,7 @@ namespace drift {
 namespace ds {
 namespace bind {
 
-/// A deployment (DS-894 D1, DS-950): what is built and shipped, a box qualified where it is written, as a module is. Its
+/// A deployment (DS-894, DS-950): what is built and shipped, a box qualified where it is written, as a module is. Its
 /// kind and version are fields; the modules and deployments nested in it are its own (their home), and @contains holds
 /// one declared elsewhere, which keeps its home there (a capture).
 class DeploymentBinder : public INodeBinder {

@@ -55,7 +55,7 @@ void MemberBinder::bind(TSNode m, const BindContext& ctx, const model::Entity& c
     signatures_.bind(m, ctx, member, scope, own);
   } else {
     const std::string ownership = ctx.reader.fieldText(m, Field::ownership);
-    const std::string relation = ownership.empty() ? "owns" : ownership;  // owns by default (R16)
+    const std::string relation = ownership.empty() ? "owns" : ownership;  // owns by default
     member.flags.push_back(relation);
     // the multiplicity is written, never read from the type: many is *, optional is 0..1 (DS-18). One ownership
     // and one multiplicity at most: two of either say two things at once, and the first written is kept

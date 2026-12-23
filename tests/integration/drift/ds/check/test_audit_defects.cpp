@@ -13,7 +13,7 @@
 
 namespace {
 
-/// Six small defects the model audit of 2026-11 found (DS-224), each held to the requirement that owns it.
+/// Six small defects (DS-224), each held to the requirement that owns it.
 class TestAuditDefects : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
@@ -125,7 +125,7 @@ TEST_F(TestAuditDefects, AnAttributeThatOwnsAnInterfaceIsToldToWriteRefs) {
   EXPECT_NE(kind[0].find("write - refs api"), std::string::npos);
 }
 
-// SIN-19 (DS-619): a star selects many, in a diagram or a rule; written as a base, `: *` related nothing and said
+// DS-619: a star selects many, in a diagram or a rule; written as a base, `: *` related nothing and said
 // nothing, and `: p@m::*` said the class inherits the module. Both are E-RELATION-KIND, naming the star
 TEST_F(TestAuditDefects, AStarWrittenAsABaseIsToldABaseIsOneClass) {
   load(

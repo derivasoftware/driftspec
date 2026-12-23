@@ -2,6 +2,6 @@
 package shop {
   module desk {
     function sell(item: str) -> int
-      @requirement REQ-00001-1          // ! W-REF-UNDECLARED: declared in argos, as iris's are
+      @requirement REQ-00001-1          // ! W-REF-UNDECLARED: declared outside this workspace
   }
 }

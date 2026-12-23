@@ -33,8 +33,8 @@ module ds {
       scene, a layout or the cells fails so. Accepting is not writing: a table with no rows was accepted, and the
       text of no answers is empty, as it always was.
     rationale:
-      Owner, 2026-11-24 (DS-394, proposal-format4): one neutral tree of structure and presentation, each
-      technology writing what it can. DS-399, 2026-11-25: one describe writes both halves and each sink skips the
+      DS-394: one neutral tree of structure and presentation, each
+      technology writing what it can. DS-399: one describe writes both halves and each sink skips the
       half it does not write, so a description knows no technology; the description, which is abstract, ends by
       naming its document to the sink, so no description can leave the check out.
     verification VER-00227-1 {
@@ -65,7 +65,7 @@ module ds {
       says no behaviour hands a sink two of them. It is a bridge: when a figure is described as marks (DS-463), a
       drawing becomes a description like any other and verbatim goes.
     rationale:
-      DS-474 (coordinator, 2026-11-25): see-design draws, so the drawing must reach the sink its door lends
+      DS-474: see-design draws, so the drawing must reach the sink its door lends
       without the door drawing; a verbatim text joins the presentation half until DS-463 describes the figure.
     verification VER-00320-1 {
       status: approved
@@ -102,10 +102,10 @@ module ds {
       naming it and the technologies there are. Every other module writes into the ISink it is lent and names no
       sink of its own, so a description never knows which technology it writes and a new sink changes none of them.
     rationale:
-      Owner, 2026-11-24 (DS-394, DS-397): a taxonomy is used through its interface, its factories exempt. A family
+      DS-394, DS-397: a taxonomy is used through its interface, its factories exempt. A family
       is reached through its interface by every class but its own and its factories (REQ-00198-1, DS-405), so the
       doors ask SinkFactory for the sink rather than build it, and a use case is lent one by its door (DS-406).
-      Revision 2 (DS-398, Owner 2026-11-24): SinkFactory stays the technology axis, as DescriptionFactory is the
+      Revision 2 (DS-398): SinkFactory stays the technology axis, as DescriptionFactory is the
       document axis; it grows a maker by technology rather than handing the technologies to a catalogue of pairs.
       Revision 3 (DS-399): text is the second technology, and its parent is revised (REQ-00106-4).
     verification VER-00223-1 {
@@ -132,7 +132,7 @@ module ds {
       reads no model and no document, so every module may write into it and it uses none of them; the one thing it
       is told of a document is its name, to say which one it cannot write.
     rationale:
-      Owner, 2026-11-24 (DS-394): emit is a bottom module that knows no document, as text is; a dependence on
+      DS-394: emit is a bottom module that knows no document, as text is; a dependence on
       another module would make it know what it writes. Revision 2 (DS-398): its parent is revised.
       Revision 3 (DS-399): a sink takes the presentation half too, and its parent is revised (REQ-00106-4).
       Retitled (DS-695) for the module's move to driftcore; what it asks is the same.

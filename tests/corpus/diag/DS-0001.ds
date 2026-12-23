@@ -4,7 +4,7 @@
 package ds {
 
   requirement DS-0001-0 {
-    owner: dcoello
+    owner: core-team
     title: The diagnostics package shall report every broken link of the workspace
     text:
       Given a loaded workspace, the package reports one finding per link that

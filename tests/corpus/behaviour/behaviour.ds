@@ -1,4 +1,4 @@
-// behaviour.v1.ds — block 3 sketch: behaviour bound to the static model.
+// behaviour.ds — behaviour bound to the static model.
 // Written over driftspec's own engine (Checker, Model, Binder) so every
 // message names something that exists. Decisions are B-numbers; competing
 // forms are (A)/(B), the recommended one marked "rec". The `!` lines are the

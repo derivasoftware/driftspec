@@ -13,7 +13,7 @@
 
 namespace {
 
-/// A sequence of a name nothing declares is told it is of nothing, not that a class is missing (DS-859, LANG-06).
+/// A sequence of a name nothing declares is told it is of nothing, not that a class is missing (DS-859).
 class TestBehaviourOfNothing : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
@@ -69,47 +69,47 @@ TEST_F(TestBehaviourOfNothing, AnyOtherNameNobodyDeclaresIsSaidAsBefore) {
   for (const auto& s : said) EXPECT_EQ(s.find("is the behaviour of"), std::string::npos) << s;
 }
 
-// A sequence whose path names nothing is said once, and its subject waits where the sequence is written (R6): before
-// DS-1150 the linker set it at the package root under the path as written (p@Factory::Factory::credential), outside
+// A sequence whose path names nothing is said once, and its subject waits where the sequence is written: before
+// DS-1150 the linker set it at the package root under the path as written (p@Press::Press::strike), outside
 // the module, a class of a path nothing reaches.
 TEST_F(TestBehaviourOfNothing, ASequenceOfAPathNothingDeclaresWaitsInItsModuleNotAtThePackageRoot) {
   const auto got = checked(
-      "package p {\n  module forge {\n    class Factory {\n      + credential() -> bool\n    }\n"
-      "    sequence Factory::Factory::credential {\n      return true\n    }\n  }\n}\n");
+      "package p {\n  module mint {\n    class Press {\n      + strike() -> bool\n    }\n"
+      "    sequence Press::Press::strike {\n      return true\n    }\n  }\n}\n");
   ASSERT_EQ(got.said.size(), 1u);
-  EXPECT_NE(got.said[0].find("Factory::Factory::credential, which p@forge::Factory::Factory::credential::sequence is the "
+  EXPECT_NE(got.said[0].find("Press::Press::strike, which p@mint::Press::Press::strike::sequence is the "
                              "behaviour of, is declared nowhere in the workspace"),
             std::string::npos)
       << got.said[0];
-  EXPECT_EQ(got.expected, std::vector<std::string>{"p@forge::Factory::Factory::credential"});
-  EXPECT_EQ(got.behaviourOf, std::vector<std::string>{"p@forge::Factory::Factory::credential::sequence -> "
-                                                      "p@forge::Factory::Factory::credential"});
+  EXPECT_EQ(got.expected, std::vector<std::string>{"p@mint::Press::Press::strike"});
+  EXPECT_EQ(got.behaviourOf, std::vector<std::string>{"p@mint::Press::Press::strike::sequence -> "
+                                                      "p@mint::Press::Press::strike"});
 }
 
 // The hint names the method meant as the sequence's module reaches it, not the path as written again.
 TEST_F(TestBehaviourOfNothing, TheHintIsThePathFromTheSequencesModule) {
   const auto got = checked(
-      "package p {\n  module forge {\n    class Factory {\n      + credential() -> bool\n    }\n"
-      "    sequence Factory::Factory::credential {\n      return true\n    }\n  }\n}\n");
+      "package p {\n  module mint {\n    class Press {\n      + strike() -> bool\n    }\n"
+      "    sequence Press::Press::strike {\n      return true\n    }\n  }\n}\n");
   ASSERT_EQ(got.said.size(), 1u);
-  const std::string hint = ": did you mean Factory::credential?";
+  const std::string hint = ": did you mean Press::strike?";
   ASSERT_GE(got.said[0].size(), hint.size());
   EXPECT_EQ(got.said[0].substr(got.said[0].size() - hint.size()), hint) << got.said[0];
 }
 
-// The path the iris design wrote (BOK-GAPS 27): a class in a module of its own, inside another, reached from the outer
+// A class in a module of its own, inside another, reached from the outer
 // module by its path. It is the behaviour of that method, and nothing is said.
 TEST_F(TestBehaviourOfNothing, ASequenceOfAClassInANestedModuleIsTheBehaviourOfItsMethod) {
   const auto got = checked(
-      "package iris {\n  module forge {\n    module ForgeFactory {\n      class ForgeFactory {\n"
-      "        + credential() -> bool\n      }\n    }\n"
-      "    sequence ForgeFactory::ForgeFactory::credential {\n      return true\n    }\n  }\n}\n");
+      "package coins {\n  module mint {\n    module CoinPress {\n      class CoinPress {\n"
+      "        + strike() -> bool\n      }\n    }\n"
+      "    sequence CoinPress::CoinPress::strike {\n      return true\n    }\n  }\n}\n");
   EXPECT_TRUE(got.said.empty()) << got.said.front();
   EXPECT_TRUE(got.expected.empty()) << got.expected.front();
   ASSERT_EQ(got.behaviourOf.size(), 1u);
   EXPECT_EQ(got.behaviourOf[0],
-            "iris@forge::ForgeFactory::ForgeFactory::credential::sequence -> "
-            "iris@forge::ForgeFactory::ForgeFactory::credential");
+            "coins@mint::CoinPress::CoinPress::strike::sequence -> "
+            "coins@mint::CoinPress::CoinPress::strike");
 }
 
 }  // namespace

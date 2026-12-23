@@ -417,7 +417,7 @@
       "label": "decorate(document)",
       "order": 42,
       "refs": {
-        "location": "ds/scene.ds:745"
+        "location": "ds/scene.ds:742"
       },
       "title": "driftspec@ds@scene::ILayer::decorate",
       "to": "driftspec@ds@scene::ILayer|layer"
@@ -723,7 +723,7 @@
       "kind": "lifeline",
       "label": "scene: Scene",
       "refs": {
-        "location": "ds/scene.ds:731"
+        "location": "ds/scene.ds:728"
       },
       "title": "driftspec@ds@scene::Scene"
     },
@@ -744,7 +744,7 @@
       "kind": "lifeline",
       "label": "layer: ILayer",
       "refs": {
-        "location": "ds/scene.ds:655"
+        "location": "ds/scene.ds:652"
       },
       "title": "driftspec@ds@scene::ILayer"
     },

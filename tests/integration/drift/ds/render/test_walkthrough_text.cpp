@@ -37,7 +37,7 @@ diagram WALK_Sell {
 }
 )DS";
 
-/// A walkthrough rendered on its own (DIA-09): as text its steps, numbered; as any other drawing, a request to open its page.
+/// A walkthrough rendered on its own: as text its steps, numbered; as any other drawing, a request to open its page.
 class TestWalkthroughText : public ::testing::Test {
  protected:
   drift::ds::api::Workspace workspace() const {

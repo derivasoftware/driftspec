@@ -12,7 +12,7 @@ namespace ds {
 namespace bind {
 
 /// An extension block (DS-356): the same id written again with annotations only adds them to what is defined elsewhere,
-/// and expects it when nothing has defined it yet (R6). Requirements, verifications, constraints and classes extend.
+/// and expects it when nothing has defined it yet. Requirements, verifications, constraints and classes extend.
 class ExtensionBinder {
  public:
   explicit ExtensionBinder(const AnnotationBinder& annotations) : annotations_(annotations) {}

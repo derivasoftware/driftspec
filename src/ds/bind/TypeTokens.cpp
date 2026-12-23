@@ -44,7 +44,7 @@ std::vector<TypeToken> TypeToken::scan(const std::string& text) {
     TypeToken token;
     // the name is read as if written with ::, and resolved by the same rules; the type's text stays as written
     for (std::size_t k = i; k < j; ++k) token.name += text[k] == '.' ? std::string("::") : std::string(1, text[k]);
-    // the arguments of a bracket written right after the name: its arity (R15)
+    // the arguments of a bracket written right after the name: its arity
     std::size_t b = j;
     while (b < n && text[b] == ' ') ++b;
     if (b < n && (text[b] == '<' || text[b] == '[')) {

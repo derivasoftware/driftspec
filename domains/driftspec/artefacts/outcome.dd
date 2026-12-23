@@ -1,7 +1,7 @@
 domain driftspec {
   module artefacts {
     // an artefact by category, not by isArtefact(): no lifecycle, none of the artefact fields; dynamic, as the use
-    // case it ends (DS-1203, code-f3's Q-A)
+    // case it ends (DS-1203)
     entity outcome : dynamic "one way a use case ends: default when it goes well, a named scenario when it does not" {
       tags artefacts, design
       trait common.classifier-user

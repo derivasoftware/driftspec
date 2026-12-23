@@ -16,8 +16,8 @@ package driftspec@ds {
       the one asked for by name. A format writes what the document says and never reads the
       model; what two formats need (packing, the scene's JSON) lives apart and knows none of them.
     rationale:
-      Owner, 2026-11-10 (DS-126): the scene, a diagram's IR, a query's answers and a check's
-      findings are each written in several forms, each in its own way; one shape for all of them
+      DS-126: the scene, a diagram's IR, a query's answers and a check's findings are
+      each written in several forms, each in its own way; one shape for all of them
       and the command line finding a format by name.
     tags: format, render, scene
     verification VER-00115-2 {

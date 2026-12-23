@@ -30,7 +30,7 @@ TEST_F(TestCutFile, ALostBraceIsReportedAtTheBlockItLeavesOpen) {
   EXPECT_NE(all[0]["message"].get<std::string>().find("`class A {` is not closed; line 6"), std::string::npos) << all[0]["message"];
 }
 
-// SIN-07 (DS-614): one wrong line inside a block, a member in an enum or a member with no mark, made the whole file one
+// DS-614: one wrong line inside a block, a member in an enum or a member with no mark, made the whole file one
 // ERROR and left nothing of it in the model. It is one error now, on its line, and what is around it is read. (A field
 // in an enum was the first example; an enum's body takes fields since DS-255, a note among them.)
 TEST_F(TestCutFile, OneWrongLineInABlockLeavesWhatIsAroundIt) {
@@ -46,14 +46,14 @@ TEST_F(TestCutFile, OneWrongLineInABlockLeavesWhatIsAroundIt) {
     for (const auto& e : exported["entities"]) sibling |= e["id"] == "p@m::B";
     EXPECT_TRUE(sibling) << "the class beside the wrong line is read: " << wrong;
   }
-  // SIN-08: a member written with no visibility mark is told the marks it may take
+  // a member written with no visibility mark is told the marks it may take
   const auto unmarked = findings({{"b.ds", "package p {\n  module m {\n    class A {\n      margin() -> int\n    }\n  }\n}\n"}});
   ASSERT_EQ(unmarked.size(), 1u);
   EXPECT_NE(unmarked[0]["message"].get<std::string>().find("+, -, #, @annotation, key: value"), std::string::npos)
       << unmarked[0]["message"];
 }
 
-// SIN-16 (DS-620): a name in a letter that is not ASCII stopped the file with the parser's detail alone; it now says
+// DS-620: a name in a letter that is not ASCII stopped the file with the parser's detail alone; it now says
 // which letter, and how a name is written
 TEST_F(TestCutFile, AFileThatStopsAtALetterThatIsNotAsciiSaysWhichAndHowANameIsWritten) {
   const auto all = findings({{"a.ds", "package p {\n  module almac\xc3\xa9n {\n    class A { }\n  }\n}\n"}});
@@ -88,7 +88,7 @@ TEST_F(TestCutFile, EachMistakeOfAFileIsSaidAndWhatOnlyEchoesOneIsNot) {
   EXPECT_EQ(lines("package p {\n  module m {\n    clas A {\n      + run() -> int\n    }\n    clas B {\n      + stop() -> int\n"
                   "    }\n  }\n}\n"),
             (std::vector<int>{3, 6}));
-  // a misspelt opener is one mistake (DS-875, NEW-25): what is in its block and what the parser then reads in the
+  // a misspelt opener is one mistake (DS-875): what is in its block and what the parser then reads in the
   // wrong place echo it; a real mistake after it, where the parser is back on track, is still said
   const std::string misspelt =
       "package p {\n  module m {\n    clas Shelf {\n      - owns many boxes: std::vector<Box>\n"

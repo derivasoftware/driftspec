@@ -10,7 +10,7 @@
 
 namespace {
 
-/// What the rule engine answers lands in DriftSpec's model, as the evaluator wrote it there before (DS-1201 T4-0).
+/// What the rule engine answers lands in DriftSpec's model, as the evaluator wrote it there before (DS-1201).
 class TestModelOutput : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;

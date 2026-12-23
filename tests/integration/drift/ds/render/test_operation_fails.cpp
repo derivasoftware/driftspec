@@ -15,8 +15,8 @@
 
 namespace {
 
-/// An operation's line in a class or interface drawing says what it may fail with, as its signature does (DIA-07,
-/// DS-862): the drawings dropped "fails", so no drawing showed it. "fails nothing" promises nothing to draw.
+/// An operation's line in a class or interface drawing says what it may fail with, as its signature does
+/// (DS-862): the drawings dropped "fails", so no drawing showed it. "fails nothing" promises nothing to draw.
 class TestOperationFails : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;

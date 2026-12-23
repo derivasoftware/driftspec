@@ -320,8 +320,8 @@ package driftspec@ds {
         a code as text or a severity by hand, and a code the catalogue does not hold is no Code, so it does not
         compile. Outside the model, nothing reads a code's row.
       rationale:
-        Owner, 2026-11-24 (DS-378, DS-379): seventy sites wrote the code and the severity as two strings, and agreed
-        with the catalogue only by discipline; the catalogue was read for coverage alone.
+        DS-378, DS-379: seventy sites wrote the code and the severity as two strings, and agreed with the
+        catalogue only by discipline; the catalogue was read for coverage alone.
       verification VER-00210-1 {
         status: approved
         title: Tests confirm every finding is made from its code with the catalogue's severity, the catalogue holds one row per code in its order, and a class outside the model that reads a code's row is told
@@ -344,8 +344,8 @@ package driftspec@ds {
         what is kept apart, and the exports, the formats and the manual print the name. A report carries the table it
         was built in, so a format asks it without the metamodel. A new severity is one value and one row.
       rationale:
-        Owner, 2026-11-24 (DS-379): a severity read as a string was compared by its spelling in each reader; asked as
-        a row, a reader never names one, and a severity added later reaches each of them.
+        DS-379: a severity read as a string was compared by its spelling in each reader; asked as a row, a
+        reader never names one, and a severity added later reaches each of them.
       verification VER-00211-1 {
         status: approved
         title: Tests confirm each severity is a row that says what it means, the report carries the table, and a class outside the model and the report that holds a row is told
@@ -435,8 +435,8 @@ package driftspec@ds {
         behaviour is the Paths', an identity's form is the Identity's and the language is the Metamodel's. A
         function of the module would be a responsibility no class names.
       rationale:
-        Owner, 2026-11-24 (DS-339, DS-365): every module has its architecture decisions and patterns, and its rules
-        check that they hold; a free function means a responsibility is missing.
+        DS-339, DS-365: every module has its architecture decisions and patterns, and its rules check that they
+        hold; a free function means a responsibility is missing.
       verification VER-00192-1 {
         status: approved
         title: Integration tests confirm the design of the model holds no function of the module, and is told when one is written
@@ -464,8 +464,8 @@ package driftspec@ds {
         metamodel's own builders when it is made, once where the engine starts, and read from then on through its
         questions. What builds them belongs to the metamodel and nothing outside the model calls it.
       rationale:
-        Owner, 2026-11-24 (DS-339, DS-365): the language is declared once (DS-341); a metamodel that others could
-        build or change would no longer be the one every reader is handed.
+        DS-339, DS-365: the language is declared once (DS-341); a metamodel that others could build or
+        change would no longer be the one every reader is handed.
       verification VER-00190-1 {
         status: approved
         title: Integration tests confirm the design of ds builds the metamodel's tables in the metamodel, and is told when something outside the model calls what builds them
@@ -619,12 +619,12 @@ package driftspec@ds {
         kind, a code, the commands, the annotations or the codes, and nothing
         for a topic it does not know.
       rationale:
-        Owner, 2026-11-06 (DS-79): as argos embeds its body of knowledge, ds
-        embeds its manual; generated from the metamodel and tested against
-        the engine, it is the one place the language is described.
+        DS-79: ds embeds its manual, so it is at hand wherever ds is;
+        generated from the metamodel and tested against the engine, it is the
+        one place the language is described.
         Revision 2: the language's tables are the metamodel's and the commands
         and the pages are the manual's, a class that reads the metamodel
-        (Owner, 2026-11-23, DS-340 to DS-342).
+        (DS-340 to DS-342).
       tags: manual, metamodel, language
     }
 
@@ -638,8 +638,8 @@ package driftspec@ds {
         as version, beside format, the shape of the exported document, so a reader can tell a
         document it does not know.
       rationale:
-        Owner, 2026-11-18 (DS-278), audit for the first release: a tool with users says which
-        version answered, and a document read by another tool says what shape it has.
+        DS-278: a tool with users says which version answered, and a document read by another
+        tool says what shape it has.
       tags: cli, export, release
     }
 
@@ -665,12 +665,12 @@ package driftspec@ds {
         workspace of its own that checks clean, or, marked ds wrong, one with the finding it is
         there to show.
       rationale:
-        Owner, 2026-11-17 (DS-272): one source for the manual in both places. The prose is
+        DS-272: one source for the manual in both places. The prose is
         Markdown; what the engine uses to work stays in the engine, the kinds and the codes in
         the metamodel and the commands in the manual, and their pages are generated. Four
         articles by perspective and one on using the tool, in the style of PlantUML's site.
         Revision 2: the commands are the manual's, a class of its own that reads the metamodel
-        (Owner, 2026-11-23, DS-342).
+        (DS-342).
       tags: manual, guides
     }
 
@@ -793,7 +793,7 @@ package driftspec@ds {
       + type: std::string
     }
 
-    dataclass Entity {                       // one declared (or expected, R6) entity of the workspace
+    dataclass Entity {                       // one declared (or expected) entity of the workspace
       @requirement REQ-00001-1
       + kind: Kind
       + id: std::string
@@ -923,14 +923,13 @@ package driftspec@ds {
       title: The model's relations shall be read only through its index, which answers with copies in the order the model states, holds no fact of its own and never lags a change of the model
       rationale:
         The model knows none of its readers, so it gives every one the same contract and no exception
-        (Owner, 2026-11-12: a rule with exceptions is no rule). The list it keeps is private: a reader
-        that held it could be left pointing at what a later relation moves, as the use case check and
-        the diff did. The index is a way into the model, not a second model (DS-171): without it the
-        model says the same, slower; an answer in another order would change what every drawing and
-        export writes; and an index built apart would be stale halfway through a check, which changes
-        the model as it goes. So only declare, relate and rename change it, and the visibility of the
-        language says who may read the list: a behaviour outside the model that reaches it is
-        W-NOT-VISIBLE.
+        (a rule with exceptions is no rule). The list it keeps is private: a reader that held it
+        could be left pointing at what a later relation moves, as the use case check and the diff did. The
+        index is a way into the model, not a second model (DS-171): without it the model says the same,
+        slower; an answer in another order would change what every drawing and export writes; and
+        an index built apart would be stale halfway through a check, which changes the model as it
+        goes. So only declare, relate and rename change it, and the visibility of the language says who
+        may read the list: a behaviour outside the model that reaches it is W-NOT-VISIBLE.
     }
 
     rule only-the-model-keeps-the-index {

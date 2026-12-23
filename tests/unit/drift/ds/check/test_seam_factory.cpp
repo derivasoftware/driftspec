@@ -10,7 +10,7 @@
 
 namespace {
 
-/// The seams DriftSpec lends the core's rule engine, each made in one place and answering as ds does (DS-1201 T4-0).
+/// The seams DriftSpec lends the core's rule engine, each made in one place and answering as ds does (DS-1201).
 class TestSeamFactory : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;

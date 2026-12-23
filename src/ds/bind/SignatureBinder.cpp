@@ -70,7 +70,7 @@ void SignatureBinder::bind(TSNode node, const BindContext& ctx, model::Entity& o
       types_.bind(ctx.reader.child(p, Field::type), ctx, scope, out_entity.id, "uses", "", params, ctx.locationOf(p));
     }
   }
-  out_entity.fields["params"] = join(paramTexts, ", ");  // parameters and returns give use (R16)
+  out_entity.fields["params"] = join(paramTexts, ", ");  // parameters and returns give use
   const std::string returns =
       types_.bind(ctx.reader.child(node, Field::returns), ctx, scope, out_entity.id, "uses", "", params, ctx.locationOf(node));
   if (!returns.empty()) out_entity.fields["returns"] = returns;

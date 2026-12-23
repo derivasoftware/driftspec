@@ -115,7 +115,7 @@ TEST_F(TestGitVersionsAlong, ARangeStartsAtItsFirstVersionAndHoldsWhatFilesAtRea
 
 TEST_F(TestGitVersionsAlong, ARangeFromASideBranchHoldsWhatFilesAtReadsAtEachVersion) {
   // a first version off the last one's first-parent line: the main line's changes after the branch point are not
-  // changes to it, so each version is read as filesAt reads it (w2:p23 on !805)
+  // changes to it, so each version is read as filesAt reads it
   const drift::ds::app::GitVersions versions((root / "design").string());
   std::string side;
   std::ifstream(root / ".git" / "refs" / "heads" / "side") >> side;

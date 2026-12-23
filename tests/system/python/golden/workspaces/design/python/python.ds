@@ -139,7 +139,7 @@ package driftspec@driftspec {
       state (version, findings, counts, history) to every page following the session as server-sent
       events. A half-written file does not stop the session: the error is sent and the next save is
       read.
-    rationale: Revision 2: the identities that changed left with ds diff (Owner, 2026-11-18, DS-277).
+    rationale: Revision 2: the identities that changed left with ds diff (DS-277).
     tags: live, viewer
     verification VER-00098-2 {
       status: approved
@@ -162,7 +162,7 @@ package driftspec@driftspec {
       by the next one on it and removed by an empty one; a highlight lights identities with a tone;
       clear removes them. The reader's selection is posted back. Notes and highlights are kept in
       <workspace>/.driftspec/live.json, never in the design.
-    rationale: Found using the spike (DS-102): notes in memory were lost on every restart.
+    rationale: DS-102: notes in memory were lost on every restart.
     tags: live, viewer
     verification VER-00099-2 {
       status: approved
@@ -208,7 +208,7 @@ package driftspec@driftspec {
       note written again on the same identity comes back unseen. The page folds a note to a dot on
       its box and opens it again, folds or opens them all, marks them all seen and hides the seen;
       a seen note is dimmed and folded; bubbles keep out of each other's way.
-    rationale: Owner, 2026-11-09 and 2026-11-10 (DS-102): the agent's notes are too much to read at once.
+    rationale: DS-102: the agent's notes are too much to read at once.
     tags: live, viewer
     verification VER-00111-1 {
       status: approved
@@ -231,7 +231,7 @@ package driftspec@driftspec {
     rationale:
       A page of another site open in the same browser could write notes and comments into the
       session, which the browser carries out even though it hides the answer, and a name that
-      resolves to 127.0.0.1 could read the design (audit for 0.1.0, DS-302).
+      resolves to 127.0.0.1 could read the design (DS-302).
     tags: live, security
     verification VER-00182-1 {
       status: approved
@@ -252,7 +252,7 @@ package driftspec@driftspec {
       the reader's comments on it, in the order they were written. A comment (POST /comment) is kept
       numbered beside the workspace; the agent reads the unread ones (POST /unread, live_comments),
       which marks them read, and answers with a note on the same identity.
-    rationale: Owner, 2026-11-10 (DS-147): write back to the agent from the viewer.
+    rationale: DS-147: write back to the agent from the viewer.
     tags: live, viewer, mcp
     verification VER-00112-1 {
       status: approved
@@ -272,7 +272,7 @@ package driftspec@driftspec {
       What is isolated (POST /isolate, live_isolate) is in the state and told to every page; a page
       that isolated it itself only tells the session. A new version of the model keeps it isolated.
       How the viewer isolates is REQ-00092-3.
-    rationale: Owner, 2026-11-09 and 2026-11-10 (DS-139): see only the modules being talked about.
+    rationale: DS-139: see only the modules being talked about.
     tags: live, viewer, mcp
     verification VER-00113-1 {
       status: approved
@@ -293,7 +293,7 @@ package driftspec@driftspec {
       the checker found in it. The page shows them in a panel of the logic perspective, filtered by
       all, broken, or those that speak of what the reader selected; picking one asks the viewer to
       light it.
-    rationale: Owner, 2026-11-09 (DS-108): without seeing the rules they cannot be understood.
+    rationale: DS-108: without seeing the rules they cannot be understood.
     tags: live, viewer, logic
     verification VER-00109-1 {
       status: approved

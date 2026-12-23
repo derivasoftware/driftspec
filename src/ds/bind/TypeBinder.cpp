@@ -75,7 +75,7 @@ std::string TypeBinder::bind(TSNode type, const BindContext& ctx, const std::str
   const std::string text = std::string(drift::core::text::trimWhitespace(ctx.reader.textOf(type)));
   noAnnotationIn(text, ctx, from, location);
   for (const TypeToken& token : TypeToken::scan(text)) {
-    if (contains(params, token.name)) continue;  // a template parameter may be anything (R15)
+    if (contains(params, token.name)) continue;  // a template parameter may be anything
     Reference ref;
     ref.from = from;
     ref.target = token.args.empty() ? token.name : model::Identity(token.name).withArity(token.args.size()).text();

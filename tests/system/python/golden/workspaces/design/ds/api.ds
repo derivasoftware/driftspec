@@ -17,7 +17,7 @@ package driftspec@ds {
         other findings in it and the names declared nowhere are left out: they come from what the
         cut leaves out of the model, not from the design. The findings of the files that parse stay.
       rationale:
-        Audit for 0.1.0 (DS-7, DS-304): one lost brace in DriftSpec's own design gave dozens of
+        DS-7, DS-304: one lost brace in DriftSpec's own design gave dozens of
         findings, every one an echo of it, and the error stood lines below the block left open.
       tags: parse, syntax
       verification VER-00184-1 {
@@ -286,8 +286,8 @@ package driftspec@ds {
       does, render a diagram drawn as text or svg or its render-IR, page the viewer framed
       on the identities given, and expectedAt what the grammar takes at a place of a text.
     rationale:
-      Owner, 2026-11-06 (DS-84): a Python face to depend on, and a language server; text in
-      and JSON out keeps one contract for every caller.
+      DS-84: a Python face to depend on, and a language server; text in and JSON out keeps
+      one contract for every caller.
     tags: api, python
     // revision 3 (DS-376): a drawing runs only the steps of the check it reads, chosen by the Api alone, and draws
     // byte for byte as after the whole check
@@ -357,9 +357,9 @@ package driftspec@ds {
     rationale:
       DS-173: every call from Python read and checked the whole workspace again (about 130 ms on
       driftspec's design), and what the engine knows (identities, a behaviour's tree, a diff) was
-      derived again in Python by argos's plugin and the live session. One load, many questions, one
+      derived again in Python by each host and the live session. One load, many questions, one
       contract; the place a reload would live.
-      Revision 2: what changed from another Workspace left with ds diff (Owner, 2026-11-18, DS-277).
+      Revision 2: what changed from another Workspace left with ds diff (DS-277).
     tags: python, api
   }
 

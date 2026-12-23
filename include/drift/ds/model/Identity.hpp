@@ -9,7 +9,7 @@ namespace drift {
 namespace ds {
 namespace model {
 
-// How identities are written (R4, R10, R15, B1), in one place (DS-124), as three values (DS-184).
+// How identities are written, in one place (DS-124), as three values (DS-184).
 // Every package level adds its name with @, everything inside a package joins with ::; a behaviour
 // is its subject's identity with ::sequence (and /scenario) or ::state; a template carries its
 // arity; a diagram is diagram:NAME. An entity keeps its identity as text: these values wrap it
@@ -36,7 +36,7 @@ class Identity {
   bool isAbsolute() const;
   /// It is `outer` or lies inside it: a member (outer::x) or a scenario (outer/x).
   bool within(const Identity& outer) const;
-  /// A template's identity with how many parameters it takes (R15): Repository → Repository<1>.
+  /// A template's identity with how many parameters it takes: Repository → Repository<1>.
   Identity withArity(std::size_t arity) const;
   /// An overload's identity, its parameter types as written (DS-455): C::of → C::of(scene::SceneDocument). Written so
   /// only when two operations of one owner share a name; otherwise an operation is its bare name.
@@ -114,7 +114,7 @@ class Scope {
   std::string text_;
 };
 
-/// A process artefact's name, PREFIX(-PART)*-NUMBER with or without its revision (R5): REQ-00001-2.
+/// A process artefact's name, PREFIX(-PART)*-NUMBER with or without its revision: REQ-00001-2.
 class ArtefactName {
  public:
   explicit ArtefactName(std::string text);

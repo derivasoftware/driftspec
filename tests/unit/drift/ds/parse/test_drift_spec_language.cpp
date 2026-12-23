@@ -41,14 +41,14 @@ TEST(TestDriftSpecLanguage, ItSaysWhereAnErrorSitsInDriftSpecsWords) {
       if (p.first == node) return p.second;
     return std::string();
   };
-  EXPECT_EQ(said("rule"), "in a rule");  // not the module around it (DS-853, LANG-04)
+  EXPECT_EQ(said("rule"), "in a rule");  // not the module around it (DS-853)
   EXPECT_EQ(said("definition"), "in a definition");
   EXPECT_EQ(language->places.front(), std::make_pair(std::string("class_body"), std::string("in a class")));
   EXPECT_EQ(language->elsewhere, "at the top of the file");
 }
 
 /// What a place that takes an annotation or a field is completed with is said in DriftSpec's words (DS-652), after the
-/// keywords: a member's visibility marks (DS-614, audit SIN-08: a member written with none was never told them), then
+/// keywords: a member's visibility marks (DS-614: a member written with none was never told them), then
 /// "@annotation", then "key: value".
 TEST(TestDriftSpecLanguage, ItSaysWhatAnAnnotationAndAFieldAreCompletedWith) {
   const auto language = DriftSpecLanguage::language();

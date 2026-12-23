@@ -52,7 +52,7 @@ class TestRuleProperties : public ::testing::Test {
 
 const char* const kShapes =
     "package p {\n"
-    "  requirement REQ-00001-1: The shapes shall be named by the Owner's rules\n"
+    "  requirement REQ-00001-1: The shapes shall be named by the rules\n"
     "  module shapes {\n"
     "    interface IShape {\n"
     "      operation area() -> int\n"

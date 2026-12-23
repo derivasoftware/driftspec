@@ -50,7 +50,7 @@ void FieldBinder::bind(TSNode node, const BindContext& ctx, model::Entity& out_e
         out_entity.fields[key] = value;
         continue;
       }
-      if (spec && takesOne(spec->type)) {  // a second title, status or kind: the first stands (DS-616, SIN-13, MET-02)
+      if (spec && takesOne(spec->type)) {  // a second title, status or kind: the first stands (DS-616)
         ctx.report(ctx.metamodel.finding(model::Code::W_FIELD_REPEATED,
                                          ctx.metamodel.nameOf(out_entity.kind) + " " + model::Identity(out_entity.id).diagramName() +
                                              " writes " + key + ": twice; it takes one value, and keeps the first, " + existing->second,

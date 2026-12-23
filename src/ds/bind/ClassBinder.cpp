@@ -103,7 +103,7 @@ void ClassBinder::bind(TSNode node, const BindContext& ctx) const {
       ctx.refer(std::move(ref));
       continue;
     }
-    // a star selects many, in a diagram's include or a rule's range; a base is one class (DS-619, audit SIN-19): `: *`
+    // a star selects many, in a diagram's include or a rule's range; a base is one class (DS-619): `: *`
     // related nothing and said nothing, `: p@m::*` said it inherits the module
     const auto ends = [&written](const char* tail) {
       const std::size_t n = std::strlen(tail);
@@ -150,7 +150,7 @@ void ClassBinder::bind(TSNode node, const BindContext& ctx) const {
     if (TreeReader::is(m, "method") || TreeReader::is(m, "attribute") || TreeReader::is(m, "operator"))
       members_.bind(m, ctx, declared, params, operators, overloads);
   }
-  ctx.within(scope, declared.id).children(body);  // nested requirements and constraints are about the class (R12)
+  ctx.within(scope, declared.id).children(body);  // nested requirements and constraints are about the class
 }
 
 }  // namespace bind

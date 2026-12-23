@@ -14,12 +14,12 @@ namespace bind {
 struct Reference {
   std::string from;          ///< identity of the referring entity
   std::string target;        ///< the name as written
-  std::string scope;         ///< qualified scope where it was written (R4)
+  std::string scope;         ///< qualified scope where it was written
   std::string relation;      ///< inherits, uses, verifies, refines, realises, exercises, refers
-  model::Kind expectedKind;  ///< what to create when nobody declares it (R6)
+  model::Kind expectedKind;  ///< what to create when nobody declares it
   drift::core::finding::Location location;
-  std::string multiplicity;       ///< for owns/refs/shares (R16)
-  std::vector<std::string> args;  ///< template arguments as written, for Repository<Finding> (R15)
+  std::string multiplicity;       ///< for owns/refs/shares
+  std::vector<std::string> args;  ///< template arguments as written, for Repository<Finding>
   /// a name read out of a type, a base or a bound: it relates only to what the design declares, and is
   /// text otherwise, with no expected node and no finding (DS-18)
   bool soft = false;

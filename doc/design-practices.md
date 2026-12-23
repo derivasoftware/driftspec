@@ -1,6 +1,6 @@
 # How we design
 
-*Practices agreed with the Owner while cleaning up driftspec (2026-11-09). They are
+*These practices are
 ours: the way this project is built, not checks driftspec
 ships for anybody. What is C++ design in general lives in the C++ guide of argos,
 `GUIDE-cpp-design` (argos-implementation-cpp14): interfaces as a module's contract,

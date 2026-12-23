@@ -13,7 +13,7 @@ namespace drift {
 namespace ds {
 namespace bind {
 
-/// A package (R4, DS-356): its id is its scope and its name joined by @, and the flat form `package app@render {`
+/// A package (DS-356): its id is its scope and its name joined by @, and the flat form `package app@render {`
 /// reopens render inside app. A package reopened adds no relation; what it holds is bound in it.
 class PackageBinder : public INodeBinder {
  public:

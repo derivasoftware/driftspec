@@ -189,7 +189,7 @@ void BehaviourTyping::call(const model::Entity& msg, const model::Entity& op, co
 }
 
 void BehaviourTyping::expand(const model::Entity& msg, const model::Entity& op, const bind::Message& message) {
-  // a message to an operation with a behaviour expands to it (B5): derived, never written; a message
+  // a message to an operation with a behaviour expands to it: derived, never written; a message
   // that names a scenario expands to that one, and one nobody declares is a finding
   const auto scenario = msg.fields.find("scenario");
   const bool named = scenario != msg.fields.end();
@@ -234,7 +234,7 @@ void BehaviourTyping::checkReturn(const bind::Message& message) {
   } else {
     std::pair<std::string, std::string> named;
     bool transient = false;
-    // a name the context does not know is a local of the prose: absence is not an error (B4)
+    // a name the context does not know is a local of the prose: absence is not an error
     if (!typeOfName(*seq, cls, *subject, value, &named, &transient) || named.first.empty()) return;
     given = named.first;
     givenId = resolver_->resolveTypeText(named.first, named.second);
@@ -264,7 +264,7 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
   const bool told = subject && subject->kind == model::Kind::Requirement;
   const bool box = subject && (subject->kind == model::Kind::Package || subject->kind == model::Kind::Module ||
                                subject->kind == model::Kind::UseCase || told);
-  if (!cls && !function && !box) return;  // the subject waits for its declaration (R6)
+  if (!cls && !function && !box) return;  // the subject waits for its declaration
   // where its names resolve from: a class's module, a box's inside, the scope a function or a use case is declared in;
   // a story's, where it is written: a requirement may be declared anywhere
   std::string home = cls ? cls->scope : told ? seq->scope : subject->scope;
@@ -289,7 +289,7 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
   if (subject->kind == model::Kind::Module) home = subject->id;
   typeSender(*seq, cls, *subject, *msg, home);
   // a call with no target from a function, or one the class does not declare, is a function of the
-  // module, resolved outward like any name: a free function calls its neighbours (2026-10-26)
+  // module, resolved outward like any name: a free function calls its neighbours
   const bool self = !box && message.to == "self";
   const model::Entity* own = self && !function ? resolver_->member(cls->id, message.op) : nullptr;
   if (self && (function || !own || !callable(*own))) {
@@ -313,7 +313,7 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
       return;
     }
   }
-  // the participant: self, or a name of the behaviour's context (B3)
+  // the participant: self, or a name of the behaviour's context
   std::string typeId;
   bool transient = false;
   if (message.to == "self") {
@@ -336,7 +336,7 @@ void BehaviourTyping::checkMessage(const bind::Message& message) {
   }
   if (typeId.empty()) return;  // a primitive or an unknown spelling: nothing to check
   const model::Entity* type = model_->find(typeId);
-  if (!type || type->expected) return;  // reported once the type is declared (R6)
+  if (!type || type->expected) return;  // reported once the type is declared
   model_->annotate(msg->id, "type", typeId);
   if (message.to != "self") couple(*seq, *type, transient);
   // a message written between two participants says that the one uses the other (DS-230): the sender written,
@@ -500,7 +500,7 @@ void BehaviourTyping::unresolvedQualified(const model::Entity& seq, const bind::
 
 const model::Entity* BehaviourTyping::offered(const model::Entity& box, const std::string& op, bool inside) const {
   // a story's path inside the box reaches what it names there: a function of a module in it, or a method of a class in
-  // it (DDEV-1700, Owner 2026-12-09: a story told at the boxes calls what the code calls). Any other scenario at the
+  // it (DDEV-1700: a story told at the boxes calls what the code calls). Any other scenario at the
   // boxes, a use case's, still reaches only what the box offers
   if (inside && op.find("::") != std::string::npos) {
     const model::Entity* named = model_->find(box.id + (box.kind == model::Kind::Package ? "@" : "::") + op);

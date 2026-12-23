@@ -1,5 +1,5 @@
-// DS-1201 T4-1: rules that can never match, what the core's validator marks by the address of the body (driftcore !174,
-// w2:pC): a never claim whose relation never leaves the kind it is bound to, a where that calls a definition whose only
+// DS-1201: rules that can never match, what the core's validator marks by the address of the
+// body: a never claim whose relation never leaves the kind it is bound to, a where that calls a definition whose only
 // case never matches, one that holds, and a table that says of each whether it holds or was not evaluated. If ds handed the
 // core's validator a copy of its formulas, the never-matching rules would read as evaluated here and the gate would see it.
 package pn {

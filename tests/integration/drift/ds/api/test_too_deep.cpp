@@ -88,7 +88,7 @@ TEST_F(TestTooDeep, AFileNestedThousandsDeepIsRefusedWithAFinding) {
 
 TEST_F(TestTooDeep, AFileNestedAHundredDeepIsRead) { EXPECT_EQ(onASmallStack(100).find("E-SYNTAX"), std::string::npos); }
 
-// nested(n) is a package, n modules and a class: n + 2 blocks. The Owner's limit, 2026-12-04: 400 read, 401 not
+// nested(n) is a package, n modules and a class: n + 2 blocks. The limit: 400 read, 401 not
 TEST_F(TestTooDeep, FourHundredBlocksAreReadAndFourHundredAndOneAreNot) {
   EXPECT_EQ(onASmallStack(398).find("E-SYNTAX"), std::string::npos);
   EXPECT_NE(onASmallStack(399).find("more than 400 levels deep"), std::string::npos);

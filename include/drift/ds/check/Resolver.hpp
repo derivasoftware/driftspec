@@ -12,7 +12,7 @@ namespace drift {
 namespace ds {
 namespace check {
 
-/// Read-only questions about a model: what a name means where it is written (R5, R10), what a
+/// Read-only questions about a model: what a name means where it is written, what a
 /// type inherits and holds, what is private on a way down (DS-125). The checker and the evaluator of
 /// rules ask it; neither needs the other to know what a name is.
 class Resolver {

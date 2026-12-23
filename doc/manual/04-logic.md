@@ -115,26 +115,26 @@ an attribute: `- refs page: web::Page` is a `refs`, and the rule still holds.
 `ds manual <kind>` lists every relation from and to that kind, and `ds query <workspace>
 relations <id>` shows the ones an entity takes part in.
 
-`in` and `contains` read the same boxes at two depths. This rule asks every module of `forge`
+`in` and `contains` read the same boxes at two depths. This rule asks every module of `garden`
 that holds modules to keep its classes in them: `never c in m, c is class` would also break for
-`gitlab`, which only holds `Note` a level down, so it reads `contains`, the module's own classes:
+`glasshouse`, which only holds `Fern` a level down, so it reads `contains`, the module's own classes:
 
 ```ds
-package forge {
-  requirement REQ-00001-1: An implementation shall keep its classes in its class modules
+package garden {
+  requirement REQ-00001-1: A glasshouse shall keep its plants on its benches
 
-  module gitlab {
-    module notes {
-      class Note {
-        + text() -> string
+  module glasshouse {
+    module bench {
+      class Fern {
+        + water() -> void
       }
     }
   }
 
-  rule implementations-hold-no-classes {
-    title: An implementation's classes are its class modules'
+  rule plants-stand-on-benches {
+    title: The plants of a glasshouse are its benches'
     @requirement REQ-00001-1
-    for module m in forge
+    for module m in garden
     where m contains n, n is module
     never m contains c, c is class
   }
@@ -347,7 +347,7 @@ package shop {
 A relation reaches only what the design declares: `o uses x` finds a class or an enum, never `dict` or `str`. Every
 name a signature writes is still kept, declared or not, in its `types` field: an operation, a method, a function or
 an operator lists each name of its parameters' types and of what it gives back, and an attribute each name of its
-type, once each and in the order written. `links(id: str) -> list[dict]` has `types: str, list, dict`. A sequence
+type, once each and in the order written. `books(id: str) -> list[dict]` has `types: str, list, dict`. A sequence
 lists the names its locals' and participants' types write, a frame's locals among them, so `for sequence s` with
 `never has(s.types, "dict")` asks that no behaviour hold a dict. A template parameter of the method or function it
 is the behaviour of, `U` of `pick<U>`, is left out, as it is from that method's own `types`.
@@ -357,25 +357,25 @@ whole: `has(o.types, "dict")` holds for `list[dict]` and not for `Dictionary`. L
 positive literal binds and binds nothing, and no definition may take its name. A field some kind declares and none
 declares a list, as `returns`, is a finding at the rule (E-RULE-UNKNOWN).
 
-This rule asks that an interface give back values of the domain:
+This rule asks that the shelves of a library give back books, and no dict:
 
 ```ds
-package iris {
-  requirement REQ-00001-1: An interface shall give back values of the domain
+package library {
+  requirement REQ-00001-1: A shelf shall give back books, never loose records
 
-  module forge {
-    class Link {
-      + url: string
+  module shelves {
+    class Book {
+      + title: string
     }
-    interface ILinks {
-      operation link(id: string) -> Link
+    interface IShelf {
+      operation book(id: string) -> Book
     }
   }
 
-  rule interfaces-give-back-the-domain {
+  rule shelves-give-back-books {
     title: No operation of an interface gives back or takes a dict
     @requirement REQ-00001-1
-    for operation o in iris
+    for operation o in library
     never has(o.types, "dict")
   }
 }

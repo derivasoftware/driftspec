@@ -8,7 +8,7 @@
 
 namespace {
 
-/// DriftSpec's own code at each place of the rule engine that tells a finding (DS-1201 T4-0).
+/// DriftSpec's own code at each place of the rule engine that tells a finding (DS-1201).
 class TestDsChecks : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
