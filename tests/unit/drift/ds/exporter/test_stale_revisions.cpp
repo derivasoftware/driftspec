@@ -78,14 +78,21 @@ TEST_F(TestStaleRevisions, LeavesAStatusAloneAndADraftAlone) {
   EXPECT_TRUE(stale().empty());
 }
 
-/// A verification's tests and its verifies links are its claim: a test taken out, or a link to another requirement,
-/// is stale (REQ-01542-1).
-TEST_F(TestStaleRevisions, CountsAVerificationsTestsAndItsLinks) {
+/// The tests a verification lists are links to what runs, not its claim: a list changed, or gone, is never stale
+/// (REQ-01542-1).
+TEST_F(TestStaleRevisions, LeavesAVerificationsListOfTestsAlone) {
   delta.changed.push_back({"p@m::VER-00001-1", "verification", {"tests"}});
+  EXPECT_TRUE(stale().empty());
+}
+
+/// A verification's method and its verifies links are its claim: another method, or a link to another requirement, is
+/// stale, and the list of tests that changed with them is not named (REQ-01542-1).
+TEST_F(TestStaleRevisions, CountsAVerificationsMethodAndItsLinks) {
+  delta.changed.push_back({"p@m::VER-00001-1", "verification", {"method", "tests"}});
   delta.relationsAdded.push_back({"verifies", "p@m::VER-00001-1", "p@m::REQ-00002-1"});
   const auto found = stale();
   ASSERT_EQ(found.size(), 1U);
-  EXPECT_NE(found[0].message.find("tests, verifies"), std::string::npos) << found[0].message;
+  EXPECT_NE(found[0].message.find("its method, verifies changed"), std::string::npos) << found[0].message;
 }
 
 /// A link that follows its target to the target's next revision, as the ladder paired them, is no change (REQ-01542-1).

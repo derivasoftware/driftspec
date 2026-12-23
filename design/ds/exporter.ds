@@ -288,28 +288,32 @@ module ds {
       title: The exporter shall find each artefact approved in one version of a design whose claim changed in the next under the same revision, as W-REVISION-STALE at its place in the next
       text:
         Read from the delta between the two versions' facts and the ladder's pairs. An artefact's claim is what it says
-        and how it is proved: every field it writes but its status, tags and owner (title, text, rationale, a
-        verification's method and tests, a constraint's bok, a use case's signature), and its refines and verifies
-        links. An artefact approved in the version before whose claim changed, its identity kept, is W-REVISION-STALE
+        and how it is proved: every field it writes but its status, tags, owner and tests (title, text, rationale, a
+        verification's method, a constraint's bok, a use case's signature), and its refines and verifies links. The
+        tests a verification lists are links to what runs, not what it says: a test renamed, moved, added or taken out
+        of the list, or the whole list gone, leaves the claim as it was approved. An artefact approved in the version before whose claim changed, its identity kept, is W-REVISION-STALE
         at its place in the version after, naming what changed and the revision to write (REQ-00001-1: REQ-00001-2), which
         replaces it in the same commit (CST-00022-2). A
         link removed and the same link to its target's next revision added, as the ladder paired the two revisions,
-        followed its target and is no change. A status, tags or owner alone, and any change of a draft, are never stale.
+        followed its target and is no change. A status, tags, owner or tests alone, and any change of a draft, are never
+        stale.
       rationale:
         DS-1099, from DS-276 (the ds diff removed before the first release): an approval is of what the artefact
         said when it was given, so changing it in place changes an approval nobody gave. Measured on driftspec's 514
         merged versions of its design: 454 such changes in 74 merges (tests lists 320, text 63, rationale 49, title 48,
-        bok 11, refines 1), none from a status alone or a draft. ds alone knows an artefact's revision and its approval.
+        bok 11, refines 1), none from a status alone or a draft. The lists of tests, the most of them, followed tests
+        that were renamed or moved, with the claim untouched, so they are not counted. ds alone knows an artefact's revision and its approval.
       tags: export, delta, artefacts
     }
 
     verification VER-01543-1 {
       status: draft
       @requirement REQ-01542-1
-      title: An integration test asks a workspace what changed from another version and confirms the approved requirement reworded under its revision is the one W-REVISION-STALE, naming its next revision, while the draft reworded, the requirement revised and the verification that followed it to its next revision are not
+      title: An integration test asks a workspace what changed from another version and confirms the approved requirement reworded under its revision is the one W-REVISION-STALE, naming its next revision, while the draft reworded, the requirement revised, the verification that followed it to its next revision and the approved verification whose list of tests went are not
       method: test
       tests:
         tests/integration/drift/ds/api/test_workspace_delta_changes.cpp::TestWorkspaceDeltaChanges.FindsTheApprovedArtefactChangedUnderItsRevision
+        tests/integration/drift/ds/api/test_workspace_delta_changes.cpp::TestWorkspaceDeltaChanges.AnApprovedVerificationMayLoseItsListOfTestsUnderItsRevision
     }
 
     rule the-exporter-reads-the-model {

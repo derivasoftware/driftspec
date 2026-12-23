@@ -322,8 +322,9 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
        "Leave one: the nesting, or one @contains."},
       {Code::W_REVISION_STALE, "W-REVISION-STALE", Severity::warning,
        "ds delta changes: an artefact approved in the version before says something else in the version after under the same revision: its "
-       "title, text, rationale, a verification's method or tests, a constraint's bok, a use case's signature, or its refines and verifies "
-       "links. A link that follows its target to the target's next revision is no change; a draft, and a status alone, never are.",
+       "title, text, rationale, a verification's method, a constraint's bok, a use case's signature, or its refines and verifies links. "
+       "The tests a verification lists are links, not what it says: changing them is no change. A link that follows its target to the "
+       "target's next revision is no change; a draft, and a status alone, never are.",
        "Write it as the next revision, <ID>-(N+1), for the Owner to approve, and remove <ID>-N in the same commit, its references moved to "
        "the new one (CST-00022-2)."},
       {Code::E_STYLE_RULE, "E-STYLE-RULE", Severity::error,
