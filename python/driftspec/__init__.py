@@ -350,14 +350,31 @@ class Workspace:
     """A workspace loaded once and kept in the engine (DS-173): asked as often as needed, each answer
     a copy. Several may be loaded at once; each keeps its own model."""
 
-    def __init__(self, source: Source | Sequence[str | os.PathLike]):
+    def __init__(self, source: Source | Sequence[str | os.PathLike], tests: str | os.PathLike | None = None):
         """A folder, a mapping of texts, or a list of folders read as as many specs, the first the reader's own
-        (REQ-00909-1): each answer is the one ds gives for those folders, the others named with --with."""
+        (REQ-00909-1): each answer is the one ds gives for those folders, the others named with --with.
+
+        ``tests`` names the JSON file with the tests that cite each verification, as ds render --tests takes it
+        (REQ-01771-1): each verification shows them after the ones it lists. It is read again on every reload; a
+        file that is no such document is a ValueError that says why, one that cannot be read an OSError."""
+        self._tests = tests
         if _several(source):
             folders = [os.fspath(f) for f in source]
             self._native = _native.Workspace(_read_all(folders), folders)
         else:
             self._native = _native.Workspace(read(source))
+        self._cite()
+
+    def _cite(self) -> None:
+        """The tests that cite each verification, read from their file and handed to the engine."""
+        if self._tests is None:
+            return
+        with open(self._tests, encoding="utf-8") as fh:
+            text = fh.read()
+        try:
+            self._native.cite(text)
+        except RuntimeError as e:
+            raise ValueError(f"cannot read the tests from {os.fspath(self._tests)}: {e}") from None
 
     def reload(self, source: Source | Sequence[str | os.PathLike], delta: bool = True) -> dict | None:
         """Loaded again from the source given, in place (DS-420): a file whose text has not changed is not parsed
@@ -371,6 +388,7 @@ class Workspace:
         keys it binds that changed; a changed one, what it said before (REQ-01482-1). With ``delta=False`` it returns None and computes nothing, as a caller that
         reads only the report should ask."""
         files = _read_all([os.fspath(f) for f in source]) if _several(source) else read(source)
+        self._cite()
         changed = self._native.reload(files, delta=delta)
         return None if changed is None else json.loads(changed)
 

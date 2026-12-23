@@ -105,7 +105,7 @@ package workshop {
       status: draft
     }
 
-    verification VER-00004-3 {                   // ? W-VER-NO-TEST: method: test, and no tests: block
+    verification VER-00004-3 {                   // by test and with no tests: block: a test cites it, no finding
       @requirement REQ-00003-1
       title: Unit tests cover the reading of the dial gauge
       method: test

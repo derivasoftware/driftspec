@@ -166,11 +166,11 @@ TEST(TestArtefactChecks, AnApprovedConstraintNoVerificationAndNoRuleOfOneClaimCh
   EXPECT_EQ(unchecked, (std::set<std::string>{"CST-00003-1", "CST-00004-1", "CST-00005-1", "CST-00007-1"}));
 }
 
-TEST(TestArtefactChecks, AVerificationByTestThatNamesNoTestsIsFoundAndOneByReviewIsNot) {
-  const auto codes = found(kShop);
-  EXPECT_TRUE(codes.count({"W-VER-NO-TEST", "VER-00002-1"}));
-  EXPECT_FALSE(codes.count({"W-VER-NO-TEST", "VER-00003-1"}));
-  EXPECT_EQ(codes.size(), 2U);
+TEST(TestArtefactChecks, AVerificationByTestThatNamesNoTestsIsNoFinding) {
+  std::set<std::string> subjects;
+  for (const auto& [code, subject] : found(kShop)) subjects.insert(subject);
+  EXPECT_FALSE(subjects.count("VER-00002-1"));
+  EXPECT_EQ(subjects.size(), 1U);
 }
 
 TEST(TestArtefactChecks, AParentFieldOnARequirementAVerificationOrAConstraintIsSaidAndNestingIsNot) {

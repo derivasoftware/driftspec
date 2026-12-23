@@ -22,7 +22,7 @@ module ds {
 
     operation export(workspace: path) -> none : UC-00005-1 {
       @requirement SREQ-00006-1
-      command: ds export <workspace>
+      command: ds export <workspace> [--tests file]
       stdout: the model as JSON, with its relations, findings and metamodel
       exit 0: default
       exit 2: no-workspace
@@ -32,7 +32,7 @@ module ds {
       @requirement SREQ-00005-1
       @requirement SREQ-00010-1
       @requirement SREQ-00013-1
-      command: ds render <workspace|ir.json> [diagram] [-f html|json|svg|text|cells|ir|layout] [-w N] [-o file] [--embed [--height N]] [--css file]
+      command: ds render <workspace|ir.json> [diagram] [-f html|json|svg|text|cells|ir|layout] [-w N] [-o file] [--embed [--height N]] [--css file] [--tests file]
       stdout: html, the viewer of the whole model, framed on the diagram when one is named; json, its scene; svg, text or cells, the diagram drawn; ir or layout, its data
       exit 0: default
       exit 1: no-diagram
@@ -122,6 +122,8 @@ module ds {
       -> exporting.run() -> outcome
     } on std::runtime_error {
       return 2
+    } on std::invalid_argument {
+      return 2
     } on BadRequest {
       return 2
     } on driftcore@drift@core::emit::NotImplemented {
@@ -134,6 +136,8 @@ module ds {
     attempt {
       -> exporting.run() / no-workspace -> outcome
     } on std::runtime_error {
+      return 2
+    } on std::invalid_argument {
       return 2
     } on BadRequest {
       return 2

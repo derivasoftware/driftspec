@@ -34,7 +34,6 @@ package lib {
     verification VER-00001-1 {
       title: A test borrows a book on the shelf and one that is lent
       method: test
-      tests: tests/test_library.py::test_borrow
     }
   }
 
@@ -117,6 +116,24 @@ ds history library -o history.html       # its versions from git: the last one's
 ds manual                                # this manual; ds manual <chapter>, <kind> or <CODE> for one page
 ds skill print                           # this guide and the commands as a skill for an agent (below)
 ```
+
+A test cites the verification it proves, and `ds` reads no tests. To show them, `ds render`,
+`ds export` and `driftspec-live serve` take `--tests` with a JSON file that says which tests cite
+each verification, by its identifier with its revision:
+
+```json
+{"verifications": {"VER-00001-1": ["tests/test_library.py::test_borrow"]}}
+```
+
+```bash
+ds render library --tests tests.json -o library.html
+```
+
+The viewer shows them on each verification, after the ones its own `tests:` list names, if it has
+one, each once. Without the file, a verification that lists none shows none. An identifier the
+design does not declare is left out; a file that is not of this shape is an error that says why,
+and the command exits with 2. For a repo with argos, `argos evidence tests` writes the file, in
+`.argos/evidence/tests.json`.
 
 The report reads top to bottom and prints: the use cases, requirements and constraints as a
 tree, each with what realises it, what verifies it and the diagrams that show it, then every
@@ -238,7 +255,7 @@ and its findings.
 ## What is still open: coverage
 
 A finding says something is wrong. Coverage says something is not done yet: an approved
-requirement that nothing verifies, a verification by test that names no tests, an interface
+requirement that nothing verifies, an interface
 operation with no sequence that says how it is handled, an outcome of a use case with no
 scenario. A design written halfway is not a wrong design, so coverage never makes `ds check`
 fail; it is kept apart, and `ds check` only counts it and says where to read it. For example, a
@@ -449,7 +466,8 @@ Text answers, such as `find` or `exportModel`, are copies and stay as they were.
 
 `driftspec-live serve design --open` opens the viewer in the browser and draws the design
 again on every save, where you were looking, with the findings beside it. Pass the design's
-folder: everything below it is read and watched.
+folder: everything below it is read and watched. With `--tests tests.json` each verification
+shows the tests that cite it, as with `ds render`; the file is read again each time the design is.
 
 Errors are red and warnings amber, and the findings count at the top says how many fail, with
 the rest beside it. Coverage, what is not written yet (a requirement nothing verifies, an

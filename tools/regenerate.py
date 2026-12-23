@@ -55,7 +55,7 @@ class Regenerate:
                 "--class",
                 "ArtefactChecks",
                 "--codes",
-                "W-REQ-NO-VERIFICATION,W-VER-NO-TEST,E-REFINES-CYCLE,E-INHERITANCE-CYCLE,W-PARENT-IGNORED,W-CST-NO-VERIFICATION",
+                "W-REQ-NO-VERIFICATION,E-REFINES-CYCLE,E-INHERITANCE-CYCLE,W-PARENT-IGNORED,W-CST-NO-VERIFICATION",
             ],  # cycles, bind-time: DS-596; DS-1108
             (
                 "src/ds/model/MetamodelArtefacts.cpp",

@@ -28,8 +28,6 @@ class ArtefactChecks {
   /// W-REQ-NO-VERIFICATION
   static void reqNoVerification(const Context& context, const std::unordered_set<std::string_view>& verifies_to, const model::Entity& r,
                                 std::vector<drift::core::finding::Finding>& out);
-  /// W-VER-NO-TEST
-  static void verNoTest(const Context& context, const model::Entity& v, std::vector<drift::core::finding::Finding>& out);
   /// E-REFINES-CYCLE: the cycles of refines, as ds's walk finds them (DS-1051)
   static void refinesCycle(const Context& context, const model::Index& index, std::vector<drift::core::finding::Finding>& out);
   /// E-INHERITANCE-CYCLE: the cycles of inherits, as ds's walk finds them (DS-1051)

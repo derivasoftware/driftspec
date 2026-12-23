@@ -25,8 +25,6 @@ package shop {
       verification VER-00001-1 {          // nested: proves REQ-00001-1
         title: Unit tests confirm the cart totals its lines
         method: test
-        tests:
-          tests/test_cart.cpp::TestCart.Totals
       }
     }
 
@@ -188,11 +186,27 @@ diagram REQ_Shop {
 ## A verification
 
 A verification says how a requirement is proved: by a test, a review, an analysis or an
-inspection. Nested in the requirement it proves, or anywhere else with `@requirement`. A test
-verification names its tests, one a line, as `file::Fixture.Test`; `level:` says whether they
-are unit, integration or system tests, and a verification by analysis or review writes what it
-rests on in `evidence:`. An approved requirement that nothing verifies is an open item of
-coverage.
+inspection. Nested in the requirement it proves, or anywhere else with `@requirement`.
+`level:` says whether its tests are unit, integration or system tests, and a verification by
+analysis or review writes what it rests on in `evidence:`. An approved requirement that nothing
+verifies is an open item of coverage.
+
+A verification by test does not list its tests: each test cites the verification it proves, by
+its identifier with its revision, beside the test itself:
+
+```cpp
+// @verifies VER-00001-1
+TEST(TestCart, Totals) { ... }
+```
+
+```python
+@pytest.mark.verifies("VER-00001-1")
+def test_totals(): ...
+```
+
+`ds` reads no tests, so a verification that no test cites is no finding of `ds check`: whoever
+reads the tests says so. To see the tests in the viewer, hand them over in a file with `--tests`
+([Using DriftSpec](05-using.md)). A `tests:` list, one `file::Fixture.Test` a line, is still read.
 
 ```ds
 package shop {
@@ -203,8 +217,6 @@ package shop {
     verification VER-00001-1 {
       title: Unit tests confirm the cart totals its lines
       method: test
-      tests:
-        tests/test_cart.cpp::TestCart.Totals
     }
   }
 }
@@ -298,8 +310,6 @@ package shop {
     verification VER-00001-1 {
       title: Unit tests confirm the cart totals its lines
       method: test
-      tests:
-        tests/test_cart.cpp::TestCart.Totals
     }
   }
   requirement REQ-00002-1: The cart shall charge its total to a card

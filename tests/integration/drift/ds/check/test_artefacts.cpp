@@ -51,13 +51,12 @@ TEST_F(TestArtefacts, TheOracleFindingsAndNothingElse) {
   EXPECT_EQ(byCode["W-REVISION-DRIFT"], 1);       // REQ-00002-1 -> SREQ-00001-1
   EXPECT_EQ(byCode["E-REF-UNPINNED"], 1);         // REQ-00003-1 -> SREQ-00001
   EXPECT_EQ(byCode["W-PARENT-IGNORED"], 1);       // REQ-00003-1
-  EXPECT_EQ(byCode["W-VER-NO-TEST"], 1);          // VER-00004-3
   EXPECT_EQ(byCode["W-REF-UNDECLARED"], 0);       // Receipt nobody designs: a type, so text (DS-18)
   EXPECT_EQ(byCode["W-ANNOTATION-UNKNOWN"], 1);   // @requirment on Bench
   EXPECT_EQ(model.findings().size(), 4u);
-  // W-REQ-NO-VERIFICATION and W-VER-NO-TEST are no findings (DS-216), nor what nothing realises or verifies (DS-429,
+  // W-REQ-NO-VERIFICATION is no finding (DS-216), nor what nothing realises or verifies (DS-429,
   // DS-430): SREQ-00001-2 and SREQ-00002-1, whose refinements are drafts or none, and CST-00002-1
-  EXPECT_EQ(model.coverage().size(), 5u);
+  EXPECT_EQ(model.coverage().size(), 4u);
   std::map<std::string, int> covered;
   for (const auto& c : model.coverage()) ++covered[c.code];
   EXPECT_EQ(covered["W-REQ-UNREALISED"], 2);

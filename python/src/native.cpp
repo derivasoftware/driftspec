@@ -476,6 +476,29 @@ PyObject* workspaceReload(PyObject* self, PyObject* args, PyObject* kwargs) {
   return PyUnicode_FromStringAndSize(changed.data(), static_cast<Py_ssize_t>(changed.size()));
 }
 
+// cite(json): the tests that cite its verifications (REQ-01771-1), on the model it holds and on every one it loads after
+PyObject* workspaceCite(PyObject* self, PyObject* args) {
+  const char* json = nullptr;
+  if (!PyArg_ParseTuple(args, "s", &json)) return nullptr;
+  const std::string text(json);
+  std::string failure;
+  Turns& turns = turnsOf(self);
+  Py_BEGIN_ALLOW_THREADS try {
+    const std::lock_guard<std::recursive_mutex> turn(turns.turn);
+    if (turns.describing) throw std::runtime_error(kDescribing);
+    turns.workspace.cite(drift::ds::api::CitedTests::of(text));
+  } catch (const std::exception& e) {
+    failure = e.what();
+  } catch (...) {
+    failure = "the engine failed";
+  }
+  Py_END_ALLOW_THREADS if (!failure.empty()) {
+    PyErr_SetString(PyExc_RuntimeError, failure.c_str());
+    return nullptr;
+  }
+  Py_RETURN_NONE;
+}
+
 PyObject* workspacePage(PyObject* self, PyObject* args) {
   const char* title = nullptr;
   PyObject* ids = nullptr;
@@ -511,6 +534,8 @@ PyMethodDef kWorkspaceMethods[] = {
      "reload(files, delta=True) -> str | None: loaded again from the files given, in place; with delta, what changed in "
      "the model since the model it held, as JSON (entities added, changed, moved and removed; relations and findings "
      "added and removed); without it, None, and nothing is computed"},
+    {"cite", workspaceCite, METH_VARARGS,
+     "cite(json) -> None: the tests that cite its verifications, shown after the ones they list, as ds render --tests reads them"},
     {"run", workspaceRun, METH_VARARGS,
      "run(name, request) -> (outcome, object, message): a use case, described as Python objects, and what its outcome says"},
     {nullptr, nullptr, 0, nullptr}};

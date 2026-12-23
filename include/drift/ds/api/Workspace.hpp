@@ -15,6 +15,7 @@
 #include "drift/core/exec/IExecutor.hpp"
 #include "drift/core/parse/Parser.hpp"
 #include "drift/core/viewer/DeltaOverlay.hpp"
+#include "drift/ds/api/CitedTests.hpp"
 #include "drift/ds/api/Comparison.hpp"
 #include "drift/ds/bind/Fragments.hpp"
 #include "drift/ds/check/Selection.hpp"
@@ -68,6 +69,9 @@ class Workspace {
   /// taken when none is kept. Without it, nothing is printed and delta() is "null": a caller that never asks pays
   /// nothing. A workspace that checks only when a use case asks has no model at its reload and gives "null".
   void reload(const Files& files, bool delta = true);
+  /// The tests that cite its verifications (REQ-01770-1), written on the model it holds and on every one it checks
+  /// after: a verification shows them after the ones it lists.
+  void cite(CitedTests tests);
   /// Takes what `other` read last for its next reload (DS-1255): its fragments, moved and not copied, so two
   /// workspaces read one after the other keep one set between them; and its parsed files, whose trees are shared, so
   /// a file whose text is the same is the same tree its fragment was bound from.
@@ -172,6 +176,11 @@ class Workspace {
   std::string page(const std::string& title, const std::vector<std::string>& focus, bool line = false) const;
 
  private:
+  /// The checked model it answers from until the next one, the cited tests written on it.
+  void keep(model::Model model);
+  /// The cited tests on the model it holds, after the ones each verification lists; a name that is no verification of
+  /// it is left out.
+  void writeCited();
   /// This version compared with `before`, for changesFrom and overlayFrom.
   Comparison compared(const Workspace& before) const;
   /// The files given parsed, each one the workspace holds with the same text kept as it was parsed (DS-420).
@@ -207,6 +216,7 @@ class Workspace {
   std::size_t loads_ = 0;
   std::shared_ptr<model::Names> names_ = std::make_shared<model::Names>();  ///< every model it builds keeps its names here (DS-1322)
   model::Model model_;
+  CitedTests cited_;                                ///< the tests that cite its verifications (REQ-01770-1)
   std::optional<drift::core::delta::Print> print_;  ///< the model as the last reload printed it (DS-1036)
   std::string delta_ = "null";
 };

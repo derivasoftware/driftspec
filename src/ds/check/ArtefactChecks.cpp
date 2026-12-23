@@ -53,7 +53,6 @@ void ArtefactChecks::run(const Context& context, std::vector<drift::core::findin
         parentIgnored1(context, e, out);
         break;
       case model::Kind::Verification:
-        verNoTest(context, e, out);
         parentIgnored2(context, e, out);
         break;
       case model::Kind::Constraint:
@@ -79,21 +78,6 @@ void ArtefactChecks::reqNoVerification(const Context& context, const std::unorde
   if (verifies_to.count(r.id) == 0)
     out.push_back(
         context.metamodel().finding(model::Code::W_REQ_NO_VERIFICATION, r.id + " is approved and nothing verifies it", r.location, r.id));
-}
-
-// W-VER-NO-TEST
-void ArtefactChecks::verNoTest(const Context& context, const model::Entity& v, std::vector<drift::core::finding::Finding>& out) {
-  static const std::string kEmpty("");
-  static const std::string kMethod("method");
-  static const std::string kTests("tests");
-  const auto v_method_at = v.fields.find(kMethod);
-  if (v_method_at == v.fields.end()) return;  // absent: the binding is skipped
-  const std::string& v_method = v_method_at->second;
-  if (!(v_method == "test")) return;
-  const auto v_tests_at = v.fields.find(kTests);
-  const std::string& v_tests = v_tests_at == v.fields.end() ? kEmpty : v_tests_at->second;
-  if (v_tests.empty())
-    out.push_back(context.metamodel().finding(model::Code::W_VER_NO_TEST, v.id + " verifies by test but names no tests", v.location, v.id));
 }
 
 // E-REFINES-CYCLE

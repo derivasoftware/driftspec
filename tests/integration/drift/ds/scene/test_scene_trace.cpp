@@ -20,7 +20,7 @@
 namespace {
 
 /// The requirements a reader lists in the viewer (REQ-00078-1), over examples/hola: SREQ-00001-1
-/// is refined by REQ-00001-1, which Greeter answers to and VER-00001-1 proves with two tests.
+/// is refined by REQ-00001-1, which Greeter answers to and VER-00001-1 proves with the two tests it is given.
 class TestSceneTrace : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
@@ -32,6 +32,9 @@ class TestSceneTrace : public ::testing::Test {
     drift::ds::bind::Binder binder(model, metamodel);
     for (const auto& f : parser.parseDirectory(std::string(DRIFTSPEC_EXAMPLES_DIR) + "/hola")) binder.bind(f);
     drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+    model.annotate(
+        "VER-00001-1", "tests",
+        "tests/unit/core/test_greeter.cpp::TestGreeter.GreetsByName\ntests/unit/core/test_greeter.cpp::TestGreeter.RejectsAnEmptyName");
     doc = drift::ds::scene::Scene(model, metamodel).build();
   }
 

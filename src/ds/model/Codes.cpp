@@ -206,8 +206,6 @@ std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>> Metamodel::bu
        "Write a number: how many steps of neighbours it adds."},
       {Code::W_REQ_NO_VERIFICATION, "W-REQ-NO-VERIFICATION", Severity::coverage, "An approved requirement that nothing verifies.",
        "Nest a verification in it, or link one."},
-      {Code::W_VER_NO_TEST, "W-VER-NO-TEST", Severity::coverage, "A verification by test names no tests.",
-       "List them under tests: as <file>::<Fixture>.<Test>."},
       {Code::W_RULE_NO_REQUIREMENT, "W-RULE-NO-REQUIREMENT", Severity::coverage,
        "A rule answers to no requirement or constraint: nothing says what it makes real or holds.",
        "Link it: @requirement <ID> or @constraint <ID> in its body."},

@@ -858,7 +858,7 @@ module ds {
       W_STATE_OVERLAP, W_STATE_VALUE, W_STATE_UNDECLARED, W_STATE_IMPOSSIBLE, W_STATE_ORDER, W_MESSAGE_NO_OPERATION,
       W_OPERATION_NO_BEHAVIOUR, W_OUTCOME_MISMATCH, W_EVENT_UNDECLARED, W_ACTION_UNDECLARED, W_VIEW_UNDECLARED,
       W_VIEW_UNREACHABLE, W_STATE_UNREACHABLE, W_FAILURE_UNDECLARED, W_FAILURE_UNREACHED, W_VIEW_NO_WAY_OUT,
-      W_NOT_VISIBLE, W_PRIVATE_LEAK, W_DIAGRAM_DEPTH, W_DIAGRAM_NEIGHBOURS, W_REQ_NO_VERIFICATION, W_VER_NO_TEST,
+      W_NOT_VISIBLE, W_PRIVATE_LEAK, W_DIAGRAM_DEPTH, W_DIAGRAM_NEIGHBOURS, W_REQ_NO_VERIFICATION,
       W_RULE_NO_REQUIREMENT, W_RULE_NO_CLAIM, W_DEFINITION_NO_CASE, E_RULE_BROKEN, W_RULE_BROKEN, E_RULE_UNKNOWN, E_RULE_ARITY,
       E_RULE_UNSAFE, E_RULE_UNSTRATIFIED, W_CONSUMES_UNDECLARED, W_CONSUMES_UNUSED, W_CONSUMES_BYPASS,
       W_LANGUAGE_UNKNOWN, W_USECASE_UNDECLARED, W_USECASE_SIGNATURE, W_USECASE_OUTCOME_UNHANDLED,
@@ -1953,10 +1953,10 @@ module ds {
       - relations() -> std::vector<Relation>
       + findings() -> std::vector<driftcore@drift@core::finding::Finding>
       + coverage() -> std::vector<driftcore@drift@core::finding::Finding> {
-        @requirement REQ-00124-3
+        @requirement REQ-00124-4
       }
       + cover() -> void {                     // what the metamodel calls coverage leaves the findings (DS-216)
-        @requirement REQ-00124-3
+        @requirement REQ-00124-4
       }
       + withdrawEchoes(broken: std::set<std::string>) -> void   // what only echoes files that do not parse or are not UTF-8 (DS-304, DS-411)
       + sortFindings() -> void {              // findings and coverage by file, line, code and message: no order of the steps (DS-382)

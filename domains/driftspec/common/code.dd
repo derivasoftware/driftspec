@@ -65,7 +65,6 @@ domain driftspec {
     diagnostic W-DIAGRAM-DEPTH : warning "A diagram asks for a depth that is neither a number nor *." fix "Write a number, or * for every level."
     diagnostic W-DIAGRAM-NEIGHBOURS : warning "A diagram asks for neighbours that are not a number." fix "Write a number: how many steps of neighbours it adds."
     diagnostic W-REQ-NO-VERIFICATION : coverage "An approved requirement that nothing verifies." fix "Nest a verification in it, or link one."
-    diagnostic W-VER-NO-TEST : coverage "A verification by test names no tests." fix "List them under tests: as <file>::<Fixture>.<Test>."
     diagnostic W-RULE-NO-REQUIREMENT : coverage "A rule answers to no requirement or constraint: nothing says what it makes real or holds." fix "Link it: @requirement <ID> or @constraint <ID> in its body."
     diagnostic W-RULE-NO-CLAIM : warning "A rule says neither what holds nor what must never happen, or says both." fix "Write one of holds <condition> or never <condition>."
     diagnostic W-DEFINITION-NO-CASE : warning "A definition says no case in which it holds: nothing ever belongs to it." fix "Write one if line per case in which it holds, as in if m in c, m uses x (ds manual logic shows one)."

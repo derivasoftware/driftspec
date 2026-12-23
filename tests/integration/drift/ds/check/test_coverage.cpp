@@ -167,4 +167,30 @@ TEST_F(TestCoverage, ARuleThatHoldsAConstraintAnswersForItAndIsAnsweredByIt) {
   EXPECT_EQ(reasonless, (std::set<std::string>{"p@store::loose"}));
 }
 
+TEST_F(TestCoverage, AVerificationByTestThatListsNoTestsIsWhole) {
+  // a test cites its verification and ds reads no tests: nothing is missing in the design (REQ-00124-4)
+  const drift::ds::model::Metamodel metamodel;
+  drift::ds::model::Model model{metamodel};
+  drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
+  drift::ds::bind::Binder binder(model, metamodel);
+  binder.bind(parser.parseText("a.ds",
+                               "package p {\n"
+                               "  requirement REQ-00001-1 {\n"
+                               "    title: The kettle shall stop when the water boils\n"
+                               "    status: approved\n"
+                               "    verification VER-00001-1 {\n"
+                               "      title: Unit tests boil water and find the kettle stopped\n"
+                               "      status: approved\n"
+                               "      method: test\n"
+                               "    }\n"
+                               "  }\n"
+                               "  class Kettle {\n"
+                               "    @requirement REQ-00001-1\n"
+                               "  }\n"
+                               "}\n"));
+  drift::ds::check::CheckerFactory::make(model, metamodel)->run(binder.notes());
+  EXPECT_TRUE(model.findings().empty());
+  EXPECT_TRUE(model.coverage().empty());
+}
+
 }  // namespace
