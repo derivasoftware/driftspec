@@ -60,7 +60,7 @@ module ds {
 
   // ---- --tests: the tests that cite each verification, handed to ds (DS-1388) ------------------------------------
   requirement REQ-01770-1 {
-    status: draft
+    status: approved
     @refines REQ-00107-2
     title: ds render and ds export shall take --tests FILE and show on each verification the tests the file says cite it, after the ones it lists
     text:
@@ -79,7 +79,7 @@ module ds {
   }
 
   verification VER-01770-1 {
-    status: draft
+    status: approved
     @requirement REQ-01770-1
     title: Integration tests confirm the page, the scene and the export of an invented design show the tests a file cites after the ones listed and each once, are the same as with the tests listed, show none without the file, and that a file missing or of another shape is bad usage
     method: test

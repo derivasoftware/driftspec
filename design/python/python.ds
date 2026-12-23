@@ -432,7 +432,7 @@ package driftspec@driftspec {
   }
 
   requirement REQ-01771-1 {
-    status: draft
+    status: approved
     @refines SREQ-00017-1
     title: driftspec-live serve shall take --tests FILE and show on each verification the tests the file says cite it, as ds render --tests does
     text:
@@ -445,7 +445,7 @@ package driftspec@driftspec {
       watches the design's files alone: the tests a design lists nowhere are news when the design is drawn again.
     tags: live, viewer
     verification VER-01771-1 {
-      status: draft
+      status: approved
       title: Integration tests confirm the live session shows the tests a file cites, reads the file again on each reload, says why when it cannot be read and goes on, and is not started with a file it cannot read
       method: test
       tests:

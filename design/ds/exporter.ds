@@ -283,7 +283,7 @@ module ds {
     }
 
     requirement REQ-01542-1 {
-      status: draft
+      status: approved
       @refines SREQ-00006-1
       title: The exporter shall find each artefact approved in one version of a design whose claim changed in the next under the same revision, as W-REVISION-STALE at its place in the next
       text:
@@ -307,7 +307,7 @@ module ds {
     }
 
     verification VER-01543-1 {
-      status: draft
+      status: approved
       @requirement REQ-01542-1
       title: An integration test asks a workspace what changed from another version and confirms the approved requirement reworded under its revision is the one W-REVISION-STALE, naming its next revision, while the draft reworded, the requirement revised, the verification that followed it to its next revision and the approved verification whose list of tests went are not
       method: test

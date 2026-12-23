@@ -3482,7 +3482,7 @@ module ds {
       }
       requirement REQ-00124-4 {
         tags: language, check, coverage
-        status: draft
+        status: approved
         title: What is not yet written shall be no finding, kept apart as coverage and answered when asked
         text:
           Seven codes say that something is not yet written: an interface operation with no
@@ -3517,7 +3517,7 @@ module ds {
           title: Integration and system tests confirm the seven absences are kept apart as coverage, not reported by the check, a verification by test that lists no tests is none of them, and every corpus means exactly the coverage it marks
           rationale:
             Revision 4: seven absences: a verification by test without a list of tests is complete.
-          status: draft
+          status: approved
           method: test
           tests:
             tests/integration/drift/ds/check/test_artefacts.cpp::TestArtefacts.TheOracleFindingsAndNothingElse
