@@ -1861,7 +1861,7 @@ module ds {
             fails as its signature says, so a call into a library can be said to fail.
           rationale: DS-180, DS-189. noexcept is the promise that nothing escapes, decided per operation by the design, not by a rule over every method.
           verification VER-00759-2 {
-            status: draft
+            status: approved
             title: An integration test confirms an operation that fails nothing has no failure of that name
             text:
               It guards "name == "nothing"" (FailureFlow::pass), which a mutant changed and no test noticed. Not
@@ -2479,7 +2479,7 @@ module ds {
         or semi-formal syntax; nothing is inferred from prose or keywords. Rules about behaviour wait
         for contracts and recorded runs.
       verification VER-00758-2 {
-        status: draft
+        status: approved
         title: Integration tests confirm ordering comparisons, numbers, the reports of a rule broken many times, a variable ranged twice and a related column
         text:
           Each test guards one line that a mutant changed and no test noticed. Not proved: nobody ran those
@@ -3597,7 +3597,7 @@ module ds {
       }
       requirement REQ-00049-5 {
         tags: language, diagrams
-        status: draft
+        status: approved
         title: A sequence diagram shall select a behaviour as it is written and expand by depth
         text:
           Revision 3 (DS-231): it no longer lifts to a level asked for with level: module;
@@ -4195,7 +4195,7 @@ module ds {
       }
       requirement REQ-00340-3 {
         tags: language, diagrams
-        status: draft
+        status: approved
         title: A calls diagram shall draw who calls whom among the functions a design declares, from the calls its behaviours write
         text:
           kind: calls draws a box per function its patterns take, inside the box of its module, and an

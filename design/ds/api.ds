@@ -305,7 +305,7 @@ module ds {
         findings, every one an echo of it, and the error stood lines below the block left open.
       tags: parse, syntax
       verification VER-00184-3 {
-        status: draft
+        status: approved
         title: Integration tests confirm a lost brace is reported at the block it leaves open, and the findings that echo the cut go while an intact file keeps its own, a file that is not UTF-8 included
         text:
           Revision 2 (DS-411): a file that is not UTF-8 is cut whole. Its one finding, E-ENCODING at its

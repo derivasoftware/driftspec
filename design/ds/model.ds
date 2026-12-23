@@ -60,7 +60,7 @@ module ds {
   }
 
   requirement REQ-00264-2 {
-    status: draft
+    status: approved
     @refines REQ-00066-2
     title: The metamodel shall say what each kind is part of, in one of five categories, and the export, the manual, the scene and the editor shall read it there
     text:
@@ -1243,7 +1243,7 @@ module ds {
     }
 
     verification VER-00355-2 {
-      status: draft
+      status: approved
       @requirement REQ-00079-2
       title: Integration tests confirm every form a code's hint teaches parses when written out, and every code the documents name is in the catalogue
       text:

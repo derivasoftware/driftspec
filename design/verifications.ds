@@ -192,7 +192,7 @@ package driftspec {
   }
 
   verification SVER-00008-2 {
-    status: draft
+    status: approved
     @requirement SREQ-00008-1
     title: System tests confirm the grammar ships with queries that name its nodes, fold every block it writes and colour every word it reserves
     text:
@@ -553,7 +553,7 @@ package driftspec {
   }
 
   verification SVER-00030-2 {
-    status: draft
+    status: approved
     @requirement SREQ-00002-1
     title: System tests confirm ds check says how much coverage is open and where it is listed, never fails for it, and says nothing more when nothing is open
     text: DS-431: first readers took a clean check for a finished design while coverage held open items.

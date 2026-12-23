@@ -77,7 +77,7 @@ module ds {
     @constraint CST-00012-1
 
     verification VER-00257-2 {
-      status: draft
+      status: approved
       @requirement REQ-00231-1
       title: Integration tests confirm the SVG carries the stylesheets its theme writes, the terminal drawing colours each role as the theme says, and boxes are sized by the theme's measures
       text: DS-393 (drawings). The unit tests of the theme pin each writer to the stylesheet Svg.cpp held at 0.1.74.
@@ -90,7 +90,7 @@ module ds {
     }
 
     verification VER-00388-2 {
-      status: draft
+      status: approved
       @requirement REQ-00231-1
       title: Integration tests confirm driftcore's theme, handed DriftSpec's drawing palette, writes each page the colours it carries and a drawing the pinned stylesheets and badges, and DriftSpec's drawing notation badges, holds members, orders hierarchies and curves as DriftSpec draws
       text: DS-613, revised by DS-647: DriftSpec draws with driftcore's renderer and theme, and its palette and notation are the one source of its look; the pages' regions, the pinned stylesheets and the notation's letters hold it.

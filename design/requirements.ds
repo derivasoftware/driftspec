@@ -40,7 +40,7 @@ package driftspec {
   }
 
   requirement SREQ-00003-3 {
-    status: draft
+    status: approved
     title: The system shall keep requirements, constraints and verifications as artefacts linked to the design by revision
     text:
       Requirements, constraints and verifications are declared in the same
@@ -295,7 +295,7 @@ package driftspec {
   }
 
   requirement SREQ-00009-3 {
-    status: draft
+    status: approved
     title: The system shall model the static design: packages, modules, classes with their members, ownership, inheritance, templates, operators and boundaries
     text:
       A package is the black box and declares the boundaries it exposes; a
