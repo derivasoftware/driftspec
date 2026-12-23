@@ -220,6 +220,13 @@ std::string Workspace::exportModel() const {
 
 std::string Workspace::report() const { return Api(metamodel_, names_).report(model_); }
 
+std::string Workspace::places(const std::string& id) const {
+  const auto sink = drift::core::emit::SinkFactory::json(false);
+  const model::Entity* e = model_.find(id);
+  exporter::JsonExport(metamodel_).places(e ? e->written : std::vector<model::FieldPlace>{}, *sink);
+  return sink->result();
+}
+
 std::string Workspace::find(const std::string& id) const {
   const auto sink = drift::core::emit::SinkFactory::json(false);
   const model::Entity* e = model_.find(id);

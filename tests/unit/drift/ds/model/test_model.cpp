@@ -465,6 +465,7 @@ TEST(TestEntityFingerprint, AChangeToAnyMemberChangesIt) {
   a.args.push_back("y");
   a.transitions.push_back({"Idle", "Busy", "go", "ready", "done", {"a.ds", 3, 1, 3, 9}});
   a.rules.push_back({"Open", {{false, "door", "=", "open"}}, {"a.ds", 5, 1, 5, 9}});
+  a.written.push_back({"language", {"a.ds", 2, 3, 2, 16}, {"a.ds", 2, 13, 2, 16}});
   a.location = {"a.ds", 1, 1, 1, 9};
   EXPECT_EQ(a.fingerprint(), drift::ds::model::Entity(a).fingerprint());
   const std::vector<void (*)(drift::ds::model::Entity&)> changes = {
@@ -472,6 +473,9 @@ TEST(TestEntityFingerprint, AChangeToAnyMemberChangesIt) {
       [](drift::ds::model::Entity& e) { e.name = "D"; },
       [](drift::ds::model::Entity& e) { e.scope = "p"; },
       [](drift::ds::model::Entity& e) { e.fields["language"] = "go"; },
+      [](drift::ds::model::Entity& e) { e.written[0].key = "note"; },
+      [](drift::ds::model::Entity& e) { e.written[0].location.line = 3; },
+      [](drift::ds::model::Entity& e) { e.written[0].value.column = 14; },
       [](drift::ds::model::Entity& e) { e.flags.push_back("static"); },
       [](drift::ds::model::Entity& e) { e.params[0].defaultValue = "1"; },
       [](drift::ds::model::Entity& e) { e.args.clear(); },

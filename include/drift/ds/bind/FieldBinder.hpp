@@ -19,6 +19,8 @@ class FieldBinder {
   void bind(TSNode node, const BindContext& ctx, model::Entity& out_entity) const;
 
  private:
+  /// Where a field is written, and its value within it.
+  static model::FieldPlace placeOf(TSNode field, const std::string& key, const BindContext& ctx);
   static bool takesOne(model::FieldType type);
   /// `patterns` with each artefact named as the specs read name it (REQ-00907-1); as written when none changes.
   static std::string artefactsNamed(const std::string& patterns, const BindContext& ctx, const drift::core::finding::Location& at);

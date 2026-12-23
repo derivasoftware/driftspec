@@ -19,6 +19,20 @@ drift::core::finding::Location Fragment::place(const WrittenPlace& at) const {
   return {text(at.file), at.line, at.column, at.endLine, at.endColumn};
 }
 
+std::vector<WrittenFieldPlace> Fragment::heldPlaces(const std::vector<model::FieldPlace>& written) const {
+  std::vector<WrittenFieldPlace> out;
+  out.reserve(written.size());
+  for (const auto& w : written) out.push_back({heldName(w.key), heldPlace(w.location), heldPlace(w.value)});
+  return out;
+}
+
+std::vector<model::FieldPlace> Fragment::places(const std::vector<WrittenFieldPlace>& held) const {
+  std::vector<model::FieldPlace> out;
+  out.reserve(held.size());
+  for (const auto& w : held) out.push_back({text(w.key), place(w.location), place(w.value)});
+  return out;
+}
+
 std::string Fragment::text(Name name) const { return std::string(names_->text(name)); }
 
 WrittenEntity Fragment::heldEntity(const model::Entity& entity) const {
@@ -28,6 +42,7 @@ WrittenEntity Fragment::heldEntity(const model::Entity& entity) const {
   w.name = heldName(entity.name);
   w.scope = heldName(entity.scope);
   for (const auto& [key, value] : entity.fields) w.fields.emplace_back(heldName(key), value);
+  w.written = heldPlaces(entity.written);
   for (const auto& flag : entity.flags) w.flags.push_back(heldName(flag));
   for (const auto& p : entity.params) w.params.push_back({heldName(p.name), heldName(p.type), p.defaultValue});
   for (const auto& a : entity.args) w.args.push_back(heldName(a));
@@ -45,6 +60,7 @@ model::Entity Fragment::entity(const WrittenEntity& w) const {
   e.name = text(w.name);
   e.scope = text(w.scope);
   for (const auto& [key, value] : w.fields) e.fields.emplace(text(key), value);
+  e.written = places(w.written);
   for (const Name flag : w.flags) e.flags.push_back(text(flag));
   for (const auto& p : w.params) e.params.push_back({text(p.name), text(p.type), p.defaultValue});
   for (const Name a : w.args) e.args.push_back(text(a));
@@ -87,6 +103,11 @@ void Fragment::annotated(const std::string& id, const std::string& key, const st
 void Fragment::addedUp(const std::string& id, const std::string& key, const std::string& value) {
   wrote(WriteKind::AddUp, fields_.size());
   fields_.push_back({heldName(id), heldName(key), value});
+}
+
+void Fragment::placed(const std::string& id, const std::vector<model::FieldPlace>& written) {
+  wrote(WriteKind::Place, places_.size());
+  places_.push_back({heldName(id), heldPlaces(written)});
 }
 
 void Fragment::refined(const model::Entity& later) {
@@ -179,6 +200,9 @@ void Fragment::replay(model::Model& model, Notes& notes) const {
         break;
       case WriteKind::AddUp:
         model.addUp(text(fields_[at].id), text(fields_[at].key), fields_[at].value);
+        break;
+      case WriteKind::Place:
+        model.place(text(places_[at].id), places(places_[at].places));
         break;
       case WriteKind::Refine:
         model.refine(entity(entities_[at]));

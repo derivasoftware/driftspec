@@ -102,12 +102,23 @@ struct WrittenRule {
   drift::core::finding::Location location;
 };
 
+/// A field where it is written: its key, the place of the whole of it, from its key to the end of its value, and the
+/// place of its value; a value left empty is the place right after the colon.
+struct FieldPlace {
+  std::string key;
+  drift::core::finding::Location location;
+  drift::core::finding::Location value;
+};
+
 struct Entity {
   Kind kind = Kind::Package;
   std::string id;     ///< identity: qualified name, or the artefact id
   std::string name;   ///< the simple name as written
   std::string scope;  ///< qualified name of the enclosing scope ("" at top)
   std::map<std::string, std::string> fields;
+  /// each `key: value` of its body where it is written, in order (REQ-01772-1): a key written twice is two of them, and
+  /// a box reopened in another file has those of each. What ds derives or reads from the rest of the syntax has none.
+  std::vector<FieldPlace> written;
   std::vector<std::string>
       flags;  ///< modifiers with semantics: abstract, static, const, owns, refs, shares, many, optional, dataclass, constructor
   std::vector<Param> params;      ///< read once from the syntax: an operation's parameters, a template's parameters
@@ -186,6 +197,8 @@ class Model {
   /// Take a field off an entity the model keeps, as a derived field left with nothing to say (DS-1193); the rest of
   /// the entity stays as annotate leaves it.
   void unannotate(const std::string& id, const std::string& key);
+  /// Where fields of an entity the model keeps are written, when they are read after it is declared, as a member's.
+  void place(const std::string& id, const std::vector<FieldPlace>& written);
   /// A field of a package or a module declared again (DS-989): one absent is taken, a value it already says (one of
   /// its comma parts) is kept once, another is joined after it, "cpp, python", for the checks to read.
   void addUp(const std::string& id, const std::string& key, const std::string& value);

@@ -42,6 +42,7 @@ class Fragment {
   void reported(const drift::core::finding::Finding& finding);
   void annotated(const std::string& id, const std::string& key, const std::string& value);
   void addedUp(const std::string& id, const std::string& key, const std::string& value);
+  void placed(const std::string& id, const std::vector<model::FieldPlace>& written);
   void refined(const model::Entity& later);
   void stated(const std::string& id, const drift::core::rules::Formula& formula);
   void referredUnread(const std::string& spec);
@@ -62,6 +63,8 @@ class Fragment {
   Name heldName(const std::string& text) const;
   WrittenPlace heldPlace(const drift::core::finding::Location& at) const;
   drift::core::finding::Location place(const WrittenPlace& at) const;
+  std::vector<WrittenFieldPlace> heldPlaces(const std::vector<model::FieldPlace>& written) const;
+  std::vector<model::FieldPlace> places(const std::vector<WrittenFieldPlace>& held) const;
   std::string text(Name name) const;
   WrittenEntity heldEntity(const model::Entity& entity) const;
   model::Entity entity(const WrittenEntity& written) const;
@@ -73,7 +76,8 @@ class Fragment {
   std::vector<WrittenEntity> entities_;                   ///< declared and refined
   std::vector<WrittenRelation> relations_;
   std::vector<drift::core::finding::Finding> findings_;
-  std::vector<WrittenField> fields_;  ///< annotated and added up
+  std::vector<WrittenField> fields_;   ///< annotated and added up
+  std::vector<WrittenPlaces> places_;  ///< where fields read after their entity are written
   std::vector<WrittenFormula> formulas_;
   std::vector<Name> unread_;  ///< specs referred to unread, artefacts satisfied there
   std::vector<WrittenReference> references_;
