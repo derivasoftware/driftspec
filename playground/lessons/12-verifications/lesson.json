@@ -18,8 +18,8 @@
         "find": "verification VER-00001-1"
       },
       "text": {
-        "en": "A verification says how a promise is proved: its title and its method. Nested in a requirement, it verifies it. It lists no tests: each test cites the verification it proves, by its identifier. Finding and running those tests is argos's job; driftspec keeps the claim and checks it is coherent.",
-        "es": "Una verificación dice cómo se demuestra una promesa: su título y su método. Anidada en un requisito, lo verifica. No enumera los tests: cada test cita la verificación que demuestra, por su identificador. Encontrar y ejecutar esos tests es trabajo de argos; driftspec guarda lo que se afirma y comprueba que es coherente."
+        "en": "A verification says how a promise is proved: its title and its method. Nested in a requirement, it verifies it. Each test cites the verification it proves, by its identifier: `// @verifies VER-00001-1` above a C++ test, `@pytest.mark.verifies(\"VER-00001-1\")` above a Python one. Finding and running those tests is argos's job; driftspec keeps the claim and checks it is coherent.",
+        "es": "Una verificación dice cómo se demuestra una promesa: su título y su método. Anidada en un requisito, lo verifica. Cada test cita la verificación que demuestra, por su identificador: `// @verifies VER-00001-1` encima de uno de C++, `@pytest.mark.verifies(\"VER-00001-1\")` encima de uno de Python. Encontrar y ejecutar esos tests es trabajo de argos; driftspec guarda lo que se afirma y comprueba que es coherente."
       },
       "done": {
         "ack": {
