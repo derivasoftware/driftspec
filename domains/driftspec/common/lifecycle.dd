@@ -1,6 +1,6 @@
 domain driftspec {
   module common {
-    // the artefact lifecycle: closed("status", ...), REQ-00045-1; DriftSpec checks no transitions
+    // the artefact lifecycle: closed("status", ...), REQ-00045-2; DriftSpec checks no transitions
     enum status : status { draft, approved, obsolete }
 
     // Metamodel::artefact(): the fields every artefact carries. A trait, not a parent (the

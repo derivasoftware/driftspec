@@ -11,8 +11,8 @@
 //  (draft | approved), tags (free, for whatever the team classifies by).
 //  No asil, no parent: nesting or @refines; a parent: field is ignored with a warning.
 //  Verification: nested in its requirement, or @requirement from elsewhere;
-//  method test | review | inspection | analysis; tests: the ids as the
-//  runner names them, one per line; evidence: paths for the other methods.
+//  method test | review | inspection | analysis; its tests cite it;
+//  evidence: paths for the other methods.
 //  Constraint: category (argos's subdirectory), bok, one-line form.
 //  Where: a separate file that reopens the package is the normal place; nesting
 //  is for ad-hoc views (an agent drawing one entity with its artefacts).
@@ -86,9 +86,6 @@ package workshop {
       verification VER-00001-3 {
         title: Integration tests confirm a failed check keeps the ticket open
         method: test
-        tests:
-          tests/integration/test_tickets.py::TestClosingATicket::test_a_failed_check_keeps_it_open
-          tests/integration/test_tickets.py::TestClosingATicket::test_the_last_check_passed_closes_it
       }
     }
 
@@ -105,7 +102,7 @@ package workshop {
       status: draft
     }
 
-    verification VER-00004-3 {                   // by test and with no tests: block: a test cites it, no finding
+    verification VER-00004-3 {                   // by test: its tests cite it, no finding
       @requirement REQ-00003-1
       title: Unit tests cover the reading of the dial gauge
       method: test
@@ -133,8 +130,6 @@ package workshop {
       @requirement REQ-00005-1
       title: Unit tests cover the waiting ticket
       method: test
-      tests:
-        tests/unit/repairs/test_waiting.py::TestWaiting
     }
   }
 }

@@ -23,19 +23,17 @@ void Metamodel::appendArtefacts(std::vector<KindSpec>& k) {
        plus(artefact(), {writtenField("parent", FieldType::Name, "ignored: nesting or @refines say it (W-PARENT-IGNORED)")}),
        {"extension"},
        {Kind::Package, Kind::Module, Kind::Requirement, Kind::Class, Kind::Method, Kind::Attribute, Kind::Function, Kind::Operator}});
-  k.push_back(
-      {Kind::Verification,
-       "how a requirement or a constraint is proved",
-       plus(artefact(),
-            {closed("method", FieldType::Name, "test, review, analysis or inspection", {"test", "review", "analysis", "inspection"}),
-             writtenField("tests", FieldType::Names, "the tests that prove it, file::test; none when each test cites it"),
-             writtenField("test", FieldType::Text, "one test that proves it"),
-             writtenField("evidence", FieldType::Text, "what was observed"),
-             closed("level", FieldType::Name, "unit, integration or system", {"unit", "integration", "system"}),
-             writtenField("precondition", FieldType::Text, "the state before"),
-             writtenField("postcondition", FieldType::Text, "the state after")}),
-       {"extension"},
-       {Kind::Package, Kind::Module, Kind::Requirement}});
+  k.push_back({Kind::Verification,
+               "how a requirement or a constraint is proved",
+               plus(artefact(), {closed("method", FieldType::Name, "test, review, analysis or inspection",
+                                        {"test", "review", "analysis", "inspection"}),
+                                 writtenField("test", FieldType::Text, "one test that proves it"),
+                                 writtenField("evidence", FieldType::Text, "what was observed"),
+                                 closed("level", FieldType::Name, "unit, integration or system", {"unit", "integration", "system"}),
+                                 writtenField("precondition", FieldType::Text, "the state before"),
+                                 writtenField("postcondition", FieldType::Text, "the state after")}),
+               {"extension"},
+               {Kind::Package, Kind::Module, Kind::Requirement}});
   k.push_back(
       {Kind::Constraint,
        "a requirement every instance of what it binds obeys",

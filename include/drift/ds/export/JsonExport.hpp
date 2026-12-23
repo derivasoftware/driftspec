@@ -28,7 +28,7 @@ class JsonExport {
   /// Relations, as the export writes them, in the order given.
   void relations(const std::vector<model::Relation>& relations, drift::core::emit::ISink& out_sink) const;
   /// Where each field of an entity is written: its key, the whole of it and its value, in the order written
-  /// (REQ-01772-1). No entity of the export carries them: only who writes a file asks.
+  /// (REQ-01772-2). No entity of the export carries them: only who writes a file asks.
   void places(const std::vector<model::FieldPlace>& written, drift::core::emit::ISink& out_sink) const;
 
   /// Findings or coverage: code, location, message and severity; as the export writes them, so another document lists

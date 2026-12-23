@@ -24,9 +24,6 @@ package driftspec@ds {
         status: approved
         title: Integration tests confirm a lost brace is reported at the block it leaves open, and the findings that echo the cut go while an intact file keeps its own
         method: test
-        tests:
-          tests/integration/ds/api/test_cut_file.cpp::TestCutFile.ALostBraceIsReportedAtTheBlockItLeavesOpen
-          tests/integration/ds/api/test_cut_file.cpp::TestCutFile.WhatOnlyEchoesTheCutGoesAndTheOtherFilesKeepTheirFindings
       }
     }
 
@@ -120,19 +117,6 @@ package driftspec@ds {
       @constraint CST-00009-1
       title: Integration tests ask a loaded workspace from C++ and from Python, two at once, and change an answer without changing the model
       method: test
-      tests:
-        tests/integration/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.ItAnswersWhatTheCommandLineAnswers
-        tests/integration/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.OneHopIsTheIndexOfTheModel
-        tests/integration/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.ABehaviourIsAnsweredAsItsTreePathAndWalk
-        tests/integration/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.ItAsksAsDsQueryAndDrawsAsDsRender
-        tests/integration/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.TwoLoadedAtOnceEachKeepItsOwnModel
-        tests/integration/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.AnIdentityIsWrittenAsTheModelWritesIt
-        tests/integration/python/test_workspace.py::TestWorkspace::test_one_load_answers_the_model_the_check_and_one_hop
-        tests/integration/python/test_workspace.py::TestWorkspace::test_a_behaviour_is_read_as_its_tree_path_and_walk
-        tests/integration/python/test_workspace.py::TestWorkspace::test_it_asks_as_ds_query_does_and_draws_as_ds_render_does
-        tests/integration/python/test_workspace.py::TestWorkspace::test_several_are_loaded_at_once_each_with_its_own_model
-        tests/integration/python/test_workspace.py::TestWorkspace::test_an_answer_is_a_copy_the_caller_may_change
-        tests/integration/python/test_workspace.py::TestWorkspace::test_an_identity_is_written_as_the_engine_writes_it
     }
 
     // One hop asked of the model's index, written as the export writes it: the caller gets a copy.
@@ -295,21 +279,6 @@ package driftspec@ds {
       status: draft
       title: Integration tests confirm the engine checks, exports, draws and pages a workspace given as text, says what the grammar takes at a place, and draws a diagram with only the steps of the check it reads, chosen by the Api alone, as after the whole check
       method: test
-      tests:
-        tests/integration/ds/api/test_api_hola.cpp::TestApiOverHola.TheExampleChecksCleanAsTheCommandLineSays
-        tests/integration/ds/api/test_api_hola.cpp::TestApiOverHola.TheApiReturnsTheReportTheCommandLinePrints
-        tests/integration/ds/api/test_api_hola.cpp::TestApiOverHola.TheModelOfTheExampleExportsByIdentity
-        tests/integration/ds/api/test_api_hola.cpp::TestApiOverHola.AnUnsavedBufferIsCheckedAsItIsTyped
-        tests/integration/ds/api/test_api_hola.cpp::TestApiOverHola.ADiagramDrawsAsTextOrAsItsRenderIr
-        tests/integration/ds/api/test_api_hola.cpp::TestApiOverHola.TheViewerOpensFramedOnWhatItIsAsked
-        tests/integration/ds/api/test_api_hola.cpp::TestApiOverHola.WhatTheGrammarTakesWhereAnEditorAsksInTheExample
-        tests/integration/ds/api/test_drawing_steps.cpp::TestDrawingSteps.EveryKindOfDiagramOfTheDesignIsDrawnAsAfterTheWholeCheck
-        tests/integration/ds/api/test_drawing_steps.cpp::TestDrawingSteps.AStateMachineAndItsTableAreDrawnAsAfterTheWholeCheck
-        tests/integration/ds/api/test_drawing_steps.cpp::TestDrawingSteps.TheApiDrawsADiagramAsTheWorkspaceLoadedWholeDoes
-        tests/integration/ds/api/test_drawing_steps.cpp::TestDrawingSteps.AStepADrawingReadsChangesItWhenItIsLeftOut
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ASelectionOfStepsNamedOutsideTheApiIsTold
-        tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.StepsMadeOutsideTheApiAreTold
     }
   }
 
@@ -335,10 +304,6 @@ package driftspec@ds {
       status: approved
       title: Unit and integration tests confirm one call answers the report, the identities and their places, the artefacts as rows and the diagrams drawn in order, and an error for a request that cannot be read
       method: test
-      tests:
-        tests/integration/ds/api/test_browser_hola.cpp::TestBrowserOverHola.TheExampleIsCleanAndEachOfItsDiagramsIsDrawnInTheOrderItIsWritten
-        tests/integration/ds/api/test_browser_hola.cpp::TestBrowserOverHola.TheArtefactsOfTheExampleComeAsRowsNestedByWhatTheyRefine
-        tests/integration/ds/api/test_browser_hola.cpp::TestBrowserOverHola.AClassOfTheExampleIsFoundWhereItIsWritten
     }
   }
 

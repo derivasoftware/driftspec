@@ -12,7 +12,7 @@ std::vector<drift::core::scene::StyleSource> SceneLooks::domain() {
       {StyleLayer::Tool, "domains/driftspec/artefacts/constraint.dd", 11, "kind constraint: letter K, chip CST, accent hue-7\n"},
       {StyleLayer::Tool, "domains/driftspec/artefacts/requirement.dd", 13, "kind requirement: letter R, chip REQ, accent hue-7\n"},
       {StyleLayer::Tool, "domains/driftspec/artefacts/usecase.dd", 18, "kind usecase: letter U, chip UC, accent hue-8\n"},
-      {StyleLayer::Tool, "domains/driftspec/artefacts/verification.dd", 17, "kind verification: letter V, chip VER, accent hue-7\n"},
+      {StyleLayer::Tool, "domains/driftspec/artefacts/verification.dd", 16, "kind verification: letter V, chip VER, accent hue-7\n"},
       {StyleLayer::Tool, "domains/driftspec/structure/class.dd", 26, "kind class: letter C, chip CLS, accent hue-1\n"},
       {StyleLayer::Tool, "domains/driftspec/structure/enum.dd", 8, "kind enum: letter E, chip ENM, accent hue-4\n"},
       {StyleLayer::Tool, "domains/driftspec/structure/function.dd", 17, "kind function: letter F, chip FN, accent hue-5\n"},

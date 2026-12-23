@@ -9,9 +9,6 @@ package shop {
       title: A system test buys an item, and is refused one that is sold out
       status: approved
       method: test
-      tests:
-        tests/system/test_shop.py::test_buy
-        tests/system/test_shop.py::test_sold_out
     }
   }
   requirement SREQ-00002-1 {
@@ -66,8 +63,6 @@ package shop {
           title: Unit tests confirm the desk refuses what the counter does not hand over
           status: approved
           method: test
-          tests:
-            tests/unit/test_desk.py::TestDesk::test_refuses
         }
       }
 

@@ -26,9 +26,6 @@ package driftspec@ds {
         status: approved
         title: Integration tests confirm the design of the axis holds no function of the module, and is told when one is written
         method: test
-        tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheAxisIsTold
       }
     }
 
@@ -47,9 +44,6 @@ package driftspec@ds {
         status: approved
         title: Integration tests confirm the design of the axis reads the model, and is told when a behaviour of the axis changes it
         method: test
-        tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AnAxisThatChangesTheModelIsTold
       }
     }
 

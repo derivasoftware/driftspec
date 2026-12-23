@@ -1,4 +1,4 @@
-// @verifies VER-01770-1
+// @verifies VER-01770-2
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -20,7 +20,7 @@ namespace {
 
 using nlohmann::json;
 
-/// --tests (REQ-01770-1): the tests that cite each verification, from a file whoever reads them writes, shown by ds
+/// --tests (REQ-01770-2): the tests that cite each verification, from a file whoever reads them writes, shown by ds
 /// render and ds export on a small design of its own.
 class TestCitedTests : public ::testing::Test {
  protected:
@@ -36,21 +36,18 @@ class TestCitedTests : public ::testing::Test {
     std::filesystem::remove_all(root, left);
   }
 
-  /// A kettle whose first verification lists `boils` and whose second lists `stops`, "" for none.
-  static std::string kettle(const std::string& boils, const std::string& stops) {
-    const auto list = [](const std::string& tests) { return tests.empty() ? "" : "      tests:\n" + tests; };
+  /// A kettle and its two verifications by test.
+  static std::string kettle() {
     return "package kitchen {\n"
            "  requirement REQ-00001-1 {\n"
            "    title: The kettle shall boil the water\n"
            "    verification VER-00001-1 {\n"
            "      title: Unit tests boil the water\n"
-           "      method: test\n" +
-           list(boils) +
+           "      method: test\n"
            "    }\n"
            "    verification VER-00002-1 {\n"
            "      title: Unit tests find the kettle stopped\n"
-           "      method: test\n" +
-           list(stops) +
+           "      method: test\n"
            "    }\n"
            "  }\n"
            "  class Kettle {\n"
@@ -95,40 +92,31 @@ class TestCitedTests : public ::testing::Test {
   }
 
   const std::string cited =
-      R"({"verifications": {"VER-00001-1": ["tests/test_kettle.py::test_boils", "tests/test_kettle.py::test_boils_twice"],
+      R"({"verifications": {"VER-00001-1": ["tests/test_kettle.py::test_boils", "tests/test_kettle.py::test_boils_twice", "tests/test_kettle.py::test_boils"],
           "VER-00002-1": ["tests/test_kettle.cpp::TestKettle.Stops"], "VER-00099-1": ["tests/test_pan.py::test_fries"]}})";
 };
 
-TEST_F(TestCitedTests, TheExportGivesEachVerificationTheTestsThatCiteItAfterTheOnesItLists) {
-  const std::string dir = design("a", kettle("        tests/test_old.py::test_warms\n        tests/test_kettle.py::test_boils\n", ""));
+TEST_F(TestCitedTests, TheExportGivesEachVerificationTheTestsThatCiteItEachOnce) {
+  const std::string dir = design("a", kettle());
   const Ran ran = run({"ds", "export", dir, "--tests", written("tests.json", cited)});
   ASSERT_EQ(ran.code, 0) << ran.err;
-  EXPECT_EQ(testsOf(ran.out, "VER-00001-1"),
-            "tests/test_old.py::test_warms\ntests/test_kettle.py::test_boils\ntests/test_kettle.py::test_boils_twice");
+  EXPECT_EQ(testsOf(ran.out, "VER-00001-1"), "tests/test_kettle.py::test_boils\ntests/test_kettle.py::test_boils_twice");
   EXPECT_EQ(testsOf(ran.out, "VER-00002-1"), "tests/test_kettle.cpp::TestKettle.Stops");
   EXPECT_EQ(ran.out.find("VER-00099-1"), std::string::npos);  // the design declares no such verification
   EXPECT_EQ(ran.out.find("test_fries"), std::string::npos);
 }
 
-TEST_F(TestCitedTests, TheSceneAndThePageAreTheOnesOfTheDesignThatListsThem) {
-  const std::string listed =
-      design("listed", kettle("        tests/test_kettle.py::test_boils\n        tests/test_kettle.py::test_boils_twice\n",
-                              "        tests/test_kettle.cpp::TestKettle.Stops\n"));
-  const std::string bare = design("bare", kettle("", ""));
+TEST_F(TestCitedTests, TheSceneAndThePageShowThem) {
+  const std::string dir = design("a", kettle());
   const std::string tests = written("tests.json", cited);
-  // each verification as the scene carries it
-  const auto traced = [](const Ran& ran) {
-    const json scene = json::parse(ran.out);
-    return scene.at("verifications");
-  };
-  const Ran was = run({"ds", "render", listed, "-f", "json"});
-  const Ran is = run({"ds", "render", bare, "-f", "json", "--tests", tests});
-  ASSERT_EQ(was.code, 0) << was.err;
-  ASSERT_EQ(is.code, 0) << is.err;
-  ASSERT_EQ(traced(was).size(), 2U);
-  EXPECT_NE(traced(was).dump().find("test_boils_twice"), std::string::npos);
-  EXPECT_EQ(traced(is), traced(was));
-  const Ran page = run({"ds", "render", bare, "--tests", tests});
+  const Ran scene = run({"ds", "render", dir, "-f", "json", "--tests", tests});
+  ASSERT_EQ(scene.code, 0) << scene.err;
+  const json drawnScene = json::parse(scene.out);
+  std::vector<std::vector<std::string>> shown;  // each verification's: the scene writes one as a row, its tests the fifth cell
+  for (const auto& v : drawnScene.at("verifications")) shown.push_back(v.at(4).get<std::vector<std::string>>());
+  EXPECT_EQ(shown, (std::vector<std::vector<std::string>>{{"tests/test_kettle.py::test_boils", "tests/test_kettle.py::test_boils_twice"},
+                                                          {"tests/test_kettle.cpp::TestKettle.Stops"}}));
+  const Ran page = run({"ds", "render", dir, "--tests", tests});
   ASSERT_EQ(page.code, 0) << page.err;
   const std::string mark = "const PACKED='";
   const auto at = page.out.find(mark) + mark.size();
@@ -136,18 +124,17 @@ TEST_F(TestCitedTests, TheSceneAndThePageAreTheOnesOfTheDesignThatListsThem) {
   EXPECT_NE(drawn.find("tests/test_kettle.py::test_boils_twice"), std::string::npos);
 }
 
-TEST_F(TestCitedTests, WithoutTheFileAVerificationThatListsNoneShowsNone) {
-  const std::string dir = design("a", kettle("", "        tests/test_kettle.cpp::TestKettle.Stops\n"));
+TEST_F(TestCitedTests, WithoutTheFileNoVerificationShowsAny) {
+  const std::string dir = design("a", kettle());
   const Ran ran = run({"ds", "export", dir});
   ASSERT_EQ(ran.code, 0) << ran.err;
   EXPECT_EQ(testsOf(ran.out, "VER-00001-1"), "");
-  EXPECT_EQ(testsOf(ran.out, "VER-00002-1"), "tests/test_kettle.cpp::TestKettle.Stops");
-  // a file that speaks of neither changes nothing
+  // a file that speaks of none changes nothing
   EXPECT_EQ(run({"ds", "export", dir, "--tests", written("none.json", R"({"verifications": {}})")}).out, ran.out);
 }
 
 TEST_F(TestCitedTests, AFileThatIsMissingOrOfAnotherShapeIsBadUsageThatSaysWhy) {
-  const std::string dir = design("a", kettle("", ""));
+  const std::string dir = design("a", kettle());
   const auto refused = [&](const std::string& path, const std::string& why) {
     for (const char* verb : {"export", "render"}) {
       const Ran ran = run({"ds", verb, dir, "--tests", path});
@@ -168,11 +155,11 @@ TEST_F(TestCitedTests, AFileThatIsMissingOrOfAnotherShapeIsBadUsageThatSaysWhy) 
 
 TEST_F(TestCitedTests, AWorkspaceKeepsTheCitedTestsWhenItReloads) {
   const drift::ds::model::Metamodel metamodel;
-  auto workspace = drift::ds::api::Workspace::madeFor(metamodel, {{"k.ds", kettle("", "")}}, drift::ds::api::Output::Model);
+  auto workspace = drift::ds::api::Workspace::madeFor(metamodel, {{"k.ds", kettle()}}, drift::ds::api::Output::Model);
   workspace.cite(drift::ds::api::CitedTests::of(cited));
   EXPECT_EQ(testsOf(workspace.exportModel(), "VER-00002-1"), "tests/test_kettle.cpp::TestKettle.Stops");
-  workspace.reload({{"k.ds", kettle("", "        tests/test_old.py::test_cools\n")}}, true);
-  EXPECT_EQ(testsOf(workspace.exportModel(), "VER-00002-1"), "tests/test_old.py::test_cools\ntests/test_kettle.cpp::TestKettle.Stops");
+  workspace.reload({{"k.ds", kettle() + "// saved again\n"}}, true);
+  EXPECT_EQ(testsOf(workspace.exportModel(), "VER-00002-1"), "tests/test_kettle.cpp::TestKettle.Stops");
 }
 
 }  // namespace

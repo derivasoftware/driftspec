@@ -8,8 +8,6 @@ package shop {
     verification VER-00001-1 {
       title: Tests confirm a sale takes the item
       method: test
-      tests:
-        tests/test_sale.py::test_a_sale_takes_the_item
     }
   }
 

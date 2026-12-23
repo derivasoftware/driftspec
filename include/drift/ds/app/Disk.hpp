@@ -32,7 +32,7 @@ class Disk {
   static bool readable(const std::string& path);
   /// A file read whole; "" when it cannot be read.
   static std::string read(const std::string& path);
-  /// The tests that cite each verification, read from the file --tests names (REQ-01770-1); none when `path` is "". One
+  /// The tests that cite each verification, read from the file --tests names (REQ-01770-2); none when `path` is "". One
   /// that cannot be read, or is no such document, fails, std::invalid_argument saying which file and what is wrong.
   static api::CitedTests testsOf(const std::string& path);
   /// A folder made, with every folder above it that is missing; whether it is there after (DS-898).

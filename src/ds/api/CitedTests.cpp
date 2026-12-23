@@ -22,28 +22,12 @@ CitedTests CitedTests::of(const std::string& json) {
   return out;
 }
 
-std::string CitedTests::after(const std::string& field, const std::vector<std::string>& tests) {
-  std::vector<std::string> all = listed(field);
+std::string CitedTests::shown(const std::vector<std::string>& tests) {
+  std::vector<std::string> once;
   for (const std::string& test : tests)
-    if (std::find(all.begin(), all.end(), test) == all.end()) all.push_back(test);
+    if (std::find(once.begin(), once.end(), test) == once.end()) once.push_back(test);
   std::string out;
-  for (const std::string& test : all) out += (out.empty() ? "" : "\n") + test;
-  return out;
-}
-
-std::vector<std::string> CitedTests::listed(const std::string& field) {
-  std::vector<std::string> out;
-  std::string test;
-  for (const char c : field + "\n") {
-    if (c != ',' && c != '\n') {
-      test += c;
-      continue;
-    }
-    test.erase(0, test.find_first_not_of(" \t"));
-    test.erase(test.find_last_not_of(" \t") + 1);
-    if (!test.empty()) out.push_back(test);
-    test.clear();
-  }
+  for (const std::string& test : once) out += (out.empty() ? "" : "\n") + test;
   return out;
 }
 

@@ -71,10 +71,6 @@ package driftspec@ds {
         status: approved
         title: Integration tests confirm the design of ds binds each construct through a binder of its own reached through INodeBinder, and is told when the binder holds a concrete binder or one binder knows another
         method: test
-        tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheBinderHoldingAConcreteBinderIsTold
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ABinderThatKnowsAnotherIsTold
       }
     }
 
@@ -93,9 +89,6 @@ package driftspec@ds {
         status: approved
         title: Integration tests confirm the design of ds writes into the model through the bind context, and is told when a binder holds the model
         method: test
-        tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ABinderThatHoldsTheModelIsTold
       }
     }
 
@@ -115,9 +108,6 @@ package driftspec@ds {
         status: approved
         title: Integration tests confirm the design of the binder holds no function of the module, and is told when one is written
         method: test
-        tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheBinderIsTold
       }
     }
 

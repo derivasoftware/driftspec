@@ -129,8 +129,7 @@ each verification, by its identifier with its revision:
 ds render library --tests tests.json -o library.html
 ```
 
-The viewer shows them on each verification, after the ones its own `tests:` list names, if it has
-one, each once. Without the file, a verification that lists none shows none. An identifier the
+The viewer shows them on each verification, each once. Without the file, none shows any. An identifier the
 design does not declare is left out; a file that is not of this shape is an error that says why,
 and the command exits with 2. For a repo with argos, `argos evidence tests` writes the file, in
 `.argos/evidence/tests.json`.

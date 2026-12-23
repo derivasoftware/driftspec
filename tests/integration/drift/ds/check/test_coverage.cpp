@@ -1,4 +1,4 @@
-// @verifies VER-00140-4
+// @verifies VER-00140-5
 #include <gtest/gtest.h>
 
 #include <set>
@@ -169,7 +169,7 @@ TEST_F(TestCoverage, ARuleThatHoldsAConstraintAnswersForItAndIsAnsweredByIt) {
 }
 
 TEST_F(TestCoverage, AVerificationByTestThatListsNoTestsIsWhole) {
-  // a test cites its verification and ds reads no tests: nothing is missing in the design (REQ-00124-4)
+  // a test cites its verification and ds reads no tests: nothing is missing in the design (REQ-00124-5)
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};

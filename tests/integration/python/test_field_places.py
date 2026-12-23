@@ -1,4 +1,4 @@
-"""Where each field is written, as the Python face gives it (REQ-01772-1): a host changes one and no other byte."""
+"""Where each field is written, as the Python face gives it (REQ-01772-2): a host changes one and no other byte."""
 
 import driftspec
 
@@ -6,12 +6,12 @@ __verifies__ = ("VER-01772-1",)
 
 DESIGN = (
     "package p {\n"
-    "  verification VER-00001-1 {\n"
+    "  constraint CST-00001-1 {\n"
     "    title: Hierve el té   // a note\n"
     "    status: draft\n"
-    "    tests:\n"
-    "      a.py::one\n"
-    "      a.py::two\n"
+    "    bok:\n"
+    "      BOK-00001-1\n"
+    "      BOK-00002-1\n"
     "  }\n"
     "}\n"
 )
@@ -29,12 +29,12 @@ def stretch(text: bytes, place: driftspec.Location) -> slice:
 
 class TestFieldPlaces:
     def test_an_entity_says_where_each_field_is_written(self):
-        written = driftspec.Workspace({"a.ds": DESIGN}).places("VER-00001-1")
+        written = driftspec.Workspace({"a.ds": DESIGN}).places("CST-00001-1")
         text = DESIGN.encode()
         assert [(w.key, text[stretch(text, w.value)].decode()) for w in written] == [
             ("title", "Hierve el té"),
             ("status", "draft"),
-            ("tests", "a.py::one\n      a.py::two"),
+            ("bok", "BOK-00001-1\n      BOK-00002-1"),
         ]
         status = written[1]
         at = stretch(text, status.value)
@@ -45,6 +45,6 @@ class TestFieldPlaces:
     def test_a_typed_entity_carries_none(self):
         workspace = driftspec.Workspace({"a.ds": DESIGN})
         assert workspace.places("nobody") == ()
-        entity = workspace.find("VER-00001-1")
+        entity = workspace.find("CST-00001-1")
         assert not hasattr(entity, "written")
-        assert entity == workspace.model().find("VER-00001-1")
+        assert entity == workspace.model().find("CST-00001-1")

@@ -104,13 +104,13 @@ module ds {
         }
       }
 
-      requirement REQ-00886-1 {
+      requirement REQ-00886-2 {
         tags: language, metamodel, fields
         status: approved
         title: A field that takes one value, written twice in one body, shall keep the first and be reported as W-FIELD-REPEATED
         text:
           A field takes one value unless the metamodel makes it a list: names, patterns or records,
-          as tests:, include: or show:, which accumulate what each line writes. A title, a status, a
+          as bok:, include: or show:, which accumulate what each line writes. A title, a status, a
           diagram's kind or any other field of one value written a second time keeps the first value,
           and the second is a warning at that line, naming the field and the value kept. A field the
           kind does not declare is left to W-FIELD-UNKNOWN and accumulates as before.
@@ -2872,7 +2872,7 @@ module ds {
           method: test
         }
       }
-      requirement REQ-00124-4 {
+      requirement REQ-00124-5 {
         tags: language, check, coverage
         status: approved
         title: What is not yet written shall be no finding, kept apart as coverage and answered when asked
@@ -2884,8 +2884,8 @@ module ds {
           nothing satisfies, by itself or through every requirement that refines it
           (W-REQ-UNREALISED), an approved constraint that neither a verification nor a rule checks (W-CST-NO-VERIFICATION), a
           rule that answers to no requirement and no constraint (W-RULE-NO-REQUIREMENT). A draft owes
-          none of them. A verification by test that lists no tests is whole: a test may cite its verification
-          instead, and ds reads no tests. They are of severity coverage: ds check does not report or
+          none of them. A verification by test is whole as it is written: its tests cite it, and ds reads no
+          tests. They are of severity coverage: ds check does not report or
           count them, the check's JSON and the export carry them apart, and ds query <workspace>
           coverage [identity] lists them. An oracle corpus marks them with // ? as it marks a
           finding with // !.
@@ -2902,27 +2902,24 @@ module ds {
           verification, checked by the machine on every run and proven by its violations, so it
           answers W-CST-NO-VERIFICATION as a verification does; and a rule that answers to a
           constraint has a reason, so @constraint answers W-RULE-NO-REQUIREMENT as @requirement does.
-          Revision 4: a verification by test without tests is no absence ds can see: each test may cite
-          its verification, and ds reads no tests, so whoever reads them says whether one is cited.
-          W-VER-NO-TEST is retired.
-        verification VER-00140-4 {
-          title: Integration and system tests confirm the seven absences are kept apart as coverage, not reported by the check, a verification by test that lists no tests is none of them, and every corpus means exactly the coverage it marks
-          rationale:
-            Revision 4: seven absences: a verification by test without a list of tests is complete.
+          A verification by test that no test cites is no absence ds can see: ds reads no tests, so
+          whoever reads them says whether one is cited.
+        verification VER-00140-5 {
+          title: Integration and system tests confirm the seven absences are kept apart as coverage, not reported by the check, a verification by test is none of them, and every corpus means exactly the coverage it marks
           status: approved
           method: test
         }
       }
-      requirement REQ-00045-1 {
+      requirement REQ-00045-2 {
         tags: language, artefacts
         status: approved
-        title: An artefact shall carry title, text, rationale, status and tags; a verification its method and tests; a constraint its category and bok
+        title: An artefact shall carry title, text, rationale, status and tags; a verification its method; a constraint its category and bok
         text: One-line forms for a requirement and a constraint; draft when no status.
         rationale:
           No asil field, the team classifies with tags; the outcome of a verification is
           never in the language. A one-line form, requirement REQ-00002-1: title, takes a body later.
-        verification VER-00034-1 {
-          title: Integration tests confirm an artefact carries title, text, rationale, status and tags; a verification its method and tests; a constraint its category and bok
+        verification VER-00034-2 {
+          title: Integration tests confirm an artefact carries title, text, rationale, status and tags; a verification its method; a constraint its category and bok
           status: approved
           method: test
         }

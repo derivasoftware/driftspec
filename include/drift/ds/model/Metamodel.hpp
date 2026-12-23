@@ -167,7 +167,7 @@ class Metamodel {
   static FieldSpec closed(const std::string& name, FieldType type, const std::string& meaning, std::vector<std::string> values);
   /// A field that holds an entity's identity (DS-346).
   static FieldSpec holdingIdentity(FieldSpec field);
-  /// The fields every artefact carries (REQ-00045-1): generated from the driftspec domain, MetamodelArtefacts.cpp.
+  /// The fields every artefact carries (REQ-00045-2): generated from the driftspec domain, MetamodelArtefacts.cpp.
   static std::vector<FieldSpec> artefact();
   /// The artefact kinds (requirement, verification, constraint, use case, outcome), each after the boxes, in the
   /// order of their identities: generated from the driftspec domain's artefacts module (DS-965), MetamodelArtefacts.cpp.

@@ -53,29 +53,28 @@ module ds {
   }
 
   // ---- --tests: the tests that cite each verification, handed to ds (DS-1388) ------------------------------------
-  requirement REQ-01770-1 {
+  requirement REQ-01770-2 {
     status: approved
     @refines REQ-00107-2
-    title: ds render and ds export shall take --tests FILE and show on each verification the tests the file says cite it, after the ones it lists
+    title: ds render and ds export shall take --tests FILE and show on each verification the tests the file says cite it
     text:
       The file is JSON: {"verifications": {"VER-00001-1": ["tests/test_cart.py::test_total"]}}, the tests of each
-      verification by its identifier, revision included. The page, its scene and the exported model show them in the
-      place of the tests a verification lists: first the ones it lists, then the ones the file adds, each once. A
-      verification the file does not name keeps the ones it lists; without --tests, a verification that lists none
-      shows none. An identifier the design does not declare as a verification is left out, with no finding: the file
-      may speak of more than the design read. A file that cannot be read, or that is not of that shape, is bad usage
-      (exit 2), saying what is wrong with it.
+      verification by its identifier, revision included. The page, its scene and the exported model show them on the
+      verification, each once. A verification the file does not name shows none, and without --tests none shows any. An
+      identifier the design does not declare as a verification is left out, with no finding: the file may speak of more
+      than the design read. A file that cannot be read, or that is not of that shape, is bad usage (exit 2), saying what
+      is wrong with it.
     rationale:
-      A test cites its verification, so the design no longer lists it, and a reader of the page still wants to see
+      A test cites its verification, so the design does not name it, and a reader of the page still wants to see
       what proves a requirement. ds reads no tests and calls no other tool: whoever reads the tests writes the file,
       and ds only shows it.
     tags: cli, viewer, export
   }
 
-  verification VER-01770-1 {
+  verification VER-01770-2 {
     status: approved
-    @requirement REQ-01770-1
-    title: Integration tests confirm the page, the scene and the export of an invented design show the tests a file cites after the ones listed and each once, are the same as with the tests listed, show none without the file, and that a file missing or of another shape is bad usage
+    @requirement REQ-01770-2
+    title: Integration tests confirm the page, the scene and the export of an invented design show the tests a file cites, each once, show none without the file, and that a file missing or of another shape is bad usage
     method: test
   }
 
@@ -387,13 +386,13 @@ module ds {
       + Workspace(useCases: service::UseCaseFactory)
       - owns cited_: CitedTests               // the tests that cite its verifications, written on every model it checks (DS-1388)
       + cite(tests: CitedTests) -> void {     // on the model it holds, and on every one a reload checks
-        @requirement REQ-01770-1
+        @requirement REQ-01770-2
       }
-      - writeCited() -> void {                // on the model it holds, each after the tests its verification lists
-        @requirement REQ-01770-1
+      - writeCited() -> void {                // on the model it holds
+        @requirement REQ-01770-2
       }
       - keep(model: model::Model) -> void {   // the checked model it answers from, the cited tests written on it
-        @requirement REQ-01770-1
+        @requirement REQ-01770-2
       }
       + reload(files: Files, delta: bool) -> void {   // loaded again in place, for what it was loaded to give (DS-420)
         @requirement REQ-01408-2               // delta: what changed since the model it held, kept in delta()
@@ -444,7 +443,7 @@ module ds {
       + report() -> std::string
       + find(id: std::string) -> std::string
       + places(id: std::string) -> std::string {   // where each field it writes is, for who writes the file
-        @requirement REQ-01772-1
+        @requirement REQ-01772-2
       }
       + from(id: std::string) -> std::string
       + to(id: std::string) -> std::string
@@ -653,7 +652,7 @@ module ds {
     sequence Workspace::writeCited {
       -> cited_.byVerification() -> cited
       loop each verification the file names that the model declares {
-        -> CitedTests::after(listed, tests) -> shown
+        -> CitedTests::shown(tests) -> shown
         -> model_.annotate(verification, tests, shown)
       }
     }
@@ -873,13 +872,12 @@ module ds {
     // (CST-00009-1); app/wasm exports it as the function ds.wasm offers.
     // the tests that cite each verification, read from the document whoever reads the tests writes (DS-1388)
     class CitedTests {
-      @requirement REQ-01770-1
+      @requirement REQ-01770-2
       - tests_: std::map<std::string, std::vector<std::string>>   // by verification
       + CitedTests()
       + static of(json: std::string) -> CitedTests fails std::invalid_argument   // what is wrong with it, said
       + byVerification() -> std::map<std::string, std::vector<std::string>>
-      + static after(field: std::string, tests: std::vector<std::string>) -> std::string   // the tests a verification lists and then these, each once
-      - static listed(field: std::string) -> std::vector<std::string>
+      + static shown(tests: std::vector<std::string>) -> std::string   // as a verification shows them, each once
     }
 
     class Browser {
@@ -1249,13 +1247,13 @@ module ds {
     @constraint CST-00009-1
     operation export() -> std::string
     operation reload(files: Files, delta: bool) -> void     // loaded again in place (DS-420); delta: what changed kept (REQ-01408-2)
-    operation cite(tests: api::CitedTests) -> void   // the tests that cite its verifications, shown after the ones they list (REQ-01770-1)
+    operation cite(tests: api::CitedTests) -> void   // the tests that cite its verifications, shown on each (REQ-01770-2)
     operation delta() -> std::string           // what the last reload changed, as JSON, or "null"
     operation prepare(name: std::string, request: service::Request) -> void   // a use case's model loaded (DS-459)
     operation run(name: std::string, request: service::Request, sink: driftcore@drift@core::emit::ISink) -> service::Outcome fails BadRequest, driftcore@drift@core::emit::NotImplemented
     operation report() -> std::string fails NotImplemented   // a pair ds does not write reaches the caller as the failure it is (DS-398)
     operation find(id: std::string) -> std::string
-    operation places(id: std::string) -> std::string   // where each field it writes is (REQ-01772-1)
+    operation places(id: std::string) -> std::string   // where each field it writes is (REQ-01772-2)
     operation from(id: std::string) -> std::string
     operation to(id: std::string) -> std::string
     operation touching(id: std::string) -> std::string

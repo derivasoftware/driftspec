@@ -24,26 +24,17 @@ package driftspec@ds {
       status: approved
       title: Integration tests confirm the scene's formats are found by name, write the scene of a design, and the page becomes a frame when asked
       method: test
-      tests:
-        tests/integration/ds/format/test_formats_of_a_design.cpp::TestSceneFormatsOfADesign.EachFormatFoundByItsNameWritesTheSceneOfTheDesign
-        tests/integration/ds/format/test_formats_of_a_design.cpp::TestSceneFormatsOfADesign.ThePageOfTheDesignIsAFrameCarryingItWholeWhenAskedToEmbed
     }
     verification VER-00116-2 {
       status: approved
       title: Integration tests confirm a diagram's five formats are found by name, the IR is written as it came unless asked to indent, and each drawing format draws the same diagram
       method: test
-      tests:
-        tests/integration/ds/format/test_formats_of_a_design.cpp::TestDiagramFormatsOfADesign.EveryFormatFoundByItsNameDrawsTheDiagramTheDesignDeclares
-        tests/integration/ds/format/test_formats_of_a_design.cpp::TestDiagramFormatsOfADesign.EachDrawingFormatDrawsTheSameDiagramItsIrDescribes
     }
     verification VER-00117-3 {
       status: approved
       text: Revision 2 (DS-185) gives the formats of an answer and of a report a test each, named after their factory. Revision 3 (DS-137) verifies them over the answers and the report of a design.
       title: Integration tests confirm a query's answers and a check's report are written as text or JSON by name, and the report is built once from the model and read the same either way
       method: test
-      tests:
-        tests/integration/ds/format/test_formats_of_a_design.cpp::TestTextFormatsOfADesign.TheAnswersOfAQueryAreWrittenAsTextOrJsonByName
-        tests/integration/ds/format/test_formats_of_a_design.cpp::TestTextFormatsOfADesign.TheReportOfTheCheckIsBuiltOnceAndReadsTheSameAsTextAndAsJson
     }
   }
 

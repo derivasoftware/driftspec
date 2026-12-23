@@ -26,7 +26,7 @@ SHAPES: dict[str, dict[str, Any]] = {
     },
     "verification": {
         "kind": "driftspec:artefacts.verification",
-        "fields": {"title": "value", "text": "value", "rationale": "value", "status": "value", "tags": "list", "owner": "value", "method": "value", "tests": "list", "test": "value", "evidence": "value", "level": "value", "precondition": "value", "postcondition": "value", "extension": "value"},
+        "fields": {"title": "value", "text": "value", "rationale": "value", "status": "value", "tags": "list", "owner": "value", "method": "value", "test": "value", "evidence": "value", "level": "value", "precondition": "value", "postcondition": "value", "extension": "value"},
         "refs": {"about": "one", "verifies": "many"},
     },
     "constraint": {

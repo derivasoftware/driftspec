@@ -21,9 +21,6 @@ package driftspec@ds {
         status: approved
         title: Integration tests confirm the design of text depends on no other module of the engine, and is told when a function of text does
         method: test
-        tests:
-          tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.TheDesignOfDsKeepsTheRulesOfParseAndText
-          tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.AFunctionOfTextThatKnowsTheModelIsTold
       }
     }
 
@@ -42,9 +39,6 @@ package driftspec@ds {
         status: approved
         title: Integration tests confirm the design of text holds no attribute, and is told when one is written
         method: test
-        tests:
-          tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.TheDesignOfDsKeepsTheRulesOfParseAndText
-          tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.StateInTextIsTold
       }
     }
 

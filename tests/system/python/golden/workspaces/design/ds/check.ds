@@ -32,9 +32,6 @@ package driftspec@ds {
         status: draft
         title: Integration tests confirm the design of ds keeps the solver on the facts, and is told when the solver depends on the model
         method: test
-        tests:
-          tests/integration/ds/check/test_evaluator_principles.cpp::TestEvaluatorPrinciples.TheDesignOfDsKeepsTheSolverOnTheFacts
-          tests/integration/ds/check/test_evaluator_principles.cpp::TestEvaluatorPrinciples.ASolverThatReadsTheModelIsTold
       }
     }
 

@@ -14,17 +14,16 @@ namespace api {
 /// it is handed this document, and shows its tests on the verifications of the design.
 class CitedTests {
  public:
-  CitedTests() = default;  ///< none: every verification keeps the tests it lists
+  CitedTests() = default;  ///< none: no verification shows any
   /// The document read; std::invalid_argument, saying what is wrong, when it is not one.
   static CitedTests of(const std::string& json);
   /// The tests by verification, its identifier with its revision.
   const std::map<std::string, std::vector<std::string>>& byVerification() const { return tests_; }
-  /// The tests a verification lists, as its field holds them, and then these, each once and one a line.
-  static std::string after(const std::string& field, const std::vector<std::string>& tests);
+  /// The tests as a verification shows them, each once and one a line.
+  static std::string shown(const std::vector<std::string>& tests);
 
  private:
-  static std::vector<std::string> listed(const std::string& field);  ///< the tests a field holds, by line or by comma
-  std::map<std::string, std::vector<std::string>> tests_;            ///< by verification
+  std::map<std::string, std::vector<std::string>> tests_;  ///< by verification
 };
 
 }  // namespace api

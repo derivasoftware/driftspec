@@ -71,7 +71,7 @@ TEST_F(TestStatic, ANameNobodyDesignsIsTextAndRelatesNothing) {
   EXPECT_NE(relation("owns", "ds@ds::Index::requirements", "ds@ds::Repository<1>"), nullptr);  // only what is designed relates
 }
 
-// @verifies VER-00034-1
+// @verifies VER-00034-2
 // @verifies VER-00141-1
 TEST_F(TestStatic, ConstraintsAreArtefactsInBothForms) {
   // the revision is part of the identity: DS-C-0001-0, DS-C-0002-1

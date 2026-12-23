@@ -27,9 +27,6 @@ package driftspec@ds {
       @requirement REQ-00005-1
       title: Integration tests cover the three arrays, their fields and the compact form
       method: test
-      tests:
-        tests/integration/ds/exporter/test_export_of_a_design.cpp::TestExportOfADesign.TheThreeArraysCarryWhatTheTextDeclaresRelatesAndGetsWrong
-        tests/integration/ds/exporter/test_export_of_a_design.cpp::TestExportOfADesign.TheCompactFormSaysTheSameOnOneLine
     }
 
     requirement REQ-00068-1 {
@@ -53,9 +50,6 @@ package driftspec@ds {
       @requirement REQ-00068-1
       title: Integration tests confirm the document of ds's own design names every kind and relation it holds in its metamodel, each field with its type and source
       method: test
-      tests:
-        tests/integration/ds/exporter/test_export_metamodel.cpp::TestExportMetamodel.EveryKindAndRelationOfTheDocumentIsInItsMetamodel
-        tests/integration/ds/exporter/test_export_metamodel.cpp::TestExportMetamodel.EachFieldSaysItsTypeAndWhoSetsIt
     }
 
     // ---- what the exporter is, as requirements and the rules that hold them (DS-367) -----------------------
@@ -74,9 +68,6 @@ package driftspec@ds {
         status: approved
         title: Integration tests confirm the design of the exporter holds no function of the module, and is told when one is written
         method: test
-        tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheExporterIsTold
       }
     }
 
@@ -95,9 +86,6 @@ package driftspec@ds {
         status: approved
         title: Integration tests confirm the design of the exporter reads the model, and is told when a behaviour of the exporter changes it
         method: test
-        tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AnExporterThatChangesTheModelIsTold
       }
     }
 
