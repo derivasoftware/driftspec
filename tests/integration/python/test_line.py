@@ -8,6 +8,8 @@ import subprocess
 import driftspec
 import pytest
 
+__verifies__ = ("VER-01611-1",)
+
 SHOP = "package shop {\n  module store {\n    class %s {\n      + total() -> int\n    }\n  }\n}\n"
 
 

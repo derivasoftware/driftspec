@@ -28,6 +28,9 @@ class TestWorkspaceParsing : public ::testing::Test {
   }
 };
 
+// @verifies VER-00008-3
+// @verifies VER-00039-2
+// @verifies VER-00047-3
 TEST_F(TestWorkspaceParsing, AWholeWorkspaceIsReadWithoutSyntaxErrors) {
   const auto files = parser.parseDirectory(std::string(DRIFTSPEC_CORPUS_DIR) + "/diag");
   ASSERT_EQ(files.size(), 13u);
@@ -37,6 +40,7 @@ TEST_F(TestWorkspaceParsing, AWholeWorkspaceIsReadWithoutSyntaxErrors) {
   EXPECT_GT(drift::ds::check::Report::of(model, metamodel).entities, 13);  // every file gave what it declares
 }
 
+// @verifies VER-00041-2
 TEST_F(TestWorkspaceParsing, TheFilesOfADirectoryAreReadAsOneInAnyOrder) {
   auto files = parser.parseDirectory(std::string(DRIFTSPEC_CORPUS_DIR) + "/diag");
   const drift::ds::check::Report forwards = drift::ds::check::Report::of(drift::ds::api::Api(metamodel).load(files), metamodel);
@@ -48,6 +52,8 @@ TEST_F(TestWorkspaceParsing, TheFilesOfADirectoryAreReadAsOneInAnyOrder) {
   EXPECT_EQ(forwards.findings.size(), backwards.findings.size());
 }
 
+// @verifies VER-00008-3
+// @verifies VER-00047-3
 TEST_F(TestWorkspaceParsing, ASyntaxErrorIsReportedWhereTheFileStopsParsing) {
   const drift::ds::model::Model model = drift::ds::api::Api(metamodel).load({parser.parseText("x.ds",
                                                                                               "package a {\n"
@@ -66,6 +72,8 @@ TEST_F(TestWorkspaceParsing, ASyntaxErrorIsReportedWhereTheFileStopsParsing) {
   EXPECT_GT(errors[0].location.column, 1);
 }
 
+// @verifies VER-00041-2
+// @verifies VER-00047-3
 TEST_F(TestWorkspaceParsing, AFileThatParsesReportsNoSyntaxErrorBesideOneThatDoesNot) {
   const drift::ds::model::Model model =
       drift::ds::api::Api(metamodel).load({parser.parseText("good.ds", "package a {\n  module m {\n    class A { }\n  }\n}\n"),
@@ -76,6 +84,7 @@ TEST_F(TestWorkspaceParsing, AFileThatParsesReportsNoSyntaxErrorBesideOneThatDoe
   EXPECT_NE(model.find("a@m::A"), nullptr);  // the file that parses is read all the same
 }
 
+// @verifies VER-00008-3
 TEST_F(TestWorkspaceParsing, AFileThatIsNotUtf8IsReportedOnceAtItsFirstSuchByteAndTheOthersLoad) {
   // DS-411: a Latin-1 é, the byte 0xE9, in a title; the file is reported there and read no further
   const drift::ds::model::Model model = drift::ds::api::Api(metamodel).load(
@@ -95,6 +104,7 @@ TEST_F(TestWorkspaceParsing, AFileThatIsNotUtf8IsReportedOnceAtItsFirstSuchByteA
   EXPECT_NE(model.find("a@m::A"), nullptr);       // the file that is UTF-8 is read all the same
 }
 
+// @verifies VER-00221-1
 TEST_F(TestWorkspaceParsing, EveryFormUtf8RefusesIsReportedAtItsByteAndEveryWellFormedOneIsRead) {
   // DS-411: UTF-8 as the Unicode standard writes it, in a title written after "    title: x" (column 13 on line 4)
   const auto loaded = [this](const std::string& bytes) {

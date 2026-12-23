@@ -7,6 +7,8 @@ import importlib.util
 import os
 import pathlib
 
+__verifies__ = ("VER-00408-2",)
+
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 LESSONS = ROOT / "playground" / "lessons"
 

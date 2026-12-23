@@ -1,3 +1,4 @@
+// @verifies VER-00076-1
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -104,6 +105,8 @@ TEST_F(TestSceneOfTheDesign, EveryClassFunctionAndMemberOfTheModelHasAPlace) {
   EXPECT_GT(rows, 200);
 }
 
+// @verifies VER-00077-1
+// @verifies VER-00084-9
 TEST_F(TestSceneOfTheDesign, ThePageOfTheDesignCarriesEveryNodeAndNothingClosesItsScript) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())
@@ -121,6 +124,8 @@ TEST_F(TestSceneOfTheDesign, ThePageOfTheDesignCarriesEveryNodeAndNothingClosesI
   EXPECT_LT(packOf(page).size(), 128u * nodes.size());  // each node with its relations, artefacts and behaviours
 }
 
+// @verifies VER-00078-2
+// @verifies VER-00084-9
 TEST_F(TestSceneOfTheDesign, TheDesignEmbedsAsOneFrameCarryingTheWholePage) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())
@@ -136,6 +141,7 @@ TEST_F(TestSceneOfTheDesign, TheDesignEmbedsAsOneFrameCarryingTheWholePage) {
   EXPECT_LT(frame.size(), page.size() + 16u * 1024u);  // escaped for the attribute, the page grows little
 }
 
+// @verifies VER-00101-2
 TEST_F(TestSceneOfTheDesign, AnEmbeddingPageSteersTheViewerAndHearsTheReader) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())
@@ -154,6 +160,8 @@ TEST_F(TestSceneOfTheDesign, AnEmbeddingPageSteersTheViewerAndHearsTheReader) {
   EXPECT_NE(page.find("id=\"iso\""), std::string::npos);                                        // the isolate button, in the toolbar
 }
 
+// @verifies VER-00078-2
+// @verifies VER-00084-9
 TEST_F(TestSceneOfTheDesign, AReadersStylesheetLandsAfterTheViewersAndCannotCloseIt) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())
@@ -177,6 +185,7 @@ TEST_F(TestSceneOfTheDesign, AReadersStylesheetLandsAfterTheViewersAndCannotClos
   EXPECT_EQ(page.find("</style>", theme), page.find("</style>\n</head>"));
 }
 
+// @verifies VER-00080-2
 TEST_F(TestSceneOfTheDesign, EveryLinkJoinsTwoNodesOfTheSceneInOneOfTheKindsItDraws) {
   const auto doc = drift::ds::scene::Scene(model, metamodel).build();
   const std::set<std::string> kinds{"inherits", "realises", "owns", "shares", "refs", "uses", "consumes", "calls"};
@@ -196,6 +205,7 @@ TEST_F(TestSceneOfTheDesign, EveryLinkJoinsTwoNodesOfTheSceneInOneOfTheKindsItDr
   EXPECT_GT(doc.links.size(), 200u);
 }
 
+// @verifies VER-00080-2
 TEST_F(TestSceneOfTheDesign, EveryDiagramListsTheNodesItShowsAndEveryRequirementHasItsTitle) {
   const auto doc = drift::ds::scene::Scene(model, metamodel).build();
   bool ruleChecked = false;
@@ -209,6 +219,7 @@ TEST_F(TestSceneOfTheDesign, EveryDiagramListsTheNodesItShowsAndEveryRequirement
     for (const auto& r : n.requirements) EXPECT_TRUE(doc.titles.count(r)) << r;
 }
 
+// @verifies VER-00083-5
 TEST_F(TestSceneOfTheDesign, EachBehaviourOfTheDesignIsWrittenOnce) {
   const auto doc = drift::ds::scene::Scene(model, metamodel).build();
   std::set<std::string> seen;
@@ -220,6 +231,7 @@ TEST_F(TestSceneOfTheDesign, EachBehaviourOfTheDesignIsWrittenOnce) {
   EXPECT_GT(calls, 0u);  // how much a behaviour written once keeps the page small: test_scene_page_size.cpp (DS-452)
 }
 
+// @verifies VER-00081-1
 TEST_F(TestSceneOfTheDesign, HidingPrivateMembersMakesNoBoxWider) {
   for (std::size_t i = 0; i < nodes.size(); ++i) {
     if (!lean.shown[i] || nodes[i].kind == "row") continue;

@@ -1,3 +1,4 @@
+// @verifies VER-00281-1
 #include <gtest/gtest.h>
 
 #include <cstdint>
@@ -263,6 +264,7 @@ TEST_F(TestUseCases, EachUseCaseEndsInAnOutcomeItsUseCaseDeclares) {
 
 /// The playground's table receives its rows ordered (DS-270, REQ-01550-1): each after the one it sits under and one deeper,
 /// the tops use cases first, then requirements, then constraints, each once.
+// @verifies VER-01550-1
 TEST_F(TestUseCases, PlayDesignListsTheRequirementsInTheReportsOrderEachWithItsDepth) {
   const std::map<std::string, int> rank{{"usecase", 0}, {"requirement", 1}, {"constraint", 2}};
   std::size_t listed = 0, nested = 0;
@@ -316,6 +318,7 @@ TEST_F(TestUseCases, ARequestThatIsNotTheUseCasesIsABadRequestAndADrawingTakesOn
 // A workspace made for the answers of one question checks what that question reads, as ask-model chooses (DS-932):
 // ds query entities checks the steps a drawing asks for, ds query findings every step; made for answers with no
 // question named, every step, as before.
+// @verifies VER-00899-1
 TEST_F(TestUseCases, AWorkspaceMadeForOneQuestionChecksOnlyWhatThatQuestionReads) {
   using drift::ds::api::Api;
   using drift::ds::api::Output;
@@ -331,6 +334,7 @@ TEST_F(TestUseCases, AWorkspaceMadeForOneQuestionChecksOnlyWhatThatQuestionReads
 
 /// see-design draws every diagram (DS-474): each golden workspace's drawings in svg and text, as the text sink the
 /// command line lends writes them, and its IR, as the JSON sink indented for a reader writes it, are what ds render wrote.
+// @verifies VER-00322-1
 TEST_F(TestUseCases, SeeDesignDrawsEveryDiagramAsDsRenderWroteIt) {
   std::size_t compared = 0;
   for (const std::string ws : {"design", "kinds", "small"}) {
@@ -358,6 +362,7 @@ TEST_F(TestUseCases, SeeDesignDrawsEveryDiagramAsDsRenderWroteIt) {
 
 /// The viewer's page is see-design's (DS-474): what ds render writes of each golden workspace, and framed on a diagram,
 /// what it shows is where it opens; a diagram the workspace lacks is no-diagram.
+// @verifies VER-00322-1
 TEST_F(TestUseCases, SeeDesignWritesTheViewersPageFramedOnADiagram) {
   for (const std::string ws : {"design", "kinds", "small"}) {
     const drift::ds::model::Model model = load(ws, drift::ds::api::Output::Viewer);
@@ -379,6 +384,7 @@ TEST_F(TestUseCases, SeeDesignWritesTheViewersPageFramedOnADiagram) {
 /// Asked whole, as the command line asks (DS-433): a diagram that reads a file that did not read whole is said, finding
 /// by finding, and not drawn; one that is missing while files do not read whole names them all. Not asked whole, as an
 /// editor asks, it draws what it can.
+// @verifies VER-00322-1
 TEST_F(TestUseCases, SeeDesignAskedWholeSaysADiagramThatDidNotReadWhole) {
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
   const std::vector<drift::core::parse::ParsedFile> files = {
@@ -429,6 +435,7 @@ namespace {
 
 /// REQ-00851-1 (DS-907): a query that finds nothing says why in a line, beside an empty answer and exit 0; one that
 /// finds something says nothing more.
+// @verifies VER-00851-1
 TEST_F(TestUseCases, AQueryThatFindsNothingSaysWhyInALine) {
   const drift::ds::model::Model clean = load("kinds", drift::ds::api::Output::Findings);  // it checks clean
   const drift::ds::service::Outcome none = outcome("ask-model", clean, {{{"question", "findings"}}});
@@ -442,6 +449,7 @@ TEST_F(TestUseCases, AQueryThatFindsNothingSaysWhyInALine) {
 }
 
 /// Each question the query asks has its own sentence for an empty answer, not the one a question nobody named gets.
+// @verifies VER-00851-1
 TEST_F(TestUseCases, EveryQuestionSaysItsOwnEmptyAnswer) {
   for (const auto& q : drift::ds::query::Query::questions())
     EXPECT_NE(drift::ds::query::Query::whyEmpty(q.name, "x").rfind("nothing answers ", 0), 0u) << q.name;

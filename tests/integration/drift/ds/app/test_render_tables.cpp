@@ -36,6 +36,7 @@ class TestRenderTables : public ::testing::Test {
 
 /// A requirement diagram selects fewer rows than the whole, each a row of the CSV and of the table; an unknown diagram
 /// is no-diagram, exit 1, and nothing written.
+// @verifies VER-01512-1
 TEST_F(TestRenderTables, ARequirementDiagramSelectsItsRequirementsAsCsvAndAsAMarkdownTable) {
   const Ran whole = run({"ds", "render", hola, "-f", "csv"});
   ASSERT_EQ(whole.code, 0) << whole.err;

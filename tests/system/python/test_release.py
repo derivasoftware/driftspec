@@ -4,12 +4,16 @@ third-party code in it."""
 import pathlib
 import re
 
+import pytest
 import tomllib
+
+__verifies__ = ("VER-00641-1",)
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 NOTICES = (ROOT / "THIRD_PARTY_NOTICES.md").read_text()
 
 
+@pytest.mark.verifies("SVER-00026-5")
 class TestRelease:
     def test_every_dependency_the_build_fetches_has_its_notice_with_the_version_pinned(
         self,
@@ -76,6 +80,7 @@ class TestRelease:
             "THIRD_PARTY_NOTICES.md" in (ROOT / "playground" / "build.py").read_text()
         )
 
+    @pytest.mark.verifies("SVER-00027-1")
     def test_the_licence_is_apache_and_the_grammar_mit_with_the_holder_named(self):
         assert (ROOT / "LICENSE").read_text().lstrip().startswith("Apache License")
         assert "Version 2.0, January 2004" in (ROOT / "LICENSE").read_text()
@@ -95,6 +100,7 @@ class TestRelease:
             "grammar/LICENSE",
         }
 
+    @pytest.mark.verifies("SVER-00028-1")
     def test_the_wheel_installs_the_ds_command_beside_the_package(self):
         """pip install driftspec gives ds too (SREQ-00020-1): the build makes it, CMake installs it as a script."""
         build = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"][
@@ -217,6 +223,7 @@ class TestReleaseVersions:
             "tag",
         }
 
+    @pytest.mark.verifies("VER-00972-1")
     def test_a_parser_left_behind_the_manifest_is_refused_naming_it(self, tmp_path):
         wrong = self._release(
             tmp_path, parser="0.2.99"
@@ -227,6 +234,7 @@ class TestReleaseVersions:
             and "grammar/tree-sitter.json 0.3.0" in wrong[0]
         )
 
+    @pytest.mark.verifies("VER-00972-1")
     def test_the_repository_names_one_version_in_its_manifest_pyproject_and_parser(
         self,
     ):

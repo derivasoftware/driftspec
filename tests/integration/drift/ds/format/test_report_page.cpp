@@ -1,3 +1,4 @@
+// @verifies VER-00971-1
 #include <gtest/gtest.h>
 
 #include <cstddef>
@@ -69,6 +70,8 @@ class TestReportPage : public ::testing::Test {
   }
 };
 
+// @verifies VER-00971-1
+// @verifies VER-01550-1
 TEST_F(TestReportPage, EveryRequirementIsWrittenOnceInItsTreeUseCasesFirstAndOneWhoseParentIsMissingAtTheTop) {
   const std::string h = page();
   for (const char* id : {"UC-00001-1", "SREQ-00001-1", "REQ-00001-1", "REQ-00002-1"})

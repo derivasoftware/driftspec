@@ -21,9 +21,6 @@ package driftspec@grammar {
     title: Integration tests confirm the grammar takes the highlight and fold queries it ships and each finds something in a specification
     status: approved
     method: test
-    tests:
-      tests/integration/drift/ds/parse/test_grammar_queries.cpp::TestGrammarQueries.TheHighlightQueryIsTakenByTheGrammarAndColoursASpecification
-      tests/integration/drift/ds/parse/test_grammar_queries.cpp::TestGrammarQueries.TheFoldQueryIsTakenByTheGrammarAndFoldsASpecification
   }
 
   verification VER-00047-3 {
@@ -31,9 +28,5 @@ package driftspec@grammar {
     @constraint CST-00007-1
     title: Integration tests confirm a file parses as one thing per line and a syntax error is reported where the file stops parsing
     method: test
-    tests:
-      tests/integration/drift/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.AWholeWorkspaceIsReadWithoutSyntaxErrors
-      tests/integration/drift/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.ASyntaxErrorIsReportedWhereTheFileStopsParsing
-      tests/integration/drift/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.AFileThatParsesReportsNoSyntaxErrorBesideOneThatDoesNot
   }
 }

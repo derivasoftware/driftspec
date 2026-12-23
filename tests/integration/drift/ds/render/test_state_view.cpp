@@ -1,3 +1,4 @@
+// @verifies VER-00067-1
 #include <gtest/gtest.h>
 
 #include <nlohmann/json.hpp>
@@ -121,6 +122,7 @@ TEST(TestSelfLoop, ARelationOfABoxWithItselfIsRoutedOutOfItsSideAndBack) {
 /// A state diagram says its kind in the render-IR and is drawn by it (DS-443): its transitions are smooth curves, a
 /// transition back to the same state a loop beside it with its label; a box diagram keeps its orthogonal routes, and a
 /// layout not asked to route by the kind, as the terminal's, keeps them too.
+// @verifies VER-00271-1
 TEST_F(TestStateView, TheTransitionsAreCurvesAndALoopSitsBesideItsStateWhileOtherDiagramsStayOrthogonal) {
   const auto ir = draw("states", "STM_Ticket");
   EXPECT_EQ(ir["kind"], "state");
@@ -158,6 +160,7 @@ TEST_F(TestStateView, TheTransitionsAreCurvesAndALoopSitsBesideItsStateWhileOthe
 }
 
 // DS-249: a state a rule computes is drawn with its rule
+// @verifies VER-00160-1
 TEST_F(TestStateView, AStateIsDrawnWithTheRuleThatComputesIt) {
   const auto ir = draw("states", "STM_Order");
   const auto* open = node(ir, "shop@order::Order::state::Open");
@@ -172,6 +175,7 @@ TEST_F(TestStateView, AStateIsDrawnWithTheRuleThatComputesIt) {
   EXPECT_EQ((*pay)["label"], "pay");
 }
 
+// @verifies VER-00160-1
 TEST_F(TestStateView, AStateWithNoJumpIsStillDrawnAndOneWithTwoRulesShowsBoth) {
   const auto ir = draw("states", "STM_Lamp");
   const auto* dark = node(ir, "shop@order::Lamp::state::Dark");
@@ -183,6 +187,7 @@ TEST_F(TestStateView, AStateWithNoJumpIsStillDrawnAndOneWithTwoRulesShowsBoth) {
 }
 
 // DS-249: nobody wrote `initial`: the machine starts in the state its subject's defaults are in
+// @verifies VER-00159-1
 TEST_F(TestStateView, AMachineWithNoStartWrittenStartsWhereTheDefaultsOfItsSubjectAre) {
   const auto order = draw("states", "STM_Order");  // status = Open, cancelled = false: Open
   EXPECT_NE(edge(order, "shop@order::Order::state::initial", "shop@order::Order::state::Open"), nullptr);
@@ -192,6 +197,7 @@ TEST_F(TestStateView, AMachineWithNoStartWrittenStartsWhereTheDefaultsOfItsSubje
 }
 
 // DS-250: a jump says the behaviours that call its event
+// @verifies VER-00162-1
 TEST_F(TestStateView, AJumpSaysTheBehavioursThatCallItsEventAndOneNobodyCallsSaysNothing) {
   const auto order = draw("states", "STM_Order");
   const auto* pay = edge(order, "shop@order::Order::state::Open", "shop@order::Order::state::Paid");
@@ -209,6 +215,7 @@ TEST_F(TestStateView, AJumpSaysTheBehavioursThatCallItsEventAndOneNobodyCallsSay
 
 /// Where a machine starts is UML's filled dot and where it ends a bullseye, one for each final state; the states are
 /// capsules (DS-442). The dot comes first, so the drawing flows down from it.
+// @verifies VER-00260-1
 TEST_F(TestStateView, TheMachineStartsAtADotAndEndsAtABullseyeForEachFinalStateAndItsStatesAreCapsules) {
   const auto ir = draw("states", "STM_Ticket");
   ASSERT_NE(node(ir, "shop@ends::Ticket::state::initial"), nullptr);

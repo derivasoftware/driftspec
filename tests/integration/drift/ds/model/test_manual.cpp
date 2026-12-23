@@ -1,3 +1,4 @@
+// @verifies VER-00088-1
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -75,6 +76,7 @@ TEST_F(TestManual, EveryKindIsWrittenDownAndItsExampleChecksClean) {
   }
 }
 
+// @verifies VER-00176-1
 TEST_F(TestManual, EveryExampleOfAGuideChecksCleanAndOneMarkedWrongHasItsFinding) {
   ASSERT_FALSE(manual.guides().empty());
   const std::regex example("```ds( wrong)?\n([^`]*)```");
@@ -97,6 +99,7 @@ TEST_F(TestManual, EveryExampleOfAGuideChecksCleanAndOneMarkedWrongHasItsFinding
 /// A hint that teaches a form teaches one the grammar parses (DS-621). Each row is a code,
 /// the form as its "what to do" writes it (so the row fails when the hint changes), and that form written out, which
 /// must parse. W-RULE-NO-CLAIM taught holds: and W-WALK-EMPTY a step on one line, and neither parsed.
+// @verifies VER-00355-2
 TEST_F(TestManual, EveryFormAHintTeachesParses) {
   struct Form {
     std::string code;
@@ -153,6 +156,7 @@ TEST_F(TestManual, EveryFormAHintTeachesParses) {
 
 /// Every code the documents name is one the engine reports (DS-621): the README, CONTRIBUTING and
 /// every page under doc/ cite no code the catalogue lacks.
+// @verifies VER-00355-2
 TEST_F(TestManual, EveryCodeTheDocumentsNameIsInTheCatalogue) {
   const std::string root(DRIFTSPEC_SOURCE_DIR);
   std::vector<std::filesystem::path> documents = {root + "/README.md", root + "/CONTRIBUTING.md"};
@@ -217,6 +221,7 @@ TEST_F(TestManual, EveryTopicHasAPageAndAnUnknownOneHasNone) {
 /// The questions ds query answers are the manual's one table (DS-436, DS-474): each with the subject it takes and what
 /// it takes in words; its usage is the line the page of ds query says and ds query --help lists, so the help and the
 /// query read one source.
+// @verifies VER-00326-1
 TEST_F(TestManual, TheQuestionsAreTheManualsOneTableAndItsUsageIsWhatTheQueryPageSays) {
   const std::vector<drift::ds::model::Question> questions = drift::ds::model::Manual::questions();
   ASSERT_EQ(questions.size(), 13u);  // walkthroughs the last (DS-471), specs before it (DS-947)

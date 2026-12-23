@@ -1,3 +1,4 @@
+// @verifies VER-00005-2
 #include <gtest/gtest.h>
 
 #include <nlohmann/json.hpp>
@@ -89,6 +90,7 @@ TEST_F(TestExportOfADesign, TheCompactFormSaysTheSameOnOneLine) {
 
 /// A definition's parameters, in the order written, are among its fields as a names field reads back (REQ-00914-1):
 /// a host that reads the export can apply the definition to as many arguments as it takes.
+// @verifies VER-00914-1
 TEST_F(TestExportOfADesign, ADefinitionsParametersAreAmongItsFields) {
   const char* design =
       "package p {\n"
@@ -115,6 +117,7 @@ TEST_F(TestExportOfADesign, ADefinitionsParametersAreAmongItsFields) {
 
 /// A rule's and a definition's clauses, one record per line written in order, each with its key and the place of
 /// each range or literal on it (REQ-00968-1): two if lines are two records, and the fields keep their joined texts.
+// @verifies VER-00968-1
 TEST_F(TestExportOfADesign, EachClauseOfARuleOrADefinitionSaysWhereItsPartsAreWritten) {
   const char* design =
       "package p {\n"
@@ -164,6 +167,7 @@ TEST_F(TestExportOfADesign, EachClauseOfARuleOrADefinitionSaysWhereItsPartsAreWr
 
 /// A clause's part is where ds places its own finding about it (REQ-00968-1): the literal applying a definition no
 /// one declares has the place of the E-RULE-UNKNOWN finding.
+// @verifies VER-00968-1
 TEST_F(TestExportOfADesign, AClauseIsPlacedWhereDsPlacesItsFindingAboutIt) {
   const char* design =
       "package p {\n"
@@ -189,6 +193,7 @@ TEST_F(TestExportOfADesign, AClauseIsPlacedWhereDsPlacesItsFindingAboutIt) {
 
 /// A callable's and a template's parameters as the binder read them, param_records beside the params text
 /// (REQ-01425-1): the default a call may leave out is there, though the text leaves it out; nothing not written is.
+// @verifies VER-01425-1
 TEST_F(TestExportOfADesign, EachParameterIsARecordWithItsNameTypeAndDefault) {
   const char* design =
       "package p {\n"

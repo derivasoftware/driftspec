@@ -1,3 +1,4 @@
+// @verifies VER-00731-2
 #include <gtest/gtest.h>
 
 #include <charconv>
@@ -93,6 +94,9 @@ class TestDeclaredNamesOfADesign : public ::testing::Test {
   }
 };
 
+// @verifies VER-00730-1
+// @verifies VER-00731-2
+// @verifies VER-00732-1
 TEST_F(TestDeclaredNamesOfADesign, EveryWorkspaceIsAnsweredAsAPassOverItsEntities) {
   std::size_t answers = 0;
   for (const auto& dir : workspaces()) {
@@ -107,6 +111,7 @@ TEST_F(TestDeclaredNamesOfADesign, EveryWorkspaceIsAnsweredAsAPassOverItsEntitie
   EXPECT_GT(answers, 1000u);
 }
 
+// @verifies VER-00733-1
 TEST_F(TestDeclaredNamesOfADesign, ADeclarationLeavesNoTraceOfWhatWasExpected) {
   Model model{metamodel};
   model.declare(entity(Kind::Class, "p@m", "A", true));
@@ -118,6 +123,7 @@ TEST_F(TestDeclaredNamesOfADesign, ADeclarationLeavesNoTraceOfWhatWasExpected) {
   agrees(model, "declared");
 }
 
+// @verifies VER-00730-1
 TEST_F(TestDeclaredNamesOfADesign, ARenamedEntityAnswersByItsNewNames) {
   Model model{metamodel};
   model.declare(entity(Kind::Module, "p@", "m", false));
@@ -128,6 +134,7 @@ TEST_F(TestDeclaredNamesOfADesign, ARenamedEntityAnswersByItsNewNames) {
   agrees(model, "renamed");
 }
 
+// @verifies VER-00732-1
 TEST_F(TestDeclaredNamesOfADesign, ABehaviourThatTakesAMembersIdentityAnswersInItsPlace) {
   Model model{metamodel};
   model.declare(entity(Kind::Class, "p@m", "A", false));
@@ -180,6 +187,7 @@ TEST_F(TestDeclaredNamesOfADesign, ALinkBehindResolvesToTheHighestRevision) {
   EXPECT_TRUE(toTen);
 }
 
+// @verifies VER-00734-1
 TEST_F(TestDeclaredNamesOfADesign, EachNameIsKeptOnce) {
   for (const auto& dir : workspaces()) {
     Model model{metamodel};
@@ -201,6 +209,7 @@ TEST_F(TestDeclaredNamesOfADesign, EachNameIsKeptOnce) {
   }
 }
 
+// @verifies VER-00735-1
 TEST_F(TestDeclaredNamesOfADesign, AnswersComeInTheOrderOfTheNames) {
   DeclaredNames forward, backward;
   std::vector<Entity> all;

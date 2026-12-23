@@ -1,3 +1,4 @@
+// @verifies VER-00094-4
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -82,6 +83,7 @@ TEST_F(TestApiOverHola, ADiagramDrawsAsTextOrAsItsRenderIr) {
   EXPECT_EQ(drift::ds::api::Api(metamodel).render(files, "NoSuchDiagram", "text", 0), "");
 }
 
+// @verifies VER-00226-2
 TEST_F(TestApiOverHola, ADiagramAskedInAFormatItHasNoWriterForFailsNotImplemented) {
   // a pair ds does not write is said as the workspace says it (DS-398), before anything is drawn, and never drawn as
   // text instead (DS-453)

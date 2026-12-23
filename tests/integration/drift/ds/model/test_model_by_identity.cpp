@@ -29,6 +29,7 @@ class TestModelByIdentity : public ::testing::Test {
   Model model{metamodel};
 };
 
+// @verifies VER-00420-1
 TEST_F(TestModelByIdentity, FindsAnEntityByItsIdentityOneJustDeclaredIncluded) {  // REQ-00360-1
   model.declare(declared("shop@cart::Cart"));
   ASSERT_NE(model.find("shop@cart::Cart"), nullptr);  // asked once: whatever it keeps is in place
@@ -39,6 +40,7 @@ TEST_F(TestModelByIdentity, FindsAnEntityByItsIdentityOneJustDeclaredIncluded) {
   EXPECT_EQ(model.find("shop@cart::Order"), nullptr);
 }
 
+// @verifies VER-00421-1
 TEST_F(TestModelByIdentity, ARenamedEntityIsFoundUnderItsNewIdentityOnly) {  // REQ-00361-1
   model.declare(declared("shop@cart::Cart"));
   ASSERT_NE(model.find("shop@cart::Cart"), nullptr);
@@ -47,6 +49,7 @@ TEST_F(TestModelByIdentity, ARenamedEntityIsFoundUnderItsNewIdentityOnly) {  // 
   EXPECT_EQ(model.find("shop@cart::Basket"), &model.entities().at("shop@cart::Basket"));
 }
 
+// @verifies VER-00422-1
 TEST_F(TestModelByIdentity, ACopyOfTheModelAnswersWithItsOwnEntities) {  // REQ-00362-1
   model.declare(declared("shop@cart::Cart"));
   ASSERT_NE(model.find("shop@cart::Cart"), nullptr);
@@ -55,6 +58,7 @@ TEST_F(TestModelByIdentity, ACopyOfTheModelAnswersWithItsOwnEntities) {  // REQ-
   EXPECT_NE(copy.find("shop@cart::Cart"), model.find("shop@cart::Cart"));
 }
 
+// @verifies VER-00423-1
 TEST_F(TestModelByIdentity, EntitiesAreReadInTheOrderOfTheirIdentities) {  // CST-00020-1
   for (const char* id : {"shop@cart::Item", "shop@cart::Cart", "shop@order::Order", "shop@cart::Basket"}) model.declare(declared(id));
   ASSERT_NE(model.find("shop@cart::Item"), nullptr);

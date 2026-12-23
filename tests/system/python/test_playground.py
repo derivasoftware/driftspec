@@ -11,6 +11,10 @@ import importlib.util
 import os
 import pathlib
 
+import pytest
+
+__verifies__ = ("SVER-00023-6",)
+
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 LESSONS = ROOT / "playground" / "lessons"
 
@@ -31,6 +35,7 @@ class TestPlayground:
         failed = [f.name for f in folders if not replay.replay(f, False)]
         assert failed == []
 
+    @pytest.mark.verifies("SVER-00024-2")
     def test_every_example_checks_clean_and_has_a_title_in_both_languages(self) -> None:
         # the whole workspaces offered after the lessons (DS-236): driftspec's own design among them
         replay = _replay()
@@ -49,6 +54,7 @@ class TestPlayground:
             ], example["id"]
             assert out["diagrams"], example["id"]
 
+    @pytest.mark.verifies("SVER-00025-1")
     def test_the_example_of_the_home_page_draws_and_has_the_one_error_it_shows(
         self,
     ) -> None:
@@ -84,6 +90,7 @@ class TestPlayground:
             for step in lesson["steps"]:
                 assert set(step["text"]) == {"en", "es"}, folder.name
 
+    @pytest.mark.verifies("SVER-00032-1")
     def test_the_small_lessons_come_before_the_tour_of_a_whole_design(self) -> None:
         # the page lists the small lessons first, then those that walk a whole workspace, the tour among them (DS-510)
         spec = importlib.util.spec_from_file_location(
@@ -98,6 +105,7 @@ class TestPlayground:
             walks
         ), "a lesson that walks a whole workspace comes after every small one"
 
+    @pytest.mark.verifies("SVER-00032-1")
     def test_the_home_page_plays_the_live_clip_and_the_clip_can_be_made_again(
         self,
     ) -> None:

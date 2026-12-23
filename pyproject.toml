@@ -7,7 +7,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "driftspec"
-version = "0.5.13"
+version = "0.5.14"
 description = "DriftSpec: a software design as text, checked, drawn and asked"
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -89,6 +89,7 @@ indent-style = "space"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]  # not the build folders, which hold the tests of what the build fetches
+markers = ["verifies(*ids): the verifications this test proves"]
 
 [tool.cibuildwheel]
 # One wheel per platform (DS-292): the extension targets the stable ABI, so cp310-abi3 serves Python

@@ -46,6 +46,7 @@ class TestBehaviourOfANamedBox : public ::testing::Test {
   }
 };
 
+// @verifies VER-01300-1
 TEST_F(TestBehaviourOfANamedBox, AMessageLiesInItsSequenceWhateverTheBoxesAroundAreNamed) {
   using drift::ds::api::Identity;
   int asked = 0;

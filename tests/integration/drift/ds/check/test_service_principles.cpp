@@ -1,3 +1,4 @@
+// @verifies VER-00238-1
 #include <gtest/gtest.h>
 
 #include <string>
@@ -23,6 +24,9 @@ class TestServicePrinciples : public ::testing::Test {
   const std::string serviceClasses = "driftspec@drift@ds::service::service-operations-belong-to-classes";
 };
 
+// @verifies VER-00237-1
+// @verifies VER-00238-1
+// @verifies VER-00239-1
 TEST_F(TestServicePrinciples, TheDesignOfDsKeepsTheRulesOfTheService) {
   const std::vector<std::string> rules = broken({});
   for (const std::string& rule : {noDoor, noSibling, throughInterface, apiClasses, serviceClasses}) EXPECT_FALSE(has(rules, rule)) << rule;
@@ -30,6 +34,7 @@ TEST_F(TestServicePrinciples, TheDesignOfDsKeepsTheRulesOfTheService) {
 
 /// A use case knows no door (REQ-00207-1): one that holds the workspace, one whose behaviour runs the command line's
 /// main, and one that names the Python face's sink are each told.
+// @verifies VER-00237-1
 TEST_F(TestServicePrinciples, AUseCaseThatKnowsADoorIsTold) {
   const std::vector<std::string> api =
       broken({{"ds/service.ds", "    class CheckDesign : IUseCase {", "      - owns workspace_: api::Workspace\n"}});
@@ -74,6 +79,7 @@ TEST_F(TestServicePrinciples, AUseCaseThatKnowsAnotherIsTold) {
 
 /// A function of the api is told, a public one or one hidden in the module (REQ-00209-1): how a cut file is read, what
 /// the engine answers and how an identity is written are each a class's.
+// @verifies VER-00239-1
 TEST_F(TestServicePrinciples, AFunctionOfTheApiIsTold) {
   const std::vector<std::string> loose =
       broken({{"ds/api.ds", "  module api {", "    function unclosedBlock(text: std::string) -> int\n"}});
@@ -86,6 +92,7 @@ TEST_F(TestServicePrinciples, AFunctionOfTheApiIsTold) {
 
 /// A function of the service is told, a public one or one hidden in the module (REQ-00209-1): what a use case reads of
 /// its request is the Request's.
+// @verifies VER-00239-1
 TEST_F(TestServicePrinciples, AFunctionOfTheServiceIsTold) {
   const std::vector<std::string> loose =
       broken({{"ds/service.ds", "  module service {", "    function number(request: Request, name: std::string) -> int\n"}});

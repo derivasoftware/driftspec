@@ -1,3 +1,4 @@
+// @verifies VER-00210-1
 #include <gtest/gtest.h>
 
 #include <nlohmann/json.hpp>
@@ -40,6 +41,8 @@ class TestFindingPrinciples : public ::testing::Test {
   const std::string askedOfTable = "driftspec@drift@ds::model::severities-are-asked-of-their-table";
 };
 
+// @verifies VER-00210-1
+// @verifies VER-00211-1
 TEST_F(TestFindingPrinciples, TheDesignOfDsKeepsTheRulesOfFindings) {
   const std::vector<std::string> rules = broken({});
   for (const std::string& rule : {fromCatalogue, askedOfTable}) EXPECT_FALSE(has(rules, rule)) << rule;
@@ -53,6 +56,7 @@ TEST_F(TestFindingPrinciples, AClassOutsideTheModelThatReadsTheCatalogueIsTold) 
   EXPECT_FALSE(has(rules, askedOfTable));
 }
 
+// @verifies VER-00211-1
 TEST_F(TestFindingPrinciples, AClassThatHoldsASeverityRowIsTold) {
   const std::vector<std::string> rules =
       broken({{"ds/check.ds", "    class Linker", "      - refs weight_: driftcore@drift@core::finding::SeverityRow\n"}});
@@ -77,6 +81,7 @@ TEST_F(TestFindingPrinciples, EveryFindingOfADesignCarriesTheSeverityOfItsCode) 
 }
 
 /// The report counts what fails, and its JSON prints each severity by the name of its row (DS-379).
+// @verifies VER-00211-1
 TEST_F(TestFindingPrinciples, TheReportCountsWhatFailsAndPrintsEachSeverityByName) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   checkAudit();

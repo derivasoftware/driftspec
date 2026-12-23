@@ -74,6 +74,7 @@ class TestRequirementTables : public ::testing::Test {
 /// A diagram selects the requirements it shows by the report's rule, a member counting for its box; no diagram selects
 /// every one, in the report's order, use cases first and one whose parent is missing at the top of its own tree; a
 /// diagram the scene does not hold selects nothing; each row says what it refines, realises it and verifies it.
+// @verifies VER-01512-1
 TEST_F(TestRequirementTables, ADiagramSelectsWhatItShowsInTheReportsOrderAndEachRowSaysWhatRealisesAndVerifiesIt) {
   using drift::ds::format::RequirementRows;
   const auto all = RequirementRows::selected(document, "");
@@ -93,6 +94,7 @@ TEST_F(TestRequirementTables, ADiagramSelectsWhatItShowsInTheReportsOrderAndEach
 
 /// CSV as RFC 4180 writes it: a header, CRLF after each record, a field with a comma, a quote or a line break quoted
 /// with its quotes doubled, a list of identities one field.
+// @verifies VER-01513-1
 TEST_F(TestRequirementTables, TheCsvIsAHeaderAndOneRecordPerRowAsRfc4180QuotesThem) {
   EXPECT_EQ(written("csv", {"REQ-00001-1", "UC-00001-1"}),
             "id,kind,title,status,refines,realised by,verified by\r\n"
@@ -103,6 +105,7 @@ TEST_F(TestRequirementTables, TheCsvIsAHeaderAndOneRecordPerRowAsRfc4180QuotesTh
 
 /// A Markdown table as GitHub-flavoured Markdown writes it: a header, its delimiter row, one row each, a | in a cell
 /// escaped and a line break as <br>.
+// @verifies VER-01514-1
 TEST_F(TestRequirementTables, TheMarkdownTableEscapesABarAndALineBreakInACell) {
   EXPECT_EQ(written("md", {"REQ-00001-1", "SREQ-00001-1"}),
             "| id | kind | title | status | refines | realised by | verified by |\n"

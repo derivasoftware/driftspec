@@ -24,9 +24,6 @@ module ds {
       status: approved
       title: Integration tests confirm the design of text depends on no other module of the engine, and is told when a function of text does
       method: test
-      tests:
-        tests/integration/drift/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.TheDesignOfDsKeepsTheRulesOfParseAndText
-        tests/integration/drift/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.AFunctionOfTextThatKnowsTheModelIsTold
     }
   }
 
@@ -47,9 +44,6 @@ module ds {
       status: approved
       title: Integration tests confirm the design of text holds no attribute, and is told when one is written
       method: test
-      tests:
-        tests/integration/drift/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.TheDesignOfDsKeepsTheRulesOfParseAndText
-        tests/integration/drift/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.StateInTextIsTold
     }
   }
 

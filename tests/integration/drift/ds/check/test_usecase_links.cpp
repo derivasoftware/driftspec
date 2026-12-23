@@ -1,3 +1,4 @@
+// @verifies VER-00032-2
 #include <gtest/gtest.h>
 
 #include <string>

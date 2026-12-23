@@ -38,6 +38,7 @@ class TestUnresolvedMessages : public ::testing::Test {
   }
 };
 
+// @verifies VER-00959-1
 TEST_F(TestUnresolvedMessages, AMessageToADesignBoxFromTheWrongPlaceIsAFindingAndALibraryCallIsNot) {
   load(
       "package app {\n  module tasks {\n    module rows {\n      function gather(x: int) -> int\n    }\n  }\n"

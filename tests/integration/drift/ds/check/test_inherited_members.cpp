@@ -1,3 +1,4 @@
+// @verifies VER-00028-6
 #include <gtest/gtest.h>
 
 #include <string>
@@ -95,6 +96,7 @@ TEST_F(TestInheritedMembers, APrivateMemberOfTheBaseStaysHidden) {
   EXPECT_NE(hidden[0].find("p@m::Route::secret, which is private"), std::string::npos);
 }
 
+// @verifies VER-00068-2
 TEST_F(TestInheritedMembers, AProtectedMemberIsSeenFromADerivedClassAndHiddenFromAnyOther) {
   // LatestRoute derives from Route and calls encode: seen. Server calls route.encode from outside: hidden (DS-224)
   const auto hidden = codes("W-NOT-VISIBLE");

@@ -7,6 +7,8 @@ import driftspec
 import pytest
 from driftspec import _native
 
+__verifies__ = ("VER-00283-1",)
+
 SHOP = """package p {
   module m {
     class Vault {
@@ -86,6 +88,7 @@ def test_an_outcome_that_is_not_the_default_hands_what_it_says() -> None:
     )
 
 
+@pytest.mark.verifies("VER-00320-1")
 def test_a_drawing_reaches_python_as_the_text_ds_render_writes() -> None:
     """see-design hands a drawing and the page to the sink as one verbatim text (DS-474): the Python sink keeps it as the
     str it is, the drawing the workspace's render gives, as ds render writes it."""

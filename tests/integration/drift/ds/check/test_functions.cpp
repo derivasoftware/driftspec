@@ -1,3 +1,4 @@
+// @verifies VER-00059-1
 #include <gtest/gtest.h>
 
 #include <map>
@@ -52,6 +53,7 @@ class TestFunctions : public ::testing::Test {
   }
 };
 
+// @verifies VER-00058-1
 TEST_F(TestFunctions, TheOracleFindingsAndNothingElse) {
   EXPECT_EQ(byCode["E-DUPLICATE-IDENTITY"], 1);  // label(Loaf) twice; label of a vector is an overload (DS-455)
   EXPECT_EQ(byCode["E-MSG-ARITY"], 1);
@@ -79,6 +81,7 @@ TEST_F(TestFunctions, ItsSignatureGivesUseAndItsBodyIsAMethods) {
   EXPECT_EQ(field("bakery@oven::batch", "note"), "the one list the oven is filled from");
 }
 
+// @verifies VER-00060-1
 TEST_F(TestFunctions, ItsBehaviourRunsOnItsParametersAndCallsItsNeighbours) {
   ASSERT_NE(model.find("bakery@oven::batch::sequence"), nullptr);
   EXPECT_TRUE(related("calls", "bakery@oven::batch::sequence::m0", "bakery@oven::OrderBook::orders"));  // a parameter
@@ -90,6 +93,7 @@ TEST_F(TestFunctions, ItsBehaviourRunsOnItsParametersAndCallsItsNeighbours) {
   EXPECT_TRUE(related("couples-transient", "bakery@counter::Baker::open::sequence", "bakery@oven::batch"));
 }
 
+// @verifies VER-00061-1
 TEST_F(TestFunctions, AClassDiagramDrawsEachFunctionAsABox) {
   const nlohmann::json ir = render("CL_Oven");
   const nlohmann::json* batch = nullptr;
@@ -106,6 +110,7 @@ TEST_F(TestFunctions, AClassDiagramDrawsEachFunctionAsABox) {
   EXPECT_TRUE(uses);
 }
 
+// @verifies VER-00060-1
 TEST_F(TestFunctions, ASequenceOfAFunctionRunsOnItsModule) {
   const nlohmann::json ir = render("SEQ_Batch");
   bool module = false, entry = false;

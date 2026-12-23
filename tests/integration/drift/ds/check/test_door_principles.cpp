@@ -1,3 +1,4 @@
+// @verifies VER-00325-1
 #include <gtest/gtest.h>
 
 #include <string>
@@ -19,6 +20,8 @@ class TestDoorPrinciples : public ::testing::Test {
   const std::string throughWorkspace = "driftspec@drift@ds::app::the-command-line-reaches-the-engine-through-the-workspace";
 };
 
+// @verifies VER-00324-1
+// @verifies VER-00325-1
 TEST_F(TestDoorPrinciples, TheDesignOfDsKeepsTheRulesOfTheDoors) {
   const std::vector<std::string> rules = broken({});
   for (const std::string& rule : {knowNoModel, throughWorkspace}) EXPECT_FALSE(has(rules, rule)) << rule;
@@ -82,6 +85,7 @@ TEST_F(TestDoorPrinciples, TheExemptionsCoverTheLoadingMachineryAlone) {
 
 /// The command line reaches the engine through the workspace and nothing else of it: a command that names the scene or
 /// asks the check is told, though neither is the model.
+// @verifies VER-00324-1
 TEST_F(TestDoorPrinciples, ACommandThatReachesTheEngineAroundTheWorkspaceIsTold) {
   const std::vector<std::string> scene = broken({{"ds/app.ds", "    sequence RenderCommand::run {", "      local scene: scene::IScene\n"}});
   EXPECT_TRUE(has(scene, throughWorkspace));
@@ -95,6 +99,7 @@ TEST_F(TestDoorPrinciples, ACommandThatReachesTheEngineAroundTheWorkspaceIsTold)
 /// What the command line draws itself is a render-IR document someone else produced, which has no workspace: it parses
 /// it and draws it through render's Svg and Text, or describes its layout and cells, as the clean design says. Any other
 /// part of render is told, the layout's engine among them.
+// @verifies VER-00324-1
 TEST_F(TestDoorPrinciples, TheDrawingOfARenderIrDocumentIsTheCommandLinesOwn) {
   EXPECT_FALSE(has(broken({}), throughWorkspace));
   const std::vector<std::string> laid =

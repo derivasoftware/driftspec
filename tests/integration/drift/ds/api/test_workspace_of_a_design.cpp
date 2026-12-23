@@ -1,3 +1,4 @@
+// @verifies VER-00123-3
 #include <gtest/gtest.h>
 
 #include <nlohmann/json.hpp>
@@ -77,6 +78,7 @@ TEST_F(TestWorkspace, ItAsksAsDsQueryAndDrawsAsDsRender) {
   EXPECT_NE(ws.page("shop", {"p@m::Desk"}).find("<html"), std::string::npos);
 }
 
+// @verifies VER-00226-2
 TEST_F(TestWorkspace, ADiagramAskedInAFormatDsDoesNotWriteFailsNotImplemented) {
   // a pair ds does not write fails before anything is drawn, naming the document, the technology and what there is
   // (DS-398): it does not draw text instead

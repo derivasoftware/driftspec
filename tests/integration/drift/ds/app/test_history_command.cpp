@@ -1,3 +1,4 @@
+// @verifies VER-01510-1
 #include <gtest/gtest.h>
 
 #include <cstdlib>
@@ -164,6 +165,7 @@ std::vector<nlohmann::json> linesOf(const std::string& out) {
 /// The line's index has one entry per version after the first: the renamed class's step, with its counts and the
 /// entities on each side, and the version that does not read as a gap that says why; then the step's own record
 /// (DS-1153, REQ-01610-1).
+// @verifies VER-01611-1
 TEST_F(TestHistoryCommand, WritesTheLineIndexAndAStepPerVersion) {
   const Ran ran = run({"ds", "history", (root / "design").string(), "-f", "line"});
   ASSERT_EQ(ran.code, 0) << ran.err;
@@ -188,6 +190,7 @@ TEST_F(TestHistoryCommand, WritesTheLineIndexAndAStepPerVersion) {
 /// A version written with extern, which DS-18 retired, is read without it: a step like any other, marked so in the
 /// JSON's tick, in the line's entry and on stderr, while the version that does not read for another reason is still
 /// left out (DS-1154, REQ-01696-1).
+// @verifies VER-01696-1
 TEST_F(TestHistoryCommand, AVersionWrittenWithARetiredConstructIsReadWithoutItAndMarked) {
   std::string old = design("Bag");  // a change of its own, so the version is a step and not the last again
   old.insert(old.find("  module store"), "  extern module std {        // names only\n    class string\n  }\n");
@@ -215,6 +218,7 @@ TEST_F(TestHistoryCommand, AVersionWrittenWithARetiredConstructIsReadWithoutItAn
 /// What only looks like a retired construct is not one: a requirement's prose holding a line that opens an extern
 /// module reads as written, so its version is read as written, marked with nothing, its text whole (DS-1154,
 /// REQ-01696-1). The construct is taken out before a version is read (DS-1248); the version as written decides.
+// @verifies VER-01696-1
 TEST_F(TestHistoryCommand, ProseThatOnlyLooksLikeARetiredConstructIsReadAsWritten) {
   std::string prose = design("Bag");  // a change of its own, so the version is a step
   prose.insert(prose.find("    class Till"),
@@ -240,6 +244,7 @@ TEST_F(TestHistoryCommand, ProseThatOnlyLooksLikeARetiredConstructIsReadAsWritte
 
 /// A step lists each element it changed with its kind of change, a changed enum's values as the items they gained,
 /// and draws the boxes it touched on the side after, the till with its new row marked added (DS-1153, REQ-01610-1).
+// @verifies VER-01611-1
 TEST_F(TestHistoryCommand, AStepSaysEachChangeWithItsFieldsAndDrawsTheBoxesItTouched) {
   commit(withColours("Red, Green, Blue, Black", false), "colours");
   commit(withColours("Red, Green, Blue, Black, White", true, "it pays, it opens, it counts, it closes, at night"),
@@ -277,6 +282,7 @@ TEST_F(TestHistoryCommand, AStepSaysEachChangeWithItsFieldsAndDrawsTheBoxesItTou
 
 /// A merge request's merge commit, as GitLab writes it, names the merge request: its number and its own title stand
 /// beside the merge's subject in the line's index (DS-1153, REQ-01610-1).
+// @verifies VER-01611-1
 TEST_F(TestHistoryCommand, AMergeCommitNamesItsMergeRequest) {
   std::ofstream(root / "design" / "shop.ds", std::ios::binary | std::ios::trunc) << withColours("Red, Green, Blue, Black", true);
   git("add -A");

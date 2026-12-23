@@ -1,3 +1,4 @@
+// @verifies VER-00087-1
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -84,6 +85,7 @@ TEST_F(TestSceneTrace, AVerificationCarriesItsMethodItsTestsAndWhatItProves) {
   EXPECT_EQ(v.tests[0], "tests/unit/core/test_greeter.cpp::TestGreeter.GreetsByName");
 }
 
+// @verifies VER-00092-1
 TEST_F(TestSceneTrace, AUseCaseIsListedWithItsContractItsOutcomesAndWhatRealisesIt) {
   const auto& generic = requirement("UC-00001-1");
   EXPECT_EQ(generic.kind, "usecase");

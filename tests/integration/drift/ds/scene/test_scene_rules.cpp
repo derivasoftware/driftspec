@@ -1,3 +1,4 @@
+// @verifies VER-00108-1
 #include <gtest/gtest.h>
 
 #include <stdexcept>
@@ -130,6 +131,7 @@ TEST_F(TestSceneRules, TheDocumentCarriesTheRulesAndThePageItsThreePerspectives)
 
 /// What a rule speaks of (REQ-00969-1): every box its ranges cover, its kind in its scope, the where left aside; a
 /// definition speaks of none of its own, and what is outside the range's scope is none of it.
+// @verifies VER-00969-1
 TEST_F(TestSceneRules, ARuleSpeaksOfEveryBoxItsRangesCover) {
   const auto& r = rule("p@core::blind");
   EXPECT_EQ(r.covers, (std::vector<std::string>{"p@core::Client", "p@core::Link", "p@core::Model"}));  // not Canvas
@@ -140,6 +142,7 @@ TEST_F(TestSceneRules, ARuleSpeaksOfEveryBoxItsRangesCover) {
 
 /// The scene carries what each rule speaks of as nodes, and the logic perspective draws on each box the rules that speak
 /// of it, a cross on the one it breaks (REQ-00969-1).
+// @verifies VER-00969-1
 TEST_F(TestSceneRules, TheLogicPerspectiveListsOnEachBoxTheRulesThatSpeakOfIt) {
   drift::core::emit::JsonSink sink(false, true);
   const drift::core::scene::SceneDocument document = drift::ds::scene::Scene(model, metamodel).build();

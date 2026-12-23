@@ -14,6 +14,8 @@ import sys
 
 import pytest
 
+__verifies__ = ("VER-01620-1",)
+
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 spec = importlib.util.spec_from_file_location(
     "revision_stale", ROOT / "tools" / "revision_stale.py"

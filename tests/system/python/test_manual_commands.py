@@ -10,6 +10,8 @@ import subprocess
 
 from test_golden import ds_binary
 
+__verifies__ = ("VER-00832-1",)
+
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 CHAPTER = (ROOT / "doc/manual/05-using.md").read_text(encoding="utf-8")
 

@@ -1,5 +1,6 @@
 // ds delta match (REQ-01478-1) and changes (REQ-01540-1), run as a user runs it: two folders, two versions of one design, the
 // correspondence as JSON, the same at one and eight jobs; a path without a workspace is no-workspace.
+// @verifies SVER-01544-1
 #include <gtest/gtest.h>
 
 #include <cstdio>
@@ -55,6 +56,7 @@ class TestDeltaCli : public ::testing::Test {
   void TearDown() override { std::filesystem::remove_all(root); }
 };
 
+// @verifies SVER-01478-1
 TEST_F(TestDeltaCli, MatchesTwoVersionsAndSaysWhatFoundEachPair) {
   const std::string args = "delta match " + (root / "before").string() + " " + (root / "after").string();
   const std::string one = ds(args);
@@ -75,6 +77,8 @@ TEST_F(TestDeltaCli, WritesWhatChangedBetweenTwoVersions) {
   EXPECT_EQ(ds(args + " -j8"), one);
 }
 
+// @verifies SVER-01478-1
+// @verifies SVER-01544-1
 TEST_F(TestDeltaCli, APathWithoutAWorkspaceIsNoWorkspace) {
   EXPECT_NE(ds("delta match " + (root / "nowhere").string() + " " + (root / "after").string()).find("exit 2"), std::string::npos);
   EXPECT_NE(ds("delta changes " + (root / "nowhere").string() + " " + (root / "after").string()).find("exit 2"), std::string::npos);

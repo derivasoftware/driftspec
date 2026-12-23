@@ -6,6 +6,8 @@ import subprocess
 
 from drift_core.live.live_page import shell
 
+__verifies__ = ("VER-00872-1",)
+
 
 def _line(page: str, start: str) -> str:
     at = page.index(start)

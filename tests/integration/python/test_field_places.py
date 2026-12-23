@@ -2,6 +2,8 @@
 
 import driftspec
 
+__verifies__ = ("VER-01772-1",)
+
 DESIGN = (
     "package p {\n"
     "  verification VER-00001-1 {\n"

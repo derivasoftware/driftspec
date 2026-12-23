@@ -89,9 +89,6 @@ module ds {
       status: approved
       title: Integration tests confirm the engine the factory hands out places every box of a nested graph inside its parent and apart from its siblings, and a second placement following the first is never wider
       method: test
-      tests:
-        tests/integration/drift/ds/layout/test_layout_placement.cpp::TestLayoutPlacement.EveryBoxLandsInsideItsParentApartFromItsSiblings
-        tests/integration/drift/ds/layout/test_layout_placement.cpp::TestLayoutPlacement.ASecondPlacementOfShorterBoxesFollowingTheFirstIsNeverWider
     }
   }
 
@@ -112,9 +109,6 @@ module ds {
       status: approved
       title: Integration tests confirm the design of ds keeps it, and is told when a class of the layout depends on the model
       method: test
-      tests:
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.APackerThatKnowsTheModelIsTold
     }
   }
 
@@ -134,9 +128,6 @@ module ds {
       status: approved
       title: Integration tests confirm the design of ds keeps it, and is told when a class of the layout depends on render or on the scene
       method: test
-      tests:
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ALayoutThatKnowsRenderOrTheSceneIsTold
     }
   }
 
@@ -156,9 +147,6 @@ module ds {
       status: approved
       title: Integration tests confirm the design of ds keeps it, and is told when the scene or render depends on an engine, a router or a phase of the layered engine
       method: test
-      tests:
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.APlacerThatHoldsAnEngineOrAPhaseIsTold
     }
   }
 

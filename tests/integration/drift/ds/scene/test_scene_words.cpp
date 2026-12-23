@@ -1,3 +1,4 @@
+// @verifies VER-01739-1
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -161,6 +162,7 @@ TEST_F(TestSceneWords, EachKindIsDeclaredWithItsRoleAndTheMetamodelsCategory) {
 
 /// ds hands its own layer right after its domain's looks, the last source of the tool's layer, read by driftcore with
 /// no problem against the words ds declares; the design's style blocks come after it (REQ-01750-2).
+// @verifies VER-01750-2
 TEST_F(TestSceneWords, DsHandsItsLayerAfterTheDomainsReadWithNoProblem) {
   const SceneDocument doc = sceneOf(design + "style {\n  kind dataclass: bold\n}\n");
   const size_t own = drift::ds::scene::SceneLooks::domain().size();
@@ -181,6 +183,7 @@ TEST_F(TestSceneWords, DsHandsItsLayerAfterTheDomainsReadWithNoProblem) {
 /// Each kind ds writes keeps the letter, chip and accent the viewer's tables gave it, an abstract class its name in
 /// italic, from the domain's looks or ds's own layer, and a kind no layer of the tool names takes its role's look from
 /// the core's layer (REQ-01750-2).
+// @verifies VER-01750-2
 TEST_F(TestSceneWords, EachKindKeepsTheLetterChipAndAccentItHad) {
   const SceneDocument doc = sceneOf(R"(package p {
   module m {

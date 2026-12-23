@@ -1,3 +1,4 @@
+// @verifies VER-00223-1
 #include <gtest/gtest.h>
 
 #include <string>
@@ -20,6 +21,9 @@ class TestEmitPrinciples : public ::testing::Test {
   const std::string verbatimOnce = "driftspec@drift@ds::a-verbatim-text-is-handed-once";
 };
 
+// @verifies VER-00223-1
+// @verifies VER-00224-1
+// @verifies VER-00321-1
 TEST_F(TestEmitPrinciples, TheDesignOfDsKeepsTheRulesOfEmit) {
   const std::vector<std::string> rules = broken({});
   for (const std::string& rule : {throughInterface, emitAlone, verbatimOnce}) EXPECT_FALSE(has(rules, rule)) << rule;
@@ -27,6 +31,7 @@ TEST_F(TestEmitPrinciples, TheDesignOfDsKeepsTheRulesOfEmit) {
 
 /// A verbatim text is the whole of its document (DS-474): a description that hands its sink two of them is told by the
 /// rule, as the sink refuses the second when it runs; one, as see-design hands a drawing, is not.
+// @verifies VER-00321-1
 TEST_F(TestEmitPrinciples, ADescriptionThatHandsTwoVerbatimTextsIsTold) {
   const std::vector<std::string> twice =
       broken({{"ds/format.ds", "  module format {",
@@ -67,6 +72,7 @@ TEST_F(TestEmitPrinciples, ADoorThatBuildsTheJsonSinkIsTold) {
   EXPECT_TRUE(has(app, throughInterface));
 }
 
+// @verifies VER-00224-1
 TEST_F(TestEmitPrinciples, ASinkThatKnowsTheModelIsTold) {
   const std::vector<std::string> rules =
       broken({{"driftcore:ds/emit.ds", "    class JsonSink : ISink {", "      - refs model_: driftspec@drift@ds::model::Model\n"}});

@@ -1,3 +1,4 @@
+// @verifies VER-00103-2
 #include <gtest/gtest.h>
 
 #include <string>
@@ -131,6 +132,7 @@ TEST_F(TestDependencyChecks, AnInterfacesOwnSequenceRealisesItAndNothingIsReport
   EXPECT_TRUE(uses().empty());
 }
 
+// @verifies VER-00135-1
 TEST(TestRealisation, AMethodThatAnswersAnInterfaceOperationWithAnotherSignatureIsReported) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};

@@ -29,9 +29,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of the machine holds no function of the module, and is told when one is written
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheMachineIsTold
       }
     }
 
@@ -50,9 +47,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of the machine reads the model, and is told when a behaviour of the machine changes it
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AMachineThatChangesTheModelIsTold
       }
     }
 

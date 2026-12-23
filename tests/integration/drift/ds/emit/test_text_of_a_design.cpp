@@ -1,3 +1,4 @@
+// @verifies VER-00227-1
 #include <gtest/gtest.h>
 
 #include <cstddef>
@@ -174,6 +175,7 @@ TEST_F(TestTextOfADesign, TheJsonSinkSkipsThePresentationOfEveryDocument) {
 /// A drawing reaches the sink as a verbatim text (DS-474): every diagram of every design, drawn by see-design in svg and
 /// in text, is written by the text sink exactly as render draws it, once per document, a second one refused; the JSON
 /// sink says it cannot write it, rather than skip it.
+// @verifies VER-00320-1
 TEST_F(TestTextOfADesign, EveryDrawingOfADesignIsWrittenAsItIsByTheTextSinkAndRefusedByTheJsonSink) {
   std::size_t drawn = 0;
   const drift::ds::service::SeeDesign see(metamodel());

@@ -15,6 +15,8 @@ import re
 import subprocess
 import sys
 
+__verifies__ = ("SVER-00031-1",)
+
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SHIPPED = [
     "src",

@@ -16,6 +16,8 @@ import sys
 
 import pytest
 
+__verifies__ = ("SVER-01561-1",)
+
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 PAGE = ROOT / "doc/manual/07-syntax.md"
 GRAMMAR = ROOT / "grammar/src/grammar.json"

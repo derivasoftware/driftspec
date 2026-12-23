@@ -31,6 +31,7 @@ std::string ds(const std::string& args) {
   return out;
 }
 
+// @verifies SVER-00036-1
 TEST(TestJobsCli, EveryCommandWritesAtEightJobsWhatItWritesAtOne) {
   const std::string design = std::string(DRIFTSPEC_SOURCE_DIR) + "/design";
   const std::string shop = std::string(DRIFTSPEC_EXAMPLES_DIR) + "/shop";

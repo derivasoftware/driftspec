@@ -1,3 +1,5 @@
+// @verifies VER-00119-3
+// @verifies VER-00120-4
 #include <gtest/gtest.h>
 
 #include <set>
@@ -74,6 +76,7 @@ class TestModelOfADesign : public ::testing::Test {
   }
 };
 
+// @verifies VER-00001-2
 TEST_F(TestModelOfADesign, WhatIsNamedBeforeItIsDeclaredIsOneEntityAndNotExpected) {
   bind("a.ds", "package p {\n  module m {\n    class B {\n      - a: A\n      - lost: Missing\n    }\n  }\n}\n");
   bind("b.ds", "package p {\n  module m {\n    class A { }\n  }\n}\n");
@@ -85,6 +88,8 @@ TEST_F(TestModelOfADesign, WhatIsNamedBeforeItIsDeclaredIsOneEntityAndNotExpecte
   EXPECT_EQ(findings("W-REF-UNDECLARED"), 0);
 }
 
+// @verifies VER-00001-2
+// @verifies VER-00042-2
 TEST_F(TestModelOfADesign, ASecondDeclarationIsReportedWithWhereTheFirstIs) {
   bind("a.ds", "package p {\n  module m {\n    class A { }\n  }\n}\n");
   bind("b.ds", "package p {\n  module m {\n    class A { }\n    class B { }\n  }\n}\n");  // the module reopens, the class does not
@@ -98,6 +103,7 @@ TEST_F(TestModelOfADesign, ASecondDeclarationIsReportedWithWhereTheFirstIs) {
   EXPECT_NE(model.find("p@m::B"), nullptr);
 }
 
+// @verifies VER-00001-2
 TEST_F(TestModelOfADesign, AnEntityKeepsTheFlagsItWasDeclaredWith) {
   bind("shop.ds", kShop);
   check();
@@ -106,6 +112,7 @@ TEST_F(TestModelOfADesign, AnEntityKeepsTheFlagsItWasDeclaredWith) {
   EXPECT_TRUE(model.find("shop@till::Till::stock")->has("owns"));
 }
 
+// @verifies VER-00002-2
 TEST_F(TestModelOfADesign, ABehaviourWrittenInAnotherModuleIsRenamedOntoItsSubjectWithItsStepsAndRelations) {
   bind("shop.ds", kShop);
   check();
@@ -119,6 +126,7 @@ TEST_F(TestModelOfADesign, ABehaviourWrittenInAnotherModuleIsRenamedOntoItsSubje
   EXPECT_EQ(findings("E-DUPLICATE-IDENTITY"), 0);
 }
 
+// @verifies VER-00002-2
 TEST_F(TestModelOfADesign, ARenameOntoADeclaredIdentityIsRefused) {
   std::string twice = kShop;
   const std::string store = "  module till {";
@@ -159,6 +167,7 @@ TEST_F(TestIndexOfADesign, EveryRelationOfAKindAndOfSeveralKindsComesInTheOrderS
   EXPECT_EQ(model.index().all().size(), model.index().count());
 }
 
+// @verifies VER-00119-3
 TEST_F(TestIndexOfADesign, WhatTouchesAnEntityComesOnce) {
   const auto touching = model.index().touching("shop@store::Stock");
   std::set<std::string> seen;
@@ -167,6 +176,7 @@ TEST_F(TestIndexOfADesign, WhatTouchesAnEntityComesOnce) {
   EXPECT_TRUE(model.index().touching("shop@store::Nobody").empty());
 }
 
+// @verifies VER-00119-3
 TEST_F(TestIndexOfADesign, WhatHoldsWhatIsATreeAndAScopeNamesWhatItDeclares) {
   EXPECT_EQ(model.index().parent("shop@store"), "shop");
   EXPECT_EQ(model.index().parent("shop@store::Stock::take"), "shop@store::Stock");
@@ -176,6 +186,7 @@ TEST_F(TestIndexOfADesign, WhatHoldsWhatIsATreeAndAScopeNamesWhatItDeclares) {
   EXPECT_TRUE(model.index().members("shop@none").empty());
 }
 
+// @verifies VER-00119-3
 TEST_F(TestIndexOfADesign, WhatDescendsWhatHoldsAndWhatOfAKindIsHeldAgreeWithTheTree) {
   // DS-506: the three questions a drawing and the resolver ask, answered from parent and children
   EXPECT_TRUE(model.index().descends("shop@store::Stock::take", "shop"));
@@ -203,6 +214,7 @@ TEST_F(TestIndexOfADesign, WhatDescendsWhatHoldsAndWhatOfAKindIsHeldAgreeWithThe
   EXPECT_EQ(model.index().childrenOfKind("shop@store", "class").back(), "shop@store::Crate");
 }
 
+// @verifies VER-00119-3
 TEST_F(TestIndexOfADesign, AnArtefactIsFoundByAnyRevisionOrNone) {
   EXPECT_EQ(model.index().revisionOf("REQ-00001-1"), "REQ-00001-2");
   EXPECT_EQ(model.index().revisionOf("REQ-00001"), "REQ-00001-2");

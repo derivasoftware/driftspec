@@ -20,11 +20,6 @@ module ds {
       status: approved
       title: Integration tests confirm ds's design names its interfaces, abstract classes and factories by what they are, and is told when one is named otherwise
       method: test
-      tests:
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AnInterfaceNamedOtherwiseIsTold
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AnAbstractClassNamedOtherwiseIsTold
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFactoryNamedOtherwiseIsTold
     }
   }
 
@@ -45,11 +40,6 @@ module ds {
       title: Integration tests confirm ds's design reaches every family through its interface, and is told when a class outside it names one of its classes, a family rooted in an abstract class included
       text: Revision 3 (DS-681): lists the test of a family rooted in an abstract class (DS-465), which no verification listed.
       method: test
-      tests:
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AConcreteClassOfAFamilyReachedFromOutsideIsTold
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AConcreteOfAFamilyRootedInAnAbstractClassReachedFromOutsideIsTold
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.OneConcreteNamedByAClassThatIsNoFactoryIsTold
     }
   }
 
@@ -71,9 +61,6 @@ module ds {
       status: approved
       title: Integration tests confirm every class of ds's design is given what it refers to at construction, and is told when one is not
       method: test
-      tests:
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AReferenceNoConstructorGivesIsTold
     }
   }
 

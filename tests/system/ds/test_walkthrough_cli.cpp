@@ -1,6 +1,7 @@
 // The viewer page as the command line writes it (DS-483): `ds render <ws> -f html` on a workspace with a walkthrough
 // carries its cards and its mode, and is the page the engine's door writes; a drawing alone goes the same one path.
 // ds is run from outside, as a user runs it; the engine is linked only to read the page and to say what it should be.
+// @verifies SVER-00035-1
 #include <gtest/gtest.h>
 
 #include <cstdio>

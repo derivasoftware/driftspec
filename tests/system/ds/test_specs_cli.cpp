@@ -1,5 +1,6 @@
 // Several workspaces read at once, each a spec (SREQ-00024-1): ds check, export and query given a workspace and --with,
 // run as a user runs ds.
+// @verifies SVER-00039-1
 #include <gtest/gtest.h>
 
 #include <cstdio>

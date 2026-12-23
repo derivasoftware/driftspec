@@ -91,6 +91,8 @@ class TestGrammarCorpus : public ::testing::Test {
   }
 };
 
+// @verifies VER-00181-1
+// @verifies VER-00810-1
 TEST_F(TestGrammarCorpus, EveryCaseParsesToTheTreeItRecords) {
   const auto all = cases();
   ASSERT_FALSE(all.empty());
@@ -102,6 +104,7 @@ TEST_F(TestGrammarCorpus, EveryCaseParsesToTheTreeItRecords) {
   }
 }
 
+// @verifies VER-00181-1
 TEST_F(TestGrammarCorpus, TheCasesReachEveryNamedNodeOfTheGrammar) {
   std::ifstream types(std::string(DRIFTSPEC_SOURCE_DIR) + "/grammar/src/node-types.json");
   ASSERT_TRUE(types.good());

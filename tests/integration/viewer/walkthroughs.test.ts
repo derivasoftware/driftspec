@@ -3,6 +3,7 @@
 // has a walkthrough, and shared with the playground) decodes them. These tests run that decoding, taken from
 // walkplayer.js as it ships, over scenes ds
 // writes. Run by vitest, as tours.test.ts: DS is the ds binary, ROOT the source tree.
+// @verifies VER-00266-1
 import { describe, test } from 'vitest';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

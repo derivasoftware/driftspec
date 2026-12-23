@@ -28,15 +28,6 @@ module ds {
       status: approved
       title: Integration tests confirm the text at each place answered is the field and the value the file writes, on one line, in a block, twice, empty, with CRLF and with letters of more than a byte, of an artefact, a member and a box reopened in two files, and that the export carries none of them, the same after a reload that binds nothing again, and that Python's Entity gives them
       method: test
-      tests:
-        tests/integration/drift/ds/exporter/test_field_places.cpp::TestFieldPlaces.TheTextAtEachPlaceIsTheFieldAndTheValueWritten
-        tests/integration/drift/ds/exporter/test_field_places.cpp::TestFieldPlaces.AKeyWrittenTwiceIsTwoPlacesAndAnEmptyValueIsRightAfterItsColon
-        tests/integration/drift/ds/exporter/test_field_places.cpp::TestFieldPlaces.AFileOfCrlfAndOfLettersOfMoreThanAByteIsCountedInItsOwnBytes
-        tests/integration/drift/ds/exporter/test_field_places.cpp::TestFieldPlaces.AMemberSaysWhereItsFieldsAreAndABoxReopenedThoseOfEachFile
-        tests/integration/drift/ds/exporter/test_field_places.cpp::TestFieldPlaces.AReloadThatBindsNothingAgainKeepsThem
-        tests/integration/python/test_field_places.py::TestFieldPlaces::test_an_entity_says_where_each_field_is_written
-        tests/integration/drift/ds/exporter/test_field_places.cpp::TestFieldPlaces.TheExportCarriesNone
-        tests/integration/python/test_field_places.py::TestFieldPlaces::test_a_typed_entity_carries_none
     }
   }
 
@@ -63,9 +54,6 @@ module ds {
       @requirement REQ-00005-1
       title: Integration tests cover the three arrays, their fields and the compact form
       method: test
-      tests:
-        tests/integration/drift/ds/exporter/test_export_of_a_design.cpp::TestExportOfADesign.TheThreeArraysCarryWhatTheTextDeclaresRelatesAndGetsWrong
-        tests/integration/drift/ds/exporter/test_export_of_a_design.cpp::TestExportOfADesign.TheCompactFormSaysTheSameOnOneLine
     }
 
     requirement REQ-00968-1 {
@@ -91,9 +79,6 @@ module ds {
       @requirement REQ-00968-1
       title: Integration tests confirm a rule's and a definition's clauses come out one record per line written, each with the place of its parts, where ds places its own findings
       method: test
-      tests:
-        tests/integration/drift/ds/exporter/test_export_of_a_design.cpp::TestExportOfADesign.EachClauseOfARuleOrADefinitionSaysWhereItsPartsAreWritten
-        tests/integration/drift/ds/exporter/test_export_of_a_design.cpp::TestExportOfADesign.AClauseIsPlacedWhereDsPlacesItsFindingAboutIt
     }
 
     requirement REQ-01425-1 {
@@ -117,8 +102,6 @@ module ds {
       @requirement REQ-01425-1
       title: An integration test confirms each parameter of a function, an operation and a template comes out as a record with its name, type and default, beside the unchanged params text
       method: test
-      tests:
-        tests/integration/drift/ds/exporter/test_export_of_a_design.cpp::TestExportOfADesign.EachParameterIsARecordWithItsNameTypeAndDefault
     }
 
     requirement REQ-00068-1 {
@@ -142,9 +125,6 @@ module ds {
       @requirement REQ-00068-1
       title: Integration tests confirm the document of ds's own design names every kind and relation it holds in its metamodel, each field with its type and source
       method: test
-      tests:
-        tests/integration/drift/ds/exporter/test_export_metamodel.cpp::TestExportMetamodel.EveryKindAndRelationOfTheDocumentIsInItsMetamodel
-        tests/integration/drift/ds/exporter/test_export_metamodel.cpp::TestExportMetamodel.EachFieldSaysItsTypeAndWhoSetsIt
     }
 
     verification VER-01498-1 {
@@ -153,8 +133,6 @@ module ds {
       title: An integration test confirms the metamodel of ds's own design says which relations ds makes and which kinds keep their children's order
       text: DS-1094: each relation carries derived, the seven ds makes from what is written (calls, couples-structural, couples-transient, does, expands-to, on, sends) and not contains, which nesting writes; each kind carries ordered, true for diagram, frame and sequence.
       method: test
-      tests:
-        tests/integration/drift/ds/exporter/test_export_metamodel.cpp::TestExportMetamodel.SaysWhichRelationsDsMakesAndWhichKindsKeepTheirChildrensOrder
     }
 
     // ---- what the exporter is, as requirements and the rules that hold them (DS-367) -----------------------
@@ -173,9 +151,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of the exporter holds no function of the module, and is told when one is written
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheExporterIsTold
       }
     }
 
@@ -194,9 +169,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of the exporter reads the model, and is told when a behaviour of the exporter changes it
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AnExporterThatChangesTheModelIsTold
       }
     }
 
@@ -241,12 +213,6 @@ module ds {
       @requirement REQ-01307-1
       title: Integration tests confirm a checked design's entities, relations, findings and coverage are facts, a sequence's twelve messages in the order written, and the perspectives, ordered kinds, derived relations and field classes as the metamodel says, a capture as captures, each parameter and argument its own field
       method: test
-      tests:
-        tests/integration/drift/ds/exporter/test_facts_export.cpp::TestFactsExport.EveryEntityRelationAndFindingOfTheModelIsAFact
-        tests/integration/drift/ds/exporter/test_facts_export.cpp::TestFactsExport.ASequencesMessagesComeInTheOrderWritten
-        tests/integration/drift/ds/exporter/test_facts_export.cpp::TestFactsExport.TheMetamodelSaysWhatIsDerivedOrderedAndProse
-        tests/integration/drift/ds/exporter/test_facts_export.cpp::TestFactsExportCaptures.ACaptureIsWrittenAsCapturesNotContains
-        tests/integration/drift/ds/exporter/test_facts_export.cpp::TestFactsExportPositions.EachParameterAndArgumentIsItsOwnField
     }
 
     requirement REQ-01477-1 {
@@ -275,11 +241,6 @@ module ds {
       @requirement REQ-01477-1
       title: Integration tests check two versions of a design written in ds and confirm the hints learnt from both name each version's class as it was declared, give both revisions of a requirement one lineage and the class none, relate each kind to itself, name a step keyed by its place as each version does, and pair a member pulled up to the class its owner derives from by the lifted rule and lift nothing when the owner derives from nothing
       method: test
-      tests:
-        tests/integration/drift/ds/exporter/test_match_hints_of_two_versions.cpp::TestMatchHintsOfTwoVersions.NamesTheClassOfEachVersionAndGivesBothRevisionsOneLineage
-        tests/integration/drift/ds/exporter/test_match_hints_of_two_versions.cpp::TestMatchHintsOfTwoVersions.NamesAStepKeyedByItsPlaceAsEachVersionDoes
-        tests/integration/drift/ds/api/test_workspace_pull_up.cpp::TestWorkspacePullUp.AMemberMovedUpToTheClassItsOwnerDerivesFromPairsWithTheOneItWas
-        tests/integration/drift/ds/api/test_workspace_pull_up.cpp::TestWorkspacePullUp.NothingIsLiftedWhenTheOwnerDerivesFromNothing
     }
 
     requirement REQ-01542-1 {
@@ -311,9 +272,6 @@ module ds {
       @requirement REQ-01542-1
       title: An integration test asks a workspace what changed from another version and confirms the approved requirement reworded under its revision is the one W-REVISION-STALE, naming its next revision, while the draft reworded, the requirement revised, the verification that followed it to its next revision and the approved verification whose list of tests went are not
       method: test
-      tests:
-        tests/integration/drift/ds/api/test_workspace_delta_changes.cpp::TestWorkspaceDeltaChanges.FindsTheApprovedArtefactChangedUnderItsRevision
-        tests/integration/drift/ds/api/test_workspace_delta_changes.cpp::TestWorkspaceDeltaChanges.AnApprovedVerificationMayLoseItsListOfTestsUnderItsRevision
     }
 
     rule the-exporter-reads-the-model {

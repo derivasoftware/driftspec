@@ -1,3 +1,4 @@
+// @verifies VER-00072-3
 #include <gtest/gtest.h>
 
 #include <string>
@@ -37,6 +38,7 @@ class TestAuditDefects : public ::testing::Test {
   }
 };
 
+// @verifies VER-00104-2
 TEST_F(TestAuditDefects, ARuleOfAnAttributeIsNamedUnderTheAttribute) {
   load(
       "package shop {\n"
@@ -65,6 +67,7 @@ TEST_F(TestAuditDefects, ARuleOfAnAttributeIsNamedUnderTheAttribute) {
   EXPECT_NE(model.find("shop@store::Cart::items::positive"), nullptr);
 }
 
+// @verifies VER-00017-2
 TEST_F(TestAuditDefects, ABareNameFindsTheClassBesideItBeforeARootPackageOfItsName) {
   load(
       "package Cart {\n"
@@ -84,6 +87,7 @@ TEST_F(TestAuditDefects, ABareNameFindsTheClassBesideItBeforeARootPackageOfItsNa
   EXPECT_TRUE(model.findings().empty()) << model.findings().front().message;
 }
 
+// @verifies VER-00029-2
 TEST_F(TestAuditDefects, ASlashFollowedByTextStaysInTheProseOfACondition) {
   load(
       "package shop {\n"
@@ -144,6 +148,7 @@ TEST_F(TestAuditDefects, AStarWrittenAsABaseIsToldABaseIsOneClass) {
   for (const auto& r : model.index().all()) EXPECT_NE(r.kind, "inherits") << r.from << " -> " << r.to;
 }
 
+// @verifies VER-00068-2
 TEST_F(TestAuditDefects, AProtectedMemberIsHiddenFromAClassThatDoesNotDeriveFromIt) {
   load(
       "package shop {\n"
@@ -165,6 +170,7 @@ TEST_F(TestAuditDefects, AProtectedMemberIsHiddenFromAClassThatDoesNotDeriveFrom
   EXPECT_NE(hidden[0].find("which is protected"), std::string::npos);
 }
 
+// @verifies VER-00139-1
 TEST_F(TestAuditDefects, AHandlerOfAFailureNoStepRaisesHandlesNothing) {
   load(
       "package shop {\n"
@@ -194,6 +200,7 @@ TEST_F(TestAuditDefects, AHandlerOfAFailureNoStepRaisesHandlesNothing) {
   EXPECT_TRUE(said("W-FAILURE-UNDECLARED").empty());  // IoError is handled
 }
 
+// @verifies VER-00180-1
 TEST_F(TestAuditDefects, AMemberNamedAfterABehaviourOfItsHolderIsToldSoAndTheBehaviourKeepsItsIdentity) {
   load(
       "package p {\n"

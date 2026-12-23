@@ -1,3 +1,4 @@
+// @verifies VER-00142-1
 #include <gtest/gtest.h>
 
 #include <map>
@@ -88,6 +89,7 @@ TEST_F(TestCutDrawing, AKindClosesTheBoxesOfThatKindWhereverTheyAre) {
   EXPECT_EQ(ids(packages), (std::set<std::string>{"shop@bank", "shop@sales", "shop@shell", "shop@warehouse"}));
 }
 
+// @verifies VER-00143-1
 TEST_F(TestCutDrawing, OpenGoesThroughWhatCloseCloses) {
   const auto ir = diagram("HLD_Till");
   EXPECT_EQ(kindOf(ir, "shop@sales@till"), "container");
@@ -96,6 +98,7 @@ TEST_F(TestCutDrawing, OpenGoesThroughWhatCloseCloses) {
   EXPECT_EQ(kindOf(ir, "shop@warehouse@stock"), "box");
 }
 
+// @verifies VER-00143-1
 TEST_F(TestCutDrawing, OpenAloneStillClosesEveryOtherBox) {
   const auto ir = diagram("HLD_Open");
   EXPECT_EQ(ids(ir),
@@ -104,6 +107,7 @@ TEST_F(TestCutDrawing, OpenAloneStillClosesEveryOtherBox) {
   EXPECT_EQ(kindOf(ir, "shop@sales@desk"), "box");
 }
 
+// @verifies VER-00144-1
 TEST_F(TestCutDrawing, ADiagramDrawsTheCutItTakesFromAnotherAndAddsItsOwn) {
   EXPECT_EQ(ids(diagram("HLD_Borrowed")), ids(diagram("HLD_Till")));
   const auto more = diagram("HLD_BorrowedAndMore");
@@ -118,6 +122,7 @@ TEST_F(TestCutDrawing, ACloseThatNamesNoBoxIsAFindingAndAKindIsNone) {
   EXPECT_EQ(findings("W-DIAGRAM-UNDECLARED", "package"), 0);
 }
 
+// @verifies VER-00144-1
 TEST_F(TestCutDrawing, ACutTakenFromADiagramNobodyDeclaresIsAFindingAndStillDraws) {
   EXPECT_EQ(findings("W-DIAGRAM-UNDECLARED", "HLD_Lost takes the cut of HLD_Nowhere"), 1);
   EXPECT_EQ(ids(diagram("HLD_Lost")), ids(diagram("CL_Everything")));
@@ -131,6 +136,7 @@ TEST_F(TestCutDrawing, TheQueryShowsWhatTheDrawingDrawsUnderEveryCut) {
   }
 }
 
+// @verifies VER-00153-2
 TEST_F(TestCutDrawing, ARelationLiftedOntoClosedBoxesIsOneOfTwoBondsAndOneArrowOfEachAtMost) {
   const auto ir = diagram("HLD_Packages");  // close: package
   std::multiset<std::string> salesToWarehouse, shellToSales;
@@ -144,6 +150,7 @@ TEST_F(TestCutDrawing, ARelationLiftedOntoClosedBoxesIsOneOfTwoBondsAndOneArrowO
   for (const auto& e : ir["edges"]) EXPECT_TRUE(e["refs"]["bond"] == "structural" || e["refs"]["bond"] == "uses");
 }
 
+// @verifies VER-00171-1
 TEST_F(TestCutDrawing, AUseBetweenTwoBoxesSaysTheInterfacesItGoesThrough) {
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
   drift::ds::model::Model other{metamodel};
@@ -177,6 +184,7 @@ TEST_F(TestCutDrawing, AUseBetweenTwoBoxesSaysTheInterfacesItGoesThrough) {
   EXPECT_EQ(structural, "");    // the reference to the core is a bond: it says nothing
 }
 
+// @verifies VER-00153-2
 TEST_F(TestCutDrawing, WithTheBoxesOpenEveryRelationKeepsItsOwnKind) {
   const auto ir = diagram("CL_Everything");
   std::set<std::string> kinds;
@@ -186,6 +194,7 @@ TEST_F(TestCutDrawing, WithTheBoxesOpenEveryRelationKeepsItsOwnKind) {
   EXPECT_EQ(kinds.count("association"), 0U);  // nothing is lifted
 }
 
+// @verifies VER-00069-4
 TEST_F(TestCutDrawing, AClosedBoxListsWhatItOffersByKindEachMarkedWithWhatItIs) {
   const auto modules = diagram("HLD_Modules");    // close: module
   const auto packages = diagram("HLD_Packages");  // close: package
@@ -205,6 +214,7 @@ TEST_F(TestCutDrawing, AClosedBoxListsWhatItOffersByKindEachMarkedWithWhatItIs) 
 }
 
 /// A design with only its high level: three boxes and one scenario between them (DS-230).
+// @verifies VER-00154-1
 TEST(TestWrittenLevel, AMessageWrittenBetweenTwoBoxesConnectsThemInTheDrawingOfTheBoxes) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
@@ -240,6 +250,7 @@ TEST(TestWrittenLevel, AMessageWrittenBetweenTwoBoxesConnectsThemInTheDrawingOfT
 // DS-676: the module map of a procedural design, a class diagram that closes every module (examples/inih). Each module
 // is one box marked as a module, its public functions its boundary and its static ones inside, and an arrow between two
 // says, one a line, the public functions the one calls of the other.
+// @verifies VER-00069-4
 TEST(TestModuleMap, ModulesAreTheirPublicFunctionsAndAnArrowSaysWhichItCalls) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};

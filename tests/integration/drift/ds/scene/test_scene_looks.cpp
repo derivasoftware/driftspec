@@ -1,3 +1,4 @@
+// @verifies VER-01755-1
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -120,6 +121,7 @@ TEST_F(TestSceneLooks, TheGeneratedLayerHasNoProblem) {
 }
 
 /// ds's own layer names no kind the domain's looks name: each word's default look has one source (REQ-01750-2).
+// @verifies VER-01750-2
 TEST_F(TestSceneLooks, DsOwnLayerNamesNoKindOfTheDomain) {
   const auto domain = kindsNamed(SceneLooks::domain());
   const auto own = kindsNamed({{StyleLayer::Tool, "", 1, SceneWords::style()}});

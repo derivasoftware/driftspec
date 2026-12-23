@@ -27,11 +27,6 @@ module ds {
       status: approved
       title: Integration tests confirm each use case describes what its door writes byte for byte, ends in an outcome its use case declares, and is made by the factory alone
       method: test
-      tests:
-        tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.EachUseCaseDescribesWhatItsDoorWritesByteForByte
-        tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.EachUseCaseEndsInAnOutcomeItsUseCaseDeclares
-        tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.TheFactoryNamesEveryUseCaseAndAnyOtherNameIsNotImplemented
-        tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.ARequestThatIsNotTheUseCasesIsABadRequestAndADrawingTakesOnlyWhatItReads
     }
   }
 
@@ -63,12 +58,6 @@ module ds {
       status: approved
       title: Integration tests confirm see-design draws every diagram of the golden workspaces in svg and text and describes its IR byte for byte as ds render wrote them, writes the viewer's page the command line and the engine both write, with a walkthrough's cards only when there is one, and says a diagram that is missing or did not read whole
       method: test
-      tests:
-        tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.SeeDesignDrawsEveryDiagramAsDsRenderWroteIt
-        tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.SeeDesignWritesTheViewersPageFramedOnADiagram
-        tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.SeeDesignAskedWholeSaysADiagramThatDidNotReadWhole
-        tests/integration/drift/ds/app/test_render_page.cpp::TestRenderPage.TheCommandLinesPageIsTheEnginesWithTheWalkthroughsCardsOnlyWhenThereAreWalkthroughs
-        tests/integration/drift/ds/app/test_render_page.cpp::TestRenderPage.ThePageFramedOnADiagramIsTheEnginesFramedOnWhatItShows
     }
   }
 
@@ -215,8 +204,6 @@ module ds {
         status: approved
         title: An integration test confirms ds render says a kind is none, ends well, and says nothing of a kind there is
         method: test
-        tests:
-          tests/integration/drift/ds/app/test_exit_codes.cpp::ExitCodes.AKindThatIsNoneIsSaidAndDrawnAsClasses
       }
     }
 
@@ -238,9 +225,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of the service depends on no door, and is told when a use case holds the workspace, runs a verb of the command line or names the Python face's sink
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_service_principles.cpp::TestServicePrinciples.TheDesignOfDsKeepsTheRulesOfTheService
-          tests/integration/drift/ds/check/test_service_principles.cpp::TestServicePrinciples.AUseCaseThatKnowsADoorIsTold
       }
     }
 
@@ -266,10 +250,6 @@ module ds {
         status: approved
         title: Integration tests confirm no class of ds's design but UseCaseFactory names a use case, and the design is told when a door names one or a use case names another
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_service_principles.cpp::TestServicePrinciples.TheDesignOfDsKeepsTheRulesOfTheService
-          tests/integration/drift/ds/check/test_service_principles.cpp::TestServicePrinciples.ADoorThatNamesAUseCaseIsTold
-          tests/integration/drift/ds/check/test_service_principles.cpp::TestServicePrinciples.AUseCaseThatKnowsAnotherIsTold
       }
     }
 

@@ -22,6 +22,8 @@ from live_helpers import (  # noqa: E402
     workspace,
 )
 
+__verifies__ = ("VER-00099-2",)
+
 
 @pytest.fixture
 def session(tmp_path):
@@ -32,6 +34,7 @@ def session(tmp_path):
 
 
 class TestLiveSession:
+    @pytest.mark.verifies("VER-00098-2")
     def test_a_change_to_a_file_reaches_a_new_version_of_the_state(self, session):
         ws, live = session
         assert get(live, "/state")["version"] == 1
@@ -46,6 +49,7 @@ class TestLiveSession:
         assert state["history"][-1]["version"] == 2 and "ms" in state["history"][-1]
         assert not state["error"]
 
+    @pytest.mark.verifies("VER-00109-1")
     def test_the_rules_reach_the_state_as_written_with_what_breaks_them(self, session):
         ws, live = session
         with open(os.path.join(ws, "rules.ds"), "w") as fh:
@@ -73,6 +77,7 @@ class TestLiveSession:
         )
         assert rule["problems"] == []
 
+    @pytest.mark.verifies("VER-00098-2")
     def test_a_reader_receives_the_model_and_is_taken_where_it_is_asked(self, session):
         _, live = session
         reader = Reader(live)
@@ -181,6 +186,7 @@ class TestLiveSession:
             assert route in contract["routes"]
         assert "POST /baseline" not in contract["routes"]  # left with ds diff (DS-277)
 
+    @pytest.mark.verifies("VER-00100-2")
     def test_an_agent_calls_the_contract_as_mcp_tools(self, session):
         _, live = session
         replies = agent(
@@ -194,6 +200,7 @@ class TestLiveSession:
         assert replies[3]["error"]["message"] == "no tool live_nothing"
 
     # ---- what the reader does with the notes (REQ-00102-1, DS-102)
+    @pytest.mark.verifies("VER-00111-1")
     def test_the_reader_marks_a_note_seen_and_a_rewritten_note_comes_back_unseen(
         self, session
     ):
@@ -225,6 +232,7 @@ class TestLiveSession:
         finally:
             again.stop()
 
+    @pytest.mark.verifies("VER-00111-1")
     def test_the_page_folds_notes_marks_them_seen_and_keeps_them_apart(self, session):
         _, live = session
         import urllib.request
@@ -242,6 +250,7 @@ class TestLiveSession:
             assert control in page, control
 
     # ---- what the reader writes for the agent (REQ-00103-1, DS-147)
+    @pytest.mark.verifies("VER-00112-1")
     def test_a_comment_reaches_the_agent_once_and_survives_a_restart(self, session):
         ws, live = session
         post(
@@ -280,6 +289,7 @@ class TestLiveSession:
         finally:
             again.stop()
 
+    @pytest.mark.verifies("VER-00112-1")
     def test_the_page_lets_the_reader_comment_on_what_is_selected(self, session):
         _, live = session
         import urllib.request
@@ -293,6 +303,7 @@ class TestLiveSession:
         )
 
     # ---- what the reader isolates (REQ-00104-1, DS-139)
+    @pytest.mark.verifies("VER-00113-1")
     def test_the_isolation_is_kept_and_told_to_every_page(self, session):
         _, live = session
         reader = Reader(live)
@@ -307,6 +318,7 @@ class TestLiveSession:
         )  # a page that isolated it itself only tells the session
         assert get(live, "/state")["isolated"] == []
 
+    @pytest.mark.verifies("VER-00100-2")
     def test_an_agent_reads_comments_and_isolates_as_mcp_tools(self, session, tmp_path):
         ws, live = session
         post(live, "/comment", {"id": "sistema@core", "text": "look here"})
@@ -319,6 +331,7 @@ class TestLiveSession:
         assert get(live, "/state")["isolated"] == ["sistema@core"]
 
 
+@pytest.mark.verifies("VER-00182-1")
 class TestLiveSessionIsLocal:
     """Only this session's own page and the tools of this machine reach it (DS-302)."""
 

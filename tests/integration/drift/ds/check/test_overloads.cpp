@@ -45,6 +45,7 @@ class TestOverloads : public ::testing::Test {
 
 /// An owner may declare two operations of one name: each is its name with its parameter types as written, a class's
 /// methods, an interface's operations and a module's functions alike; one not overloaded keeps its bare name.
+// @verifies VER-00272-1
 TEST_F(TestOverloads, EachOverloadIsItsNameWithItsParameterTypesAndOneAloneKeepsItsBareName) {
   for (const char* id : {"shop@catalogue::Factory::of(Scene)", "shop@catalogue::Factory::of(Report, int)", "shop@catalogue::Factory::of()",
                          "shop@catalogue::IMaker::make(int)", "shop@catalogue::IMaker::make(Scene)", "shop@catalogue::shown(int)",
@@ -60,6 +61,8 @@ TEST_F(TestOverloads, EachOverloadIsItsNameWithItsParameterTypesAndOneAloneKeeps
 /// A call is narrowed by its arguments first: one left is the one it calls; a call two still match calls none, and is
 /// W-NAME-AMBIGUOUS naming both. A behaviour names its overload by its types; one named bare when three share the name
 /// is W-NAME-AMBIGUOUS too.
+// @verifies VER-00273-1
+// @verifies VER-00430-1
 TEST_F(TestOverloads, ACallIsNarrowedByItsArgumentsAndOneThatTwoStillMatchIsAmbiguous) {
   EXPECT_EQ(called("shop@catalogue::Desk::open::sequence"),
             (std::vector<std::string>{"shop@catalogue::Factory::of()", "shop@catalogue::Factory::of(Scene)"}));

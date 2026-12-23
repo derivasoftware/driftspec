@@ -1,3 +1,4 @@
+// @verifies VER-00037-9
 #include <gtest/gtest.h>
 
 #include <map>
@@ -60,6 +61,7 @@ class TestScenarios : public ::testing::Test {
   int syntaxErrors = 0;
 };
 
+// @verifies VER-00030-2
 TEST_F(TestScenarios, ACallThatNamesAScenarioExpandsToThatOne) {
   EXPECT_EQ(syntaxErrors, 0);
   const auto* message = model.find("bank@desk::Teller::serve::sequence/refused::m0");
@@ -67,23 +69,27 @@ TEST_F(TestScenarios, ACallThatNamesAScenarioExpandsToThatOne) {
   EXPECT_EQ(message->fields.at("expands"), "bank@core::Vault::withdraw::sequence/refused");
 }
 
+// @verifies VER-00030-2
 TEST_F(TestScenarios, ACallThatNamesNoScenarioExpandsToTheDefault) {
   const auto* message = model.find("bank@desk::Teller::serve::sequence::m0");
   ASSERT_NE(message, nullptr);
   EXPECT_EQ(message->fields.at("expands"), "bank@core::Vault::withdraw::sequence");
 }
 
+// @verifies VER-00030-2
 TEST_F(TestScenarios, AScenarioNobodyDeclaresIsAFinding) {
   EXPECT_TRUE(reported("W-SCENARIO-UNDECLARED", "no scenario 'stolen'"));
   EXPECT_EQ(lines["W-SCENARIO-UNDECLARED"].size(), 1U);
 }
 
+// @verifies VER-00063-1
 TEST_F(TestScenarios, AReturnIsCheckedAgainstWhatTheOperationDeclares) {
   EXPECT_TRUE(reported("W-RETURN-TYPE", "Teller::receipt returns Receipt"));      // a literal where a designed class is promised
   EXPECT_TRUE(reported("W-RETURN-TYPE", "Teller::vaultOf returns core::Vault"));  // a designed class that is not the one promised
   EXPECT_EQ(lines["W-RETURN-TYPE"].size(), 2U);  // void, int and std::string are the code's words: never compared (DS-18)
 }
 
+// @verifies VER-00063-1
 TEST_F(TestScenarios, AReturnThatAgreesIsNotAFinding) {
   EXPECT_FALSE(reported("W-RETURN-TYPE", "Teller::name"));
   EXPECT_FALSE(reported("W-RETURN-TYPE", "Teller::ready"));

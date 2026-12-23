@@ -1,3 +1,4 @@
+// @verifies VER-00424-2
 #include <gtest/gtest.h>
 #ifdef _WIN32
 #include <process.h>
@@ -329,6 +330,7 @@ TEST_F(TestAllocationBudget, ACheckAllocatesWithinItsBudgetPerEntity) {
   }
 }
 
+// @verifies VER-00737-1
 TEST_F(TestAllocationBudget, ALargeDesignWithoutRulesAllocatesWithinItsBudgetPerEntity) {
   // 3,200 classes of members in packages and modules, each related to others: no rule, so what is left is parse, bind
   // and link
@@ -393,6 +395,7 @@ TEST_F(TestAllocationBudgetAtScale, EightHundredModulesWithEveryKindOfDiagramAll
 }
 
 // A rule over two ranges holds the pairs that break it, and no others (REQ-00757-1): 300 classes make 90,000 pairs.
+// @verifies VER-00757-1
 TEST_F(TestAllocationBudget, ARuleOverTwoRangesHoldsOnlyThePairsThatBreakIt) {
   const auto heldAtOnce = [this](const std::string& rule) {
     const auto dir = std::filesystem::temp_directory_path() / ("ds-pairs-" + std::to_string(getpid()));

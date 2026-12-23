@@ -1,3 +1,4 @@
+// @verifies VER-00085-1
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -82,6 +83,7 @@ TEST_F(TestSceneOfTheTaxonomy, AbstractIsTheStereotypeTheCheckerDerives) {
   EXPECT_EQ(at("hola@core::Locale").stereotype, "dataclass");
 }
 
+// @verifies VER-00080-2
 TEST_F(TestSceneOfTheTaxonomy, AClassThatInheritsIsDrawnInheritingWhateverItsBase) {
   // a base whose methods are all abstract is an abstract class: inheriting from it is inheritance (DS-301)
   EXPECT_EQ(kindOf("hola@core::Formal", "hola@core::Style"), "inherits");
@@ -106,6 +108,9 @@ TEST_F(TestSceneOfTheTaxonomy, AHeaderThatNamesABaseInAnotherModuleIsWideEnoughF
   EXPECT_GT(console.w, plain.w);
 }
 
+// @verifies VER-00080-2
+// @verifies VER-00084-9
+// @verifies VER-00086-1
 TEST_F(TestSceneOfTheTaxonomy, TheViewerLightsRelationsUpAndDocksItsPanels) {
   drift::core::emit::JsonSink sink(false, true);  // lent as a door lends it, checked (DS-397)
   const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())

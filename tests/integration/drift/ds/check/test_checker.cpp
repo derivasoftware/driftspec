@@ -28,6 +28,7 @@ class TestChecker : public ::testing::Test {
   }
 };
 
+// @verifies VER-00041-2
 TEST_F(TestChecker, UndeclaredReferencesBecomeExpectedNodesReportedOnce) {
   const auto byCode = loadExamples();
   // the subject of a behaviour nobody declares is a link that waits: an expected node, said once
@@ -39,16 +40,19 @@ TEST_F(TestChecker, UndeclaredReferencesBecomeExpectedNodesReportedOnce) {
   for (const char* id : {"ds@lsp::AbstractClass", "ds@lsp::Vector", "ds@lsp::LspServer"}) EXPECT_EQ(model.find(id), nullptr) << id;
 }
 
+// @verifies VER-00031-1
 TEST_F(TestChecker, AStateEventMustBeAnOperationOfItsEntity) {
   const auto byCode = loadExamples();
   EXPECT_EQ(byCode.at("W-EVENT-UNDECLARED"), 1);  // `open` is not an operation of lsp::LspClient
 }
 
+// @verifies VER-00029-2
 TEST_F(TestChecker, MessagesToExpectedTypesAreNotReportedTwice) {
   const auto byCode = loadExamples();
   EXPECT_EQ(byCode.count("W-MSG-UNDECLARED"), 0u);  // LspServer::receive waits for LspServer
 }
 
+// @verifies VER-00017-2
 TEST_F(TestChecker, ResolvesInnermostScopeFirst) {
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
   drift::ds::bind::Binder binder(model, metamodel);

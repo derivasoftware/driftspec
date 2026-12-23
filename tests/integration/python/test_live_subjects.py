@@ -10,6 +10,8 @@ from conftest import ROOT
 from drift_core.live.live_page import shell
 from drift_core.live.live_session import Live
 
+__verifies__ = ("VER-00381-1",)
+
 AUDIT = os.path.join(ROOT, "tests", "corpus", "audit")
 
 

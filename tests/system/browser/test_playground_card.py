@@ -17,6 +17,8 @@ import threading
 
 import pytest
 
+__verifies__ = ("SVER-00037-1",)
+
 playwright = pytest.importorskip("playwright.sync_api")
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]

@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 class TestRegenerate:
+    @pytest.mark.verifies("VER-00943-1")
     def test_each_generated_file_is_what_the_installed_driftdomain_generates_byte_for_byte(
         self,
     ):

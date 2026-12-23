@@ -16,6 +16,7 @@ namespace {
 /// let a module require, and the grammar now lets one write it.
 class TestModuleAnnotations : public ::testing::Test {};
 
+// @verifies VER-00014-2
 TEST_F(TestModuleAnnotations, AModuleAnswersToTheRequirementItsBodyNames) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};

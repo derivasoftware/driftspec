@@ -32,6 +32,8 @@ import re
 import subprocess
 import sys
 
+__verifies__ = ("SVER-00029-1",)
+
 HERE = pathlib.Path(__file__).resolve().parent / "golden"
 WORKSPACES = HERE / "workspaces"
 EXPECTED = HERE / "expected"

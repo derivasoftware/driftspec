@@ -1,3 +1,4 @@
+// @verifies VER-00104-2
 #include <gtest/gtest.h>
 
 #include <string>
@@ -190,6 +191,7 @@ TEST_F(TestRules, ARuleOfAMemberIsNamedUnderIt) {
   EXPECT_TRUE(codes("RULE").empty());
 }
 
+// @verifies VER-00025-3
 TEST_F(TestRules, ABracketContractDoesNotParse) {
   // what a member requires is a rule in its body: one syntax for one thing
   EXPECT_FALSE(parses("package p {\n  class C {\n    + send(msg: int) -> bool {\n      [requires: 0 < msg < 100]\n    }\n  }\n}\n"));
@@ -219,6 +221,7 @@ TEST_F(TestRules, RuleAndDefinitionStayNamesWhereANameIsExpected) {
   EXPECT_NE(model.find("p@m::in::holds"), nullptr);
 }
 
+// @verifies VER-00133-2
 TEST_F(TestRules, ALiteralThatCanNeverMatchIsReported) {
   load(
       "package p {\n"
@@ -252,6 +255,7 @@ TEST_F(TestRules, ALiteralThatCanNeverMatchIsReported) {
 
 /// An attribute owns, refs or shares its type and never uses it (DS-439): a rule reading uses off an attribute matches
 /// nothing and is told so, while the same rule through refs sees the field.
+// @verifies VER-00133-2
 TEST_F(TestRules, ARuleReadingUsesOffAnAttributeIsToldItMatchesNothingAndRefsSeesTheField) {
   load(
       "package p {\n"

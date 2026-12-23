@@ -1,3 +1,4 @@
+// @verifies VER-00074-1
 #include <gtest/gtest.h>
 
 #include <nlohmann/json.hpp>
@@ -58,6 +59,7 @@ TEST_F(TestExportMetamodel, EachFieldSaysItsTypeAndWhoSetsIt) {
 
 /// DS-1094: the metamodel says which relations ds makes from what is written (derived) and which kinds know their
 /// children by their place (ordered), as its facts declare them; contains is written, by nesting.
+// @verifies VER-01498-1
 TEST_F(TestExportMetamodel, SaysWhichRelationsDsMakesAndWhichKindsKeepTheirChildrensOrder) {
   std::set<std::string> derived, written, ordered;
   for (const auto& r : doc["metamodel"]["relations"]) (r["derived"].get<bool>() ? derived : written).insert(r["kind"].get<std::string>());

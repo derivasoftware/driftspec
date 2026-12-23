@@ -3,12 +3,14 @@
 import pathlib
 import re
 
+import pytest
 import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 
 
 class TestPackaging:
+    @pytest.mark.verifies("VER-00183-1")
     def test_the_wheels_build_makes_ds_and_installs_it_as_a_script(self):
         build = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"][
             "scikit-build"
