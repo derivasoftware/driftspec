@@ -143,3 +143,18 @@ TEST(TestStructureChecks, AMethodWhoseSignatureDiffersFromItsRealisedOperationIs
 TEST(TestStructureChecks, ItNeedsTheLinkerThatRelatesABaseItResolves) {
   EXPECT_EQ(drift::ds::check::StructureChecks::needs(), (std::vector<std::string>{"linker"}));
 }
+
+// DS-1379: `where c is dataclass`, `never m is abstract`; the check it comes from said `where c.dataclass` in its for
+// and `never m.abstract`. Each flag alone is no finding.
+TEST(TestStructureChecks, EachAbstractMethodOfADataclassIsFound) {
+  EXPECT_EQ(said("package p {\n  module m {\n    dataclass Value {\n      + abstract size() -> int\n      + abstract area() -> int\n"
+                 "    }\n  }\n}\n"),
+            (std::vector<std::string>{"p@m::Value is a dataclass: a value type has no abstract methods (size)",
+                                      "p@m::Value is a dataclass: a value type has no abstract methods (area)"}));
+}
+
+TEST(TestStructureChecks, AnAbstractMethodOfAClassAndAConcreteOneOfADataclassAreNotFound) {
+  EXPECT_TRUE(said("package p {\n  module m {\n    dataclass Value {\n      + size() -> int\n    }\n"
+                   "    class Shape {\n      + abstract area() -> float\n    }\n  }\n}\n")
+                  .empty());
+}

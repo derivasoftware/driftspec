@@ -14,22 +14,24 @@ domain driftspec {
       ref points-at -> * [0..1] : shows       // any entity
     }
 
-    // WalkthroughCheck: a step whose show: is written empty, and one that says nothing, absent or empty (two checks, as a
+    // WalkthroughCheck: a step whose show: is written empty, and one that says nothing, absent or empty (two cases, as a
     // condition that reads an absent field is skipped); a step with no show: is a map step, played on the global map, and
     // is told nothing (DS-1162, REQ-00242-2); ds names the step by its id and the name written after step, its label
     // (DS-1027, DS-1047)
-    check W-WALK-EMPTY : warning {
-      for step s where written(s.show)
+    diagnostic W-WALK-EMPTY {
+      for step s
+      where written(s.show)
       never empty(s.show)
       message "{s} ({s.label}) shows no diagram: write show: <diagram>"
     }
-    check W-WALK-EMPTY : warning {
+    diagnostic W-WALK-EMPTY {
       for step s
       never not written(s.text)
       message "{s} ({s.label}) says nothing: write text: <a sentence>"
     }
-    check W-WALK-EMPTY : warning {
-      for step s where written(s.text)
+    diagnostic W-WALK-EMPTY {
+      for step s
+      where written(s.text)
       never empty(s.text)
       message "{s} ({s.label}) says nothing: write text: <a sentence>"
     }

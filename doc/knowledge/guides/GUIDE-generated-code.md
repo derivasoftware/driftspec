@@ -25,8 +25,9 @@ for classes, DS-596), and the use cases nothing realises (`include/drift/ds/chec
 every module's kinds, DS-1106, run in StructureCheck), and the values a closed field does not take
 (`include/drift/ds/check/FieldValueChecks.hpp`, `src/ds/check/FieldValueChecks.cpp`, W-FIELD-VALUE, DS-1109). The
 catalogue of finding codes is generated too (`include/drift/ds/model/Code.hpp`, `src/ds/model/Codes.cpp`, DS-1183):
-the domain holds every code, with its severity, meaning, fix and note, so a code is added there, once, and generated
-here.
+the domain declares every diagnostic, with its code, severity, meaning, fix and note, in `common/code.dd`, so one is
+added there, once, and generated here. What dd finds of them is written as cases, `diagnostic CODE { ... }`, beside the
+kind each is about (DS-1379).
 
 The domain is ds's own (DS-1190): `domains/driftspec/` (its `.dd` files) and `mappings/driftspec.json` (the orders
 the domain does not say: the Kind identities, some kinds' parents), in this repository. driftdomain is its generator,

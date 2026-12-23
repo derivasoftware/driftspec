@@ -199,3 +199,84 @@ TEST(TestArtefactChecks, RequirementsThatRefineEachOtherAndUseCasesThatSpecialis
             (std::vector<std::string>{"E-REFINES-CYCLE a cycle: REQ-00001-1 refines REQ-00002-1 refines REQ-00001-1",
                                       "E-INHERITANCE-CYCLE a cycle: UC-00001-1 derives from UC-00002-1 derives from UC-00001-1"}));
 }
+
+// DS-1379: the diagnostic says `never empty(c.verified-by), count(r in c.governs where ...) = 0`; the check it comes
+// from said `always not empty(...) or any(...)`. One that is found, and what is not, whatever the count.
+TEST(TestArtefactChecks, AnApprovedConstraintNothingChecksOrOnlyRulesOfOtherThanOneClaimIsFound) {
+  // CST-00001-1: nothing at all; CST-00002-1: a rule of two claims and one of none
+  const auto unchecked = linkedSubjects(R"(package p {
+  constraint CST-00001-1 {
+    status: approved
+  }
+  constraint CST-00002-1 {
+    status: approved
+  }
+  module m {
+    class Box {
+      rule both {
+        @constraint CST-00002-1
+        for class c
+        holds c.name != ""
+        holds c.name != "x"
+      }
+      rule none {
+        @constraint CST-00002-1
+        for class c
+      }
+    }
+  }
+}
+)",
+                                        "W-CST-NO-VERIFICATION");
+  EXPECT_EQ(unchecked, (std::set<std::string>{"CST-00001-1", "CST-00002-1"}));
+}
+
+TEST(TestArtefactChecks, AConstraintVerifiedOrCheckedByOneOrMoreRulesOfOneClaimOrADraftIsNotFound) {
+  // CST-00001-1: verified; CST-00002-1: two rules of one claim; CST-00003-1: one of one claim beside one of two; CST-00004-1: a draft
+  const auto unchecked = linkedSubjects(R"(package p {
+  constraint CST-00001-1 {
+    status: approved
+  }
+  verification VER-00001-1 {
+    method: review
+    @constraint CST-00001-1
+  }
+  constraint CST-00002-1 {
+    status: approved
+  }
+  constraint CST-00003-1 {
+    status: approved
+  }
+  constraint CST-00004-1 {
+    status: draft
+  }
+  module m {
+    class Box {
+      rule first {
+        @constraint CST-00002-1
+        for class c
+        holds c.name != ""
+      }
+      rule second {
+        @constraint CST-00002-1
+        for class c
+        never c.name = ""
+      }
+      rule good {
+        @constraint CST-00003-1
+        for class c
+        holds c.name != ""
+      }
+      rule both {
+        @constraint CST-00003-1
+        for class c
+        holds c.name != ""
+        holds c.name != "x"
+      }
+    }
+  }
+}
+)",
+                                        "W-CST-NO-VERIFICATION");
+  EXPECT_TRUE(unchecked.empty());
+}
