@@ -378,6 +378,20 @@
       "role",
       "look"
     ],
+    "list": [
+      "name",
+      "title",
+      "color",
+      "of",
+      "kinds",
+      "note",
+      "folded",
+      "opens",
+      "filters",
+      "lines",
+      "sought",
+      "accent"
+    ],
     "node": [
       "id",
       "kind",
@@ -394,6 +408,13 @@
       "tags",
       "member",
       "look"
+    ],
+    "perspective": [
+      "name",
+      "title",
+      "help",
+      "draws",
+      "opens"
     ],
     "requirement": [
       "id",
@@ -982,30 +1003,6 @@
         "link inherits|realises"
       ],
       [
-        "core",
-        "core.style",
-        37,
-        "artefact requirement"
-      ],
-      [
-        "core",
-        "core.style",
-        38,
-        "artefact constraint"
-      ],
-      [
-        "core",
-        "core.style",
-        39,
-        "artefact usecase"
-      ],
-      [
-        "core",
-        "core.style",
-        40,
-        "artefact verification"
-      ],
-      [
         "tool",
         "domains/driftspec/artefacts/constraint.dd",
         11,
@@ -1148,13 +1145,13 @@
         [
           "accent",
           "hue-1",
-          31,
+          27,
           -1
         ],
         [
           "chip",
           "CLS",
-          31,
+          27,
           -1
         ],
         [
@@ -1172,7 +1169,7 @@
         [
           "letter",
           "C",
-          31,
+          27,
           -1
         ],
         [
@@ -1192,13 +1189,13 @@
         [
           "accent",
           "hue-5",
-          33,
+          29,
           -1
         ],
         [
           "chip",
           "FN",
-          33,
+          29,
           -1
         ],
         [
@@ -1216,7 +1213,7 @@
         [
           "letter",
           "F",
-          33,
+          29,
           -1
         ],
         [
@@ -1236,13 +1233,13 @@
         [
           "accent",
           "hue-1",
-          31,
+          27,
           -1
         ],
         [
           "chip",
           "CLS",
-          31,
+          27,
           -1
         ],
         [
@@ -1266,7 +1263,7 @@
         [
           "letter",
           "C",
-          31,
+          27,
           -1
         ],
         [
@@ -1286,13 +1283,13 @@
         [
           "accent",
           "hue-3",
-          35,
+          31,
           -1
         ],
         [
           "chip",
           "DAT",
-          35,
+          31,
           -1
         ],
         [
@@ -1310,7 +1307,7 @@
         [
           "letter",
           "D",
-          35,
+          31,
           -1
         ],
         [
@@ -1330,13 +1327,13 @@
         [
           "accent",
           "hue-6",
-          36,
+          32,
           -1
         ],
         [
           "chip",
           "ABS",
-          36,
+          32,
           -1
         ],
         [
@@ -1354,13 +1351,13 @@
         [
           "italic",
           "yes",
-          36,
+          32,
           -1
         ],
         [
           "letter",
           "A",
-          36,
+          32,
           -1
         ],
         [
@@ -1380,7 +1377,7 @@
         [
           "accent",
           "hue-2",
-          34,
+          30,
           -1
         ],
         [
@@ -1392,7 +1389,7 @@
         [
           "chip",
           "INT",
-          34,
+          30,
           -1
         ],
         [
@@ -1416,7 +1413,7 @@
         [
           "letter",
           "I",
-          34,
+          30,
           -1
         ],
         [
@@ -1722,19 +1719,19 @@
         [
           "accent",
           "hue-7",
-          27,
+          23,
           -1
         ],
         [
           "chip",
           "CST",
-          27,
+          23,
           -1
         ],
         [
           "letter",
           "K",
-          27,
+          23,
           -1
         ]
       ],
@@ -1742,19 +1739,19 @@
         [
           "accent",
           "hue-7",
-          28,
+          24,
           -1
         ],
         [
           "chip",
           "REQ",
-          28,
+          24,
           -1
         ],
         [
           "letter",
           "R",
-          28,
+          24,
           -1
         ]
       ],
@@ -1762,19 +1759,19 @@
         [
           "accent",
           "hue-8",
-          29,
+          25,
           -1
         ],
         [
           "chip",
           "UC",
-          29,
+          25,
           -1
         ],
         [
           "letter",
           "U",
-          29,
+          25,
           -1
         ]
       ],
@@ -1782,19 +1779,19 @@
         [
           "accent",
           "hue-7",
-          30,
+          26,
           -1
         ],
         [
           "chip",
           "VER",
-          30,
+          26,
           -1
         ],
         [
           "letter",
           "V",
-          30,
+          26,
           -1
         ]
       ]
@@ -1804,7 +1801,7 @@
         "core",
         "core.style",
         1,
-        "// The core's layer (DS-1337, REQ-01746-1): the first layer of every scene. It names the core's roles, its node kinds\n// and its relation kinds, and no word of any tool; a tool brings the look of its own words in its layer, and a word no\n// layer gives a look takes its role's. The colours are tokens of the viewer's palette, so they follow its theme.\n\nrole type: accent role-type, letter T, chip TYP\nrole contract: accent role-contract, letter I, chip INT\nrole value: accent role-value, letter V, chip VAL\nrole function: accent role-function, letter F, chip FN\nnode package: letter P, chip PKG\nnode module: letter M, chip MOD\n\n// how each node kind is drawn by the viewer's one painter (DS-1338): its form, its corners, its fill and its stroke; a\n// private class's stroke and dash; an interface is italic and its header carries no disc. What no rule sets is its form's\nnode package: draw frame, shape round, fill pkg, stroke line\nnode module: draw frame, shape round, fill mod, stroke line\nnode unit: draw box, shape round, fill panel, stroke rule\nnode unit visibility -: stroke priv, dash 5 3\nnode interface: draw port, shape square, fill panel, stroke line, italic yes, badge none\n\n// how each relation kind is drawn: its dash, its ends and its colour; * is several kinds drawn as one. Its draw is the\n// reader's default: arrow, on in the reader's list (inheritance); touch, lit when a box is touched, in its light token\nlink: head arrow, color muted\nlink depends: dash none, head open, color rule\nlink breaks: dash 6 4, head arrow, color bad\nlink consumes: dash 5 4, head open, color accent, draw touch\nlink inherits: dash none, head triangle, color rule, draw arrow\nlink realises: dash 6 4, head triangle, color rule, draw arrow\nlink owns: dash none, head none, tail diamond, color rule, draw touch\nlink shares: dash none, head none, tail hollow, color rule, draw touch\nlink refs: dash none, head open, color rule, draw touch\nlink uses: dash 5 4, head open, color muted, draw touch\nlink calls: dash none, head arrow, color accent, draw touch\n// a relation's badge names its far end on its source's header when the far end is in another box (DS-1338)\nlink inherits|realises: badge ◁\n\n// each artefact class of the traces panel (DS-1355): its letter, its chip and its colour, until a tool's domain says its own\nartefact requirement: accent req, letter R, chip REQ\nartefact constraint: accent warn, letter K, chip CST\nartefact usecase: accent hue-2, letter U, chip UC\nartefact verification: accent r-uses, letter V, chip VER\n"
+        "// The core's layer (DS-1337, REQ-01746-1): the first layer of every scene. It names the core's roles, its node kinds\n// and its relation kinds, and no word of any tool; a tool brings the look of its own words in its layer, and a word no\n// layer gives a look takes its role's. The colours are tokens of the viewer's palette, so they follow its theme.\n\nrole type: accent role-type, letter T, chip TYP\nrole contract: accent role-contract, letter I, chip INT\nrole value: accent role-value, letter V, chip VAL\nrole function: accent role-function, letter F, chip FN\nnode package: letter P, chip PKG\nnode module: letter M, chip MOD\n\n// how each node kind is drawn by the viewer's one painter (DS-1338): its form, its corners, its fill and its stroke; a\n// private class's stroke and dash; an interface is italic and its header carries no disc. What no rule sets is its form's\nnode package: draw frame, shape round, fill pkg, stroke line\nnode module: draw frame, shape round, fill mod, stroke line\nnode unit: draw box, shape round, fill panel, stroke rule\nnode unit visibility -: stroke priv, dash 5 3\nnode interface: draw port, shape square, fill panel, stroke line, italic yes, badge none\n\n// how each relation kind is drawn: its dash, its ends and its colour; * is several kinds drawn as one. Its draw is the\n// reader's default: arrow, on in the reader's list (inheritance); touch, lit when a box is touched, in its light token\nlink: head arrow, color muted\nlink depends: dash none, head open, color rule\nlink breaks: dash 6 4, head arrow, color bad\nlink consumes: dash 5 4, head open, color accent, draw touch\nlink inherits: dash none, head triangle, color rule, draw arrow\nlink realises: dash 6 4, head triangle, color rule, draw arrow\nlink owns: dash none, head none, tail diamond, color rule, draw touch\nlink shares: dash none, head none, tail hollow, color rule, draw touch\nlink refs: dash none, head open, color rule, draw touch\nlink uses: dash 5 4, head open, color muted, draw touch\nlink calls: dash none, head arrow, color accent, draw touch\n// a relation's badge names its far end on its source's header when the far end is in another box (DS-1338)\nlink inherits|realises: badge ◁\n"
       ],
       [
         "tool",
@@ -4143,6 +4140,555 @@
     ]
   ],
   "version": 2,
+  "view": {
+    "buttons": [
+      [
+        "tours",
+        "tours",
+        "replay the behaviour over the structure",
+        "boxes",
+        "tours"
+      ],
+      [
+        "reqs",
+        "requirements",
+        "every requirement and constraint, what answers to it and what proves it",
+        "boxes",
+        "req"
+      ]
+    ],
+    "card": [
+      [
+        "ports",
+        "ports",
+        "hue-2",
+        "ports",
+        [],
+        "",
+        "",
+        "",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "contents",
+        "contents",
+        "hue-1",
+        "contents",
+        [],
+        "",
+        "",
+        "",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "relations",
+        "relations",
+        "r-agg",
+        "relations",
+        [],
+        "",
+        "",
+        "",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "reqs",
+        "reqs",
+        "req",
+        "artefacts",
+        [],
+        "",
+        "",
+        "",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "rules",
+        "rules",
+        "hue-6",
+        "rules",
+        [],
+        "",
+        "",
+        "",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "tours",
+        "tours",
+        "r-calls",
+        "tours",
+        [],
+        "",
+        "",
+        "",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "diagrams",
+        "diagrams",
+        "r-uses",
+        "diagrams",
+        [],
+        "",
+        "",
+        "",
+        [],
+        false,
+        true,
+        ""
+      ]
+    ],
+    "counts": [
+      [
+        "static",
+        "STATIC",
+        "hue-1",
+        "contents",
+        [],
+        "",
+        "",
+        "",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "dynamic",
+        "DYNAMIC",
+        "r-calls",
+        "tours",
+        [],
+        "",
+        "",
+        "tours",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "logic",
+        "LOGIC",
+        "hue-6",
+        "rules",
+        [
+          "rule"
+        ],
+        "",
+        "",
+        "rules",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "req",
+        "REQ",
+        "req",
+        "artefacts",
+        [],
+        "",
+        "",
+        "req",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "ver",
+        "VER",
+        "r-uses",
+        "proofs",
+        [],
+        "",
+        "",
+        "ver",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "uc",
+        "UC",
+        "hue-2",
+        "contracts",
+        [
+          "usecase"
+        ],
+        "",
+        "",
+        "uc",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "rules",
+        "RULES",
+        "ok",
+        "rules",
+        [
+          "rule"
+        ],
+        "",
+        "",
+        "rules",
+        [],
+        false,
+        true,
+        ""
+      ]
+    ],
+    "large": 3,
+    "links": true,
+    "panels": [
+      [
+        "uc",
+        "use cases",
+        "#f0a",
+        "contracts",
+        [
+          "usecase"
+        ],
+        "",
+        "",
+        "",
+        [
+          [
+            "all",
+            "all"
+          ],
+          [
+            "unverified",
+            "unproved"
+          ],
+          [
+            "unlinked",
+            "unlinked"
+          ],
+          [
+            "draft",
+            "draft"
+          ]
+        ],
+        false,
+        true,
+        "hue-2"
+      ],
+      [
+        "req",
+        "requirements",
+        "ok",
+        "artefacts",
+        [
+          "requirement"
+        ],
+        "",
+        "",
+        "",
+        [
+          [
+            "all",
+            "all"
+          ],
+          [
+            "unverified",
+            "unproved"
+          ],
+          [
+            "unlinked",
+            "unlinked"
+          ],
+          [
+            "draft",
+            "draft"
+          ]
+        ],
+        false,
+        true,
+        "req"
+      ],
+      [
+        "ver",
+        "verifications",
+        "#7aa7ff",
+        "proofs",
+        [
+          "verification"
+        ],
+        "",
+        "",
+        "",
+        [
+          [
+            "all",
+            "all"
+          ],
+          [
+            "unverified",
+            "unproved"
+          ],
+          [
+            "unlinked",
+            "unlinked"
+          ],
+          [
+            "draft",
+            "draft"
+          ]
+        ],
+        false,
+        true,
+        "r-uses"
+      ],
+      [
+        "cst",
+        "constraints",
+        "warn",
+        "artefacts",
+        [
+          "constraint"
+        ],
+        "",
+        "",
+        "",
+        [
+          [
+            "all",
+            "all"
+          ],
+          [
+            "unverified",
+            "unproved"
+          ],
+          [
+            "unlinked",
+            "unlinked"
+          ],
+          [
+            "draft",
+            "draft"
+          ]
+        ],
+        false,
+        true,
+        "warn"
+      ],
+      [
+        "dia",
+        "diagrams",
+        "#6fd6c4",
+        "diagrams",
+        [],
+        "",
+        "",
+        "",
+        [
+          [
+            "all",
+            "all"
+          ],
+          [
+            "unverified",
+            "unproved"
+          ],
+          [
+            "unlinked",
+            "unlinked"
+          ],
+          [
+            "draft",
+            "draft"
+          ]
+        ],
+        false,
+        true,
+        ""
+      ],
+      [
+        "tours",
+        "tours",
+        "accent",
+        "tours",
+        [],
+        "",
+        "",
+        "",
+        [
+          [
+            "all",
+            "all"
+          ],
+          [
+            "unverified",
+            "unproved"
+          ],
+          [
+            "unlinked",
+            "unlinked"
+          ],
+          [
+            "draft",
+            "draft"
+          ]
+        ],
+        false,
+        true,
+        "fg"
+      ],
+      [
+        "conv",
+        "conversation",
+        "agent",
+        "conversation",
+        [],
+        "",
+        "",
+        "",
+        [],
+        false,
+        false,
+        ""
+      ],
+      [
+        "rules",
+        "rules",
+        "#c4b5fd",
+        "rules",
+        [],
+        "",
+        "",
+        "",
+        [],
+        false,
+        false,
+        ""
+      ],
+      [
+        "find",
+        "findings",
+        "warn",
+        "findings",
+        [],
+        "",
+        "",
+        "",
+        [],
+        false,
+        false,
+        ""
+      ],
+      [
+        "cov",
+        "coverage",
+        "ok",
+        "coverage",
+        [],
+        "",
+        "",
+        "",
+        [],
+        false,
+        false,
+        ""
+      ]
+    ],
+    "perspectives": [
+      [
+        "structure",
+        "structure",
+        "what there is: the boxes, what they hold, what derives from what",
+        "boxes",
+        ""
+      ],
+      [
+        "behaviour",
+        "behaviour",
+        "what happens: who calls whom, and the behaviours to replay",
+        "calls",
+        "tours"
+      ],
+      [
+        "logic",
+        "logic",
+        "what holds: the rules, where they live and what breaks them; the requirements",
+        "rules",
+        "req"
+      ]
+    ],
+    "relations": [
+      "inherits",
+      "realises",
+      "depends",
+      "owns",
+      "shares",
+      "refs",
+      "uses",
+      "calls",
+      "consumes",
+      "breaks"
+    ],
+    "tool": "DriftSpec",
+    "words": {
+      "answered by": "Answered by",
+      "binds": "Use cases it binds",
+      "bound by": "Bound by",
+      "box": "class",
+      "boxes": "classes",
+      "constraint item": "req",
+      "interface tours": "interfaces",
+      "linked here": "req",
+      "method tours": "methods and functions",
+      "no proof": "no verification proves it",
+      "not bound": "no requirement binds it",
+      "not linked": "nothing in the design links it",
+      "not proved": "not verified",
+      "not realised": "nothing realises it",
+      "not realised by any": "no interface operation realises it",
+      "outcomes": "Outcomes, from each interface",
+      "proof": "verification",
+      "proofs": "verifications",
+      "proved by": "Verified by",
+      "proved by column": "verified by",
+      "proves": "Proves",
+      "refined by": "Refined by",
+      "refines": "Refines",
+      "reqs chip": "REQ",
+      "requirement item": "req",
+      "row": "member",
+      "rows": "members",
+      "rules chip": "RULE",
+      "specialised by": "Specialised by",
+      "specialises": "Specialises",
+      "usecase": "use case",
+      "usecase item": "use case",
+      "verification item": "ver"
+    }
+  },
   "world": [
     -180,
     0,

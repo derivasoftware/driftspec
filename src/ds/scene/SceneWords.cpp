@@ -1,6 +1,9 @@
 #include "drift/ds/scene/SceneWords.hpp"
 
+#include <map>
 #include <string>
+
+#include "drift/ds/theme/DrawingPalette.hpp"
 
 namespace drift {
 namespace ds {
@@ -77,10 +80,90 @@ const std::string& SceneWords::style() {
   return text;
 }
 
+drift::core::scene::SceneView SceneWords::view() {
+  using drift::core::scene::Draws;
+  using drift::core::scene::ListFilter;
+  using drift::core::scene::ListKeep;
+  using drift::core::scene::ListOf;
+  const std::vector<ListFilter> filters = {
+      {"all"}, {"unverified", ListKeep::Unproved}, {"unlinked", ListKeep::Unlinked}, {"draft", ListKeep::Draft}};
+  const std::map<std::string, std::string> own = theme::DrawingPalette::panels();
+  drift::core::scene::SceneView v;
+  v.tool = "DriftSpec";
+  v.perspectives = {
+      {"structure", "structure", "what there is: the boxes, what they hold, what derives from what"},
+      {"behaviour", "behaviour", "what happens: who calls whom, and the behaviours to replay", Draws::Calls, "tours"},
+      {"logic", "logic", "what holds: the rules, where they live and what breaks them; the requirements", Draws::Rules, "req"}};
+  v.buttons = {{"tours", "tours", "replay the behaviour over the structure", Draws::Boxes, "tours"},
+               {"reqs", "requirements", "every requirement and constraint, what answers to it and what proves it", Draws::Boxes, "req"}};
+  v.panels = {{"uc", "use cases", own.at("uc"), ListOf::Contracts, {"usecase"}, "", "", "", filters, false, true, "hue-2"},
+              {"req", "requirements", "ok", ListOf::Artefacts, {"requirement"}, "", "", "", filters, false, true, "req"},
+              {"ver", "verifications", own.at("ver"), ListOf::Proofs, {"verification"}, "", "", "", filters, false, true, "r-uses"},
+              {"cst", "constraints", "warn", ListOf::Artefacts, {"constraint"}, "", "", "", filters, false, true, "warn"},
+              {"dia", "diagrams", own.at("dia"), ListOf::Diagrams, {}, "", "", "", filters},
+              {"tours", "tours", "accent", ListOf::Tours, {}, "", "", "", filters, false, true, "fg"},
+              {"conv", "conversation", "agent", ListOf::Conversation, {}, "", "", "", {}, false, false},
+              {"rules", "rules", own.at("rules"), ListOf::Rules, {}, "", "", "", {}, false, false},
+              {"find", "findings", "warn", ListOf::Findings, {}, "", "", "", {}, false, false},
+              {"cov", "coverage", "ok", ListOf::Coverage, {}, "", "", "", {}, false, false}};
+  v.card = {{"ports", "ports", "hue-2", ListOf::Ports},
+            {"contents", "contents", "hue-1", ListOf::Contents},
+            {"relations", "relations", "r-agg", ListOf::Relations},
+            {"reqs", "reqs", "req", ListOf::Artefacts},
+            {"rules", "rules", "hue-6", ListOf::Rules},
+            {"tours", "tours", "r-calls", ListOf::Tours},
+            {"diagrams", "diagrams", "r-uses", ListOf::Diagrams}};
+  v.counts = {{"static", "STATIC", "hue-1", ListOf::Contents},
+              {"dynamic", "DYNAMIC", "r-calls", ListOf::Tours, {}, "", "", "tours"},
+              {"logic", "LOGIC", "hue-6", ListOf::Rules, {"rule"}, "", "", "rules"},
+              {"req", "REQ", "req", ListOf::Artefacts, {}, "", "", "req"},
+              {"ver", "VER", "r-uses", ListOf::Proofs, {}, "", "", "ver"},
+              {"uc", "UC", "hue-2", ListOf::Contracts, {"usecase"}, "", "", "uc"},
+              {"rules", "RULES", "ok", ListOf::Rules, {"rule"}, "", "", "rules"}};
+  v.large = 3;
+  v.links = true;
+  v.relations = {"inherits", "realises", "depends", "owns", "shares", "refs", "uses", "calls", "consumes", "breaks"};
+  v.words = {{"answered by", "Answered by"},
+             {"binds", "Use cases it binds"},
+             {"bound by", "Bound by"},
+             {"box", "class"},
+             {"boxes", "classes"},
+             {"constraint item", "req"},
+             {"interface tours", "interfaces"},
+             {"linked here", "req"},
+             {"method tours", "methods and functions"},
+             {"no proof", "no verification proves it"},
+             {"not bound", "no requirement binds it"},
+             {"not linked", "nothing in the design links it"},
+             {"not proved", "not verified"},
+             {"not realised", "nothing realises it"},
+             {"not realised by any", "no interface operation realises it"},
+             {"outcomes", "Outcomes, from each interface"},
+             {"proof", "verification"},
+             {"proofs", "verifications"},
+             {"proved by", "Verified by"},
+             {"proved by column", "verified by"},
+             {"proves", "Proves"},
+             {"refined by", "Refined by"},
+             {"refines", "Refines"},
+             {"reqs chip", "REQ"},
+             {"requirement item", "req"},
+             {"row", "member"},
+             {"rows", "members"},
+             {"rules chip", "RULE"},
+             {"specialised by", "Specialised by"},
+             {"specialises", "Specialises"},
+             {"usecase", "use case"},
+             {"usecase item", "use case"},
+             {"verification item", "ver"}};
+  return v;
+}
+
 drift::core::scene::SceneDocument SceneWords::declared(const model::Metamodel& metamodel) {
   drift::core::scene::SceneDocument d;
   d.kinds = kinds(metamodel);
   d.tags = tags();
+  d.view = view();
   return d;
 }
 

@@ -1048,6 +1048,10 @@ module ds {
       + static style() -> std::string {   // ds's layer of rules: the look of each kind ds writes (DS-1337)
         @requirement REQ-01750-2
       }
+      // the reader's page: the three perspectives, the panels, a card's tabs, a closed module's counts and the words
+      + static view() -> driftcore@drift@core::scene::SceneView {
+        @requirement REQ-00099-1
+      }
       + static declared(metamodel: model::Metamodel) -> driftcore@drift@core::scene::SceneDocument
       - static roleOf(kind: model::Kind) -> driftcore@drift@core::scene::Role
       - static notationOf(kind: model::Kind) -> std::string

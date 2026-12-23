@@ -24,6 +24,8 @@ class DrawingPalette {
   /// colour for the same role, light and dark, a container's and a soft tint mixed from it. The viewer's colours are
   /// driftcore's to write (viewer::ViewerPalette, DS-1186); a test holds them to these.
   static std::vector<drift::core::theme::Token> viewerAsThePlayground();
+  /// The colour of each panel of the viewer that takes none of the viewer's own tokens, the same light and dark.
+  static std::map<std::string, std::string> panels();
 
  private:
   /// ds's theme as driftcore's palette: its values and where each goes, the one source of DriftSpec's look.

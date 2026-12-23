@@ -185,9 +185,10 @@ endif()
 # and a drawing's numbers are the same on every processor; pinned at the tag's
 # commit. v0.4.3 (DS-1371): two versions pair the same whatever compiler built
 # the core, and its texts are UTF-8 under MSVC; pinned at the tag's commit.
+# v0.4.9 (DS-1393): the viewer's page is the one ds's scene declares.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  b2b5d5ece485473a2611701e557908159c0ed54a)
+  a2743507af849cad8cbe87ab63b1e466e892f454)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)

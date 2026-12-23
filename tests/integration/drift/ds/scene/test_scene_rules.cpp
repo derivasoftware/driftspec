@@ -120,8 +120,8 @@ TEST_F(TestSceneRules, TheDocumentCarriesTheRulesAndThePageItsThreePerspectives)
   EXPECT_NE(json.find("\"breach\":[\"node\",\"to\",\"bindings\",\"witness\",\"file\",\"line\"]"), std::string::npos);
   const std::string page = drift::core::viewer::ViewerPage(drift::ds::scene::ModelIdentities::shared())
                                .write(drift::ds::scene::Scene(model, metamodel).build(), {"rules"}, sink);
-  for (const char* p : {"data-p=\"structure\"", "data-p=\"behaviour\"", "data-p=\"logic\""})
-    EXPECT_NE(page.find(p), std::string::npos) << p;
+  for (const char* p : {"[\"structure\",\"structure\"", "[\"behaviour\",\"behaviour\"", "[\"logic\",\"logic\""})
+    EXPECT_NE(json.find(p, json.find("\"perspectives\":")), std::string::npos) << p;  // declared: the viewer makes its switch of them
   const auto at = page.find("const VIEWER='") + std::string("const VIEWER='").size();
   const std::string viewer = drift::core::format::common::Packing::unpack(page.substr(at, page.find('\'', at) - at));
   for (const char* part : {"function setPersp(", "function route(", "function spreadLanes(", "function drawLogic(", "lightRule(id){"})
