@@ -74,7 +74,7 @@ from ds's root: `tools/regenerate.py --write`, then `tools/regenerate.py` to che
 ```bash
 driftdomain read domains/driftspec > driftspec.ir.json
 python -m driftdomain.ir.dsgenerator driftspec.ir.json --only artefacts \
-  --class ArtefactChecks --codes W-REQ-NO-VERIFICATION,W-VER-NO-TEST --out <driftspec> \
+  --class ArtefactChecks --codes W-REQ-NO-VERIFICATION,W-CST-NO-VERIFICATION --out <driftspec> \
   --source domains/driftspec --revision <its BUILD_INFO commit, 7 hex> --mapping mappings/driftspec.json \
   --clang-format <clang-format 20> --style-file <driftspec>/.clang-format
 ```

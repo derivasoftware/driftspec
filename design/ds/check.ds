@@ -1622,10 +1622,10 @@ module ds {
       }
     }
 
-    // W-REQ-NO-VERIFICATION and W-VER-NO-TEST, generated from the driftspec domain's artefacts module (DS-965):
+    // W-REQ-NO-VERIFICATION and the other checks of artefacts, generated from the driftspec domain's artefacts module (DS-965):
     // one walk of the entities, each handed to its kind's checks
     class ArtefactChecks {
-      @requirement REQ-00124-3
+      @requirement REQ-00124-4
       @requirement REQ-01656-1                 // what its run() costs inside ds check (DS-1184)
       @constraint CST-00943-1
       + static run(context: Context, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
@@ -1633,7 +1633,6 @@ module ds {
         @requirement REQ-01436-1
       }
       - static reqNoVerification(context: Context, verifies_to: std::unordered_set<std::string_view>, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
-      - static verNoTest(context: Context, v: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       // an approved constraint no verification verifies and no rule of one claim governs (DS-110, DS-430, DS-1108)
       - static cstNoVerification(context: Context, governs_one: std::unordered_set<std::string_view>, verifies_to: std::unordered_set<std::string_view>, c: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static piecesOutsideQuotes(t: std::string_view, sep: std::string_view) -> std::size_t   // a rule's claims, counted as W-RULE-NO-CLAIM counts them (DS-1088)
@@ -1784,7 +1783,7 @@ module ds {
       - static ruleNoClaim1(context: Context, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static ruleNoClaim2(context: Context, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void
       - static ruleNoRequirement(context: Context, constrained_by_from: std::unordered_set<std::string_view>, satisfies_from: std::unordered_set<std::string_view>, r: model::Entity, out: std::vector<driftcore@drift@core::finding::Finding>) -> void {
-        @requirement REQ-00124-3     // what a rule answers to (DS-596)
+        @requirement REQ-00124-4     // what a rule answers to (DS-596)
       }
       - static piecesOutsideQuotes(t: std::string_view, sep: std::string_view) -> std::size_t
     }
@@ -1843,10 +1842,10 @@ module ds {
       }
       - checkArtefacts() -> void {
         @requirement REQ-00045-1
-        @requirement REQ-00124-3
+        @requirement REQ-00124-4
       }
       - realised(requirement: std::string, satisfied: std::set<std::string>, refinedBy: std::map<std::string, std::vector<std::string>>, seen: std::set<std::string>) -> bool {
-        @requirement REQ-00124-3              // satisfied, or every requirement that refines it realised (DS-429)
+        @requirement REQ-00124-4              // satisfied, or every requirement that refines it realised (DS-429)
       }
       - checkExtensions() -> void {
         @constraint CST-00003-2

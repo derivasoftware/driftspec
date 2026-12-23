@@ -114,11 +114,13 @@ std::map<Kind, std::pair<std::string, std::string>> Metamodel::writtenForms() {
         "package shop {\n  requirement SREQ-00001-1 {\n    title: The shop shall take an order\n    status: draft\n"
         "    requirement REQ-00001-1: The cart shall total its items\n  }\n}\n"}},
       {Kind::Verification,
-       {"verification <ID> {\n  title: <how it is proved>\n  method: test | review | analysis | inspection\n  tests:\n"
-        "    <file>::<Fixture>.<Test>\n}\nnested in what it verifies, or with @requirement <ID>",
+       {"verification <ID> {\n  title: <how it is proved>\n  method: test | review | analysis | inspection\n}\n"
+        "nested in what it verifies, or with @requirement <ID>\n"
+        "a test cites the verification it proves, by its ID and revision: // @verifies <ID>, or "
+        "@pytest.mark.verifies(\"<ID>\")\n"
+        "a tests: list, <file>::<Fixture>.<Test> one a line, is still read",
         "package shop {\n  requirement REQ-00001-1 {\n    title: The cart shall total its items\n    status: draft\n"
-        "    verification VER-00001-1 {\n      title: Unit tests confirm the cart totals its items\n      method: test\n"
-        "      tests:\n        tests/test_cart.cpp::TestCart.Totals\n    }\n  }\n}\n"}},
+        "    verification VER-00001-1 {\n      title: Unit tests confirm the cart totals its items\n      method: test\n    }\n  }\n}\n"}},
       {Kind::Constraint,
        {"constraint <ID>: <title>\nconstraint <ID> {\n  title: <what every instance of what it binds shall obey>\n  category: <category>\n"
         "  bok: <guides>\n}",

@@ -431,6 +431,31 @@ package driftspec@driftspec {
     }
   }
 
+  requirement REQ-01771-1 {
+    status: approved
+    @refines SREQ-00017-1
+    title: driftspec-live serve shall take --tests FILE and show on each verification the tests the file says cite it, as ds render --tests does
+    text:
+      The file is the one ds render --tests takes (REQ-01770-1). It is read before the session starts: one that cannot
+      be read, or is no such document, ends the command saying why. It is read again each time the design is loaded; a
+      file broken by then is the session's error, and the next save is read. A Workspace of the Python face takes the
+      same file as tests.
+    rationale:
+      The live viewer is the same page as ds render's, so what proves a requirement is seen in both. The session
+      watches the design's files alone: the tests a design lists nowhere are news when the design is drawn again.
+    tags: live, viewer
+    verification VER-01771-1 {
+      status: approved
+      title: Integration tests confirm the live session shows the tests a file cites, reads the file again on each reload, says why when it cannot be read and goes on, and is not started with a file it cannot read
+      method: test
+      tests:
+        tests/integration/python/test_live_tests.py::TestLiveTests::test_the_page_shows_the_tests_the_file_cites
+        tests/integration/python/test_live_tests.py::TestLiveTests::test_the_file_is_read_again_on_each_reload
+        tests/integration/python/test_live_tests.py::TestLiveTests::test_a_file_that_breaks_is_said_and_the_session_goes_on
+        tests/integration/python/test_live_tests.py::TestLiveTests::test_a_session_is_not_started_with_a_file_it_cannot_read
+    }
+  }
+
   requirement REQ-00090-1 {
     status: approved
     @refines SREQ-00017-1
@@ -994,6 +1019,9 @@ package driftspec@driftspec {
       + reload(files: std::map<std::string, std::string>, delta: bool) -> std::string {  // loaded again in place (DS-420); what changed, or None (REQ-01409-2)
         @requirement REQ-01409-2
       }
+      + cite(json: std::string) -> None {   // the tests that cite its verifications (REQ-01771-1)
+        @requirement REQ-01771-1
+      }
       + export() -> std::string
       + report() -> std::string
       + find(id: std::string) -> std::string
@@ -1347,6 +1375,10 @@ package driftspec@driftspec {
       @constraint CST-00009-1
       @requirement REQ-00909-1                 // made from a folder, a mapping of texts, or a list of folders read as as many specs
       - owns _native: _native.Workspace
+      - _tests: str | os.PathLike | None      // its tests argument: the file with the tests that cite each verification, read on every load
+      - _cite() -> None fails ValueError {
+        @requirement REQ-01771-1
+      }
       + reload(source: Source | Sequence[str | os.PathLike], delta: bool) -> dict | None {   // loaded again in place: a file whose text has not changed is not parsed again (DS-420)
         @requirement REQ-01409-2               // what changed since the model it held, or None with delta=False
       }
@@ -1672,10 +1704,19 @@ package driftspec@driftspec {
     @requirement REQ-00089-2
     @requirement REQ-00091-3
 
+    // ds as the session's tool, every version of the design loaded with the tests a file says cite it
+    class CitedTests {
+      @requirement REQ-01771-1
+      - _path: str
+      + __getattr__(name: str)                 // anything else the session asks is ds's own
+      + Workspace(files) -> driftspec.Workspace
+    }
+
     class Command {                            // one command line: the command, its words and the options taken out of them
       @requirement REQ-00089-2
       + port: int
       + tone: str
+      + tests: str | None                      // --tests: the file with the tests that cite each verification
       + add: bool
       + args: list[str]                        // the words left once the options are taken out
       + name: str                              // the command; serve when there is none
@@ -1684,6 +1725,9 @@ package driftspec@driftspec {
       + ask(op: Operation) -> None             // the session's answer to an operation of the contract, printed as its word shows it
     }
 
+    function serving(command: Command) -> None {   // serve, with the tests of --tests
+      @requirement REQ-01771-1
+    }
     function asking(op: Operation)             // the command of an operation of the contract
     function main(argv: list[str] | None) -> None
   }

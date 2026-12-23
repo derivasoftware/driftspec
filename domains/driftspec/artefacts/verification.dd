@@ -5,7 +5,7 @@ domain driftspec {
       tags artefacts
       trait common.lifecycle
       attribute method: method? "test, review, analysis or inspection"  // closed
-      attribute tests: names = [] "the tests that prove it, file::test"  // file::test
+      attribute tests: names = [] "the tests that prove it, file::test; none when each test cites it"  // file::test
       attribute test: text? "one test that proves it"
       attribute evidence: text? "what was observed"
       attribute level: level? "unit, integration or system"  // closed
@@ -31,13 +31,6 @@ domain driftspec {
       for artefacts.verification x, v in outside(x.method)
       values { kind: kind(x), all: join(members(method), ", ") }
       message "{kind} {x} has method: {v}, which is none of {all}"
-    }
-
-    diagnostic W-VER-NO-TEST {
-      for verification v
-      where v.method = test
-      never empty(v.tests)  // ds reads tests alone: a lone test: field names none (StructureCheck)
-      message "{v} verifies by test but names no tests"
     }
   }
 }

@@ -48,9 +48,6 @@ package lending {
         title: Unit tests confirm a member with three books or a charge is refused
         status: approved
         method: test
-        tests:
-          tests/test_loans.py::TestLoans::test_refuses_three_books
-          tests/test_loans.py::TestLoans::test_refuses_a_charge
       }
     }
     requirement REQ-00002-1 {
@@ -61,8 +58,6 @@ package lending {
         title: Unit tests confirm a loan is due three weeks after it is lent
         status: approved
         method: test
-        tests:
-          tests/test_loans.py::TestLoans::test_due_in_three_weeks
       }
     }
     requirement REQ-00003-1 {
@@ -73,8 +68,6 @@ package lending {
         title: Unit tests confirm the charge is ten cents a day late
         status: approved
         method: test
-        tests:
-          tests/test_loans.py::TestLoans::test_charges_ten_cents_a_day
       }
     }
     requirement REQ-00004-1 {

@@ -24,9 +24,6 @@ package lending {
     status: approved
     method: test
     level: system
-    tests:
-      tests/system/test_desk.py::TestDesk::test_borrow
-      tests/system/test_desk.py::TestDesk::test_borrow_refused
   }
   verification SVER-00002-1 {
     @requirement SREQ-00002-1
@@ -34,9 +31,6 @@ package lending {
     status: approved
     method: test
     level: system
-    tests:
-      tests/system/test_desk.py::TestDesk::test_give_back
-      tests/system/test_desk.py::TestDesk::test_give_back_late
   }
 
   // ---- what limits every part ------------------------------------------------------------

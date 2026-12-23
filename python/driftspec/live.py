@@ -1,6 +1,7 @@
 """driftspec-live: a design seen live while it is written.
 
-    python -m driftspec.live serve <workspace> [--port 4747] [--open]   the viewer in the browser, following the files
+    python -m driftspec.live serve <workspace> [--port 4747] [--open] [--tests FILE]
+                                                                         the viewer in the browser, following the files
     python -m driftspec.live focus <identity>                            take the reader to an identity
     python -m driftspec.live note <identity> <text> [--tone t]           a bubble on an identity (empty text removes it)
     python -m driftspec.live highlight <identity>... [--tone t] [--add]  light identities of any perspective
@@ -10,6 +11,8 @@
     python -m driftspec.live mcp [--port 4747]                           the same, as MCP tools over stdio
 
 <workspace> is the design's folder (e.g. design/); the session reads and watches every .ds file below it.
+--tests names a JSON file with the tests that cite each verification, as ds render --tests takes it: the viewer shows
+them on each one. It is read again whenever the design is loaded.
 The design stays text: whoever edits it edits the .ds files. The session watches them, loads the
 model on every change and pushes the new state to every page
 that follows it. Focus, notes, highlights and the reader's selection go both ways, so the one who
@@ -47,6 +50,7 @@ __all__ = [
     "SHELL",
     "STATE",
     "TOOLS",
+    "CitedTests",
     "Live",
     "browser_open",
     "call",
@@ -58,6 +62,20 @@ __all__ = [
 ]
 
 
+class CitedTests:
+    """ds as the session's tool, with the tests that cite each verification read from a file (REQ-01771-1): every
+    version of the design is loaded with them; anything else the session asks is ds's own."""
+
+    def __init__(self, path: str):
+        self._path: str = path
+
+    def __getattr__(self, name: str):
+        return getattr(driftspec, name)
+
+    def Workspace(self, files) -> driftspec.Workspace:  # noqa: N802 (the name the session asks its tool)
+        return driftspec.Workspace(files, tests=self._path)
+
+
 class Command:
     """One command line: the command, its words, and the options it takes out of them."""
 
@@ -65,6 +83,7 @@ class Command:
         args = list(argv)
         self.port: int = int(self.option(args, "--port", PORT))
         self.tone: str = self.option(args, "--tone", "accent")
+        self.tests: str | None = self.option(args, "--tests", None)
         self.add: bool = "--add" in args
         self.args: list[str] = [a for a in args if a != "--add"]
         self.name: str = self.args[0] if self.args else "serve"
@@ -97,10 +116,23 @@ def asking(op: Operation):
     return lambda c: c.ask(op)
 
 
+def serving(command: Command) -> None:
+    """serve: a session on the workspace, with the tests of --tests when it is given. The file is read once before it
+    starts, so a wrong one is said where the command was written and not in a page."""
+    engine.tool = driftspec
+    if command.tests is not None:
+        try:
+            CitedTests(command.tests).Workspace({})
+        except (OSError, ValueError) as e:
+            sys.exit(f"driftspec-live: {e}")
+        engine.tool = CitedTests(command.tests)
+    serve(command.word(1, "."), command.port, open_browser="--open" in command.args)
+
+
 # What each command does with its command line: serving and mcp are this door's own; every other
 # command is an operation of the contract, read from it.
 COMMANDS = {
-    "serve": lambda c: serve(c.word(1, "."), c.port, open_browser="--open" in c.args),
+    "serve": serving,
     **{op.word.word: asking(op) for op in LIVE.words()},
     "mcp": lambda c: mcp(c.port),
 }

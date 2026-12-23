@@ -97,6 +97,16 @@ std::string Disk::read(const std::string& path) {
   return buffer.str();
 }
 
+api::CitedTests Disk::testsOf(const std::string& path) {
+  if (path.empty()) return {};
+  if (isDirectory(path) || !readable(path)) throw std::invalid_argument("cannot read the tests from " + path);
+  try {
+    return api::CitedTests::of(read(path));
+  } catch (const std::invalid_argument& e) {
+    throw std::invalid_argument("cannot read the tests from " + path + ": " + e.what());
+  }
+}
+
 std::string Disk::titleOf(std::string dir) {
   dir = std::filesystem::path(dir).generic_string();  // Windows' '\\' too (DS-915)
   while (dir.size() > 1 && dir.back() == '/') dir.pop_back();

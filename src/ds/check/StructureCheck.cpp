@@ -197,7 +197,7 @@ void StructureCheck::checkSatisfiesHome() {
 }
 
 void StructureCheck::checkArtefacts() {
-  // W-REQ-NO-VERIFICATION and W-VER-NO-TEST: generated from the driftspec domain (DS-965), W-CST-NO-VERIFICATION too
+  // W-REQ-NO-VERIFICATION: generated from the driftspec domain (DS-965), W-CST-NO-VERIFICATION too
   // (DS-1108); the loop below keeps the codes not generated yet
   ArtefactChecks::run(*context_, found_);
   std::set<std::string> satisfied;

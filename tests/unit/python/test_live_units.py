@@ -7,10 +7,59 @@ import os
 
 import drift_core.live.live_http as live_http
 import driftspec
-from driftspec.live import Command, asking, main
+import pytest
+from drift_core.live import engine
+from driftspec.live import CitedTests, Command, asking, main, serving
 from live_fixtures import free_port, no_browser, session, ws  # noqa: F401 (fixtures)
 
-__covers__ = (Command, asking, main)
+__covers__ = (CitedTests, Command, asking, main, serving)
+
+KETTLE = {
+    "k.ds": "package k {\n  verification VER-00001-1 {\n    title: Boils\n    method: test\n  }\n}\n"
+}
+
+
+@pytest.fixture
+def tests_file(tmp_path):
+    path = tmp_path / "tests.json"
+    path.write_text(
+        '{"verifications": {"VER-00001-1": ["tests/test_k.py::test_boils"]}}'
+    )
+    return str(path)
+
+
+class TestCitedTests:
+    def test_a_workspace_is_loaded_with_the_tests_of_the_file(self, tests_file):
+        loaded = CitedTests(tests_file).Workspace(KETTLE)
+        cited = loaded.model().find("VER-00001-1")
+        assert cited.fields["tests"] == "tests/test_k.py::test_boils"
+
+    def test_anything_else_is_ds_s_own(self, tests_file):
+        assert CitedTests(tests_file).files is driftspec.files
+
+
+class TestServing:
+    def test_the_tool_of_the_session_is_ds_with_the_tests_only_when_they_are_given(
+        self, tests_file, monkeypatch
+    ):
+        monkeypatch.setattr(engine, "tool", None)
+        served = []
+        monkeypatch.setattr(
+            "driftspec.live.serve", lambda ws, port, open_browser: served.append(ws)
+        )
+        serving(Command(["serve", "design", "--tests", tests_file]))
+        assert isinstance(engine.tool, CitedTests)
+        serving(Command(["serve", "design"]))
+        assert engine.tool is driftspec
+        assert served == ["design", "design"]
+
+    def test_a_file_it_cannot_read_is_said_and_nothing_is_served(
+        self, tmp_path, monkeypatch
+    ):
+        monkeypatch.setattr(engine, "tool", driftspec)
+        with pytest.raises(SystemExit) as told:
+            serving(Command(["serve", "design", "--tests", str(tmp_path / "no.json")]))
+        assert "no.json" in str(told.value)
 
 
 class TestMain:

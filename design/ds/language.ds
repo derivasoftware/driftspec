@@ -3480,19 +3480,20 @@ module ds {
             tests/integration/drift/ds/check/test_satisfies_home.cpp::TestSatisfiesHome.APieceInsideTheHomeARequirementAtTheRootOrOneAnotherSystemAdoptsIsNoFinding
         }
       }
-      requirement REQ-00124-3 {
+      requirement REQ-00124-4 {
         tags: language, check, coverage
         status: approved
         title: What is not yet written shall be no finding, kept apart as coverage and answered when asked
         text:
-          Eight codes say that something is not yet written: an interface operation with no
+          Seven codes say that something is not yet written: an interface operation with no
           sequence (W-OPERATION-NO-BEHAVIOUR), an outcome with no scenario
           (W-USECASE-OUTCOME-UNHANDLED), a use case nothing realises (W-USECASE-UNREALISED), an
           approved requirement nothing verifies (W-REQ-NO-VERIFICATION), an approved requirement
           nothing satisfies, by itself or through every requirement that refines it
           (W-REQ-UNREALISED), an approved constraint that neither a verification nor a rule checks (W-CST-NO-VERIFICATION), a
-          verification by test with no tests (W-VER-NO-TEST), a rule that answers to no requirement and
-          no constraint (W-RULE-NO-REQUIREMENT). A draft owes none of them. They are of severity coverage: ds check does not report or
+          rule that answers to no requirement and no constraint (W-RULE-NO-REQUIREMENT). A draft owes
+          none of them. A verification by test that lists no tests is whole: a test may cite its verification
+          instead, and ds reads no tests. They are of severity coverage: ds check does not report or
           count them, the check's JSON and the export carry them apart, and ds query <workspace>
           coverage [identity] lists them. An oracle corpus marks them with // ? as it marks a
           finding with // !.
@@ -3509,8 +3510,13 @@ module ds {
           verification, checked by the machine on every run and proven by its violations, so it
           answers W-CST-NO-VERIFICATION as a verification does; and a rule that answers to a
           constraint has a reason, so @constraint answers W-RULE-NO-REQUIREMENT as @requirement does.
-        verification VER-00140-3 {
-          title: Integration and system tests confirm the eight absences are kept apart as coverage, not reported by the check, and every corpus means exactly the coverage it marks
+          Revision 4: a verification by test without tests is no absence ds can see: each test may cite
+          its verification, and ds reads no tests, so whoever reads them says whether one is cited.
+          W-VER-NO-TEST is retired.
+        verification VER-00140-4 {
+          title: Integration and system tests confirm the seven absences are kept apart as coverage, not reported by the check, a verification by test that lists no tests is none of them, and every corpus means exactly the coverage it marks
+          rationale:
+            Revision 4: seven absences: a verification by test without a list of tests is complete.
           status: approved
           method: test
           tests:
@@ -3518,6 +3524,7 @@ module ds {
             tests/integration/drift/ds/check/test_coverage.cpp::TestCoverage.AnAbsenceIsNoFindingAndTheQueryAnswersIt
             tests/integration/drift/ds/check/test_coverage.cpp::TestCoverage.AnApprovedRequirementNothingRealisesAndAConstraintNothingVerifiesAreCoverage
             tests/integration/drift/ds/check/test_coverage.cpp::TestCoverage.ARuleThatHoldsAConstraintAnswersForItAndIsAnsweredByIt
+            tests/integration/drift/ds/check/test_coverage.cpp::TestCoverage.AVerificationByTestThatListsNoTestsIsWhole
         }
       }
       requirement REQ-00045-1 {

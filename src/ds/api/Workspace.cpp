@@ -57,7 +57,7 @@ void Workspace::reload(const Files& files, bool delta) {
   Api api(metamodel_, names_);
   Bound bound = api.bound(this->files(), specs_, fragments_);
   selection_ = Api::stepsFor(output_, bound.model, diagram_, question_);
-  model_ = api.checked(std::move(bound), selection_);
+  keep(api.checked(std::move(bound), selection_));
   stale_ = false;
   ++loads_;
   if (!delta) return;
@@ -72,6 +72,25 @@ void Workspace::reload(const Files& files, bool delta) {
   sink->described("model delta");
   delta_ = sink->result();
   print_ = std::move(now);
+}
+
+void Workspace::cite(CitedTests tests) {
+  cited_ = std::move(tests);
+  writeCited();
+}
+
+void Workspace::keep(model::Model model) {
+  model_ = std::move(model);
+  writeCited();
+}
+
+void Workspace::writeCited() {
+  for (const auto& [verification, tests] : cited_.byVerification()) {
+    const model::Entity* e = model_.find(verification);
+    if (tests.empty() || e == nullptr || e->expected || e->kind != model::Kind::Verification) continue;
+    const std::string shown = CitedTests::after(e->field("tests"), tests);
+    model_.annotate(verification, "tests", shown);
+  }
 }
 
 std::string Workspace::matchedFrom(const Workspace& before) const {
@@ -184,7 +203,7 @@ void Workspace::prepare(const std::string& name, const service::Request& request
   if (stale_) {  // bound once: what the use case reads of the bound model says what is checked
     Bound bound = api.bound(files(), specs_, fragments_);
     selection_ = selection_.joined(use->needs(bound.model, request));
-    model_ = api.checked(std::move(bound), selection_);
+    keep(api.checked(std::move(bound), selection_));
     stale_ = false;
     ++loads_;
     return;
@@ -193,7 +212,7 @@ void Workspace::prepare(const std::string& name, const service::Request& request
   if (selection_.covers(needs)) return;
   // a checked model takes no more steps: bound again, with every step asked so far
   selection_ = selection_.joined(needs);
-  model_ = api.checked(api.bound(files(), specs_, fragments_), selection_);
+  keep(api.checked(api.bound(files(), specs_, fragments_), selection_));
   ++loads_;
 }
 

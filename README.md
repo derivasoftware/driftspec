@@ -178,11 +178,14 @@ an editor in the browser, the engine compiled to WebAssembly, and twenty-five gu
 | Command | What it gives |
 |---|---|
 | `ds check <workspace> [--json] [-j N]` | The findings, then the counts of the model. Exits 1 when there is an error. |
-| `ds render <workspace> [diagram] [-f html\|svg\|text\|json\|...] [-o file] [-j N]` | The viewer of the whole model, or one diagram drawn. |
+| `ds render <workspace> [diagram] [-f html\|svg\|text\|json\|...] [-o file] [--tests file] [-j N]` | The viewer of the whole model, or one diagram drawn. |
 | `ds query <workspace> <question> [subject] [--json] [-j N]` | Answers about the model: diagrams, entities, relations, behaviours, findings, coupling and more. |
-| `ds export <workspace> [-j N]` | The model as JSON, with its metamodel. |
+| `ds export <workspace> [--tests file] [-j N]` | The model as JSON, with its metamodel. |
 | `ds manual [topic] [--json]` | The manual: its chapters, each kind, each finding code, the commands and their exit codes. |
 | `ds skill print\|install [--dir path]` | A skill on how to use `ds`, made from the manual, for an agent: printed, or written as `SKILL.md` (in `~/.claude/skills/driftspec` unless `--dir` says). |
+
+`--tests file` shows on each verification the tests that cite it, from a JSON file:
+`{"verifications": {"VER-00001-1": ["tests/test_cart.py::test_total"]}}`.
 
 `-j N` parses `N` files at once, one unless you ask, capped at the machine's threads. The output is
 the same at any `N`.

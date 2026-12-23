@@ -69,6 +69,10 @@ std::string ExportCommand::summary() const { return "the model as JSON: entities
 void ExportCommand::declare(CLI::App& sub) {
   sub.add_option("workspace", workspace_, "a directory of .ds files")->required();
   sub.add_option("--with", with_, "another workspace read beside it, a spec of its own; may be given again")->allow_extra_args(false);
+  sub.add_option("--tests", tests_,
+                 "a JSON file with the tests that cite each verification, {\"verifications\": {\"VER-00001-1\": [\"<file>::<test>\"]}}: "
+                 "they are shown "
+                 "after the ones it lists");
   sub.add_option("-j,--jobs", jobs_,
                  "parse this many files at once (default 1, at most the machine's hardware threads); the output is the same")
       ->check(Jobs::validator());
@@ -78,10 +82,12 @@ service::Outcome ExportCommand::run() const {
   const std::vector<std::string> specs = Disk::specsOf(workspace_, with_);  // the workspace, then each --with
   const std::string why = Disk::whyNotWorkspaces(specs);
   if (!why.empty()) return {"no-workspace", why};
+  api::CitedTests tests = Disk::testsOf(tests_);  // before the design is read: a file that is no such document says so at once
   opened_.clear();
   opened_.emplace_back(
       new api::Workspace(api::Workspace::madeFor(metamodel_, Disk::filesOf(specs), api::Output::Model, "", jobs_, "", "", specs)));
   api::Workspace& workspace = *opened_.back();  // kept as long as the command (DS-1231)
+  workspace.cite(std::move(tests));
   const auto sink =
       drift::core::emit::SinkFactory::json(true);  // indented, as ds export has always printed it; written whole or not at all
   const service::Outcome outcome = workspace.run("hand-model", {}, *sink);
@@ -228,6 +234,10 @@ void RenderCommand::declare(CLI::App& sub) {
       ->needs(embed)
       ->capture_default_str();
   sub.add_option("--css", css_, "a stylesheet over the viewer's; it may redefine its colour and font variables")->check(CLI::ExistingFile);
+  sub.add_option("--tests", tests_,
+                 "a JSON file with the tests that cite each verification, {\"verifications\": {\"VER-00001-1\": [\"<file>::<test>\"]}}: "
+                 "they are shown "
+                 "after the ones it lists");
 }
 
 service::Outcome RenderCommand::run() const {
@@ -238,10 +248,12 @@ service::Outcome RenderCommand::run() const {
   // the viewer shows the findings and what every step derives; a drawing, only what it draws (DS-376)
   // the report and its tables read the whole as well (DS-197, DS-195)
   const bool viewer = format_ == "html" || format_ == "json" || format_ == "report" || format_ == "csv" || format_ == "md";
+  api::CitedTests tests = Disk::testsOf(tests_);
   opened_.clear();
   opened_.emplace_back(new api::Workspace(api::Workspace::madeFor(
       metamodel_, Disk::filesOf(specs), viewer ? api::Output::Viewer : api::Output::Drawing, diagram_, jobs_, input_, "", specs)));
   api::Workspace& workspace = *opened_.back();  // kept as long as the command (DS-1231)
+  workspace.cite(std::move(tests));
   if (!viewer && diagram_.empty()) return {"bad-usage", "which diagram? ds query " + input_ + " diagrams lists them"};
   // every format is see-design's (DS-474): the structure in JSON, the scene and the IR indented for a reader and a
   // layout and its cells compact, a line after (DS-398); a drawing in svg or text and the page in the text sink, as
