@@ -1,3 +1,4 @@
+// @verifies VER-00228-1
 #include <gtest/gtest.h>
 
 #include <filesystem>
@@ -73,6 +74,7 @@ class ExitCodes : public ::testing::Test {
 
 class TestExitCodes : public ExitCodes {};
 
+// @verifies VER-00522-1
 TEST_F(TestExitCodes, EachCommandThatLoadsAWorkspaceTakesJobsAndRefusesNone) {  // REQ-00522-1
   const std::vector<std::vector<std::string>> commands = {
       {"ds", "check", hola}, {"ds", "export", hola}, {"ds", "query", hola, "diagrams"}, {"ds", "render", hola, "CL_Hola", "-f", "svg"}};
@@ -89,6 +91,7 @@ TEST_F(TestExitCodes, EachCommandThatLoadsAWorkspaceTakesJobsAndRefusesNone) {  
   }
 }
 
+// @verifies VER-00729-1
 TEST_F(TestExitCodes, TheHelpOfACommandThatTakesJobsNamesItsDefaultAndItsBound) {  // REQ-00729-1
   for (const std::string verb : {"check", "export", "render", "query"}) {
     const std::string help = run({"ds", verb, "--help"}).out;
@@ -199,6 +202,7 @@ TEST_F(TestExitCodes, ADocumentIsWrittenToTheFileOutputNames) {
 }
 
 // REQ-00763-1: the SVG named each file as the workspace was given, so an absolute path left the machine in it.
+// @verifies VER-00763-1
 TEST_F(ExitCodes, ADrawingNamesItsFilesFromTheWorkspace) {
   const auto dir = root / "shop";
   std::filesystem::create_directories(dir / "inner");
@@ -229,6 +233,7 @@ TEST_F(ExitCodes, ADrawingNamesItsFilesFromTheWorkspace) {
 }
 
 // DS-778 (REQ-00760-1): each was drawn empty, exit code 0 and no word.
+// @verifies VER-00760-1
 TEST_F(ExitCodes, AnEmptyDrawingSaysSoAndEndsWell) {
   const auto dir = root / "nothing";
   std::filesystem::create_directories(dir);
@@ -272,6 +277,7 @@ TEST_F(ExitCodes, AnEmptyDrawingSaysSoAndEndsWell) {
 }
 
 // REQ-00762-1: a misspelled kind was drawn as classes and no word.
+// @verifies VER-00762-1
 TEST_F(ExitCodes, AKindThatIsNoneIsSaidAndDrawnAsClasses) {
   const auto dir = root / "kinds";
   std::filesystem::create_directories(dir);

@@ -1,3 +1,4 @@
+// @verifies VER-01601-1
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -76,6 +77,7 @@ class TestDeployments : public ::testing::Test {
       "}\n";
 };
 
+// @verifies VER-01600-1
 TEST_F(TestDeployments, ADeploymentIsABoxWithItsKindAndItsVersionAsWritten) {
   load(kShop);
   const auto* tool = model.find("app@tool");
@@ -87,6 +89,7 @@ TEST_F(TestDeployments, ADeploymentIsABoxWithItsKindAndItsVersionAsWritten) {
   EXPECT_TRUE(model.findings().empty()) << model.findings().front().message;
 }
 
+// @verifies VER-01600-1
 TEST_F(TestDeployments, WhatADeploymentNestsHasItsHomeThere) {
   load(kShop);
   ASSERT_NE(model.find("app@tool::plugins"), nullptr);
@@ -113,6 +116,7 @@ TEST_F(TestDeployments, APathThroughCapturesNamesTheOneEntity) {
   EXPECT_TRUE(model.findings().empty()) << model.findings().front().message;
 }
 
+// @verifies VER-01602-1
 TEST_F(TestDeployments, ACaptureOfWhatNobodyDeclaresIsSaid) {
   load(
       "package p {\n"
@@ -160,6 +164,7 @@ TEST_F(TestDeployments, OnlyADeploymentCapturesInThisSlice) {
   EXPECT_FALSE(holds("p@b", "p@a"));
 }
 
+// @verifies VER-01602-1
 TEST_F(TestDeployments, CapturesThatHoldEachOtherEndEveryWalk) {
   load(
       "package p {\n"
@@ -179,6 +184,7 @@ TEST_F(TestDeployments, CapturesThatHoldEachOtherEndEveryWalk) {
   EXPECT_EQ(model.index().parent("p@b"), "p");
 }
 
+// @verifies VER-01602-1
 TEST_F(TestDeployments, CapturesThatHoldEachOtherAreSaidOnce) {
   load(
       "package p {\n"
@@ -205,6 +211,7 @@ TEST_F(TestDeployments, CapturesThatHoldEachOtherAreSaidOnce) {
   EXPECT_EQ(said[1], "p@alone holds p@alone: a deployment cannot hold what holds it") << said[1];
 }
 
+// @verifies VER-01602-1
 TEST_F(TestDeployments, ABoxCapturedTwiceByOneDeploymentIsSaidAndHeldOnce) {
   load(
       "package p {\n"
@@ -226,6 +233,7 @@ TEST_F(TestDeployments, ABoxCapturedTwiceByOneDeploymentIsSaidAndHeldOnce) {
   EXPECT_EQ(held, 1);
 }
 
+// @verifies VER-01603-1
 TEST_F(TestDeployments, AKindOutsideLibraryExecutableAndBundleIsSaid) {
   load(
       "package p {\n"
@@ -273,6 +281,7 @@ TEST_F(TestDeployments, ACapturePatternHoldsTheModulesAndDeploymentsItsBoxNestsA
   EXPECT_TRUE(model.findings().empty()) << model.findings().front().message;
 }
 
+// @verifies VER-01602-1
 TEST_F(TestDeployments, APatternThatMatchesNothingIsSaid) {
   load(
       "package core {\n"
@@ -322,6 +331,7 @@ TEST_F(TestDeployments, APathThroughTwoCapturesOfOneNameIsAmbiguous) {
   EXPECT_TRUE(model.index().fromOfKind("ds@app::Cli::pen_", "refs").empty());  // it relates neither
 }
 
+// @verifies VER-01602-1
 TEST_F(TestDeployments, TheCaptureFindingsBindWhatTheyName) {
   load(
       "package p {\n"

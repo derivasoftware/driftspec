@@ -1,3 +1,4 @@
+// @verifies VER-01308-2
 #include <gtest/gtest.h>
 
 #include <map>
@@ -29,6 +30,7 @@ class TestKindCategories : public ::testing::Test {
   }
 };
 
+// @verifies VER-00284-1
 TEST_F(TestKindCategories, TheExportAndTheSceneSayEachKindsCategoryAsTheMetamodelGivesIt) {
   std::map<std::string, std::string> given;
   for (const auto& k : metamodel.kinds()) given[metamodel.nameOf(k.kind)] = drift::ds::model::Metamodel::categoryName(k.category);

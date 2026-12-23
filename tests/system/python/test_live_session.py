@@ -13,6 +13,8 @@ sys.path.insert(
 import driftspec.live  # noqa: E402
 from live_helpers import Reader, agent, get, post, workspace  # noqa: E402
 
+__verifies__ = ("SVER-00021-1",)
+
 
 @pytest.mark.crosses_boundary  # the session's contract is HTTP on the machine itself: the system is that server
 class TestLiveSessionFromOutside:

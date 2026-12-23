@@ -1,3 +1,4 @@
+// @verifies VER-00125-2
 #include <gtest/gtest.h>
 
 #include <map>
@@ -46,6 +47,8 @@ class TestBehaviour : public ::testing::Test {
   }
 };
 
+// @verifies VER-00048-1
+// @verifies VER-00054-2
 TEST_F(TestBehaviour, TheOracleFindings) {
   EXPECT_EQ(byCode["W-REF-UNDECLARED"], 0);     // Parser and binder nobody designs: text (DS-18)
   EXPECT_EQ(byCode["E-MSG-ARITY"], 1);          // Model::find(id, scope)
@@ -54,6 +57,7 @@ TEST_F(TestBehaviour, TheOracleFindings) {
   EXPECT_EQ(byCode["E-DUPLICATE-IDENTITY"], 1);  // the default scenario of checkMessage declared again from another module
 }
 
+// @verifies VER-00027-1
 TEST_F(TestBehaviour, ABehaviourIsIdentifiedByItsSubject) {
   ASSERT_NE(model.find("ds@ds::Checker::run::sequence"), nullptr);
   ASSERT_NE(model.find("ds@ds::Checker::resolveReference::sequence/duplicate-identity"), nullptr);
@@ -65,6 +69,7 @@ TEST_F(TestBehaviour, ABehaviourIsIdentifiedByItsSubject) {
   EXPECT_NE(relation("behaviour-of", "ds@ds::Checker::state", "ds@ds::Checker"), nullptr);
 }
 
+// @verifies VER-00028-6
 TEST_F(TestBehaviour, ParticipantsComeFromTheStaticContext) {
   // self, the attribute `model`, the parameter `binder`: resolved without a participant line
   const drift::ds::model::Entity* m0 = model.find("ds@ds::Checker::run::sequence::m0");
@@ -78,11 +83,13 @@ TEST_F(TestBehaviour, ParticipantsComeFromTheStaticContext) {
   EXPECT_NE(relation("calls", m1->id, "ds@ds::Model::declare"), nullptr);
 }
 
+// @verifies VER-00030-2
 TEST_F(TestBehaviour, AMessageToAnOperationWithABehaviourExpandsToIt) {
   EXPECT_NE(relation("expands-to", "ds@ds::Checker::run::sequence::m1", "ds@ds::Checker::resolveReference::sequence"), nullptr);
   EXPECT_EQ(model.find("ds@ds::Checker::run::sequence::m1")->fields.at("expands"), "ds@ds::Checker::resolveReference::sequence");
 }
 
+// @verifies VER-00029-2
 TEST_F(TestBehaviour, AnAltHoldsItsSidesAsBranchesAndEachSideItsSteps) {
   const std::string seq = "ds@ds::Checker::resolveReference::sequence";
   const drift::ds::model::Entity* alt = model.find(seq + "::f0");
@@ -103,6 +110,7 @@ TEST_F(TestBehaviour, AnAltHoldsItsSidesAsBranchesAndEachSideItsSteps) {
   EXPECT_FALSE(tree.twoSides(seq + "::f0"));
 }
 
+// @verifies VER-00122-1
 TEST_F(TestBehaviour, EveryEntityKnowsWhereItEndsAsWellAsWhereItStarts) {
   // the place right after its last character, so a tool that edits the text needs no parser of its own (DS-172)
   const drift::ds::model::Entity* alt = model.find("ds@ds::Checker::resolveReference::sequence::f0");
@@ -114,6 +122,7 @@ TEST_F(TestBehaviour, EveryEntityKnowsWhereItEndsAsWellAsWhereItStarts) {
   EXPECT_GT(m->location.endColumn, m->location.column);
 }
 
+// @verifies VER-00030-2
 TEST_F(TestBehaviour, CouplingIsDerivedFromWhatABehaviourTouchesOutsideItsModule) {
   EXPECT_NE(relation("couples-structural", "ds@lsp::Publisher::publish::sequence", "ds@ds::Model"), nullptr);
   EXPECT_NE(relation("couples-transient", "ds@lsp::Publisher::publish::sequence", "ds@ds::Checker"), nullptr);
@@ -121,11 +130,14 @@ TEST_F(TestBehaviour, CouplingIsDerivedFromWhatABehaviourTouchesOutsideItsModule
   for (const auto& r : model.index().all()) EXPECT_FALSE(r.kind.rfind("couples", 0) == 0 && r.from.rfind("ds@ds::", 0) == 0) << r.from;
 }
 
+// @verifies VER-00031-1
+// @verifies VER-00055-1
 TEST_F(TestBehaviour, StateEventsAndActionsAreOperations) {
   EXPECT_NE(relation("on", "ds@ds::Checker::state", "ds@ds::Checker::run"), nullptr);
   EXPECT_NE(relation("on", "ds@ds::Checker::state", "ds@ds::Checker::resolveReference"), nullptr);
 }
 
+// @verifies VER-00037-9
 TEST_F(TestBehaviour, ASequenceDiagramExpandsByDepthAndLinksAtDepthZero) {
   const nlohmann::json deep = diagram("SEQ_Run");
   int lifelines = 0, frames = 0;
@@ -148,6 +160,7 @@ TEST_F(TestBehaviour, ASequenceDiagramExpandsByDepthAndLinksAtDepthZero) {
   EXPECT_EQ(shallow["edges"][0]["label"], "run(binder: Binder)");
 }
 
+// @verifies VER-00145-1
 TEST_F(TestBehaviour, ADiagramThatClosesTheModulesKeepsOnlyWhatCrossesThem) {
   const nlohmann::json lifted = diagram("SEQ_Modules");  // close: module, over every behaviour of ds and lsp
   bool ds = false, lsp = false, aClass = false, inside = false, crossing = false;

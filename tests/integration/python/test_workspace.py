@@ -3,6 +3,9 @@
 import json
 
 import driftspec
+import pytest
+
+__verifies__ = ("VER-00123-3",)
 
 SHOP = """package p {
   module m {
@@ -73,6 +76,7 @@ class TestWorkspace:
         members.clear()
         assert ws.members("p@m")  # the engine's model is as it was
 
+    @pytest.mark.verifies("VER-00179-1")
     def test_the_package_says_the_version_of_its_engine(self):
         version = driftspec.__version__
         assert version.count(".") == 2 and all(
@@ -98,6 +102,7 @@ class TestWorkspace:
 class TestNotImplemented:
     """A pair the engine does not write, raised as driftspec.NotImplemented (DS-398)."""
 
+    @pytest.mark.verifies("VER-00226-2")
     def test_a_diagram_asked_in_a_format_the_engine_does_not_write_raises_not_implemented(
         self,
     ):
@@ -118,6 +123,7 @@ class TestNotImplemented:
         assert issubclass(driftspec.NotImplemented, NotImplementedError)
 
 
+@pytest.mark.verifies("VER-00255-2")
 class TestReload:
     """DS-420: a workspace loaded again in place reads as one made anew from the same files, and what it answered
     before stays as it was."""
@@ -151,6 +157,7 @@ class TestReload:
 class TestWorkspaceReloadDelta:
     """A reload says what changed in the model since the model it held (REQ-01409-2, DS-1036)."""
 
+    @pytest.mark.verifies("VER-01409-2")
     def test_a_reload_returns_what_changed_and_none_when_asked_not_to(self):
         ws = driftspec.Workspace({"shop.ds": SHOP})
         grown = SHOP.replace(
@@ -173,6 +180,7 @@ class TestWorkspaceReloadDelta:
         # a reload without a delta keeps no print: the next one prints the model it held, and says Till came back
         assert ws.reload({"shop.ds": grown})["entities"]["added"] == ["p@m::Till"]
 
+    @pytest.mark.verifies("VER-01482-1")
     def test_a_finding_an_edit_brings_is_put_down_to_the_facts_it_binds(self):
         ws = driftspec.Workspace({"shop.ds": SHOP})
         lost = SHOP.replace(

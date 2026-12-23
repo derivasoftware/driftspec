@@ -43,6 +43,7 @@ def classes(folder, modules):
     return str(folder)
 
 
+@pytest.mark.verifies("SVER-00038-2")
 def test_one_class_diagram_is_drawn_at_the_same_cost_whatever_the_size_of_the_design(
     tmp_path,
 ):

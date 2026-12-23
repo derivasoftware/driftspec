@@ -1,3 +1,4 @@
+// @verifies VER-00126-2
 #include <gtest/gtest.h>
 
 #include <string>
@@ -86,6 +87,7 @@ TEST_F(TestFailures, TheSequenceDiagramDrawsTheFailureAndTheHandlers) {
 }
 
 /// What escapes each operation (DS-188): a failure goes up to every caller that does not handle it.
+// @verifies VER-00127-2
 TEST_F(TestFailures, AFailureEscapesEveryCallerThatDoesNotHandleIt) {
   EXPECT_EQ(model.find("shelf@books::Parser::parse")->field("escapes"), "ParseError");
   EXPECT_EQ(model.find("shelf@books::Loader::load")->field("escapes"), "LoadError, ParseError");  // IoError is handled
@@ -94,6 +96,7 @@ TEST_F(TestFailures, AFailureEscapesEveryCallerThatDoesNotHandleIt) {
   EXPECT_EQ(model.find("shelf@books::Cache::last")->field("escapes"), "");  // no behaviour, no signature: taken not to fail
 }
 
+// @verifies VER-00127-2
 TEST_F(TestFailures, EachEscapeKeepsThePathItComesUpByAndTheScenarioItStartsIn) {
   EXPECT_EQ(model.find("shelf@books::Loader::open")->field("escape.ParseError"),
             "shelf@books::Loader::open -> shelf@books::Loader::load -> shelf@books::Parser::parse"
@@ -102,6 +105,7 @@ TEST_F(TestFailures, EachEscapeKeepsThePathItComesUpByAndTheScenarioItStartsIn) 
             "shelf@books::Loader::load from shelf@books::Loader::load::sequence/unreadable");  // a handler's own failure
 }
 
+// @verifies VER-00127-2
 TEST_F(TestFailures, TheQueryAnswersWhatEscapesAnOperationByWhereEachStarts) {
   const auto answers = drift::ds::query::Query(model, metamodel).ask("failures", "shelf@books::Loader::open");
   ASSERT_EQ(answers.size(), 2u);
@@ -123,6 +127,7 @@ class TestFailurePromises : public TestFailures {
   }
 };
 
+// @verifies VER-00128-1
 TEST_F(TestFailurePromises, WhatEscapesAndTheSignatureDoesNotSayIsAFinding) {
   const auto open = said("W-FAILURE-UNDECLARED", "shelf@books::Loader::open");
   ASSERT_EQ(open.size(), 1u);
@@ -131,18 +136,21 @@ TEST_F(TestFailurePromises, WhatEscapesAndTheSignatureDoesNotSayIsAFinding) {
   EXPECT_TRUE(said("W-FAILURE-UNDECLARED", "shelf@books::Shelf::show").empty());   // fails nothing, and nothing escapes
 }
 
+// @verifies VER-00128-1
 TEST_F(TestFailurePromises, WhatTheSignatureSaysAndNoPathFailsWithIsAFinding) {
   const auto parse = said("W-FAILURE-UNREACHED", "shelf@books::Parser::parse");
   ASSERT_EQ(parse.size(), 1u);
   EXPECT_NE(parse[0].find("Timeout"), std::string::npos);
 }
 
+// @verifies VER-00128-1
 TEST_F(TestFailurePromises, AnOperationWithNoBehaviourFailsAsItsSignatureSays) {
   EXPECT_EQ(model.find("shelf@books::Files::read")->field("escapes"), "Busy, IoError");
   EXPECT_TRUE(said("W-FAILURE-UNREACHED", "shelf@books::Files::read").empty());                   // nothing to hold it to
   EXPECT_EQ(model.find("shelf@books::Loader::load")->field("escapes"), "LoadError, ParseError");  // IoError handled
 }
 
+// @verifies VER-00128-1
 TEST_F(TestFailurePromises, ABoundarySaysWhatEscapesItOrNothingMay) {
   EXPECT_EQ(said("W-FAILURE-UNDECLARED", "shelf@library::open").size(), 2u);  // LoadError and ParseError, said by no one
   EXPECT_TRUE(said("W-FAILURE-UNDECLARED", "shelf@library::show").empty());   // nothing escapes it
@@ -155,6 +163,7 @@ TEST_F(TestFailurePromises, ABoundarySaysWhatEscapesItOrNothingMay) {
   for (const auto& f : model.findings()) EXPECT_NE(f.code, "W-FIELD-UNKNOWN") << f.message;
 }
 
+// @verifies VER-00285-1
 TEST_F(TestFailurePromises, AnOutcomeIsTheEndOfTheFailureItNamesAndAFailureEndsInOneOutcome) {
   // what escapes a use case's scenario and an outcome names ends there (DS-467), its own outcome or its base's
   EXPECT_TRUE(said("W-FAILURE-UNDECLARED", "UC-00003-1").empty());

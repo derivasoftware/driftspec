@@ -6,6 +6,8 @@ import json
 import pytest
 from drift_core.live.live_session import Live
 
+__verifies__ = ("VER-00252-1",)
+
 DESIGN = "package s {\n  module core {\n    class Broker { }\n  }\n}\n"
 
 

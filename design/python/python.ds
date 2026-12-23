@@ -44,10 +44,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm each use case reaches Python as the objects its JSON parsed back to, and a request not the use case's is a ValueError, an unwritten pair NotImplementedError
       method: test
-      tests:
-        tests/integration/python/test_workspace_use_cases.py::test_each_use_case_reaches_python_as_the_objects_its_json_parsed_back_to
-        tests/integration/python/test_workspace_use_cases.py::test_a_request_that_is_not_the_use_cases_is_a_value_error_and_an_unwritten_pair_not_implemented
-        tests/integration/python/test_workspace_use_cases.py::test_an_outcome_that_is_not_the_default_hands_what_it_says
     }
   }
 
@@ -78,16 +74,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests type ds's examples and records written for the purpose, and find entities by id and by class, refs followed both ways, lists, signs, families and parameters typed, a state's rules and a walkthrough's steps kept, the model unchanged, no check of the store offered, and the extra named without its wheel
       method: test
-      tests:
-        tests/integration/python/test_typed_workspaces.py::TestTyped::test_a_model_typed_gives_its_entities_by_class_and_by_id_its_refs_followed
-        tests/integration/python/test_typed_workspaces.py::TestTyped::test_typing_a_model_leaves_it_equal_to_the_same_model_untyped
-        tests/integration/python/test_typed_workspaces.py::TestTyped::test_typed_load_is_load_then_typed
-        tests/integration/python/test_typed_workspaces.py::TestTyped::test_a_model_types_from_its_own_entities_as_from_the_engines_records
-        tests/integration/python/test_typed_workspaces.py::TestTyped::test_a_states_rules_keep_their_literals
-        tests/integration/python/test_typed_workspaces.py::TestTyped::test_a_walkthrough_gives_its_steps_and_each_step_what_it_shows
-        tests/integration/python/test_typed_workspaces.py::TestTyped::test_the_typed_model_gives_ds_findings_and_no_check_of_its_own
-        tests/integration/python/test_typed_workspaces.py::TestTyped::test_lists_signs_families_and_parameters_are_written_as_the_domain_types_them
-        tests/integration/python/test_typed_workspaces.py::TestTyped::test_without_the_kinds_wheel_typed_names_the_extra_to_install
     }
   }
 
@@ -108,8 +94,6 @@ package driftspec@driftspec {
       status: draft
       title: An integration test types every entity of ds's design and of its six examples and finds none its class does not hold or validate
       method: test
-      tests:
-        tests/integration/python/test_typed_workspaces.py::TestTyped::test_every_entity_is_an_instance_of_its_generated_class_each_field_typed
     }
   }
 
@@ -131,10 +115,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests find driftspec-kinds installed at driftspec's version, its module typed and holding a class for every kind of the domain, and driftspec's wheel asking for it on Linux alone
       method: test
-      tests:
-        tests/integration/python/test_kinds_wheel.py::TestKindsWheel::test_the_wheel_has_driftspecs_version_and_carries_its_module_and_types
-        tests/integration/python/test_kinds_wheel.py::TestKindsWheel::test_every_kind_of_the_domain_has_its_class
-        tests/integration/python/test_kinds_wheel.py::TestKindsWheel::test_the_extra_asks_for_it_on_linux_alone_and_driftspecs_build_never_names_driftdomain
     }
   }
 
@@ -152,9 +132,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests read one workspace from eight threads, and read and reload one from six, and confirm every answer is what one thread gets of one of its states
       method: test
-      tests:
-        tests/integration/python/test_workspace_threads.py::TestWorkspaceThreads::test_threads_that_read_one_workspace_get_what_one_thread_gets
-        tests/integration/python/test_workspace_threads.py::TestWorkspaceThreads::test_reads_and_reloads_at_once_answer_as_one_state_of_the_files
     }
   }
 
@@ -170,8 +147,6 @@ package driftspec@driftspec {
       status: approved
       title: An integration test, run in CI on Python 3.10, collects garbage inside a description and confirms a finalizer reads the workspace
       method: test
-      tests:
-        tests/integration/python/test_workspace_threads.py::TestWorkspaceThreads::test_a_question_asked_inside_a_description_is_answered
     }
   }
 
@@ -187,8 +162,6 @@ package driftspec@driftspec {
       status: approved
       title: An integration test, run in CI on Python 3.10, collects garbage inside a description and confirms a finalizer is refused a reload and a use case
       method: test
-      tests:
-        tests/integration/python/test_workspace_threads.py::TestWorkspaceThreads::test_a_load_or_a_use_case_asked_inside_a_description_is_refused
     }
   }
 
@@ -208,8 +181,6 @@ package driftspec@driftspec {
     status: approved
     title: An integration test mixes calls that build Python objects with calls that do not, on eight threads, and confirms every one comes back
     method: test
-    tests:
-      tests/integration/python/test_workspace_threads.py::TestWorkspaceThreads::test_a_thread_that_waits_its_turn_keeps_no_other_from_running
   }
 
   requirement REQ-01409-2 {
@@ -227,8 +198,6 @@ package driftspec@driftspec {
       status: draft
       title: An integration test reloads a Python workspace and finds an added class and its containment, nothing for the same files, None with delta=False, and the class again after a reload without a delta
       method: test
-      tests:
-        tests/integration/python/test_workspace.py::TestWorkspaceReloadDelta::test_a_reload_returns_what_changed_and_none_when_asked_not_to
     }
   }
 
@@ -252,20 +221,6 @@ package driftspec@driftspec {
         Revision 4 (DS-453): render draws each of the five formats as a workspace draws it; cells and
         layout are no longer a text drawing.
       method: test
-      tests:
-        tests/integration/python/test_driftspec.py::TestLoad::test_a_directory_loads_into_a_typed_model
-        tests/integration/python/test_driftspec.py::TestLoad::test_the_texts_an_editor_holds_load_as_a_workspace
-        tests/integration/python/test_driftspec.py::TestLoad::test_a_path_that_is_no_directory_is_refused
-        tests/integration/python/test_driftspec.py::TestCheck::test_a_clean_workspace_reports_no_error
-        tests/integration/python/test_driftspec.py::TestCheck::test_a_syntax_error_is_a_finding_where_it_is
-        tests/integration/python/test_driftspec.py::TestCheck::test_a_file_that_is_not_utf8_is_the_engines_finding_where_it_is
-        tests/integration/python/test_driftspec.py::TestCheck::test_bytes_and_str_load_alike
-        tests/integration/python/test_driftspec.py::TestDrawing::test_a_diagram_draws_as_text_and_none_draws_nothing
-        tests/integration/python/test_driftspec.py::TestDrawing::test_a_diagram_draws_in_the_format_it_is_asked_for
-        tests/integration/python/test_driftspec.py::TestDrawing::test_the_viewer_opens_framed_where_it_is_asked
-        tests/integration/python/test_driftspec.py::TestDrawing::test_what_the_grammar_takes_in_a_module
-        tests/integration/python/test_driftspec.py::TestModelReadsTheMetamodel::test_a_member_an_outcome_and_a_rule_are_drawn_inside_what_holds_them
-        tests/integration/python/test_driftspec.py::TestModelReadsTheMetamodel::test_messages_are_laid_out_and_interfaces_are_named
     }
   }
 
@@ -284,59 +239,37 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm the language server, driven over stdio, diagnoses a buffer as it is typed, leads a name to its declaration and draws it, and keeps each design apart
       method: test
-      tests:
-        tests/integration/python/test_lsp.py::TestLanguageServer::test_a_buffer_typed_wrong_is_diagnosed_and_cleared_when_right
-        tests/integration/python/test_lsp.py::TestLanguageServer::test_a_name_leads_to_its_declaration_and_draws
-        tests/integration/python/test_lsp.py::TestLanguageServer::test_a_file_belongs_to_its_own_design_only
-        tests/integration/python/test_lsp.py::TestLanguageServer::test_the_outline_lists_every_declaration_of_the_file
-        tests/integration/python/test_lsp.py::TestLanguageServer::test_completion_offers_every_kind_a_reference_names
     }
     verification VER-00833-1 {
       status: approved
       title: Integration tests send the language server a command without its place, or with a wrong one, and find it told what the command takes
       method: test
-      tests:
-        tests/integration/python/test_lsp.py::TestLanguageServer::test_a_command_without_its_place_is_told_what_it_takes
     }
     verification VER-00836-1 {
       status: approved
       title: Integration tests open a new buffer that is no file and find it a design of its own, cleared when it is closed
       method: test
-      tests:
-        tests/integration/python/test_lsp.py::TestANewBuffer::test_is_a_design_of_its_own_until_it_is_closed
     }
     verification VER-00788-1 {
       status: approved
       title: Integration tests find a Windows path and a Windows file URI taken for a file and turned into each other, and a buffer that is no file still none (DS-844)
       method: test
-      tests:
-        tests/integration/python/test_lsp.py::TestAWindowsPath::test_is_a_file_and_comes_back_as_the_same_path
     }
     verification VER-00837-1 {
       status: approved
       title: Integration tests ask the language server for its version and its help and find it answers and ends
       method: test
-      tests:
-        tests/integration/python/test_lsp.py::TestTheCommandLine::test_says_its_version_and_its_help_and_ends
     }
     verification VER-00870-1 {
       status: approved
       title: Integration tests complete after an annotation and after a message's arrow, and find only what fits there
       method: test
-      tests:
-        tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_after_an_annotation_only_what_it_may_name
-        tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_after_an_arrow_who_a_message_can_go_to
-        tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_an_attribute_is_a_receiver_too
-        tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_in_a_frame_of_a_sequence_still_its_names
-        tests/integration/python/test_lsp.py::TestCompletionFitsThePlace::test_elsewhere_as_before
     }
     verification VER-00254-1 {
       status: approved
       title: Integration tests confirm the language server publishes each finding with the editor mapping the severity table gives its severity, and never the coverage
       text: DS-386, the regression test of the language server reading the severity table instead of naming a severity.
       method: test
-      tests:
-        tests/integration/python/test_lsp.py::TestSeverityThroughTheTable::test_each_diagnostic_carries_the_editor_mapping_of_its_finding_s_severity
     }
   }
 
@@ -415,19 +348,11 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm a change to a file reaches a new version of the state, and a page following the session receives the model
       method: test
-      tests:
-        tests/integration/python/test_live.py::TestLiveSession::test_a_change_to_a_file_reaches_a_new_version_of_the_state
-        tests/integration/python/test_live.py::TestLiveSession::test_a_reader_receives_the_model_and_is_taken_where_it_is_asked
     }
     verification VER-00251-1 {
       status: approved
       title: Integration tests confirm the facade, the watcher and the language server read a workspace's files by the engine's one rule, and the watcher sees a save in a dot-folder
       method: test
-      tests:
-        tests/integration/python/test_workspace_files.py::TestWorkspaceFiles::test_the_facade_reads_the_files_the_engine_reads_and_no_other
-        tests/integration/python/test_workspace_files.py::TestWorkspaceFiles::test_the_watcher_stamps_the_same_files_and_sees_a_save_in_a_dot_folder
-        tests/integration/python/test_workspace_files.py::TestWorkspaceFiles::test_the_language_server_finds_a_folder_s_own_files_by_the_same_rule
-        tests/integration/python/test_workspace_files.py::TestWorkspaceFiles::test_the_engine_reads_the_same_files_when_its_binary_is_at_hand
     }
   }
 
@@ -448,11 +373,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm the live session shows the tests a file cites, reads the file again on each reload, says why when it cannot be read and goes on, and is not started with a file it cannot read
       method: test
-      tests:
-        tests/integration/python/test_live_tests.py::TestLiveTests::test_the_page_shows_the_tests_the_file_cites
-        tests/integration/python/test_live_tests.py::TestLiveTests::test_the_file_is_read_again_on_each_reload
-        tests/integration/python/test_live_tests.py::TestLiveTests::test_a_file_that_breaks_is_said_and_the_session_goes_on
-        tests/integration/python/test_live_tests.py::TestLiveTests::test_a_session_is_not_started_with_a_file_it_cannot_read
     }
   }
 
@@ -482,36 +402,18 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm focus, notes, highlights and the selection go both ways through the contract, and notes and highlights survive a restart outside the design
       method: test
-      tests:
-        tests/integration/python/test_live.py::TestLiveSession::test_the_readers_selection_reaches_the_one_who_writes
-        tests/integration/python/test_live.py::TestLiveSession::test_notes_and_highlights_survive_a_restart_and_stay_out_of_the_design
-        tests/integration/python/test_live.py::TestLiveSession::test_a_note_with_no_text_removes_it_and_clear_removes_them_all
-        tests/integration/python/test_live.py::TestLiveSession::test_the_contract_says_its_routes_and_its_version
-        tests/integration/python/test_live.py::TestLiveSession::test_the_page_goes_fullscreen_whole_when_the_viewer_asks
     }
     verification VER-00250-3 {
       status: draft
       title: Integration tests confirm the HTTP routes, the MCP tools and the command line are read from one contract, agree with it, and publish their contract byte for byte
       text: Revision 3 (DS-1162): the read-only routes of contract 7 (/drawing, /source/files, /source, /place) answer with the workspace's own names; the rest as revision 2 (DS-386), the contract with the coverage in the state and the pin following it.
       method: test
-      tests:
-        tests/integration/python/test_live_contract.py::TestContract::test_the_contract_publishes_its_version_byte_for_byte
-        tests/integration/python/test_live_contract.py::TestContract::test_the_tools_an_agent_lists_are_what_version_4_listed_byte_for_byte
-        tests/integration/python/test_live_contract.py::TestContract::test_every_route_of_the_contract_is_served_and_nothing_else
-        tests/integration/python/test_live_contract.py::TestContract::test_every_route_answers_on_a_session
-        tests/integration/python/test_live_contract.py::TestContract::test_every_tool_is_an_operation_of_the_contract_or_the_door_s_own
-        tests/integration/python/test_live_contract.py::TestContract::test_every_command_is_an_operation_of_the_contract_or_the_door_s_own
-        tests/integration/python/test_live_contract.py::TestContract::test_a_get_takes_no_body_from_a_tool_or_a_command
-        tests/integration/python/test_live_contract.py::TestContract::test_the_read_only_routes_answer_with_the_workspace_s_own_names
     }
     verification VER-00252-1 {
       status: approved
       title: Integration tests confirm an event a page reads later carries the notes, highlights, comments and state it was sent with
       text: DS-414, the regression test of a race the events had: each carried the session's own lists, and a page serialised them when it took the event, so an annotate event could show a comment written after it.
       method: test
-      tests:
-        tests/integration/python/test_live_events.py::TestEventsCarryWhatTheyWereSentWith::test_an_annotate_event_keeps_the_annotations_it_was_sent_with
-        tests/integration/python/test_live_events.py::TestEventsCarryWhatTheyWereSentWith::test_a_model_event_keeps_the_state_it_was_sent_with
     }
   }
 
@@ -535,9 +437,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm the coverage reaches the state apart from the findings and the page carries the severity table it colours by
       method: test
-      tests:
-        tests/integration/python/test_live_severities.py::TestSeveritiesOnThePage::test_the_coverage_reaches_the_state_apart_from_the_findings
-        tests/integration/python/test_live_severities.py::TestSeveritiesOnThePage::test_the_page_carries_the_severity_table_it_colours_by
     }
   }
 
@@ -559,9 +458,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm an agent calls the contract as MCP tools and an unknown tool is an error
       method: test
-      tests:
-        tests/integration/python/test_live.py::TestLiveSession::test_an_agent_calls_the_contract_as_mcp_tools
-        tests/integration/python/test_live.py::TestLiveSession::test_an_agent_reads_comments_and_isolates_as_mcp_tools
     }
   }
 
@@ -584,9 +480,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm the live state carries each finding's subject and the page frames and keeps it on the selection
       method: test
-      tests:
-        tests/integration/python/test_live_subjects.py::TestAFindingOnItsSubject::test_the_state_gives_each_finding_and_coverage_item_its_subject
-        tests/integration/python/test_live_subjects.py::TestAFindingOnItsSubject::test_a_finding_about_an_entity_is_drawn_to_frame_it_and_kept_on_its_selection
     }
   }
 
@@ -612,12 +505,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm the live page opens as the system is unless the reader chose, keeps the choice where the viewer keeps its own, opens the viewer in its theme, and is the one switch
       method: test
-      tests:
-        tests/integration/python/test_live_theme.py::TestLightOrDark::test_the_page_opens_as_the_system_is_unless_the_reader_chose
-        tests/integration/python/test_live_theme.py::TestLightOrDark::test_the_switch_keeps_the_choice_where_the_viewer_keeps_its_own
-        tests/integration/python/test_live_theme.py::TestLightOrDark::test_the_viewer_opens_in_the_pages_theme
-        tests/integration/python/test_live_theme.py::TestLightOrDark::test_a_chosen_theme_colours_the_page_whatever_the_system
-        tests/integration/python/test_live_theme.py::TestLightOrDark::test_the_pages_switch_is_the_one_switch
     }
   }
 
@@ -641,9 +528,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm a note is marked seen, comes back unseen when written again, keeps what was seen across a restart, and the page folds and marks notes
       method: test
-      tests:
-        tests/integration/python/test_live.py::TestLiveSession::test_the_reader_marks_a_note_seen_and_a_rewritten_note_comes_back_unseen
-        tests/integration/python/test_live.py::TestLiveSession::test_the_page_folds_notes_marks_them_seen_and_keeps_them_apart
     }
   }
 
@@ -666,9 +550,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm a page of another origin cannot write to the session and a name that is not the session's cannot read it
       method: test
-      tests:
-        tests/integration/python/test_live.py::TestLiveSessionIsLocal::test_a_page_of_another_origin_cannot_write_to_the_session
-        tests/integration/python/test_live.py::TestLiveSessionIsLocal::test_a_name_that_is_not_the_sessions_cannot_read_it
     }
   }
 
@@ -695,9 +576,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm a comment reaches the agent once, is kept across a restart outside the design, and the page comments on what is selected
       method: test
-      tests:
-        tests/integration/python/test_live.py::TestLiveSession::test_a_comment_reaches_the_agent_once_and_survives_a_restart
-        tests/integration/python/test_live.py::TestLiveSession::test_the_page_lets_the_reader_comment_on_what_is_selected
     }
   }
 
@@ -719,8 +597,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm the isolation is kept in the state and told to every page
       method: test
-      tests:
-        tests/integration/python/test_live.py::TestLiveSession::test_the_isolation_is_kept_and_told_to_every_page
     }
   }
 
@@ -741,17 +617,12 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm the state carries the rules as written with what breaks them and where
       method: test
-      tests:
-        tests/integration/python/test_live.py::TestLiveSession::test_the_rules_reach_the_state_as_written_with_what_breaks_them
     }
     verification VER-00256-1 {
       status: approved
       title: Integration tests confirm each rule and definition carries the problems written inside it, every rule finding of the language included, and keeps them when their message is reworded
       text: DS-421. The problems were matched by the start of their message and broke silently on any rewording; they are now the rule findings written inside the rule's span. The scene keeps a record of the same rules of its own, a duplication DS-406/DS-409 retire.
       method: test
-      tests:
-        tests/integration/python/test_live_rules.py::TestRuleProblems::test_each_rule_has_the_problems_written_inside_it
-        tests/integration/python/test_live_rules.py::TestRuleProblems::test_a_reworded_message_still_reaches_its_rule
     }
   }
 
@@ -1567,9 +1438,6 @@ package driftspec@driftspec {
         status: approved
         title: Integration tests confirm a diagnostic carries its subject and hover on an entity lists a problem written in another file
         method: test
-        tests:
-          tests/integration/python/test_lsp.py::TestAFindingOnItsSubject::test_each_diagnostic_carries_the_entity_it_is_about
-          tests/integration/python/test_lsp.py::TestAFindingOnItsSubject::test_hover_on_an_entity_lists_a_problem_written_in_another_file
       }
     }
 

@@ -1,3 +1,4 @@
+// @verifies VER-00129-1
 #include <gtest/gtest.h>
 
 #include <filesystem>
@@ -58,6 +59,8 @@ TEST_F(TestBrowserOverHola, AClassOfTheExampleIsFoundWhereItIsWritten) {
   EXPECT_LT(at[1].get<int>(), at[2].get<int>());
 }
 
+// @verifies VER-00176-1
+// @verifies VER-00835-1
 TEST_F(TestBrowserOverHola, TheManualIsAnsweredByItsOwnRequest) {
   const auto index = nlohmann::json::parse(drift::ds::api::Browser(metamodel).answer(nlohmann::json{{"manual", ""}}.dump()))["manual"];
   ASSERT_FALSE(index["guides"].empty());

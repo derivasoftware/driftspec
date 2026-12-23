@@ -1,3 +1,4 @@
+// @verifies VER-00961-1
 #include <gtest/gtest.h>
 
 #include <stdexcept>
@@ -57,6 +58,7 @@ class TestWorkspaceSpecs : public ::testing::Test {
   }
 };
 
+// @verifies VER-00906-1
 TEST_F(TestWorkspaceSpecs, TwoSpecsGiveOneModelInWhichANameMeansTheEntityTheOtherDeclares) {
   const Workspace both = Workspace::madeFor(metamodel, twoSpecs(), Output::Model, "", 1, "", "", {"spec/design", "core/design"});
   const drift::ds::model::Model& model = both.model();
@@ -65,6 +67,7 @@ TEST_F(TestWorkspaceSpecs, TwoSpecsGiveOneModelInWhichANameMeansTheEntityTheOthe
               relates(model, "refs", "driftspec@check::Checker", "driftcore@finding::Finding"));
 }
 
+// @verifies VER-00907-1
 TEST_F(TestWorkspaceSpecs, WithTwoSpecsOneNumberIsTwoArtefactsEachNamedByItsSpec) {
   const Workspace both = Workspace::madeFor(metamodel, twoSpecs(), Output::Model, "", 1, "", "", {"spec/design", "core/design"});
   const drift::ds::model::Model& model = both.model();
@@ -76,6 +79,8 @@ TEST_F(TestWorkspaceSpecs, WithTwoSpecsOneNumberIsTwoArtefactsEachNamedByItsSpec
   EXPECT_TRUE(relates(model, "satisfies", "driftcore@finding::Finding", "driftcore:REQ-00001-1"));
 }
 
+// @verifies VER-00907-1
+// @verifies VER-00908-1
 TEST_F(TestWorkspaceSpecs, ASpecReadAloneSaysWhatItSaidAndItsReferencesIntoTheOtherAreSilent) {
   Files alone = twoSpecs();
   alone.erase("core/design/core.ds");
@@ -87,6 +92,7 @@ TEST_F(TestWorkspaceSpecs, ASpecReadAloneSaysWhatItSaidAndItsReferencesIntoTheOt
   EXPECT_FALSE(relates(model, "satisfies", "driftspec@check::Checker", "driftcore:REQ-00001-1"));
 }
 
+// @verifies VER-00906-1
 TEST_F(TestWorkspaceSpecs, TwoSpecsThatWouldShareANameAreRefusedNamingBothFolders) {
   // two folders called design, both writing p and q: neither has a top package of its own
   const Files files{{"one/design/a.ds", "package p {\n}\npackage q {\n}\n"}, {"two/design/b.ds", "package p {\n}\npackage q {\n}\n"}};
@@ -101,6 +107,7 @@ TEST_F(TestWorkspaceSpecs, TwoSpecsThatWouldShareANameAreRefusedNamingBothFolder
   }
 }
 
+// @verifies VER-00910-1
 TEST_F(TestWorkspaceSpecs, TheSpecsQuestionListsTheSpecsReadAndTheOnesNamedUnread) {
   Files files = twoSpecs();
   files["spec/design/more.ds"] =
@@ -121,6 +128,7 @@ TEST_F(TestWorkspaceSpecs, TheSpecsQuestionListsTheSpecsReadAndTheOnesNamedUnrea
   EXPECT_TRUE(both.model().findings().empty()) << both.model().findings().front().message;
 }
 
+// @verifies VER-00960-1
 TEST_F(TestWorkspaceSpecs, ARequirementNamesWhatSatisfiesItByItsKind) {
   Files files = twoSpecs();
   files["spec/design/links.ds"] =
@@ -137,6 +145,7 @@ TEST_F(TestWorkspaceSpecs, ARequirementNamesWhatSatisfiesItByItsKind) {
   EXPECT_TRUE(relates(both.model(), "satisfies", "driftspec@check", "driftspec:REQ-00002-1"));
 }
 
+// @verifies VER-00960-1
 TEST_F(TestWorkspaceSpecs, ATemplateIsNamedWithoutItsArity) {
   Files files = twoSpecs();
   files["core/design/box.ds"] =
@@ -158,6 +167,7 @@ TEST_F(TestWorkspaceSpecs, ATemplateIsNamedWithoutItsArity) {
   EXPECT_TRUE(relates(both.model(), "satisfies", "driftcore@finding::Box<1>", "driftspec:REQ-00002-1"));
 }
 
+// @verifies VER-00960-1
 TEST_F(TestWorkspaceSpecs, AnEntityNamedAsAnotherKindIsSaid) {
   Files files = twoSpecs();
   files["spec/design/links.ds"] =
@@ -174,6 +184,7 @@ TEST_F(TestWorkspaceSpecs, AnEntityNamedAsAnotherKindIsSaid) {
   EXPECT_FALSE(relates(both.model(), "satisfies", "driftcore@finding::Finding", "driftspec:REQ-00002-1"));
 }
 
+// @verifies VER-00960-1
 TEST_F(TestWorkspaceSpecs, AConstraintNamesWhatObeysItAndALinkIntoASpecNotReadIsSilent) {
   Files files = twoSpecs();
   files.erase("core/design/core.ds");
@@ -352,6 +363,7 @@ TEST_F(TestWorkspaceSpecs, AHandlerAroundACallIntoASpecNotReadIsNotSaidToHandleN
   EXPECT_EQ(unreached(local), 1);  // a local call that fails with nothing: the handler handles nothing
 }
 
+// @verifies VER-00908-1
 TEST_F(TestWorkspaceSpecs, ANameOneLetterOffASpecReadIsStillSaid) {
   const Workspace spec = Workspace::madeFor(metamodel,
                                             {{"design/a.ds",

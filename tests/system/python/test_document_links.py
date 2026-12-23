@@ -5,6 +5,8 @@ from __future__ import annotations
 import pathlib
 import re
 
+import pytest
+
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 DOCUMENTS = [
     ROOT / name for name in ("README.md", "CONTRIBUTING.md", "SECURITY.md")
@@ -21,6 +23,7 @@ def anchors(document: pathlib.Path) -> set[str]:
 
 
 class TestDocumentLinks:
+    @pytest.mark.verifies("VER-00838-1")
     def test_every_link_leads_to_a_file_and_a_heading_that_are_there(self):
         broken = []
         for document in DOCUMENTS:

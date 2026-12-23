@@ -1,3 +1,4 @@
+// @verifies VER-00105-4
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -91,6 +92,7 @@ TEST_F(TestRuleEvaluation, ARuleIsBrokenByEveryBindingThatBreaksIt) {
                                 "p@core::owned is broken for c = p@core::Clean"}));  // holds: the binding with no answer
 }
 
+// @verifies VER-00107-1
 TEST_F(TestRuleEvaluation, EveryBreachIsKeptWithItsBindingsItsAnswerAndWhereItLands) {
   load(std::string(kBoxes) +
        "    rule blind {\n"
@@ -241,6 +243,7 @@ const char* const kLink =
     "  }\n"
     "}\n";
 
+// @verifies VER-00106-1
 TEST_F(TestRuleEvaluation, ARuleOfAMemberIsKeptOrBrokenByTheLiteralsItsCallsPass) {
   load(kLink);
   std::vector<drift::core::finding::Finding> broken;
@@ -254,6 +257,7 @@ TEST_F(TestRuleEvaluation, ARuleOfAMemberIsKeptOrBrokenByTheLiteralsItsCallsPass
   EXPECT_EQ(broken[1].message, "p@m::Link::send::tagged is broken for k = p@m::Client::run::sequence::m2, t = \"\"");
 }
 
+// @verifies VER-00106-1
 TEST_F(TestRuleEvaluation, ValuesCompareNumbersAsNumbersAndTheRestAsWritten) {
   load(
       "package p {\n"
@@ -275,6 +279,7 @@ TEST_F(TestRuleEvaluation, ValuesCompareNumbersAsNumbersAndTheRestAsWritten) {
 
 // DS-617: true and false are constants, the word a field holds. A bare true was a variable: it bound to
 // anything, so `never c.flaky = true` broke over a class whose flaky is false, and restricted nothing.
+// @verifies VER-00106-1
 TEST_F(TestRuleEvaluation, TrueAndFalseAreConstantsAndCompareWithTheWordAFieldHolds) {
   load(
       "package p {\n"
@@ -362,6 +367,7 @@ const char* const kClaimSide =
     "  }\n"
     "}\n";
 
+// @verifies VER-00412-2
 TEST_F(TestRuleEvaluation, ANeverAnsweredFromItsClaimsSideReportsWhatWalkingItsRangesReported) {
   load(kClaimSide);
   EXPECT_EQ(
@@ -371,6 +377,7 @@ TEST_F(TestRuleEvaluation, ANeverAnsweredFromItsClaimsSideReportsWhatWalkingItsR
                                 "p@core::D::start, s = p@core::D::start::sequence, y = p@core::D::start::sequence::m0"}));
 }
 
+// @verifies VER-00411-1
 TEST_F(TestRuleEvaluation, AFieldComparedInAWhereWaitsForItsVariableAndBindsNothing) {
   load(kClaimSide);
   // b.visibility = "-" keeps the private methods its range binds; were the comparison to bind b, b would be the text
@@ -392,6 +399,7 @@ constexpr std::uint64_t kManyTuplesBudget = 410'000'000;                        
 // REQ-00348-1: a never rule ranging over every pair of 600 classes (360,000 bindings) whose claim answers from five
 // inherits facts is answered from its claim's side: decided within its budget of instructions (CST-00001-4), where
 // walking its ranges took about ten times as long (330 ms against 30, DS-707).
+// @verifies VER-00409-2
 TEST_F(TestRuleEvaluation, ANeverOverEveryPairOfAWideRangeIsAnsweredFromItsFewClaimFacts) {
 #ifdef DS_EVIDENCE_BUILD
   GTEST_SKIP() << "the evidence build counts no budget; cpp-test counts it";
@@ -413,6 +421,7 @@ TEST_F(TestRuleEvaluation, ANeverOverEveryPairOfAWideRangeIsAnsweredFromItsFewCl
 // 600 modules of three classes each, and 1,800 inherits facts in a package the rule does not range over (REQ-00718-1):
 // each module is walked by what it holds. Taken as the dearest step, x in m gave way to the 1,800 pairs, once a module:
 // 15 ms against 170 to 207 on the same machine (DS-766).
+// @verifies VER-00718-1
 TEST_F(TestRuleEvaluation, ASmallBoxIsWalkedBeforeAWideRelation) {
 #ifdef DS_EVIDENCE_BUILD
   GTEST_SKIP() << "the evidence build counts no budget; cpp-test counts it";
@@ -444,6 +453,7 @@ TEST_F(TestRuleEvaluation, ASmallBoxIsWalkedBeforeAWideRelation) {
 
 // A definition over 1,200 inherits facts, whose case writes the walk of a box of 2,400 classes before a lookup (REQ-00721-1):
 // solved as written, each fact walks the box; solved from its cheapest literal, each fact is one lookup.
+// @verifies VER-00721-1
 TEST_F(TestRuleEvaluation, ADefinitionIsSolvedFromItsCheapestLiteral) {
 #ifdef DS_EVIDENCE_BUILD
   GTEST_SKIP() << "the evidence build counts no budget; cpp-test counts it";
@@ -471,6 +481,7 @@ TEST_F(TestRuleEvaluation, ADefinitionIsSolvedFromItsCheapestLiteral) {
 }
 
 // What a definition holds is the same however its case is written (CST-00722-1).
+// @verifies VER-00722-1
 TEST_F(TestRuleEvaluation, ADefinitionHoldsTheSameWhateverOrderItsCaseIsWrittenIn) {
   const std::vector<std::string> cases = {"m in a, m owns b, b in p@render", "b in p@render, m owns b, m in a",
                                           "m owns b, b in p@render, m in a"};
@@ -490,6 +501,7 @@ TEST_F(TestRuleEvaluation, ADefinitionHoldsTheSameWhateverOrderItsCaseIsWrittenI
 
 // A definition that compares a field waits for the variable it reads, whichever side it is written on (CST-00722-1,
 // REQ-00349-1): solved as written, the comparison went first, bound b to the text "draft", and the definition held nothing.
+// @verifies VER-00722-1
 TEST_F(TestRuleEvaluation, ADefinitionThatComparesAFieldHoldsTheSameWhateverOrderItsCaseIsWrittenIn) {
   for (const std::string body : {"a satisfies b, b.status = \"draft\"", "b.status = \"draft\", a satisfies b"}) {
     model = drift::ds::model::Model{metamodel};
@@ -507,6 +519,7 @@ TEST_F(TestRuleEvaluation, ADefinitionThatComparesAFieldHoldsTheSameWhateverOrde
 
 // A comparison of a field reads what its variable is bound to and binds nothing (REQ-00349-1): a variable that only such
 // comparisons and negations name is unsafe, and said so, not left to hold nothing in silence (DS-776).
+// @verifies VER-00723-1
 TEST_F(TestRuleEvaluation, AVariableOnlyFieldComparisonsNameIsUnsafe) {
   const auto unsafe = [this](const std::string& body) {
     model = drift::ds::model::Model{metamodel};
@@ -533,6 +546,7 @@ TEST_F(TestRuleEvaluation, AVariableOnlyFieldComparisonsNameIsUnsafe) {
 
 // A comparison of a field waits for its variable in every search (REQ-00349-1): written first, it bound x to the text "B",
 // so a never lost its break and a holds told a class that keeps it.
+// @verifies VER-00724-1
 TEST_F(TestRuleEvaluation, ARuleThatComparesAFieldAnswersAlikeWhateverOrderItIsWrittenIn) {
   const auto told = [this](const std::string& claim) {
     model = drift::ds::model::Model{metamodel};
@@ -552,6 +566,7 @@ TEST_F(TestRuleEvaluation, ARuleThatComparesAFieldAnswersAlikeWhateverOrderItIsW
 
 // What where reads a field of, where says what it is: a never's claim gives it no value (DS-776). Before, such a rule found
 // its break in a large design and lost it in a small one. Written in the claim, it is found in both (DS-777).
+// @verifies VER-00723-1
 TEST_F(TestRuleEvaluation, AWhereSaysWhatItsVariablesAre) {
   const auto check = [this](const std::string& rule, int classes) {
     model = drift::ds::model::Model{metamodel};
@@ -576,6 +591,7 @@ TEST_F(TestRuleEvaluation, AWhereSaysWhatItsVariablesAre) {
 // A table reads fields as a rule does (REQ-00349-1, DS-776, DS-777): its where and its columns answer alike in either order,
 // and a column that says nothing of what its variable is, is told and not drawn. Before, the first two lost their answer and
 // the last filled every row with the text "A". A column of yes and no (holds) the same.
+// @verifies VER-00725-1
 TEST_F(TestRuleEvaluation, ATableThatComparesAFieldAnswersAlikeAndAnUnclearColumnIsUnsafe) {
   using Rows = std::vector<std::vector<std::string>>;
   const auto rows = [this](const std::string& where, const std::string& column) {
@@ -608,6 +624,7 @@ TEST_F(TestRuleEvaluation, ATableThatComparesAFieldAnswersAlikeAndAnUnclearColum
 }
 
 // A definition of 1,200 tuples, each reached through every one of 2,400 classes (REQ-00720-1): one way to each is enough.
+// @verifies VER-00720-1
 TEST_F(TestRuleEvaluation, EachTupleOfADefinitionIsFoundOnce) {
 #ifdef DS_EVIDENCE_BUILD
   GTEST_SKIP() << "the evidence build counts no budget; cpp-test counts it";
@@ -634,6 +651,7 @@ TEST_F(TestRuleEvaluation, EachTupleOfADefinitionIsFoundOnce) {
 // A definition of 90,000 tuples, every pair of 300 classes (REQ-00720-1): each answer is kept where it is told apart
 // and derived from there, with no block made or copied per answer (DS-885); a set of vectors, a copy of each binding and
 // a tuple made for each took about twice the instructions.
+// @verifies VER-01440-1
 TEST_F(TestRuleEvaluation, ADefinitionOfManyTuplesKeepsEachAnswerOnceWhereItIsToldApart) {
 #ifdef DS_EVIDENCE_BUILD
   GTEST_SKIP() << "the evidence build counts no budget; cpp-test counts it";
@@ -659,6 +677,7 @@ TEST_F(TestRuleEvaluation, ADefinitionOfManyTuplesKeepsEachAnswerOnceWhereItIsTo
 
 // Finding each tuple once loses none (REQ-00720-1): tuples that share one name, one reached in several ways, and one
 // reached only through the definition itself.
+// @verifies VER-00720-1
 TEST_F(TestRuleEvaluation, FindingEachTupleOnceLosesNone) {
   const std::string classes =
       "package p {\n  requirement REQ-00001-1: No class shall reach another\n  module m {\n"
@@ -680,6 +699,7 @@ TEST_F(TestRuleEvaluation, FindingEachTupleOnceLosesNone) {
 
 // A bare word is a variable, and a text read from a field or name(x) gives it no value (REQ-00750-1): a value left
 // without quotes is told, where before it made the rule hold for everything.
+// @verifies VER-00750-1
 TEST_F(TestRuleEvaluation, AValueWithoutQuotesIsUnsafe) {
   const auto check = [this](const std::string& rule) {
     model = drift::ds::model::Model{metamodel};
@@ -706,6 +726,7 @@ TEST_F(TestRuleEvaluation, AValueWithoutQuotesIsUnsafe) {
 
 // A word used again is a variable that holds a text (REQ-00750-1): in two literals, across the where and the claim, and as a
 // definition's parameter. Such rules find what they found before.
+// @verifies VER-00750-1
 TEST_F(TestRuleEvaluation, AVariableThatHoldsATextAndIsUsedTwiceIsKept) {
   const auto broken = [this](const std::string& rule) {
     model = drift::ds::model::Model{metamodel};
@@ -724,6 +745,7 @@ TEST_F(TestRuleEvaluation, AVariableThatHoldsATextAndIsUsedTwiceIsKept) {
 }
 
 // An artefact's id in a rule is that artefact (REQ-00751-1), not a variable that any requirement answers.
+// @verifies VER-00751-1
 TEST_F(TestRuleEvaluation, ARequirementNamedInARuleIsThatRequirement) {
   load(
       "package p {\n  requirement REQ-00001-1: one\n  requirement REQ-00002-1: two\n"
@@ -740,6 +762,7 @@ const char* const kTwoPackages =
     "package rules {\n  requirement REQ-00001-1: A thing shall be\n  rule r {\n    @requirement REQ-00001-1\n";
 
 // A package's name in a rule is that package (REQ-00751-1), not any box.
+// @verifies VER-00751-1
 TEST_F(TestRuleEvaluation, APackageNamedInARuleIsThatPackage) {
   load(std::string(kTwoPackages) + "    for class c in core\n    never c inherits x, x in ui\n  }\n}\n");
   ASSERT_EQ(messages("E-RULE-BROKEN").size(), 1u);
@@ -751,6 +774,7 @@ TEST_F(TestRuleEvaluation, APackageNamedInARuleIsThatPackage) {
 }
 
 // A variable of the for, and a word that two literals share, stay variables though a package has that name.
+// @verifies VER-00751-1
 TEST_F(TestRuleEvaluation, AVariableNamedAsAPackageStaysAVariable) {
   load(std::string(kTwoPackages) + "    for class ui in core\n    never ui inherits x, x in core\n  }\n}\n");
   EXPECT_EQ(messages("E-RULE-BROKEN").size(), 1u);  // C inherits A, both of core
@@ -760,6 +784,7 @@ TEST_F(TestRuleEvaluation, AVariableNamedAsAPackageStaysAVariable) {
 }
 
 // Each case of a definition is alone: a package named once in each of two is that package in both (REQ-00751-1).
+// @verifies VER-00751-1
 TEST_F(TestRuleEvaluation, APackageNamedOnceInEachCaseIsThatPackage) {
   load(std::string(kTwoPackages) +
        "    for class c in core\n    never reaches-ui(c)\n  }\n  definition reaches-ui(c) {\n"
@@ -774,6 +799,7 @@ TEST_F(TestRuleEvaluation, APackageNamedOnceInEachCaseIsThatPackage) {
 }
 
 // What a rule reads must be able to be (REQ-00752-1): a misspelt field, value or kind made a rule that proves nothing.
+// @verifies VER-00752-1
 TEST_F(TestRuleEvaluation, AFieldOrAValueThatCannotBeIsTold) {
   const auto told = [this](const std::string& claim) {
     model = drift::ds::model::Model{metamodel};
@@ -801,6 +827,7 @@ TEST_F(TestRuleEvaluation, AFieldOrAValueThatCannotBeIsTold) {
 
 // A field nobody writes yet is no error unless it looks like a misspelling of a field that exists
 // (REQ-00752-1): it may come later. One letter off a declared field or a written one is told, naming that field.
+// @verifies VER-00752-1
 TEST_F(TestRuleEvaluation, AFieldNobodyWritesIsToldOnlyWhenItLooksLikeAMisspelling) {
   const auto told = [this](const std::string& claim) {
     model = drift::ds::model::Model{metamodel};
@@ -822,6 +849,7 @@ TEST_F(TestRuleEvaluation, AFieldNobodyWritesIsToldOnlyWhenItLooksLikeAMisspelli
 }
 
 // A table's verdict of a rule (REQ-00753-1): one that was not evaluated says so, where it read holds.
+// @verifies VER-00753-1
 TEST_F(TestRuleEvaluation, ATableSaysWhichRulesWereNotEvaluated) {
   const auto rule = [](const std::string& name, const std::string& body) {
     return "    rule " + name + " {\n      @requirement REQ-00001-1\n      for class c in p\n" + body + "    }\n";
@@ -855,6 +883,7 @@ TEST_F(TestRuleEvaluation, ATableSaysWhichRulesWereNotEvaluated) {
 }
 
 // x.id where ... in a column keeps the rows it finds nothing for (REQ-00754-1): its where filtered the whole table.
+// @verifies VER-00754-1
 TEST_F(TestRuleEvaluation, AColumnThatFindsNothingKeepsItsRow) {
   using Rows = std::vector<std::vector<std::string>>;
   const auto rows = [this](const std::string& table) {
@@ -877,6 +906,7 @@ TEST_F(TestRuleEvaluation, AColumnThatFindsNothingKeepsItsRow) {
 
 // The where a column says is still checked as the table's is (REQ-00754-1): the other columns know its x, a condition that
 // matches nothing is told, and a broken definition leaves no table.
+// @verifies VER-00754-1
 TEST_F(TestRuleEvaluation, AColumnsWhereIsCheckedAsTheTablesIs) {
   using Rows = std::vector<std::vector<std::string>>;
   const auto rows = [this](const std::string& columns) {
@@ -898,6 +928,7 @@ TEST_F(TestRuleEvaluation, AColumnsWhereIsCheckedAsTheTablesIs) {
 }
 
 // A filter of the table that uses a column's x is solved with that column's where, as before (REQ-00754-1).
+// @verifies VER-00754-1
 TEST_F(TestRuleEvaluation, AFilterThatUsesAColumnsVariableKeepsItsWhere) {
   using Rows = std::vector<std::vector<std::string>>;
   const auto rows = [this](const std::string& table) {
@@ -918,6 +949,7 @@ TEST_F(TestRuleEvaluation, AFilterThatUsesAColumnsVariableKeepsItsWhere) {
 
 // A column whose where uses the x of another waits for it, in either order (REQ-00754-1): with no x it stays empty, and
 // nothing is said of the row that is not so.
+// @verifies VER-00754-1
 TEST_F(TestRuleEvaluation, AColumnWaitsForTheOneThatFindsItsVariable) {
   using Rows = std::vector<std::vector<std::string>>;
   const auto rows = [this](const std::string& columns) {
@@ -938,6 +970,7 @@ TEST_F(TestRuleEvaluation, AColumnWaitsForTheOneThatFindsItsVariable) {
 }
 
 // The where of a column is written once, though kept twice: a word in it counts once (REQ-00750-1, REQ-00751-1, REQ-00754-1).
+// @verifies VER-00754-1
 TEST_F(TestRuleEvaluation, AWordInAColumnsWhereCountsOnce) {
   using Rows = std::vector<std::vector<std::string>>;
   const auto rows = [this](const std::string& table) {
@@ -959,6 +992,7 @@ TEST_F(TestRuleEvaluation, AWordInAColumnsWhereCountsOnce) {
 
 // An id in a rule is that artefact, after = and != too, and one nothing declares is told (REQ-00751-1): both were any
 // requirement, so a typo gave a wrong answer.
+// @verifies VER-00751-1
 TEST_F(TestRuleEvaluation, AnIdIsThatArtefactOrIsTold) {
   const auto check = [this](const std::string& claim) {
     model = drift::ds::model::Model{metamodel};
@@ -980,6 +1014,7 @@ TEST_F(TestRuleEvaluation, AnIdIsThatArtefactOrIsTold) {
 }
 
 // What one case of a definition says of a variable says nothing of another case (REQ-00753-1).
+// @verifies VER-00753-1
 TEST_F(TestRuleEvaluation, ACaseIsNotToldForWhatAnotherSaysOfItsVariable) {
   load(
       "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n    class A { }\n    class B : A { }\n"
@@ -989,6 +1024,7 @@ TEST_F(TestRuleEvaluation, ACaseIsNotToldForWhatAnotherSaysOfItsVariable) {
 }
 
 // A recursive definition holds all it reaches (REQ-00755-1), however it calls itself: checked against reach worked out apart.
+// @verifies VER-00755-1
 TEST_F(TestRuleEvaluation, ARecursiveDefinitionHoldsAllItReaches) {
   const std::vector<std::string> definitions = {
       "definition up(a, b) {\n      if a inherits b\n      if a inherits c, up(c, b)\n    }\n",    // one call
@@ -1031,6 +1067,7 @@ TEST_F(TestRuleEvaluation, ARecursiveDefinitionHoldsAllItReaches) {
 }
 
 // Twice the chain is four times the pairs it finds, and about four times the steps (REQ-00755-1): it was over eight times.
+// @verifies VER-00755-1
 TEST_F(TestRuleEvaluation, TheStepsOfARecursiveDefinitionGrowWithWhatItFinds) {
   const auto steps = [this](int n) {
     model = drift::ds::model::Model{metamodel};
@@ -1049,6 +1086,7 @@ TEST_F(TestRuleEvaluation, TheStepsOfARecursiveDefinitionGrowWithWhatItFinds) {
 }
 
 // A pass finds a call's tuples from any argument it knows (REQ-00756-1): two calls to itself, and a step that is a definition.
+// @verifies VER-00756-1
 TEST_F(TestRuleEvaluation, TheStepsOfTwoCallsStayWithinABound) {
   const auto steps = [this](const std::string& body, int n) {
     model = drift::ds::model::Model{metamodel};
@@ -1075,6 +1113,7 @@ TEST_F(TestRuleEvaluation, TheStepsOfTwoCallsStayWithinABound) {
 
 // DS-1144: a table is written outside every package, so a package's definition is not in its scope by its bare name;
 // the finding says the identity that reaches it, and the table written with that identity reads it (REQ-00023-1)
+// @verifies VER-01631-1
 TEST_F(TestRuleEvaluation, ADefinitionOutOfScopeIsNamedByTheIdentityThatReachesIt) {
   const std::string package =
       "package p {\n  definition a-source(m) {\n    if m is module, name(m) matches \"^s\"\n  }\n"
@@ -1101,6 +1140,7 @@ const char* const kFunctionsAndMethods =
     "  module other {\n    function save() -> int\n  }\n";
 
 // a range over function|method binds each function and each method inside its box, and a rule is broken by each
+// @verifies VER-01632-1
 TEST_F(TestRuleEvaluation, ARangeOverSeveralKindsBindsEveryEntityOfAnyOfThem) {
   load(std::string(kFunctionsAndMethods) +
        "  rule inside {\n    @requirement REQ-00001-1\n    for function|method f in p@core\n    never f in p@core\n  }\n}\n");
@@ -1112,6 +1152,7 @@ TEST_F(TestRuleEvaluation, ARangeOverSeveralKindsBindsEveryEntityOfAnyOfThem) {
 }
 
 // a table ranges over several kinds as a rule does: a row for each function and each method inside its box
+// @verifies VER-01632-1
 TEST_F(TestRuleEvaluation, ATableRangesOverSeveralKindsAsARuleDoes) {
   load(std::string(kFunctionsAndMethods) +
        "}\n\ndiagram TB_Calls {\n  kind: table\n  for function|method f in p@core\n  column name: f.name\n}\n");
@@ -1132,6 +1173,7 @@ TEST_F(TestRuleEvaluation, ATableRangesOverSeveralKindsAsARuleDoes) {
 }
 
 // each kind a range names is a kind of the language: the one that is not is named, the others are not
+// @verifies VER-01632-1
 TEST_F(TestRuleEvaluation, AKindOfARangeThatIsNoKindOfTheLanguageIsNamed) {
   load(std::string(kFunctionsAndMethods) +
        "  rule inside {\n    @requirement REQ-00001-1\n    for function|methd f\n    never f in p@core\n  }\n}\n");
@@ -1151,6 +1193,7 @@ std::string severityRule(const std::string& name, const std::string& severity) {
 }
 
 // a broken warning rule is W-RULE-BROKEN, with E-RULE-BROKEN's message; an error rule, or one with no severity, is E-RULE-BROKEN
+// @verifies VER-01633-1
 TEST_F(TestRuleEvaluation, AWarningRuleIsBrokenAsAWarningAndAnyOtherAsAnError) {
   load(kSeverities(severityRule("pending", "warning") + severityRule("strict", "error") + severityRule("plain", "")));
   EXPECT_EQ(messages("W-RULE-BROKEN"), (std::vector<std::string>{"p@m::pending is broken for c = p@m::A"}));
@@ -1162,6 +1205,7 @@ TEST_F(TestRuleEvaluation, AWarningRuleIsBrokenAsAWarningAndAnyOtherAsAnError) {
 }
 
 // a severity that is neither error nor warning is W-FIELD-VALUE, and the rule is decided as an error rule
+// @verifies VER-01633-1
 TEST_F(TestRuleEvaluation, ASeverityThatIsNeitherIsAFieldFindingAndDecidedAsAnError) {
   load(kSeverities(severityRule("odd", "fatal")));
   EXPECT_EQ(messages("W-FIELD-VALUE").size(), 1u);
@@ -1182,6 +1226,7 @@ const char* const kGarden =
     "    }\n"
     "  }\n";
 
+// @verifies VER-01628-1
 TEST_F(TestRuleEvaluation, ContainsIsTheBoxAnEntityIsDeclaredInAndInIsAnyBoxAroundIt) {
   load(std::string(kGarden) +
        "  rule own {\n    @requirement REQ-00001-1\n    for module m in garden\n    never m contains c, c is class\n  }\n"
@@ -1210,6 +1255,7 @@ TEST_F(TestRuleEvaluation, ContainsIsTheBoxAnEntityIsDeclaredInAndInIsAnyBoxArou
 
 // a requirement is in the box it is written in, as in reads it, and contained by none: what holds it is what satisfies it
 // (DS-1141, as ds reads it today; whether contains should read the written-in box as in does is open)
+// @verifies VER-01628-1
 TEST_F(TestRuleEvaluation, ARequirementIsInTheBoxItIsWrittenInAndContainedByNone) {
   load(
       "package garden {\n  requirement REQ-00001-1: A glasshouse shall keep its plants on its benches\n"
@@ -1239,6 +1285,7 @@ const char* const kLetters =
     "    }\n"
     "  }\n";
 
+// @verifies VER-01629-1
 TEST_F(TestRuleEvaluation, ARuleReadsEveryTypeNameASignatureNamesWithHas) {
   load(std::string(kLetters) +
        "  rule no-dict {\n    @requirement REQ-00001-1\n    for operation|method o in post\n    never has(o.types, \"dict\")\n  }\n"
@@ -1263,6 +1310,7 @@ TEST_F(TestRuleEvaluation, ARuleReadsEveryTypeNameASignatureNamesWithHas) {
 
 // has names a list of names: a field no kind declares so is told, a variable only has reads is unbound, and no
 // definition takes its name (DS-1142)
+// @verifies VER-01629-1
 TEST_F(TestRuleEvaluation, HasReadsAListOfWhatAPositiveLiteralBindsAndNoDefinitionTakesItsName) {
   load(std::string(kLetters) +
        "  rule on-returns {\n    @requirement REQ-00001-1\n    for operation o in post\n    never has(o.returns, \"dict\")\n  }\n"
@@ -1281,6 +1329,7 @@ TEST_F(TestRuleEvaluation, HasReadsAListOfWhatAPositiveLiteralBindsAndNoDefiniti
 }
 
 // what a behaviour holds: the type names its locals and participants name, a frame's among them (DS-1174)
+// @verifies VER-01650-1
 TEST_F(TestRuleEvaluation, ARuleReadsTheTypeNamesABehavioursLocalsAndParticipantsNameWithHas) {
   std::string letters(kLetters);
   letters.resize(letters.size() - std::string("  }\n").size());  // the module left open for its behaviours
@@ -1302,6 +1351,7 @@ TEST_F(TestRuleEvaluation, ARuleReadsTheTypeNamesABehavioursLocalsAndParticipant
 
 // a templated method's or function's own parameters are no type its behaviour holds, as they are none of its signature's (DS-1193):
 // resolved, the sequence's types leave them out; a real class of the same name elsewhere is shadowed, as for a member
+// @verifies VER-01650-1
 TEST_F(TestRuleEvaluation, ABehavioursTypesLeaveOutItsMethodsOwnTemplateParameters) {
   load(
       "package shop {\n  module other {\n    class U { }\n  }\n  module till {\n"

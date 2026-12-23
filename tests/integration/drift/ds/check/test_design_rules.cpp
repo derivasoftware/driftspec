@@ -1,3 +1,4 @@
+// @verifies VER-00094-4
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -50,6 +51,7 @@ TEST_F(TestDesignRules, TheRuleCheckAloneFindsWhatEveryStepFindsInABrokenEmitter
 /// by what driftcore's own design states. driftcore declares its memory's Arena, Region and Block, which depend on each
 /// other; driftspec's design declares nothing of driftcore's memory since its copy went (DS-949), so with driftcore
 /// not read the rule would find nothing.
+// @verifies VER-00906-1
 TEST_F(TestDesignRules, ARuleAboutDriftcoreIsDecidedByWhatDriftcoresOwnDesignStates) {
   const auto broken = DesignRules::broken({{"ds/emit.ds", "module ds {",
                                             "  rule test-memory-keeps-to-itself {\n"

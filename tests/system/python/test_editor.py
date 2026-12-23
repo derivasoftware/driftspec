@@ -8,6 +8,7 @@ import os
 import shutil
 
 import driftspec.lsp
+import pytest
 from conftest import uri
 
 
@@ -44,6 +45,7 @@ class Pipe(io.BytesIO):
 
 
 class TestEditorSession:
+    @pytest.mark.verifies("SVER-00020-1")
     def test_an_editor_gets_what_it_types_wrong_and_the_drawing_of_what_it_points_at(
         self, design, tmp_path
     ):

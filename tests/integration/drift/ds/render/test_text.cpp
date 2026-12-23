@@ -1,3 +1,4 @@
+// @verifies VER-00007-3
 #include <gtest/gtest.h>
 
 #include "IrJson.hpp"
@@ -44,6 +45,8 @@ class TestText : public ::testing::Test {
   }
 };
 
+// @verifies VER-00007-3
+// @verifies VER-00057-1
 TEST_F(TestText, DrawsEveryBoxWithItsNameAndMembers) {
   const std::string out = draw("CL_Values");
   EXPECT_NE(out.find("D Finding"), std::string::npos);

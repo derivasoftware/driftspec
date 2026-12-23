@@ -1,3 +1,4 @@
+// @verifies VER-00093-1
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -78,6 +79,7 @@ TEST_F(TestLanguage, AnyLanguageMayBeSaidAndANameThatIsNoneOrAMisspellingOrTwoAt
 
 /// A package or a module declared again adds its fields up, one rule for both boxes (DS-989): a value already said is
 /// kept once, another is joined after it, so two languages are said whichever box is reopened.
+// @verifies VER-00958-1
 TEST_F(TestLanguage, APackageOrAModuleDeclaredAgainAddsItsFieldsUp) {
   load(
       "package shop {\n  language: cpp\n}\npackage shop {\n  language: python\n}\n"

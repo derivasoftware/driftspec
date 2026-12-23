@@ -32,6 +32,7 @@ class TestNameForm : public ::testing::Test {
   }
 };
 
+// @verifies VER-00442-1
 TEST_F(TestNameForm, EveryReferenceReadsAsTheScansReadIt) {
   int read = 0;
   for (const auto& dir : workspaces()) {

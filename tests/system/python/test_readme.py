@@ -7,6 +7,7 @@ import pathlib
 import re
 import subprocess
 
+import pytest
 from test_golden import ds_binary
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -25,6 +26,7 @@ def example_and_consoles() -> tuple[str, list[tuple[str, list[str]]]]:
 
 
 class TestReadme:
+    @pytest.mark.verifies("VER-00354-1")
     def test_the_example_prints_what_the_readme_shows(self, tmp_path):
         example, consoles = example_and_consoles()
         assert [command.split()[1] for command, _ in consoles] == [
@@ -46,6 +48,7 @@ class TestReadme:
             )
             assert (done.stdout + done.stderr).splitlines() == shown, command
 
+    @pytest.mark.verifies("VER-00834-1")
     def test_the_build_instructions_install_what_the_viewer_tests_use(self):
         for name in (
             "README.md",

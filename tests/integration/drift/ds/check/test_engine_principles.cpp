@@ -1,3 +1,4 @@
+// @verifies VER-00217-1
 #include <gtest/gtest.h>
 
 #include <fstream>
@@ -61,6 +62,39 @@ class TestEnginePrinciples : public ::testing::Test {
   const std::string appClasses = "driftspec@drift@ds::app::app-operations-belong-to-classes";
 };
 
+// @verifies VER-00094-4
+// @verifies VER-00188-1
+// @verifies VER-00189-1
+// @verifies VER-00190-1
+// @verifies VER-00191-1
+// @verifies VER-00192-1
+// @verifies VER-00200-1
+// @verifies VER-00201-1
+// @verifies VER-00202-1
+// @verifies VER-00203-1
+// @verifies VER-00204-1
+// @verifies VER-00205-1
+// @verifies VER-00206-1
+// @verifies VER-00207-1
+// @verifies VER-00208-1
+// @verifies VER-00209-2
+// @verifies VER-00214-1
+// @verifies VER-00215-1
+// @verifies VER-00217-1
+// @verifies VER-00218-3
+// @verifies VER-00219-1
+// @verifies VER-00220-1
+// @verifies VER-00229-1
+// @verifies VER-00231-1
+// @verifies VER-00232-1
+// @verifies VER-00233-1
+// @verifies VER-00234-1
+// @verifies VER-00235-1
+// @verifies VER-00236-1
+// @verifies VER-00340-1
+// @verifies VER-00389-1
+// @verifies VER-00390-1
+// @verifies VER-00391-1
 TEST_F(TestEnginePrinciples, TheDesignOfDsKeepsEveryPrinciple) {
   const std::vector<std::string> rules = broken({});
   for (const std::string& rule :
@@ -73,6 +107,7 @@ TEST_F(TestEnginePrinciples, TheDesignOfDsKeepsEveryPrinciple) {
     EXPECT_FALSE(has(rules, rule)) << rule;
 }
 
+// @verifies VER-00189-1
 TEST_F(TestEnginePrinciples, ABinderThatHoldsTheModelIsTold) {
   const std::vector<std::string> rules =
       broken({{"ds/bind.ds", "    class PackageBinder : INodeBinder {", "      - refs model_: model::Model\n"}});
@@ -80,11 +115,13 @@ TEST_F(TestEnginePrinciples, ABinderThatHoldsTheModelIsTold) {
   EXPECT_FALSE(has(rules, alone));
 }
 
+// @verifies VER-00188-1
 TEST_F(TestEnginePrinciples, TheBinderHoldingAConcreteBinderIsTold) {
   const std::vector<std::string> rules = broken({{"ds/bind.ds", "    class Binder {", "      - owns packages_: PackageBinder\n"}});
   EXPECT_TRUE(has(rules, asInterface));
 }
 
+// @verifies VER-00188-1
 TEST_F(TestEnginePrinciples, ABinderThatKnowsAnotherIsTold) {
   const std::vector<std::string> rules =
       broken({{"ds/bind.ds", "    class ClassBinder : INodeBinder {", "      - refs functions_: FunctionBinder\n"}});
@@ -92,12 +129,15 @@ TEST_F(TestEnginePrinciples, ABinderThatKnowsAnotherIsTold) {
   EXPECT_FALSE(has(rules, asInterface));
 }
 
+// @verifies VER-00190-1
+// @verifies VER-00411-1
 TEST_F(TestEnginePrinciples, ACallFromOutsideTheModelToWhatBuildsTheMetamodelIsTold) {
   const std::vector<std::string> rules = broken({{"ds/bind.ds", "      local metamodel: model::Metamodel        // the context's",
                                                   "      self -> metamodel.buildCodes() -> codes\n"}});
   EXPECT_TRUE(has(rules, builtOnce));
 }
 
+// @verifies VER-00191-1
 TEST_F(TestEnginePrinciples, AFunctionOfTheBinderIsTold) {
   const std::vector<std::string> rules =
       broken({{"ds/bind.ds", "  module bind {", "    function loose(text: std::string) -> std::string\n"}});
@@ -105,6 +145,7 @@ TEST_F(TestEnginePrinciples, AFunctionOfTheBinderIsTold) {
   EXPECT_FALSE(has(rules, modelClasses));
 }
 
+// @verifies VER-00192-1
 TEST_F(TestEnginePrinciples, AFunctionOfTheModelIsTold) {
   const std::vector<std::string> rules =
       broken({{"ds/model.ds", "  module model {", "    function loose(text: std::string) -> std::string\n"}});
@@ -112,6 +153,7 @@ TEST_F(TestEnginePrinciples, AFunctionOfTheModelIsTold) {
   EXPECT_FALSE(has(rules, binderClasses));
 }
 
+// @verifies VER-00200-1
 TEST_F(TestEnginePrinciples, AFunctionOfTheAxisIsTold) {
   const std::vector<std::string> rules =
       broken({{"ds/axis.ds", "  module axis {", "    function loose(text: std::string) -> std::string\n"}});
@@ -121,6 +163,7 @@ TEST_F(TestEnginePrinciples, AFunctionOfTheAxisIsTold) {
 
 /// A function of the query is told, a public one or one hidden in the module (DS-385): which filter a diagram has, how
 /// a pattern reads and how an entity is answered are each a class's.
+// @verifies VER-00220-1
 TEST_F(TestEnginePrinciples, AFunctionOfTheQueryIsTold) {
   const std::vector<std::string> loose =
       broken({{"ds/query.ds", "  module query {", "    function filterFor(diagram: model::Entity) -> std::string\n"}});
@@ -134,6 +177,7 @@ TEST_F(TestEnginePrinciples, AFunctionOfTheQueryIsTold) {
 
 /// A function of the command line is told, a public one or one hidden in the module (DS-409): reading the disk, writing
 /// a document and deciding the exit code are each a class's; main, the program's entry, is the one function app has.
+// @verifies VER-00229-1
 TEST_F(TestEnginePrinciples, AFunctionOfTheCommandLineIsTold) {
   const std::vector<std::string> loose =
       broken({{"ds/app.ds", "  module app {", "    function titleOf(dir: std::string) -> std::string\n"}});
@@ -145,6 +189,7 @@ TEST_F(TestEnginePrinciples, AFunctionOfTheCommandLineIsTold) {
   EXPECT_FALSE(has(hidden, modelClasses));
 }
 
+// @verifies VER-00201-1
 TEST_F(TestEnginePrinciples, AnAxisThatChangesTheModelIsTold) {
   const std::vector<std::string> rules = broken({{"ds/axis.ds", "  module axis {",
                                                   "    class Marker {\n"
@@ -158,6 +203,7 @@ TEST_F(TestEnginePrinciples, AnAxisThatChangesTheModelIsTold) {
   EXPECT_FALSE(has(rules, axisClasses));
 }
 
+// @verifies VER-00202-1
 TEST_F(TestEnginePrinciples, AFunctionOfTheExporterIsTold) {
   const std::vector<std::string> rules =
       broken({{"ds/exporter.ds", "  module exporter {", "    function loose(text: std::string) -> std::string\n"}});
@@ -165,6 +211,7 @@ TEST_F(TestEnginePrinciples, AFunctionOfTheExporterIsTold) {
   EXPECT_FALSE(has(rules, exporterReads));
 }
 
+// @verifies VER-00203-1
 TEST_F(TestEnginePrinciples, AnExporterThatChangesTheModelIsTold) {
   const std::vector<std::string> rules =
       broken({{"ds/exporter.ds", "    sequence JsonExport::render {", "      local e: model::Entity\n      self -> model.declare(e)\n"}});
@@ -174,6 +221,7 @@ TEST_F(TestEnginePrinciples, AnExporterThatChangesTheModelIsTold) {
 
 /// Only the Api chooses which steps of the check a load runs (DS-376): a verb of the command line or a class of the
 /// drawing that names the selection is told, and so is a behaviour outside the Api that makes the steps itself.
+// @verifies VER-00094-4
 TEST_F(TestEnginePrinciples, ASelectionOfStepsNamedOutsideTheApiIsTold) {
   const std::vector<std::string> byVerb =
       broken({{"ds/app.ds", "    class RenderCommand : ICommand {", "      - drawingSteps(format: std::string) -> check::Selection\n"}});
@@ -183,6 +231,7 @@ TEST_F(TestEnginePrinciples, ASelectionOfStepsNamedOutsideTheApiIsTold) {
   EXPECT_FALSE(has(byClass, axisReads));
 }
 
+// @verifies VER-00094-4
 TEST_F(TestEnginePrinciples, StepsMadeOutsideTheApiAreTold) {
   const std::vector<std::string> rules =
       broken({{"ds/app.ds", "      -> api::Workspace::madeFor(metamodel_, files, whole, diagram, jobs_, none, none, specs) -> workspace",
@@ -193,12 +242,14 @@ TEST_F(TestEnginePrinciples, StepsMadeOutsideTheApiAreTold) {
 
 /// The check is a runner of steps (DS-383): the checker knows each step only as IStep, no step knows another, and
 /// every operation of the check is a member of a class.
+// @verifies VER-00214-1
 TEST_F(TestEnginePrinciples, TheCheckerHoldingAConcreteStepIsTold) {
   const std::vector<std::string> rules = broken({{"ds/check.ds", "    class Checker : IChecker {", "      - owns linker_: Linker\n"}});
   EXPECT_TRUE(has(rules, stepsAsInterface));
   EXPECT_FALSE(has(rules, stepsAlone));
 }
 
+// @verifies VER-00214-1
 TEST_F(TestEnginePrinciples, AStepThatKnowsAnotherIsTold) {
   const std::vector<std::string> rules =
       broken({{"ds/check.ds", "    class InterfaceContracts : ACheck {", "      - refs usecases_: UseCaseContracts\n"}});
@@ -206,6 +257,7 @@ TEST_F(TestEnginePrinciples, AStepThatKnowsAnotherIsTold) {
   EXPECT_FALSE(has(rules, stepsAsInterface));
 }
 
+// @verifies VER-00215-1
 TEST_F(TestEnginePrinciples, AFunctionOfTheCheckIsTold) {
   const std::vector<std::string> rules =
       broken({{"ds/check.ds", "  module check {", "    function loose(text: std::string) -> std::string\n"}});
@@ -213,6 +265,7 @@ TEST_F(TestEnginePrinciples, AFunctionOfTheCheckIsTold) {
   EXPECT_FALSE(has(rules, machineClasses));
 }
 
+// @verifies VER-00204-1
 TEST_F(TestEnginePrinciples, AFunctionOfTheMachineIsTold) {
   const std::vector<std::string> rules =
       broken({{"ds/machine.ds", "  module machine {", "    function loose(text: std::string) -> std::string\n"}});
@@ -220,6 +273,7 @@ TEST_F(TestEnginePrinciples, AFunctionOfTheMachineIsTold) {
   EXPECT_FALSE(has(rules, machineReads));
 }
 
+// @verifies VER-00205-1
 TEST_F(TestEnginePrinciples, AMachineThatChangesTheModelIsTold) {
   const std::vector<std::string> rules = broken({{"ds/machine.ds", "  module machine {",
                                                   "    class Marker {\n"
@@ -233,6 +287,7 @@ TEST_F(TestEnginePrinciples, AMachineThatChangesTheModelIsTold) {
   EXPECT_FALSE(has(rules, machineClasses));
 }
 
+// @verifies VER-00206-1
 TEST_F(TestEnginePrinciples, AFunctionOfTheSceneIsTold) {
   const std::vector<std::string> rules =
       broken({{"ds/scene.ds", "  module scene {", "    function loose(text: std::string) -> std::string\n"}});
@@ -240,6 +295,7 @@ TEST_F(TestEnginePrinciples, AFunctionOfTheSceneIsTold) {
   EXPECT_FALSE(has(rules, sceneReads));
 }
 
+// @verifies VER-00207-1
 TEST_F(TestEnginePrinciples, ASceneThatChangesTheModelIsTold) {
   const std::vector<std::string> rules = broken({{"ds/scene.ds", "  module scene {",
                                                   "    class Marker {\n"
@@ -253,6 +309,7 @@ TEST_F(TestEnginePrinciples, ASceneThatChangesTheModelIsTold) {
   EXPECT_FALSE(has(rules, sceneClasses));
 }
 
+// @verifies VER-00208-1
 TEST_F(TestEnginePrinciples, ALayerThatKnowsTheLayoutIsTold) {
   const std::vector<std::string> rules = broken({{"ds/scene.ds", "    class StructureLayer : ILayer {", "      - refs layout_: Layout\n"}});
   EXPECT_TRUE(has(rules, layerLayout));
@@ -262,6 +319,7 @@ TEST_F(TestEnginePrinciples, ALayerThatKnowsTheLayoutIsTold) {
   EXPECT_TRUE(has(engine, layerLayout));  // every class of the layout module places boxes
 }
 
+// @verifies VER-00231-1
 TEST_F(TestEnginePrinciples, APackerThatKnowsTheModelIsTold) {
   const std::vector<std::string> rules = broken(
       {{"driftcore:ds/layout.ds", "    class PackingEngine : IEngine {", "      - refs model_: driftspec@drift@ds::model::Model\n"}});
@@ -300,6 +358,7 @@ TEST_F(TestEnginePrinciples, AFactoryNamedOtherwiseIsTold) {
   EXPECT_FALSE(has(rules, throughInterface));  // a factory may name the family it makes
 }
 
+// @verifies VER-00218-3
 TEST_F(TestEnginePrinciples, AConcreteClassOfAFamilyReachedFromOutsideIsTold) {
   const std::vector<std::string> rules = broken({{"ds/render.ds", "    class IrExport {", "      - owns classes_: query::ClassFilter\n"}});
   EXPECT_TRUE(has(rules, throughInterface));
@@ -308,6 +367,7 @@ TEST_F(TestEnginePrinciples, AConcreteClassOfAFamilyReachedFromOutsideIsTold) {
 
 /// A factory is exempt by its name, so a factory of one product names it in the design (DS-451); a class that is no
 /// factory and names one concrete class of a family is still told.
+// @verifies VER-00218-3
 TEST_F(TestEnginePrinciples, OneConcreteNamedByAClassThatIsNoFactoryIsTold) {
   const std::vector<std::string> rules = broken({{"ds/format.ds", "  module format {",
                                                   "    class Writer {\n"
@@ -322,6 +382,7 @@ TEST_F(TestEnginePrinciples, OneConcreteNamedByAClassThatIsNoFactoryIsTold) {
 
 /// A family rooted in an abstract class with concrete members is reached through it too (DS-465): format's
 /// descriptions are rooted in ADescription, and a class that is no factory and names one of them is told.
+// @verifies VER-00218-3
 TEST_F(TestEnginePrinciples, AConcreteOfAFamilyRootedInAnAbstractClassReachedFromOutsideIsTold) {
   const std::vector<std::string> rules = broken({{"ds/format.ds", "  module format {",
                                                   "    class Printer {\n"
@@ -334,6 +395,7 @@ TEST_F(TestEnginePrinciples, AConcreteOfAFamilyRootedInAnAbstractClassReachedFro
   EXPECT_FALSE(has(rules, namedFactory));  // one concrete named: no factory
 }
 
+// @verifies VER-00219-1
 TEST_F(TestEnginePrinciples, AReferenceNoConstructorGivesIsTold) {
   const std::vector<std::string> rules = broken({{"ds/check.ds", "  module check {",
                                                   "    class Holder {\n"
@@ -344,6 +406,7 @@ TEST_F(TestEnginePrinciples, AReferenceNoConstructorGivesIsTold) {
 }
 
 /// The layout depends on nothing of render or the scene (DS-392): a class of the layout that knows either is told.
+// @verifies VER-00232-1
 TEST_F(TestEnginePrinciples, ALayoutThatKnowsRenderOrTheSceneIsTold) {
   const std::vector<std::string> render = broken(
       {{"driftcore:ds/layout.ds", "    class PackingEngine : IEngine {", "      - refs ir_: driftcore@drift@core::render::IrDocument\n"}});
@@ -358,6 +421,7 @@ TEST_F(TestEnginePrinciples, ALayoutThatKnowsRenderOrTheSceneIsTold) {
 
 /// Whoever places reaches an engine only through IEngine (DS-392): the scene holding a concrete engine is told, and
 /// so is render holding a phase of the layered engine, which no family names.
+// @verifies VER-00233-1
 TEST_F(TestEnginePrinciples, APlacerThatHoldsAnEngineOrAPhaseIsTold) {
   const std::vector<std::string> engine =
       broken({{"ds/scene.ds", "    class Layout {", "      - refs engine_: driftcore@drift@core::layout::PackingEngine\n"}});
@@ -370,6 +434,7 @@ TEST_F(TestEnginePrinciples, APlacerThatHoldsAnEngineOrAPhaseIsTold) {
 }
 
 /// Every operation of render is a member of a class (DS-372): a function written in render is told.
+// @verifies VER-00234-1
 TEST_F(TestEnginePrinciples, AFunctionOfRenderIsTold) {
   const std::vector<std::string> rules =
       broken({{"ds/render.ds", "    @requirement REQ-00007-1                 // the IR drawn as SVG and as terminal text\n",
@@ -380,6 +445,7 @@ TEST_F(TestEnginePrinciples, AFunctionOfRenderIsTold) {
 
 /// A projector is reached through IProjector (DS-372): the tour holding the sequence's projector is told, which the
 /// family rule allows a sibling, and so is the export holding the class diagram's.
+// @verifies VER-00235-1
 TEST_F(TestEnginePrinciples, AProjectorHeldByAnotherClassOfRenderIsTold) {
   const std::vector<std::string> tour =
       broken({{"ds/render.ds", "    class TourProjector : IProjector {\n", "      - owns sequence_: SequenceProjector\n"}});
@@ -390,6 +456,7 @@ TEST_F(TestEnginePrinciples, AProjectorHeldByAnotherClassOfRenderIsTold) {
 }
 
 /// The drawings read the IR alone (DS-372): Svg knowing the model, Text a filter and the layout a cut are each told.
+// @verifies VER-00236-1
 TEST_F(TestEnginePrinciples, ADrawingThatKnowsTheModelIsTold) {
   const std::vector<std::string> model = broken(
       {{"driftcore:ds/render.ds", "    class Svg {                              // the SVG drawing, with its links, tooltips and script\n",
@@ -408,6 +475,7 @@ TEST_F(TestEnginePrinciples, ADrawingThatKnowsTheModelIsTold) {
 
 /// A drawing places nothing (DS-464): Svg holding render's box projection or the sequence projection, and Text holding a
 /// composer or the layout's placement, are each told; the projections no family names, so only this rule sees them.
+// @verifies VER-00340-1
 TEST_F(TestEnginePrinciples, ADrawingThatPlacesIsTold) {
   const std::string svg = "    class Svg {                              // the SVG drawing, with its links, tooltips and script\n";
   const std::string text = "    class Text {                             // the terminal drawing, box characters and optional colour\n";
@@ -429,6 +497,7 @@ TEST_F(TestEnginePrinciples, ADrawingThatPlacesIsTold) {
 
 // DS-633: the rules that keep the layers apart and the query from the renderer and its filters answer to
 // principles of their own, and are told when the design breaks them
+// @verifies VER-00390-1
 TEST_F(TestEnginePrinciples, ALayerThatKnowsAnotherOrASceneThatNamesOneIsTold) {
   const std::vector<std::string> layer =
       broken({{"ds/scene.ds", "    class StructureLayer : ILayer {", "      - refs behaviour_: BehaviourLayer\n"}});
@@ -438,12 +507,14 @@ TEST_F(TestEnginePrinciples, ALayerThatKnowsAnotherOrASceneThatNamesOneIsTold) {
   EXPECT_TRUE(has(scene, layersAsInterface));
 }
 
+// @verifies VER-00391-1
 TEST_F(TestEnginePrinciples, AQueryThatNamesTheRendererIsTold) {
   const std::vector<std::string> rules =
       broken({{"ds/query.ds", "    sequence Query::questions {", "      local drawn: driftcore@drift@core::render::IrDocument\n"}});
   EXPECT_TRUE(has(rules, queryDraws));
 }
 
+// @verifies VER-00389-1
 TEST_F(TestEnginePrinciples, TheEngineThatNamesAConcreteFilterIsTold) {
   const std::vector<std::string> rules = broken({{"ds/query.ds", "    class Query : IQuery {", "      - classes() -> ClassFilter\n"}});
   EXPECT_TRUE(has(rules, queryFilters));

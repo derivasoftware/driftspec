@@ -1,3 +1,4 @@
+// @verifies VER-00758-2
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -79,6 +80,7 @@ TEST_F(TestRuleEngineEdges, ABrokenRuleIsToldTenTimesAndTheRestCounted) {
   EXPECT_NE(twelve.back().find("2 more times"), std::string::npos) << twelve.back();
 }
 
+// @verifies VER-01630-1
 TEST_F(TestRuleEngineEdges, EveryBreachIsToldWhenEveryBreachIsAsked) {
   // DS-1140: asked for every breach, a rule broken twelve times gives twelve findings, each naming what breaks it,
   // and no count of the rest
@@ -111,6 +113,7 @@ TEST_F(TestRuleEngineEdges, ARelatedColumnWritesAnAnswerFoundTwoWaysOnce) {
   EXPECT_EQ(model.tables().begin()->second.rows, (std::vector<std::vector<std::string>>{{"REQ-00001-1", "A"}}));
 }
 
+// @verifies VER-00759-2
 TEST_F(TestRuleEngineEdges, AnOperationThatFailsNothingHasNoFailureNamedNothing) {
   load(
       "package p {\n  module m {\n    class A {\n      + quiet() -> void fails nothing\n      + loud() -> void fails Broken\n    }\n  "

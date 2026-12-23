@@ -3,6 +3,7 @@
 // run the viewer's own decoding, taken from viewer/scene.html as it ships, over scenes ds writes.
 // Run by vitest (DS-329), from the viewer-js job and from ctest: DS is the ds binary, VIEWER the
 // page template, ROOT the source tree.
+// @verifies VER-00082-3
 import { describe, test } from 'vitest';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -107,6 +108,7 @@ describe('the tours the viewer replays', () => {
   }, 30_000);
 
   // one behaviour of STEPS calls, called from CALLERS places: each caller's tour replays it
+  // @verifies VER-00083-5
   test('a behaviour written once is replayed by every tour that calls it', () => {
     const CALLERS = 4;
     const STEPS = 5;

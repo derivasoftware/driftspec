@@ -5,6 +5,8 @@ import os
 import driftspec
 import pytest
 
+__verifies__ = ("VER-00095-4",)
+
 
 class TestLoad:
     def test_a_directory_loads_into_a_typed_model(self, hola):
@@ -37,6 +39,7 @@ class TestLoad:
 SPECS = os.path.join(os.path.dirname(__file__), "..", "..", "specs")
 
 
+@pytest.mark.verifies("VER-00909-1")
 class TestSpecs:
     """Several folders read as as many specs, as the command reads them with --with (REQ-00909-1)."""
 
@@ -96,6 +99,7 @@ class TestModelReadsTheMetamodel:
             model.owner(model.find("hola@core::Style")).id == "hola@core::Style"
         )  # a class stands in its module
 
+    @pytest.mark.verifies("VER-00981-1")
     def test_a_modules_variable_stands_in_its_module_and_a_classs_attribute_in_its_class(
         self, tmp_path
     ):
@@ -124,6 +128,7 @@ class TestModelReadsTheMetamodel:
 
 
 class TestRules:
+    @pytest.mark.verifies("VER-00107-1")
     def test_what_breaks_a_rule_comes_with_its_bindings_and_its_answer(self):
         model = driftspec.load({"a.ds": RULE})
         (breach,) = model.breaches["p@core::blind"]
@@ -201,6 +206,7 @@ class TestDrawing:
             assert drawing and drawing == ws.render("CL_Hola", format, 120), format
         assert len(set(drawn.values())) == 5
 
+    @pytest.mark.verifies("VER-00226-2")
     def test_a_format_a_diagram_has_no_writer_for_raises_not_implemented(self, hola):
         # the engine's NotImplemented, as Workspace.render raises it (DS-398), never a text drawing instead (DS-453)
         with pytest.raises(driftspec.NotImplemented) as raised:

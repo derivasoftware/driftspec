@@ -1,3 +1,4 @@
+// @verifies VER-00069-4
 #include <gtest/gtest.h>
 
 #include <chrono>
@@ -125,11 +126,13 @@ TEST(TestOpenBoxesBehaviour, ABehaviourThatCrossesBoxesIsAnEdgeOfTheClosedDrawin
   EXPECT_TRUE(reached);  // no type says it: only the sequence of shell::buy calls till::main
 }
 
+// @verifies VER-00037-9
 TEST_F(TestOpenBoxes, DepthStarIsEveryLevelAndNeverAnAbort) {
   const auto ir = diagram("SEQ_All");
   EXPECT_FALSE(ir["edges"].empty());
 }
 
+// @verifies VER-00037-9
 TEST_F(TestOpenBoxes, ADepthThatIsNoNumberIsAFindingAndStillDraws) {
   bool found = false;
   for (const auto& f : model.findings()) found = found || (f.code == "W-DIAGRAM-DEPTH" && f.message.find("lots") != std::string::npos);
@@ -137,6 +140,7 @@ TEST_F(TestOpenBoxes, ADepthThatIsNoNumberIsAFindingAndStillDraws) {
   EXPECT_FALSE(diagram("HLD_Bad")["edges"].empty());
 }
 
+// @verifies VER-00132-1
 TEST_F(TestOpenBoxes, APatternThatNamesWhatNothingDeclaresIsAFinding) {
   int found = 0;
   for (const auto& f : model.findings())
@@ -144,6 +148,7 @@ TEST_F(TestOpenBoxes, APatternThatNamesWhatNothingDeclaresIsAFinding) {
   EXPECT_EQ(found, 1);
 }
 
+// @verifies VER-00132-1
 TEST(TestDiagramPatterns, ARequirementDiagramReadsAModulePatternAsAClassDiagramDoes) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
@@ -175,6 +180,7 @@ TEST(TestDiagramPatterns, ARequirementDiagramReadsAModulePatternAsAClassDiagramD
   for (const auto& f : model.findings()) EXPECT_NE(f.code, "W-DIAGRAM-UNDECLARED") << f.message;  // an empty box is no broken name
 }
 
+// @verifies VER-00136-1
 TEST(TestEveryBox, ABoxIsDrawnWithOrWithoutChildren) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
@@ -206,6 +212,7 @@ TEST(TestEveryBox, ABoxIsDrawnWithOrWithoutChildren) {
   EXPECT_EQ(parentOf["shop@warehouse@counter"], "shop@warehouse");  // an interface sits in its box
 }
 
+// @verifies VER-00137-1
 TEST(TestDependencyDrawing, OneDependencyIsDrawnAlikeWithOrWithoutOpenAndADeclaredUseIsDrawn) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
@@ -307,6 +314,7 @@ class TestDepthTooLarge : public ::testing::Test {
   drift::ds::model::Model model{metamodel};
 };
 
+// @verifies VER-00037-9
 TEST_F(TestDepthTooLarge, ADepthTooLargeForAnIntIsTheFindingOfADepthThatIsNoNumber) {
   const auto deep = depthOf("SEQ_Deep");
   const auto lots = depthOf("SEQ_Lots");
@@ -322,6 +330,7 @@ TEST_F(TestDepthTooLarge, ADepthTooLargeForAnIntIsTheFindingOfADepthThatIsNoNumb
   EXPECT_EQ(deep[0].location.line, 12);
 }
 
+// @verifies VER-00037-9
 TEST_F(TestDepthTooLarge, ADepthTooLargeForAnIntDrawsAsADepthThatIsNoNumberAndNeverAnAbort) {
   const drift::ds::render::IrExport ir(model, metamodel);
   std::string deep;
@@ -419,6 +428,7 @@ class TestNeighboursPastTheReach : public TestPastTheReach {
   }
 };
 
+// @verifies VER-00003-8
 TEST_F(TestNeighboursPastTheReach, NeighboursPastTheReachDrawTheReachAndEndPromptly) {
   const Drawn n = draw("CL_N");
   EXPECT_LT(n.ms, 1000);  // it never ended; three classes take a few milliseconds, in a Debug build too
@@ -428,6 +438,7 @@ TEST_F(TestNeighboursPastTheReach, NeighboursPastTheReachDrawTheReachAndEndPromp
   EXPECT_TRUE(neighboursOf("CL_N").empty());  // a number an int holds, however large, is no finding
 }
 
+// @verifies VER-00037-9
 TEST_F(TestNeighboursPastTheReach, NeighboursThatAreNoNumberAreAFindingAtTheDiagramAsADepthIs) {
   const auto lots = neighboursOf("CL_Lots");
   const auto wide = neighboursOf("CL_Wide");
@@ -490,6 +501,7 @@ class TestDepthPastTheReach : public TestPastTheReach {
   }
 };
 
+// @verifies VER-00037-9
 TEST_F(TestDepthPastTheReach, ADepthPastTheCallsDrawsAsEveryLevelAndEndsPromptly) {
   const Drawn huge = draw("SEQ_Huge");
   EXPECT_LT(huge.ms, 1000);

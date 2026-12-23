@@ -1,3 +1,4 @@
+// @verifies VER-00062-3
 #include <gtest/gtest.h>
 
 #include <map>
@@ -42,6 +43,7 @@ class TestValues : public ::testing::Test {
   std::map<std::string, std::vector<std::string>> lines;
 };
 
+// @verifies VER-00028-6
 TEST_F(TestValues, AResultIsAParticipantOfTheMessagesAfterIt) {
   bool called = false;
   for (const auto& r : model.index().all()) {
@@ -50,6 +52,7 @@ TEST_F(TestValues, AResultIsAParticipantOfTheMessagesAfterIt) {
   EXPECT_TRUE(called);
 }
 
+// @verifies VER-00028-6
 TEST_F(TestValues, AResultUsedBeforeItsMessageIsText) {
   // a name used before the message that gives it is no value yet: text, its call unchecked and unsaid (DS-18)
   for (const auto& entry : lines)
@@ -86,8 +89,10 @@ TEST_F(TestValues, TheResultOfAnyOperationMayBeTaken) {
     for (const auto& line : entry.second) EXPECT_EQ(line.find("'gone'"), std::string::npos) << entry.first << " " << line;
 }
 
+// @verifies VER-00028-6
 TEST_F(TestValues, ALocalInsideAFrameIsALocal) { EXPECT_FALSE(reported("W-MSG-UNDECLARED", "spare")); }
 
+// @verifies VER-00037-9
 TEST_F(TestValues, TwoObjectsOfOneTypeAreTwoLifelines) {
   const auto ir = nlohmann::json::parse(drift::ds::test::irJson(drift::ds::render::IrExport(model, metamodel), "diagram:SEQ_Sell"));
   std::vector<std::string> items;
@@ -100,6 +105,7 @@ TEST_F(TestValues, TwoObjectsOfOneTypeAreTwoLifelines) {
 
 /// A call on self inside a method expanded on an object's lifeline (stock: Stock) stays on that lifeline: it is the same
 /// object, never a second lifeline of its class (DS-585).
+// @verifies VER-00037-9
 TEST_F(TestValues, ACallOnSelfInAnExpandedMethodStaysOnItsObjectsLifeline) {
   const auto ir = nlohmann::json::parse(drift::ds::test::irJson(drift::ds::render::IrExport(model, metamodel), "diagram:SEQ_Hold"));
   std::vector<std::string> stocks;
@@ -116,6 +122,7 @@ TEST_F(TestValues, ACallOnSelfInAnExpandedMethodStaysOnItsObjectsLifeline) {
   EXPECT_TRUE(onItself);
 }
 
+// @verifies VER-00037-9
 TEST_F(TestValues, AFrameWithNoMessageIsStillDrawn) {
   const auto ir = nlohmann::json::parse(drift::ds::test::irJson(drift::ds::render::IrExport(model, metamodel), "diagram:SEQ_Sell"));
   bool receipt = false;
@@ -125,6 +132,7 @@ TEST_F(TestValues, AFrameWithNoMessageIsStillDrawn) {
 
 /// A name in a behaviour resolves as the code scopes it: a local hides a member of its name, a method
 /// is no value a message is sent to, and a result named like an attribute is stored in it.
+// @verifies VER-00028-6
 TEST(TestNameScopes, ALocalHidesAMemberOfItsNameAndAResultIsStoredInTheAttributeOfItsName) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};

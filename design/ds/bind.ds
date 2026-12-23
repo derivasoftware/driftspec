@@ -77,8 +77,6 @@ module ds {
       @requirement REQ-00914-1
       title: An integration test confirms a definition's parameters are among its fields in the export, in the order written
       method: test
-      tests:
-        tests/integration/drift/ds/exporter/test_export_of_a_design.cpp::TestExportOfADesign.ADefinitionsParametersAreAmongItsFields
     }
 
     // ---- what the binder is, as requirements and the rules that hold them (DS-365) ---------------------------
@@ -98,10 +96,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of ds binds each construct through a binder of its own reached through INodeBinder, and is told when the binder holds a concrete binder or one binder knows another
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheBinderHoldingAConcreteBinderIsTold
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ABinderThatKnowsAnotherIsTold
       }
     }
 
@@ -120,9 +114,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of ds writes into the model through the bind context, and is told when a binder holds the model
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ABinderThatHoldsTheModelIsTold
       }
     }
 
@@ -142,9 +133,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of the binder holds no function of the module, and is told when one is written
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheBinderIsTold
       }
     }
 

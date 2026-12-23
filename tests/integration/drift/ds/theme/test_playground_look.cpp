@@ -1,3 +1,4 @@
+// @verifies VER-00382-1
 #include <gtest/gtest.h>
 
 #include <map>
@@ -49,6 +50,7 @@ TEST(TestDrawnAsThePlayground, EachDrawingTokenIsThePlaygroundsColour) {
 
 // The viewer's colours are driftcore's to write (viewer::ViewerPalette, DS-1186); ds holds them to the playground's,
 // role for role, light and dark (REQ-00333-1): a playground colour changed without driftcore's fails here.
+// @verifies VER-00383-1
 TEST(TestViewedAsThePlayground, EachViewerTokenIsThePlaygroundsColour) {
   const drift::ds::render::Look look;
   const drift::core::theme::Theme& theme = look.theme();

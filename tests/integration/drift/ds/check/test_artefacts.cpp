@@ -1,3 +1,4 @@
+// @verifies VER-00033-1
 #include <gtest/gtest.h>
 
 #include <map>
@@ -46,6 +47,10 @@ class TestArtefacts : public ::testing::Test {
   }
 };
 
+// @verifies VER-00048-1
+// @verifies VER-00056-1
+// @verifies VER-00130-1
+// @verifies VER-00140-4
 TEST_F(TestArtefacts, TheOracleFindingsAndNothingElse) {
   EXPECT_EQ(byCode["W-REQ-NO-VERIFICATION"], 1);  // SREQ-00002-1
   EXPECT_EQ(byCode["W-REVISION-DRIFT"], 1);       // REQ-00002-1 -> SREQ-00001-1
@@ -63,6 +68,8 @@ TEST_F(TestArtefacts, TheOracleFindingsAndNothingElse) {
   EXPECT_EQ(covered["W-CST-NO-VERIFICATION"], 1);
 }
 
+// @verifies VER-00032-2
+// @verifies VER-00046-1
 TEST_F(TestArtefacts, TheRevisionIsPartOfTheIdentityAndLinksNameIt) {
   ASSERT_NE(model.find("SREQ-00001-2"), nullptr);
   EXPECT_EQ(model.find("SREQ-00001"), nullptr);
@@ -85,6 +92,7 @@ TEST_F(TestArtefacts, LevelByPlacementAndNestingGivesTheRelation) {
   EXPECT_NE(relation("constrained-by", "workshop@repairs::Bench", "CST-00002-1"), nullptr);
 }
 
+// @verifies VER-00034-1
 TEST_F(TestArtefacts, FieldsAsDecided) {
   EXPECT_EQ(field("SREQ-00003-1", "title"), "The workshop shall tell the rider the price before it starts");  // one-line form
   EXPECT_EQ(field("SREQ-00003-1", "status"), "");                                                             // draft by absence
@@ -105,6 +113,7 @@ TEST_F(TestArtefacts, TheSeparateFileIsTheNormalPlace) {
 
 // a requirement another notation declares (argos's YAML) is linked by the id it is declared with: the expected node
 // keeps the revision the link names, so REQ-00068-2 is not read as REQ-00068 (DS-985)
+// @verifies VER-00923-1
 TEST(TestArtefactsAlone, ALinkToARequirementNobodyDeclaresKeepsItsRevision) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
@@ -138,6 +147,7 @@ TEST(TestArtefactsAlone, ALinkToARequirementNobodyDeclaresKeepsItsRevision) {
 
 // the revision is part of the id (REQ-00043-1) for an artefact nobody declares too: links to two of its revisions are
 // two expected nodes, each said once (DS-985)
+// @verifies VER-00923-1
 TEST(TestArtefactsAlone, TwoRevisionsOfOneArtefactNobodyDeclaresAreTwoNodes) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};

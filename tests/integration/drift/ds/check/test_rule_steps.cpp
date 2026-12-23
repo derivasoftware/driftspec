@@ -18,6 +18,7 @@ namespace {
 constexpr std::size_t kPerEntity = 250;
 
 /// Deciding the rules of DriftSpec's own design takes a bounded number of steps: a count, the same on every machine.
+// @verifies VER-00719-1
 TEST(TestRuleSteps, DecidingTheRulesOfDriftspecsDesignTakesAtMostItsBudgetOfSteps) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};

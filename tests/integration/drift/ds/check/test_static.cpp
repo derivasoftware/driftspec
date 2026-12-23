@@ -49,6 +49,9 @@ class TestStatic : public ::testing::Test {
   }
 };
 
+// @verifies VER-00048-1
+// @verifies VER-00051-1
+// @verifies VER-00187-1
 TEST_F(TestStatic, TheOracleFindingsAndNothingElse) {
   EXPECT_EQ(byCode["E-TEMPLATE-BOUND"], 1);
   EXPECT_EQ(byCode["E-MODIFIER-CONFLICT"], 1);
@@ -58,6 +61,7 @@ TEST_F(TestStatic, TheOracleFindingsAndNothingElse) {
   EXPECT_EQ(model.findings().size(), 5u);  // Cache, Requirement and std:: nobody designs: text, no finding
 }
 
+// @verifies VER-00018-3
 TEST_F(TestStatic, ANameNobodyDesignsIsTextAndRelatesNothing) {
   // std::string, std::vector, Cache and Requirement are named and declared nowhere: no entity, no relation (DS-18)
   for (const char* id : {"ds@ds::Cache", "ds@std::vector<1>", "ds@ds::Requirement", "ds@std::string"})
@@ -67,6 +71,8 @@ TEST_F(TestStatic, ANameNobodyDesignsIsTextAndRelatesNothing) {
   EXPECT_NE(relation("owns", "ds@ds::Index::requirements", "ds@ds::Repository<1>"), nullptr);  // only what is designed relates
 }
 
+// @verifies VER-00034-1
+// @verifies VER-00141-1
 TEST_F(TestStatic, ConstraintsAreArtefactsInBothForms) {
   // the revision is part of the identity: DS-C-0001-0, DS-C-0002-1
   EXPECT_EQ(field("DS-C-0001-0", "title"), "The diagnostics core shall not depend on any I/O library");
@@ -78,6 +84,7 @@ TEST_F(TestStatic, ConstraintsAreArtefactsInBothForms) {
   EXPECT_NE(relation("constrained-by", "ds@ds::Model", "DS-C-0001-0"), nullptr);  // a pinned link
 }
 
+// @verifies VER-00141-1
 TEST(TestNesting, NestingAnArtefactInADesignEntityIsAnnotatingIt) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
@@ -115,11 +122,13 @@ TEST(TestNesting, NestingAnArtefactInADesignEntityIsAnnotatingIt) {
   EXPECT_TRUE(has("about", "REQ-00002-1", "shop@store"));  // in a box it still gives its level
 }
 
+// @verifies VER-00025-3
 TEST_F(TestStatic, NotesLiveInMemberBodies) {
   EXPECT_EQ(field("ds@ds::ScopedCheck::run", "note"), "walks the scopes and delegates each one to runScope");
   EXPECT_EQ(field("ds@ds::ScopedCheck::run", "contract.0"), "");  // no prose contract: what holds is a rule (DS-94)
 }
 
+// @verifies VER-00024-2
 TEST_F(TestStatic, AbstractAndValueAreDerived) {
   EXPECT_EQ(field("ds@ds::Check", "stereotypes"), "abstract");  // every method abstract: still an abstract class (DS-301)
   EXPECT_EQ(field("ds@ds::ScopedCheck", "stereotypes"), "abstract");
@@ -128,6 +137,8 @@ TEST_F(TestStatic, AbstractAndValueAreDerived) {
   EXPECT_EQ(field("ds@ds::Finding", "stereotypes"), "value, equatable, hashable");
 }
 
+// @verifies VER-00022-3
+// @verifies VER-00053-1
 TEST_F(TestStatic, EnumsAndTemplatesHaveIdentities) {
   EXPECT_EQ(field("ds@ds::Severity", "values"), "Error, Warning, Info");
   EXPECT_EQ(field("ds@ds::Repository<1>", "params"), "T");
@@ -137,6 +148,7 @@ TEST_F(TestStatic, EnumsAndTemplatesHaveIdentities) {
   EXPECT_NE(relation("owns", "ds@ds::Index::relations", "ds@ds::Relation"), nullptr);  // every designed name of the type, owned
 }
 
+// @verifies VER-00021-4
 TEST_F(TestStatic, OwnershipAndMultiplicityComeFromTheAttribute) {
   const auto* location = relation("owns", "ds@ds::Finding::location", "ds@ds::Location");
   ASSERT_NE(location, nullptr);
@@ -155,6 +167,7 @@ TEST_F(TestStatic, OwnershipAndMultiplicityComeFromTheAttribute) {
   EXPECT_FALSE(model.find("ds@ds::Finding::location")->has("many"));
 }
 
+// @verifies VER-00023-1
 TEST_F(TestStatic, OperatorsAreDeclaredInTheHeaderAndRefinedInTheBody) {
   EXPECT_EQ(field("ds@ds::Vector", "operators"), "==, +, *, []");
   ASSERT_NE(model.find("ds@ds::Vector::operator+"), nullptr);
@@ -164,6 +177,8 @@ TEST_F(TestStatic, OperatorsAreDeclaredInTheHeaderAndRefinedInTheBody) {
   EXPECT_TRUE(model.find("ds@ds::Vector::Vector")->has("constructor"));
 }
 
+// @verifies VER-00017-2
+// @verifies VER-00186-2
 TEST_F(TestStatic, CrossModuleReferencesResolveByTheModuleOrByThePackage) {
   const auto* model_ = relation("refs", "ds@lsp::Publisher::model", "ds@ds::Model");
   ASSERT_NE(model_, nullptr);
@@ -173,6 +188,8 @@ TEST_F(TestStatic, CrossModuleReferencesResolveByTheModuleOrByThePackage) {
   EXPECT_EQ(model.find("ds@lsp::Finding"), nullptr);
 }
 
+// @verifies VER-00019-2
+// @verifies VER-00053-1
 TEST_F(TestStatic, DefaultsAndModifiersAreKept) {
   EXPECT_EQ(field("ds@ds::Location::column", "default"), "0");
   EXPECT_TRUE(model.find("ds@ds::Stack<1>::of")->has("static"));

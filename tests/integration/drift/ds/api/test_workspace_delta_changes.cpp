@@ -1,3 +1,4 @@
+// @verifies VER-01541-1
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -76,6 +77,7 @@ TEST_F(TestWorkspaceDeltaChanges, MarksEachEntityOnceWithWhatHappenedToIt) {
 
 /// Only the approved requirement reworded under its revision is stale: not the draft, not the revised one, not the
 /// verification that followed it to its next revision (REQ-01542-1).
+// @verifies VER-01543-1
 TEST_F(TestWorkspaceDeltaChanges, FindsTheApprovedArtefactChangedUnderItsRevision) {
   const nlohmann::json doc = changes();
   ASSERT_EQ(doc["findings"].size(), 1U) << doc["findings"].dump(1);
@@ -86,6 +88,7 @@ TEST_F(TestWorkspaceDeltaChanges, FindsTheApprovedArtefactChangedUnderItsRevisio
 
 /// An approved verification whose list of tests goes, its tests citing it instead, says what it said: its list changed,
 /// and it is not stale (REQ-01542-1).
+// @verifies VER-01543-1
 TEST_F(TestWorkspaceDeltaChanges, AnApprovedVerificationMayLoseItsListOfTestsUnderItsRevision) {
   const auto version = [this](const std::string& tests) {
     return drift::ds::api::Workspace::madeFor(

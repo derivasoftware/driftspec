@@ -1,3 +1,4 @@
+// @verifies VER-00003-8
 #include <gtest/gtest.h>
 
 #include <memory>
@@ -147,6 +148,7 @@ TEST_F(TestFilters, EachFormOfAPatternTakesWhatItNamesInAClassDiagram) {
   EXPECT_EQ(of("CL_Prefix"), (Ids{"p@m", "p@m::Item", "p@o", "p@o::Old"}));
 }
 
+// @verifies VER-00037-9
 TEST_F(TestFilters, ANumberTooLargeForAnIntIsReadAsNoNumberAndNeverAnAbort) {  // DS-337: std::stoi threw out_of_range
   load(std::string(shop()) + "diagram SEQ_Deep {\n  kind: sequence\n  include: shop@till::Till::sell\n  depth: 99999999999\n}\n" +
        "diagram SEQ_Lots {\n  kind: sequence\n  include: shop@till::Till::sell\n  depth: lots\n}\n" +

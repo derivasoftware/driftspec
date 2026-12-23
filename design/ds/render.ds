@@ -53,10 +53,6 @@ module ds {
         status: approved
         title: Integration tests confirm a drawing is the same by a relative and an absolute path and names its files from the workspace, and the command line's page is the engine's made over the same folder
         method: test
-        tests:
-          tests/integration/drift/ds/app/test_exit_codes.cpp::ExitCodes.ADrawingNamesItsFilesFromTheWorkspace
-          tests/integration/drift/ds/app/test_render_page.cpp::TestRenderPage.TheCommandLinesPageIsTheEnginesWithTheWalkthroughsCardsOnlyWhenThereAreWalkthroughs
-          tests/integration/drift/ds/app/test_render_page.cpp::TestRenderPage.ThePageFramedOnADiagramIsTheEnginesFramedOnWhatItShows
       }
     }
 
@@ -75,8 +71,6 @@ module ds {
         status: approved
         title: Integration tests confirm ds render says on stderr that a drawing is empty, ends well, and says nothing of one that draws
         method: test
-        tests:
-          tests/integration/drift/ds/app/test_exit_codes.cpp::ExitCodes.AnEmptyDrawingSaysSoAndEndsWell
       }
     }
 
@@ -104,16 +98,6 @@ module ds {
       @requirement REQ-00006-1
       title: Unit tests cover the class, requirement and sequence projections of the corpora
       method: test
-      tests:
-        tests/integration/drift/ds/render/test_irexport.cpp::TestIrExport.ListsTheDeclaredDiagrams
-        tests/integration/drift/ds/render/test_irexport.cpp::TestIrExport.IncludeSelectsAndTheModuleBecomesAContainer
-        tests/integration/drift/ds/render/test_irexport.cpp::TestIrExport.DerivedStereotypesAndMembersArePrinted
-        tests/integration/drift/ds/render/test_irexport.cpp::TestIrExport.EdgesAreLiftedFromMembersToClasses
-        tests/integration/drift/ds/render/test_irexport.cpp::TestIrExport.TheDiagramReadsARelationAsTheViewerDoes
-        tests/integration/drift/ds/render/test_irexport.cpp::TestIrExport.AnEnumIsAValueSoItIsAssociatedNotOwned
-        tests/integration/drift/ds/render/test_requirements_view.cpp::TestRequirementsView.TheUmbrellaOfARequirement
-        tests/integration/drift/ds/render/test_requirements_view.cpp::TestRequirementsView.ThePackageTreeWithoutDesign
-        tests/integration/drift/ds/render/test_requirements_view.cpp::TestRequirementsView.AClassDiagramHangsItsArtefactsAsANote
     }
 
     verification VER-00007-3 {
@@ -121,23 +105,6 @@ module ds {
       @requirement REQ-00007-1
       title: Unit tests cover placement, routing, wrapping, the lanes a gap keeps and the determinism of both drawings
       method: test
-      tests:
-        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.EveryNodeIsPlacedAndNoTwoLeavesOverlap
-        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.ChildrenSitInsideTheirContainer
-        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.BasesAreDrawnAboveSubtypesAndWholesAboveParts
-        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.EveryEdgeBetweenPlacedNodesGetsAnOrthogonalRoute
-        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.LongEdgesStepAroundTheNodesTheyCross
-        tests/integration/drift/ds/render/test_layout.cpp::TestLayoutLanes.AStraightLongEdgeReservesNoLaneRow
-        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.ParallelRelationsAreBundledWithTheirLabelsStacked
-        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.TheSvgIsDeterministicAndCarriesStableIds
-        tests/integration/drift/ds/render/test_layout.cpp::TestSequenceSvg.DrawsLifelinesRowsFramesAndTheCaller
-        tests/integration/drift/ds/render/test_layout.cpp::TestSequenceSvg.CarriesLinksSpansLocationsAndTheScript
-        tests/integration/drift/ds/render/test_layout.cpp::TestSequenceSvg.IsDeterministic
-        tests/integration/drift/ds/render/test_text.cpp::TestText.DrawsEveryBoxWithItsNameAndMembers
-        tests/integration/drift/ds/render/test_text.cpp::TestText.IsDeterministicAndPlainWithoutColor
-        tests/integration/drift/ds/render/test_layout.cpp::TestLayout.TheSvgCarriesNoStyleForTheOldDiffMark
-        tests/integration/drift/ds/render/test_text.cpp::TestText.BoxesDoNotCollideOnTheGrid
-        tests/integration/drift/ds/render/test_text.cpp::TestText.FramesOpeningAtTheSameMessageStackTheirHeaders
     }
 
     // ---- the IR: what a diagram prints, in the plantuml family's vocabulary ----
@@ -159,9 +126,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of ds keeps it, and is told when a function of render is written
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfRenderIsTold
       }
     }
 
@@ -181,9 +145,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of ds keeps it, and is told when the tour or the export holds a projector
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AProjectorHeldByAnotherClassOfRenderIsTold
       }
     }
 
@@ -203,9 +164,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of ds keeps it, and is told when a drawing knows the model, the query or the axis
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ADrawingThatKnowsTheModelIsTold
       }
     }
 
@@ -226,9 +184,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of ds keeps it, and is told when a drawing holds what places
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ADrawingThatPlacesIsTold
       }
     }
 
@@ -247,9 +202,6 @@ module ds {
         status: approved
         title: Integration tests confirm an interface's operation and a class's method are drawn with what they fail with
         method: test
-        tests:
-          tests/integration/drift/ds/render/test_operation_fails.cpp::TestOperationFails.AnInterfacesOperationSaysWhatItFailsWith
-          tests/integration/drift/ds/render/test_operation_fails.cpp::TestOperationFails.AMethodSaysWhatItFailsWithAndFailsNothingSaysNothing
       }
     }
 

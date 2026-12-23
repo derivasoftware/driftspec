@@ -1,3 +1,4 @@
+// @verifies VER-00115-2
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -93,6 +94,7 @@ TEST_F(TestSceneFormatsOfADesign, ThePageOfTheDesignIsAFrameCarryingItWholeWhenA
 /// through render (DS-398, DS-458, DS-474).
 class TestDiagramFormatsOfADesign : public TestFormatsOfADesign {};
 
+// @verifies VER-00116-2
 TEST_F(TestDiagramFormatsOfADesign, EveryFormatFoundByItsNameDrawsTheDiagramTheDesignDeclares) {
   // the pages and the tables alone are writers: the drawings are see-design's (DS-474, DS-195)
   ASSERT_EQ(drift::ds::format::FormatFactory::scene().size(), 4u);
@@ -109,6 +111,7 @@ TEST_F(TestDiagramFormatsOfADesign, EveryFormatFoundByItsNameDrawsTheDiagramTheD
   EXPECT_EQ(drawn.size(), 5u);  // five documents, none of them another's
 }
 
+// @verifies VER-00116-2
 TEST_F(TestDiagramFormatsOfADesign, EachDrawingFormatDrawsTheSameDiagramItsIrDescribes) {
   const std::string text = drift::ds::api::Api(metamodel).render(files, "CL_Hola", "ir", 0);
   const auto ir = nlohmann::json::parse(text);
@@ -127,6 +130,7 @@ TEST_F(TestDiagramFormatsOfADesign, EachDrawingFormatDrawsTheSameDiagramItsIrDes
 /// technology named: text or JSON (DS-399).
 class TestTextFormatsOfADesign : public TestFormatsOfADesign {};
 
+// @verifies VER-00117-3
 TEST_F(TestTextFormatsOfADesign, TheAnswersOfAQueryAreWrittenAsTextOrJsonByName) {
   const auto answers = drift::ds::query::Query(model, metamodel).ask("entities", "hola@core");
   ASSERT_FALSE(answers.empty());
@@ -143,6 +147,7 @@ TEST_F(TestTextFormatsOfADesign, TheAnswersOfAQueryAreWrittenAsTextOrJsonByName)
   for (const auto& a : answers) EXPECT_NE(written.find(a.kind + "  " + a.id), std::string::npos) << a.id;
 }
 
+// @verifies VER-00117-3
 TEST_F(TestTextFormatsOfADesign, TheReportOfTheCheckIsBuiltOnceAndReadsTheSameAsTextAndAsJson) {
   const drift::ds::check::Report report = drift::ds::check::Report::of(model, metamodel);
   EXPECT_GT(report.entities, 0);

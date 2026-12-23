@@ -1,3 +1,4 @@
+// @verifies VER-00710-1
 #include <gtest/gtest.h>
 
 #include <stdexcept>
@@ -78,6 +79,7 @@ TEST_F(TestFactsIds, IdsSortAsTheNamesDo) {  // CST-00710-1
   EXPECT_FALSE(facts.same(facts.ofKind("class")[0], facts.ofKind("class")[1]));
 }
 
+// @verifies VER-00711-1
 TEST_F(TestFactsIds, ARelationIsAnsweredFromEitherEndAsStated) {  // REQ-00711-1
   Facts facts(model, metamodel);
   facts.index();
@@ -85,6 +87,7 @@ TEST_F(TestFactsIds, ARelationIsAnsweredFromEitherEndAsStated) {  // REQ-00711-1
   EXPECT_EQ(sources(facts, b), (Names{z, a}));
 }
 
+// @verifies VER-00715-1
 TEST_F(TestFactsIds, ARelationWalkedFromNeitherEndComesBySourceInNameOrder) {  // REQ-00715-1
   Facts facts(model, metamodel);
   facts.index();
@@ -94,6 +97,7 @@ TEST_F(TestFactsIds, ARelationWalkedFromNeitherEndComesBySourceInNameOrder) {  /
   EXPECT_EQ(met, 1);  // a visit that returns false is the last
 }
 
+// @verifies VER-00714-1
 TEST_F(TestFactsIds, TheHolderOfWhatTwoBoxesHoldIsTheIndexsAnswer) {  // REQ-00714-1
   declare(Kind::Module, "p@a", "p");
   declare(Kind::Module, "p@z", "p");
@@ -110,6 +114,7 @@ TEST_F(TestFactsIds, TheHolderOfWhatTwoBoxesHoldIsTheIndexsAnswer) {  // REQ-007
   }
 }
 
+// @verifies VER-00712-1
 TEST_F(TestFactsIds, OnlyADeclaredEntityIsOfItsKind) {  // REQ-00712-1
   declare(Kind::Class, "p@m::Expected", "p@m", true);
   inherits(a, "p@m::Nobody");
@@ -120,6 +125,7 @@ TEST_F(TestFactsIds, OnlyADeclaredEntityIsOfItsKind) {  // REQ-00712-1
   for (const std::string id : {"p@m::Expected", "p@m::Nobody", "nothing"}) EXPECT_FALSE(facts.isOfKind(id, "class")) << id;
 }
 
+// @verifies VER-00713-1
 TEST_F(TestFactsIds, AnEndNoEntityDeclaresTakesItsPlaceAmongTheNames) {  // REQ-00713-1
   const std::string first = "a-first", aa = "p@m::AA";
   inherits(a, aa);
@@ -143,6 +149,7 @@ TEST_F(TestFactsIds, ANameMetManyTimesIsKeptOnce) {  // CST-00710-1
   EXPECT_EQ(facts.idOf(&other) + 1, facts.idOf(&z));
 }
 
+// @verifies VER-00716-1
 TEST_F(TestFactsIds, TheFactsAreReadOnceAndTheirNamesStay) {  // CST-00716-1
   Facts facts(model, metamodel);
   facts.index();
@@ -156,6 +163,7 @@ TEST_F(TestFactsIds, TheFactsAreReadOnceAndTheirNamesStay) {  // CST-00716-1
   EXPECT_THROW(empty.index(), std::logic_error);
 }
 
+// @verifies VER-00717-1
 TEST_F(TestFactsIds, ABoxCountsWhatItHoldsAtAnyDepth) {  // REQ-00717-1
   declare(Kind::Module, "p@n", "p");
   Facts facts(model, metamodel);
@@ -166,6 +174,7 @@ TEST_F(TestFactsIds, ABoxCountsWhatItHoldsAtAnyDepth) {  // REQ-00717-1
   for (const std::string& id : {a, n, nothing}) EXPECT_EQ(facts.heldCount(&id), 0u) << id;
 }
 
+// @verifies VER-00717-1
 TEST_F(TestFactsIds, WhatTwoBoxesHoldIsWalkedFromBothAndALoopOfBoxesEndsTheCount) {  // REQ-00717-1
   declare(Kind::Module, "p@n", "p");
   model.relate({"contains", "p@n", a, {}, ""});
@@ -193,6 +202,7 @@ TEST_F(TestFactsIds, WhatTwoBoxesHoldIsWalkedFromBothAndALoopOfBoxesEndsTheCount
 
 /// The small box is walked first: the answers come in the order the box holds them, where the wider relation's pairs
 /// would come by name (REQ-00718-1).
+// @verifies VER-00718-1
 TEST_F(TestFactsIds, AKnownBoxSmallerThanARelationIsWalkedFirst) {
   for (int i = 0; i < 9; ++i) {
     declare(Kind::Class, "p@w" + std::to_string(i), "p");
@@ -225,6 +235,7 @@ TEST_F(TestFactsIds, AKnownBoxSmallerThanARelationIsWalkedFirst) {
   EXPECT_EQ(found, (Names{z, z, a}));  // as the module holds them; the pairs would come a first
 }
 
+// @verifies VER-00726-1
 TEST_F(TestFactsIds, ATupleOfADefinitionIsKeptOnceAsTheFactsOwnNames) {  // REQ-00726-1
   Facts facts(model, metamodel);
   facts.index();
@@ -240,6 +251,7 @@ TEST_F(TestFactsIds, ATupleOfADefinitionIsKeptOnceAsTheFactsOwnNames) {  // REQ-
   EXPECT_NE(held.row(1)[0], &other);                    // nor the caller's text, which may go
 }
 
+// @verifies VER-00727-1
 TEST_F(TestFactsIds, TheTuplesOfADefinitionComeInTheOrderOfTheNames) {  // REQ-00727-1
   Facts facts(model, metamodel);
   facts.index();

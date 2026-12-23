@@ -1,3 +1,4 @@
+// @verifies VER-00145-1
 #include <gtest/gtest.h>
 
 #include <map>
@@ -123,23 +124,27 @@ TEST_F(TestCutSequences, ASequenceTakesTheCutOfTheBoxesDrawnAndStandsOnIt) {
   for (const auto& id : participants(ir)) EXPECT_EQ(filter->select(model).count(id), 1U) << id;  // each is a box of that drawing
 }
 
+// @verifies VER-00146-1
 TEST_F(TestCutSequences, UnfoldAloneFoldsEveryOtherCall) {
   EXPECT_EQ(calls(diagram("SEQ_AsWritten")), (Labels{"buy(item: string)", "Desk::sell(item)"}));  // unfold: with nothing after it
   EXPECT_EQ(calls(diagram("SEQ_UnfoldSales")), (Labels{"buy(item: string)", "Desk::sell(item)", "take(item)", "Till::charge(price)",
                                                        "pay(amount)"}));  // not what the warehouse does
 }
 
+// @verifies VER-00146-1
 TEST_F(TestCutSequences, FoldStopsAtWhatItNamesAndEveryOtherCallIsFollowed) {
   EXPECT_EQ(calls(diagram("SEQ_FoldSupply")), (Labels{"buy(item: string)", "Desk::sell(item)", "take(item)", "Shelf::pick(item)",
                                                       "Buyer::reorder(item)", "Till::charge(price)", "pay(amount)"}));  // no pay(cost)
 }
 
+// @verifies VER-00146-1
 TEST_F(TestCutSequences, UnfoldGoesThroughWhatFoldFolds) {
   // fold: shop@sales, unfold: shop@sales@desk: the desk is followed, the till is not
   EXPECT_EQ(calls(diagram("SEQ_Through")), (Labels{"buy(item: string)", "Desk::sell(item)", "take(item)", "Shelf::pick(item)",
                                                    "Buyer::reorder(item)", "pay(cost)", "Till::charge(price)"}));
 }
 
+// @verifies VER-00146-1
 TEST_F(TestCutSequences, DepthIsTheUniformCaseOnACutToo) {
   EXPECT_EQ(calls(diagram("SEQ_OneLevel")), (Labels{"buy(item: string)", "Desk::sell(item)", "take(item)", "Till::charge(price)"}));
 }
@@ -152,11 +157,13 @@ TEST_F(TestCutSequences, TheQueryShowsWhoTakesPartOnTheCut) {
   }
 }
 
+// @verifies VER-00146-1
 TEST_F(TestCutSequences, ACallPatternThatNamesNothingAndTheRetiredLevelAreReported) {
   EXPECT_EQ(findings("W-DIAGRAM-UNDECLARED", "SEQ_Cellar unfolds shop@cellar"), 1);
   EXPECT_EQ(findings("W-FIELD-UNKNOWN", "SEQ_Level"), 1);  // level: module is written close: module
 }
 
+// @verifies VER-00147-1
 TEST_F(TestCutSequences, WhatAnswersToARequirementIsTheBoxThatStandsForIt) {
   const auto classes = diagram("REQ_Classes");
   const auto modules = diagram("REQ_Modules");  // close: module

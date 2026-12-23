@@ -1,3 +1,4 @@
+// @verifies VER-00038-1
 #include <gtest/gtest.h>
 
 #include <nlohmann/json.hpp>
@@ -40,6 +41,8 @@ class TestRequirementsView : public ::testing::Test {
   }
 };
 
+// @verifies VER-00006-2
+// @verifies VER-00038-1
 TEST_F(TestRequirementsView, TheUmbrellaOfARequirement) {
   const auto doc = diagram("REQ_Safety");
   EXPECT_EQ(count(doc, "classifier", "requirement"), 5);   // SREQ-00001-2 and the four that refine it (drift included)
@@ -58,6 +61,8 @@ TEST_F(TestRequirementsView, TheUmbrellaOfARequirement) {
   EXPECT_TRUE(statusInStereotype);
 }
 
+// @verifies VER-00006-2
+// @verifies VER-00057-1
 TEST_F(TestRequirementsView, ThePackageTreeWithoutDesign) {
   const auto doc = diagram("REQ_Workshop");
   EXPECT_EQ(count(doc, "classifier", "class"), 0);  // show: verifications leaves design out
@@ -65,6 +70,7 @@ TEST_F(TestRequirementsView, ThePackageTreeWithoutDesign) {
   EXPECT_GE(count(doc, "classifier", "constraint"), 2);
 }
 
+// @verifies VER-00006-2
 TEST_F(TestRequirementsView, AClassDiagramHangsItsArtefactsAsANote) {
   const auto doc = diagram("CL_Bench");
   bool note = false;
@@ -141,6 +147,7 @@ TEST(TestRequirementsViewOfAUseCase, ADiagramRootedOnAUseCaseDrawsIt) {
   EXPECT_EQ(drawn, std::set<std::string>{"UC-00001-1"});  // drawn as its card
 }
 
+// @verifies VER-00138-1
 TEST(TestRequirementsViewOfAnyAnswer, WhateverAnswersToARequirementIsDrawnAndAMemberThroughItsHolder) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};

@@ -20,6 +20,7 @@ class TestBinder : public ::testing::Test {
   }
 };
 
+// @verifies VER-00044-2
 TEST_F(TestBinder, PackagesQualifyWithAtAndModulesWithColons) {
   bindText("package ds { module lsp { class LspClient { + send(msg: int) -> bool } } }");
   EXPECT_NE(model.find("ds@lsp::LspClient"), nullptr);
@@ -27,6 +28,9 @@ TEST_F(TestBinder, PackagesQualifyWithAtAndModulesWithColons) {
   EXPECT_EQ(model.find("ds@ds::lsp::LspClient"), nullptr);
 }
 
+// @verifies VER-00017-2
+// @verifies VER-00042-2
+// @verifies VER-00052-1
 TEST_F(TestBinder, ModulesCanBeReopenedAcrossFilesButClassesCannot) {
   drift::ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds", "package ds { module m { class A { } } }"));
@@ -49,6 +53,7 @@ TEST_F(TestBinder, ModulesCanBeReopenedAcrossFilesButClassesCannot) {
   EXPECT_EQ(contains("ds@inner", "ds@inner@n"), 1);
 }
 
+// @verifies VER-00033-1
 TEST_F(TestBinder, NestingGivesTheRelation) {
   // a field value runs to the end of its line, so closing braces take their own line
   bindText("package ds {\n requirement R-1 {\n title: t\n verification V-1 {\n test: x\n }\n }\n}\n");
@@ -59,6 +64,7 @@ TEST_F(TestBinder, NestingGivesTheRelation) {
   EXPECT_EQ(model.find("R-1")->fields.at("title"), "t");
 }
 
+// @verifies VER-00130-1
 TEST_F(TestBinder, AnAnnotationWordTheLanguageDoesNotKnowIsReportedAndKept) {
   bindText("package ds {\n  module m {\n    class C {\n      @requirment R-1\n      @requirement R-1\n    }\n  }\n}\n");
   ASSERT_EQ(model.findings().size(), 1u);

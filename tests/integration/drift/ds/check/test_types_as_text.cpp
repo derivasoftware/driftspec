@@ -1,3 +1,5 @@
+// @verifies VER-00186-2
+// @verifies VER-00430-1
 #include <gtest/gtest.h>
 
 #include <string>
@@ -41,6 +43,8 @@ class TestTypesAsText : public ::testing::Test {
   }
 };
 
+// @verifies VER-00018-3
+// @verifies VER-00019-2
 TEST_F(TestTypesAsText, OnlyTheNamesTheDesignDeclaresRelateTheRestIsText) {
   load(
       "package p {\n"
@@ -72,6 +76,8 @@ TEST_F(TestTypesAsText, OnlyTheNamesTheDesignDeclaresRelateTheRestIsText) {
   EXPECT_EQ(model.find("p@m::Holder::go")->params.at(0).name, "*args");
 }
 
+// @verifies VER-00019-2
+// @verifies VER-00021-4
 TEST_F(TestTypesAsText, MultiplicityIsWrittenInFrontOfTheName) {
   load(
       "package p {\n"
@@ -95,6 +101,7 @@ TEST_F(TestTypesAsText, MultiplicityIsWrittenInFrontOfTheName) {
   EXPECT_TRUE(model.findings().empty()) << model.findings().front().message;
 }
 
+// @verifies VER-00187-1
 TEST_F(TestTypesAsText, TwoOwnershipsOrTwoMultiplicitiesAreAConflict) {
   load(
       "package p {\n"
@@ -190,6 +197,7 @@ TEST_F(TestTypesAsText, ABareNameTwoClassesOfThePackageShareWarnsOnceForItsUse) 
   EXPECT_EQ(model.findings().size(), 1U);
 }
 
+// @verifies VER-00021-4
 TEST_F(TestTypesAsText, ADottedNameRelatesAsTheSameNameWithTwoColons) {
   load(
       "package p {\n"
@@ -219,6 +227,7 @@ TEST_F(TestTypesAsText, ADottedNameRelatesAsTheSameNameWithTwoColons) {
   EXPECT_TRUE(model.findings().empty()) << model.findings().front().code << " " << model.findings().front().message;
 }
 
+// @verifies VER-00022-3
 TEST_F(TestTypesAsText, ABaseAndAMethodCarryTheirTemplateArgumentsAsWritten) {
   load(
       "package p {\n"
@@ -246,6 +255,7 @@ TEST_F(TestTypesAsText, ABaseAndAMethodCarryTheirTemplateArgumentsAsWritten) {
   EXPECT_TRUE(model.findings().empty()) << model.findings().front().message;
 }
 
+// @verifies VER-00062-3
 TEST_F(TestTypesAsText, ALiteralDiffersOnlyFromADesignedClass) {
   load(
       "package p {\n"

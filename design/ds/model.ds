@@ -53,9 +53,6 @@ module ds {
       status: draft
       title: Integration tests confirm the metamodel keeps the order of a sequence's, a frame's and a diagram's children only, and marks derived exactly the relations the checker makes
       method: test
-      tests:
-        tests/integration/drift/ds/model/test_kind_categories.cpp::TestKindCategories.OnlyASequenceAFrameAndADiagramKeepTheirChildrenInTheOrderWritten
-        tests/integration/drift/ds/model/test_kind_categories.cpp::TestKindCategories.TheRelationsTheCheckerMakesAreMarkedDerived
     }
   }
 
@@ -77,9 +74,6 @@ module ds {
       status: approved
       title: Integration tests confirm the export and the scene say each kind's category as the metamodel gives it, and the editor finds a line's entity whatever its kind
       method: test
-      tests:
-        tests/integration/drift/ds/model/test_kind_categories.cpp::TestKindCategories.TheExportAndTheSceneSayEachKindsCategoryAsTheMetamodelGivesIt
-        tests/integration/python/test_editor_kinds.py::test_a_line_finds_what_it_is_written_in_whatever_its_kind
     }
   }
 
@@ -93,8 +87,6 @@ module ds {
       status: approved
       title: An integration test confirms every check names the entity its finding is about, and one about a file or a word names none
       method: test
-      tests:
-        tests/integration/drift/ds/check/test_finding_subject.cpp::TestFindingSubjects.EveryCheckNamesTheEntityItsFindingIsAbout
     }
 
     requirement REQ-00240-1 {
@@ -117,10 +109,6 @@ module ds {
         status: approved
         title: Integration tests confirm a rule's findings, a breach included, name the rule, a finding about a file names none, and the report and the export write the subject only when there is one
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_finding_subject.cpp::TestFindingSubject.ARulesFindingsNameTheRuleABreachIncluded
-          tests/integration/drift/ds/check/test_finding_subject.cpp::TestFindingSubject.AFindingAboutAFileNamesNoneAndTheKeyIsLeftOut
-          tests/integration/drift/ds/check/test_finding_subject.cpp::TestFindingSubject.TheExportWritesTheSubjectAsTheReportDoes
       }
     }
 
@@ -140,8 +128,6 @@ module ds {
         status: approved
         title: An integration test confirms the model finds the entity it keeps by identity, one just declared included, and none for an identity it does not keep
         method: test
-        tests:
-          tests/integration/drift/ds/model/test_model_by_identity.cpp::TestModelByIdentity.FindsAnEntityByItsIdentityOneJustDeclaredIncluded
       }
     }
 
@@ -160,8 +146,6 @@ module ds {
         status: approved
         title: An integration test confirms a renamed entity is found under its new identity only
         method: test
-        tests:
-          tests/integration/drift/ds/model/test_model_by_identity.cpp::TestModelByIdentity.ARenamedEntityIsFoundUnderItsNewIdentityOnly
       }
     }
 
@@ -179,8 +163,6 @@ module ds {
         status: approved
         title: An integration test confirms a copy of the model answers by identity with its own entities
         method: test
-        tests:
-          tests/integration/drift/ds/model/test_model_by_identity.cpp::TestModelByIdentity.ACopyOfTheModelAnswersWithItsOwnEntities
       }
     }
 
@@ -204,8 +186,6 @@ module ds {
       status: approved
       title: An integration test confirms entities declared in any order are read in the order of their identities
       method: test
-      tests:
-        tests/integration/drift/ds/model/test_model_by_identity.cpp::TestModelByIdentity.EntitiesAreReadInTheOrderOfTheirIdentities
     }
 
     // DS-726: what the model is handed, it keeps
@@ -226,9 +206,6 @@ module ds {
         status: approved
         title: Integration tests count the allocations of relating and declaring a thousand values handed over and given as copies, and confirm a value handed over is kept without the copy's
         method: test
-        tests:
-          tests/integration/drift/ds/model/handover/test_handover.cpp::TestHandover.ARelationHandedOverIsKeptUncopied
-          tests/integration/drift/ds/model/handover/test_handover.cpp::TestHandover.AnEntityHandedOverIsKeptUncopied
       }
     }
 
@@ -247,9 +224,6 @@ module ds {
         status: approved
         title: Integration tests confirm it against a pass over the entities, on DriftSpec's design, every example and every corpus, bound and checked, and after a change
         method: test
-        tests:
-          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.EveryWorkspaceIsAnsweredAsAPassOverItsEntities
-          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.ARenamedEntityAnswersByItsNewNames
       }
     }
 
@@ -270,11 +244,6 @@ module ds {
         status: draft
         title: Integration tests confirm the highest declared revision answers by its number, one only expected left out, and compare every artefact's answer with a pass over the entities on DriftSpec's design, every example and every corpus, bound and checked
         method: test
-        tests:
-          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.EveryWorkspaceIsAnsweredAsAPassOverItsEntities
-          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.AnArtefactIsAnsweredByItsLastDeclaredRevision
-          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.TheHighestRevisionAnswersByItsNumberNotItsText
-          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.ALinkBehindResolvesToTheHighestRevision
       }
     }
 
@@ -292,9 +261,6 @@ module ds {
         status: approved
         title: Integration tests confirm it against a pass over the entities, on DriftSpec's design, every example and every corpus, bound and checked, and after a change
         method: test
-        tests:
-          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.EveryWorkspaceIsAnsweredAsAPassOverItsEntities
-          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.ABehaviourThatTakesAMembersIdentityAnswersInItsPlace
       }
     }
 
@@ -312,8 +278,6 @@ module ds {
         status: approved
         title: Integration tests confirm it against a pass over the entities, on DriftSpec's design, every example and every corpus, bound and checked, and after a change
         method: test
-        tests:
-          tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.ADeclarationLeavesNoTraceOfWhatWasExpected
       }
     }
 
@@ -359,10 +323,6 @@ module ds {
       @requirement REQ-00001-1
       title: Integration tests cover declaring once, a name used before its declaration ending as one declared entity, and the duplicate reported with where the first is
       method: test
-      tests:
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestModelOfADesign.WhatIsNamedBeforeItIsDeclaredIsOneEntityAndNotExpected
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestModelOfADesign.ASecondDeclarationIsReportedWithWhereTheFirstIs
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestModelOfADesign.AnEntityKeepsTheFlagsItWasDeclaredWith
     }
 
     verification VER-00002-2 {
@@ -370,9 +330,6 @@ module ds {
       @requirement REQ-00002-1
       title: Integration tests cover a behaviour renamed onto its subject with its steps and relations, and the rename refused onto a declared identity
       method: test
-      tests:
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestModelOfADesign.ABehaviourWrittenInAnotherModuleIsRenamedOntoItsSubjectWithItsStepsAndRelations
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestModelOfADesign.ARenameOntoADeclaredIdentityIsRefused
     }
 
     // identities, written in one place (DS-124), as three values (DS-184): packages join with @, the
@@ -657,11 +614,6 @@ module ds {
       @requirement REQ-00049-5
       title: Integration tests read one behaviour's tree the same for every reader: messages in the order written, the frame around each step, where a frame opens, an alt's sides and what each names
       method: test
-      tests:
-        tests/integration/drift/ds/model/test_sequence_tree_of_a_design.cpp::TestSequenceTreeOfADesign.TheMessagesComeInTheOrderWrittenAtAnyDepth
-        tests/integration/drift/ds/model/test_sequence_tree_of_a_design.cpp::TestSequenceTreeOfADesign.TheFramesAreTheLoopsAltsAndOptsAndEachStepKnowsTheInnermostAroundIt
-        tests/integration/drift/ds/model/test_sequence_tree_of_a_design.cpp::TestSequenceTreeOfADesign.AFrameKnowsWhereItOpensAndWhatItHoldsFirst
-        tests/integration/drift/ds/model/test_sequence_tree_of_a_design.cpp::TestSequenceTreeOfADesign.AnAltKnowsItsElseSideAndWhatEachSideNames
     }
 
     verification VER-00122-1 {
@@ -669,8 +621,6 @@ module ds {
       @requirement REQ-00001-1
       title: An integration test holds every entity to where it ends as well as where it starts
       method: test
-      tests:
-        tests/integration/drift/ds/check/test_behaviour.cpp::TestBehaviour.EveryEntityKnowsWhereItEndsAsWellAsWhereItStarts
     }
 
     // ---- the metamodel (REQ-00066-2): the language declared once ----
@@ -744,9 +694,6 @@ module ds {
         status: approved
         title: Integration tests confirm the findings and the coverage of a design are ordered by file, line, code and message, and the same findings reported in another order come out in the same order
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_finding_order.cpp::TestFindingOrder.TheFindingsAndTheCoverageOfADesignAreInTheOrderOfWhereAndWhat
-          tests/integration/drift/ds/check/test_finding_order.cpp::TestFindingOrder.TheOrderTheyWereReportedInLeavesNoTrace
       }
     }
 
@@ -770,10 +717,6 @@ module ds {
         status: draft
         title: Integration tests confirm a workspace read with its files in the other order writes the same export and draws the same diagram, and a reopened module is where its language is said
         method: test
-        tests:
-          tests/integration/drift/ds/api/test_read_order.cpp::TestReadOrder.TheSameModelWritesTheSameExportWhateverOrderItsFilesAreReadIn
-          tests/integration/drift/ds/api/test_read_order.cpp::TestReadOrder.TheSameModelDrawsTheSameDiagramWhateverOrderItsFilesAreReadIn
-          tests/integration/drift/ds/api/test_read_order.cpp::TestReadOrder.AReopenedModuleIsWhereItsLanguageIsSaid
       }
     }
 
@@ -796,10 +739,6 @@ module ds {
         status: approved
         title: Tests confirm every finding is made from its code with the catalogue's severity, the catalogue holds one row per code in its order, and a class outside the model that reads a code's row is told
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_finding_principles.cpp::TestFindingPrinciples.EveryFindingOfADesignCarriesTheSeverityOfItsCode
-          tests/integration/drift/ds/check/test_finding_principles.cpp::TestFindingPrinciples.TheDesignOfDsKeepsTheRulesOfFindings
-          tests/integration/drift/ds/check/test_finding_principles.cpp::TestFindingPrinciples.AClassOutsideTheModelThatReadsTheCatalogueIsTold
       }
     }
 
@@ -823,10 +762,6 @@ module ds {
         status: approved
         title: Tests confirm each severity is a row that says what it means, the report carries the table, and a class outside the model and the report that holds a row is told
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_finding_principles.cpp::TestFindingPrinciples.TheReportCountsWhatFailsAndPrintsEachSeverityByName
-          tests/integration/drift/ds/check/test_finding_principles.cpp::TestFindingPrinciples.TheDesignOfDsKeepsTheRulesOfFindings
-          tests/integration/drift/ds/check/test_finding_principles.cpp::TestFindingPrinciples.AClassThatHoldsASeverityRowIsTold
       }
     }
 
@@ -900,9 +835,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of the model holds no function of the module, and is told when one is written
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheModelIsTold
       }
     }
 
@@ -929,9 +861,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of ds builds the metamodel's tables in the metamodel, and is told when something outside the model calls what builds them
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ACallFromOutsideTheModelToWhatBuildsTheMetamodelIsTold
       }
     }
 
@@ -983,9 +912,6 @@ module ds {
         regenerate job runs with driftdomain installed at the version and revision the files name, on each merge
         request that changes the files, the check, the style or the job (DS-970). The gtest wraps the same script
         for a build tree with driftdomain installed; cpp-test installs none, so there it skips.
-      tests:
-        tests/integration/drift/ds/model/test_generated_files.cpp::TestGeneratedFiles.EachGeneratedFileNamesItsGeneratorItsDomainAndTheDomainsRevision
-        tests/integration/python/test_regenerate.py::TestRegenerate::test_each_generated_file_is_what_the_installed_driftdomain_generates_byte_for_byte
     }
 
     // The language declared once (DS-341): a class whose tables are built when it is made, one made where
@@ -1184,8 +1110,6 @@ module ds {
       @requirement REQ-00163-1
       title: Integration tests confirm driftspec.__version__ is written as major.minor.patch and is the version the export of the engine carries
       method: test
-      tests:
-        tests/integration/python/test_workspace.py::TestWorkspace::test_the_package_says_the_version_of_its_engine
     }
 
     requirement REQ-00160-2 {
@@ -1212,12 +1136,6 @@ module ds {
         status: approved
         title: Tests open the playground's Docs tab from its own address before the engine has started, and find the guide once it has, or why it could not start
         method: test
-        tests:
-          tests/integration/viewer/playground_docs.test.ts::painted before the engine has started, waits and shows the guide of the address
-          tests/integration/viewer/playground_docs.test.ts::left before the engine has started, does not take the address back
-          tests/integration/viewer/playground_docs.test.ts::waits for an engine that is slow to load, however long it takes (DS-873)
-          tests/integration/viewer/playground_docs.test.ts::says why when the engine cannot start
-          tests/integration/viewer/playground_docs.test.ts::in the Docs tab, why it cannot start
       }
     }
 
@@ -1226,9 +1144,6 @@ module ds {
       @requirement REQ-00160-2
       title: Integration tests confirm every guide starts with its title and is the page of its topic, that each of its examples checks clean or has the finding it is marked for, and that the engine for a page answers the manual
       method: test
-      tests:
-        tests/integration/drift/ds/model/test_manual.cpp::TestManual.EveryExampleOfAGuideChecksCleanAndOneMarkedWrongHasItsFinding
-        tests/integration/drift/ds/api/test_browser_hola.cpp::TestBrowserOverHola.TheManualIsAnsweredByItsOwnRequest
     }
 
     verification VER-00088-1 {
@@ -1236,10 +1151,6 @@ module ds {
       @requirement REQ-00079-2
       title: Integration tests confirm every kind is written down with an example that checks clean, the catalogue is exactly the codes the engine reports, and every topic has a page
       method: test
-      tests:
-        tests/integration/drift/ds/model/test_manual.cpp::TestManual.EveryKindIsWrittenDownAndItsExampleChecksClean
-        tests/integration/drift/ds/model/test_manual.cpp::TestManual.TheCatalogueHoldsExactlyTheCodesTheEngineReports
-        tests/integration/drift/ds/model/test_manual.cpp::TestManual.EveryTopicHasAPageAndAnUnknownOneHasNone
     }
 
     verification VER-00355-2 {
@@ -1251,9 +1162,6 @@ module ds {
         and W-WALK-EMPTY a step on one line, and neither parsed (DS-621).
         The README, CONTRIBUTING and the pages under doc/ name no code the catalogue lacks.
       method: test
-      tests:
-        tests/integration/drift/ds/model/test_manual.cpp::TestManual.EveryFormAHintTeachesParses
-        tests/integration/drift/ds/model/test_manual.cpp::TestManual.EveryCodeTheDocumentsNameIsInTheCatalogue
     }
 
     // a question ds query answers and the subject it takes: the one table the usage, the help and the query's check of a
@@ -1271,9 +1179,6 @@ module ds {
       title: Integration tests confirm the manual keeps the one table of questions, whose usage is what its page of ds query says and what the query answers with
       text: DS-474: the table moves from the query into the manual, so the command line's help reads the manual and the query delegates to it.
       method: test
-      tests:
-        tests/integration/drift/ds/model/test_manual.cpp::TestManual.TheQuestionsAreTheManualsOneTableAndItsUsageIsWhatTheQueryPageSays
-        tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheManualListsTheQuestionsAsTheQueryDoes
     }
 
     dataclass CommandSpec {                  // a command of the manual: how it is invoked, what it does, what each exit code says
@@ -1508,8 +1413,6 @@ module ds {
       status: approved
       title: An integration test enters every workspace's entities, twice, and confirms the names kept are the distinct ones
       method: test
-      tests:
-        tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.EachNameIsKeptOnce
     }
 
     constraint CST-00731-1 {
@@ -1527,8 +1430,6 @@ module ds {
       status: approved
       title: An integration test enters entities in two orders and confirms the same answers, in the order of the names
       method: test
-      tests:
-        tests/integration/drift/ds/model/test_declared_names_of_a_design.cpp::TestDeclaredNamesOfADesign.AnswersComeInTheOrderOfTheNames
     }
 
     constraint CST-00732-1 {
@@ -1667,9 +1568,6 @@ module ds {
       status: approved
       title: Integration tests confirm a view into a loaded workspace's model says the same after every read-only question asked of it, and the whole-list walks change nothing in the model
       method: test
-      tests:
-        tests/integration/drift/ds/model/test_read_only_views.cpp::TestReadOnlyViews.AViewSaysTheSameUntilTheWorkspaceIsReloaded
-        tests/integration/drift/ds/model/test_read_only_views.cpp::TestReadOnlyViews.AWalkInPlaceChangesNothingInTheModel
     }
 
     rule only-the-model-keeps-the-index {
@@ -1846,17 +1744,6 @@ module ds {
       @requirement REQ-00001-1
       title: Integration tests cover the questions the model answers by identity, kept in step with every file bound and every rename, what descends from a box, an id's holders and a box's children of one kind included
       method: test
-      tests:
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.WhatDescendsWhatHoldsAndWhatOfAKindIsHeldAgreeWithTheTree
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.WhatLeavesAndWhatReachesAnEntityComeInTheOrderStated
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.EveryRelationOfAKindAndOfSeveralKindsComesInTheOrderStated
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.WhatTouchesAnEntityComesOnce
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.WhatHoldsWhatIsATreeAndAScopeNamesWhatItDeclares
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.AnArtefactIsFoundByAnyRevisionOrNone
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.WhatAFileBoundLaterDeclaresIsAnsweredAtOnce
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.ARenameMovesEverythingIndexedByTheOldIdentity
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.AnAnswerIsACopyThatALaterChangeLeavesAsItWas
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.ACopyOfTheModelAnswersForItself
     }
 
     verification VER-00120-4 {
@@ -1864,13 +1751,6 @@ module ds {
       @constraint CST-00008-3
       title: Integration tests hold the index to the order stated, to every change of the model, to answers a later change leaves as they were and to a copy that answers for itself
       method: test
-      tests:
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.WhatLeavesAndWhatReachesAnEntityComeInTheOrderStated
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.EveryRelationOfAKindAndOfSeveralKindsComesInTheOrderStated
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.WhatAFileBoundLaterDeclaresIsAnsweredAtOnce
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.ARenameMovesEverythingIndexedByTheOldIdentity
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.AnAnswerIsACopyThatALaterChangeLeavesAsItWas
-        tests/integration/drift/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.ACopyOfTheModelAnswersForItself
     }
 
     class Model {                            // the resolved workspace: entities by identity, relations and findings

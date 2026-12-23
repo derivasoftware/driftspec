@@ -27,6 +27,7 @@ drift::ds::api::Files filesOf(const std::string& dir) {
 /// A workspace made for N jobs parses its files through driftcore's executor of N (REQ-00522-1): its report, its
 /// export and its viewer page are byte for byte those of one job, over DriftSpec's own design and an example; a
 /// reload at eight jobs is too.
+// @verifies VER-00728-1
 TEST(TestWorkspaceJobs, AWorkspaceOfAnyJobsGivesWhatOneJobGives) {
   const drift::ds::model::Metamodel metamodel;
   for (const std::string dir : {std::string(DRIFTSPEC_SOURCE_DIR) + "/design", std::string(DRIFTSPEC_EXAMPLES_DIR) + "/shop"}) {

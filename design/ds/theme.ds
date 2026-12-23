@@ -24,9 +24,6 @@ module ds {
       status: approved
       title: Integration tests confirm each drawing token is the playground's colour its rules gave it and a drawing's stylesheet underlines a card's name in its kind's colour
       method: test
-      tests:
-        tests/integration/drift/ds/theme/test_playground_look.cpp::TestDrawnAsThePlayground.EachDrawingTokenIsThePlaygroundsColour
-        tests/integration/drift/ds/theme/test_playground_look.cpp::TestDrawnAsThePlayground.ACardsNameIsUnderlinedInItsKindsColour
     }
   }
 
@@ -50,8 +47,6 @@ module ds {
       status: approved
       title: An integration test confirms each of the viewer's tokens is the playground's colour for its role, light and dark
       method: test
-      tests:
-        tests/integration/drift/ds/theme/test_playground_look.cpp::TestViewedAsThePlayground.EachViewerTokenIsThePlaygroundsColour
     }
   }
 
@@ -82,11 +77,6 @@ module ds {
       title: Integration tests confirm the SVG carries the stylesheets its theme writes, the terminal drawing colours each role as the theme says, and boxes are sized by the theme's measures
       text: DS-393 (drawings). The unit tests of the theme pin each writer to the stylesheet Svg.cpp held at 0.1.74.
       method: test
-      tests:
-        tests/integration/drift/ds/theme/test_theme_drawings.cpp::TestThemeDrawings.ADrawingCarriesTheStyleSheetItsThemeWrites
-        tests/integration/drift/ds/theme/test_theme_drawings.cpp::TestThemeDrawings.ASequenceCarriesWhatItsThemeAddsForSequences
-        tests/integration/drift/ds/theme/test_theme_drawings.cpp::TestThemeDrawings.TheTerminalDrawingColoursEachRoleAsItsThemeSays
-        tests/integration/drift/ds/theme/test_theme_drawings.cpp::TestThemeDrawings.ABoxGrowsByTheThemesAdvanceForEachCharacter
     }
 
     verification VER-00388-2 {
@@ -95,12 +85,6 @@ module ds {
       title: Integration tests confirm driftcore's theme, handed DriftSpec's drawing palette, writes each page the colours it carries and a drawing the pinned stylesheets and badges, and DriftSpec's drawing notation badges, holds members, orders hierarchies and curves as DriftSpec draws
       text: DS-613, revised by DS-647: DriftSpec draws with driftcore's renderer and theme, and its palette and notation are the one source of its look; the pages' regions, the pinned stylesheets and the notation's letters hold it.
       method: test
-      tests:
-        tests/integration/drift/ds/theme/test_drawing_palette.cpp::TestDrawingPalette.DriftcoresThemeWritesEachPageTheColoursItCarries
-        tests/integration/drift/ds/theme/test_drawing_palette.cpp::TestDrawingPalette.ItsDrawingsCarryThePinnedStyleSheetsAndBadges
-        tests/integration/drift/ds/theme/test_drawing_palette.cpp::TestDrawingPalette.ADrawingThatIsTheWholeDocumentTakesTheDarkPalette
-        tests/integration/drift/ds/render/test_drawing_notation.cpp::TestDrawingNotation.ItBadgesEveryClassifierWithItsLetter
-        tests/integration/drift/ds/render/test_drawing_notation.cpp::TestDrawingNotation.ItsMembersSectionsHierarchiesActorAndCurves
     }
 
     // What DriftSpec brings to driftcore's theme (DS-613): ds's theme as driftcore's palette, its values and where each

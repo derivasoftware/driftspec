@@ -1,3 +1,4 @@
+// @verifies VER-00003-8
 #include <gtest/gtest.h>
 
 #include <nlohmann/json.hpp>
@@ -128,6 +129,7 @@ TEST_F(TestQuery, TheFindingsOfAFile) {
 }
 
 /// A file asked as Windows writes a path, '\\' between its folders, is the file ds names with '/' (DS-917).
+// @verifies VER-00280-1
 TEST_F(TestQuery, AFileAskedWithBackslashesIsTheFileNamedWithSlashes) {
   const drift::ds::query::Query query(model, metamodel);
   const auto slashes = query.ask("findings", "artefacts/artefacts.ds");
@@ -136,6 +138,7 @@ TEST_F(TestQuery, AFileAskedWithBackslashesIsTheFileNamedWithSlashes) {
   EXPECT_EQ(query.ask("coverage", "artefacts\\artefacts.ds").size(), query.ask("coverage", "artefacts/artefacts.ds").size());
 }
 
+// @verifies VER-00280-1
 TEST_F(TestQuery, EachQuestionTakesTheSubjectItSaysAndAnswersAnotherKindWithAnError) {
   const drift::ds::query::Query query(model, metamodel);
   const auto refused = [&query](const std::string& question, const std::string& subject) {
@@ -166,6 +169,7 @@ TEST_F(TestQuery, EachQuestionTakesTheSubjectItSaysAndAnswersAnotherKindWithAnEr
   EXPECT_EQ(drift::ds::query::Query::usage().rfind("diagrams · entities [scope] · relations <identity>", 0), 0u);
 }
 
+// @verifies VER-00280-1
 TEST_F(TestQuery, FindingsAndCoverageTakeAFileOrAnEntityAndEverythingItHolds) {
   const drift::ds::query::Query query(model, metamodel);
   const auto codes = [&query](const std::string& question, const std::string& subject) {
@@ -189,6 +193,8 @@ TEST_F(TestQuery, FindingsAndCoverageTakeAFileOrAnEntityAndEverythingItHolds) {
   EXPECT_EQ(query.ask("coverage", "nope").front().kind, "error");
 }
 
+// @verifies VER-00280-1
+// @verifies VER-00326-1
 TEST_F(TestQuery, TheManualListsTheQuestionsAsTheQueryDoes) {
   // the one table of questions is the manual's, which the query reads (DS-436, DS-474): the usage ds query --help
   // says is the one the query answers
@@ -202,6 +208,7 @@ TEST_F(TestQuery, TheManualListsTheQuestionsAsTheQueryDoes) {
   EXPECT_TRUE(found);
 }
 
+// @verifies VER-00280-1
 TEST_F(TestQuery, TheEntitiesOfAPatternAreAllItTakesAtAnyDepth) {
   const drift::ds::query::Query query(model, metamodel);
   // the include syntax (DS-444): shop@* is all the package holds, at any depth, one line each
@@ -247,6 +254,7 @@ class TestQueryOfTheDesign : public TestQuery {
   }
 };
 
+// @verifies VER-00079-2
 TEST_F(TestQueryOfTheDesign, CouplingAnswersWhatEachBehaviourTouchesOutsideItsModule) {
   const auto answers = drift::ds::query::Query(model, metamodel).ask("coupling", "");
   ASSERT_FALSE(answers.empty());

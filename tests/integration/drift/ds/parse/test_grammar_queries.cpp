@@ -1,3 +1,4 @@
+// @verifies VER-00040-3
 #include <gtest/gtest.h>
 #include <tree_sitter/api.h>
 

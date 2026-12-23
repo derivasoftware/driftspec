@@ -55,9 +55,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of the query holds no function of the module, and is told when one is written
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheQueryIsTold
       }
     }
 
@@ -76,9 +73,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of ds keeps it, and is told when a behaviour of the query names the renderer
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AQueryThatNamesTheRendererIsTold
       }
     }
 
@@ -97,9 +91,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of ds keeps it, and is told when the engine names a concrete filter
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheEngineThatNamesAConcreteFilterIsTold
       }
     }
 
@@ -120,15 +111,6 @@ module ds {
         status: approved
         title: Integration tests check that a misspelt type, a path with another separator and a misspelt receiver are listed with what they look like, that a name of the code is not, and that nothing is a finding
         method: test
-        tests:
-          tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.AMisspeltTypeIsListedWithTheOneItLooksLike
-          tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.APathWithAnotherSeparatorIsListed
-          tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.AMisspeltReceiverIsListedWithTheAttribute
-          tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.NamesOfTheCodeAndTemplateParametersAreNotListed
-          tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.TheyAreNoFindings
-          tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.AShortNameOrOneWrittenOftenIsNoSlip
-          tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.AThirdUseOfASlipIsStillListed
-          tests/integration/drift/ds/query/test_loose_names.cpp::TestLooseNames.AReceiverTheSequenceMakesIsNoSlip
       }
     }
 
@@ -148,9 +130,6 @@ module ds {
         status: approved
         title: Integration tests ask a clean model for its findings and is told there is none, with an empty answer and the default outcome, and asks for diagrams and is told nothing more, and every question has its own sentence
         method: test
-        tests:
-          tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.AQueryThatFindsNothingSaysWhyInALine
-          tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.EveryQuestionSaysItsOwnEmptyAnswer
       }
     }
 
@@ -177,12 +156,6 @@ module ds {
         status: approved
         title: Integration tests confirm each question refuses a subject of another kind by saying what it takes, the findings and coverage take a file or an entity and what it holds, and the help and the manual list the questions from the one table
         method: test
-        tests:
-          tests/integration/drift/ds/query/test_query.cpp::TestQuery.EachQuestionTakesTheSubjectItSaysAndAnswersAnotherKindWithAnError
-          tests/integration/drift/ds/query/test_query.cpp::TestQuery.FindingsAndCoverageTakeAFileOrAnEntityAndEverythingItHolds
-          tests/integration/drift/ds/query/test_query.cpp::TestQuery.AFileAskedWithBackslashesIsTheFileNamedWithSlashes
-          tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheManualListsTheQuestionsAsTheQueryDoes
-          tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheEntitiesOfAPatternAreAllItTakesAtAnyDepth
       }
     }
 
@@ -214,8 +187,6 @@ module ds {
       @requirement REQ-00003-2
       title: Integration tests confirm coupling answers, over ds's design, what each behaviour touches outside its module
       method: test
-      tests:
-        tests/integration/drift/ds/query/test_query.cpp::TestQueryOfTheDesign.CouplingAnswersWhatEachBehaviourTouchesOutsideItsModule
     }
 
     verification VER-00003-8 {
@@ -228,28 +199,6 @@ module ds {
         Revision 7 (DS-385): the filter of each kind is named by Filters, so its test is TestFilters'; and every form of a pattern, read once by Pattern, takes in a class diagram what it names.
         Revision 8 (DS-255): an entity's detail is its title, then its note marked note:, so neither is read for the other.
       method: test
-      tests:
-        tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheDiagramsAWorkspaceDeclaresWithTheirKind
-        tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheEntitiesOfAScope
-        tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheEntitiesOfAScopeShowTheirTitleAndTheirNote
-        tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheRelationsOfAnEntityInBothDirections
-        tests/integration/drift/ds/query/test_query.cpp::TestQuery.WhatAClassRealisesAndWhatProvesIt
-        tests/integration/drift/ds/query/test_query.cpp::TestQuery.WhatADiagramShows
-        tests/integration/drift/ds/query/test_query.cpp::TestQuery.TheFindingsOfAFile
-        tests/integration/drift/ds/query/test_query.cpp::TestQuery.AnUnknownQuestionIsAnError
-        tests/integration/drift/ds/query/test_query.cpp::TestQuery.AnswersAsTextAndAsJson
-        tests/integration/drift/ds/query/test_query.cpp::TestQueryOfAClass.TheBehavioursOfAClassAreItsMachineAndTheSequencesOfItsOperations
-        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.AClassDiagramTakesItsPatternsMinusItsExclusionsAndTheBoxesAround
-        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.NeighboursWidenAClassDiagramByTheRelationsItDraws
-        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.NeighboursPastWhatTheSelectionReachesTakeTheReach
-        tests/integration/drift/ds/render/test_open_boxes.cpp::TestNeighboursPastTheReach.NeighboursPastTheReachDrawTheReachAndEndPromptly
-        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.AClosedBoxStandsForWhatItHolds
-        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.ASequenceDiagramTakesWhoTakesPartNotHowItIsDrawn
-        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.ARequirementsDiagramTakesItsRootsAndTheirUmbrella
-        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.EachKindOfDiagramHasItsFilterAndAnythingElseHasNone
-        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.EachFormOfAPatternTakesWhatItNamesInAClassDiagram
-        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.TheQueryAppliesAFilterItIsGivenWithoutKnowingIt
-        tests/integration/drift/ds/query/test_diagram_filters.cpp::TestFilters.WhatADiagramShowsIsAnswerdByIdentityOnly
     }
 
     dataclass Answer {                       // one line of an answer: an identity and what the question asked about it

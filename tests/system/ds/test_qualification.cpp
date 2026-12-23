@@ -1,6 +1,7 @@
 // System qualification: ds driven from outside, as a user drives it, one test
 // per promise of the system requirements (design/requirements.ds). Nothing
 // here links the engine: the binary, its arguments, its output, its exit code.
+// @verifies SVER-00002-7
 #include <gtest/gtest.h>
 
 #include "Budget.hpp"
@@ -84,6 +85,7 @@ int widest(const std::string& text) {
 class TestQualification : public ::testing::Test {};
 
 // SREQ-00001-1: one model, one identity per entity, duplicates reported
+// @verifies SVER-00001-1
 TEST_F(TestQualification, AWorkspaceLoadsIntoOneModelWithOneIdentityPerEntity) {
   const auto exported = nlohmann::json::parse(ds("export " + examples("static")).out);
   bool model = false, scopedCheck = false;
@@ -134,6 +136,7 @@ TEST_F(TestQualification, TheCheckJsonSaysTheFindingsAndTheCounts) {
 
 // DS-1140: ds check stops a broken rule's findings at ten and counts the rest; asked with --all, it tells every break
 // of the rule as its own finding, in text and in --json, and says nothing else differently
+// @verifies SVER-01562-1
 TEST_F(TestQualification, TheCheckTellsEveryBreakOfARuleWhenAskedForAll) {
   const std::string tmp = scratch("every-break");
   std::string text = "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n";
@@ -170,6 +173,7 @@ TEST_F(TestQualification, TheCheckTellsEveryBreakOfARuleWhenAskedForAll) {
 
 // DS-1146 (SVER-01633-1): a check whose only broken rules are warning rules passes, telling each breach as
 // W-RULE-BROKEN; an error rule broken beside it fails the check
+// @verifies SVER-01633-1
 TEST_F(TestQualification, ACheckWhoseOnlyBrokenRulesAreWarningsPasses) {
   const std::string tmp = scratch("warning-rules");
   const auto rule = [](const std::string& name, const std::string& severity) {
@@ -194,6 +198,7 @@ TEST_F(TestQualification, ACheckWhoseOnlyBrokenRulesAreWarningsPasses) {
 
 // DS-431: a check that says nothing of the coverage reads as a design done; it says how much is open and where it is
 // listed, never fails for it, and says nothing more when nothing is open
+// @verifies SVER-00030-2
 TEST_F(TestQualification, TheCheckSaysHowMuchCoverageIsOpenAndWhereItIsListed) {
   std::vector<std::string> lines;
   const Outcome open = ds("check " + examples("diag"));
@@ -299,6 +304,7 @@ TEST_F(TestQualification, ADiagramIsNotDrawnOfAFileItReadsThatDoesNotParse) {
   std::filesystem::remove_all(tmp);
 }
 
+// @verifies SVER-00003-2
 TEST_F(TestQualification, ArtefactsAreLinkedByRevision) {
   const auto exported = nlohmann::json::parse(ds("export " + examples("artefacts")).out);
   bool refines = false, verifies = false, realises = false;
@@ -318,6 +324,7 @@ TEST_F(TestQualification, ArtefactsAreLinkedByRevision) {
 }
 
 // SREQ-00004-1: behaviour bound to its subject and checked against it
+// @verifies SVER-00004-2
 TEST_F(TestQualification, BehaviourIsBoundToItsSubjectAndChecked) {
   const auto exported = nlohmann::json::parse(ds("export " + examples("behaviour")).out);
   bool bound = false, expands = false;
@@ -333,6 +340,7 @@ TEST_F(TestQualification, BehaviourIsBoundToItsSubjectAndChecked) {
 }
 
 // SREQ-00005-1: any selection drawn as SVG and as text, adapting to a width
+// @verifies SVER-00005-4
 TEST_F(TestQualification, ASelectionIsDrawnAsSvgAndAsTextToAWidth) {
   const Outcome svg = ds("render " + examples("static") + " CL_Package_ds -f svg");
   EXPECT_EQ(svg.out.rfind("<svg", 0), 0u);
@@ -345,6 +353,7 @@ TEST_F(TestQualification, ASelectionIsDrawnAsSvgAndAsTextToAWidth) {
 }
 
 // SREQ-00006-1: the model exported for other tools, the drawing as the family's IR
+// @verifies SVER-00006-1
 TEST_F(TestQualification, TheModelAndTheDrawingsAreExported) {
   const auto exported = nlohmann::json::parse(ds("export " + examples("static")).out);
   EXPECT_TRUE(exported.contains("entities") && exported.contains("relations") && exported.contains("findings"));
@@ -354,6 +363,7 @@ TEST_F(TestQualification, TheModelAndTheDrawingsAreExported) {
 }
 
 // SREQ-00013-1: the whole model laid out once, nested, in two variants, for a viewer that zooms
+// @verifies SVER-00014-2
 TEST_F(TestQualification, TheWholeModelIsLaidOutOnceForAViewer) {
   const Outcome run = ds("render " + examples("static") + " -f json");
   EXPECT_EQ(run.code, 0);
@@ -378,6 +388,7 @@ TEST_F(TestQualification, TheWholeModelIsLaidOutOnceForAViewer) {
 }
 
 // SREQ-00013-1: the viewer is one page ds writes, with the scene inside, that a browser opens as it is
+// @verifies SVER-00015-2
 TEST_F(TestQualification, TheViewerIsOnePageWithTheWholeModelInside) {
   const Outcome run = ds("render " + examples("static"));
   EXPECT_EQ(run.code, 0);
@@ -399,6 +410,7 @@ TEST_F(TestQualification, TheViewerIsOnePageWithTheWholeModelInside) {
 }
 
 // UC-00002-2: the report is one page with every requirement and every diagram the workspace draws (DS-197)
+// @verifies SVER-00971-1
 TEST_F(TestQualification, TheReportIsOnePageWithEveryRequirementAndEveryDiagram) {
   const Outcome run = ds("render " + examples("artefacts") + " -f report");
   EXPECT_EQ(run.code, 0);
@@ -416,6 +428,7 @@ TEST_F(TestQualification, TheReportIsOnePageWithEveryRequirementAndEveryDiagram)
 }
 
 // SREQ-00013-1: the viewer embeds into another document as one frame, in the reader's colours
+// @verifies SVER-00015-2
 TEST_F(TestQualification, TheViewerEmbedsAsAFrameInTheReadersColours) {
   const std::string dir = scratch("ds-theme"), tmp = dir + "/theme.css";
   std::ofstream(tmp) << ":root{--bg:#0e1116}";
@@ -429,6 +442,7 @@ TEST_F(TestQualification, TheViewerEmbedsAsAFrameInTheReadersColours) {
 }
 
 // SREQ-00002-1: the findings, for a machine: each with its code, severity and location, then the counts
+// @verifies SVER-00016-1
 TEST_F(TestQualification, TheFindingsAreJsonForAMachine) {
   const Outcome run = ds("check " + examples("artefacts") + " --json");
   EXPECT_EQ(run.code, 1);  // the same exit as the text form: an error among the findings
@@ -441,6 +455,7 @@ TEST_F(TestQualification, TheFindingsAreJsonForAMachine) {
 }
 
 // SREQ-00013-1: a diagram named, the viewer opens framed on what it shows
+// @verifies SVER-00017-1
 TEST_F(TestQualification, TheViewerOpensFramedOnTheDiagramNamed) {
   const Outcome run = ds("render " + examples("static") + " CL_Values");
   EXPECT_EQ(run.code, 0);
@@ -453,6 +468,7 @@ TEST_F(TestQualification, TheViewerOpensFramedOnTheDiagramNamed) {
 // SREQ-00008-1: the grammar and its queries, for editors
 // DS-618: an editor folds every block the grammar writes between braces and colours every word it
 // reserves. Read from the grammar itself, so a block or a keyword added to it is told here, not found later in an editor.
+// @verifies SVER-00008-2
 TEST_F(TestQualification, EveryBlockOfTheGrammarFoldsAndEveryWordItReservesIsHighlighted) {
   std::ifstream in(std::string(DRIFTSPEC_SOURCE_DIR) + "/grammar/src/grammar.json");
   ASSERT_TRUE(in.good());
@@ -485,6 +501,7 @@ TEST_F(TestQualification, EveryBlockOfTheGrammarFoldsAndEveryWordItReservesIsHig
   EXPECT_GE(blocks, 20);
 }
 
+// @verifies SVER-00008-2
 TEST_F(TestQualification, TheGrammarShipsWithQueriesThatNameItsNodes) {
   std::ifstream types(std::string(DRIFTSPEC_SOURCE_DIR) + "/grammar/src/node-types.json");
   ASSERT_TRUE(types.good());
@@ -512,6 +529,7 @@ TEST_F(TestQualification, TheGrammarShipsWithQueriesThatNameItsNodes) {
 }
 
 // SREQ-00009-3: the static metamodel, with what is derived derived
+// @verifies SVER-00009-2
 TEST_F(TestQualification, TheStaticMetamodelIsModelledAndClassifiedByDerivation) {
   const auto exported = nlohmann::json::parse(ds("export " + examples("static")).out);
   std::map<std::string, nlohmann::json> by;
@@ -541,6 +559,7 @@ TEST_F(TestQualification, TheStaticMetamodelIsModelledAndClassifiedByDerivation)
 }
 
 // SREQ-00010-1: a diagram kind per view: class, requirement, sequence and state
+// @verifies SVER-00010-2
 TEST_F(TestQualification, EveryKindOfDiagramIsAViewOfTheModel) {
   const auto cl = nlohmann::json::parse(ds("render " + examples("static") + " CL_Model -f ir").out);
   EXPECT_EQ(cl["nodes"][0]["kind"], "container");
@@ -560,6 +579,8 @@ TEST_F(TestQualification, EveryKindOfDiagramIsAViewOfTheModel) {
 }
 
 // SREQ-00002-1: a path that is not a workspace is bad usage on every command, the same way
+// @verifies SVER-00002-7
+// @verifies SVER-00022-2
 TEST_F(TestQualification, EveryCommandTreatsAPathThatIsNoWorkspaceAsBadUsage) {
   const std::string tmp = scratch("ds-nowhere");
   std::filesystem::create_directories(tmp + "/empty");
@@ -573,6 +594,8 @@ TEST_F(TestQualification, EveryCommandTreatsAPathThatIsNoWorkspaceAsBadUsage) {
 }
 
 // SREQ-00002-1: a path that is not a workspace is a command line to correct, not a design with errors
+// @verifies SVER-00002-7
+// @verifies SVER-00022-2
 TEST_F(TestQualification, CheckingAPathThatIsNoWorkspaceIsBadUsage) {
   EXPECT_EQ(ds("check /nonexistent/workspace").code, 2);
   EXPECT_EQ(ds("check " + examples("static")).code, 1);  // its oracle carries errors: the design fails, exit 1
@@ -580,6 +603,7 @@ TEST_F(TestQualification, CheckingAPathThatIsNoWorkspaceIsBadUsage) {
 
 // SREQ-00018-2: input the tool cannot use is said on stderr with the code of bad input, never an abort; and a
 // design nested far deeper than any written by hand is still read (DS-279)
+// @verifies SVER-00022-2
 TEST_F(TestQualification, InputThatCannotBeReadIsBadUsageAndDeepNestingIsRead) {
   const std::string tmp = scratch("ds-input");
   std::filesystem::create_directories(tmp + "/unreadable");
@@ -608,6 +632,7 @@ TEST_F(TestQualification, InputThatCannotBeReadIsBadUsageAndDeepNestingIsRead) {
 }
 
 // SREQ-00011-1: an identity the model does not declare is no empty answer: it fails, and names what was meant
+// @verifies SVER-00012-2
 TEST_F(TestQualification, AnIdentityTheModelDoesNotDeclareIsAnError) {
   const Outcome unknown = ds("query " + examples("artefacts") + " relations Bench");
   EXPECT_EQ(unknown.code, 1);
@@ -622,6 +647,7 @@ TEST_F(TestQualification, AnIdentityTheModelDoesNotDeclareIsAnError) {
 
 // SREQ-00014-1: the tool carries its manual: how each kind is written, what each code means, the exit codes
 // SREQ-00018-2: the tool says its version, and the version is the one its export carries (DS-278)
+// @verifies SVER-00022-2
 TEST_F(TestQualification, TheToolSaysItsVersion) {
   const Outcome said = ds("--version");
   EXPECT_EQ(said.code, 0);
@@ -631,6 +657,8 @@ TEST_F(TestQualification, TheToolSaysItsVersion) {
   EXPECT_EQ(nlohmann::json::parse(exported.out)["version"], version);
 }
 
+// @verifies SVER-00018-1
+// @verifies SVER-00022-2
 TEST_F(TestQualification, TheToolCarriesItsManual) {
   const Outcome index = ds("manual");
   EXPECT_EQ(index.code, 0);
@@ -645,6 +673,7 @@ TEST_F(TestQualification, TheToolCarriesItsManual) {
 }
 
 // SREQ-00011-1: questions about the model answered by identity, so one answer leads to the next
+// @verifies SVER-00012-2
 TEST_F(TestQualification, AQuestionAboutTheModelIsAnsweredByIdentity) {
   const Outcome diagrams = ds("query " + examples("artefacts") + " diagrams");
   EXPECT_EQ(diagrams.code, 0);
@@ -677,6 +706,7 @@ TEST_F(TestQualification, AQuestionAboutTheModelIsAnsweredByIdentity) {
 // SREQ-00012-1: the language is formal: every oracle corpus means exactly the findings it marks with // !, and
 // what is not yet written exactly the coverage it marks with // ? (DS-216)
 // SREQ-00012-1: what examples/ shows a newcomer is a design written as it should be: no finding (DS-282)
+// @verifies SVER-00013-2
 TEST_F(TestQualification, EveryExampleANewcomerIsShownChecksClean) {
   int examples = 0;
   for (const auto& dir : std::filesystem::directory_iterator(std::string(DRIFTSPEC_EXAMPLES_DIR))) {
@@ -692,6 +722,7 @@ TEST_F(TestQualification, EveryExampleANewcomerIsShownChecksClean) {
 // SREQ-00012-1 (DS-630): what a corpus means is the count of each code at each line it marks, not the set of codes
 // it names. A mark is about its own line; one alone on its line is about the next line that is not a comment. `CODE x2`
 // says a line has it twice. A finding on another line than its mark, or one more than marked, fails.
+// @verifies SVER-00013-2
 TEST_F(TestQualification, EveryCorpusMeansExactlyTheFindingsItMarks) {
   const std::regex mark(R"(([EW]-[A-Z][A-Z-]*[A-Z])(?: x(\d+))?)");
   const std::regex checked(R"(^(\S+?):(\d+):\d+\s+([EW]-[A-Z][A-Z-]+)\s)");
@@ -759,6 +790,7 @@ TEST_F(TestQualification, EveryCorpusMeansExactlyTheFindingsItMarks) {
 
 // DS-630: driftspec's own design checks with no finding, and stays so: the ratchet at zero. A warning in the
 // design is a change of this test, said in review, not a line in CI's output nobody reads.
+// @verifies SVER-00013-2
 TEST_F(TestQualification, DriftspecsOwnDesignChecksWithNoFinding) {
   const Outcome checked = ds("check " + std::string(DRIFTSPEC_SOURCE_DIR) + "/design");
   EXPECT_EQ(checked.code, 0) << checked.out;
@@ -769,6 +801,7 @@ TEST_F(TestQualification, DriftspecsOwnDesignChecksWithNoFinding) {
 // bytes and every gap a row per edge crossing it, so 400 classes took 14 GB and a machine down; with compact cells
 // they took 2 GB, and with lanes kept only for turning edges 0.55 GB. The drawing runs under a 3 GB address-space
 // cap, so a regression fails here instead
+// @verifies SVER-00005-4
 TEST_F(TestQualification, ALargeClassDiagramIsDrawnAsTextWithinBoundedMemory) {
 #ifdef _WIN32
   GTEST_SKIP() << "the peak of a child process is read with getrusage";
@@ -800,6 +833,7 @@ TEST_F(TestQualification, ALargeClassDiagramIsDrawnAsTextWithinBoundedMemory) {
 
 // CST-00001-4: every command within its budget of instructions on a hundred classes, with behaviours and diagrams, in a
 // Release build (DDEV-1655: counted, not timed, so the answer is the same on a loaded runner)
+// @verifies SVER-00011-4
 TEST_F(TestQualification, AHundredClassesCheckAndDrawWithinTheirInstructionBudgets) {
 #ifdef DS_EVIDENCE_BUILD
   // DS-480: the evidence build is -O0 and instrumented; what it executes says nothing of the product's Release build.

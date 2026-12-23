@@ -1,3 +1,4 @@
+// @verifies VER-00282-1
 #include <gtest/gtest.h>
 
 #include <filesystem>
@@ -90,6 +91,7 @@ TEST_F(TestWorkspaceUseCases, AOneShotDrawingChecksOnlyWhatItReadsAndAUseCaseTha
 
 // DS-1140: a held workspace tells each check what it asked (REQ-01630-1): every breach when asked, ten and a count of
 // the rest otherwise, whichever came first; switching between them checks again, asking the same again does not
+// @verifies VER-01630-1
 TEST_F(TestWorkspaceUseCases, AHeldWorkspaceTellsEveryBreachOnlyWhenTheCheckAsksForIt) {
   std::string text = "package p {\n  requirement REQ-00001-1: A thing shall be\n  module m {\n";
   for (int c = 0; c < 12; ++c) text += "    class C" + std::to_string(c) + " { }\n";
@@ -126,6 +128,7 @@ TEST_F(TestWorkspaceUseCases, AWorkspaceMadeForAnOutputChecksAtOnceAsBefore) {
 /// A workspace made for an output says at each reload what changed in the model since the version before it, as JSON
 /// (REQ-01408-2, DS-1036): an added class and its containment; nothing when the files are the same; "null" when it is
 /// asked for no delta, and from a long-lived workspace, which loads only when a use case asks.
+// @verifies VER-01408-2
 TEST_F(TestWorkspaceUseCases, AReloadSaysWhatChangedSinceTheVersionBeforeIt) {
   const drift::ds::api::Files files = filesOf("small");
   drift::ds::api::Workspace workspace = drift::ds::api::Workspace::madeFor(metamodel, files);

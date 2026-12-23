@@ -9,6 +9,8 @@ import threading
 import driftspec
 import pytest
 
+__verifies__ = ("VER-00740-1",)
+
 
 def design(classes: int) -> dict[str, str]:
     """A design of that many classes: large enough for two calls to be inside the engine at once."""
@@ -132,6 +134,7 @@ class TestWorkspaceThreads:
         shared.report()  # the model is read again when a use case runs
         assert {name: read(shared) for name, read in READS.items()} == states[0]
 
+    @pytest.mark.verifies("VER-00742-1")
     def test_a_thread_that_waits_its_turn_keeps_no_other_from_running(self) -> None:
         """No call waits for the workspace holding the GIL: calls that build Python objects meet calls that do not."""
         shared = driftspec.Workspace(LARGE)
@@ -146,6 +149,7 @@ class TestWorkspaceThreads:
 
         together([building] * 4 + [asking] * 4)
 
+    @pytest.mark.verifies("VER-00741-1")
     @pytest.mark.skipif(
         COLLECTS_BETWEEN_BYTECODES,
         reason="Python 3.12 collects between bytecodes, never inside a call",
@@ -154,6 +158,7 @@ class TestWorkspaceThreads:
         shared = driftspec.Workspace(LARGE)
         assert inside_a_description(shared, lambda: len(shared.members("p@m"))) == [120]
 
+    @pytest.mark.verifies("VER-00743-1")
     @pytest.mark.skipif(
         COLLECTS_BETWEEN_BYTECODES,
         reason="Python 3.12 collects between bytecodes, never inside a call",

@@ -1,3 +1,4 @@
+// @verifies VER-00262-1
 #include <gtest/gtest.h>
 
 #include <nlohmann/json.hpp>
@@ -69,6 +70,7 @@ TEST_F(TestFindingSubject, TheExportWritesTheSubjectAsTheReportDoes) {
 
 /// Every check names the entity its finding is about (DS-478, DS-426): a workspace that breaks one thing
 /// of each check, and every finding but one about a file or a word names an entity the model declares.
+// @verifies VER-00267-1
 TEST(TestFindingSubjects, EveryCheckNamesTheEntityItsFindingIsAbout) {
   const drift::ds::model::Metamodel metamodel;
   const drift::ds::api::Files files{{"a.ds",

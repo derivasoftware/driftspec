@@ -1,3 +1,4 @@
+// @verifies VER-00065-1
 #include <gtest/gtest.h>
 
 #include <map>
@@ -58,6 +59,7 @@ class TestInterfaces : public ::testing::Test {
   int syntaxErrors = 0;
 };
 
+// @verifies VER-00064-1
 TEST_F(TestInterfaces, AnInterfaceHoldsItsTypedOperationsAndTheirFields) {
   EXPECT_EQ(syntaxErrors, 0);
   const auto* op = model.find("shop@shell::buy");
@@ -69,6 +71,7 @@ TEST_F(TestInterfaces, AnInterfaceHoldsItsTypedOperationsAndTheirFields) {
   EXPECT_EQ(op->fields.at("exit 2"), "refused");
 }
 
+// @verifies VER-00064-1
 TEST_F(TestInterfaces, RequirementsAndConstraintsLinkToAnInterfaceOrAnOperation) {
   EXPECT_TRUE(related("satisfies", "shop@shell", "SREQ-00002-1"));
   EXPECT_TRUE(related("satisfies", "shop@shell::buy", "SREQ-00001-1"));
@@ -97,6 +100,7 @@ TEST_F(TestInterfaces, AnOutcomeIsCheckedAgainstTheValueItsTraceEndsIn) {
   EXPECT_EQ(lines["W-OUTCOME-MISMATCH"].size(), 1U);
 }
 
+// @verifies VER-00066-1
 TEST_F(TestInterfaces, AViewIsAStateWithItsTextAndWhatBindsIt) {
   const auto* home = model.find("shop@web::state::Home");
   ASSERT_NE(home, nullptr);
@@ -106,11 +110,13 @@ TEST_F(TestInterfaces, AViewIsAStateWithItsTextAndWhatBindsIt) {
   EXPECT_TRUE(related("constrained-by", home->id, "CST-00001-1"));
 }
 
+// @verifies VER-00066-1
 TEST_F(TestInterfaces, AnEventThatNamesAnOperationGoesDownAndAnyOtherIsALabel) {
   EXPECT_TRUE(related("on", "shop@web::state", "shop@web::buy"));
   EXPECT_EQ(lines.count("W-EVENT-UNDECLARED"), 0U);
 }
 
+// @verifies VER-00066-1
 TEST_F(TestInterfaces, TheNavigationReportsViewsWithNoWayInOrOut) {
   EXPECT_TRUE(reported("W-VIEW-UNREACHABLE", "the view Lost"));
   EXPECT_TRUE(reported("W-VIEW-NO-WAY-OUT", "the view End"));
@@ -119,6 +125,7 @@ TEST_F(TestInterfaces, TheNavigationReportsViewsWithNoWayInOrOut) {
   EXPECT_EQ(lines["W-VIEW-NO-WAY-OUT"].size(), 1U);
 }
 
+// @verifies VER-00064-1
 TEST_F(TestInterfaces, AnInterfaceIsDrawnAsABoxWithItsOperations) {
   const auto ir = diagram("IF_Shell");
   ASSERT_EQ(ir["nodes"].size(), 1U);

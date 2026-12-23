@@ -13,8 +13,6 @@ package driftspec {
       ds@ds::ScopedCheck; ds check of the behaviour corpus reports the scenario
       declared twice as E-DUPLICATE-IDENTITY and exits with 1.
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.AWorkspaceLoadsIntoOneModelWithOneIdentityPerEntity
   }
 
   verification SVER-00002-7 {
@@ -38,14 +36,6 @@ package driftspec {
       does one that is missing or shows nothing while a file does not parse;
       a broken file it does not read stops nothing (revision 6, DS-433).
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.EveryIncoherenceIsAFindingAtItsLocation
-      tests/system/ds/test_qualification.cpp::TestQualification.TheCheckJsonSaysTheFindingsAndTheCounts
-      tests/system/ds/test_qualification.cpp::TestQualification.ASyntaxErrorQuotingAWideCharacterComesBackAsJson
-      tests/system/ds/test_qualification.cpp::TestQualification.AFileThatIsNotUtf8IsAFindingAtItsByteAndEveryCommandStillWrites
-      tests/system/ds/test_qualification.cpp::TestQualification.ADiagramIsNotDrawnOfAFileItReadsThatDoesNotParse
-      tests/system/ds/test_qualification.cpp::TestQualification.CheckingAPathThatIsNoWorkspaceIsBadUsage
-      tests/system/ds/test_qualification.cpp::TestQualification.EveryCommandTreatsAPathThatIsNoWorkspaceAsBadUsage
   }
 
   verification SVER-00003-2 {
@@ -58,8 +48,6 @@ package driftspec {
       the packages corpus carries the same satisfies relation from an HLD box
       (revision 2).
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.ArtefactsAreLinkedByRevision
   }
 
   verification SVER-00004-2 {
@@ -71,8 +59,6 @@ package driftspec {
       relations; ds check reports E-MSG-ARITY and W-ACTION-UNDECLARED. Revision 2
       (DS-18): a participant nobody designs is text, no longer a finding.
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.BehaviourIsBoundToItsSubjectAndChecked
   }
 
   verification SVER-00005-4 {
@@ -89,9 +75,6 @@ package driftspec {
       took 14 GB, then 2 GB with compact cells, and 0.55 GB once a gap keeps
       lanes only for the edges that turn in it.
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.ASelectionIsDrawnAsSvgAndAsTextToAWidth
-      tests/system/ds/test_qualification.cpp::TestQualification.ALargeClassDiagramIsDrawnAsTextWithinBoundedMemory
   }
 
   verification SVER-00014-2 {
@@ -103,8 +86,6 @@ package driftspec {
       have a place inside their parent's, with a lean place too unless they
       are private members. Revises SVER-00014-1, which named ds scene (DS-80).
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.TheWholeModelIsLaidOutOnceForAViewer
   }
 
   verification SVER-00015-2 {
@@ -114,9 +95,6 @@ package driftspec {
     text:
       Revises SVER-00015-1, which named ds view (DS-80).
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.TheViewerIsOnePageWithTheWholeModelInside
-      tests/system/ds/test_qualification.cpp::TestQualification.TheViewerEmbedsAsAFrameInTheReadersColours
   }
 
   verification SVER-00016-1 {
@@ -124,8 +102,6 @@ package driftspec {
     @requirement SREQ-00002-1
     title: System tests confirm ds check --json gives every finding with its code, severity and location, and the counts
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.TheFindingsAreJsonForAMachine
   }
 
   verification SVER-00017-1 {
@@ -133,8 +109,6 @@ package driftspec {
     @requirement SREQ-00013-1
     title: System tests confirm ds render with a diagram opens the viewer framed on what that diagram shows
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.TheViewerOpensFramedOnTheDiagramNamed
   }
 
   verification SVER-00006-1 {
@@ -145,8 +119,6 @@ package driftspec {
       ds export yields entities, relations and findings as JSON; ds render
       yields a render-IR document of the plantuml family.
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.TheModelAndTheDrawingsAreExported
   }
 
   verification SVER-01478-1 {
@@ -158,9 +130,6 @@ package driftspec {
       rule that paired each element; -j8 writes what -j1 writes; a path that holds no workspace, or an action
       ds delta does not know, is bad usage or no-workspace (exit 2).
     method: test
-    tests:
-      tests/system/ds/test_delta_cli.cpp::TestDeltaCli.MatchesTwoVersionsAndSaysWhatFoundEachPair
-      tests/system/ds/test_delta_cli.cpp::TestDeltaCli.APathWithoutAWorkspaceIsNoWorkspace
   }
 
   verification SVER-01544-1 {
@@ -172,10 +141,6 @@ package driftspec {
       writes; the same version under two paths changes nothing (DS-1155); a path that holds no workspace is
       no-workspace (exit 2).
     method: test
-    tests:
-      tests/system/ds/test_delta_cli.cpp::TestDeltaCli.WritesWhatChangedBetweenTwoVersions
-      tests/system/ds/test_delta_cli.cpp::TestDeltaCliSameVersion.TheSameVersionUnderTwoPathsChangesNothing
-      tests/system/ds/test_delta_cli.cpp::TestDeltaCli.APathWithoutAWorkspaceIsNoWorkspace
   }
 
   verification SVER-01499-1 {
@@ -187,8 +152,6 @@ package driftspec {
       marks of domains/driftspec as dd facts reads it, the generated tests/fixtures/domain/marks.txt that the
       regenerate job holds byte for byte (DS-1190); skipped without DS.
     method: test
-    tests:
-      tests/system/python/test_marks_parity.py::test_ds_marks_equal_its_domains
   }
 
   verification SVER-00008-2 {
@@ -204,9 +167,6 @@ package driftspec {
       (DS-618): the folds and the reserved words were added when ten blocks
       did not fold and true and false had no colour.
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.TheGrammarShipsWithQueriesThatNameItsNodes
-      tests/system/ds/test_qualification.cpp::TestQualification.EveryBlockOfTheGrammarFoldsAndEveryWordItReservesIsHighlighted
   }
 
   verification SVER-00009-2 {
@@ -219,8 +179,6 @@ package driftspec {
       with multiplicity, a package boundary, and the identities of classes in
       nested packages (revision 2: packages nest).
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.TheStaticMetamodelIsModelledAndClassifiedByDerivation
   }
 
   verification SVER-00010-2 {
@@ -232,8 +190,6 @@ package driftspec {
       with artefact boxes, a sequence diagram with lifelines and a state diagram
       with its states and jumps. Revision 2 adds the fourth view (DS-5).
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.EveryKindOfDiagramIsAViewOfTheModel
   }
 
   verification SVER-00011-4 {
@@ -249,9 +205,6 @@ package driftspec {
       build type, the test runs the commands and skips naming the reason.
       Revises SVER-00011-3, which timed them (DDEV-1655).
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.AHundredClassesCheckAndDrawWithinTheirInstructionBudgets
-      tests/system/python/test_evidence_build.py::test_every_test_file_is_compiled_with_ds_evidence_build_in_the_evidence_build
   }
 
   verification SVER-00038-2 {
@@ -265,8 +218,6 @@ package driftspec {
       larger's count under one and a half times the smaller's. Each drawing used to ask every entity of the model
       (DS-931). Revises SVER-00038-1, which timed them (DDEV-1655).
     method: test
-    tests:
-      tests/system/python/test_drawing_cost.py::test_one_class_diagram_is_drawn_at_the_same_cost_whatever_the_size_of_the_design
   }
 
   verification SVER-00013-2 {
@@ -288,10 +239,6 @@ package driftspec {
       held at no finding; a set of codes let a corpus that marks one W-X and
       raises five, or raises it elsewhere, pass.
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.EveryCorpusMeansExactlyTheFindingsItMarks
-      tests/system/ds/test_qualification.cpp::TestQualification.EveryExampleANewcomerIsShownChecksClean
-      tests/system/ds/test_qualification.cpp::TestQualification.DriftspecsOwnDesignChecksWithNoFinding
   }
 
   verification SVER-00012-2 {
@@ -306,9 +253,6 @@ package driftspec {
       does not declare, or none where one is needed, fails too: one answer
       of kind error, naming the identities that end in what was asked.
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.AQuestionAboutTheModelIsAnsweredByIdentity
-      tests/system/ds/test_qualification.cpp::TestQualification.AnIdentityTheModelDoesNotDeclareIsAnError
   }
 
   verification SVER-01561-1 {
@@ -316,11 +260,6 @@ package driftspec {
     @requirement SREQ-01560-1
     title: System tests confirm the manual's syntax page is what the grammar makes, gives each of its rules one production, is what ds manual syntax prints, and is listed in the index and pointed at by the skill
     method: test
-    tests:
-      tests/system/python/test_syntax_page.py::test_the_syntax_page_is_what_the_grammar_makes
-      tests/system/python/test_syntax_page.py::test_every_rule_of_the_grammar_is_one_production_of_the_page
-      tests/system/python/test_syntax_page.py::test_ds_manual_syntax_prints_the_page_and_the_index_lists_it
-      tests/system/python/test_syntax_page.py::test_the_skill_points_at_the_syntax
   }
 
   verification SVER-00018-1 {
@@ -332,8 +271,6 @@ package driftspec {
       example that declares a sequence; ds manual E-SYNTAX says what to do;
       an unknown topic exits 1; every command's --help lists its exit codes.
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.TheToolCarriesItsManual
   }
 
   verification SVER-00019-1 {
@@ -341,8 +278,6 @@ package driftspec {
     @requirement SREQ-00015-1
     title: System tests confirm a program that depends on the driftspec package loads, checks and draws the design of ds in its own process
     method: test
-    tests:
-      tests/system/python/test_dependency.py::TestDependency::test_a_program_depending_on_driftspec_reads_checks_and_draws_the_design_of_ds
   }
 
   verification SVER-00020-1 {
@@ -350,8 +285,6 @@ package driftspec {
     @requirement SREQ-00016-1
     title: System tests confirm an editor's session with driftspec-lsp gets the findings of what it types and the drawing of what it points at
     method: test
-    tests:
-      tests/system/python/test_editor.py::TestEditorSession::test_an_editor_gets_what_it_types_wrong_and_the_drawing_of_what_it_points_at
   }
 
   verification SVER-00021-1 {
@@ -359,18 +292,12 @@ package driftspec {
     @requirement SREQ-00017-1
     title: System tests confirm an agent over MCP and a reader in the page share one live session, each pointing at what the other sees
     method: test
-    tests:
-      tests/system/python/test_live_session.py::TestLiveSessionFromOutside::test_the_agent_points_and_annotates_and_the_reader_sees_it_and_answers
-      tests/system/python/test_live_session.py::TestLiveSessionFromOutside::test_the_agent_finds_every_tool_of_the_contract
   }
   verification SVER-00023-6 {
     status: approved
     @requirement SREQ-00019-1
     title: System tests replay every lesson of the playground against the engine to a clean end, and find each of them in English and Spanish
     method: test
-    tests:
-      tests/system/python/test_playground.py::TestPlayground::test_every_lesson_plays_to_a_clean_end
-      tests/system/python/test_playground.py::TestPlayground::test_every_lesson_speaks_english_and_spanish
   }
 
   verification SVER-00024-2 {
@@ -378,8 +305,6 @@ package driftspec {
     @requirement SREQ-00019-1
     title: System tests confirm every example the playground offers after its lessons checks clean, draws its diagrams and is named in English and Spanish
     method: test
-    tests:
-      tests/system/python/test_playground.py::TestPlayground::test_every_example_checks_clean_and_has_a_title_in_both_languages
   }
 
   verification SVER-00025-1 {
@@ -387,8 +312,6 @@ package driftspec {
     @requirement SREQ-00019-1
     title: System tests confirm the example the home page shows draws its classes and a sequence, lists its requirements with what keeps each, and has the one error the page shows
     method: test
-    tests:
-      tests/system/python/test_playground.py::TestPlayground::test_the_example_of_the_home_page_draws_and_has_the_one_error_it_shows
   }
 
   verification SVER-00033-1 {
@@ -396,12 +319,6 @@ package driftspec {
     @requirement SREQ-00022-1
     title: System tests confirm the site, a viewer ds writes and the live viewer's shell reference nothing to fetch from another host, the site serves its fonts and libraries with their licences, and a page that asks another host is told
     method: test
-    tests:
-      tests/system/python/test_no_other_hosts.py::TestNoOtherHosts::test_the_site_fetches_nothing_from_other_hosts
-      tests/system/python/test_no_other_hosts.py::TestNoOtherHosts::test_the_site_serves_its_fonts_and_libraries_with_their_licences
-      tests/system/python/test_no_other_hosts.py::TestNoOtherHosts::test_a_viewer_ds_writes_fetches_nothing
-      tests/system/python/test_no_other_hosts.py::TestNoOtherHosts::test_the_live_viewers_shell_fetches_nothing
-      tests/system/python/test_no_other_hosts.py::TestNoOtherHosts::test_a_page_that_asks_another_host_is_told
   }
 
   verification SVER-00034-1 {
@@ -409,8 +326,6 @@ package driftspec {
     @requirement SREQ-00023-1
     title: System tests confirm the footer line opens the legal notice and the privacy note, each a section with its English and its Spanish text
     method: test
-    tests:
-      tests/system/python/test_no_other_hosts.py::TestNoOtherHosts::test_every_tab_carries_the_legal_notice_and_the_privacy_note_in_both_languages
   }
 
   verification SVER-00032-1 {
@@ -418,9 +333,6 @@ package driftspec {
     @requirement SREQ-00019-1
     title: System tests confirm the small lessons come before the tour of a whole design, and the home page plays the live clip whose recorder is kept beside the page
     method: test
-    tests:
-      tests/system/python/test_playground.py::TestPlayground::test_the_small_lessons_come_before_the_tour_of_a_whole_design
-      tests/system/python/test_playground.py::TestPlayground::test_the_home_page_plays_the_live_clip_and_the_clip_can_be_made_again
   }
 
   // The card of a lesson, seen in a browser (DS-903, DS-910): the page's own code, which argos does not read, places it,
@@ -430,12 +342,6 @@ package driftspec {
     @requirement SREQ-00019-1
     title: System tests step through lessons of the built playground in a browser and find the card beside the text when there is room, below a short file with no room beside it, below a drawing, beside a drawing with no room below, and off the line in a long file
     method: test
-    tests:
-      tests/system/browser/test_playground_card.py::TestPlaygroundCard::test_stands_beside_the_text_when_there_is_room
-      tests/system/browser/test_playground_card.py::TestPlaygroundCard::test_stands_below_a_short_file_with_no_room_beside_it_on_none_of_its_lines
-      tests/system/browser/test_playground_card.py::TestPlaygroundCard::test_for_a_drawing_stands_below_the_drawings_and_off_the_code
-      tests/system/browser/test_playground_card.py::TestPlaygroundCard::test_for_a_drawing_with_no_room_below_stands_beside_it
-      tests/system/browser/test_playground_card.py::TestPlaygroundCard::test_in_a_long_file_stands_off_the_line_it_points_at
   }
 
   verification SVER-00022-2 {
@@ -443,12 +349,6 @@ package driftspec {
     @requirement SREQ-00018-2
     title: System tests run each command of the ds binary and check the exit code it returns
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.EveryCommandTreatsAPathThatIsNoWorkspaceAsBadUsage
-      tests/system/ds/test_qualification.cpp::TestQualification.CheckingAPathThatIsNoWorkspaceIsBadUsage
-      tests/system/ds/test_qualification.cpp::TestQualification.InputThatCannotBeReadIsBadUsageAndDeepNestingIsRead
-      tests/system/ds/test_qualification.cpp::TestQualification.TheToolSaysItsVersion
-      tests/system/ds/test_qualification.cpp::TestQualification.TheToolCarriesItsManual
   }
 
   verification VER-01620-1 {
@@ -459,15 +359,6 @@ package driftspec {
     text:
       A stand-in ds answers each case at once; with DS set, as CI's python job sets it, the real ds compares an
       approved requirement reworded under its revision (stale) and a draft one reworded (not stale).
-    tests:
-      tests/system/python/test_revision_stale.py::TestRevisionStale::test_each_finding_is_printed_with_its_place_in_the_repository_and_the_job_fails
-      tests/system/python/test_revision_stale.py::TestRevisionStale::test_none_passes_and_says_so
-      tests/system/python/test_revision_stale.py::TestRevisionStale::test_only_w_revision_stale_is_this_jobs
-      tests/system/python/test_revision_stale.py::TestRevisionStale::test_the_report_holds_the_findings_as_json
-      tests/system/python/test_revision_stale.py::TestRevisionStale::test_the_committed_design_is_read_not_the_checkout
-      tests/system/python/test_revision_stale.py::TestRevisionStale::test_a_ref_git_does_not_know_cannot_be_compared
-      tests/system/python/test_revision_stale.py::TestRevisionStale::test_a_ds_that_fails_cannot_be_compared
-      tests/system/python/test_revision_stale.py::TestWithTheRealDs::test_an_approved_requirement_reworded_is_stale_and_a_draft_one_is_not
   }
 
   verification VER-00641-1 {
@@ -475,14 +366,6 @@ package driftspec {
     @constraint CST-00061-2
     title: System tests confirm release-assets' version check passes a release whose places agree, refuses a pyproject left behind the manifest naming both, refuses a missing sdist or wheel and wheels of two versions, refuses a tag that disagrees and passes one that agrees, and that the repository's manifest and pyproject agree
     method: test
-    tests:
-      tests/system/python/test_release.py::TestReleaseVersions::test_a_release_whose_places_all_name_one_version_passes
-      tests/system/python/test_release.py::TestReleaseVersions::test_a_pyproject_left_behind_the_manifest_is_refused_naming_both
-      tests/system/python/test_release.py::TestReleaseVersions::test_a_missing_sdist_or_wheel_is_refused
-      tests/system/python/test_release.py::TestReleaseVersions::test_wheels_of_two_versions_are_refused
-      tests/system/python/test_release.py::TestReleaseVersions::test_a_tag_that_disagrees_with_the_version_is_refused_naming_it
-      tests/system/python/test_release.py::TestReleaseVersions::test_a_tag_that_names_the_version_passes_before_and_after_the_build
-      tests/system/python/test_release.py::TestReleaseVersions::test_the_repository_names_one_version_in_its_manifest_and_pyproject
   }
 
   verification VER-00972-1 {
@@ -493,9 +376,6 @@ package driftspec {
       DS-1025: a merge bumped grammar/tree-sitter.json and pyproject.toml and left grammar/src/parser.c's patch_version
       behind, and nothing caught it. The python job runs these tests on every merge request.
     method: test
-    tests:
-      tests/system/python/test_release.py::TestReleaseVersions::test_a_parser_left_behind_the_manifest_is_refused_naming_it
-      tests/system/python/test_release.py::TestReleaseVersions::test_the_repository_names_one_version_in_its_manifest_pyproject_and_parser
   }
 
   verification SVER-00026-5 {
@@ -504,11 +384,6 @@ package driftspec {
     title: System tests confirm every dependency the build fetches has its notice, a pinned third party with the version pinned and a package of the fleet with its row and its licence, fetched from deriva's GitLab at a pinned commit or tag, and the wheel and the site ship the notices
     text: Revision 5 (DS-1226): the build outside deriva comes back without moving the pin off GitLab. CMakeLists.txt still names deriva's GitLab (DS-1018); outside it, the build is given the public root and the pin with two CMake definitions, -DFLEET_GIT=https://github.com/derivasoftware -DFLEET_PINNED=ON (cmake/fleet.cmake takes driftcore from github.com/derivasoftware/driftcore at the same pinned commit), as the README tells an outsider. .github/workflows/outsider-build.yml builds a clean clone so in a bare container with GitLab blocked and no fleet variable in its environment, the release's smoke builds the sdist from source with pip passing the same two definitions on Linux, Windows and macOS, and GitHub's ci and release jobs pass them too. Revision 4 (DS-1018): repositories on GitLab use GitLab, never GitHub. driftcore is fetched from deriva's GitLab (gitlab.semantiqa.dev/deriva/drift/driftcore) at the release CMakeLists.txt pins (v0.2.45), which needs access to it; CI's cpp-pinned job builds at that pin, with FLEET_GIT emptied, so a change that needs more of driftcore than its pin fails in its own merge request. The GitHub mirrors stay as they are (public driftspec stays 0.3.11); the clean-clone build with GitLab blocked (DS-914, .github/workflows/outsider-build.yml) no longer holds for what follows 0.3.11. Revision 3 (DS-914): driftcore is fetched from its public repository (github.com/derivasoftware/driftcore) at the commit CMakeLists.txt pins, so a clean clone builds with no access to deriva's GitLab and no token; .github/workflows/outsider-build.yml builds one so on GitHub, in a bare container with GitLab blocked, and the release's smoke builds the sdist from source with pip on Linux, Windows and macOS, with no token and GitLab blocked (DS-919). Deriva's own CI and machines still take it by name, unpinned (fleet.cmake). Revision 2 (DS-577): driftcore's notice is held as each pinned third party's is.
     method: test
-    tests:
-      tests/system/python/test_release.py::TestRelease::test_every_dependency_the_build_fetches_has_its_notice_with_the_version_pinned
-      tests/system/python/test_release.py::TestRelease::test_every_package_the_build_takes_by_name_has_its_notice
-      tests/system/python/test_release.py::TestRelease::test_every_package_of_the_fleet_is_fetched_from_deriva_s_gitlab_at_a_pin
-      tests/system/python/test_release.py::TestRelease::test_the_wheel_and_the_site_ship_the_notices
   }
 
   verification SVER-00028-1 {
@@ -516,8 +391,6 @@ package driftspec {
     @requirement SREQ-00020-1
     title: System tests confirm the wheel's build makes the ds command and installs it among the environment's scripts
     method: test
-    tests:
-      tests/system/python/test_release.py::TestRelease::test_the_wheel_installs_the_ds_command_beside_the_package
   }
 
   verification SVER-00031-1 {
@@ -526,9 +399,6 @@ package driftspec {
     title: System tests confirm no colour is written outside the theme in what DriftSpec ships, and that a colour written by hand is found
     text: DS-393. The engine, the viewer, the playground's page, the Python face and the tools that write pages are read; a colour may stand only in the theme's values and in a page's region between its theme markers, which the ctest theme_pages holds to what the theme writes.
     method: test
-    tests:
-      tests/system/python/test_theme.py::TestTheme::test_no_colour_is_written_outside_the_theme
-      tests/system/python/test_theme.py::TestTheme::test_a_colour_written_by_hand_is_found_and_one_in_a_region_or_a_mask_is_not
   }
 
   verification SVER-00027-1 {
@@ -536,8 +406,6 @@ package driftspec {
     @constraint CST-00011-1
     title: System tests confirm the licence is Apache 2.0 with the holder's notice, the grammar's is MIT, and the wheel ships them
     method: test
-    tests:
-      tests/system/python/test_release.py::TestRelease::test_the_licence_is_apache_and_the_grammar_mit_with_the_holder_named
   }
 
   verification SVER-00029-1 {
@@ -546,10 +414,6 @@ package driftspec {
     title: System tests confirm every verb of ds writes, in every format, what its golden file pins and ends with the exit code pinned, over ds's design, a diagram of every kind and a small workspace with findings
     text: DS-395, before the format refactor (DS-394). ds is driven from outside over three frozen workspaces: render (the scene as json and html, each diagram as ir, layout, svg, text and cells), check and query (text and json) and export, and each document and exit code is compared with the files under tests/system/python/golden/expected. Updating them is a reviewed change, made by the same file that compares them.
     method: test
-    tests:
-      tests/system/python/test_golden.py::TestGolden::test_every_document_of_ds_s_design_matches_its_golden_file
-      tests/system/python/test_golden.py::TestGolden::test_every_document_of_a_diagram_of_every_kind_matches_its_golden_file
-      tests/system/python/test_golden.py::TestGolden::test_every_document_of_a_small_workspace_with_findings_matches_its_golden_file
   }
 
   verification SVER-00030-2 {
@@ -558,8 +422,6 @@ package driftspec {
     title: System tests confirm ds check says how much coverage is open and where it is listed, never fails for it, and says nothing more when nothing is open
     text: DS-431: first readers took a clean check for a finished design while coverage held open items.
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.TheCheckSaysHowMuchCoverageIsOpenAndWhereItIsListed
   }
 
   verification SVER-01633-1 {
@@ -568,8 +430,6 @@ package driftspec {
     title: A system test confirms ds check passes when the only broken rules are warning rules, telling each breach as W-RULE-BROKEN, and fails when an error rule breaks
     text: DS-1146. ds is driven from outside over a workspace with a warning rule and then an error rule.
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.ACheckWhoseOnlyBrokenRulesAreWarningsPasses
   }
 
   verification SVER-01562-1 {
@@ -578,8 +438,6 @@ package driftspec {
     title: A system test confirms ds check --all tells every break of a rule as its own finding, in text and in --json, where ds check tells ten and counts the rest
     text: DS-1140. ds is driven from outside over a workspace whose one rule twelve classes break.
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.TheCheckTellsEveryBreakOfARuleWhenAskedForAll
   }
 
   verification SVER-00036-1 {
@@ -590,8 +448,6 @@ package driftspec {
     text:
       -jN, like make (REQ-00522-1, DS-748): the command line asked from outside. One job is what no -j gives.
     method: test
-    tests:
-      tests/system/ds/test_jobs_cli.cpp::TestJobsCli.EveryCommandWritesAtEightJobsWhatItWritesAtOne
   }
 
   verification SVER-00035-1 {
@@ -603,9 +459,6 @@ package driftspec {
       page the other doors write, and `ds render <ws> <D> -f svg` writes each card as it is (DS-680, moved from VER-00266-1:
       a system test qualifies the system requirement).
     method: test
-    tests:
-      tests/system/ds/test_walkthrough_cli.cpp::TestWalkthroughCli.TheCommandLinesViewerPageCarriesTheCardsAndIsTheDoorsPage
-      tests/system/ds/test_walkthrough_cli.cpp::TestWalkthroughCli.ADiagramDrawnAloneIsItsCardByteForByte
   }
 
   verification VER-00354-1 {
@@ -617,8 +470,6 @@ package driftspec {
       shows after it, so the README cannot say one thing while ds prints another (DS-621: it showed
       "1 findings" where ds prints "1 finding").
     method: test
-    tests:
-      tests/system/python/test_readme.py::TestReadme::test_the_example_prints_what_the_readme_shows
   }
 
   verification VER-01631-1 {
@@ -627,8 +478,6 @@ package driftspec {
     title: An integration test confirms a table that applies a package's definition by its bare name is told the identity that reaches it, and reads it when written with that identity
     text: DS-1144. A diagram is written outside every package, so a bare name does not reach a package's definition from a table; the pkg@ form does (REQ-00023-1). E-RULE-UNKNOWN says that form when a definition of the name is declared elsewhere, and nothing more when none is.
     method: test
-    tests:
-      tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ADefinitionOutOfScopeIsNamedByTheIdentityThatReachesIt
   }
 
   verification VER-00832-1 {
@@ -636,9 +485,6 @@ package driftspec {
     @requirement SREQ-00012-1
     title: System tests run every command the using chapter lists, and find each output it shows exactly as ds prints it
     method: test
-    tests:
-      tests/system/python/test_manual_commands.py::TestManualCommands::test_every_command_of_the_list_runs
-      tests/system/python/test_manual_commands.py::TestManualCommands::test_what_the_chapter_shows_is_what_ds_prints
   }
 
   verification VER-00834-1 {
@@ -646,8 +492,6 @@ package driftspec {
     @requirement SREQ-00012-1
     title: System tests confirm the README and CONTRIBUTING install what the viewer's tests use before they run every test
     method: test
-    tests:
-      tests/system/python/test_readme.py::TestReadme::test_the_build_instructions_install_what_the_viewer_tests_use
   }
 
   verification VER-00838-1 {
@@ -655,8 +499,6 @@ package driftspec {
     @requirement SREQ-00012-1
     title: System tests confirm every link between the documents leads to a file and a heading that are there
     method: test
-    tests:
-      tests/system/python/test_document_links.py::TestDocumentLinks::test_every_link_leads_to_a_file_and_a_heading_that_are_there
   }
 
 
@@ -669,11 +511,6 @@ package driftspec {
       reports none either; ds query relations of its Checker names driftspec:REQ-00001-1 and driftcore:REQ-00001-1; a
       --with that is not a workspace exits 2.
     method: test
-    tests:
-      tests/system/ds/test_specs_cli.cpp::TestSpecsCli.TwoSpecsCheckAsOneModelWithNoFinding
-      tests/system/ds/test_specs_cli.cpp::TestSpecsCli.ASpecCheckedAloneSaysNothingOfTheSpecItWasNotGiven
-      tests/system/ds/test_specs_cli.cpp::TestSpecsCli.WithTwoSpecsAnArtefactIsNamedByItsSpec
-      tests/system/ds/test_specs_cli.cpp::TestSpecsCli.AWithThatIsNotAWorkspaceIsBadUsage
   }
 
   verification SVER-00971-1 {
@@ -684,7 +521,5 @@ package driftspec {
       ds render of the artefacts corpus with -f report exits 0 with one HTML page: a figure for every diagram ds query lists,
       an article for each of its requirements (DS-197).
     method: test
-    tests:
-      tests/system/ds/test_qualification.cpp::TestQualification.TheReportIsOnePageWithEveryRequirementAndEveryDiagram
   }
 }

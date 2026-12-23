@@ -1,3 +1,4 @@
+// @verifies VER-00264-2
 #include <gtest/gtest.h>
 
 #include <string>
@@ -53,6 +54,8 @@ class TestWalkthrough : public ::testing::Test {
   }
 };
 
+// @verifies VER-00263-1
+// @verifies VER-00264-2
 TEST_F(TestWalkthrough, AStepIsRelatedToWhatItShowsAndLights) {
   load(
       "diagram WALK_Shop {\n"
@@ -73,6 +76,7 @@ TEST_F(TestWalkthrough, AStepIsRelatedToWhatItShowsAndLights) {
   EXPECT_TRUE(model.findings().empty());
 }
 
+// @verifies VER-00263-1
 TEST_F(TestWalkthrough, ANameThatResolvesToNothingIsLeftToTheCheck) {
   load(
       "diagram WALK_Shop {\n"

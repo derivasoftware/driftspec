@@ -50,6 +50,7 @@ def exported(ds: str) -> dict:
         return json.loads(out.stdout)["metamodel"]
 
 
+@pytest.mark.verifies("SVER-01499-1")
 def test_ds_marks_equal_its_domains():
     ds = os.environ.get("DS")
     if not ds:

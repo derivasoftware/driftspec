@@ -1,3 +1,4 @@
+// @verifies VER-00127-2
 #include <gtest/gtest.h>
 
 #include <cstdint>
@@ -61,6 +62,7 @@ TEST_F(TestFailureEscapes, CallsThatCallEachOtherEndWithWhatEitherLetsEscape) {
 // pass (DS-885). Budget: half again the measure, Release (CST-00001-4).
 constexpr std::uint64_t kCallChainBudget = 160'000'000;  // measured 105.3 million; ds check of this chain: 504 million before DS-885
 
+// @verifies VER-01441-1
 TEST_F(TestFailureEscapes, AFailureUpAChainOfCallsIsReadOnceForEveryPass) {
 #ifdef DS_EVIDENCE_BUILD
   GTEST_SKIP() << "the evidence build counts no budget; cpp-test counts it";

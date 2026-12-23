@@ -1,3 +1,4 @@
+// @verifies VER-00161-1
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -44,6 +45,7 @@ class TestStates : public ::testing::Test {
   drift::ds::model::Model model{metamodel};
 };
 
+// @verifies VER-00156-1
 TEST_F(TestStates, AStateIsWrittenWithTheRuleThatComputesItOverWhatItsSubjectHolds) {
   const drift::ds::model::Entity* machine = model.find("shop@order::Order::state");
   ASSERT_NE(machine, nullptr);
@@ -73,6 +75,7 @@ TEST_F(TestStates, AStateIsWrittenWithTheRuleThatComputesItOverWhatItsSubjectHol
   }
 }
 
+// @verifies VER-00156-1
 TEST_F(TestStates, SeveralRulesOfOneStateAndAConditionWithANameAreNoFinding) {
   // Dark has two rules, both may hold at once: they are two ways of being in one state
   EXPECT_FALSE(says("W-STATE-OVERLAP", "Dark"));
@@ -80,12 +83,14 @@ TEST_F(TestStates, SeveralRulesOfOneStateAndAConditionWithANameAreNoFinding) {
   EXPECT_FALSE(says("W-STATE-UNDECLARED", "expired"));
 }
 
+// @verifies VER-00157-1
 TEST_F(TestStates, TwoStatesThatCanHoldAtOnceAreAFindingThatSaysAContextInWhichTheyDo) {
   EXPECT_EQ(said("W-STATE-OVERLAP").size(), 2u);
   EXPECT_TRUE(says("W-STATE-OVERLAP", "Lamps can be Left and Both at once: when hazard = true, lever = Left"));
   EXPECT_TRUE(says("W-STATE-OVERLAP", "Lamps can be Right and Both at once: when hazard = true, lever = Right"));
 }
 
+// @verifies VER-00158-1
 TEST_F(TestStates, AValueItsTypeLacksAnAttributeTheSubjectLacksAndARuleThatExcludesItselfAreFindings) {
   EXPECT_TRUE(says("W-STATE-VALUE", "lever is never Up: it is one of Rest, Left, Right"));
   EXPECT_TRUE(says("W-STATE-UNDECLARED", "Door holds no hinge"));
@@ -142,6 +147,7 @@ TEST_F(TestStates, ACallInAFailureHandlerFindsTheReceiverAsItWasBeforeAnyStepOfT
 
 /// A transition out of a final state is a contradiction, said where the machine is written (DS-442); a state nothing
 /// leaves is not taken as final, and a machine that says no end says nothing of one.
+// @verifies VER-00259-1
 TEST_F(TestStates, ATransitionOutOfAFinalStateIsAFindingAndAStateWithNoWayOutIsNotTakenAsFinal) {
   EXPECT_EQ(said("W-STATE-LEAVES-FINAL").size(), 1U);
   EXPECT_TRUE(says("W-STATE-LEAVES-FINAL", "the transition Closed -> Open of Ticket leaves a final state"));
@@ -150,6 +156,7 @@ TEST_F(TestStates, ATransitionOutOfAFinalStateIsAFindingAndAStateWithNoWayOutIsN
 
 /// A machine keeps the states it ends in as its final lines name them, in order, and counts them among its states
 /// (DS-442): a final state nothing leads to would be unreachable as any other.
+// @verifies VER-00258-1
 TEST_F(TestStates, AMachineKeepsItsFinalStatesInOrderAmongItsStates) {
   const drift::ds::model::Entity* ticket = model.find("shop@ends::Ticket::state");
   ASSERT_NE(ticket, nullptr);

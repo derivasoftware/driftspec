@@ -48,6 +48,7 @@ class TestFactsFromTheExport : public ::testing::Test {
 
 /// The rules read the facts from the base the export fills: a capture is one of contains' pairs and holds nothing in
 /// the tree, and a call passes each argument written in its own field, paired with the parameter of what it calls.
+// @verifies VER-01667-1
 TEST_F(TestFactsFromTheExport, ACaptureIsContainsToARuleAndACallPassesEachArgumentAsWritten) {
   drift::ds::check::Facts facts(model, metamodel);
   facts.index();

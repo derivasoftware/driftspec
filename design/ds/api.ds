@@ -22,8 +22,6 @@ module ds {
       status: approved
       title: An integration test runs check, export, render and query with -j and --jobs, and each refuses zero jobs
       method: test
-      tests:
-        tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.EachCommandThatLoadsAWorkspaceTakesJobsAndRefusesNone
     }
   }
 
@@ -45,8 +43,6 @@ module ds {
     @requirement REQ-00107-2
     title: An integration test confirms the behaviour, subject and scenario of a message or a frame are the sequence it lies in, inside a module and next to functions named sequence
     method: test
-    tests:
-      tests/integration/drift/ds/api/test_behaviour_of_a_named_box.cpp::TestBehaviourOfANamedBox.AMessageLiesInItsSequenceWhateverTheBoxesAroundAreNamed
   }
 
   verification VER-00728-1 {
@@ -54,8 +50,6 @@ module ds {
     @constraint CST-00728-1
     title: An integration test makes a workspace of DriftSpec's design and of the shop at one, two, eight and four thousand jobs and finds its report, export and viewer page byte for byte the same, a reload included
     method: test
-    tests:
-      tests/integration/drift/ds/api/test_workspace_jobs.cpp::TestWorkspaceJobs.AWorkspaceOfAnyJobsGivesWhatOneJobGives
   }
 
   // ---- --tests: the tests that cite each verification, handed to ds (DS-1388) ------------------------------------
@@ -83,12 +77,6 @@ module ds {
     @requirement REQ-01770-1
     title: Integration tests confirm the page, the scene and the export of an invented design show the tests a file cites after the ones listed and each once, are the same as with the tests listed, show none without the file, and that a file missing or of another shape is bad usage
     method: test
-    tests:
-      tests/integration/drift/ds/app/test_cited_tests.cpp::TestCitedTests.TheExportGivesEachVerificationTheTestsThatCiteItAfterTheOnesItLists
-      tests/integration/drift/ds/app/test_cited_tests.cpp::TestCitedTests.TheSceneAndThePageAreTheOnesOfTheDesignThatListsThem
-      tests/integration/drift/ds/app/test_cited_tests.cpp::TestCitedTests.WithoutTheFileAVerificationThatListsNoneShowsNone
-      tests/integration/drift/ds/app/test_cited_tests.cpp::TestCitedTests.AFileThatIsMissingOrOfAnotherShapeIsBadUsageThatSaysWhy
-      tests/integration/drift/ds/app/test_cited_tests.cpp::TestCitedTests.AWorkspaceKeepsTheCitedTestsWhenItReloads
   }
 
   // ---- delta match: two versions of a design, which element is which (DS-1037) ----------------------------------
@@ -122,14 +110,6 @@ module ds {
     @requirement REQ-01510-1
     title: Integration tests make a git repository of three commits, a class renamed in the second and one that does not read in the third, and read its history as one box renamed, two steps with their ticks, the page carrying the lives, and a folder outside git as no-history
     method: test
-    tests:
-      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.ReadsAGitLineAsStepsWithTicksAndOneRenamedBox
-      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.WritesTheLastVersionsPageWithTheLives
-      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.ReadsWhatGitHoldsNotWhatItWouldExport
-      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.AFolderOutsideGitHasNoHistory
-      tests/integration/drift/ds/app/test_git_versions_along.cpp::TestGitVersionsAlong.EachVersionAlongTheLineHoldsWhatFilesAtReadsAtIt
-      tests/integration/drift/ds/app/test_git_versions_along.cpp::TestGitVersionsAlong.ARangeStartsAtItsFirstVersionAndHoldsWhatFilesAtReads
-      tests/integration/drift/ds/app/test_git_versions_along.cpp::TestGitVersionsAlong.ARangeFromASideBranchHoldsWhatFilesAtReadsAtEachVersion
   }
 
   // ---- a version written in a construct the grammar has retired, read without it (DS-1154) ----------------------
@@ -157,9 +137,6 @@ module ds {
     @requirement REQ-01696-1
     title: An integration test reads a git line whose last version holds an extern module as a step marked without extern (DS-18) in the JSON, the line's entry and stderr, the version that does not read for another reason still left out
     method: test
-    tests:
-      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.AVersionWrittenWithARetiredConstructIsReadWithoutItAndMarked
-      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.ProseThatOnlyLooksLikeARetiredConstructIsReadAsWritten
   }
 
   // ---- the line: what each MR changed, for the viewer's Delta tab (DS-1153) --------------------------------------
@@ -196,13 +173,6 @@ module ds {
     @requirement REQ-01610-1
     title: Integration tests read a git line of a merge request's merge, a class renamed, a field and an enum changed and a version that does not read as the line's index and steps, each change with its fields, the boxes drawn and the gap said why
     method: test
-    tests:
-      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.WritesTheLineIndexAndAStepPerVersion
-      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.AStepSaysEachChangeWithItsFieldsAndDrawsTheBoxesItTouched
-      tests/integration/drift/ds/app/test_history_command.cpp::TestHistoryCommand.AMergeCommitNamesItsMergeRequest
-      tests/integration/python/test_line.py::TestLine::test_the_hook_reads_the_line_as_ds_history_writes_it
-      tests/integration/python/test_line.py::TestLine::test_a_folder_outside_git_has_no_line
-      tests/integration/python/test_line.py::TestLine::test_a_page_asked_for_the_line_carries_more_than_one_not_asked
   }
 
   requirement REQ-01478-1 {
@@ -227,11 +197,6 @@ module ds {
     @requirement REQ-01478-1
     title: Integration tests ask a workspace which element of another version is which of its own and read the renamed class with its members, two revised requirements paired by lineage, the step put in front unpaired, the same at one and eight jobs
     method: test
-    tests:
-      tests/integration/drift/ds/api/test_workspace_delta_match.cpp::TestWorkspaceDeltaMatch.PairsTheRenamedClassWithItsMembers
-      tests/integration/drift/ds/api/test_workspace_delta_match.cpp::TestWorkspaceDeltaMatch.PairsARevisedRequirementByItsLineage
-      tests/integration/drift/ds/api/test_workspace_delta_match.cpp::TestWorkspaceDeltaMatch.LeavesTheStepPutInFrontUnpaired
-      tests/integration/drift/ds/api/test_workspace_delta_match.cpp::TestWorkspaceDeltaMatch.MatchesTheSameAtOneAndEightJobs
   }
 
   // ---- delta changes: two versions of a design, what changed between them (DS-1099) -----------------------------
@@ -260,9 +225,6 @@ module ds {
     @requirement REQ-01540-1
     title: Integration tests ask a workspace what changed from another version and read the renamed class as one mark with what it was, the added class, the reworded requirement with its field, the revised one as one mark with what it was, the two ticks named by the versions, and a renamed parameter as a change of its params alone
     method: test
-    tests:
-      tests/integration/drift/ds/api/test_workspace_delta_changes.cpp::TestWorkspaceDeltaChanges.MarksEachEntityOnceWithWhatHappenedToIt
-      tests/integration/drift/ds/api/test_workspace_delta_changes.cpp::TestWorkspaceDeltaChanges.ARenamedParameterIsAChangeOfItsParamsAlone
   }
 
   requirement REQ-00729-1 {
@@ -277,8 +239,6 @@ module ds {
       status: approved
       title: An integration test reads the help of check, export, render and query and finds the default and the bound
       method: test
-      tests:
-        tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.TheHelpOfACommandThatTakesJobsNamesItsDefaultAndItsBound
     }
   }
 
@@ -303,10 +263,6 @@ module ds {
       status: approved
       title: Integration tests confirm the design of the api and of the service holds no function, and is told when one is written in either, in the open or hidden
       method: test
-      tests:
-        tests/integration/drift/ds/check/test_service_principles.cpp::TestServicePrinciples.TheDesignOfDsKeepsTheRulesOfTheService
-        tests/integration/drift/ds/check/test_service_principles.cpp::TestServicePrinciples.AFunctionOfTheApiIsTold
-        tests/integration/drift/ds/check/test_service_principles.cpp::TestServicePrinciples.AFunctionOfTheServiceIsTold
     }
   }
 
@@ -347,13 +303,6 @@ module ds {
           letter that is not ASCII says which letter, and that a name is written in ASCII letters,
           digits, _ and -.
         method: test
-        tests:
-          tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.ALostBraceIsReportedAtTheBlockItLeavesOpen
-          tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.WhatOnlyEchoesTheCutGoesAndTheOtherFilesKeepTheirFindings
-          tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.OneWrongLineInABlockLeavesWhatIsAroundIt
-          tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.AFileThatStopsAtALetterThatIsNotAsciiSaysWhichAndHowANameIsWritten
-          tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.EachMistakeOfAFileIsSaidAndWhatOnlyEchoesOneIsNot
-          tests/integration/drift/ds/api/test_cut_file.cpp::TestCutFile.AFileThatIsNotUtf8IsSaidOnceAndWhatOnlyEchoesItGoes
       }
     }
 
@@ -675,19 +624,6 @@ module ds {
       @constraint CST-00009-1
       title: Integration tests ask a loaded workspace from C++ and from Python, two at once, and change an answer without changing the model
       method: test
-      tests:
-        tests/integration/drift/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.ItAnswersWhatTheCommandLineAnswers
-        tests/integration/drift/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.OneHopIsTheIndexOfTheModel
-        tests/integration/drift/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.ABehaviourIsAnsweredAsItsTreePathAndWalk
-        tests/integration/drift/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.ItAsksAsDsQueryAndDrawsAsDsRender
-        tests/integration/drift/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.TwoLoadedAtOnceEachKeepItsOwnModel
-        tests/integration/drift/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.AnIdentityIsWrittenAsTheModelWritesIt
-        tests/integration/python/test_workspace.py::TestWorkspace::test_one_load_answers_the_model_the_check_and_one_hop
-        tests/integration/python/test_workspace.py::TestWorkspace::test_a_behaviour_is_read_as_its_tree_path_and_walk
-        tests/integration/python/test_workspace.py::TestWorkspace::test_it_asks_as_ds_query_does_and_draws_as_ds_render_does
-        tests/integration/python/test_workspace.py::TestWorkspace::test_several_are_loaded_at_once_each_with_its_own_model
-        tests/integration/python/test_workspace.py::TestWorkspace::test_an_answer_is_a_copy_the_caller_may_change
-        tests/integration/python/test_workspace.py::TestWorkspace::test_an_identity_is_written_as_the_engine_writes_it
     }
 
     verification VER-00255-2 {
@@ -696,14 +632,6 @@ module ds {
       title: Integration tests confirm a workspace loaded again in place answers as one made anew from the same files, both ways across a file that stops parsing, and what it answered before stays as it was
       text: DS-420, the long-lived workspace the language server keeps and DS-408 absorbs.
       method: test
-      tests:
-        tests/integration/python/test_workspace.py::TestReload::test_a_reload_answers_as_a_workspace_made_anew_from_the_same_files
-        tests/integration/python/test_workspace.py::TestReload::test_a_file_that_stops_parsing_and_parses_again_reloads_both_ways
-        tests/integration/drift/ds/api/test_bound_again.cpp::TestBoundAgain.AFileReadTheSameIsWrittenAgainFromItsFragment
-        tests/integration/drift/ds/api/test_bound_again.cpp::TestBoundAgain.AFileThatFoundWhatAnotherFileNoLongerDeclaresIsBoundAgain
-        tests/integration/drift/ds/api/test_bound_again.cpp::TestBoundAgain.APackageDeclaredInTwoFilesAddsUpWhicheverChanges
-        tests/integration/drift/ds/api/test_bound_again.cpp::TestBoundAgain.AnotherTopPackageBindsEveryFileAgain
-        tests/integration/drift/ds/api/test_bound_again.cpp::TestBoundAgain.AFileNoLongerReadLeavesNoFragment
     }
 
     // A reload: each file whose text it holds kept as parsed, the rest parsed; one made for an output is bound and
@@ -1161,26 +1089,6 @@ module ds {
       status: approved
       title: Integration tests confirm the engine checks, exports, draws and pages a workspace given as text, says what the grammar takes at a place, and draws a diagram in each of its five formats as the workspace draws it, with only the steps of the check it reads, chosen by the Api alone, as after the whole check
       method: test
-      tests:
-        tests/integration/drift/ds/api/test_api_hola.cpp::TestApiOverHola.TheExampleChecksCleanAsTheCommandLineSays
-        tests/integration/drift/ds/api/test_api_hola.cpp::TestApiOverHola.TheApiReturnsTheReportTheCommandLinePrints
-        tests/integration/drift/ds/api/test_api_hola.cpp::TestApiOverHola.TheModelOfTheExampleExportsByIdentity
-        tests/integration/drift/ds/api/test_api_hola.cpp::TestApiOverHola.AnUnsavedBufferIsCheckedAsItIsTyped
-        tests/integration/drift/ds/api/test_api_hola.cpp::TestApiOverHola.ADiagramDrawsAsTextOrAsItsRenderIr
-        tests/integration/drift/ds/api/test_api_hola.cpp::TestApiOverHola.TheViewerOpensFramedOnWhatItIsAsked
-        tests/integration/drift/ds/api/test_api_hola.cpp::TestApiOverHola.WhatTheGrammarTakesWhereAnEditorAsksInTheExample
-        tests/integration/drift/ds/api/test_drawing_steps.cpp::TestDrawingSteps.EveryKindOfDiagramOfTheDesignIsDrawnAsAfterTheWholeCheck
-        tests/integration/drift/ds/api/test_drawing_steps.cpp::TestDrawingSteps.AStateMachineAndItsTableAreDrawnAsAfterTheWholeCheck
-        tests/integration/drift/ds/api/test_drawing_steps.cpp::TestDrawingSteps.TheApiDrawsADiagramAsTheWorkspaceLoadedWholeDoes
-        tests/integration/drift/ds/api/test_drawing_steps.cpp::TestDrawingSteps.AStepADrawingReadsChangesItWhenItIsLeftOut
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ASelectionOfStepsNamedOutsideTheApiIsTold
-        tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.StepsMadeOutsideTheApiAreTold
-        tests/integration/drift/ds/check/test_design_rules.cpp::TestDesignRules.TheRuleCheckAloneFindsWhatEveryStepFindsInTheDesignAsItIs
-        tests/integration/drift/ds/check/test_design_rules.cpp::TestDesignRules.TheRuleCheckAloneFindsWhatEveryStepFindsInABrokenClass
-        tests/integration/drift/ds/check/test_design_rules.cpp::TestDesignRules.TheRuleCheckAloneFindsWhatEveryStepFindsInABrokenSequence
-        tests/integration/drift/ds/check/test_design_rules.cpp::TestDesignRules.TheRuleCheckAloneFindsWhatEveryStepFindsInABrokenDoor
-        tests/integration/drift/ds/check/test_design_rules.cpp::TestDesignRules.TheRuleCheckAloneFindsWhatEveryStepFindsInABrokenEmitter
     }
 
     // DS-932: a workspace made for one question's answers, as ds query makes it, checks what that question reads
@@ -1188,8 +1096,6 @@ module ds {
       status: approved
       title: An integration test confirms a workspace made for the answers of one question checks the steps that question reads, as its use case chooses, and every step when no question is named
       method: test
-      tests:
-        tests/integration/drift/ds/service/test_use_cases.cpp::TestUseCases.AWorkspaceMadeForOneQuestionChecksOnlyWhatThatQuestionReads
     }
   }
 
@@ -1205,9 +1111,6 @@ module ds {
       status: approved
       title: Integration tests ask the engine for a page for the index of the manual and find its version, and find the page shows it beside its engine's name
       method: test
-      tests:
-        tests/integration/drift/ds/api/test_browser_hola.cpp::TestBrowserOverHola.TheManualIsAnsweredByItsOwnRequest
-        tests/integration/viewer/playground_docs.test.ts::its version beside its name, and none when the engine says none
     }
   }
 
@@ -1233,10 +1136,6 @@ module ds {
       status: approved
       title: Unit and integration tests confirm one call answers the report, the identities and their places, the artefacts as rows and the diagrams drawn in order, and an error for a request that cannot be read
       method: test
-      tests:
-        tests/integration/drift/ds/api/test_browser_hola.cpp::TestBrowserOverHola.TheExampleIsCleanAndEachOfItsDiagramsIsDrawnInTheOrderItIsWritten
-        tests/integration/drift/ds/api/test_browser_hola.cpp::TestBrowserOverHola.TheArtefactsOfTheExampleComeAsRowsNestedByWhatTheyRefine
-        tests/integration/drift/ds/api/test_browser_hola.cpp::TestBrowserOverHola.AClassOfTheExampleIsFoundWhereItIsWritten
     }
   }
 
@@ -1257,15 +1156,6 @@ module ds {
       status: draft
       title: Integration tests confirm a finding only a later engine reports is put down to the engine with no key, and a finding an edit brings to a reloaded workspace is put down to the facts it binds, and an ambiguous name or call changes for a cause its candidates give, and a finding binds the declared entities its message names
       method: test
-      tests:
-        tests/integration/drift/ds/exporter/test_finding_causes.cpp::TestFindingCauses.AFindingOnlyAnotherEngineReportsIsPutDownToTheEngine
-        tests/integration/drift/ds/exporter/test_finding_causes.cpp::TestFindingCauses.AnAmbiguousNameChangesForTheCandidateItReads
-        tests/integration/drift/ds/exporter/test_finding_causes.cpp::TestFindingCauses.AnAmbiguousCallChangesForTheOverloadItReads
-        tests/integration/drift/ds/check/test_findings_bind_what_they_name.cpp::TestFindingsBindWhatTheyName.AMessagesFindingsBindWhatTheyName
-        tests/integration/drift/ds/check/test_findings_bind_what_they_name.cpp::TestFindingsBindWhatTheyName.AStructuresFindingsBindWhatTheyName
-        tests/integration/drift/ds/check/test_findings_bind_what_they_name.cpp::TestFindingsBindWhatTheyName.AContractsFindingsBindWhatTheyName
-        tests/integration/drift/ds/check/test_findings_bind_what_they_name.cpp::TestFindingsBindWhatTheyName.ARulesAndAMachinesFindingsBindWhatTheyName
-        tests/integration/python/test_workspace.py::TestWorkspaceReloadDelta::test_a_finding_an_edit_brings_is_put_down_to_the_facts_it_binds
     }
   }
 
@@ -1288,8 +1178,6 @@ module ds {
       status: draft
       title: An integration test reloads a workspace made for an output and finds an added class and its containment, nothing for the same files, and no delta when asked not to or from a long-lived workspace
       method: test
-      tests:
-        tests/integration/drift/ds/api/test_workspace_use_cases.cpp::TestWorkspaceUseCases.AReloadSaysWhatChangedSinceTheVersionBeforeIt
     }
   }
 
@@ -1312,10 +1200,6 @@ module ds {
       status: approved
       title: Integration tests confirm the workspace runs each use case as its door writes it, loads a one-shot drawing with only its steps, binds once more for a use case that needs more, and checks a workspace made for an output at once
       method: test
-      tests:
-        tests/integration/drift/ds/api/test_workspace_use_cases.cpp::TestWorkspaceUseCases.EachUseCaseRunThroughTheWorkspaceWritesWhatItsDoorWrites
-        tests/integration/drift/ds/api/test_workspace_use_cases.cpp::TestWorkspaceUseCases.AOneShotDrawingChecksOnlyWhatItReadsAndAUseCaseThatNeedsMoreBindsOnceMore
-        tests/integration/drift/ds/api/test_workspace_use_cases.cpp::TestWorkspaceUseCases.AWorkspaceMadeForAnOutputChecksAtOnceAsBefore
     }
   }
 

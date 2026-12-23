@@ -1,3 +1,4 @@
+// @verifies VER-00131-3
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -50,6 +51,7 @@ class TestMetamodelConformance : public ::testing::Test {
   }
 };
 
+// @verifies VER-00072-3
 TEST_F(TestMetamodelConformance, EveryEntityAndRelationIsOneTheMetamodelDeclares) {
   int entities = 0, relations = 0;
   for (const auto& dir : workspaces()) {
@@ -84,6 +86,7 @@ TEST_F(TestMetamodelConformance, EveryEntityAndRelationIsOneTheMetamodelDeclares
   EXPECT_GT(relations, 2000);
 }
 
+// @verifies VER-00075-1
 TEST_F(TestMetamodelConformance, ParametersAndArgumentsAreReadOnceAndAgreeWithTheirText) {
   int params = 0, messages = 0;
   for (const auto& dir : workspaces()) {
@@ -118,6 +121,7 @@ TEST_F(TestMetamodelConformance, ParametersAndArgumentsAreReadOnceAndAgreeWithTh
   EXPECT_GT(messages, 300);
 }
 
+// @verifies VER-00073-1
 TEST_F(TestMetamodelConformance, AFieldItsKindDoesNotDeclareIsReportedAndADeclaredOneIsNot) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
@@ -141,6 +145,7 @@ TEST_F(TestMetamodelConformance, AFieldItsKindDoesNotDeclareIsReportedAndADeclar
 }
 
 /// Any entity or member opens a body with notes (REQ-00032-2, DS-255): every kind declares note, so no note is W-FIELD-UNKNOWN.
+// @verifies VER-00025-3
 TEST_F(TestMetamodelConformance, EveryKindDeclaresANote) {
   const drift::ds::model::Metamodel metamodel;
   for (const auto& k : metamodel.kinds()) EXPECT_NE(metamodel.fieldOf(k.kind, "note"), nullptr) << metamodel.nameOf(k.kind);
@@ -148,6 +153,7 @@ TEST_F(TestMetamodelConformance, EveryKindDeclaresANote) {
 
 /// A note written in the body of each kind that has one is kept on its entity and reported nowhere: a frame's and an
 /// enum's too, which were dropped and refused (REQ-00032-2, DS-255).
+// @verifies VER-00025-3
 TEST_F(TestMetamodelConformance, ANoteWrittenInTheBodyOfEveryKindIsKeptAndNotReported) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
@@ -361,6 +367,7 @@ TEST_F(TestMetamodelConformance, EveryClosedFieldOfTheMetamodelIsCheckedByAGener
   EXPECT_EQ(closed.size(), 12u);
 }
 
+// @verifies VER-00886-1
 TEST_F(TestMetamodelConformance, AFieldThatTakesOneValueWrittenTwiceKeepsTheFirstAndIsReported) {
   drift::ds::model::Model model{metamodel};
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
@@ -400,6 +407,7 @@ TEST_F(TestMetamodelConformance, AFieldThatTakesOneValueWrittenTwiceKeepsTheFirs
     }
 }
 
+// @verifies VER-00072-3
 TEST_F(TestMetamodelConformance, ARelationTheLanguageDoesNotAllowIsReportedAndNotBound) {
   const auto check = [this](const std::string& base) {
     drift::ds::model::Model model{metamodel};

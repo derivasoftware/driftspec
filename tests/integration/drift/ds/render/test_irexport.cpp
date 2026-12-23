@@ -1,3 +1,4 @@
+// @verifies VER-00006-2
 #include <gtest/gtest.h>
 
 #include <nlohmann/json.hpp>
@@ -46,12 +47,16 @@ class TestIrExport : public ::testing::Test {
   }
 };
 
+// @verifies VER-00006-2
+// @verifies VER-00036-1
 TEST_F(TestIrExport, ListsTheDeclaredDiagrams) {
   const auto ids = drift::ds::render::IrExport(model, metamodel).diagrams();
   EXPECT_EQ(ids.size(), 5u);
   EXPECT_EQ(ids[0], "diagram:CL_Around_Model");  // alphabetical
 }
 
+// @verifies VER-00006-2
+// @verifies VER-00036-1
 TEST_F(TestIrExport, IncludeSelectsAndTheModuleBecomesAContainer) {
   const auto doc = render("CL_Model");
   EXPECT_EQ(doc["ir"], 1);
@@ -100,6 +105,8 @@ TEST_F(TestIrExport, EdgesAreLiftedFromMembersToClasses) {
   EXPECT_TRUE(labelled);
 }
 
+// @verifies VER-00006-2
+// @verifies VER-00021-4
 TEST_F(TestIrExport, AnEnumIsAValueSoItIsAssociatedNotOwned) {
   const auto doc = render("CL_Values");
   EXPECT_EQ((*node(doc, "ds@ds::Severity"))["classifier"], "enum");
@@ -115,6 +122,7 @@ namespace {
 
 /// The diff that marked what a change added, removed or renamed was removed before the first release (DS-277, DS-856):
 /// a class or a requirement that writes change: is warned of (W-FIELD-UNKNOWN) and drawn as any other.
+// @verifies VER-00873-1
 TEST(TestIrExportWithoutDiff, AChangeFieldMarksNothing) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};

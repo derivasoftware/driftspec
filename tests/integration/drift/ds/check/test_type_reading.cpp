@@ -57,11 +57,13 @@ class TestTypeReading : public ::testing::Test {
   }
 };
 
+// @verifies VER-00021-4
 TEST_F(TestTypeReading, AQualifiedContainerHandsTheCallToItsElement) {
   EXPECT_EQ(calls("p@m::Item::price"), 2);  // through std::vector<Item> and through the value of std::map<string, Item>
   for (const auto& f : model.findings()) ADD_FAILURE() << f.code << " " << f.message;
 }
 
+// @verifies VER-00022-3
 TEST_F(TestTypeReading, ATemplatesArityCountsItsOwnArgumentsOnly) {
   EXPECT_EQ(calls("p@m::Index<2>::find"), 1);  // Index<string, map<string, int>> is Index<2>, not Index<3>
 }

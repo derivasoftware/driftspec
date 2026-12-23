@@ -59,6 +59,7 @@ class Client:
         pass
 
 
+@pytest.mark.verifies("VER-00284-1")
 @pytest.mark.documents("happy")
 def test_a_line_finds_what_it_is_written_in_whatever_its_kind(tmp_path) -> None:
     design = os.path.join(os.path.realpath(tmp_path), "design")

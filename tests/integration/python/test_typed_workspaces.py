@@ -17,6 +17,8 @@ pytest.importorskip(
 from driftspec import kinds, typed  # noqa: E402
 from driftspec._shapes import SHAPES  # noqa: E402
 
+__verifies__ = ("VER-01688-1",)
+
 ROOT = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 )
@@ -61,6 +63,7 @@ def held(model: typed.TypedModel) -> dict:
 
 
 class TestTyped:
+    @pytest.mark.verifies("VER-01689-1")
     @pytest.mark.parametrize("workspace", WORKSPACES)
     def test_every_entity_is_an_instance_of_its_generated_class_each_field_typed(
         self, workspace

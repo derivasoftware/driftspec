@@ -15,6 +15,7 @@ assert.ok(ROOT, 'ROOT is set');
 const DS = process.env.DS;
 
 describe('the relations the map draws at rest, on the page ds writes', () => {
+  // @verifies VER-00385-2
   test('the page draws inheritance alone until the reader turns a kind on, from a list of every kind', () => {
     const html = execFileSync(DS as string, ['render', join(ROOT, 'examples', 'hola'), '-f', 'html'], { maxBuffer: 1 << 28 }).toString();
     const packed = /const VIEWER='([^']*)'/.exec(html);

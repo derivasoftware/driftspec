@@ -13,6 +13,8 @@ from drift_core.live import engine
 from drift_core.live.live_session import Live
 from driftspec import live
 
+__verifies__ = ("VER-01771-1",)
+
 DESIGN = (
     "package kitchen {\n"
     "  requirement REQ-00001-1 {\n"

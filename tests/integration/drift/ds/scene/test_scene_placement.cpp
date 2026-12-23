@@ -33,6 +33,7 @@ class TestScenePlacement : public ::testing::Test {
   }
 };
 
+// @verifies VER-00209-2
 TEST_F(TestScenePlacement, EveryBoxOfTheSceneIsWhereThePackingEnginePlacesTheProjectionsFrames) {
   // the whole scene: the core's arranging rules read its links (inheritance), which the layers add
   const drift::core::scene::SceneDocument doc = drift::ds::scene::Scene(model, metamodel).build();

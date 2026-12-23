@@ -1,6 +1,7 @@
 // The playground's Docs tab opened from its own address (DS-804): the page paints the tab of the address before its
 // engine has started, so painting it waits for the engine. These tests run the page's own code, taken from
 // playground/web as it ships, with an engine that starts when the test says.
+// @verifies VER-00831-1
 import { describe, test } from 'vitest';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -55,6 +56,7 @@ const said = (e: any, asked: any = e.manual) => {
 };
 
 describe('what the page says of its engine', () => {
+  // @verifies VER-00835-1
   test('its version beside its name, and none when the engine says none', () => {
     const label = (version?: string) => said({ ready: Promise.resolve() }, () => ({ guides: [], version })).engineLabel;
     assert.equal(label('0.3.0')('wasm'), 'engine: wasm 0.3.0');

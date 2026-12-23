@@ -20,6 +20,8 @@ import subprocess
 import sys
 import tempfile
 
+__verifies__ = ("SVER-00011-4",)
+
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 
 

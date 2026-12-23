@@ -1,3 +1,4 @@
+// @verifies VER-00091-2
 #include <gtest/gtest.h>
 
 #include <string>
@@ -71,6 +72,7 @@ class TestUseCases : public ::testing::Test {
   }
 };
 
+// @verifies VER-00090-1
 TEST_F(TestUseCases, HolaRealisesItsUseCasesFromBothInterfacesAndChecksClean) {
   loadExample();
   EXPECT_TRUE(related("realises", "hola@shell::greet", "UC-00001-1"));
@@ -150,6 +152,7 @@ TEST_F(TestUseCases, AScenarioOfABranchThatNoOutcomeNamesIsReportedOnce) {
   EXPECT_FALSE(has("W-USECASE-OUTCOME-UNHANDLED"));  // empty-name is handled, by its branch
 }
 
+// @verifies VER-00090-1
 TEST_F(TestUseCases, ASpecificUseCaseInheritsTheOutcomesOfItsGeneric) {
   // UC-2 adds nothing of its own: an operation that realises it still owes empty-name
   load(contract("    operation greet(name: string) -> int : UC-00002-1\n", "  sequence shell::greet {\n    return 0\n  }\n",
@@ -164,6 +167,7 @@ TEST_F(TestUseCases, AUseCaseNothingRealisesAndAnUnknownOneAreReported) {
   EXPECT_TRUE(has("W-USECASE-UNREALISED"));  // and nothing realises UC-00001-1
 }
 
+// @verifies VER-00090-1
 TEST_F(TestUseCases, ADesignWithoutUseCasesOwesNone) {
   load(
       "package p {\n  interface shell {\n    kind: cli\n    operation greet(name: string) -> int\n  }\n"

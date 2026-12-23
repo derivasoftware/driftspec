@@ -9,6 +9,8 @@ import driftspec
 import pytest
 from conftest import ROOT, uri
 
+__verifies__ = ("VER-00096-2",)
+
 
 @pytest.fixture
 def server(hola, tmp_path, lsp):
@@ -88,6 +90,7 @@ class TestLanguageServer:
         )
         assert drawn["title"] == "hola@core::Greeter" and "Greeter" in drawn["text"]
 
+    @pytest.mark.verifies("VER-00833-1")
     @pytest.mark.parametrize("command", ["driftspec.draw", "driftspec.view"])
     @pytest.mark.parametrize(
         "rest", [[], [0], ["x", 0], [0, -1], [0, True], [0, 0, "abc"]]
@@ -186,6 +189,7 @@ class TestANewBuffer:
         s.until(seen)
         return said
 
+    @pytest.mark.verifies("VER-00836-1")
     def test_is_a_design_of_its_own_until_it_is_closed(
         self, tmp_path, lsp, monkeypatch
     ):
@@ -228,6 +232,7 @@ class TestANewBuffer:
 
 
 class TestTheCommandLine:
+    @pytest.mark.verifies("VER-00837-1")
     @pytest.mark.parametrize(
         "flag, says",
         [("--version", driftspec.__version__), ("--help", "prints this text and ends")],
@@ -243,6 +248,7 @@ class TestTheCommandLine:
         assert done.returncode == 0 and says in done.stdout
 
 
+@pytest.mark.verifies("VER-00870-1")
 class TestCompletionFitsThePlace:
     @pytest.fixture
     def shop(self, tmp_path, lsp):
@@ -300,6 +306,7 @@ class TestCompletionFitsThePlace:
         )
         assert labels["counter"] == "attribute"
 
+    @pytest.mark.verifies("VER-01400-1")
     def test_in_a_group_still_its_names(self, shop):
         path, text, s = shop
         grouped = text.replace(
@@ -322,6 +329,7 @@ class TestSeverityThroughTheTable:
     """DS-386: the language server shows each finding as the severity table's editor mapping says, and no severity by
     its name; it publishes the findings only, never the coverage."""
 
+    @pytest.mark.verifies("VER-00254-1")
     def test_each_diagnostic_carries_the_editor_mapping_of_its_finding_s_severity(
         self, tmp_path, lsp
     ):
@@ -380,6 +388,7 @@ class TestSeverityThroughTheTable:
         )  # coverage there, not published
 
 
+@pytest.mark.verifies("VER-00380-1")
 class TestAFindingOnItsSubject:
     """The editor shows a finding on the entity it is about (REQ-00330-1, DS-488): each diagnostic carries its subject,
     and hover on an entity lists its own problems, wherever they are written."""
@@ -424,6 +433,7 @@ class TestAFindingOnItsSubject:
 class TestAWindowsPath:
     """A Windows path or file URI is a file: its drive is not taken for an address's scheme (DS-844)."""
 
+    @pytest.mark.verifies("VER-00788-1")
     def test_is_a_file_and_comes_back_as_the_same_path(self):
         from driftspec.lsp import on_disk, path_of, uri_of
 

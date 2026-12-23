@@ -1,3 +1,5 @@
+// @verifies VER-00322-1
+// @verifies VER-00763-1
 #include <gtest/gtest.h>
 
 #include <nlohmann/json.hpp>

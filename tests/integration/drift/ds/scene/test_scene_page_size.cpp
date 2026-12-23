@@ -48,6 +48,7 @@ class TestScenePageOfACalledBehaviour : public ::testing::Test {
   }
 };
 
+// @verifies VER-00083-5
 TEST_F(TestScenePageOfACalledBehaviour, CallersAddTheirCallsToThePageNotTheStepsTheyReplay) {
   const std::size_t fewSteps = 2, manySteps = 40;
   const long callersAtFew = static_cast<long>(page(10, fewSteps)) - static_cast<long>(page(1, fewSteps));

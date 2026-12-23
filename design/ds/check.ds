@@ -40,8 +40,6 @@ module ds {
         @requirement REQ-01667-1
         title: An integration test reads a capture as contains that holds nothing in the tree, and a call's arguments as written, one by one, through the facts the export fills
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_facts_from_the_export.cpp::TestFactsFromTheExport.ACaptureIsContainsToARuleAndACallPassesEachArgumentAsWritten
       }
     }
 
@@ -100,10 +98,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of ds runs the steps through IStep with no step knowing another, and is told when the checker holds a concrete step or one step knows another
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheCheckerHoldingAConcreteStepIsTold
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AStepThatKnowsAnotherIsTold
       }
     }
 
@@ -127,10 +121,6 @@ module ds {
       @requirement REQ-01436-1
       title: Integration tests confirm each generated class of ds's tree needs only its host and the steps its host brings, and that a need a host does not bring is said
       method: test
-      tests:
-        tests/integration/drift/ds/check/test_generated_hosts.cpp::TestGeneratedHosts.EachGeneratedClassNeedsOnlyItsHostAndTheStepsItsHostBrings
-        tests/integration/drift/ds/check/test_generated_hosts.cpp::TestGeneratedHosts.ANeedTheHostDoesNotBringIsSaidAndOneItBringsAtAnyDepthIsNot
-        tests/integration/drift/ds/check/test_generated_hosts.cpp::TestGeneratedHosts.EveryFieldAStepWritesIsOneItsKindDeclares
     }
 
     requirement REQ-01656-1 {
@@ -166,9 +156,6 @@ module ds {
         counter. DriftSpec's own design is counted too, and reported, not held. Without the counter, or off a Release
         build, the test runs the checks and skips naming why.
       method: test
-      tests:
-        tests/integration/drift/ds/check/generated/test_generated_checks_budget.cpp::TestGeneratedChecksBudget.TheGeneratedChecksOfAHundredClassesKeepTheirBudgetAndGrowLinearly
-        tests/integration/drift/ds/check/generated/test_generated_checks_budget.cpp::TestGeneratedChecksBudget.TheGeneratedChecksOfDriftSpecsOwnDesignAreCountedAndReported
     }
 
     requirement REQ-00195-2 {
@@ -187,9 +174,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of the check holds no function of the module, and is told when one is written
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheCheckIsTold
       }
     }
 
@@ -244,8 +228,6 @@ module ds {
         status: approved
         title: An integration test confirms a never rule over every pair of 600 classes with five claim facts is decided within its budget of instructions
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ANeverOverEveryPairOfAWideRangeIsAnsweredFromItsFewClaimFacts
       }
       verification VER-00410-1 {
         status: approved
@@ -274,31 +256,21 @@ module ds {
         status: approved
         title: An integration test confirms a field compared in a where waits for the variable its range binds, and the rule reports its breach
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AFieldComparedInAWhereWaitsForItsVariableAndBindsNothing
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ACallFromOutsideTheModelToWhatBuildsTheMetamodelIsTold
       }
       verification VER-00724-1 {
         status: approved
         title: An integration test confirms a rule that compares a field answers alike whichever order its conditions are written in, as never and as holds
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ARuleThatComparesAFieldAnswersAlikeWhateverOrderItIsWrittenIn
       }
       verification VER-00725-1 {
         status: approved
         title: An integration test confirms a table that compares a field answers alike in either order, in its where, its columns and its holds columns, and that one that says nothing of its variable is unsafe and has no rows
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ATableThatComparesAFieldAnswersAlikeAndAnUnclearColumnIsUnsafe
       }
       verification VER-00723-1 {
         status: approved
         title: An integration test confirms a variable that only comparisons of its fields and negations name is told as unsafe, and one a positive literal binds is not
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AVariableOnlyFieldComparisonsNameIsUnsafe
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AWhereSaysWhatItsVariablesAre
       }
     }
 
@@ -323,8 +295,6 @@ module ds {
       @constraint CST-00015-1
       title: An integration test confirms the findings of rules answered from their claims' side are word for word those of walking their ranges
       method: test
-      tests:
-        tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ANeverAnsweredFromItsClaimsSideReportsWhatWalkingItsRangesReported
     }
 
     // ---- the facts a rule is evaluated over, as ids (DS-765) -------------------
@@ -349,9 +319,6 @@ module ds {
       @constraint CST-00710-1
       title: An integration test confirms ids, kinds and pairs come in the order of the names over a model that met them in another
       method: test
-      tests:
-        tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.IdsSortAsTheNamesDo
-        tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.ANameMetManyTimesIsKeptOnce
     }
 
     constraint CST-00716-1 {
@@ -372,8 +339,6 @@ module ds {
       @constraint CST-00716-1
       title: An integration test confirms a second read is refused, of an empty model too, and a name stays where it was
       method: test
-      tests:
-        tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.TheFactsAreReadOnceAndTheirNamesStay
     }
 
     requirement REQ-00711-1 {
@@ -389,8 +354,6 @@ module ds {
         status: approved
         title: An integration test confirms the targets of a source and the sources of a target come as stated
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.ARelationIsAnsweredFromEitherEndAsStated
       }
     }
 
@@ -409,8 +372,6 @@ module ds {
         status: approved
         title: An integration test confirms the facts answer holders and what is held as the index does, an entity two boxes hold included
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.TheHolderOfWhatTwoBoxesHoldIsTheIndexsAnswer
       }
     }
 
@@ -427,8 +388,6 @@ module ds {
         status: approved
         title: An integration test confirms the pairs of a relation come by source in name order, and a visit that returns false is the last
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.ARelationWalkedFromNeitherEndComesBySourceInNameOrder
       }
     }
 
@@ -446,8 +405,6 @@ module ds {
         status: approved
         title: Integration tests confirm an entity is of its kind alone and an undeclared end of none
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.OnlyADeclaredEntityIsOfItsKind
       }
     }
 
@@ -466,8 +423,6 @@ module ds {
         status: approved
         title: An integration test confirms an undeclared end takes its place among the names
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.AnEndNoEntityDeclaresTakesItsPlaceAmongTheNames
       }
     }
 
@@ -485,9 +440,6 @@ module ds {
         status: approved
         title: An integration test confirms a box counts what it holds at any depth, and a name that holds nothing counts none
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.ABoxCountsWhatItHoldsAtAnyDepth
-          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.WhatTwoBoxesHoldIsWalkedFromBothAndALoopOfBoxesEndsTheCount
       }
     }
 
@@ -507,9 +459,6 @@ module ds {
         status: approved
         title: Integration tests confirm a known box smaller than a relation is walked first, and a rule over 600 small boxes and a wide relation is decided within its budget
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.AKnownBoxSmallerThanARelationIsWalkedFirst
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ASmallBoxIsWalkedBeforeAWideRelation
       }
     }
 
@@ -525,8 +474,6 @@ module ds {
         status: approved
         title: An integration test decides a definition over 1,200 facts and a wide box within its budget
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ADefinitionIsSolvedFromItsCheapestLiteral
       }
     }
 
@@ -548,9 +495,6 @@ module ds {
       @constraint CST-00722-1
       title: An integration test confirms a rule over a definition is broken alike whatever order the definition's case is written in, a comparison of a field included
       method: test
-      tests:
-        tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ADefinitionHoldsTheSameWhateverOrderItsCaseIsWrittenIn
-        tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ADefinitionThatComparesAFieldHoldsTheSameWhateverOrderItsCaseIsWrittenIn
     }
 
     requirement REQ-00720-1 {
@@ -568,16 +512,11 @@ module ds {
         status: approved
         title: Integration tests confirm no tuple is lost, and a definition of 1,200 tuples reached in 2,400 ways each is decided within its budget
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.EachTupleOfADefinitionIsFoundOnce
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.FindingEachTupleOnceLosesNone
       }
       verification VER-01440-1 {
         status: draft
         title: An integration test decides a definition of 90,000 tuples within its budget of instructions, each answer kept once where it is told apart
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ADefinitionOfManyTuplesKeepsEachAnswerOnceWhereItIsToldApart
       }
     }
 
@@ -597,8 +536,6 @@ module ds {
         status: approved
         title: An integration test confirms a definition's tuple is kept once, whatever place its texts come from, as the facts' own names
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.ATupleOfADefinitionIsKeptOnceAsTheFactsOwnNames
       }
     }
 
@@ -613,8 +550,6 @@ module ds {
         status: approved
         title: An integration test confirms a definition's tuples come in the order of the names, one that is none of the model's among them
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_facts_ids.cpp::TestFactsIds.TheTuplesOfADefinitionComeInTheOrderOfTheNames
       }
     }
 
@@ -633,9 +568,6 @@ module ds {
         status: approved
         title: An integration test confirms a value without quotes is told as unsafe, and a text in quotes, two fields, an identity and a word used twice are not
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AValueWithoutQuotesIsUnsafe
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AVariableThatHoldsATextAndIsUsedTwiceIsKept
       }
     }
 
@@ -656,12 +588,6 @@ module ds {
         status: approved
         title: An integration test confirms a requirement and a package named in a rule are those, and that the variables of the rule stay variables
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ARequirementNamedInARuleIsThatRequirement
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AnIdIsThatArtefactOrIsTold
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.APackageNamedInARuleIsThatPackage
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.APackageNamedOnceInEachCaseIsThatPackage
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AVariableNamedAsAPackageStaysAVariable
       }
     }
 
@@ -682,9 +608,6 @@ module ds {
         status: approved
         title: An integration test confirms a misspelt field, value and kind are told, and that fields and values that can be are not
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AFieldOrAValueThatCannotBeIsTold
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AFieldNobodyWritesIsToldOnlyWhenItLooksLikeAMisspelling
       }
     }
 
@@ -703,9 +626,6 @@ module ds {
         status: approved
         title: An integration test confirms a table's verdict of a rule kept, one broken, and each of the rules that are not evaluated
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ATableSaysWhichRulesWereNotEvaluated
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ACaseIsNotToldForWhatAnotherSaysOfItsVariable
       }
     }
 
@@ -725,12 +645,6 @@ module ds {
         status: approved
         title: An integration test confirms the rows a column finds nothing for are kept, one row for each it finds, and that a where of the table still filters
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AColumnThatFindsNothingKeepsItsRow
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AColumnsWhereIsCheckedAsTheTablesIs
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AFilterThatUsesAColumnsVariableKeepsItsWhere
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AColumnWaitsForTheOneThatFindsItsVariable
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.AWordInAColumnsWhereCountsOnce
       }
     }
 
@@ -748,8 +662,6 @@ module ds {
         status: approved
         title: An integration test counts the blocks held at once while a rule over 90,000 pairs that keep it is decided
         method: test
-        tests:
-          tests/integration/drift/ds/check/budget/test_allocation_budget.cpp::TestAllocationBudget.ARuleOverTwoRangesHoldsOnlyThePairsThatBreakIt
       }
     }
 
@@ -768,9 +680,6 @@ module ds {
         status: approved
         title: Integration tests confirm a recursive definition holds what it did, for one call, two calls and two definitions that call each other, and that its steps grow with what it finds
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.ARecursiveDefinitionHoldsAllItReaches
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.TheStepsOfARecursiveDefinitionGrowWithWhatItFinds
       }
     }
 
@@ -788,8 +697,6 @@ module ds {
         status: approved
         title: An integration test confirms the steps of a definition with two calls to itself, and of one whose step is a definition, stay within a bound
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_rule_evaluation.cpp::TestRuleEvaluation.TheStepsOfTwoCallsStayWithinABound
       }
     }
 
@@ -1014,8 +921,6 @@ module ds {
       status: approved
       title: An integration test counts the steps of deciding the rules of DriftSpec's own design, twice the same, and confirms they are within the budget
       method: test
-      tests:
-        tests/integration/drift/ds/check/test_rule_steps.cpp::TestRuleSteps.DecidingTheRulesOfDriftspecsDesignTakesAtMostItsBudgetOfSteps
     }
 
     constraint CST-00021-2 {
@@ -1039,11 +944,6 @@ module ds {
       status: approved
       title: An integration test counts every allocation of a check and confirms DriftSpec's design, every example, every corpus and designs generated to grow state machines, use cases and every kind of diagram stay within the budget per entity
       method: test
-      tests:
-        tests/integration/drift/ds/check/budget/test_allocation_budget.cpp::TestAllocationBudget.ACheckAllocatesWithinItsBudgetPerEntity
-        tests/integration/drift/ds/check/budget/test_allocation_budget.cpp::TestAllocationBudgetAtScale.TwoHundredModulesOfStateMachinesAllocateWithinTheBudgetPerEntity
-        tests/integration/drift/ds/check/budget/test_allocation_budget.cpp::TestAllocationBudgetAtScale.EightHundredUseCasesAllocateWithinTheBudgetPerEntity
-        tests/integration/drift/ds/check/budget/test_allocation_budget.cpp::TestAllocationBudgetAtScale.EightHundredModulesWithEveryKindOfDiagramAllocateWithinTheBudgetPerEntity
     }
 
     // DS-772: where the rules do not hide what parse, bind and link allocate
@@ -1066,8 +966,6 @@ module ds {
       status: approved
       title: An integration test writes a design of 3,200 classes with no rules, counts every allocation of its check and confirms it stays within the budget per entity
       method: test
-      tests:
-        tests/integration/drift/ds/check/budget/test_allocation_budget.cpp::TestAllocationBudget.ALargeDesignWithoutRulesAllocatesWithinItsBudgetPerEntity
     }
 
 

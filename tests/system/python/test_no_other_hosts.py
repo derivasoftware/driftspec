@@ -15,6 +15,8 @@ import re
 
 import pytest
 
+__verifies__ = ("SVER-00033-1",)
+
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SITE = ROOT / "playground" / "web"
 
@@ -97,6 +99,7 @@ class TestNoOtherHosts:
         ):
             assert (SITE / licence).is_file(), licence
 
+    @pytest.mark.verifies("SVER-00034-1")
     def test_every_tab_carries_the_legal_notice_and_the_privacy_note_in_both_languages(
         self,
     ):

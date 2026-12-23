@@ -2,6 +2,7 @@
 // show ds's drawings with. These tests run the part of it that decides a drawing at rest, taken from the file as it
 // ships, over drawings ds writes, and read the viewer's page ds writes to find the script in it. Run by vitest, as
 // tours.test.ts: DS is the ds binary, ROOT the source tree.
+// @verifies VER-00360-1
 import { describe, test } from 'vitest';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -120,6 +121,7 @@ describe('a drawing at rest, the same on every page', () => {
 
   // one look (DS-493): a walkthrough shows a diagram as ds render draws it, the bytes the playground's engine draws, and
   // neither page restyles it: how a drawing looks is its own stylesheet's (DS-490), how it rests and lights drawings.js's
+  // @verifies VER-00384-1
   test('a walkthrough carries each diagram as ds render draws it, and wires it as the playground does', () => {
     const ws = workspace(true);
     const html = execFileSync(DS, ['render', ws, '-f', 'html'], { maxBuffer: 1 << 28 }).toString();
@@ -132,6 +134,7 @@ describe('a drawing at rest, the same on every page', () => {
     assert.match(walk, /\.th svg'\)\.forEach\(svg=>wireDrawing\(/, 'each card\'s drawing too');
   });
 
+  // @verifies VER-00384-1
   test('neither the playground nor the walkthroughs restyle a drawing', () => {
     const styles = (text: string): string => [...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
     const pages: [string, string][] = [

@@ -28,8 +28,6 @@ module ds {
         status: approved
         title: Integration tests confirm the wheel's build makes ds and installs it as a script in a component the wheel carries
         method: test
-        tests:
-          tests/integration/python/test_packaging.py::TestPackaging::test_the_wheels_build_makes_ds_and_installs_it_as_a_script
       }
     }
     requirement REQ-00205-1 {
@@ -57,14 +55,6 @@ module ds {
         status: approved
         title: Integration tests confirm each verb ends in its use case's outcome or the door's, and the command line turns each into its exit code and says it on stderr as ds always has
         method: test
-        tests:
-          tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.EachOutcomeOfAVerbEndsInItsExitCode
-          tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.AWrongCommandLineIsBadUsageAndHelpIsNot
-          tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.APathThatIsNoWorkspaceIsSaidAndEveryVerbExitsTwo
-          tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.AWordThatIsNoCommandIsSaidWithTheCommands
-          tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.AFileThatCannotBeReadIsSaidWithTheCodeOfBadInput
-          tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.AFileThatCannotBeWrittenIsSaidAndExitsOne
-          tests/integration/drift/ds/app/test_exit_codes.cpp::TestExitCodes.ADocumentIsWrittenToTheFileOutputNames
       }
     }
 
@@ -89,13 +79,6 @@ module ds {
         status: approved
         title: Integration tests confirm ds skill prints the manual's pages under a name and a description, installs them where asked or under the home folder, and says what it cannot write
         method: test
-        tests:
-          tests/integration/drift/ds/app/test_skill.cpp::TestSkill.ThePrintedSkillIsTheManualsOwnPagesUnderANameAndADescription
-          tests/integration/drift/ds/app/test_skill.cpp::TestSkill.InstallWritesSkillMdInTheFolderDirNamesAndMakesItWhenMissing
-          tests/integration/drift/ds/app/test_skill.cpp::TestSkill.InstallWithoutDirWritesItUnderTheHomeFolderForClaude
-          tests/integration/drift/ds/app/test_skill.cpp::TestSkill.AFolderThatCannotBeMadeEndsInOneAndSaysWhichFile
-          tests/integration/drift/ds/app/test_skill.cpp::TestSkill.NoHomeFolderAndNoDirIsBadUsage
-          tests/integration/drift/ds/app/test_skill.cpp::TestSkill.SkillAloneOrWithAnotherWordIsBadUsage
       }
     }
 
@@ -117,9 +100,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of the command line holds no function but main, and is told when another is written, in the open or hidden
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/drift/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheCommandLineIsTold
       }
     }
 
@@ -154,10 +134,6 @@ module ds {
         status: approved
         title: Integration tests confirm the design of the command line reaches the engine only through what it is allowed, and is told when a command holds the model, names the scene, asks the check or draws a workspace itself
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_door_principles.cpp::TestDoorPrinciples.TheDesignOfDsKeepsTheRulesOfTheDoors
-          tests/integration/drift/ds/check/test_door_principles.cpp::TestDoorPrinciples.ACommandThatReachesTheEngineAroundTheWorkspaceIsTold
-          tests/integration/drift/ds/check/test_door_principles.cpp::TestDoorPrinciples.TheDrawingOfARenderIrDocumentIsTheCommandLinesOwn
       }
     }
 
@@ -181,11 +157,6 @@ module ds {
         status: approved
         title: Integration tests confirm no door of ds's design depends on the model, the IR's export, the query or format's writers beyond the exempted classes, and any other class of app or api that does is told
         method: test
-        tests:
-          tests/integration/drift/ds/check/test_door_principles.cpp::TestDoorPrinciples.TheDesignOfDsKeepsTheRulesOfTheDoors
-          tests/integration/drift/ds/check/test_door_principles.cpp::TestDoorPrinciples.ADoorThatHoldsOrAsksForTheModelIsTold
-          tests/integration/drift/ds/check/test_door_principles.cpp::TestDoorPrinciples.ADoorThatExportsTheIrAsksTheQueryOrNamesAWriterIsTold
-          tests/integration/drift/ds/check/test_door_principles.cpp::TestDoorPrinciples.TheExemptionsCoverTheLoadingMachineryAlone
       }
     }
 

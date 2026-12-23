@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+__verifies__ = ("VER-01769-1",)
+
 ROOT = Path(__file__).resolve().parents[3]
 PYPROJECT = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
 

@@ -1,3 +1,4 @@
+// @verifies VER-00043-2
 #include <gtest/gtest.h>
 
 #include <nlohmann/json.hpp>
@@ -43,6 +44,8 @@ class TestPackages : public ::testing::Test {
   }
 };
 
+// @verifies VER-00012-1
+// @verifies VER-00049-1
 TEST_F(TestPackages, EveryPackageLevelAddsItsNameWithAt) {
   const auto* core = model.find("app@core");
   ASSERT_NE(core, nullptr);
@@ -55,6 +58,8 @@ TEST_F(TestPackages, EveryPackageLevelAddsItsNameWithAt) {
   EXPECT_TRUE(related("contains", "app@core", "app@core@model"));
 }
 
+// @verifies VER-00012-1
+// @verifies VER-00050-1
 TEST_F(TestPackages, TheFlatFormIsTheSameIdentityAsNesting) {
   const auto* render = model.find("app@render");
   ASSERT_NE(render, nullptr);
@@ -64,6 +69,7 @@ TEST_F(TestPackages, TheFlatFormIsTheSameIdentityAsNesting) {
   EXPECT_TRUE(related("owns", "app@render@svg::Svg::cache", "app@core@model::Entity"));  // std::map passes ownership to its value
 }
 
+// @verifies VER-00012-1
 TEST_F(TestPackages, AnOuterPackageNobodyDeclaresIsExpected) {
   const auto* missing = model.find("app@missing");
   ASSERT_NE(missing, nullptr);
@@ -72,10 +78,12 @@ TEST_F(TestPackages, AnOuterPackageNobodyDeclaresIsExpected) {
   EXPECT_TRUE(related("contains", "app@missing", "app@missing@deep"));
 }
 
+// @verifies VER-00014-2
 TEST_F(TestPackages, ABoxRealisesRequirementsLikeAClass) {
   EXPECT_TRUE(related("satisfies", "app@core", "SREQ-00001-1"));  // @requirement in the package body
 }
 
+// @verifies VER-00045-1
 TEST_F(TestPackages, AModifierIsAWordOnlyInFrontOfAName) {
   const auto* flag = model.find("app@render@svg::Svg::abstract");
   ASSERT_NE(flag, nullptr);  // an attribute named abstract
@@ -86,6 +94,7 @@ TEST_F(TestPackages, AModifierIsAWordOnlyInFrontOfAName) {
   EXPECT_TRUE(run->has("static"));  // the same word, modifying
 }
 
+// @verifies VER-00018-3
 TEST_F(TestPackages, ANameNobodyDesignsIsTextAndSaysNothing) {
   // what lives outside the design is not declared: a name nobody designs relates nothing and is no finding (DS-18)
   for (const char* member : {"node", "dup", "ends", "span"}) {
@@ -99,6 +108,7 @@ TEST_F(TestPackages, ANameNobodyDesignsIsTextAndSaysNothing) {
   EXPECT_EQ(model.find("app@render@svg::Svg::ends")->field("type"), "std::pair<int, int>");  // the text as written
 }
 
+// @verifies VER-00026-1
 TEST_F(TestPackages, AnEnumRealisesRequirementsLikeAClass) {
   EXPECT_TRUE(related("satisfies", "app@render@svg::Mode", "SREQ-00001-1"));
   EXPECT_EQ(model.find("app@render@svg::Mode")->fields.at("values"), "Fast, Slow");
@@ -120,6 +130,8 @@ TEST_F(TestPackages, AnExtensionOfNothingIsExpected) {
   EXPECT_TRUE(related("refines", "REQ-00099-1", "SREQ-00001-1"));  // the relation waits for the definition
 }
 
+// @verifies VER-00015-2
+// @verifies VER-00050-1
 TEST_F(TestPackages, LevelByPlacementThroughTheLevels) {
   EXPECT_EQ(model.find("SREQ-00001-1")->scope, "app@");      // the outermost package: system
   EXPECT_EQ(model.find("REQ-00001-1")->scope, "app@core@");  // the inner package: its own level
@@ -128,6 +140,7 @@ TEST_F(TestPackages, LevelByPlacementThroughTheLevels) {
   EXPECT_TRUE(related("refines", "REQ-00001-1", "SREQ-00001-1"));
 }
 
+// @verifies VER-00016-1
 TEST_F(TestPackages, NestedPackagesAreContainersOfTheDrawing) {
   const auto doc = nlohmann::json::parse(drift::ds::test::irJson(drift::ds::render::IrExport(model, metamodel), "diagram:CL_App"));
   std::map<std::string, nlohmann::json> by;

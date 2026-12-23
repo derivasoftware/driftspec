@@ -10,6 +10,8 @@ import pytest
 from drift_core.live.live_session import Watcher
 from driftspec import lsp
 
+__verifies__ = ("VER-00251-1",)
+
 
 @pytest.fixture
 def tree(tmp_path):

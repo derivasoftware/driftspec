@@ -1,3 +1,4 @@
+// @verifies VER-00150-2
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -77,12 +78,14 @@ class TestLevelsUntyped : public TestLevels {
   std::string corpus() const override { return "diag"; }
 };
 
+// @verifies VER-00148-1
 TEST_F(TestLevels, AUseCaseOrABoxIsTheSubjectOfAScenario) {
   EXPECT_TRUE(related("behaviour-of", "UC-00001-1::sequence", "UC-00001-1"));
   EXPECT_TRUE(related("behaviour-of", "shop@sales::sequence", "shop@sales"));
   EXPECT_EQ(found(model.findings(), "E-RELATION-KIND", "behaviour-of"), 0);
 }
 
+// @verifies VER-00149-1
 TEST_F(TestLevels, ABoxTakesPartByBeingNamed) {
   const drift::ds::model::Entity* sell = message("UC-00001-1::sequence", "sell");
   ASSERT_NE(sell, nullptr);
@@ -134,6 +137,7 @@ TEST_F(TestLevelsUntyped, AParticipantOfATypeNobodyDesignsSendsFromItsOwnLifelin
             (std::make_pair(std::string("ds@lsp::SendOnce::sequence::server"), std::string("ds@lsp::SendOnce::sequence::client"))));
 }
 
+// @verifies VER-00151-1
 TEST_F(TestLevels, AMessageToABoxIsBoundToTheOperationTheBoxOffers) {
   const drift::ds::model::Entity* take = message("UC-00001-1::sequence", "take");
   ASSERT_NE(take, nullptr);
@@ -142,6 +146,7 @@ TEST_F(TestLevels, AMessageToABoxIsBoundToTheOperationTheBoxOffers) {
   EXPECT_EQ(take->field("type"), "shop@warehouse");                             // the box stays the participant
 }
 
+// @verifies VER-00151-1
 TEST_F(TestLevels, AMessageNoOperationAnswersIsALabelListedAsCoverage) {
   EXPECT_EQ(found(model.coverage(), "W-MESSAGE-NO-OPERATION", "sends sell to shop@sales"), 2);  // the courier's too: its sender is text
   EXPECT_EQ(found(model.coverage(), "W-MESSAGE-NO-OPERATION", "sends charge to shop@sales@till"), 1);  // a module offers its functions
@@ -149,6 +154,7 @@ TEST_F(TestLevels, AMessageNoOperationAnswersIsALabelListedAsCoverage) {
   EXPECT_EQ(found(model.findings(), "W-MSG-UNDECLARED", "sell"), 0);
 }
 
+// @verifies VER-00151-1
 TEST_F(TestLevels, WhatClashesWithTheLevelBelowIsAFinding) {
   EXPECT_EQ(found(model.findings(), "E-MSG-ARITY", "shop@warehouse@counter::take takes 1 parameter, 2 given"), 1);
   EXPECT_EQ(found(model.findings(), "W-CONSUMES-UNDECLARED", "shop@bank calls shop@warehouse@counter::take"),
@@ -157,10 +163,12 @@ TEST_F(TestLevels, WhatClashesWithTheLevelBelowIsAFinding) {
   EXPECT_EQ(found(model.findings(), "W-CONSUMES-UNDECLARED", ""), 1);  // and no other: whoever asks from outside declares no use
 }
 
+// @verifies VER-00151-1
 TEST_F(TestLevels, TheWrittenLevelAndTheDetailLiftedOntoItsBoxesDrawTheSameCrossings) {
   EXPECT_EQ(crossings(diagram("SEQ_Written")), crossings(diagram("SEQ_Lifted")));
 }
 
+// @verifies VER-00148-1
 TEST_F(TestLevels, AScenarioOfABoxIsDrawnBetweenWhatItNames) {
   const auto ir = diagram("SEQ_Sales");
   std::vector<std::string> lifelines;
@@ -169,11 +177,13 @@ TEST_F(TestLevels, AScenarioOfABoxIsDrawnBetweenWhatItNames) {
   EXPECT_EQ(lifelines, (std::vector<std::string>{"desk", "till"}));  // the sales themselves send nothing: no lifeline
 }
 
+// @verifies VER-00149-1
 TEST_F(TestLevels, TheQueryShowsWhoTakesPartInAWrittenScenario) {
   const auto filter = drift::ds::query::FilterFactory::of(metamodel, *model.find("diagram:SEQ_Written"));
   EXPECT_EQ(filter->select(model), (std::set<std::string>{"shop@bank", "shop@sales", "shop@shell", "shop@warehouse"}));
 }
 
+// @verifies VER-00152-1
 TEST_F(TestLevels, AScenarioAndTheBehaviourBelowItThatCrossAlikeAgree) {
   // the purchase: written between four boxes, and its detail crosses them the same way in the same order
   for (const auto* in : {&model.findings(), &model.coverage()})
@@ -181,17 +191,20 @@ TEST_F(TestLevels, AScenarioAndTheBehaviourBelowItThatCrossAlikeAgree) {
       EXPECT_EQ(found(*in, code, "UC-00001-1 has"), 0) << code;
 }
 
+// @verifies VER-00152-1
 TEST_F(TestLevels, ACrossingTheBehaviourBelowNeverMakesAndTwoTurnedAroundAreFindings) {
   EXPECT_EQ(found(model.findings(), "W-LEVEL-NO-CROSSING", "UC-00003-1 has shop@sales send pay to shop@bank"), 1);
   EXPECT_EQ(found(model.findings(), "W-LEVEL-ORDER", "UC-00003-1 has shop@warehouse send pay to shop@bank here"), 1);
   EXPECT_EQ(found(model.findings(), "W-LEVEL-NO-CROSSING", "") + found(model.findings(), "W-LEVEL-ORDER", ""), 2);  // and no other
 }
 
+// @verifies VER-00152-1
 TEST_F(TestLevels, ACrossingWhoseSenderIsNotAllWrittenBelowIsCoverage) {
   EXPECT_EQ(found(model.coverage(), "W-LEVEL-NOT-BELOW", "UC-00003-1 has shop@bank send refund to shop@sales"), 1);
   EXPECT_EQ(found(model.findings(), "W-LEVEL-NOT-BELOW", ""), 0);
 }
 
+// @verifies VER-00152-1
 TEST_F(TestLevels, AScenarioWhoseLevelBelowIsNotWrittenIsHeldToNothing) {
   // UC-00002-1 is realised by no operation: nothing below it to compare with
   for (const auto* in : {&model.findings(), &model.coverage()})
@@ -199,6 +212,7 @@ TEST_F(TestLevels, AScenarioWhoseLevelBelowIsNotWrittenIsHeldToNothing) {
       EXPECT_EQ(found(*in, code, "UC-00002-1 has"), 0) << code;
 }
 
+// @verifies VER-00154-1
 TEST_F(TestLevels, AMessageWrittenBetweenTwoParticipantsSaysTheSenderUsesTheReceiver) {
   EXPECT_TRUE(related("sends", "shop@sales", "shop@warehouse"));
   EXPECT_TRUE(related("sends", "shop@shell", "shop@sales"));            // an interface named as a participant sends too
@@ -209,6 +223,7 @@ TEST_F(TestLevels, AMessageWrittenBetweenTwoParticipantsSaysTheSenderUsesTheRece
   EXPECT_EQ(twice, 1);  // said once, however many messages say it
 }
 
+// @verifies VER-00153-2
 TEST_F(TestLevels, AUseSaidByAScenarioAndByTheDetailBelowIsDrawnOnceBetweenTwoBoxes) {
   // the scenario writes sales -> warehouse.take, and below the desk calls the counter: one use between the two boxes
   const auto tour = diagram("TOUR_Purchase");

@@ -70,61 +70,33 @@ module ds {
       status: approved
       title: Integration tests confirm the scene's formats are found by name, write the scene of a design, and the page becomes a frame when asked
       method: test
-      tests:
-        tests/integration/drift/ds/format/test_formats_of_a_design.cpp::TestSceneFormatsOfADesign.EachFormatFoundByItsNameWritesTheSceneOfTheDesign
-        tests/integration/drift/ds/format/test_formats_of_a_design.cpp::TestSceneFormatsOfADesign.ThePageOfTheDesignIsAFrameCarryingItWholeWhenAskedToEmbed
     }
     verification VER-00116-2 {
       status: approved
       title: Integration tests confirm a diagram's five formats are found by name, the IR is written as it came unless asked to indent, and each drawing format draws the same diagram
       method: test
-      tests:
-        tests/integration/drift/ds/format/test_formats_of_a_design.cpp::TestDiagramFormatsOfADesign.EveryFormatFoundByItsNameDrawsTheDiagramTheDesignDeclares
-        tests/integration/drift/ds/format/test_formats_of_a_design.cpp::TestDiagramFormatsOfADesign.EachDrawingFormatDrawsTheSameDiagramItsIrDescribes
     }
     verification VER-00117-3 {
       status: approved
       text: Revision 2 (DS-185) gives the formats of an answer and of a report a test each, named after their factory. Revision 3 (DS-137) verifies them over the answers and the report of a design.
       title: Integration tests confirm a query's answers and a check's report are written as text or JSON by name, and the report is built once from the model and read the same either way
       method: test
-      tests:
-        tests/integration/drift/ds/format/test_formats_of_a_design.cpp::TestTextFormatsOfADesign.TheAnswersOfAQueryAreWrittenAsTextOrJsonByName
-        tests/integration/drift/ds/format/test_formats_of_a_design.cpp::TestTextFormatsOfADesign.TheReportOfTheCheckIsBuiltOnceAndReadsTheSameAsTextAndAsJson
     }
     verification VER-00222-1 {
       status: approved
       title: Integration tests confirm every JSON document ds writes of a design, through a checked sink and through the doors, has its fields in byte order and reads back as nlohmann writes it, and a write that fails writes nothing
       method: test
-      tests:
-        tests/integration/drift/ds/emit/test_json_of_a_design.cpp::TestJsonOfADesign.EveryWriterLentACheckedSinkWritesWhatNlohmannWrote
-        tests/integration/drift/ds/emit/test_json_of_a_design.cpp::TestJsonOfADesign.EveryAnswerOfTheDoorsReadsBackAsNlohmannWritesIt
-        tests/integration/drift/ds/emit/test_json_of_a_design.cpp::TestJsonOfADesign.AWriteThatFailsHalfWayWritesNothingOfTheDocument
     }
     verification VER-00225-1 {
       status: approved
       title: Integration tests confirm the design of ds keeps the rules of format, and is told when a description names a technology, anything but its factory names a description or a writer, format writes a function, a description uses another or a writer reads the model
       method: test
-      tests:
-        tests/integration/drift/ds/check/test_format_principles.cpp::TestFormatPrinciples.TheDesignOfDsKeepsTheRulesOfFormat
-        tests/integration/drift/ds/check/test_format_principles.cpp::TestFormatPrinciples.ADescriptionThatNamesTheJsonSinkIsTold
-        tests/integration/drift/ds/check/test_format_principles.cpp::TestFormatPrinciples.ADescriptionThatMakesItsOwnSinkIsTold
-        tests/integration/drift/ds/check/test_format_principles.cpp::TestFormatPrinciples.ADoorThatNamesADescriptionIsTold
-        tests/integration/drift/ds/check/test_format_principles.cpp::TestFormatPrinciples.AnotherFactoryThatNamesADescriptionIsTold
-        tests/integration/drift/ds/check/test_format_principles.cpp::TestFormatPrinciples.AClassThatNamesAWriterIsTold
-        tests/integration/drift/ds/check/test_format_principles.cpp::TestFormatPrinciples.AFunctionInFormatIsTold
-        tests/integration/drift/ds/check/test_format_principles.cpp::TestFormatPrinciples.ADescriptionThatUsesAnotherIsTold
-        tests/integration/drift/ds/check/test_format_principles.cpp::TestFormatPrinciples.AWriterThatReadsTheModelIsTold
     }
     verification VER-00226-2 {
       status: approved
       title: Integration tests confirm a diagram asked of a workspace or of the engine in a format ds does not write fails NotImplemented, naming the document and the technology, in C++ and as driftspec.NotImplemented in Python, and is never drawn as text instead
       text: Revision 2 (DS-453): the engine's render, and driftspec.render on it, fail as the workspace does.
       method: test
-      tests:
-        tests/integration/drift/ds/api/test_workspace_of_a_design.cpp::TestWorkspace.ADiagramAskedInAFormatDsDoesNotWriteFailsNotImplemented
-        tests/integration/drift/ds/api/test_api_hola.cpp::TestApiOverHola.ADiagramAskedInAFormatItHasNoWriterForFailsNotImplemented
-        tests/integration/python/test_workspace.py::TestNotImplemented::test_a_diagram_asked_in_a_format_the_engine_does_not_write_raises_not_implemented
-        tests/integration/python/test_driftspec.py::TestDrawing::test_a_format_a_diagram_has_no_writer_for_raises_not_implemented
     }
   }
 

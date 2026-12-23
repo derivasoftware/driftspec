@@ -1,3 +1,4 @@
+// @verifies VER-00163-2
 #include <gtest/gtest.h>
 
 #include <nlohmann/json.hpp>
@@ -78,6 +79,7 @@ TEST_F(TestTableView, ATableDiagramIsATableOfTheEventsOfAMachineDownItsStatesAcr
   EXPECT_TRUE(ir["edges"].empty());
 }
 
+// @verifies VER-00164-2
 TEST_F(TestTableView, TheTableSaysWhoCallsEachEventAndTheCellInWhichABehaviourCallsOneAgainstTheMachine) {
   EXPECT_EQ(ir["table"]["rows"][0]["title"], "pay is called in Desk::rush, Desk::sell");
   // Desk::rush cancels an order that can only be Shipped: the machine has no jump there
@@ -124,6 +126,7 @@ TEST_F(TestTableView, ATableThatNamesNoMachineSaysSo) {
   EXPECT_NE(none["notice"].get<std::string>().find("No state machine selected"), std::string::npos);
 }
 
+// @verifies VER-00170-3
 TEST_F(TestTableView, ATableWrittenWithRowsAndColumnsAnswersEachCell) {
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
   drift::ds::model::Model other{metamodel};
@@ -158,6 +161,7 @@ TEST_F(TestTableView, ATableWrittenWithRowsAndColumnsAnswersEachCell) {
 
 /// Each row of a machine's table carries the operation its event names (DS-921): a page that lights the operation lights
 /// the row.
+// @verifies VER-01573-1
 TEST_F(TestTableView, EachRowOfAMachinesTableCarriesTheOperationItsEventNames) {
   ASSERT_EQ(ir["table"]["rows"].size(), 3u);
   EXPECT_EQ(ir["table"]["rows"][0]["id"], "shop@order::Order::pay");
@@ -168,6 +172,7 @@ TEST_F(TestTableView, EachRowOfAMachinesTableCarriesTheOperationItsEventNames) {
 }
 
 /// Each row of a written table carries what its first for binds (DS-921); a row that binds nothing carries nothing.
+// @verifies VER-01573-1
 TEST_F(TestTableView, EachRowOfAWrittenTableCarriesTheEntityItsFirstForBinds) {
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
   drift::ds::model::Model other{metamodel};
@@ -187,6 +192,7 @@ TEST_F(TestTableView, EachRowOfAWrittenTableCarriesTheEntityItsFirstForBinds) {
 
 /// A where that asks a field of the row to equal a text (DS-940): the rows that read so, and none when nothing does,
 /// over the whole model and inside a box, read from the evaluation's index over that field.
+// @verifies VER-00170-3
 TEST_F(TestTableView, AWhereThatAsksAFieldToEqualATextKeepsTheRowsThatReadSoOverTheWholeModel) {
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
   drift::ds::model::Model other{metamodel};
@@ -216,6 +222,7 @@ TEST_F(TestTableView, AWhereThatAsksAFieldToEqualATextKeepsTheRowsThatReadSoOver
 }
 
 /// A column reads the same terms as a rule (DS-437): name(x), id(x) and kind(x) say what the entity of the row is.
+// @verifies VER-00270-1
 TEST_F(TestTableView, AColumnReadsWhatTheEntityOfTheRowIsAsARuleDoes) {
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
   drift::ds::model::Model other{metamodel};
@@ -237,6 +244,7 @@ TEST_F(TestTableView, AColumnReadsWhatTheEntityOfTheRowIsAsARuleDoes) {
 
 /// The SVG measures a cell by its characters, as the terminal does (DS-466): a column of ≠ is as wide as one of as many
 /// letters, though UTF-8 writes each ≠ in three bytes, and a cell wraps at forty characters, not forty bytes.
+// @verifies VER-00170-3
 TEST(TestTableSvg, ACellIsMeasuredByItsCharactersNotItsBytes) {
   const auto table = [](const std::string& cell) {
     return drift::core::render::IrDocument::parse(
