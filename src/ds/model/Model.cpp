@@ -21,6 +21,8 @@ std::size_t Entity::fingerprint() const {
   for (const std::string* text : {&id, &name, &scope}) h.addText(*text);
   h.add(fields.size());
   for (const auto& [key, value] : fields) h.addText(key), h.addText(value);
+  h.add(written.size());
+  for (const auto& w : written) h.addText(w.key), h.addPlace(w.location), h.addPlace(w.value);
   h.add(flags.size());
   for (const auto& flag : flags) h.addText(flag);
   h.add(params.size());
@@ -119,6 +121,8 @@ const Entity& Model::declare(Entity entity) {
     reportDuplicate(entity, entity.id, existing);
     return existing;
   }
+  existing.written.insert(existing.written.end(), entity.written.begin(),
+                          entity.written.end());  // each file's fields, where it writes them
   // a box reopened in several files is where the declaration that says something of it is (its fields), else the
   // first by path: which file is read first no longer decides it on its own (DS-349)
   if (existing.fields.empty() && !entity.fields.empty()) {
@@ -161,6 +165,13 @@ void Model::annotate(const std::string& id, const std::string& key, const std::s
   held(id).fields[key] = value;
 }
 
+void Model::place(const std::string& id, const std::vector<FieldPlace>& written) {
+  if (written.empty()) return;
+  derived_.forget();
+  std::vector<FieldPlace>& kept = held(id).written;
+  kept.insert(kept.end(), written.begin(), written.end());
+}
+
 void Model::unannotate(const std::string& id, const std::string& key) {
   derived_.forget();
   held(id).fields.erase(key);
@@ -178,6 +189,7 @@ void Model::refine(const Entity& later) {
   derived_.forget();
   Entity& kept = held(later.id);
   for (const auto& f : later.fields) kept.fields[f.first] = f.second;
+  kept.written.insert(kept.written.end(), later.written.begin(), later.written.end());
   kept.flags.insert(kept.flags.end(), later.flags.begin(), later.flags.end());
   if (!later.params.empty()) kept.params = later.params;
   kept.location = later.location;

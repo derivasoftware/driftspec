@@ -31,6 +31,7 @@ READS = {
     "children": lambda w: w.children("p@m"),
     "parent": lambda w: w.parent("p@m::K0007"),
     "find": lambda w: w.find("p@m::K0007"),
+    "places": lambda w: w.places("p@m::K0007"),
     "touching": lambda w: w.touching("p@m::K0007"),
     "model": lambda w: len(w.model().entities),
     "report": lambda w: w.report().counts,

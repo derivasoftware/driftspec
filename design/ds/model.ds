@@ -1413,6 +1413,12 @@ module ds {
       + owns location: driftcore@drift@core::finding::Location
     }
 
+    dataclass FieldPlace {                   // a field where it is written: the whole of it, and its value
+      @requirement REQ-01772-1
+      + key: std::string
+      + owns location: driftcore@drift@core::finding::Location   // from its key to the end of its value
+      + owns value: driftcore@drift@core::finding::Location      // empty, right after the colon, when it has none
+    }
     dataclass Entity {                       // one declared (or expected) entity of the workspace
       @requirement REQ-00001-1
       + kind: Kind
@@ -1420,6 +1426,7 @@ module ds {
       + name: std::string
       + scope: std::string
       + fields: std::map<std::string, std::string>
+      + owns many written: std::vector<FieldPlace>   // each field of its body where it is written, in order (REQ-01772-1)
       + flags: std::vector<std::string>
       + many params: std::vector<Param>
       + args: std::vector<std::string>
@@ -1932,6 +1939,9 @@ module ds {
       + find(id: std::string_view) -> Entity      // read only, as declare's; by a view, so a stem is looked up in place (DS-734)
       + annotate(id: std::string, key: std::string, value: std::string) -> void   // one field; nothing an entity is indexed by (DS-346)
       + unannotate(id: std::string, key: std::string) -> void   // a field taken off, a derived field with nothing to say (DS-1193)
+      + place(id: std::string, written: std::vector<FieldPlace>) -> void {   // where fields read after their entity are written
+        @requirement REQ-01772-1
+      }
       + addUp(id: std::string, key: std::string, value: std::string) -> void {    // a reopened box's field, added up (DS-989)
         @requirement REQ-00958-1
       }

@@ -444,6 +444,9 @@ module ds {
       + addUp(id: std::string, key: std::string, value: std::string) -> void {
         @requirement REQ-00958-1
       }
+      + place(id: std::string, written: std::vector<model::FieldPlace>) -> void {
+        @requirement REQ-01772-1
+      }
       + refine(later: model::Entity) -> void
       + state(id: std::string, formula: driftcore@drift@core::rules::Formula) -> void
       + artefact(written: std::string, at: driftcore@drift@core::finding::Location) -> std::string {   // its identity in the specs read
@@ -466,7 +469,7 @@ module ds {
     enum WriteKind {
       @requirement REQ-00107-2
       @requirement REQ-01748-1   // Style: a style block (DS-1336)
-      Declare, Relate, Report, Annotate, AddUp, Refine, State, ReferUnread, SatisfiedUnread, Reference, Message, Event, Style
+      Declare, Relate, Report, Annotate, AddUp, Place, Refine, State, ReferUnread, SatisfiedUnread, Reference, Message, Event, Style
     }
 
     // Name: a fragment's name, model::Names::Id, its id in the run's name store (DS-1322): what repeats is held so
@@ -493,6 +496,7 @@ module ds {
       + name: Name
       + scope: Name
       + fields: std::vector<std::pair<Name, std::string>>   // by key, a value is reworded from version to version: kept as text
+      + owns many written: std::vector<WrittenFieldPlace>
       + flags: std::vector<Name>
       + owns many params: std::vector<WrittenParam>
       + args: std::vector<Name>
@@ -517,6 +521,21 @@ module ds {
       + id: Name
       + key: Name
       + value: std::string
+    }
+
+    dataclass WrittenFieldPlace {            // a field's place (model::FieldPlace), its key and its file names
+      @requirement REQ-00107-2
+      @requirement REQ-01772-1
+      + key: Name
+      + owns location: WrittenPlace
+      + owns value: WrittenPlace
+    }
+
+    dataclass WrittenPlaces {                // where fields read after their entity are written
+      @requirement REQ-00107-2
+      @requirement REQ-01772-1
+      + id: Name
+      + owns many places: std::vector<WrittenFieldPlace>
     }
 
     dataclass WrittenFormula {               // what a rule, a definition or a table states, by its identity
@@ -574,6 +593,7 @@ module ds {
       + reported(finding: driftcore@drift@core::finding::Finding) -> void
       + annotated(id: std::string, key: std::string, value: std::string) -> void
       + addedUp(id: std::string, key: std::string, value: std::string) -> void
+      + placed(id: std::string, written: std::vector<model::FieldPlace>) -> void
       + refined(later: model::Entity) -> void
       + stated(id: std::string, formula: driftcore@drift@core::rules::Formula) -> void
       + referredUnread(spec: std::string) -> void
@@ -590,6 +610,8 @@ module ds {
       - heldName(text: std::string) -> Name
       - heldPlace(at: driftcore@drift@core::finding::Location) -> WrittenPlace
       - place(at: WrittenPlace) -> driftcore@drift@core::finding::Location
+      - heldPlaces(written: std::vector<model::FieldPlace>) -> std::vector<WrittenFieldPlace>
+      - places(held: std::vector<WrittenFieldPlace>) -> std::vector<model::FieldPlace>
       - text(name: Name) -> std::string
       - heldEntity(entity: model::Entity) -> WrittenEntity
       - entity(written: WrittenEntity) -> model::Entity
@@ -601,6 +623,7 @@ module ds {
       - owns many relations_: std::vector<WrittenRelation>
       - owns many findings_: std::vector<driftcore@drift@core::finding::Finding>
       - owns many fields_: std::vector<WrittenField>
+      - owns many places_: std::vector<WrittenPlaces>
       - owns many formulas_: std::vector<WrittenFormula>
       - unread_: std::vector<Name>      // specs referred to unread, artefacts satisfied there
       - owns many references_: std::vector<WrittenReference>
@@ -746,6 +769,9 @@ module ds {
         @requirement REQ-00032-2
         @requirement REQ-00781-1
         @requirement REQ-00886-1
+      }
+      - static placeOf(field: TSNode, key: std::string, ctx: BindContext) -> model::FieldPlace {
+        @requirement REQ-01772-1
       }
       - static takesOne(type: model::FieldType) -> bool   // a field of one value, not a list (DS-616)
       - static artefactsNamed(patterns: std::string, ctx: BindContext, at: driftcore@drift@core::finding::Location) -> std::string {

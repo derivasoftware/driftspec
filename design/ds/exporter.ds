@@ -5,6 +5,41 @@
 package driftspec@drift {
 module ds {
 
+  // ---- where each field is written, for a host that writes a .ds file (DS-1390) ----------------------------------
+  requirement REQ-01772-1 {
+    status: approved
+    @refines SREQ-00006-1
+    title: ds shall say, when asked for an entity, where each of its fields is written: the whole of it, from its key to the end of its value, and its value
+    text:
+      A loaded workspace answers, for one identity, one record per key: value of its body, in the order written, with its key
+      (its code too, exit 2), its location and its value's location, in the shape every other location of the document
+      has. Lines and columns count from one, columns in bytes of the file as it is, a CRLF included. A key written
+      twice is two records, and a package or a module reopened has those of each file. An empty value is the place
+      right after the colon. What ds derives, or reads from the rest of the syntax (a type, a parameter), is no field
+      written and has no record; an entity that writes no field, or an identity nothing has, is answered with none.
+      The export carries none of it: ds export and the typed model are byte for byte what they are without it.
+    rationale:
+      A host that changes one field of an artefact, its status or its list of tests, replaces that stretch of the file
+      and leaves every other byte as it is. Without the places it would have to find the field by reading the language
+      a second time, with a grammar or a pattern of its own. Only a host that writes asks, so no reader of the export
+      pays for them.
+    tags: export, json, model
+    verification VER-01772-1 {
+      status: approved
+      title: Integration tests confirm the text at each place answered is the field and the value the file writes, on one line, in a block, twice, empty, with CRLF and with letters of more than a byte, of an artefact, a member and a box reopened in two files, and that the export carries none of them, the same after a reload that binds nothing again, and that Python's Entity gives them
+      method: test
+      tests:
+        tests/integration/drift/ds/exporter/test_field_places.cpp::TestFieldPlaces.TheTextAtEachPlaceIsTheFieldAndTheValueWritten
+        tests/integration/drift/ds/exporter/test_field_places.cpp::TestFieldPlaces.AKeyWrittenTwiceIsTwoPlacesAndAnEmptyValueIsRightAfterItsColon
+        tests/integration/drift/ds/exporter/test_field_places.cpp::TestFieldPlaces.AFileOfCrlfAndOfLettersOfMoreThanAByteIsCountedInItsOwnBytes
+        tests/integration/drift/ds/exporter/test_field_places.cpp::TestFieldPlaces.AMemberSaysWhereItsFieldsAreAndABoxReopenedThoseOfEachFile
+        tests/integration/drift/ds/exporter/test_field_places.cpp::TestFieldPlaces.AReloadThatBindsNothingAgainKeepsThem
+        tests/integration/python/test_field_places.py::TestFieldPlaces::test_an_entity_says_where_each_field_is_written
+        tests/integration/drift/ds/exporter/test_field_places.cpp::TestFieldPlaces.TheExportCarriesNone
+        tests/integration/python/test_field_places.py::TestFieldPlaces::test_a_typed_entity_carries_none
+    }
+  }
+
   module exporter {
     @requirement REQ-00182-1                 // every operation of the exporter is a member of a class (DS-367)
 
@@ -299,6 +334,9 @@ module ds {
       + relations(relations: std::vector<model::Relation>, out_sink: driftcore@drift@core::emit::ISink) -> void
       - static location(l: driftcore@drift@core::finding::Location, out_sink: driftcore@drift@core::emit::ISink) -> void
       - static relation(r: model::Relation, out_sink: driftcore@drift@core::emit::ISink) -> void
+      + places(written: std::vector<model::FieldPlace>, out_sink: driftcore@drift@core::emit::ISink) -> void {
+        @requirement REQ-01772-1
+      }
       - static paramRecords(params: std::vector<model::Param>, out_sink: driftcore@drift@core::emit::ISink) -> void   // beside the params text (DS-1053)
       - static machineTransitions(transitions: std::vector<model::WrittenTransition>, out_sink: driftcore@drift@core::emit::ISink) -> void   // as records (DS-384)
       - static machineRules(rules: std::vector<model::WrittenRule>, out_sink: driftcore@drift@core::emit::ISink) -> void

@@ -68,6 +68,19 @@ void JsonExport::entity(const model::Entity& e, const model::Model& model, drift
   out_sink.field("name").value(e.name).field("scope").value(e.scope).endRecord();
 }
 
+// each field where it is written and where its value is, in the order written (REQ-01772-1)
+void JsonExport::places(const std::vector<model::FieldPlace>& written, drift::core::emit::ISink& out_sink) const {
+  out_sink.beginList();
+  for (const model::FieldPlace& f : written) {
+    out_sink.beginRecord().field("key").value(f.key).field("location");
+    location(f.location, out_sink);
+    out_sink.field("value");
+    location(f.value, out_sink);
+    out_sink.endRecord();
+  }
+  out_sink.endList();
+}
+
 // each parameter as the binder read it: its name, its type when written, and its default when it has one (DS-1053)
 void JsonExport::paramRecords(const std::vector<model::Param>& params, drift::core::emit::ISink& out_sink) {
   out_sink.field("param_records").beginList();

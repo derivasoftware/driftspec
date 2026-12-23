@@ -121,6 +121,9 @@ class Workspace {
 
   /// One entity, as the export writes it; "null" when nothing has that identity.
   std::string find(const std::string& id) const;
+  /// Where each field of an entity is written, in the order written, for a caller that writes its file (REQ-01772-1);
+  /// an empty list when it writes none or nothing has that identity.
+  std::string places(const std::string& id) const;
   /// The relations that leave, reach or touch an entity, as the export writes them, in the order stated.
   std::string from(const std::string& id) const;
   std::string to(const std::string& id) const;

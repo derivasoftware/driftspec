@@ -490,6 +490,7 @@ PyMethodDef kWorkspaceMethods[] = {
     {"export", ask0<&drift::ds::api::Workspace::exportModel>, METH_NOARGS, "export() -> str: the model, as ds export"},
     {"report", ask0<&drift::ds::api::Workspace::report>, METH_NOARGS, "report() -> str: the findings and counts, as ds check --json"},
     {"find", ask1<&drift::ds::api::Workspace::find>, METH_VARARGS, "find(id) -> str: one entity, or null"},
+    {"places", ask1<&drift::ds::api::Workspace::places>, METH_VARARGS, "places(id) -> str: where each field it writes is"},
     {"relations_from", ask1<&drift::ds::api::Workspace::from>, METH_VARARGS,
      "relations_from(id) -> str: what leaves it, in the order stated"},
     {"relations_to", ask1<&drift::ds::api::Workspace::to>, METH_VARARGS, "relations_to(id) -> str: what reaches it, in the order stated"},

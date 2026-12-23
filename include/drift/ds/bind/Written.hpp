@@ -21,6 +21,7 @@ enum class WriteKind {
   Report,
   Annotate,
   AddUp,
+  Place,
   Refine,
   State,
   ReferUnread,
@@ -52,6 +53,13 @@ struct WrittenParam {
   std::string defaultValue;
 };
 
+/// A field's place as written (model::FieldPlace): its key and its files names.
+struct WrittenFieldPlace {
+  Name key = model::Names::kNone;
+  WrittenPlace location;
+  WrittenPlace value;
+};
+
 /// An entity as a file's binding declared or refined it: its names held, its field values and the few transitions
 /// and rules a state machine writes as they are.
 struct WrittenEntity {
@@ -60,6 +68,7 @@ struct WrittenEntity {
   Name name = model::Names::kNone;
   Name scope = model::Names::kNone;
   std::vector<std::pair<Name, std::string>> fields;  ///< by key, in the entity's order
+  std::vector<WrittenFieldPlace> written;            ///< where each is written
   std::vector<Name> flags;
   std::vector<WrittenParam> params;
   std::vector<Name> args;
@@ -84,6 +93,12 @@ struct WrittenField {
   Name id = model::Names::kNone;
   Name key = model::Names::kNone;
   std::string value;
+};
+
+/// Where fields read after their entity is declared are written.
+struct WrittenPlaces {
+  Name id = model::Names::kNone;
+  std::vector<WrittenFieldPlace> places;
 };
 
 /// What a rule, a definition or a table states, by its identity.

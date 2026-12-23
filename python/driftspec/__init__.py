@@ -36,7 +36,7 @@ __version__ = _native.version()  # the engine's, as ds --version says it (DS-278
 Source = str | os.PathLike | Mapping[str, str | bytes]
 
 __all__ = [
-    "Location", "Entity", "Relation", "Finding", "Model", "Report", "Answer", "Step", "Walked", "Frame", "Tree",
+    "Location", "FieldPlace", "Entity", "Relation", "Finding", "Model", "Report", "Answer", "Step", "Walked", "Frame", "Tree",
     "Workspace", "files", "read", "load", "check", "expected_at", "render", "page", "qualify", "outer", "box_of",
     "package_of", "behaviour_of", "subject_of", "scenario_of", "without_revision", "severities", "NotImplemented",
 ]
@@ -49,6 +49,16 @@ class Location:
     column: int
     end_line: int = 0  # the place right after its last character; 0 when not known (DS-172)
     end_column: int = 0
+
+
+@dataclass(frozen=True)
+class FieldPlace:
+    """A field where it is written: the whole of it, from its key to the end of its value, and its value. Columns count
+    the file's bytes, from one; the end is the place right after the last."""
+
+    key: str
+    location: Location
+    value: Location
 
 
 @dataclass(frozen=True)
@@ -377,6 +387,14 @@ class Workspace:
     def find(self, identity: str) -> Entity | None:
         data = json.loads(self._native.find(identity))
         return _entity(data) if data else None
+
+    def places(self, identity: str) -> tuple[FieldPlace, ...]:
+        """Where each field of an entity is written, in the order written (REQ-01772-1): what a host that changes one
+        field of a file asks. Empty when it writes none, or when nothing has that identity."""
+        return tuple(
+            FieldPlace(w["key"], _location(w["location"]), _location(w["value"]))
+            for w in json.loads(self._native.places(identity))
+        )
 
     def relations_from(self, identity: str) -> list[Relation]:
         return [_relation(r) for r in json.loads(self._native.relations_from(identity))]

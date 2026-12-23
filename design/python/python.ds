@@ -997,6 +997,7 @@ package driftspec@driftspec {
       + export() -> std::string
       + report() -> std::string
       + find(id: std::string) -> std::string
+      + places(id: std::string) -> std::string
       + relations_from(id: std::string) -> std::string
       + relations_to(id: std::string) -> std::string
       + touching(id: std::string) -> std::string
@@ -1078,6 +1079,12 @@ package driftspec@driftspec {
     sequence Workspace::find {
       local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
       -> loaded.find(id) -> json
+      return json
+    }
+
+    sequence Workspace::places {
+      local loaded: driftspec@drift@ds::workspace  // the engine's in-process interface, not the class behind it
+      -> loaded.places(id) -> json
       return json
     }
 
@@ -1226,6 +1233,12 @@ package driftspec@driftspec {
       + end_line: int                          // the place right after its last character; 0 when not known
       + end_column: int
     }
+    dataclass FieldPlace {                     // a field where it is written: the whole of it, and its value
+      @requirement REQ-00086-1
+      + key: str
+      + location: Location                     // from its key to the end of its value
+      + value: Location
+    }
     dataclass Entity {
       @requirement REQ-00086-1
       + id: str
@@ -1340,6 +1353,7 @@ package driftspec@driftspec {
       + model() -> Model
       + report() -> Report
       + find(identity: str) -> Entity | None
+      + places(identity: str) -> tuple[FieldPlace, ...]   // where each field it writes is
       + relations_from(identity: str) -> list[Relation]
       + relations_to(identity: str) -> list[Relation]
       + touching(identity: str) -> list[Relation]
