@@ -7,7 +7,7 @@ module ds {
 
   // ---- where each field is written, for a host that writes a .ds file (DS-1390) ----------------------------------
   requirement REQ-01772-1 {
-    status: draft
+    status: approved
     @refines SREQ-00006-1
     title: ds shall say, when asked for an entity, where each of its fields is written: the whole of it, from its key to the end of its value, and its value
     text:
@@ -25,7 +25,7 @@ module ds {
       pays for them.
     tags: export, json, model
     verification VER-01772-1 {
-      status: draft
+      status: approved
       title: Integration tests confirm the text at each place answered is the field and the value the file writes, on one line, in a block, twice, empty, with CRLF and with letters of more than a byte, of an artefact, a member and a box reopened in two files, and that the export carries none of them, the same after a reload that binds nothing again, and that Python's Entity gives them
       method: test
       tests:
