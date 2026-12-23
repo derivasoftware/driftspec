@@ -1,6 +1,8 @@
 #include <algorithm>
 #include <map>
 #include <set>
+#include <sstream>
+#include <string>
 
 #include "drift/ds/scene/Layers.hpp"
 
@@ -56,7 +58,7 @@ void TraceLayer::requirements(drift::core::scene::SceneDocument& out_document) {
   }
 }
 
-// every verification, with the tests it names
+// every verification, with the tests that cite it
 void TraceLayer::verifications(drift::core::scene::SceneDocument& out_document) {
   for (const auto& pair : model_.entities()) {
     const model::Entity& e = pair.second;
@@ -66,17 +68,8 @@ void TraceLayer::verifications(drift::core::scene::SceneDocument& out_document) 
     v.title = e.field("title");
     v.status = e.field("status");
     v.method = e.field("method");
-    std::string test;
-    for (const char c : e.field("tests") + ",") {  // the tests are written one per line or separated by commas
-      if (c == ',' || c == '\n') {
-        test.erase(0, test.find_first_not_of(" \t"));
-        test.erase(test.find_last_not_of(" \t") + 1);
-        if (!test.empty()) v.tests.push_back(test);
-        test.clear();
-      } else {
-        test += c;
-      }
-    }
+    std::istringstream tests(e.field("tests"));  // one a line
+    for (std::string test; std::getline(tests, test);) v.tests.push_back(test);
     verificationAt_[v.id] = out_document.verifications.size();
     out_document.verifications.push_back(v);
   }

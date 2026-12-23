@@ -55,8 +55,6 @@ package driftspec@ds {
       @requirement REQ-00003-2
       title: Integration tests confirm coupling answers, over ds's design, what each behaviour touches outside its module
       method: test
-      tests:
-        tests/integration/ds/query/test_query.cpp::TestQueryOfTheDesign.CouplingAnswersWhatEachBehaviourTouchesOutsideItsModule
     }
 
     verification VER-00003-6 {
@@ -67,26 +65,6 @@ package driftspec@ds {
         Revision 4 (DS-185) names the test of the filter of each kind after filterFor, the one it covers. Revision 5 (DS-137) registers the filters where they are tested: over a design read by the real steps.
         Revision 6 (DS-362): the neighbours of a class diagram past what its selection reaches take the reach, and the walk ends at the first step that adds nothing; neighbours: 2000000000 over three classes draws them at once.
       method: test
-      tests:
-        tests/integration/ds/query/test_query.cpp::TestQuery.TheDiagramsAWorkspaceDeclaresWithTheirKind
-        tests/integration/ds/query/test_query.cpp::TestQuery.TheEntitiesOfAScope
-        tests/integration/ds/query/test_query.cpp::TestQuery.TheRelationsOfAnEntityInBothDirections
-        tests/integration/ds/query/test_query.cpp::TestQuery.WhatAClassRealisesAndWhatProvesIt
-        tests/integration/ds/query/test_query.cpp::TestQuery.WhatADiagramShows
-        tests/integration/ds/query/test_query.cpp::TestQuery.TheFindingsOfAFile
-        tests/integration/ds/query/test_query.cpp::TestQuery.AnUnknownQuestionIsAnError
-        tests/integration/ds/query/test_query.cpp::TestQuery.AnswersAsTextAndAsJson
-        tests/integration/ds/query/test_query.cpp::TestQueryOfAClass.TheBehavioursOfAClassAreItsMachineAndTheSequencesOfItsOperations
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilters.AClassDiagramTakesItsPatternsMinusItsExclusionsAndTheBoxesAround
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilters.NeighboursWidenAClassDiagramByTheRelationsItDraws
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilters.NeighboursPastWhatTheSelectionReachesTakeTheReach
-        tests/integration/ds/render/test_open_boxes.cpp::TestNeighboursPastTheReach.NeighboursPastTheReachDrawTheReachAndEndPromptly
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilters.AClosedBoxStandsForWhatItHolds
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilters.ASequenceDiagramTakesWhoTakesPartNotHowItIsDrawn
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilters.ARequirementsDiagramTakesItsRootsAndTheirUmbrella
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilterFor.EachKindOfDiagramHasItsFilterAndAnythingElseHasNone
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilters.TheQueryAppliesAFilterItIsGivenWithoutKnowingIt
-        tests/integration/ds/query/test_diagram_filters.cpp::TestFilters.WhatADiagramShowsIsAnswerdByIdentityOnly
     }
 
     dataclass Answer {                       // one line of an answer: an identity and what the question asked about it

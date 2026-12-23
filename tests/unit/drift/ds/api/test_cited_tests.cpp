@@ -11,7 +11,7 @@ namespace {
 
 using drift::ds::api::CitedTests;
 
-/// The tests that cite each verification, read from their document and joined to the ones it lists.
+/// The tests that cite each verification, read from their document.
 class TestCitedTests : public ::testing::Test {};
 
 TEST_F(TestCitedTests, AreReadByVerification) {
@@ -21,10 +21,9 @@ TEST_F(TestCitedTests, AreReadByVerification) {
   EXPECT_TRUE(CitedTests{}.byVerification().empty());
 }
 
-TEST_F(TestCitedTests, ComeAfterTheOnesListedAndEachOnce) {
-  EXPECT_EQ(CitedTests::after("a.py::one, a.py::two", {"a.py::two", "a.py::three", "a.py::three"}), "a.py::one\na.py::two\na.py::three");
-  EXPECT_EQ(CitedTests::after("a.py::one\n  a.py::two\n", {}), "a.py::one\na.py::two");
-  EXPECT_EQ(CitedTests::after("", {"a.py::one"}), "a.py::one");
+TEST_F(TestCitedTests, AreShownEachOnceAndOneALine) {
+  EXPECT_EQ(CitedTests::shown({"a.py::one", "a.py::two", "a.py::one"}), "a.py::one\na.py::two");
+  EXPECT_EQ(CitedTests::shown({}), "");
 }
 
 TEST_F(TestCitedTests, OfAnotherShapeAreRefusedSayingWhatIsWrong) {

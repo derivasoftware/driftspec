@@ -68,7 +68,7 @@ void JsonExport::entity(const model::Entity& e, const model::Model& model, drift
   out_sink.field("name").value(e.name).field("scope").value(e.scope).endRecord();
 }
 
-// each field where it is written and where its value is, in the order written (REQ-01772-1)
+// each field where it is written and where its value is, in the order written (REQ-01772-2)
 void JsonExport::places(const std::vector<model::FieldPlace>& written, drift::core::emit::ISink& out_sink) const {
   out_sink.beginList();
   for (const model::FieldPlace& f : written) {

@@ -31,7 +31,7 @@
       "order": 2,
       "refs": {
         "expands": "driftspec@ds@app::loadWorkspace::sequence",
-        "location": "ds/app.ds:179",
+        "location": "ds/app.ds:177",
         "span": "3-8"
       },
       "title": "driftspec@ds@app::loadWorkspace\nexpanded below: loadWorkspace",
@@ -43,7 +43,7 @@
       "label": "isDirectory(dir)",
       "order": 3,
       "refs": {
-        "location": "ds/app.ds:46"
+        "location": "ds/app.ds:44"
       },
       "title": "driftspec@ds@app::isDirectory",
       "to": "driftspec@ds@app"
@@ -72,7 +72,7 @@
       "order": 6,
       "refs": {
         "expands": "driftspec@ds@app::load::sequence",
-        "location": "ds/app.ds:50"
+        "location": "ds/app.ds:48"
       },
       "title": "driftspec@ds@app::load\nexpands to: load",
       "to": "driftspec@ds@app"
@@ -108,7 +108,7 @@
       "order": 10,
       "refs": {
         "expands": "driftspec@ds@query::Query::ask::sequence",
-        "location": "ds/app.ds:180",
+        "location": "ds/app.ds:178",
         "span": "11-35"
       },
       "title": "driftspec@ds@query::Query::ask\nexpanded below: Query::ask",
@@ -122,7 +122,7 @@
       "order": 11,
       "refs": {
         "expands": "driftspec@ds@query::Query::diagrams::sequence",
-        "location": "ds/query.ds:264"
+        "location": "ds/query.ds:242"
       },
       "title": "driftspec@ds@query::Query::diagrams\nexpands to: Query::diagrams",
       "to": "driftspec@ds@query::Query|query"
@@ -151,7 +151,7 @@
       "order": 14,
       "refs": {
         "expands": "driftspec@ds@query::Query::entities::sequence",
-        "location": "ds/query.ds:268"
+        "location": "ds/query.ds:246"
       },
       "title": "driftspec@ds@query::Query::entities\nexpands to: Query::entities",
       "to": "driftspec@ds@query::Query|query"
@@ -180,7 +180,7 @@
       "order": 17,
       "refs": {
         "expands": "driftspec@ds@query::Query::relations::sequence",
-        "location": "ds/query.ds:272"
+        "location": "ds/query.ds:250"
       },
       "title": "driftspec@ds@query::Query::relations\nexpands to: Query::relations",
       "to": "driftspec@ds@query::Query|query"
@@ -209,7 +209,7 @@
       "order": 20,
       "refs": {
         "expands": "driftspec@ds@query::Query::artefacts::sequence",
-        "location": "ds/query.ds:276"
+        "location": "ds/query.ds:254"
       },
       "title": "driftspec@ds@query::Query::artefacts\nexpands to: Query::artefacts",
       "to": "driftspec@ds@query::Query|query"
@@ -238,7 +238,7 @@
       "order": 23,
       "refs": {
         "expands": "driftspec@ds@query::Query::behaviours::sequence",
-        "location": "ds/query.ds:280"
+        "location": "ds/query.ds:258"
       },
       "title": "driftspec@ds@query::Query::behaviours\nexpands to: Query::behaviours",
       "to": "driftspec@ds@query::Query|query"
@@ -265,7 +265,7 @@
       "label": "failures(subject)",
       "order": 26,
       "refs": {
-        "location": "ds/query.ds:284"
+        "location": "ds/query.ds:262"
       },
       "title": "driftspec@ds@query::Query::failures",
       "to": "driftspec@ds@query::Query|query"
@@ -294,7 +294,7 @@
       "order": 29,
       "refs": {
         "expands": "driftspec@ds@query::Query::shows::sequence",
-        "location": "ds/query.ds:288"
+        "location": "ds/query.ds:266"
       },
       "title": "driftspec@ds@query::Query::shows\nexpands to: Query::shows",
       "to": "driftspec@ds@query::Query|query"
@@ -323,7 +323,7 @@
       "order": 32,
       "refs": {
         "expands": "driftspec@ds@query::Query::findings::sequence",
-        "location": "ds/query.ds:292"
+        "location": "ds/query.ds:270"
       },
       "title": "driftspec@ds@query::Query::findings\nexpands to: Query::findings",
       "to": "driftspec@ds@query::Query|query"
@@ -366,7 +366,7 @@
       "label": "format::answerFormats()",
       "order": 37,
       "refs": {
-        "location": "ds/app.ds:181"
+        "location": "ds/app.ds:179"
       },
       "title": "driftspec@ds@format::format::answerFormats",
       "to": "driftspec@ds@format"
@@ -385,7 +385,7 @@
       "label": "write(answers, options)",
       "order": 39,
       "refs": {
-        "location": "ds/app.ds:182"
+        "location": "ds/app.ds:180"
       },
       "title": "driftspec@ds@format::AnswersText::write",
       "to": "driftspec@ds@format::AnswersText|chosen"
@@ -483,7 +483,7 @@
       "kind": "lifeline",
       "label": "query: Query",
       "refs": {
-        "location": "ds/query.ds:225"
+        "location": "ds/query.ds:203"
       },
       "title": "driftspec@ds@query::Query"
     },
@@ -594,7 +594,7 @@
       "kind": "lifeline",
       "label": "format",
       "refs": {
-        "location": "ds/format.ds:50"
+        "location": "ds/format.ds:41"
       },
       "title": "driftspec@ds@format"
     },
@@ -605,7 +605,7 @@
       "kind": "lifeline",
       "label": "chosen: AnswersText",
       "refs": {
-        "location": "ds/format.ds:187"
+        "location": "ds/format.ds:178"
       },
       "title": "driftspec@ds@format::AnswersText"
     }

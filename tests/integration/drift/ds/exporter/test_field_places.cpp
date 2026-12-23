@@ -13,7 +13,7 @@ namespace {
 
 using nlohmann::json;
 
-/// Where each field is written (REQ-01772-1), held to the file itself: the bytes at a place are what the file writes.
+/// Where each field is written (REQ-01772-2), held to the file itself: the bytes at a place are what the file writes.
 class TestFieldPlaces : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
@@ -50,37 +50,37 @@ class TestFieldPlaces : public ::testing::Test {
 TEST_F(TestFieldPlaces, TheTextAtEachPlaceIsTheFieldAndTheValueWritten) {
   const drift::ds::api::Files files{{"a.ds",
                                      "package p {\n"
-                                     "  verification VER-00001-1 {  // a note\n"
+                                     "  constraint CST-00001-1 {  // a note\n"
                                      "    title:   Boils   // said twice\n"
                                      "    status: draft\n"
-                                     "    tests:\n"
-                                     "      a.py::one\n"
-                                     "      a.py::two\n"
+                                     "    bok:\n"
+                                     "      BOK-00001-1\n"
+                                     "      BOK-00002-1\n"
                                      "    // after the list\n"
                                      "    method: test\n"
                                      "  }\n"
                                      "  requirement REQ-00001-1: The kettle shall boil\n"
                                      "}\n"}};
   const auto workspace = loaded(metamodel, files);
-  EXPECT_EQ(read(workspace, "VER-00001-1", files),
+  EXPECT_EQ(read(workspace, "CST-00001-1", files),
             (Read{"title|title:   Boils|Boils", "status|status: draft|draft",
-                  "tests|tests:\n      a.py::one\n      a.py::two|a.py::one\n      a.py::two", "method|method: test|test"}));
+                  "bok|bok:\n      BOK-00001-1\n      BOK-00002-1|BOK-00001-1\n      BOK-00002-1", "method|method: test|test"}));
   EXPECT_EQ(workspace.places("REQ-00001-1"), "[]");  // the one-line form writes no key
 }
 
 TEST_F(TestFieldPlaces, AKeyWrittenTwiceIsTwoPlacesAndAnEmptyValueIsRightAfterItsColon) {
   const drift::ds::api::Files files{{"a.ds",
                                      "package p {\n"
-                                     "  verification VER-00001-1 {\n"
-                                     "    tests: a.py::one, a.py::two\n"
-                                     "    tests: a.py::three\n"
+                                     "  constraint CST-00001-1 {\n"
+                                     "    bok: BOK-00001-1, BOK-00002-1\n"
+                                     "    bok: BOK-00003-1\n"
                                      "  }\n"
                                      "  verification VER-00002-1 { title: }\n"
                                      "}\n"}};
   const auto workspace = loaded(metamodel, files);
   EXPECT_EQ(read(workspace, "VER-00002-1", files), (Read{"title|title:|"}));
-  EXPECT_EQ(read(workspace, "VER-00001-1", files),
-            (Read{"tests|tests: a.py::one, a.py::two|a.py::one, a.py::two", "tests|tests: a.py::three|a.py::three"}));
+  EXPECT_EQ(read(workspace, "CST-00001-1", files),
+            (Read{"bok|bok: BOK-00001-1, BOK-00002-1|BOK-00001-1, BOK-00002-1", "bok|bok: BOK-00003-1|BOK-00003-1"}));
 }
 
 TEST_F(TestFieldPlaces, AFileOfCrlfAndOfLettersOfMoreThanAByteIsCountedInItsOwnBytes) {

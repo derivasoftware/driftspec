@@ -40,17 +40,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm the package loads a directory or the texts an editor holds into a typed model, checks it, draws and pages it
       method: test
-      tests:
-        tests/integration/python/test_driftspec.py::TestLoad::test_a_directory_loads_into_a_typed_model
-        tests/integration/python/test_driftspec.py::TestLoad::test_the_texts_an_editor_holds_load_as_a_workspace
-        tests/integration/python/test_driftspec.py::TestLoad::test_a_path_that_is_no_directory_is_refused
-        tests/integration/python/test_driftspec.py::TestCheck::test_a_clean_workspace_reports_no_error
-        tests/integration/python/test_driftspec.py::TestCheck::test_a_syntax_error_is_a_finding_where_it_is
-        tests/integration/python/test_driftspec.py::TestDrawing::test_a_diagram_draws_as_text_and_none_draws_nothing
-        tests/integration/python/test_driftspec.py::TestDrawing::test_the_viewer_opens_framed_where_it_is_asked
-        tests/integration/python/test_driftspec.py::TestDrawing::test_what_the_grammar_takes_in_a_module
-        tests/integration/python/test_driftspec.py::TestModelReadsTheMetamodel::test_a_member_an_outcome_and_a_rule_are_drawn_inside_what_holds_them
-        tests/integration/python/test_driftspec.py::TestModelReadsTheMetamodel::test_messages_are_laid_out_and_interfaces_are_named
     }
   }
 
@@ -68,12 +57,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm the language server, driven over stdio, diagnoses a buffer as it is typed, leads a name to its declaration and draws it, and keeps each design apart
       method: test
-      tests:
-        tests/integration/python/test_lsp.py::TestLanguageServer::test_a_buffer_typed_wrong_is_diagnosed_and_cleared_when_right
-        tests/integration/python/test_lsp.py::TestLanguageServer::test_a_name_leads_to_its_declaration_and_draws
-        tests/integration/python/test_lsp.py::TestLanguageServer::test_a_file_belongs_to_its_own_design_only
-        tests/integration/python/test_lsp.py::TestLanguageServer::test_the_outline_lists_every_declaration_of_the_file
-        tests/integration/python/test_lsp.py::TestLanguageServer::test_completion_offers_every_kind_a_reference_names
     }
   }
 
@@ -145,9 +128,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm a change to a file reaches a new version of the state, and a page following the session receives the model
       method: test
-      tests:
-        tests/integration/python/test_live.py::TestLiveSession::test_a_change_to_a_file_reaches_a_new_version_of_the_state
-        tests/integration/python/test_live.py::TestLiveSession::test_a_reader_receives_the_model_and_is_taken_where_it_is_asked
     }
   }
 
@@ -168,12 +148,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm focus, notes, highlights and the selection go both ways through the contract, and notes and highlights survive a restart outside the design
       method: test
-      tests:
-        tests/integration/python/test_live.py::TestLiveSession::test_the_readers_selection_reaches_the_one_who_writes
-        tests/integration/python/test_live.py::TestLiveSession::test_notes_and_highlights_survive_a_restart_and_stay_out_of_the_design
-        tests/integration/python/test_live.py::TestLiveSession::test_a_note_with_no_text_removes_it_and_clear_removes_them_all
-        tests/integration/python/test_live.py::TestLiveSession::test_the_contract_says_its_routes_and_its_version
-        tests/integration/python/test_live.py::TestLiveSession::test_the_page_goes_fullscreen_whole_when_the_viewer_asks
     }
   }
 
@@ -192,9 +166,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm an agent calls the contract as MCP tools and an unknown tool is an error
       method: test
-      tests:
-        tests/integration/python/test_live.py::TestLiveSession::test_an_agent_calls_the_contract_as_mcp_tools
-        tests/integration/python/test_live.py::TestLiveSession::test_an_agent_reads_comments_and_isolates_as_mcp_tools
     }
   }
 
@@ -214,9 +185,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm a note is marked seen, comes back unseen when written again, keeps what was seen across a restart, and the page folds and marks notes
       method: test
-      tests:
-        tests/integration/python/test_live.py::TestLiveSession::test_the_reader_marks_a_note_seen_and_a_rewritten_note_comes_back_unseen
-        tests/integration/python/test_live.py::TestLiveSession::test_the_page_folds_notes_marks_them_seen_and_keeps_them_apart
     }
   }
 
@@ -237,9 +205,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm a page of another origin cannot write to the session and a name that is not the session's cannot read it
       method: test
-      tests:
-        tests/integration/python/test_live.py::TestLiveSessionIsLocal::test_a_page_of_another_origin_cannot_write_to_the_session
-        tests/integration/python/test_live.py::TestLiveSessionIsLocal::test_a_name_that_is_not_the_sessions_cannot_read_it
     }
   }
 
@@ -258,9 +223,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm a comment reaches the agent once, is kept across a restart outside the design, and the page comments on what is selected
       method: test
-      tests:
-        tests/integration/python/test_live.py::TestLiveSession::test_a_comment_reaches_the_agent_once_and_survives_a_restart
-        tests/integration/python/test_live.py::TestLiveSession::test_the_page_lets_the_reader_comment_on_what_is_selected
     }
   }
 
@@ -278,8 +240,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm the isolation is kept in the state and told to every page
       method: test
-      tests:
-        tests/integration/python/test_live.py::TestLiveSession::test_the_isolation_is_kept_and_told_to_every_page
     }
   }
 
@@ -299,8 +259,6 @@ package driftspec@driftspec {
       status: approved
       title: Integration tests confirm the state carries the rules as written with what breaks them and where
       method: test
-      tests:
-        tests/integration/python/test_live.py::TestLiveSession::test_the_rules_reach_the_state_as_written_with_what_breaks_them
     }
   }
 

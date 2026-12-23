@@ -44,10 +44,9 @@ pytest = ["tests/unit/python", "tests/integration/python", "tests/system/python"
 vitest = ["tests/integration/viewer"]
 
 # Phase 3 (DDEV-1466, DDEV-1507): code without design and stale evidence fail the gate. W-DESIGN-NO-CODE
-# and W-DESIGN-NO-FUNCTION join once the anonymous-namespace helpers are lifted (DS-326). A verification that
-# names a test which does not exist fails it too (DS-631).
+# and W-DESIGN-NO-FUNCTION join once the anonymous-namespace helpers are lifted (DS-326).
 [diagnose]
-errors = ["W-CODE-NO-DESIGN", "W-EVIDENCE-STALE", "W-VER-DEAD-TEST-ID"]
+errors = ["W-CODE-NO-DESIGN", "W-EVIDENCE-STALE"]
 
 # The native module is read by no reader (DDEV-1468): its functions are C++ over
 # the CPython API, registered in method tables, so the design of driftspec._native is exempted

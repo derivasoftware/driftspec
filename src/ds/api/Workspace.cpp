@@ -88,8 +88,7 @@ void Workspace::writeCited() {
   for (const auto& [verification, tests] : cited_.byVerification()) {
     const model::Entity* e = model_.find(verification);
     if (tests.empty() || e == nullptr || e->expected || e->kind != model::Kind::Verification) continue;
-    const std::string shown = CitedTests::after(e->field("tests"), tests);
-    model_.annotate(verification, "tests", shown);
+    model_.annotate(verification, "tests", CitedTests::shown(tests));
   }
 }
 

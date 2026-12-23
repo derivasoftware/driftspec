@@ -76,10 +76,6 @@ package driftspec@ds {
       @requirement REQ-00001-1
       title: Integration tests cover declaring once, a name used before its declaration ending as one declared entity, and the duplicate reported with where the first is
       method: test
-      tests:
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestModelOfADesign.WhatIsNamedBeforeItIsDeclaredIsOneEntityAndNotExpected
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestModelOfADesign.ASecondDeclarationIsReportedWithWhereTheFirstIs
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestModelOfADesign.AnEntityKeepsTheFlagsItWasDeclaredWith
     }
 
     verification VER-00002-2 {
@@ -87,9 +83,6 @@ package driftspec@ds {
       @requirement REQ-00002-1
       title: Integration tests cover a behaviour renamed onto its subject with its steps and relations, and the rename refused onto a declared identity
       method: test
-      tests:
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestModelOfADesign.ABehaviourWrittenInAnotherModuleIsRenamedOntoItsSubjectWithItsStepsAndRelations
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestModelOfADesign.ARenameOntoADeclaredIdentityIsRefused
     }
 
     // identities, written in one place (DS-124), as three values (DS-184): packages join with @, the
@@ -247,11 +240,6 @@ package driftspec@ds {
       @requirement REQ-00049-3
       title: Integration tests read one behaviour's tree the same for every reader: messages in the order written, the frame around each step, where a frame opens, an alt's sides and what each names
       method: test
-      tests:
-        tests/integration/ds/model/test_sequence_tree_of_a_design.cpp::TestSequenceTreeOfADesign.TheMessagesComeInTheOrderWrittenAtAnyDepth
-        tests/integration/ds/model/test_sequence_tree_of_a_design.cpp::TestSequenceTreeOfADesign.TheFramesAreTheLoopsAltsAndOptsAndEachStepKnowsTheInnermostAroundIt
-        tests/integration/ds/model/test_sequence_tree_of_a_design.cpp::TestSequenceTreeOfADesign.AFrameKnowsWhereItOpensAndWhatItHoldsFirst
-        tests/integration/ds/model/test_sequence_tree_of_a_design.cpp::TestSequenceTreeOfADesign.AnAltKnowsItsElseSideAndWhatEachSideNames
     }
 
     verification VER-00122-1 {
@@ -259,8 +247,6 @@ package driftspec@ds {
       @requirement REQ-00001-1
       title: An integration test holds every entity to where it ends as well as where it starts
       method: test
-      tests:
-        tests/integration/ds/check/test_behaviour.cpp::TestBehaviour.EveryEntityKnowsWhereItEndsAsWellAsWhereItStarts
     }
 
     // ---- the metamodel (REQ-00066-1): the language declared once ----
@@ -326,10 +312,6 @@ package driftspec@ds {
         status: approved
         title: Tests confirm every finding is made from its code with the catalogue's severity, the catalogue holds one row per code in its order, and a class outside the model that reads a code's row is told
         method: test
-        tests:
-          tests/integration/ds/check/test_finding_principles.cpp::TestFindingPrinciples.EveryFindingOfADesignCarriesTheSeverityOfItsCode
-          tests/integration/ds/check/test_finding_principles.cpp::TestFindingPrinciples.TheDesignOfDsKeepsTheRulesOfFindings
-          tests/integration/ds/check/test_finding_principles.cpp::TestFindingPrinciples.AClassOutsideTheModelThatReadsTheCatalogueIsTold
       }
     }
 
@@ -350,10 +332,6 @@ package driftspec@ds {
         status: approved
         title: Tests confirm each severity is a row that says what it means, the report carries the table, and a class outside the model and the report that holds a row is told
         method: test
-        tests:
-          tests/integration/ds/check/test_finding_principles.cpp::TestFindingPrinciples.TheReportCountsWhatFailsAndPrintsEachSeverityByName
-          tests/integration/ds/check/test_finding_principles.cpp::TestFindingPrinciples.TheDesignOfDsKeepsTheRulesOfFindings
-          tests/integration/ds/check/test_finding_principles.cpp::TestFindingPrinciples.AClassThatHoldsASeverityRowIsTold
       }
     }
 
@@ -441,9 +419,6 @@ package driftspec@ds {
         status: approved
         title: Integration tests confirm the design of the model holds no function of the module, and is told when one is written
         method: test
-        tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.AFunctionOfTheModelIsTold
       }
     }
 
@@ -470,9 +445,6 @@ package driftspec@ds {
         status: approved
         title: Integration tests confirm the design of ds builds the metamodel's tables in the metamodel, and is told when something outside the model calls what builds them
         method: test
-        tests:
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.TheDesignOfDsKeepsEveryPrinciple
-          tests/integration/ds/check/test_engine_principles.cpp::TestEnginePrinciples.ACallFromOutsideTheModelToWhatBuildsTheMetamodelIsTold
       }
     }
 
@@ -648,8 +620,6 @@ package driftspec@ds {
       @requirement REQ-00163-1
       title: Integration tests confirm driftspec.__version__ is written as major.minor.patch and is the version the export of the engine carries
       method: test
-      tests:
-        tests/integration/python/test_workspace.py::TestWorkspace::test_the_package_says_the_version_of_its_engine
     }
 
     requirement REQ-00160-2 {
@@ -679,9 +649,6 @@ package driftspec@ds {
       @requirement REQ-00160-2
       title: Integration tests confirm every guide starts with its title and is the page of its topic, that each of its examples checks clean or has the finding it is marked for, and that the engine for a page answers the manual
       method: test
-      tests:
-        tests/integration/ds/model/test_manual.cpp::TestManual.EveryExampleOfAGuideChecksCleanAndOneMarkedWrongHasItsFinding
-        tests/integration/ds/api/test_browser_hola.cpp::TestBrowserOverHola.TheManualIsAnsweredByItsOwnRequest
     }
 
     verification VER-00088-1 {
@@ -689,10 +656,6 @@ package driftspec@ds {
       @requirement REQ-00079-2
       title: Integration tests confirm every kind is written down with an example that checks clean, the catalogue is exactly the codes the engine reports, and every topic has a page
       method: test
-      tests:
-        tests/integration/ds/model/test_manual.cpp::TestManual.EveryKindIsWrittenDownAndItsExampleChecksClean
-        tests/integration/ds/model/test_manual.cpp::TestManual.TheCatalogueHoldsExactlyTheCodesTheEngineReports
-        tests/integration/ds/model/test_manual.cpp::TestManual.EveryTopicHasAPageAndAnUnknownOneHasNone
     }
 
     dataclass CommandSpec {                  // a command of the manual: how it is invoked, what it does, what each exit code says
@@ -970,16 +933,6 @@ package driftspec@ds {
       @requirement REQ-00001-1
       title: Integration tests cover the questions the model answers by identity, kept in step with every file bound and every rename
       method: test
-      tests:
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.WhatLeavesAndWhatReachesAnEntityComeInTheOrderStated
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.EveryRelationOfAKindAndOfSeveralKindsComesInTheOrderStated
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.WhatTouchesAnEntityComesOnce
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.WhatHoldsWhatIsATreeAndAScopeNamesWhatItDeclares
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.AnArtefactIsFoundByAnyRevisionOrNone
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.WhatAFileBoundLaterDeclaresIsAnsweredAtOnce
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.ARenameMovesEverythingIndexedByTheOldIdentity
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.AnAnswerIsACopyThatALaterChangeLeavesAsItWas
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.ACopyOfTheModelAnswersForItself
     }
 
     verification VER-00120-3 {
@@ -987,13 +940,6 @@ package driftspec@ds {
       @constraint CST-00008-2
       title: Integration tests hold the index to the order stated, to every change of the model, to answers a later change leaves as they were and to a copy that answers for itself; tools/same.sh holds every output to main
       method: test
-      tests:
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.WhatLeavesAndWhatReachesAnEntityComeInTheOrderStated
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.EveryRelationOfAKindAndOfSeveralKindsComesInTheOrderStated
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.WhatAFileBoundLaterDeclaresIsAnsweredAtOnce
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.ARenameMovesEverythingIndexedByTheOldIdentity
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.AnAnswerIsACopyThatALaterChangeLeavesAsItWas
-        tests/integration/ds/model/test_model_of_a_design.cpp::TestIndexOfADesign.ACopyOfTheModelAnswersForItself
     }
 
     class Model {                            // the resolved workspace: entities by identity, relations and findings

@@ -16,7 +16,7 @@
       "location": {
         "column": 5,
         "file": "design/grammar/grammar.ds",
-        "line": 35
+        "line": 30
       },
       "message": "REQ-00052-1 is approved and nothing satisfies it, by itself or through its refinements",
       "severity": "coverage",

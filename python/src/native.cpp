@@ -535,7 +535,7 @@ PyMethodDef kWorkspaceMethods[] = {
      "the model since the model it held, as JSON (entities added, changed, moved and removed; relations and findings "
      "added and removed); without it, None, and nothing is computed"},
     {"cite", workspaceCite, METH_VARARGS,
-     "cite(json) -> None: the tests that cite its verifications, shown after the ones they list, as ds render --tests reads them"},
+     "cite(json) -> None: the tests that cite its verifications, shown on each, as ds render --tests reads them"},
     {"run", workspaceRun, METH_VARARGS,
      "run(name, request) -> (outcome, object, message): a use case, described as Python objects, and what its outcome says"},
     {nullptr, nullptr, 0, nullptr}};

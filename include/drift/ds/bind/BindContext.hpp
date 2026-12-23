@@ -86,7 +86,7 @@ class BindContext {
     if (record_) record_->addedUp(id, key, value);
     model_.addUp(id, key, value);
   }
-  /// Where fields read after their entity is declared are written, as a member's (REQ-01772-1).
+  /// Where fields read after their entity is declared are written, as a member's (REQ-01772-2).
   void place(const std::string& id, const std::vector<model::FieldPlace>& written) const {
     if (written.empty()) return;
     touch(id);

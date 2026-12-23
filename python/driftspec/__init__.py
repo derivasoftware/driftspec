@@ -355,7 +355,7 @@ class Workspace:
         (REQ-00909-1): each answer is the one ds gives for those folders, the others named with --with.
 
         ``tests`` names the JSON file with the tests that cite each verification, as ds render --tests takes it
-        (REQ-01771-1): each verification shows them after the ones it lists. It is read again on every reload; a
+        (REQ-01771-1): each verification shows the ones that cite it. It is read again on every reload; a
         file that is no such document is a ValueError that says why, one that cannot be read an OSError."""
         self._tests = tests
         if _several(source):
@@ -407,7 +407,7 @@ class Workspace:
         return _entity(data) if data else None
 
     def places(self, identity: str) -> tuple[FieldPlace, ...]:
-        """Where each field of an entity is written, in the order written (REQ-01772-1): what a host that changes one
+        """Where each field of an entity is written, in the order written (REQ-01772-2): what a host that changes one
         field of a file asks. Empty when it writes none, or when nothing has that identity."""
         return tuple(
             FieldPlace(w["key"], _location(w["location"]), _location(w["value"]))

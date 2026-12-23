@@ -116,7 +116,7 @@ struct Entity {
   std::string name;   ///< the simple name as written
   std::string scope;  ///< qualified name of the enclosing scope ("" at top)
   std::map<std::string, std::string> fields;
-  /// each `key: value` of its body where it is written, in order (REQ-01772-1): a key written twice is two of them, and
+  /// each `key: value` of its body where it is written, in order (REQ-01772-2): a key written twice is two of them, and
   /// a box reopened in another file has those of each. What ds derives or reads from the rest of the syntax has none.
   std::vector<FieldPlace> written;
   std::vector<std::string>

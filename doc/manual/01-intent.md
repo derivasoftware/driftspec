@@ -191,7 +191,7 @@ inspection. Nested in the requirement it proves, or anywhere else with `@require
 analysis or review writes what it rests on in `evidence:`. An approved requirement that nothing
 verifies is an open item of coverage.
 
-A verification by test does not list its tests: each test cites the verification it proves, by
+Each test of a verification by test cites the verification it proves, by
 its identifier with its revision, beside the test itself:
 
 ```cpp
@@ -206,7 +206,7 @@ def test_totals(): ...
 
 `ds` reads no tests, so a verification that no test cites is no finding of `ds check`: whoever
 reads the tests says so. To see the tests in the viewer, hand them over in a file with `--tests`
-([Using DriftSpec](05-using.md)). A `tests:` list, one `file::Fixture.Test` a line, is still read.
+([Using DriftSpec](05-using.md)).
 
 ```ds
 package shop {

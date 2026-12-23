@@ -562,7 +562,7 @@ module ds {
         @requirement REQ-00260-1
       }
       + coverage(subject: std::string) -> std::vector<Answer> {
-        @requirement REQ-00124-4
+        @requirement REQ-00124-5
         @requirement REQ-00260-1
       }
       + coupling() -> std::vector<Answer>

@@ -71,8 +71,7 @@ void ExportCommand::declare(CLI::App& sub) {
   sub.add_option("--with", with_, "another workspace read beside it, a spec of its own; may be given again")->allow_extra_args(false);
   sub.add_option("--tests", tests_,
                  "a JSON file with the tests that cite each verification, {\"verifications\": {\"VER-00001-1\": [\"<file>::<test>\"]}}: "
-                 "they are shown "
-                 "after the ones it lists");
+                 "each verification shows the ones that cite it");
   sub.add_option("-j,--jobs", jobs_,
                  "parse this many files at once (default 1, at most the machine's hardware threads); the output is the same")
       ->check(Jobs::validator());
@@ -236,8 +235,7 @@ void RenderCommand::declare(CLI::App& sub) {
   sub.add_option("--css", css_, "a stylesheet over the viewer's; it may redefine its colour and font variables")->check(CLI::ExistingFile);
   sub.add_option("--tests", tests_,
                  "a JSON file with the tests that cite each verification, {\"verifications\": {\"VER-00001-1\": [\"<file>::<test>\"]}}: "
-                 "they are shown "
-                 "after the ones it lists");
+                 "each verification shows the ones that cite it");
 }
 
 service::Outcome RenderCommand::run() const {

@@ -50,7 +50,7 @@ class TestArtefacts : public ::testing::Test {
 // @verifies VER-00048-1
 // @verifies VER-00056-1
 // @verifies VER-00130-1
-// @verifies VER-00140-4
+// @verifies VER-00140-5
 TEST_F(TestArtefacts, TheOracleFindingsAndNothingElse) {
   EXPECT_EQ(byCode["W-REQ-NO-VERIFICATION"], 1);  // SREQ-00002-1
   EXPECT_EQ(byCode["W-REVISION-DRIFT"], 1);       // REQ-00002-1 -> SREQ-00001-1
@@ -92,14 +92,13 @@ TEST_F(TestArtefacts, LevelByPlacementAndNestingGivesTheRelation) {
   EXPECT_NE(relation("constrained-by", "workshop@repairs::Bench", "CST-00002-1"), nullptr);
 }
 
-// @verifies VER-00034-1
+// @verifies VER-00034-2
 TEST_F(TestArtefacts, FieldsAsDecided) {
   EXPECT_EQ(field("SREQ-00003-1", "title"), "The workshop shall tell the rider the price before it starts");  // one-line form
   EXPECT_EQ(field("SREQ-00003-1", "status"), "");                                                             // draft by absence
   EXPECT_EQ(field("SREQ-00001-2", "tags"), "repairs, safety");
   EXPECT_EQ(field("SREQ-00001-2", "asil"), "");  // no asil: tags are the user's
   EXPECT_EQ(field("VER-00001-3", "method"), "test");
-  EXPECT_NE(field("VER-00001-3", "tests").find("test_tickets.py::"), std::string::npos);
   EXPECT_NE(field("VER-00050-1", "evidence").find("doc/reviews/"), std::string::npos);
   EXPECT_EQ(field("CST-00002-1", "category"), "architecture");
   EXPECT_EQ(field("CST-00002-1", "bok"), "BOK-00002-1, BOK-00007-1");

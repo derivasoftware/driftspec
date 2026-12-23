@@ -70,7 +70,7 @@ class Workspace {
   /// nothing. A workspace that checks only when a use case asks has no model at its reload and gives "null".
   void reload(const Files& files, bool delta = true);
   /// The tests that cite its verifications (REQ-01770-2), written on the model it holds and on every one it checks
-  /// after: a verification shows them after the ones it lists.
+  /// after.
   void cite(CitedTests tests);
   /// Takes what `other` read last for its next reload (DS-1255): its fragments, moved and not copied, so two
   /// workspaces read one after the other keep one set between them; and its parsed files, whose trees are shared, so
@@ -125,7 +125,7 @@ class Workspace {
 
   /// One entity, as the export writes it; "null" when nothing has that identity.
   std::string find(const std::string& id) const;
-  /// Where each field of an entity is written, in the order written, for a caller that writes its file (REQ-01772-1);
+  /// Where each field of an entity is written, in the order written, for a caller that writes its file (REQ-01772-2);
   /// an empty list when it writes none or nothing has that identity.
   std::string places(const std::string& id) const;
   /// The relations that leave, reach or touch an entity, as the export writes them, in the order stated.

@@ -5,7 +5,6 @@ domain driftspec {
       tags artefacts
       trait common.lifecycle
       attribute method: method? "test, review, analysis or inspection"  // closed
-      attribute tests: names = [] "the tests that prove it, file::test; none when each test cites it"  // file::test
       attribute test: text? "one test that proves it"
       attribute evidence: text? "what was observed"
       attribute level: level? "unit, integration or system"  // closed

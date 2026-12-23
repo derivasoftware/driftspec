@@ -117,8 +117,7 @@ std::map<Kind, std::pair<std::string, std::string>> Metamodel::writtenForms() {
        {"verification <ID> {\n  title: <how it is proved>\n  method: test | review | analysis | inspection\n}\n"
         "nested in what it verifies, or with @requirement <ID>\n"
         "a test cites the verification it proves, by its ID and revision: // @verifies <ID>, or "
-        "@pytest.mark.verifies(\"<ID>\")\n"
-        "a tests: list, <file>::<Fixture>.<Test> one a line, is still read",
+        "@pytest.mark.verifies(\"<ID>\")",
         "package shop {\n  requirement REQ-00001-1 {\n    title: The cart shall total its items\n    status: draft\n"
         "    verification VER-00001-1 {\n      title: Unit tests confirm the cart totals its items\n      method: test\n    }\n  }\n}\n"}},
       {Kind::Constraint,

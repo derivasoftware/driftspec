@@ -22,8 +22,6 @@ package driftspec@ds {
         status: approved
         title: Integration tests confirm the wheel's build makes ds and installs it as a script in a component the wheel carries
         method: test
-        tests:
-          tests/integration/python/test_packaging.py::TestPackaging::test_the_wheels_build_makes_ds_and_installs_it_as_a_script
       }
     }
     function main(argv: std::vector<std::string>) -> int       // the program's main hands its command line here (DS-311)

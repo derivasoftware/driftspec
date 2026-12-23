@@ -7,8 +7,6 @@ package e08shop {
     verification SVER-8001-1 {
       title: A system test buys an item
       method: test
-      tests:
-        tests/test_shop.py::test_buy
     }
   }
   interface shell {

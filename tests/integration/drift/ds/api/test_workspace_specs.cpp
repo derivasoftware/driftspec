@@ -215,7 +215,6 @@ TEST_F(TestWorkspaceSpecs, ARequirementSatisfiedOnlyInASpecNotReadIsNotUnrealise
                            "    verification VER-00003-1 {\n"
                            "      title: A test reads a code\n"
                            "      method: test\n"
-                           "      tests: tests/test_code.py::test_code\n"
                            "    }\n"
                            "  }\n"
                            "  module check {\n"

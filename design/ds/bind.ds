@@ -433,7 +433,7 @@ module ds {
         @requirement REQ-00958-1
       }
       + place(id: std::string, written: std::vector<model::FieldPlace>) -> void {
-        @requirement REQ-01772-1
+        @requirement REQ-01772-2
       }
       + refine(later: model::Entity) -> void
       + state(id: std::string, formula: driftcore@drift@core::rules::Formula) -> void
@@ -513,7 +513,7 @@ module ds {
 
     dataclass WrittenFieldPlace {            // a field's place (model::FieldPlace), its key and its file names
       @requirement REQ-00107-2
-      @requirement REQ-01772-1
+      @requirement REQ-01772-2
       + key: Name
       + owns location: WrittenPlace
       + owns value: WrittenPlace
@@ -521,7 +521,7 @@ module ds {
 
     dataclass WrittenPlaces {                // where fields read after their entity are written
       @requirement REQ-00107-2
-      @requirement REQ-01772-1
+      @requirement REQ-01772-2
       + id: Name
       + owns many places: std::vector<WrittenFieldPlace>
     }
@@ -671,7 +671,7 @@ module ds {
         @requirement REQ-00125-1
         @requirement REQ-00018-1
         @requirement REQ-00042-1
-        @requirement REQ-00045-1
+        @requirement REQ-00045-2
       }
       - refs fields_: FieldBinder
       - refs annotations_: AnnotationBinder
@@ -756,10 +756,10 @@ module ds {
       + bind(node: TSNode, ctx: BindContext, out_entity: model::Entity) -> void {
         @requirement REQ-00032-2
         @requirement REQ-00781-1
-        @requirement REQ-00886-1
+        @requirement REQ-00886-2
       }
       - static placeOf(field: TSNode, key: std::string, ctx: BindContext) -> model::FieldPlace {
-        @requirement REQ-01772-1
+        @requirement REQ-01772-2
       }
       - static takesOne(type: model::FieldType) -> bool   // a field of one value, not a list (DS-616)
       - static artefactsNamed(patterns: std::string, ctx: BindContext, at: driftcore@drift@core::finding::Location) -> std::string {

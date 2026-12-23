@@ -6,8 +6,8 @@ package driftspec@drift {
 module ds {
 
   // ---- where each field is written, for a host that writes a .ds file (DS-1390) ----------------------------------
-  requirement REQ-01772-1 {
-    status: approved
+  requirement REQ-01772-2 {
+    status: draft
     @refines SREQ-00006-1
     title: ds shall say, when asked for an entity, where each of its fields is written: the whole of it, from its key to the end of its value, and its value
     text:
@@ -19,7 +19,7 @@ module ds {
       written and has no record; an entity that writes no field, or an identity nothing has, is answered with none.
       The export carries none of it: ds export and the typed model are byte for byte what they are without it.
     rationale:
-      A host that changes one field of an artefact, its status or its list of tests, replaces that stretch of the file
+      A host that changes one field of an artefact, its status or its title, replaces that stretch of the file
       and leaves every other byte as it is. Without the places it would have to find the field by reading the language
       a second time, with a grammar or a pattern of its own. Only a host that writes asks, so no reader of the export
       pays for them.
@@ -297,7 +297,7 @@ module ds {
       - static location(l: driftcore@drift@core::finding::Location, out_sink: driftcore@drift@core::emit::ISink) -> void
       - static relation(r: model::Relation, out_sink: driftcore@drift@core::emit::ISink) -> void
       + places(written: std::vector<model::FieldPlace>, out_sink: driftcore@drift@core::emit::ISink) -> void {
-        @requirement REQ-01772-1
+        @requirement REQ-01772-2
       }
       - static paramRecords(params: std::vector<model::Param>, out_sink: driftcore@drift@core::emit::ISink) -> void   // beside the params text (DS-1053)
       - static machineTransitions(transitions: std::vector<model::WrittenTransition>, out_sink: driftcore@drift@core::emit::ISink) -> void   // as records (DS-384)

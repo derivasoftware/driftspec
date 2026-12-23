@@ -32,9 +32,6 @@ package driftspec@ds {
       @requirement REQ-00008-1
       title: Integration tests cover a whole workspace parsed without errors and a syntax error marked
       method: test
-      tests:
-        tests/integration/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.AWholeWorkspaceIsReadWithoutSyntaxErrors
-        tests/integration/ds/parse/test_workspace_parsing.cpp::TestWorkspaceParsing.ASyntaxErrorIsReportedWhereTheFileStopsParsing
     }
 
     requirement REQ-00080-1 {
@@ -61,9 +58,6 @@ package driftspec@ds {
       @requirement REQ-00080-1
       title: Integration tests confirm a syntax error names the declaration it is in and what the grammar takes there
       method: test
-      tests:
-        tests/integration/ds/parse/test_syntax_errors.cpp::TestSyntaxErrors.AWordTheGrammarDoesNotTakeNamesWhatTheModuleTakes
-        tests/integration/ds/parse/test_syntax_errors.cpp::TestSyntaxErrors.ADeclarationAnInterfaceDoesNotHoldNamesWhatItHolds
     }
 
     // ---- what parse is, as requirements and the rules that hold them (DS-374) ---------------------------------------
@@ -83,9 +77,6 @@ package driftspec@ds {
         status: approved
         title: Integration tests confirm the design of parse depends on no part of the model, and is told when a class of parse does
         method: test
-        tests:
-          tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.TheDesignOfDsKeepsTheRulesOfParseAndText
-          tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.AClassOfParseThatKnowsTheModelIsTold
       }
     }
 
@@ -105,9 +96,6 @@ package driftspec@ds {
         status: approved
         title: Integration tests confirm the design of parse holds no function of the module, and is told when one is written
         method: test
-        tests:
-          tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.TheDesignOfDsKeepsTheRulesOfParseAndText
-          tests/integration/ds/check/test_parse_text_principles.cpp::TestParseTextPrinciples.AFunctionOfParseIsTold
       }
     }
 
