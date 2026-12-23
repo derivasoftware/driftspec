@@ -46,7 +46,7 @@ Three things, enough to make it again:
 
 - the generator, with its version: `driftdomain 0.1.4 (python -m driftdomain.ir.dsgenerator)`;
 - the domain: `from domains/driftspec`;
-- the generator's revision: `at 078c1df`, the driftdomain commit that generated it from the domain in this
+- the generator's revision: `at 20d302d`, the driftdomain commit that generated it from the domain in this
   repository.
 
 The version is what the file is checked by, and the revision a second check: the driftdomain installed to make it
