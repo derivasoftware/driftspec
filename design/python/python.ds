@@ -38,7 +38,7 @@ package driftspec@driftspec {
       value a str, int, float, bool or None, the same objects json.loads gave of the JSON text. A request that is
       not the use case's is ValueError, what the sink cannot write NotImplementedError. Workspace.model(),
       report(), ask() and shows() take them so; every Python caller gets what it got before.
-    rationale: Owner, 2026-11-24 (DS-406: the Python face as a sink, the driftdomain seam's interim sink, DS-44); code-62, 2026-11-25 (DS-459). The JSON text of a model was written only to be parsed back, 46 ms of json.loads on ds's design (DS-420).
+    rationale: DS-406, DS-459: the Python face as a sink, the interim sink of driftdomain's seam (DS-44). The JSON text of a model was written only to be parsed back, 46 ms of json.loads on ds's design (DS-420).
     tags: python, service
     verification VER-00283-1 {
       status: approved
@@ -69,10 +69,10 @@ package driftspec@driftspec {
       state's rules keep their literals as written, records themselves: dd has no nested record type yet (DS-1214).
       The model stays equal to the same model untyped.
     rationale:
-      DS-1170 (S2), the Owner's ask of 2026-12-15: ds's domain as Python objects, an app's Pydantic models inheriting or
-      composing them, for the release of 2026-12-19. Since DS-1366 (the Owner, 2026-12-22) the classes are the
+      DS-1170: ds's domain as Python objects, an app's Pydantic models inheriting or
+      composing them. Since DS-1366 the classes are the
       domain's native face, with no layer for the Pydantic models they were: refs as entities, the name the identity. Built from the records the engine already hands Python (REQ-00263-1), no JSON. state.rules
-      untyped: code-f3's ruling of 2026-12-15, a new dd field type being the Owner's call (DS-1214).
+      untyped: a type for it needs a new dd field type (DS-1214).
     tags: python, typed, drift-family
     verification VER-01688-1 {
       status: approved
@@ -100,7 +100,7 @@ package driftspec@driftspec {
       fails names the workspace, the kind and the field: it is drift between ds and its domain, fixed in the domain
       (domains/driftspec, ds's own since DS-1190) or in ds's code.
     rationale:
-      DS-1170 (S2, the plan's 3.7): the classes come from driftdomain's domain and the entities from ds's own
+      DS-1170: the classes come from driftdomain's domain and the entities from ds's own
       metamodel, hand-written for most kinds; nothing else checks that the two agree. It found ds's '#' (protected),
       which the domain's visibility lacked (DS-1203), and state.rules' nested literals (DS-1214).
     tags: python, typed, conformance, drift-family
@@ -124,7 +124,7 @@ package driftspec@driftspec {
       every Python from 3.10 on. The extra driftspec[typed] installs it, on Linux only until dd builds a domain's wheel
       for Windows (DS-1370). Building driftspec itself needs no driftdomain.
     rationale:
-      DS-1366, the Owner's rulings of 2026-12-22: one wheel per domain (DS-1361), the extra on Linux for now. Kept
+      DS-1366: one wheel per domain (DS-1361), the extra on Linux for now. Kept
       apart, driftspec's own wheel stays the size it was and builds where it did.
     tags: python, typed, packaging, drift-family
     verification VER-01769-1 {
@@ -146,7 +146,7 @@ package driftspec@driftspec {
     text:
       Reads, use cases, drawings and reloads may come from any thread at any time. A call made while another thread is
       inside the same workspace waits for its turn. Workspaces are apart: calls to two of them do not wait for each other.
-    rationale: The Owner, 2026-12-02 (DS-773). A call releases the GIL and nothing kept two threads out of one model (CST-00732-1), and a test with eight threads that only read ended Python with a segmentation fault every time.
+    rationale: DS-773. A call releases the GIL and nothing kept two threads out of one model (CST-00732-1), and a test with eight threads that only read ended Python with a segmentation fault every time.
     tags: python, threads
     verification VER-00740-1 {
       status: approved
@@ -221,7 +221,7 @@ package driftspec@driftspec {
       from its JSON: entities, relations and findings, each with what was added and removed, entities also changed
       and moved, findings also changed, each finding with its cause and keys (REQ-01482-1). With delta=False it returns None and the engine prints nothing. A caller that reads only the report,
       as the language server does, asks no delta.
-    rationale: Delta roadmap step 2 (DS-1036, code-f3, 2026-12-10); -2 for step 6's findings (DS-1040): the delta reaches the Python callers that reload.
+    rationale: DS-1036; -2 for the findings (DS-1040): the delta reaches the Python callers that reload.
     tags: python, delta
     verification VER-01409-2 {
       status: draft
@@ -409,7 +409,7 @@ package driftspec@driftspec {
       state (version, findings, counts, history) to every page following the session as server-sent
       events. A half-written file does not stop the session: the error is sent and the next save is
       read.
-    rationale: Revision 2: the identities that changed left with ds diff (Owner, 2026-11-18, DS-277).
+    rationale: Revision 2: the identities that changed left with ds diff (DS-277).
     tags: live, viewer
     verification VER-00098-2 {
       status: approved
@@ -451,7 +451,7 @@ package driftspec@driftspec {
       by the next one on it and removed by an empty one; a highlight lights identities with a tone;
       clear removes them. The reader's selection is posted back. Notes and highlights are kept in
       <workspace>/.driftspec/live.json, never in the design.
-    rationale: Found using the spike (DS-102): notes in memory were lost on every restart.
+    rationale: DS-102: notes in memory were lost on every restart.
     tags: live, viewer
     verification VER-00099-2 {
       status: approved
@@ -504,7 +504,7 @@ package driftspec@driftspec {
       the severity table: one that fails red, one that does not amber. The findings pill counts what
       fails, with the rest beside it. The page carries the table as the engine writes it and names no
       severity itself.
-    rationale: Owner, 2026-11-24 (DS-386): the page painted every finding red and the pill red on any finding; the coverage, kept apart since DS-216, reached no Python door.
+    rationale: DS-386: the page painted every finding red and the pill red on any finding; the coverage, kept apart since DS-216, reached no Python door.
     tags: live, viewer, severity
     verification VER-00253-1 {
       status: approved
@@ -581,8 +581,8 @@ package driftspec@driftspec {
       page, its map and its drawings, opens in the page's theme and follows each change. The page's switch is the one
       switch: the viewer shows none of its own inside the page.
     rationale:
-      Owner, 2026-12-04 (DS-893): on a light system the page was light around a dark viewer, and nothing on the page
-      changed it. Owner, 2026-12-04, on the draft: one switch, the page's; the drawing toolbar's goes.
+      DS-893: on a light system the page was light around a dark viewer, and nothing on the page
+      changed it. One switch, the page's; the drawing toolbar's goes.
     verification VER-00872-1 {
       status: approved
       title: Integration tests confirm the live page opens as the system is unless the reader chose, keeps the choice where the viewer keeps its own, opens the viewer in its theme, and is the one switch
@@ -610,7 +610,7 @@ package driftspec@driftspec {
       note written again on the same identity comes back unseen. The page folds a note to a dot on
       its box and opens it again, folds or opens them all, marks them all seen and hides the seen;
       a seen note is dimmed and folded; bubbles keep out of each other's way.
-    rationale: Owner, 2026-11-09 and 2026-11-10 (DS-102): the agent's notes are too much to read at once.
+    rationale: DS-102: the agent's notes are too much to read at once.
     tags: live, viewer
     verification VER-00111-1 {
       status: approved
@@ -635,7 +635,7 @@ package driftspec@driftspec {
     rationale:
       A page of another site open in the same browser could write notes and comments into the
       session, which the browser carries out even though it hides the answer, and a name that
-      resolves to 127.0.0.1 could read the design (audit for 0.1.0, DS-302).
+      resolves to 127.0.0.1 could read the design (DS-302).
     tags: live, security
     verification VER-00182-1 {
       status: approved
@@ -664,7 +664,7 @@ package driftspec@driftspec {
       the reader's comments on it, in the order they were written. A comment (POST /comment) is kept
       numbered beside the workspace; the agent reads the unread ones (POST /unread, live_comments),
       which marks them read, and answers with a note on the same identity.
-    rationale: Owner, 2026-11-10 (DS-147): write back to the agent from the viewer.
+    rationale: DS-147: write back to the agent from the viewer.
     tags: live, viewer, mcp
     verification VER-00112-1 {
       status: approved
@@ -688,7 +688,7 @@ package driftspec@driftspec {
       What is isolated (POST /isolate, live_isolate) is in the state and told to every page; a page
       that isolated it itself only tells the session. A new version of the model keeps it isolated.
       How the viewer isolates is REQ-00092-3.
-    rationale: Owner, 2026-11-09 and 2026-11-10 (DS-139): see only the modules being talked about.
+    rationale: DS-139: see only the modules being talked about.
     tags: live, viewer, mcp
     verification VER-00113-1 {
       status: approved
@@ -710,7 +710,7 @@ package driftspec@driftspec {
       the checker found in it. The page shows them in a panel of the logic perspective, filtered by
       all, broken, or those that speak of what the reader selected; picking one asks the viewer to
       light it.
-    rationale: Owner, 2026-11-09 (DS-108): without seeing the rules they cannot be understood.
+    rationale: DS-108: without seeing the rules they cannot be understood.
     tags: live, viewer, logic
     verification VER-00109-1 {
       status: approved

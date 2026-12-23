@@ -42,7 +42,7 @@ package driftspec@ds {
         meaning, flags, parents, top) and relations (kind, meaning, from, to),
         as the metamodel declares them (REQ-00066-1).
       rationale:
-        A host reading the export (argos, folio, the render of DS-67) needs
+        A host reading the export (a checker, the render of DS-67) needs
         the shape of what it reads; carried in the document, it cannot drift
         from the ds that wrote it.
       tags: export, json, metamodel
@@ -68,8 +68,8 @@ package driftspec@ds {
         What writes the document, an entity, a relation, a location and the metamodel is JsonExport's. A function of
         the module would be a responsibility no class names.
       rationale:
-        Owner, 2026-11-24 (DS-366, DS-367): every module has its architecture decisions and patterns, and its rules
-        check that they hold; a free function means a responsibility is missing.
+        DS-366, DS-367: every module has its architecture decisions and patterns, and its rules check that they
+        hold; a free function means a responsibility is missing.
       verification VER-00202-1 {
         status: approved
         title: Integration tests confirm the design of the exporter holds no function of the module, and is told when one is written
@@ -89,8 +89,8 @@ package driftspec@ds {
         The document is written from what the model keeps: its entities, the relations its index answers with, its
         findings and its metamodel. The exporter asks the model its questions and calls none of what changes it.
       rationale:
-        Owner, 2026-11-24 (DS-366, DS-367): the document is the contract between ds and every host; writing it must
-        not change the model the next reader asks.
+        DS-366, DS-367: the document is the contract between ds and every host; writing it must not change
+        the model the next reader asks.
       verification VER-00203-1 {
         status: approved
         title: Integration tests confirm the design of the exporter reads the model, and is told when a behaviour of the exporter changes it

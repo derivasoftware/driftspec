@@ -83,7 +83,7 @@ module ds {
       trees, for the scene; the layered engine layers boxes along their edges and routes them, for render's
       drawings. Whoever places reaches an engine through IEngine, from the factory that names the engines.
     rationale:
-      Owner, 2026-11-24 (DS-368, DS-392): the layout engine is abstracted, so the scene and the drawings share one
+      DS-368, DS-392: the layout engine is abstracted, so the scene and the drawings share one
       geometry and each projects its own content into it.
     verification VER-00230-1 {
       status: approved
@@ -106,7 +106,7 @@ module ds {
       reached the model could place a box by what it stands for, and the geometry would no longer serve every
       drawing.
     rationale:
-      Owner, 2026-11-24 (DS-366, DS-392): every module has its architecture decisions and patterns, and its rules
+      DS-366, DS-392: every module has its architecture decisions and patterns, and its rules
       check that they hold. REQ-00189-1 said it of the packer while the packer was the scene's.
     verification VER-00231-1 {
       status: approved
@@ -129,7 +129,7 @@ module ds {
       reach, never what reaches them. A class of the layout that knew a diagram's IR or the scene's document
       would place for one of them, and the geometry would no longer serve the other.
     rationale:
-      Owner, 2026-11-24 (DS-368, DS-392): layout knows no model, no render and no scene.
+      DS-368, DS-392: layout knows no model, no render and no scene.
     verification VER-00232-1 {
       status: approved
       title: Integration tests confirm the design of ds keeps it, and is told when a class of the layout depends on render or on the scene
@@ -151,7 +151,7 @@ module ds {
       RouterFactory. Neither holds a concrete engine, a router or a phase of the layered engine, so an engine
       or a router can be added or changed without either of them knowing.
     rationale:
-      Owner, 2026-11-24 (DS-368, DS-392): whoever places talks to the engine only through the interface.
+      DS-368, DS-392: whoever places talks to the engine only through the interface.
     verification VER-00233-1 {
       status: approved
       title: Integration tests confirm the design of ds keeps it, and is told when the scene or render depends on an engine, a router or a phase of the layered engine

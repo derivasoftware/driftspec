@@ -11,11 +11,11 @@ package driftspec {
   module ds {                              // the tool: one binary, every namespace of the C++ code
     @requirement SREQ-00001-1                // one model, one identity per entity
     @requirement SREQ-00002-1                // every incoherence a finding
-    @requirement SREQ-00003-2                // artefacts linked to the design by revision
+    @requirement SREQ-00003-3                // artefacts linked to the design by revision
     @requirement SREQ-00004-1                // behaviour bound to the static entities
     @requirement SREQ-00005-1                // drawings as SVG and terminal, adapting to a width
     @requirement SREQ-00006-1                // the model and the drawings exported
-    @requirement SREQ-00009-2                // the static metamodel, packages nesting
+    @requirement SREQ-00009-3                // the static metamodel, packages nesting
     @requirement SREQ-00010-1                // a diagram kind per view
     @requirement SREQ-00011-1                // questions answered by identity
     @requirement SREQ-00012-1                // the language, in its semantics: bind and check

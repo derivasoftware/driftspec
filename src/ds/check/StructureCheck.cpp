@@ -49,7 +49,7 @@ std::vector<drift::core::finding::Finding> StructureCheck::check() {
   return out;
 }
 
-// A owns B and B owns A: nobody can create either (R16). Self-composition (a tree) is fine.
+// A owns B and B owns A: nobody can create either. Self-composition (a tree) is fine.
 void StructureCheck::checkOwnershipCycles() {
   struct Edge {
     std::string to;

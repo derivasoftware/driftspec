@@ -1,5 +1,5 @@
 {
-  "binding": "driftspec's tree-sitter syntax -> the driftspec domain (DS-GEN, Owner: how the syntax writes the domain is the syntax's, never the .dd's). Read by driftdomain-domains tools/driftspec_section.py.",
+  "binding": "driftspec's tree-sitter syntax -> the driftspec domain (how the syntax writes the domain is the syntax's, never the .dd's). Read by driftdomain-domains tools/driftspec_section.py.",
   "spellings": {
     "structure.members.operation.exit": "exit *"
   },

@@ -77,7 +77,7 @@ drift::core::render::IrDocument SequenceProjector::project(const model::Entity& 
     b.emit(*seq, self, caller, path, depth, stack);
     const std::string returns = method ? subject->field("returns") : "";
     // a behaviour drawn whole that ends in every branch of its last alt has drawn each answer in its branch: one more below
-    // the frame would read as the answer whatever the branch (DIA-22)
+    // the frame would read as the answer whatever the branch
     const std::vector<std::string> steps = model_.index().children(seq->id);
     const bool answered = path == query::kEveryBranch && self != caller && !steps.empty() &&
                           model_.find(steps.back())->kind == model::Kind::Frame && endsInEveryBranch(seq->id);

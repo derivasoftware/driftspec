@@ -37,7 +37,7 @@ std::vector<drift::core::finding::Finding> Derivation::run() {
   return context_->take();
 }
 
-// abstract / value and the operator families are derived, never written (R14, R17)
+// abstract / value and the operator families are derived, never written
 void Derivation::classify() {
   std::vector<std::string> classes;
   for (const auto& pair : model_->entities()) {

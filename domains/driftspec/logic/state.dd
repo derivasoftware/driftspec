@@ -1,6 +1,6 @@
 domain driftspec {
   module logic {
-    // dynamic: METADOMAIN-2 §3 lists state under dynamic (DS-1203, code-f3's Q-A)
+    // dynamic: the core's metadomain lists state under dynamic (DS-1203)
     entity state : dynamic concept "the state machine of a class or the navigation of an interface" {
       tags design
       trait artefacts.traceable

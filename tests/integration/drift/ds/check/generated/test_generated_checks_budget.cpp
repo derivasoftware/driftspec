@@ -3,7 +3,7 @@
 // Over CST-00001-4's workspace of a hundred classes, and the same shape at two hundred, the model is read, bound and
 // checked once; then the generated classes' run(), every class tools/regenerate.py generates, is counted alone over
 // that checked model with prueba's instruction counter (Budget). What it counts is the generated code and nothing
-// of the document, the parse or the binding around it (coherence audit 2026-12-15, finding 2). DriftSpec's own design
+// of the document, the parse or the binding around it. DriftSpec's own design
 // is counted too and reported, not held to a budget. Without the counter, or off a Release build, it runs the checks
 // and skips naming why.
 #include <gtest/gtest.h>
@@ -45,7 +45,7 @@ using drift::ds::test::BudgetCount;
 class TestGeneratedChecksBudget : public ::testing::Test {
  protected:
   /// The generated checks' budget over a hundred classes, in instructions of a Release build: half again what they
-  /// executed on a development machine, the margin CST-00001-4's budgets take (DS-1184, 2026-12-15, i5 hybrid laptop:
+  /// executed on a development machine, the margin CST-00001-4's budgets take (DS-1184, i5 hybrid laptop:
   /// 1.28 million at a hundred classes, 2.67 million at two hundred, 20.0 million on DriftSpec's design; the whole
   /// ds check of the hundred classes is 32.8 million, so the generated checks are about four percent of it).
   static constexpr std::uint64_t kBudget = 2'000'000;

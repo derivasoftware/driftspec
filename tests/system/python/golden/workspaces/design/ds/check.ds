@@ -26,8 +26,8 @@ package driftspec@ds {
         facts what the validator resolved and what the definitions derive, and writes the breaches and the tables
         into the model.
       rationale:
-        Owner, 2026-11-24 (DS-378, DS-380): one class did five things; split, the solver can run over facts
-        without a design, and each piece can be read and tested on its own.
+        DS-378, DS-380: one class did five things; split, the solver can run over facts without a design,
+        and each piece can be read and tested on its own.
       verification VER-00212-1 {
         status: draft
         title: Integration tests confirm the design of ds keeps the solver on the facts, and is told when the solver depends on the model

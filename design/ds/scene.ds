@@ -22,7 +22,7 @@ module ds {
       for whether a box is linked to a requirement, hides private members,
       and taps a box for its card.
     rationale:
-      Owner, 2026-11-06: a JSON is not something to read; the page is what
+      A JSON is not something to read; the page is what
       a person opens, on a desktop or a phone.
     tags: render, scene, viewer
   }
@@ -39,7 +39,7 @@ module ds {
       accent, the colour of each kind, the requirement dot, the fonts), and
       cannot close the page's style.
     rationale:
-      Owner, 2026-11-06: embed the design in any HTML page with a compact
+      Embed the design in any HTML page with a compact
       command line, and give it the host's look. Colours with a meaning in
       the model belong to the language instead (DS-76). Revises
       REQ-00071-1, which named ds view (DS-80).
@@ -77,8 +77,8 @@ module ds {
       tour plays. On a phone there is room for one panel at the bottom: the
       tour hides the card, which comes back when the tour closes.
     rationale:
-      Owner, 2026-11-06: the card floating over the canvas hid what lit
-      up, and opening a tour pushed it away; "en pc se ve mucho mejor así".
+      The card floating over the canvas hid what lit
+      up, and opening a tour pushed it away.
     tags: render, viewer
   }
 
@@ -99,7 +99,7 @@ module ds {
       frames each call, the member called lights up in its box, a sequence
       window keeps the same step, and a depth slider hides what lies below.
     rationale:
-      Owner, 2026-11-05 (DS-67, the fourth dimension): the dynamic part
+      DS-67: the dynamic part
       played over the static one. Revision 2 (DS-130): a call that names a
       scenario goes on into that branch (it went on into the default path),
       and the depth is the one the viewer uses.
@@ -127,7 +127,7 @@ module ds {
       pack stays under 128 bytes for each node it lays out, and the embedded
       frame within 16 KB of the page it escapes.
     rationale:
-      Owner, 2026-11-06: keep the page small and usable. After writing each
+      Keep the page small and usable. After writing each
       behaviour once the page weighed 147 KB, and the frame 196 KB because
       every quote of the scene was escaped for the attribute; packed, 77 KB
       and 82 KB. Listing the requirements took the page to 123 KB, two
@@ -138,27 +138,27 @@ module ds {
       104 KB with the viewer unchanged: 37 KB of the page is the tool, the
       rest is the scene, and the scene grows with the design it draws, so
       each is bounded on its own. Revises REQ-00075-3, which bounded the
-      whole page of ds's design. Owner, 2026-11-09 (DS-108): the three
+      whole page of ds's design. DS-108: the three
       perspectives, the right-angle routes and the rules took the tool from
       39 KB to 46 KB; the bound goes to 64 KB, room for the rest of the
-      viewer's work (compartments, zoom, visibility). Owner, 2026-12-16
-      (DS-1162): the viewer's rework (ports and cards, lists of their own,
+      viewer's work (compartments, zoom, visibility).
+      DS-1162: the viewer's rework (ports and cards, lists of their own,
       tours beside the sequence, layers and minimap, back, the command
       palette, walkthroughs in the diagram view, delta on closed blocks) took
       the tool from about 51 KB to about 86 KB; minifying its code would
       not bring it under 64 KB, and 86 KB is not much. The bound goes to
-      96 KB. Owner, 2026-12-17 (DS-952): the high level's perspectives (several
+      96 KB. DS-952: the high level's perspectives (several
       workspaces apart or by their source, a card's doors asked for first,
       wires round the cards) took the tool from about 97 KB to about 103 KB,
       over the 96 KB the rework left room under. The bound goes to 112 KB.
-      Revises REQ-00075-6. Owner, 2026-12-20 (DS-1351): driftcore's placer
+      Revises REQ-00075-6. DS-1351: driftcore's placer
       in wasm (DS-1349), which every page of one workspace carries since
       DS-1346 gives the scene its measures, added 79 KB packed and took what
       the page carries beside its scene to 183 KB; the viewer's own code
       stayed at about 106 KB. The placer is driftcore's build, not ds's code,
       and grows apart from it: it is bounded on its own, at its 79 KB with
       a fifth more room, 96 KB, and the 112 KB keep bounding the viewer's
-      code. Revises REQ-00075-7. Owner, 2026-12-21 (DS-1356): driftcore
+      code. Revises REQ-00075-7. DS-1356: driftcore
       v0.3.17 (the one painter, the trace panel drawn by its kinds' looks)
       grew the viewer's code and took what the page carries beside its scene
       and the placer from about 109 KB to about 114 KB, over the 112 KB.
@@ -189,7 +189,7 @@ module ds {
         identity lands, each layer adds its part and the factory names the layers: every operation is one of theirs.
         A function of the module would be a responsibility no class names.
       rationale:
-        Owner, 2026-11-24 (DS-366, DS-387): every module has its architecture decisions and patterns, and its rules
+        DS-366, DS-387: every module has its architecture decisions and patterns, and its rules
         check that they hold.
       verification VER-00206-1 {
         status: approved
@@ -210,7 +210,7 @@ module ds {
         The layout, the map and every layer ask the model their questions and call none of what changes it, so the
         model the scene draws is the one the check reported on and the export wrote.
       rationale:
-        Owner, 2026-11-24 (DS-366, DS-387): every module has its architecture decisions and patterns, and its rules
+        DS-366, DS-387: every module has its architecture decisions and patterns, and its rules
         check that they hold.
       verification VER-00207-1 {
         status: approved
@@ -232,7 +232,7 @@ module ds {
         through the map and draws over the document; one that held the layout, its projection, its packer or their
         frames could place boxes again, and two perspectives would disagree on where a box is.
       rationale:
-        Owner, 2026-11-24 (DS-366, DS-387): every module has its architecture decisions and patterns, and its rules
+        DS-366, DS-387: every module has its architecture decisions and patterns, and its rules
         check that they hold.
       verification VER-00208-1 {
         status: approved
@@ -253,8 +253,8 @@ module ds {
         The scene projects the model into frames and hands them to the layout's packing engine; frames in, boxes
         out. The engine is held to know nothing of the model by the layout's own requirement, REQ-00211-1.
       rationale:
-        Owner, 2026-11-24 (DS-366, DS-387): every module has its architecture decisions and patterns, and its rules
-        check that they hold. Revision 2 (DS-392, 2026-11-24): the packer left the scene for the layout module, as
+        DS-366, DS-387: every module has its architecture decisions and patterns, and its rules
+        check that they hold. Revision 2 (DS-392): the packer left the scene for the layout module, as
         the packing engine; what it may not know is the layout's rule now, and the scene's part is to place with it.
       verification VER-00209-2 {
         status: approved
@@ -284,10 +284,10 @@ module ds {
         by the layout's engine places it, and a unit whose private members are hidden keeps a head as wide as its name
         and bases ask. The document carries no box: ds places none.
       rationale:
-        DS-1333's spike (frictions 1, 2 and 7): a scene of boxes cannot be placed again after a style changes a size,
+        DS-1333: a scene of boxes cannot be placed again after a style changes a size,
         and a head's width cannot be told from the scene, so the core cut ViewerPage's head with private members
         hidden. The order of reading is ds's convention, not the model's: ds gives it and the core keeps it through
-        the rules that depend on size. DS-1346. -2 (DS-1348, the spike's proposal step 5): the boxes ds placed leave
+        the rules that depend on size. DS-1346. -2 (DS-1348): the boxes ds placed leave
         the document; the tests keep ds's placement as their own, to hold the core's to it box by box.
       verification VER-01730-2 {
         status: approved
@@ -320,7 +320,7 @@ module ds {
         operation its name and command. driftcore composes each row's label from them (driftcore REQ-01737-1), the
         text ds measures, which is the label ds wrote before, byte for byte; the boxes stay where they were.
       rationale:
-        DS-1335, after DS-1329's spike (frictions 3 and 4): the viewer guessed a box's role and parsed a row's label
+        DS-1335: the viewer guessed a box's role and parsed a row's label
         again to lay a unit out as a table; the stereotype abstract stays for the viewer's drawing until its tables
         become rules (DS-1337).
       verification VER-01739-1 {
@@ -351,7 +351,7 @@ module ds {
         declares.
       rationale:
         DS-1337: the viewer keeps no table of ds's words any more (driftcore REQ-01746-1); ds brings their look as
-        rules, so the Owner reads and overrides it with a style block in the same language. DS-1353: what is the
+        rules, so whoever writes a design reads and overrides it with a style block in the same language. DS-1353: what is the
         domain's look is written in the domain, once; ds's own layer keeps the words its scene adds, which no domain
         entity is.
       verification VER-01750-2 {
@@ -404,7 +404,7 @@ module ds {
         through them as ILayer, and LayerFactory is the one place that names a concrete layer. A layer that knew
         another would draw what is not its own, and a scene that named one could not take a new one without changing.
       rationale:
-        Audit MET-06 (DS-633, 2026-11-28): the rules no-layer-knows-another and scene-knows-layers-as-ilayer answered to
+        DS-633: the rules no-layer-knows-another and scene-knows-layers-as-ilayer answered to
         REQ-00069-2, which is about where boxes are placed, not about how the layers are kept apart.
       verification VER-00390-1 {
         status: approved
@@ -432,7 +432,7 @@ module ds {
       rationale:
         A viewer that shows what fits at each zoom needs places that do not
         move; computed once by ds, the same scene feeds the interactive
-        viewer and any snapshot. Revision 2 (DS-18, 2026-11-20): there are no
+        viewer and any snapshot. Revision 2 (DS-18): there are no
         extern modules to leave out.
       tags: render, scene
     }
@@ -503,9 +503,9 @@ module ds {
         its relations in the same colours, each with the member it goes
         through (history → Greeting [*], App.run() → valid()).
       rationale:
-        Owner, 2026-11-06: an arrow for every relation made the design of ds
-        "un caos", lines crossing boxes; the colours "quitan el horror de las
-        flechas por el medio", and inheritance is the one relation whose line
+        An arrow for every relation made the design of ds
+        unreadable, lines crossing boxes; the colours do without the
+        arrows in the middle, and inheritance is the one relation whose line
         reads, because it is the taxonomy. Revises REQ-00072-1, which drew
         every kind in its notation.
       tags: render, scene, relations
@@ -537,7 +537,7 @@ module ds {
         checker derives, interface or abstract, and its header is wide enough
         to name a base in another module.
       rationale:
-        Owner, 2026-11-06: the classes should be ordered by inheritance,
+        The classes should be ordered by inheritance,
         which is what defines a taxonomy; placed by it, the lines of
         inheritance come out short and straight and the rest of the module
         reads around them.
@@ -603,11 +603,11 @@ module ds {
         behaviour called from many places costs the page once: what a caller
         adds is its own call, never the steps its tour replays.
       rationale:
-        Owner, 2026-11-06: keep the page small and usable. The tours of ds
+        Keep the page small and usable. The tours of ds
         replayed 3,147 steps out of 229 distinct calls, every identity spelt
         in full: written once, the page went from 593 KB to 146 KB, and depth
-        is no longer capped by what was written. Revision 2 (DS-452,
-        2026-11-25): the bound of 250 KB on ds's own design broke as the
+        is no longer capped by what was written. Revision 2
+        (DS-452): the bound of 250 KB on ds's own design broke as the
         design grew (256 KB at DS-392), a number on a design that is meant to
         grow; what keeps the page small is held on a design made for it.
       tags: render, scene, size
@@ -655,8 +655,8 @@ module ds {
         verification lights up what its requirements reach. On a phone the
         card opens over the list.
       rationale:
-        Owner, 2026-11-06: as the sequences can be replayed, a list "al
-        estilo Excel" of the requirements, and on each one what exactly it is
+        As the sequences can be replayed, the requirements can be read
+        as a list, and on each one what exactly it is
         linked to.
       tags: render, viewer, requirements
     }
@@ -691,7 +691,7 @@ module ds {
         card names the use cases it binds. Use cases are not drawn in the
         canvas: they are artefacts, like the requirements.
       rationale:
-        Owner, 2026-11-06 (DS-77): see a use case whole from each of its
+        DS-77: see a use case whole from each of its
         interfaces; and not as a card of the design, but as a kind of
         requirement.
       tags: render, viewer, usecase
@@ -724,7 +724,7 @@ module ds {
         behaviour writes it) with the node of its answer; a host lights one rule, framed, its breaches
         with their answer.
       rationale:
-        Owner, 2026-11-09 (DS-101, DS-108): the three perspectives over one map; structure at right
+        DS-101, DS-108: the three perspectives over one map; structure at right
         angles because it is built, behaviour in curves because it flows; without seeing the rules
         they cannot be understood.
       tags: render, viewer, logic
@@ -750,7 +750,7 @@ module ds {
         workspace's root, its own first, so the viewer lays them apart or reads the code by its source (driftcore
         REQ-01724-1). A workspace read alone names none, however many packages it has at the top.
       rationale:
-        w2:pC's review of DS-952, 2026-12-16: the viewer took every box at the top as a workspace, so one workspace with
+        DS-952: the viewer took every box at the top as a workspace, so one workspace with
         two packages at the top was laid out as two.
       tags: render, viewer
     }

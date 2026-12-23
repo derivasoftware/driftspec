@@ -164,7 +164,7 @@ std::vector<std::string> Index::named(const std::string& package, const std::str
 // What holds what is a tree: a link that would close a cycle (a model a syntax error left half
 // bound can say a holds b and b holds a) is left out, so every walk up or down it ends. The
 // contains relations say it first, in the order stated; then the scope of what none of them holds. A
-// capture (@contains, DS-950) is no home: it holds a box in the tree only when nothing else does (I2).
+// capture (@contains, DS-950) is no home: it holds a box in the tree only when nothing else does.
 void Index::tree() const {
   Indexed& indexed = model_.indexed_;
   if (!indexed.treeStale) return;

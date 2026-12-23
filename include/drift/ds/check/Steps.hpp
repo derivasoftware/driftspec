@@ -86,7 +86,7 @@ class BehaviourTyping : public IStep {
   /// The class a behaviour is about, and whether its subject is a method.
   const model::Entity* subjectClass(const model::Entity& sequence, const model::Entity** subject) const;
   void couple(const model::Entity& sequence, const model::Entity& type, bool transient);
-  /// A message that reached its operation: the call, its arity, and its expansion (B5).
+  /// A message that reached its operation: the call, its arity, and its expansion.
   void call(const model::Entity& msg, const model::Entity& op, const bind::Message& message);
   /// A call two overloads of its name could be a call of, by its arguments (DS-455): W-NAME-AMBIGUOUS, and true.
   bool reportOverloads(const model::Entity& seq, const std::string& typeId, const bind::Message& message);
@@ -115,7 +115,7 @@ class BehaviourTyping : public IStep {
   /// The operation a box offers under a name: a function of a module, an operation of one interface of a package; with
   /// `inside`, for a story, also the function or method a path inside the box names (DDEV-1700).
   const model::Entity* offered(const model::Entity& box, const std::string& op, bool inside = false) const;
-  /// The type a name has in a behaviour: attribute, parameter, local or an earlier result (B3). A value is
+  /// The type a name has in a behaviour: attribute, parameter, local or an earlier result. A value is
   /// a pair: the type as written and the scope that resolves it; an empty type is an unknown one.
   bool typeOfName(const model::Entity& sequence, const model::Entity* cls, const model::Entity& subject, const std::string& name,
                   std::pair<std::string, std::string>* value, bool* transient) const;

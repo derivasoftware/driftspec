@@ -26,7 +26,7 @@ repos:
         args: [--unsafe]  # .gitlab-ci.yml uses !reference
       - id: check-added-large-files
       - id: check-merge-conflict
-  # Python: lint and format as argos does (the Owner, DS-1261). The generated kinds are driftdomain's output, compared
+  # Python: lint and format as argos does (DS-1261). The generated kinds are driftdomain's output, compared
   # byte for byte by the regenerate job, so ruff leaves them alone (pyproject's [tool.ruff] exclude).
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.4.10

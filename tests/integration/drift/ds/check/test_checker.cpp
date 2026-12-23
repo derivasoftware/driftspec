@@ -30,7 +30,7 @@ class TestChecker : public ::testing::Test {
 
 TEST_F(TestChecker, UndeclaredReferencesBecomeExpectedNodesReportedOnce) {
   const auto byCode = loadExamples();
-  // the subject of a behaviour nobody declares is a link that waits: an expected node, said once (R6)
+  // the subject of a behaviour nobody declares is a link that waits: an expected node, said once
   const drift::ds::model::Entity* subject = model.find("ds@lsp::SendOnce");
   ASSERT_NE(subject, nullptr);
   EXPECT_TRUE(subject->expected);

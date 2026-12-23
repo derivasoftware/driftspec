@@ -58,7 +58,7 @@ int CommandLine::execute(const std::vector<std::string>& argv) const {
   std::vector<std::string> words(argv.rbegin(), argv.rend());
   if (!words.empty()) words.pop_back();
   // a first word that is no option and no command is said so, with the commands: CLI11 says only "A subcommand is
-  // required" (DS-859, LANG-06)
+  // required" (DS-859)
   if (!words.empty() && !words.back().empty() && words.back()[0] != '-') {
     const std::vector<std::string> names = CommandFactory::names();
     if (std::find(names.begin(), names.end(), words.back()) == names.end()) {

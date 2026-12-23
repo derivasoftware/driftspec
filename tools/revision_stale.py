@@ -10,8 +10,8 @@ takes the design folder (design/ by default) as committed at <base> (the merge r
 between them with the merge request's own ds; and prints each W-REVISION-STALE with its place in the head's design:
 the artefact, what changed, the revision to write. --report writes the findings as JSON.
 
-Exit 0 when there is none, 1 when there is at least one (CI shows it, allow_failure first: the Owner decides when it
-blocks), 2 when the comparison cannot be made (a ref git does not know, a ds that fails or does not answer JSON).
+Exit 0 when there is none, 1 when there is at least one (CI shows it and does not
+block on it: allow_failure), 2 when the comparison cannot be made (a ref git does not know, a ds that fails or does not answer JSON).
 """
 
 from __future__ import annotations

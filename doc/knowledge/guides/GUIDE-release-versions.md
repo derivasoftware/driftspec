@@ -31,6 +31,6 @@ that was left behind.
 
 ## What it leaves out
 
-It does not decide the version: the version-bump job and the Owner do (a minor or major step only
-with the Owner). It does not compare against the registry; an upload of a version already there is
+It does not decide the version: the version-bump job asks for the patch step, and a minor or major one
+is decided at a release. It does not compare against the registry; an upload of a version already there is
 refused by the registry itself.

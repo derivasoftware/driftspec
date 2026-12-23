@@ -38,7 +38,7 @@ class TestRequirementProjector : public ::testing::Test {
 
 TEST_F(TestRequirementProjector, EachRequirementIsABoxOfItsKind) {
   const drift::core::render::IrDocument body =
-      drift::ds::render::RequirementProjector(model, metamodel).project(diagram("artefacts", "REQ_Tracker"));
+      drift::ds::render::RequirementProjector(model, metamodel).project(diagram("artefacts", "REQ_Safety"));
   ASSERT_NE(node(body, "REQ-00001-2"), nullptr);
   EXPECT_EQ(node(body, "REQ-00001-2")->kind, "box");
   EXPECT_EQ(node(body, "REQ-00001-2")->classifier, "requirement");

@@ -11,7 +11,7 @@ name=${1:?usage: fleet_source.sh <name> <dest>}
 dest=${2:?usage: fleet_source.sh <name> <dest>}
 up=$(printf '%s' "$name" | tr '[:lower:]' '[:upper:]')
 local_copy=$(printenv "FETCHCONTENT_SOURCE_DIR_$up" || true)
-# a shell runner keeps <dest> from the last job: what is there goes, so the source is never stale (w2:p23)
+# a shell runner keeps <dest> from the last job: what is there goes, so the source is never stale
 case "$dest" in "" | "/" | "." | "..") echo "fleet: refusing to clear '$dest'" >&2; exit 2 ;; esac
 rm -rf -- "$dest"
 if [ -n "$local_copy" ]; then
@@ -19,7 +19,7 @@ if [ -n "$local_copy" ]; then
   echo "fleet: $name from local copy $local_copy"
   exit 0
 fi
-# git's errors name the repository's URL, credentials and all: masked before they reach the job's log (w2:p23)
+# git's errors name the repository's URL, credentials and all: masked before they reach the job's log
 masked() { git "$@" 2> >(sed -E 's#(://)[^/@[:space:]]+@#\1***@#g' >&2); }
 repo="${FLEET_GIT:-https://gitlab.semantiqa.dev/deriva/drift}/$name.git"
 change="${FLEET_CHANGE:-${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-}}"

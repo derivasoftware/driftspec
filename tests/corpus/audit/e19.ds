@@ -1,4 +1,4 @@
-// e19: a handler that handles nothing (DS-224). A probe of the model audit of 2026-11 (DS-209); the `!` lines are its findings, the `?` lines its coverage.
+// e19: a handler that handles nothing (DS-224). A probe (DS-209); the `!` lines are its findings, the `?` lines its coverage.
 package e19shop {
   module store {
     class Disk {

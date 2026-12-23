@@ -44,7 +44,7 @@ TEST_F(TestSyntaxHints, ASequenceTheParserGivesUpOnWholeIsToldInsideIt) {
   EXPECT_EQ(report.find("in a module"), std::string::npos) << report;
 }
 
-// review of !596: a block whose first line is right and a later one wrong is told on the wrong line, never the first
+// a block whose first line is right and a later one wrong is told on the wrong line, never the first
 TEST_F(TestSyntaxHints, ABlockWhoseFirstLineIsRightIsToldOnTheLineThatIsWrong) {
   const std::string report =
       check(shop("    sequence Cart::add {\n      self -> stock.has(item) -> ok\n      if ok {\n      }\n      return ok\n    }\n"));
@@ -76,7 +76,7 @@ TEST_F(TestSyntaxHints, AnImportIsToldThereIsNone) {
   EXPECT_NE(report.find("there is no import"), std::string::npos) << report;
 }
 
-TEST_F(TestSyntaxHints, AStrayBraceAtTheEndOfAFileIsNotShownAWholeFile) {  // review of !563
+TEST_F(TestSyntaxHints, AStrayBraceAtTheEndOfAFileIsNotShownAWholeFile) {
   const std::string report = check(shop("") + "}\n");
   EXPECT_NE(report.find("E-SYNTAX"), std::string::npos) << report;
   EXPECT_EQ(report.find("a file holds packages and diagrams"), std::string::npos) << report;

@@ -21,8 +21,8 @@ package driftspec@ds {
       for whether a box is linked to a requirement, hides private members,
       and taps a box for its card.
     rationale:
-      Owner, 2026-11-06: a JSON is not something to read; the page is what
-      a person opens, on a desktop or a phone.
+      A JSON is not something to read; the page is what a person opens, on
+      a desktop or a phone.
     tags: render, scene, viewer
   }
 
@@ -38,7 +38,7 @@ package driftspec@ds {
       accent, the colour of each kind, the requirement dot, the fonts), and
       cannot close the page's style.
     rationale:
-      Owner, 2026-11-06: embed the design in any HTML page with a compact
+      Embed the design in any HTML page with a compact
       command line, and give it the host's look. Colours with a meaning in
       the model belong to the language instead (DS-76). Revises
       REQ-00071-1, which named ds view (DS-80).
@@ -76,8 +76,8 @@ package driftspec@ds {
       tour plays. On a phone there is room for one panel at the bottom: the
       tour hides the card, which comes back when the tour closes.
     rationale:
-      Owner, 2026-11-06: the card floating over the canvas hid what lit
-      up, and opening a tour pushed it away; "en pc se ve mucho mejor así".
+      The card floating over the canvas hid what lit up, and opening a
+      tour pushed it away.
     tags: render, viewer
   }
 
@@ -98,10 +98,10 @@ package driftspec@ds {
       frames each call, the member called lights up in its box, a sequence
       window keeps the same step, and a depth slider hides what lies below.
     rationale:
-      Owner, 2026-11-05 (DS-67, the fourth dimension): the dynamic part
-      played over the static one. Revision 2 (DS-130): a call that names a
-      scenario goes on into that branch (it went on into the default path),
-      and the depth is the one the viewer uses.
+      DS-67: the dynamic part played over the static one. Revision 2
+      (DS-130): a call that names a scenario goes on into that branch (it
+      went on into the default path), and the depth is the one the viewer
+      uses.
     tags: render, scene, behaviour
   }
 
@@ -121,7 +121,7 @@ package driftspec@ds {
       128 bytes for each node it lays out, and the embedded frame within 16
       KB of the page it escapes.
     rationale:
-      Owner, 2026-11-06: keep the page small and usable. After writing each
+      Keep the page small and usable. After writing each
       behaviour once the page weighed 147 KB, and the frame 196 KB because
       every quote of the scene was escaped for the attribute; packed, 77 KB
       and 82 KB. Listing the requirements took the page to 123 KB, two
@@ -132,10 +132,10 @@ package driftspec@ds {
       104 KB with the viewer unchanged: 37 KB of the page is the tool, the
       rest is the scene, and the scene grows with the design it draws, so
       each is bounded on its own. Revises REQ-00075-3, which bounded the
-      whole page of ds's design. Owner, 2026-11-09 (DS-108): the three
-      perspectives, the right-angle routes and the rules took the tool from
-      39 KB to 46 KB; the bound goes to 64 KB, room for the rest of the
-      viewer's work (compartments, zoom, visibility).
+      whole page of ds's design. DS-108: the three perspectives, the
+      right-angle routes and the rules took the tool from 39 KB to
+      46 KB; the bound goes to 64 KB, room for the rest of the viewer's
+      work (compartments, zoom, visibility).
     tags: render, scene, size
   }
 
@@ -156,7 +156,7 @@ package driftspec@ds {
       rationale:
         A viewer that shows what fits at each zoom needs places that do not
         move; computed once by ds, the same scene feeds the interactive
-        viewer and any snapshot. Revision 2 (DS-18, 2026-11-20): there are no
+        viewer and any snapshot. Revision 2 (DS-18): there are no
         extern modules to leave out.
       tags: render, scene
     }
@@ -228,11 +228,10 @@ package driftspec@ds {
         its relations in the same colours, each with the member it goes
         through (history → Greeting [*], App.run() → valid()).
       rationale:
-        Owner, 2026-11-06: an arrow for every relation made the design of ds
-        "un caos", lines crossing boxes; the colours "quitan el horror de las
-        flechas por el medio", and inheritance is the one relation whose line
-        reads, because it is the taxonomy. Revises REQ-00072-1, which drew
-        every kind in its notation.
+        An arrow for every relation made the design of ds unreadable, lines
+        crossing boxes; the colours do without the arrows in the middle, and
+        inheritance is the one relation whose line reads, because it is the
+        taxonomy. Revises REQ-00072-1, which drew every kind in its notation.
       tags: render, scene, relations
     }
 
@@ -262,7 +261,7 @@ package driftspec@ds {
         checker derives, interface or abstract, and its header is wide enough
         to name a base in another module.
       rationale:
-        Owner, 2026-11-06: the classes should be ordered by inheritance,
+        The classes should be ordered by inheritance,
         which is what defines a taxonomy; placed by it, the lines of
         inheritance come out short and straight and the rest of the module
         reads around them.
@@ -324,7 +323,7 @@ package driftspec@ds {
         nodes and behaviours by index, and places are whole units. The page
         of ds's own design stays under 250 KB with the viewer in it.
       rationale:
-        Owner, 2026-11-06: keep the page small and usable. The tours of ds
+        Keep the page small and usable. The tours of ds
         replayed 3,147 steps out of 229 distinct calls, every identity spelt
         in full: written once, the page went from 593 KB to 146 KB, and depth
         is no longer capped by what was written.
@@ -372,9 +371,8 @@ package driftspec@ds {
         verification lights up what its requirements reach. On a phone the
         card opens over the list.
       rationale:
-        Owner, 2026-11-06: as the sequences can be replayed, a list "al
-        estilo Excel" of the requirements, and on each one what exactly it is
-        linked to.
+        As the sequences can be replayed, the requirements can be read as a
+        list, and on each one what exactly it is linked to.
       tags: render, viewer, requirements
     }
 
@@ -408,9 +406,8 @@ package driftspec@ds {
         card names the use cases it binds. Use cases are not drawn in the
         canvas: they are artefacts, like the requirements.
       rationale:
-        Owner, 2026-11-06 (DS-77): see a use case whole from each of its
-        interfaces; and not as a card of the design, but as a kind of
-        requirement.
+        DS-77: see a use case whole from each of its interfaces; and not as
+        a card of the design, but as a kind of requirement.
       tags: render, viewer, usecase
     }
 
@@ -441,7 +438,7 @@ package driftspec@ds {
         behaviour writes it) with the node of its answer; a host lights one rule, framed, its breaches
         with their answer.
       rationale:
-        Owner, 2026-11-09 (DS-101, DS-108): the three perspectives over one map; structure at right
+        DS-101, DS-108: the three perspectives over one map; structure at right
         angles because it is built, behaviour in curves because it flows; without seeing the rules
         they cannot be understood.
       tags: render, viewer, logic

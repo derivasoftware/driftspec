@@ -17,9 +17,9 @@
 
 namespace {
 
-/// A deployment diagram draws the deployments it includes (DS-894 slice 4, DS-950 Q1): a box held by several
+/// A deployment diagram draws the deployments it includes (DS-894, DS-950): a box held by several
 /// deployments drawn in each, a copy outside its home dashed with its home on hover, and the modules' relations lifted
-/// onto the modules, their kinds kept, by §2.1 of the plan (Q7).
+/// onto the modules, their kinds kept.
 class TestDeploymentView : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
@@ -129,7 +129,7 @@ TEST_F(TestDeploymentView, ARelationIsDrawnOnceBetweenTheCopiesOneDeploymentHold
   const auto list = edges(diagram("shipped"));
   const std::set<std::string> drawn(list.begin(), list.end());
   EXPECT_EQ(list.size(), drawn.size());
-  // the class relations, lifted onto their modules: owns stays composition, refs stays aggregation (§2.1)
+  // the class relations, lifted onto their modules: owns stays composition, refs stays aggregation
   EXPECT_EQ(drawn, (std::set<std::string>{"app@tool::main -> app@tool::libcore::parse composition",
                                           "app@tool::libcore::parse -> app@tool::libcore::memory aggregation"}));
 }
@@ -156,8 +156,8 @@ TEST_F(TestDeploymentView, ADeploymentDiagramOfNoDeploymentSaysSo) {
 }
 
 TEST_F(TestDeploymentView, ARelationBetweenCopiesNoRuleChoosesIsNotDrawn) {
-  // two deployments each hold both ends, neither of them in its home: §2.1 as written chooses none (DS-950 Q7; the
-  // one-visual-option question, §7.7, is still open)
+  // two deployments each hold both ends, neither of them in its home: nothing chooses between them, and
+  // none is drawn as the one (DS-950)
   load(
       "package core {\n"
       "  module a {\n    class A {\n      - refs b_: core@b::B\n    }\n  }\n"
@@ -172,7 +172,7 @@ TEST_F(TestDeploymentView, ARelationBetweenCopiesNoRuleChoosesIsNotDrawn) {
 }
 
 TEST_F(TestDeploymentView, TwoCapturedModulesOfOneNameAreTwoCopies) {
-  // libdriftspec captures ds::render and, through drift::core::*, core's render: two boxes of one name, two copies (review of !723)
+  // libdriftspec captures ds::render and, through drift::core::*, core's render: two boxes of one name, two copies
   load(
       "package core {\n"
       "  module top {\n"

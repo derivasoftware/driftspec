@@ -1,4 +1,4 @@
-"""What a line is written in, whatever its kind (REQ-00264-1, DS-427): the editor reads a kind's category from the
+"""What a line is written in, whatever its kind (REQ-00264-2, DS-427): the editor reads a kind's category from the
 metamodel and keeps no table of kinds of its own."""
 
 import os

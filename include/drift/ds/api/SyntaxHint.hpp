@@ -18,7 +18,7 @@ struct Inside {
   std::string place;    ///< the block it is in: "in a sequence"
 };
 
-/// What to write instead, when a syntax error stops at a form brought from code or from PlantUML (DS-853, LANG-04):
+/// What to write instead, when a syntax error stops at a form brought from code or from PlantUML (DS-853):
 /// `stock.has(item)` in a sequence, `Open --> Paid` in a state machine, `==` or `and` in a rule, an import.
 class SyntaxHint {
  public:

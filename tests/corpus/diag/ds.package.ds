@@ -5,6 +5,6 @@
 // the same identity twice anywhere in the workspace is an error (R5).
 
 package ds {
-  owner: dcoello
+  owner: core-team
   title: diagnostics package
 }

@@ -65,7 +65,7 @@ def examples() -> list[dict]:
     return out
 
 
-# whole workspaces offered after the lessons: a small system, the shop of the model audit, and driftspec's own design
+# whole workspaces offered after the lessons: a small system, a shop, and driftspec's own design
 EXAMPLES = [
     (
         "c-inih",

@@ -45,7 +45,7 @@ struct FieldSpec {
   bool identity = false;                 ///< it holds an entity's identity, which a rename carries along (DS-346)
 };
 
-/// What a kind is part of (DS-427, the Owner's five): what the design is made of, what it answers to, what it does, what
+/// What a kind is part of (DS-427), one of five: what the design is made of, what it answers to, what it does, what
 /// judges it, and what shows it. Each door reads it rather than keeping its own table of kinds.
 enum class Category { Structure, Artefact, Behaviour, Logic, View };
 
@@ -109,7 +109,7 @@ class Metamodel {
   /// Whether a relation of this kind may go from one kind to another.
   bool joins(const RelationSpec& relation, Kind from, Kind to) const;
   const std::vector<drift::core::finding::CodeRow<drift::ds::model::Code>>& codes() const { return catalogue_.rows(); }
-  /// The catalogue itself, lent to the core's rule engine (DS-1201 T4-0).
+  /// The catalogue itself, lent to the core's rule engine (DS-1201).
   const drift::core::finding::Catalogue<drift::ds::model::Code, drift::core::finding::CodeRow<drift::ds::model::Code>>& catalogue() const {
     return catalogue_;
   }
@@ -149,7 +149,7 @@ class Metamodel {
   /// A category as the export, the manual and the scene write it: structure, artefact, behaviour, logic, view.
   static std::string categoryName(Category category);
   /// Whether a kind is an artefact identified by its id with its revision: requirement, verification,
-  /// constraint and use case (R5, DS-116).
+  /// constraint and use case (DS-116).
   bool isArtefact(Kind kind) const;
   std::string fieldTypeName(FieldType type) const;
   std::string fieldSourceName(FieldSource source) const;

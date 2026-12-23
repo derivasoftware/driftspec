@@ -52,8 +52,8 @@ TEST_F(TestArtefacts, TheOracleFindingsAndNothingElse) {
   EXPECT_EQ(byCode["E-REF-UNPINNED"], 1);         // REQ-00003-1 -> SREQ-00001
   EXPECT_EQ(byCode["W-PARENT-IGNORED"], 1);       // REQ-00003-1
   EXPECT_EQ(byCode["W-VER-NO-TEST"], 1);          // VER-00004-3
-  EXPECT_EQ(byCode["W-REF-UNDECLARED"], 0);       // Report nobody designs: a type, so text (DS-18)
-  EXPECT_EQ(byCode["W-ANNOTATION-UNKNOWN"], 1);   // @requirment on Projection
+  EXPECT_EQ(byCode["W-REF-UNDECLARED"], 0);       // Receipt nobody designs: a type, so text (DS-18)
+  EXPECT_EQ(byCode["W-ANNOTATION-UNKNOWN"], 1);   // @requirment on Bench
   EXPECT_EQ(model.findings().size(), 4u);
   // W-REQ-NO-VERIFICATION and W-VER-NO-TEST are no findings (DS-216), nor what nothing realises or verifies (DS-429,
   // DS-430): SREQ-00001-2 and SREQ-00002-1, whose refinements are drafts or none, and CST-00002-1
@@ -76,23 +76,23 @@ TEST_F(TestArtefacts, TheRevisionIsPartOfTheIdentityAndLinksNameIt) {
 }
 
 TEST_F(TestArtefacts, LevelByPlacementAndNestingGivesTheRelation) {
-  EXPECT_EQ(model.find("SREQ-00001-2")->scope, "iris@");                    // in the package: system level
-  EXPECT_EQ(model.find("REQ-00001-2")->scope, "iris@projection");           // in a module: software level
+  EXPECT_EQ(model.find("SREQ-00001-2")->scope, "workshop@");                // in the package: system level
+  EXPECT_EQ(model.find("REQ-00001-2")->scope, "workshop@repairs");          // in a module: software level
   EXPECT_NE(relation("refines", "SREQ-00004-1", "SREQ-00001-2"), nullptr);  // requirement nested in a requirement
   EXPECT_NE(relation("verifies", "VER-00001-3", "REQ-00001-2"), nullptr);   // verification nested in a requirement
   EXPECT_NE(relation("verifies", "VER-00050-1", "SREQ-00001-2"), nullptr);  // verification elsewhere, @requirement
-  EXPECT_NE(relation("about", "CST-00002-1", "iris"), nullptr);
-  EXPECT_NE(relation("satisfies", "iris@projection::Projection", "REQ-00001-2"), nullptr);
-  EXPECT_NE(relation("constrained-by", "iris@projection::Projection", "CST-00002-1"), nullptr);
+  EXPECT_NE(relation("about", "CST-00002-1", "workshop"), nullptr);
+  EXPECT_NE(relation("satisfies", "workshop@repairs::Bench", "REQ-00001-2"), nullptr);
+  EXPECT_NE(relation("constrained-by", "workshop@repairs::Bench", "CST-00002-1"), nullptr);
 }
 
 TEST_F(TestArtefacts, FieldsAsDecided) {
-  EXPECT_EQ(field("SREQ-00003-1", "title"), "The system shall report the stamps of the last activity");  // one-line form
-  EXPECT_EQ(field("SREQ-00003-1", "status"), "");                                                        // draft by absence
-  EXPECT_EQ(field("SREQ-00001-2", "tags"), "projection, tracker");
+  EXPECT_EQ(field("SREQ-00003-1", "title"), "The workshop shall tell the rider the price before it starts");  // one-line form
+  EXPECT_EQ(field("SREQ-00003-1", "status"), "");                                                             // draft by absence
+  EXPECT_EQ(field("SREQ-00001-2", "tags"), "repairs, safety");
   EXPECT_EQ(field("SREQ-00001-2", "asil"), "");  // no asil: tags are the user's
   EXPECT_EQ(field("VER-00001-3", "method"), "test");
-  EXPECT_NE(field("VER-00001-3", "tests").find("test_it_req00003_namespacing.py::"), std::string::npos);
+  EXPECT_NE(field("VER-00001-3", "tests").find("test_tickets.py::"), std::string::npos);
   EXPECT_NE(field("VER-00050-1", "evidence").find("doc/reviews/"), std::string::npos);
   EXPECT_EQ(field("CST-00002-1", "category"), "architecture");
   EXPECT_EQ(field("CST-00002-1", "bok"), "BOK-00002-1, BOK-00007-1");
@@ -101,7 +101,7 @@ TEST_F(TestArtefacts, FieldsAsDecided) {
 TEST_F(TestArtefacts, TheSeparateFileIsTheNormalPlace) {
   EXPECT_NE(relation("refines", "REQ-00005-1", "SREQ-00001-2"), nullptr);
   EXPECT_NE(relation("verifies", "VER-00006-1", "REQ-00005-1"), nullptr);
-  EXPECT_EQ(model.find("REQ-00005-1")->scope, "iris@projection");
+  EXPECT_EQ(model.find("REQ-00005-1")->scope, "workshop@repairs");
 }
 
 // a requirement another notation declares (argos's YAML) is linked by the id it is declared with: the expected node
@@ -112,13 +112,13 @@ TEST(TestArtefactsAlone, ALinkToARequirementNobodyDeclaresKeepsItsRevision) {
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
   drift::ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds",
-                               "package iris {\n"
-                               "  module config {\n"
+                               "package workshop {\n"
+                               "  module tools {\n"
                                "    @requirement REQ-00068-2\n"
-                               "    function gitlab_token() -> str\n"
+                               "    function torque(bolt: str) -> str\n"
                                "  }\n"
-                               "  module plane {\n"
-                               "    class Client {\n"
+                               "  module yard {\n"
+                               "    class Stand {\n"
                                "      @requirement REQ-00068-2\n"
                                "    }\n"
                                "  }\n"
@@ -130,7 +130,7 @@ TEST(TestArtefactsAlone, ALinkToARequirementNobodyDeclaresKeepsItsRevision) {
   EXPECT_EQ(model.find("REQ-00068"), nullptr);
   int links = 0;
   for (const auto& r : model.index().all())
-    if (r.kind == "satisfies" && r.to == "REQ-00068-2" && (r.from == "iris@config" || r.from == "iris@plane::Client")) ++links;
+    if (r.kind == "satisfies" && r.to == "REQ-00068-2" && (r.from == "workshop@tools" || r.from == "workshop@yard::Stand")) ++links;
   EXPECT_EQ(links, 2);
   ASSERT_EQ(model.findings().size(), 1u);  // said once, by its revisioned id
   EXPECT_EQ(model.findings()[0].code, "W-REF-UNDECLARED");
@@ -138,18 +138,18 @@ TEST(TestArtefactsAlone, ALinkToARequirementNobodyDeclaresKeepsItsRevision) {
 }
 
 // the revision is part of the id (REQ-00043-1) for an artefact nobody declares too: links to two of its revisions are
-// two expected nodes, each said once (DS-985, w2:p23's note)
+// two expected nodes, each said once (DS-985)
 TEST(TestArtefactsAlone, TwoRevisionsOfOneArtefactNobodyDeclaresAreTwoNodes) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};
   drift::core::parse::Parser parser{drift::ds::parse::DriftSpecLanguage::language()};
   drift::ds::bind::Binder binder(model, metamodel);
   binder.bind(parser.parseText("a.ds",
-                               "package iris {\n"
-                               "  module config {\n"
+                               "package workshop {\n"
+                               "  module tools {\n"
                                "    @requirement REQ-00068-1\n"
                                "  }\n"
-                               "  module plane {\n"
+                               "  module yard {\n"
                                "    @requirement REQ-00068-2\n"
                                "  }\n"
                                "}\n"));

@@ -11,8 +11,8 @@ namespace drift {
 namespace ds {
 namespace query {
 
-/// One pattern of a diagram's include or exclude, read once (DS-212, DS-385) by the core's query::Pattern (DS-1202
-/// slice 2): an identity; a prefix with * over the identity or the scope (`p@m::*` is the module p@m and everything in
+/// One pattern of a diagram's include or exclude, read once (DS-212, DS-385) by the core's query::Pattern
+/// (DS-1202): an identity; a prefix with * over the identity or the scope (`p@m::*` is the module p@m and everything in
 /// it); a module named as such; or a template written without its arity. ds tells the core how it writes identities
 /// (`::` and `<`) and whether the text names a module of the model, and finds what the pattern may take through the
 /// model's own indexes.

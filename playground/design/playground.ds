@@ -28,7 +28,7 @@ package driftspec@playground {
       they exist, so the reader may bring the others back; two that are compared stay one above
       the other. A lesson that teaches the page itself moves nothing.
     rationale:
-      Owner, 2026-11-16 (DS-242): with a dozen diagrams side by side a reader does not know which
+      DS-242: with a dozen diagrams side by side a reader does not know which
       one a step is changing. The lesson still knows nothing of the page (REQ-00149-1).
 
     verification VER-00166-1 {
@@ -49,7 +49,7 @@ package driftspec@playground {
       part, and a mark travels along the arrow between them. Played, a tour is shown alone. An
       address may ask for one to be played (?play=TOUR_Buy).
     rationale:
-      Owner, 2026-11-16 (DS-245): the live viewer's replay of a behaviour over the map, in the
+      DS-245: the live viewer's replay of a behaviour over the map, in the
       playground, and in one diagram that already relates the two, so nothing is paired by eye.
 
     verification VER-00167-1 {
@@ -68,8 +68,8 @@ package driftspec@playground {
       editor (?example=, ?play=, ?select=, a line) opens the Editor; otherwise ?tab= says which page,
       and the home page is the default. What only the editor uses shows only there.
     rationale:
-      Owner, 2026-11-17 (DS-256, DS-257): finish the playground as DriftSpec's website, in English
-      and Spanish, with the editor as one of its tabs.
+      DS-256, DS-257: the playground is DriftSpec's website, in English and Spanish, and the editor
+      is one of its tabs.
 
     verification VER-00168-1 {
       status: approved
@@ -90,8 +90,7 @@ package driftspec@playground {
       reasons for DriftSpec: a specification detailed and coherent, three perspectives over one
       model, the specification apart from its drawings. In English and Spanish, like the site.
     rationale:
-      Owner, 2026-11-17 (DS-258), after two proposals seen in the browser: a home kept extremely
-      simple, with the tool's own output as its picture.
+      DS-258: the home is kept extremely simple, and the tool's own output is its picture.
 
     verification VER-00169-1 {
       status: approved
@@ -114,8 +113,8 @@ package driftspec@playground {
       first and the tour after them. The home page shows the live viewer beside an editor in a recorded clip, made
       again by playground/live/make_clip.sh; the home page alone loads no large design.
     rationale:
-      Owner, 2026-11-26 (DS-510): "consolida el playground como está ahora, consolida también lo del visor como está
-      en el home", after the spike seen in the browser.
+      DS-510: a design that large takes a while to load, so the wait is shown with what it bought; the home page
+      shows the live viewer in a clip and loads none.
 
     verification VER-00386-1 {
       status: approved
@@ -142,7 +141,7 @@ package driftspec@playground {
       its own beside what is pointed at: the two boxes, then each interface with the operations
       asked of it. The arrow itself shows the same.
     rationale:
-      Owner, 2026-11-17 (DS-266): in the HLD, resting on a box lights its relations and says which
+      DS-266: in the HLD, resting on a box lights its relations and says which
       interface each one uses.
 
     verification VER-00172-1 {
@@ -160,7 +159,7 @@ package driftspec@playground {
       its button, to read it again: what the lesson wrote stays written and is not written again
       going forward. A card that waited for the reader to write is passed over.
     rationale:
-      Owner, 2026-11-17 (DS-265): someone who read a card badly can go back.
+      DS-265: someone who read a card badly can go back.
 
     verification VER-00173-1 {
       status: approved
@@ -179,7 +178,7 @@ package driftspec@playground {
       the colour of each character, a later pattern over an earlier one. Until the grammar is
       loaded, or where it cannot be, the page keeps a mode of regular expressions.
     rationale:
-      Owner, 2026-11-17 (DS-269): fundamental. A dozen regular expressions written by hand missed
+      DS-269: a dozen regular expressions written by hand missed
       for, where, rule, never and holds, and painted any capitalised word of a title as a type.
       One grammar, the same colours in the page as in Neovim.
 
@@ -200,8 +199,7 @@ package driftspec@playground {
       example that is wrong on purpose, what the engine says of it. Each example opens in the
       editor. The guide shown is kept in the address (?tab=docs&doc=logic).
     rationale:
-      Owner, 2026-11-17 (DS-272): no Learn tab; documentation in the style of PlantUML's site,
-      with examples. Drawn by the engine, an example cannot fall behind the language.
+      DS-272: the guides teach with examples, as PlantUML's site does, so there is no Learn tab. Drawn by the engine, an example cannot fall behind the language.
 
     verification VER-00177-1 {
       status: approved
@@ -226,7 +224,7 @@ package driftspec@playground {
     text:
       For a line, the card stands beside the text; with no room there, low in the editor, below the text; in a long
       file, above or below the line. For a drawing it stands below the drawings, and beside them when there is no room.
-    rationale: The analysis before 0.3 (NEW-21, DS-843): the card covered the line it pointed at.
+    rationale: DS-843: the card covered the line it pointed at.
     tags: playground, lessons
 
     verification VER-00839-1 {
@@ -254,9 +252,8 @@ package driftspec@playground {
       is kept. A line says once that the editor is better opened on a large screen, and stays
       closed once closed.
     rationale:
-      Owner, 2026-11-17 (DS-273): the lessons should be readable from a phone, with the diagram
-      on top, the exact code under it and the explanation at the bottom, and a notice that it is
-      better seen on a computer.
+      DS-273: a lesson is readable from a phone with the diagram on top, the exact code under it
+      and the explanation at the bottom; a notice says it is better seen on a computer.
 
     verification VER-00178-1 {
       status: approved
@@ -275,7 +272,7 @@ package driftspec@playground {
       perspective at a glance; its cards may stand in the middle of the page or point at a whole
       part of it.
     rationale:
-      Owner, 2026-11-17 (DS-265): lesson 0 is a tour of a large, real project, and the lessons
+      DS-265: lesson 0 is a tour of a large, real project, and the lessons
       after it go into the detail. Read, never copied, so the tour cannot fall behind the design.
 
     verification VER-00174-1 {
@@ -301,9 +298,8 @@ package driftspec@playground {
       What is sorted and filtered stays when the table is painted again after an edit. No line of text
       explains them: the headers and the boxes under them are the controls.
     rationale:
-      DS-270 (code-f3, 2026-12-11), from the Owner, 2026-11-17: sorting and filtering by column on the
-      header, 'seria la leche'. The page carries no explanatory text (the Owner's rule); the count says the
-      table's state, not how to use it (code-f3, after w2:pC's review).
+      DS-270: a reader finds the rows that matter by sorting and filtering each column on its header. The page
+      carries no explanatory text; the count says the table's state, not how to use it.
 
     verification VER-01551-1 {
       status: draft

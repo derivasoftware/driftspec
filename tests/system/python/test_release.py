@@ -47,7 +47,7 @@ class TestRelease:
             assert f"| {name}," in NOTICES, name
 
     def test_every_package_of_the_fleet_is_fetched_from_deriva_s_gitlab_at_a_pin(self):
-        # repositories on GitLab take the fleet from GitLab (the Owner, DS-1018): each fleet_package() names its
+        # repositories on GitLab take the fleet from GitLab (DS-1018): each fleet_package() names its
         # repository on deriva's GitLab and pins a tag or a whole commit, never a branch; CI's cpp-pinned builds at it
         calls = re.findall(
             r"^fleet_package\(([^)]*)\)", (ROOT / "CMakeLists.txt").read_text(), re.M

@@ -1,17 +1,17 @@
 // DS-1201 (DS-1142, DS-1193): has() over the type names a signature, an attribute and a template method write, so
 // identity and the compare read one: a never it breaks, one it keeps, and a holds that holds
 package ph {
-  requirement REQ-64002-1: An interface shall give back values of the domain
-  module forge {
-    class Link {}
-    interface ILinks {
-      operation links(id: str) -> list[dict]
-      operation link(id: str) -> Link
+  requirement REQ-64002-1: A counter shall hand over letters, never loose sheets
+  module office {
+    class Letter {}
+    interface ICounter {
+      operation letters(id: str) -> list[dict]
+      operation letter(id: str) -> Letter
     }
-    class Store {
-      + cache: dict[str, Link]
+    class Locker {
+      + kept: dict[str, Letter]
       + count: int
-      + find<T>(q: T) -> Link
+      + find<T>(q: T) -> Letter
     }
   }
   rule no-dict {
@@ -29,10 +29,10 @@ package ph {
     for method m in ph
     never has(m.types, "T")
   }
-  rule a-link {
+  rule a-letter {
     @requirement REQ-64002-1
-    for operation o in ph@forge::ILinks
-    where o.name = "link"
-    holds has(o.types, "Link")
+    for operation o in ph@office::ICounter
+    where o.name = "letter"
+    holds has(o.types, "Letter")
   }
 }

@@ -9,7 +9,7 @@ namespace drift {
 namespace ds {
 namespace check {
 
-/// DriftSpec's checks lent to the core's rule engine (DS-1201 T4-0): its catalogue, and the code it tells at each place
+/// DriftSpec's checks lent to the core's rule engine (DS-1201): its catalogue, and the code it tells at each place
 /// of the engine that tells a finding, in RuleCode's order.
 class DsChecks {
  public:

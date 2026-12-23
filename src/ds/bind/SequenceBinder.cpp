@@ -22,17 +22,17 @@ using drift::core::text::join;
 using drift::core::text::splitTrimmed;
 using parse::Field;
 
-// ---- process artefacts: requirement, verification, constraint (R5, R18) ------
+// ---- process artefacts: requirement, verification, constraint ----------------
 
-// A use case is an artefact identified by its id (R5) and a contract: its signature, the base it
+// A use case is an artefact identified by its id and a contract: its signature, the base it
 // specialises, its outcomes as entities of their own (DS-77).
-// ---- types (R15, R16) ----------------------------------------------------------
+// ---- types ---------------------------------------------------------------------
 
 // A type is the code's text (DS-18). Its names are read out of it; each that the design declares is related
 // with the holder's relation (owns by default, refs or shares as written, uses for a signature or a local).
-// ---- classes (R14, R15, R17, R19) ----------------------------------------------
+// ---- classes -------------------------------------------------------------------
 
-// ---- behaviour (block 3): a sequence is the behaviour of its subject ------------
+// ---- behaviour: a sequence is the behaviour of its subject ----------------------
 
 void SequenceBinder::bindSteps(const BindContext& ctx, TSNode node, const model::Entity& sequence, const std::string& holder,
                                int& out_order, int& out_frames) const {
@@ -180,7 +180,7 @@ void SequenceBinder::bind(TSNode c, const BindContext& ctx) const {
   model::Entity e;
   e.kind = model::Kind::Sequence;
   e.name = subject + (scenario.empty() ? "" : "/" + scenario);
-  e.id = model::Identity(model::Scope(scope).qualify(subject).text()).sequence(scenario).text();  // identity = the subject (B1)
+  e.id = model::Identity(model::Scope(scope).qualify(subject).text()).sequence(scenario).text();  // identity = the subject
   e.scope = scope;
   e.location = loc;
   e.fields["subject"] = subject;
@@ -190,7 +190,7 @@ void SequenceBinder::bind(TSNode c, const BindContext& ctx) const {
   if (!owner.empty()) ctx.relate({"contains", owner, declared.id, loc, ""});
   ctx.refer({declared.id, subject, scope, "behaviour-of", model::Kind::Class, loc, "", {}});
   annotations_.bind(c, ctx, declared.id, scope);
-  // locals (and the older `participant`) are the only participants written (B3), at any depth of frames
+  // locals (and the older `participant`) are the only participants written, at any depth of frames
   std::vector<std::pair<uint32_t, std::string>> typed;  // each local's type and where it is written (DS-1174)
   std::vector<TSNode> pending{c};
   while (!pending.empty()) {

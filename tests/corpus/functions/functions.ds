@@ -1,17 +1,17 @@
-// functions.ds — functions of a module (decided 2026-10-26).
+// functions.ds — functions of a module, over an invented bakery.
 // A Python module or a C++ namespace declares operations outside any class;
 // a design written in DriftSpec says them as they are, not wrapped in a class
 // that the code does not have. The `!` lines are the findings the tool emits.
 //
 //  F1  `function name(params) -> type` in a module, with the optional
-//      visibility of a member in front (`- function _row_of(...)`), public when
+//      visibility of a member in front (`- function _weigh(...)`), public when
 //      absent. Its identity is the module's plus its name, like a class:
-//      iris@tasks::gather. Two of one name with different parameters are overloads,
+//      bakery@oven::batch. Two of one name with different parameters are overloads,
 //      each named by its parameter types (DS-455); with the same types, E-DUPLICATE-IDENTITY.
 //  F2  Its signature and body are a method's: parameters and the return give
 //      `uses`; the body holds notes, annotations (@requirement, @constraint),
 //      rules and nested artefacts.
-//  F3  Its behaviour is `sequence gather { }`. The participants are its
+//  F3  Its behaviour is `sequence batch { }`. The participants are its
 //      parameters and the locals written; there is no self. A call with no
 //      target is a function of the module, resolved outward like any name;
 //      a method calling one that its class does not declare reaches it too.
@@ -20,58 +20,58 @@
 //  F5  A function nobody designs (a library's, requests::get) is text: a call
 //      to it relates nothing and is no finding (DS-18).
 
-package iris {
+package bakery {
 
-  module tasks {
-    requirement REQ-00900-1: The tasks of a project shall be gathered from the board
+  module oven {
+    requirement REQ-00900-1: The first batch of a day shall be the loaves ordered the evening before
 
-    class Board {
-      + issues(project: std::string) -> std::vector<Task>
+    class OrderBook {
+      + orders(day: std::string) -> std::vector<Loaf>
     }
-    dataclass Task {
-      + key: std::string
-      + title: std::string
+    dataclass Loaf {
+      + flour: std::string
+      + shape: std::string
     }
 
-    function gather(board: Board, project: std::string) -> std::vector<Task> {
+    function batch(book: OrderBook, day: std::string) -> std::vector<Loaf> {
       @requirement REQ-00900-1
-      note: the one door to the board
-      // requires: project is a board identifier
+      note: the one list the oven is filled from
+      // requires: day is a day the bakery opens
     }
-    - function _row_of(task: Task) -> std::string
-    function describe(tasks: std::vector<Task>) -> std::string
-    function describe(task: Task) -> std::string      // an overload: describe(Task) beside describe(std::vector<Task>) (DS-455)
-    function describe(one: Task) -> std::string       // ! E-DUPLICATE-IDENTITY: the same name and the same types, describe(Task) again
+    - function _weigh(loaf: Loaf) -> std::string
+    function label(loaves: std::vector<Loaf>) -> std::string
+    function label(loaf: Loaf) -> std::string         // an overload: label(Loaf) beside label(std::vector<Loaf>) (DS-455)
+    function label(one: Loaf) -> std::string          // ! E-DUPLICATE-IDENTITY: the same name and the same types, label(Loaf) again
 
-    sequence gather {
-      -> board.issues(project) -> issues
-      -> _row_of(task)
-      -> _row_of(task, project)                    // ! E-MSG-ARITY: _row_of takes 1 parameter, 2 given
-      -> summarise(issues)                         // no function of iris@tasks is called summarise: text (F5)
-      -> cache.put(issues)                         // cache is neither a parameter nor a local: text (DS-18)
+    sequence batch {
+      -> book.orders(day) -> loaves
+      -> _weigh(loaf)
+      -> _weigh(loaf, day)                         // ! E-MSG-ARITY: _weigh takes 1 parameter, 2 given
+      -> prove(loaves)                             // no function of bakery@oven is called prove: text (F5)
+      -> shelf.put(loaves)                         // shelf is neither a parameter nor a local: text (DS-18)
     }
   }
 
-  module cli {
-    class Command {
-      + run(project: std::string) -> int
+  module counter {
+    class Baker {
+      + open(day: std::string) -> int
     }
-    function main(argv: std::vector<std::string>) -> int
+    function ring(bells: std::vector<std::string>) -> int
 
-    sequence Command::run {
-      local board: tasks::Board
-      -> main(project)                             // a method reaches a function of its module
-      -> tasks::gather(board, project)
+    sequence Baker::open {
+      local book: oven::OrderBook
+      -> ring(day)                                 // a method reaches a function of its module
+      -> oven::batch(book, day)
     }
   }
 }
 
-diagram CL_Tasks {
+diagram CL_Oven {
   kind: class
-  include: iris@tasks::*
+  include: bakery@oven::*
 }
 
-diagram SEQ_Gather {
+diagram SEQ_Batch {
   kind: sequence
-  include: iris@tasks::gather
+  include: bakery@oven::batch
 }

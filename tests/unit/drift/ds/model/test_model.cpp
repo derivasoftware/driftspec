@@ -397,7 +397,7 @@ TEST(TestIsArtefact, TheKindsIdentifiedByTheirRevisionAreTheArtefactsAndTheUseCa
 
 namespace {
 
-// A10, CON-11 (DS-623): what the metamodel says a sequence is the behaviour of is what behaviour-of joins it to, every
+// DS-623: what the metamodel says a sequence is the behaviour of is what behaviour-of joins it to, every
 // subject named in its meaning; it said three of the eight.
 TEST(TestSequenceMeaning, ASequenceSaysItIsTheBehaviourOfEverySubjectItMayHave) {
   const drift::ds::model::Metamodel metamodel;

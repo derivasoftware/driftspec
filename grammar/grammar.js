@@ -3,14 +3,13 @@
  * behaviour, read per workspace. Consumer-neutral tree-sitter grammar: the
  * same parser serves the engine, the language server and the editors.
  *
- * The static part follows the decisions R8 and R12–R19 (tests/corpus/static/static.ds); R10 and R11 are
- * scope. Each decision, its date and its why are in the rationale of its requirement in design/ds/language.ds;
+ * What each form is for is in the rationale of its requirement in design/ds/language.ds;
  * doc/manual/02-structure.md says how each is written.
  */
 
 const NAME = /[A-Za-z_][A-Za-z0-9_]*(-[A-Za-z0-9_]+)*/;
 
-// operator symbols a class may declare; comparisons come as the family `ordered` (R17)
+// operator symbols a class may declare; comparisons come as the family `ordered`
 const OPERATOR_SYMBOLS = ['==', '!=', '+', '-', '*', '/', '%', '[]', '()', '++', '--', '!', '&&', '||', '&', '|', '^', '~', '='];
 
 module.exports = grammar({
@@ -21,7 +20,7 @@ module.exports = grammar({
   // a type is the code's text, read by the external scanner: its brackets <> [] () balanced, up to a top-level
   // , ) ] > = { } newline, a lone :, ->, << or the word fails (DS-18)
   // error_sentinel is used by no rule: tree-sitter marks it valid only while it recovers from an error, and the scanner
-  // then reads nothing, so one bad line stays one ERROR and its siblings parse (DS-614, audit SIN-07)
+  // then reads nothing, so one bad line stays one ERROR and its siblings parse (DS-614)
   externals: $ => [$.block_text, $.type, $.error_sentinel],
 
   word: $ => $.name,
@@ -41,12 +40,12 @@ module.exports = grammar({
 
     // ---- scopes -----------------------------------------------------------
     // a package holds packages (the HLD nests): written nested, or reopened by its full path
-    // (`package app@render {`); every package level adds its name with @ (decided 2026-10-26)
+    // (`package app@render {`); every package level adds its name with @
     package: $ => seq(optional(field('visibility', $.visibility)), 'package', repeat(field('prefix', $.package_prefix)), field('name', $.name), '{', repeat($._package_item), '}'),
-    // a package is annotated like a class: @requirement for what the box realises, @constraint for what binds it (HLD, 2026-10-26)
+    // a package is annotated like a class: @requirement for what the box realises, @constraint for what binds it (HLD)
     _package_item: $ => choice($.field, $.annotation, $.requirement, $.constraint, $.verification, $.usecase, $.rule, $.definition, $.interface, $.package, $.module, $.deployment, $.sequence, $.state),
     // a deployment is what is built and shipped: a library, an executable or a bundle, with its kind and an optional version
-    // as fields; it nests modules and deployments, and captures from outside with @contains (DS-894 D1 and C1, DS-950)
+    // as fields; it nests modules and deployments, and captures from outside with @contains (DS-894, DS-950)
     deployment: $ => seq('deployment', field('name', $.name), '{', repeat(choice($.field, $.annotation, $.module, $.deployment)), '}'),
 
     // a name nobody designs is text, so nothing outside the design is declared: there is no extern module (DS-18)
@@ -55,7 +54,7 @@ module.exports = grammar({
     _module_item: $ => choice($.field, $.annotation, $.requirement, $.constraint, $.verification, $.usecase, $.rule, $.definition, $.interface, $.module, $.class, $.enum, $.function, $.attribute, $.sequence, $.state),
 
     // ---- process artefacts ------------------------------------------------
-    // a requirement nested in a requirement refines it; a verification nested in one verifies it (R3)
+    // a requirement nested in a requirement refines it; a verification nested in one verifies it
     requirement: $ => choice(
       seq('requirement', field('id', $.name), ':', field('title', $.line_text)),
       seq('requirement', field('id', $.name), '{', repeat(choice($.field, $.annotation, $.requirement, $.verification, $.constraint)), '}'),
@@ -64,7 +63,7 @@ module.exports = grammar({
     // a use case is a contract: what goes in, what comes out and the outcomes it may end in, happy
     // (default) or not. An interface operation realises it (`operation greet(...) : UC-…`), so a
     // generic use case knows nothing of who triggers it; a specific one specialises a generic one
-    // after `:`, keeping its signature and its outcomes (decided 2026-11-06, DS-77)
+    // after `:`, keeping its signature and its outcomes (DS-77)
     usecase: $ => seq('usecase', field('id', $.name),
       optional(seq(field('name', $.name), $.parameters, optional(seq('->', field('returns', $.type))))),
       optional(seq(':', field('base', $.qualified_name))),
@@ -74,8 +73,8 @@ module.exports = grammar({
       optional(seq('fails', field('fails', $.qualified_name))), ':', field('text', $.line_text)),
     // a rule makes a requirement real in the box it is written in: what it speaks about (for), which
     // of them (where), what holds (holds) or must never happen (never); a definition names a concept
-    // derived from others. Design pieces with a name, not artefacts with a revision (DS-94, 2026-11-07)
-    // What a rule says is formal (DS-94 phase b, 2026-11-07): ranges, then literals joined by commas,
+    // derived from others. Design pieces with a name, not artefacts with a revision (DS-94)
+    // What a rule says is formal (DS-94): ranges, then literals joined by commas,
     // Datalog over the model. A bare name is a variable; an entity is written qualified (p@core,
     // p@core::Checker). A literal is a relation of the metamodel (`c uses x`), a kind (`x is class`),
     // containment (`x in p@core`, transitive), (in)equality or a definition (`reaches(c, x)`); `not`
@@ -103,7 +102,7 @@ module.exports = grammar({
     in_atom: $ => seq(field('left', $.qualified_name), 'in', field('right', $.qualified_name)),
     // values compare: numbers as numbers, strings as written
     compare_atom: $ => seq(field('left', $._term), field('operator', choice('=', '!=', '<', '<=', '>', '>=', 'matches')), field('right', $._term)),
-    // true and false are constants, never a variable named so (DS-617, audit SIN-11)
+    // true and false are constants, never a variable named so (DS-617)
     _term: $ => choice($.property_term, $.field_term, $.boolean, $.qualified_name, $.number, $.string),
     boolean: $ => choice('true', 'false'),
     // what an entity is, as a function of the variable bound to it: its name, its identity or its kind (DS-403);
@@ -120,14 +119,14 @@ module.exports = grammar({
     _kind_word: $ => choice($.name, alias(choice('package', 'module', 'class', 'interface', 'enum', 'function', 'requirement', 'verification',
       'constraint', 'usecase', 'rule', 'definition', 'sequence', 'state', 'operation', 'diagram', 'outcome', 'view', 'operator',
       'deployment'), $.name)),
-    // a constraint is a requirement-like claim; the one-line form carries only its title (R18)
+    // a constraint is a requirement-like claim; the one-line form carries only its title
     constraint: $ => choice(
       seq('constraint', field('id', $.name), ':', field('title', $.line_text)),
       seq('constraint', field('id', $.name), '{', repeat(choice($.field, $.annotation)), '}'),
     ),
 
     // ---- black box --------------------------------------------------------
-    // an external interface of a process or a library (2026-11-05). Its kind and the fields of its operations
+    // an external interface of a process or a library. Its kind and the fields of its operations
     // are data, not grammar: `exit 2: refused` is a field with a code, so a new kind changes nothing here
     interface: $ => seq('interface', field('name', $.name), '{', repeat(choice($.field, $.annotation, $.operation)), '}'),
     operation: $ => seq('operation', field('name', $.name), $.parameters, optional(seq('->', field('returns', $.type))),
@@ -136,7 +135,7 @@ module.exports = grammar({
       optional(seq('{', repeat(choice($.field, $.annotation)), '}'))),
 
     // ---- white box: static ------------------------------------------------
-    // a child is public unless it says otherwise, at every level of the design (2026-11-05)
+    // a child is public unless it says otherwise, at every level of the design
     class: $ => seq(
       optional(field('visibility', $.visibility)),
       field('kind', choice('class', 'dataclass')),
@@ -148,7 +147,7 @@ module.exports = grammar({
       optional(field('body', $.class_body)),
     ),
     // a function is an operation of the module, outside any class: what a Python module or a C++
-    // namespace declares free. Its signature and body are a method's; its scope is the module (2026-10-26)
+    // namespace declares free. Its signature and body are a method's; its scope is the module
     function: $ => prec.right(seq(
       optional(field('visibility', $.visibility)),
       'function',
@@ -205,7 +204,7 @@ module.exports = grammar({
       optional(seq('->', field('returns', $.type))),
       optional(field('body', $.member_body)),
     )),
-    // a rule of a member speaks about it and its calls: what was a [requires: ...] in prose (DS-94 phase c, 2026-11-07)
+    // a rule of a member speaks about it and its calls: what was a [requires: ...] in prose (DS-94)
     member_body: $ => seq('{', repeat(choice($.field, $.annotation, $.rule, $.requirement, $.constraint)), '}'),
     visibility: $ => choice('+', '-', '#'),
     parameters: $ => seq('(', optional(seq($.parameter, repeat(seq(',', $.parameter)))), ')'),
@@ -219,11 +218,11 @@ module.exports = grammar({
     guard: $ => seq('[', field('body', $.guard_body), ']'),
     guard_body: $ => /[^\]\n]+/,
 
-    // an enum is annotated like a class (@requirement before its values), decided 2026-10-26
+    // an enum is annotated like a class (@requirement before its values)
     enum: $ => seq(optional(field('visibility', $.visibility)), 'enum', field('name', $.name), '{', repeat(choice($.field, $.annotation)), optional(seq($.enum_value, repeat(seq(',', $.enum_value)), optional(','))), '}'),
     enum_value: $ => seq(field('name', $.name), optional(seq('=', field('value', $.number)))),
 
-    // ---- white box: dynamic (block 3) --------------------------------------
+    // ---- white box: dynamic ------------------------------------------------
     // a behaviour's identity is its subject: the method, class or module it describes;
     // participants are the static context (self, attributes, parameters); only locals are written
     // an overloaded operation's behaviour names it with its parameter types (DS-455): sequence Factory::of(Scene) { ... }
@@ -237,20 +236,20 @@ module.exports = grammar({
       optional(field('from', $.name)),
       '->',
       optional(seq(field('to', $.name), '.')),
-      field('op', $.qualified_name),  // `-> tasks::gather(...)`: a function of another module, by its name (2026-10-26)
+      field('op', $.qualified_name),  // `-> tasks::gather(...)`: a function of another module, by its name
       $.arguments,
-      optional(seq('/', field('scenario', $.name))),  // the scenario of its behaviour this call enters (2026-11-05)
+      optional(seq('/', field('scenario', $.name))),  // the scenario of its behaviour this call enters
       optional(seq('->', field('result', $.name))),
     ),
-    // what the behaviour gives back: a name or a literal, never an expression (2026-11-05)
-    // a bare return ends a branch of the behaviour with nothing given back (2026-11-05)
+    // what the behaviour gives back: a name or a literal, never an expression
+    // a bare return ends a branch of the behaviour with nothing given back
     return: $ => prec.right(seq('return', optional(field('value', choice($.name, $.number, $.string, 'true', 'false'))))),
     // a path that ends failing, with the failure's name: whatever the mechanism, written as text (DS-187)
     fail: $ => seq('fail', field('failure', $.qualified_name)),
     arguments: $ => seq('(', optional(seq($.argument, repeat(seq(',', $.argument)))), ')'),
-    // a name, or a literal: `visit(file, root, "", "")` says what the code passes (2026-11-05)
+    // a name, or a literal: `visit(file, root, "", "")` says what the code passes
     argument: $ => choice(seq($.name, repeat(seq('.', $.name))), $.number, $.string),
-    // a branch may name a scenario: `opt <prose> / refused {`, a path through this one behaviour (2026-11-05)
+    // a branch may name a scenario: `opt <prose> / refused {`, a path through this one behaviour
     loop: $ => seq('loop', field('condition', $.condition), optional($._branch_name), '{', repeat($._sequence_item), '}'),
     alt: $ => seq('alt', field('condition', $.condition), optional($._branch_name), '{', repeat($._sequence_item), '}',
       repeat($.else_if),
@@ -278,7 +277,7 @@ module.exports = grammar({
     state_rule: $ => seq(field('name', $.name), 'if', $.state_literal, repeat(seq(',', $.state_literal))),
     state_literal: $ => seq(optional(field('negated', 'not')), field('left', $.name),
       optional(seq(field('operator', choice('=', '!=')), field('right', choice($.name, $.number, 'true', 'false'))))),
-    // a state of the navigation of a graphical interface: what it shows, in text, and what binds it (2026-11-05)
+    // a state of the navigation of a graphical interface: what it shows, in text, and what binds it
     view: $ => seq('view', field('name', $.name), '{', repeat(choice($.field, $.annotation)), '}'),
     initial: $ => seq('initial', field('name', $.name)),
     // the states the machine ends in (DS-442): a transition out of one is a contradiction; a state with no way out is not one

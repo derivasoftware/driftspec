@@ -21,7 +21,7 @@ namespace {
 
 using drift::ds::query::Answer;
 
-/// Questions about the model answered by identity, over the artefacts corpus (iris).
+/// Questions about the model answered by identity, over the artefacts corpus (a bicycle workshop).
 class TestQuery : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
@@ -43,23 +43,23 @@ class TestQuery : public ::testing::Test {
 
 TEST_F(TestQuery, TheDiagramsAWorkspaceDeclaresWithTheirKind) {
   const auto answers = drift::ds::query::Query(model, metamodel).ask("diagrams", "");
-  EXPECT_TRUE(names(answers, "REQ_Tracker", "diagram"));
-  EXPECT_TRUE(names(answers, "CL_Projection", "diagram"));
+  EXPECT_TRUE(names(answers, "REQ_Safety", "diagram"));
+  EXPECT_TRUE(names(answers, "CL_Bench", "diagram"));
   for (const auto& a : answers)
-    if (a.id == "REQ_Tracker") {
+    if (a.id == "REQ_Safety") {
       EXPECT_EQ(a.detail, "requirement");
     }
 }
 
 TEST_F(TestQuery, TheEntitiesOfAScope) {
   const auto top = drift::ds::query::Query(model, metamodel).ask("entities", "");
-  EXPECT_TRUE(names(top, "iris", "package"));
-  const auto package = drift::ds::query::Query(model, metamodel).ask("entities", "iris");  // the package named plainly
-  EXPECT_TRUE(names(package, "iris@projection", "module"));
+  EXPECT_TRUE(names(top, "workshop", "package"));
+  const auto package = drift::ds::query::Query(model, metamodel).ask("entities", "workshop");  // the package named plainly
+  EXPECT_TRUE(names(package, "workshop@repairs", "module"));
   EXPECT_TRUE(names(package, "SREQ-00001-2", "requirement"));
-  const auto module = drift::ds::query::Query(model, metamodel).ask("entities", "iris@projection");
-  EXPECT_TRUE(names(module, "iris@projection::Projection", "class"));
-  EXPECT_FALSE(names(module, "iris", "package"));
+  const auto module = drift::ds::query::Query(model, metamodel).ask("entities", "workshop@repairs");
+  EXPECT_TRUE(names(module, "workshop@repairs::Bench", "class"));
+  EXPECT_FALSE(names(module, "workshop", "package"));
 }
 
 /// An entity's detail is its title, and its note after it marked note:, so neither is read for the other (REQ-00003-2,
@@ -105,7 +105,7 @@ TEST_F(TestQuery, TheRelationsOfAnEntityInBothDirections) {
 }
 
 TEST_F(TestQuery, WhatAClassRealisesAndWhatProvesIt) {
-  const auto answers = drift::ds::query::Query(model, metamodel).ask("artefacts", "iris@projection::Projection");
+  const auto answers = drift::ds::query::Query(model, metamodel).ask("artefacts", "workshop@repairs::Bench");
   EXPECT_TRUE(names(answers, "REQ-00001-2", "satisfies"));
   bool proof = false;
   for (const auto& a : answers) proof |= a.kind == "verified-by" && a.detail == "REQ-00001-2";
@@ -113,9 +113,9 @@ TEST_F(TestQuery, WhatAClassRealisesAndWhatProvesIt) {
 }
 
 TEST_F(TestQuery, WhatADiagramShows) {
-  const auto answers = drift::ds::query::Query(model, metamodel).ask("shows", "REQ_Tracker");
+  const auto answers = drift::ds::query::Query(model, metamodel).ask("shows", "REQ_Safety");
   EXPECT_TRUE(names(answers, "SREQ-00001-2", "requirement"));
-  EXPECT_TRUE(names(answers, "iris@projection::Projection", "class"));
+  EXPECT_TRUE(names(answers, "workshop@repairs::Bench", "class"));
   EXPECT_EQ(drift::ds::query::Query(model, metamodel).ask("shows", "nope").front().kind, "error");
 }
 
@@ -143,13 +143,13 @@ TEST_F(TestQuery, EachQuestionTakesTheSubjectItSaysAndAnswersAnotherKindWithAnEr
     return answers.size() == 1 && answers.front().kind == "error" ? answers.front().id + ": " + answers.front().detail : std::string();
   };
   // a subject a question would ignore, or one of a kind it does not take: said, never an empty answer (DS-436)
-  EXPECT_EQ(refused("diagrams", "iris"), "iris: diagrams takes no subject: ds query <workspace> diagrams");
-  EXPECT_EQ(refused("coupling", "iris"), "iris: coupling takes no subject: ds query <workspace> coupling");
+  EXPECT_EQ(refused("diagrams", "workshop"), "workshop: diagrams takes no subject: ds query <workspace> diagrams");
+  EXPECT_EQ(refused("coupling", "workshop"), "workshop: coupling takes no subject: ds query <workspace> coupling");
   EXPECT_EQ(refused("artefacts", "REQ-00001-2"),
             "REQ-00001-2: REQ-00001-2 is a requirement: artefacts takes a design element: what realises, satisfies or obeys an "
             "artefact; ds query <workspace> relations REQ-00001-2 says what it links");
-  EXPECT_EQ(refused("failures", "iris@projection::Projection"),
-            "iris@projection::Projection: iris@projection::Projection is a class: failures takes what a failure may escape");
+  EXPECT_EQ(refused("failures", "workshop@repairs::Bench"),
+            "workshop@repairs::Bench: workshop@repairs::Bench is a class: failures takes what a failure may escape");
   EXPECT_EQ(refused("behaviours", "VER-00050-1"), "VER-00050-1: VER-00050-1 is a verification: behaviours takes what has a behaviour");
   // a diagram is a scope now: a walkthrough declares its steps in it (DS-468); a verification declares nothing
   EXPECT_EQ(refused("entities", "VER-00050-1"),
@@ -157,8 +157,8 @@ TEST_F(TestQuery, EachQuestionTakesTheSubjectItSaysAndAnswersAnotherKindWithAnEr
             "after it (shop@*), all it holds at any depth");
   EXPECT_NE(refused("entities", "artefacts.ds"), "");  // a file is no scope: only the findings and the coverage take one
   // what each takes is answered as before
-  EXPECT_EQ(refused("artefacts", "iris@projection::Projection"), "");
-  EXPECT_EQ(refused("entities", "iris"), "");
+  EXPECT_EQ(refused("artefacts", "workshop@repairs::Bench"), "");
+  EXPECT_EQ(refused("entities", "workshop"), "");
   EXPECT_EQ(refused("relations", "REQ-00001-2"), "");
   EXPECT_EQ(refused("findings", "artefacts.ds"), "");
   // every question says the subject it takes, and the usage lists them so
@@ -176,12 +176,12 @@ TEST_F(TestQuery, FindingsAndCoverageTakeAFileOrAnEntityAndEverythingItHolds) {
   // an identity: what lies on the entity, here the two findings written inside REQ-00003-1 (DS-436)
   EXPECT_EQ(codes("findings", "REQ-00003-1"), (std::multiset<std::string>{"E-REF-UNPINNED", "W-PARENT-IGNORED"}));
   // and on anything it holds: the package holds the requirements, so its findings include theirs
-  const auto package = codes("findings", "iris");
+  const auto package = codes("findings", "workshop");
   EXPECT_EQ(package.count("E-REF-UNPINNED"), 1u);
   EXPECT_EQ(package.count("W-REVISION-DRIFT"), codes("findings", "REQ-00002-1").count("W-REVISION-DRIFT"));
   // the coverage of an identity: what names it, as before, and what lies on what it holds
   EXPECT_EQ(codes("coverage", "SREQ-00002-1"), (std::multiset<std::string>{"W-REQ-NO-VERIFICATION", "W-REQ-UNREALISED"}));
-  EXPECT_GE(codes("coverage", "iris").size(), codes("coverage", "SREQ-00002-1").size());
+  EXPECT_GE(codes("coverage", "workshop").size(), codes("coverage", "SREQ-00002-1").size());
   // a file, for both
   EXPECT_EQ(codes("coverage", "artefacts.ds"), codes("coverage", ""));
   EXPECT_EQ(codes("findings", "artefacts.ds"), codes("findings", ""));
@@ -205,15 +205,15 @@ TEST_F(TestQuery, TheManualListsTheQuestionsAsTheQueryDoes) {
 TEST_F(TestQuery, TheEntitiesOfAPatternAreAllItTakesAtAnyDepth) {
   const drift::ds::query::Query query(model, metamodel);
   // the include syntax (DS-444): shop@* is all the package holds, at any depth, one line each
-  const auto deep = query.ask("entities", "iris@*");
-  const auto level = query.ask("entities", "iris");
-  EXPECT_TRUE(names(deep, "iris@projection", "module"));
-  EXPECT_TRUE(names(deep, "iris@projection::Projection", "class"));  // two levels down: not among the package's own
-  EXPECT_FALSE(names(level, "iris@projection::Projection"));
+  const auto deep = query.ask("entities", "workshop@*");
+  const auto level = query.ask("entities", "workshop");
+  EXPECT_TRUE(names(deep, "workshop@repairs", "module"));
+  EXPECT_TRUE(names(deep, "workshop@repairs::Bench", "class"));  // two levels down: not among the package's own
+  EXPECT_FALSE(names(level, "workshop@repairs::Bench"));
   EXPECT_GT(deep.size(), level.size());
   // what it takes is what a diagram's include takes
-  const drift::ds::query::ModelPattern pattern(model, "iris@projection::*");
-  for (const auto& a : query.ask("entities", "iris@projection::*")) EXPECT_TRUE(pattern.takes(*model.find(a.id))) << a.id;
+  const drift::ds::query::ModelPattern pattern(model, "workshop@repairs::*");
+  for (const auto& a : query.ask("entities", "workshop@repairs::*")) EXPECT_TRUE(pattern.takes(*model.find(a.id))) << a.id;
   // a pattern that takes nothing is said, as a scope the model does not declare is
   EXPECT_EQ(query.ask("entities", "nope@*").front().kind, "error");
 }

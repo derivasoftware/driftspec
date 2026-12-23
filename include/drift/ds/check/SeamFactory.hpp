@@ -16,7 +16,7 @@ namespace drift {
 namespace ds {
 namespace check {
 
-/// The one place that names DriftSpec's answers to the core rule engine's seams (DS-1201 T4-0): the evaluator holds
+/// The one place that names DriftSpec's answers to the core rule engine's seams (DS-1201): the evaluator holds
 /// them by the seams alone, as every class reaches a family, through its interface.
 class SeamFactory {
  public:

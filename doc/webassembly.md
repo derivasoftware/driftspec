@@ -1,7 +1,7 @@
 # The engine in a browser
 
-*What the WebAssembly spike of 2026-11-15 found, and what using it taught since. The
-spike's code was redone governed in `drift::ds::api::Browser` and the playground; this page keeps what is not in the code: why it is built so, and the traps.*
+*What building the engine to WebAssembly found, and what using it taught since. The
+code is `drift::ds::api::Browser` and the playground; this page keeps what is not in the code: why it is built so, and the traps.*
 
 ## The shape
 
@@ -45,5 +45,4 @@ spike's code was redone governed in `drift::ds::api::Browser` and the playground
 
 ## Open
 
-Where the built site is served, and whether these findings become a guide of
-argos's BoK, which is the Owner's to decide (argos is QM).
+Where the built site is served.

@@ -96,7 +96,7 @@ class Index {
   /// order: a pattern finds what it may take without a pass over the model (DS-931). Built when first asked after a
   /// change, as the tree is.
   std::vector<std::string> scopedUnder(const std::string& prefix) const;
-  /// The box a path names through the captures on its way (DS-894 I2, DS-950): `app@tool::memory` is the box app@tool
+  /// The box a path names through the captures on its way (DS-894, DS-950): `app@tool::memory` is the box app@tool
   /// holds with @contains under the name memory, wherever its home is, and the rest of the path is read from there,
   /// through further captures; "" when the path passes through no capture or names nothing.
   std::string throughCapture(const std::string& path) const;

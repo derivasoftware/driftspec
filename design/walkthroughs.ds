@@ -1,4 +1,4 @@
-// A first walk through DriftSpec's own design (design spike, not consolidated): from the files to the viewer.
+// A first walk through DriftSpec's own design: from the files to the viewer.
 
 diagram WALK_FromFileToViewer {
   kind: walkthrough

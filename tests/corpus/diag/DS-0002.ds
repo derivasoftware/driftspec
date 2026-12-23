@@ -5,7 +5,7 @@ package ds {
   module ds {
 
     requirement DS-0002-0 {
-      owner: dcoello
+      owner: core-team
       title: The ds module shall resolve a qualified name to one identity
       text:
         A reference namespace::name collapses to the declared entity when one

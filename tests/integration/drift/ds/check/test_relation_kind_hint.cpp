@@ -13,7 +13,7 @@
 
 namespace {
 
-/// An annotation of the wrong kind is told the annotation that joins the two kinds, when one does (DS-859, LANG-06).
+/// An annotation of the wrong kind is told the annotation that joins the two kinds, when one does (DS-859).
 class TestRelationKindHint : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;

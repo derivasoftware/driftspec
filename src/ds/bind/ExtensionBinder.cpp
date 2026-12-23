@@ -16,7 +16,7 @@ using drift::core::parse::TreeReader;
 using drift::core::text::join;
 using parse::Field;
 
-/// An extension block: the same id declared again with annotations only (decided 2026-10-26).
+/// An extension block: the same id declared again with annotations only.
 /// It adds relations to an entity defined elsewhere; a definition field, member or
 /// header item makes the block a definition, and a second definition is a duplicate.
 bool ExtensionBinder::extends(TSNode body, TSNode idNode) {
@@ -36,7 +36,7 @@ bool ExtensionBinder::extends(TSNode body, TSNode idNode) {
 void ExtensionBinder::bind(TSNode node, const BindContext& ctx, const std::string& id, model::Kind kind, const std::string& name,
                            const std::string& scope, const drift::core::finding::Location& loc) const {
   if (!ctx.find(id)) {
-    // nobody has defined it yet (or ever): an expected node that a definition replaces (R6)
+    // nobody has defined it yet (or ever): an expected node that a definition replaces
     model::Entity expected;
     expected.kind = kind;
     expected.id = id;

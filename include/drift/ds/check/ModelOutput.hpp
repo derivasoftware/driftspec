@@ -10,7 +10,7 @@ namespace drift {
 namespace ds {
 namespace check {
 
-/// Where the core's rule engine writes what it answers, in DriftSpec (DS-1201 T4-0): into the model, which keeps the
+/// Where the core's rule engine writes what it answers, in DriftSpec (DS-1201): into the model, which keeps the
 /// breaches, the tables, what each rule speaks of and each formula with its names resolved, as it did before.
 class ModelOutput : public drift::core::rules::IOutput {
  public:

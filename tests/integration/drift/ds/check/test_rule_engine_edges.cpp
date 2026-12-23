@@ -14,7 +14,7 @@
 
 namespace {
 
-/// Answers of the rule engine that no test held: one changed line in each passed the whole suite (ARCH-01).
+/// Answers of the rule engine that no test held: one changed line in each passed the whole suite.
 class TestRuleEngineEdges : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;

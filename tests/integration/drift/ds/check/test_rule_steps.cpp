@@ -14,7 +14,7 @@
 
 namespace {
 
-// steps deciding the rules may take per entity of the model (CST-00719-1): 228 were counted on 2026-12-03 (DS-783)
+// steps deciding the rules may take per entity of the model (CST-00719-1): 228 were counted (DS-783)
 constexpr std::size_t kPerEntity = 250;
 
 /// Deciding the rules of DriftSpec's own design takes a bounded number of steps: a count, the same on every machine.

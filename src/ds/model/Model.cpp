@@ -87,7 +87,7 @@ const Entity& Model::declare(Entity entity) {
   }
   Entity& existing = *kept;
   if (existing.expected && !entity.expected) {
-    // a declaration arrives for something referenced earlier (R6)
+    // a declaration arrives for something referenced earlier
     indexed_.treeStale = true;
     indexed_.declared.replace(existing, entity);
     existing = std::move(entity);
@@ -113,7 +113,7 @@ const Entity& Model::declare(Entity entity) {
     return existing;
   }
   // a package or a module reopens only one of its own kind: a box of another kind of the same name is a second
-  // declaration, not more of the first (DS-615, audit SIN-05: a module merged into an interface lost its kind)
+  // declaration, not more of the first (DS-615: a module merged into an interface lost its kind)
   const bool reopenable = (entity.kind == Kind::Package || entity.kind == Kind::Module) && existing.kind == entity.kind;
   if (!reopenable) {
     reportDuplicate(entity, entity.id, existing);
@@ -289,7 +289,7 @@ void Model::keep(const std::string& key, std::shared_ptr<const void> value) cons
 void Model::report(const drift::core::finding::Finding& finding) { findings_.push_back(finding); }
 
 void Model::cover() {
-  // what is not yet written is no finding (Owner, 2026-11-15; DS-216): it is kept apart, as coverage
+  // what is not yet written is no finding (DS-216): it is kept apart, as coverage
   std::vector<drift::core::finding::Finding> findings;
   for (drift::core::finding::Finding& f : findings_) {
     if (metamodel_->severityOf(f.severity).keptApart) {  // born with the severity the catalogue gives its code (DS-379)

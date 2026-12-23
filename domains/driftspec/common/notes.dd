@@ -3,15 +3,14 @@
 // Read from driftspec origin/main: src/ds/model/Metamodel.cpp (kinds, fields, flags, parents, relations), Codes.cpp
 // through `ds manual codes`, and src/ds/theme/Theme.cpp for the palette (k-* for kinds, c-* for an artefact's line).
 // Each kind sits on the base its category gives (Metamodel::categoryOf): structure -> static, behaviour -> dynamic,
-// logic -> logic, view -> view, and the artefacts -> logic with trait lifecycle (BASE-KINDS.md, "DriftSpec's
-// mapping").
+// logic -> logic, view -> view, and the artefacts -> logic with trait lifecycle.
 //
 // Modules: common (the lifecycle, the abstract stand-ins, what ds reports), structure with structure.members
 // (operation, method, attribute, operator), artefacts, behaviour, logic, views. Each file declares its domain and
 // module; the folders only mirror the modules. An entity's checks sit in its file (a check over several entities
 // goes with the one its `for` binds first), and so do its words, notation and palette entries; a relation's
 // notation sits with the entity that declares the ref. An enum lives in the module that uses it: the reader does
-// not yet read a qualified enum type (`common.method`) as an enum (FINDINGS.md), and a bare name is searched
+// not yet read a qualified enum type (`common.method`) as an enum, and a bare name is searched
 // outwards only. A generic argument is written through its modules (`set<views.extra>`): the reader keeps it as
 // written.
 //
@@ -21,7 +20,7 @@
 // A ref several kinds declare alike is declared once, on a trait the kinds take (traceable, constrainable,
 // holds-artefacts, holds-verifications, holds-rules, holds-definitions, box, consumer, sequenced, classifier-user).
 //
-// What the metamodel says and how the .dd says it (forms in SYNTAX-PENDING.md, provisional):
+// What the metamodel says and how the .dd says it:
 // - a kind's, field's and relation's meaning: the string after its declaration; `top` after a kind's base;
 // - who sets a field: `syntax` or `derived` after its type (absent: written); `identity` where a rename carries it;
 // - FieldType families: the domain's `type` declarations (common/types.dd); a wildcard field (escape.*, bound.*,

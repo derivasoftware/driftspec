@@ -45,11 +45,11 @@ vitest = ["tests/integration/viewer"]
 
 # Phase 3 (DDEV-1466, DDEV-1507): code without design and stale evidence fail the gate. W-DESIGN-NO-CODE
 # and W-DESIGN-NO-FUNCTION join once the anonymous-namespace helpers are lifted (DS-326). A verification that
-# names a test which does not exist fails it too (DS-631, the audit's MET-07).
+# names a test which does not exist fails it too (DS-631).
 [diagnose]
 errors = ["W-CODE-NO-DESIGN", "W-EVIDENCE-STALE", "W-VER-DEAD-TEST-ID"]
 
-# The native module is read by no reader (DDEV-1468, Owner's choice): its functions are C++ over
+# The native module is read by no reader (DDEV-1468): its functions are C++ over
 # the CPython API, registered in method tables, so the design of driftspec._native is exempted
 # rather than parsed. The trade-off is accepted: a changed native function can let its design go
 # stale without a finding.
@@ -66,7 +66,7 @@ reason = "Same: the native Workspace type is a CPython type object, registered, 
 [[diagnose.exempt]]
 code = "W-DESIGN-NO-CODE"
 source = "CL_PySink"
-reason = "Same: PySink is a C++ class in the native module, which no reader reads (DDEV-1468); the Python face's tests exercise it (VER-00283-1). Granted by the Owner, 2026-11-25 (DS-459)."
+reason = "Same: PySink is a C++ class in the native module, which no reader reads (DDEV-1468); the Python face's tests exercise it (VER-00283-1, DS-459)."
 
 [[diagnose.exempt]]
 code = "W-RELATION-NO-CODE"

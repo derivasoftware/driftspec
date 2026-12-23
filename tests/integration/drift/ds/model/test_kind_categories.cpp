@@ -17,7 +17,7 @@
 
 namespace {
 
-/// What a kind is part of (REQ-00264-1, DS-427), over examples/hola, as the metamodel gives it and the doors write it.
+/// What a kind is part of (REQ-00264-2, DS-427), over examples/hola, as the metamodel gives it and the doors write it.
 class TestKindCategories : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
@@ -46,7 +46,7 @@ TEST_F(TestKindCategories, TheExportAndTheSceneSayEachKindsCategoryAsTheMetamode
   std::map<std::string, std::string> grouped;
   for (const auto& [kind, category] : scene["categories"].items()) grouped[kind] = category.get<std::string>();
   EXPECT_EQ(grouped, given);
-  // five, each one the Owner named
+  // five, each with a kind of its own
   std::map<std::string, int> per;
   for (const auto& g : given) ++per[g.second];
   EXPECT_EQ(per.size(), 5u);

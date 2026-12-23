@@ -6,7 +6,7 @@
 // implements it realises it. The grammar box holds the rules of the text
 // (grammar/grammar.ds). This file knows nothing of who consumes the language:
 // the connections to the system's SREQ live in design/wiring.ds, the
-// consumer's file (decided 2026-10-26).
+// consumer's file.
 
 package driftspec@drift {
 module ds {
@@ -43,11 +43,11 @@ module ds {
         from and to. Everything the binder and the checker put in a model is
         something the metamodel declares.
       rationale:
-        Owner, 2026-11-05: DriftSpec has its own data model, not argos's. The
+        DriftSpec has its own data model, not a host's. The
         binder wrote some fifty field names that nothing declared, and every
         reader parsed them again; the render of the whole model (DS-67) needs
-        to know what exists before drawing it. Revision 2 (DS-621, audit
-        CON-02): the families are given as examples; contract.* is gone from
+        to know what exists before drawing it. Revision 2
+        (DS-621): the families are given as examples; contract.* is gone from
         the language, and a closed list went stale with it.
       verification VER-00072-3 {
         status: approved
@@ -111,7 +111,7 @@ module ds {
           Revision 2 (DS-231): a diagram has no level any more; the cut is written
           with close: (REQ-00126-1).
         rationale:
-          Model audit 2026-11, findings G4 and G3 (DS-211): status: aproved
+          DS-211: status: aproved
           passed, stopped counting as approved and so switched
           W-REQ-NO-VERIFICATION off; kind: clas fell back to a class diagram and
           level: package was ignored in silence.
@@ -138,7 +138,7 @@ module ds {
           and the second is a warning at that line, naming the field and the value kept. A field the
           kind does not declare is left to W-FIELD-UNKNOWN and accumulates as before.
         rationale:
-          The audit before 0.3, A3 (SIN-13, MET-02; DS-616): a second title: was joined to the first
+          DS-616: a second title: was joined to the first
           with a comma, in silence, and a second status: or kind: made a value no field takes, which
           W-FIELD-VALUE then reported as "draft, approved is none of draft, approved, obsolete".
         verification VER-00886-1 {
@@ -165,8 +165,8 @@ module ds {
         a file.
       rationale:
         A specification that lives per file cannot say that two files talk
-        about the same thing (R1, R6). Revision 2 (DS-18, 2026-11-20): names in
-        types are text. Revision 3 (DS-411, 2026-11-24): a file that is not
+        about the same thing. Revision 2 (DS-18): names in
+        types are text. Revision 3 (DS-411): a file that is not
         UTF-8 stops too, as a syntax error does.
       verification VER-00041-2 {
         title: Integration tests confirm a specification is a directory of .ds files read as one, in any order
@@ -208,7 +208,7 @@ module ds {
         category: language
         bok: BOK-00004-1
         title: Every entity shall have one identity, and a second declaration of it shall be E-DUPLICATE-IDENTITY
-        rationale: R5: identity across the workspace is what makes references, diagrams and diffs mean the same entity everywhere.
+        rationale: Identity across the workspace is what makes references, diagrams and diffs mean the same entity everywhere.
       }
       requirement REQ-00252-1 {
         tags: language, workspace, identity
@@ -222,7 +222,7 @@ module ds {
           same types is still E-DUPLICATE-IDENTITY (CST-00002-1). A behaviour names the overload it is
           of by its types: sequence Factory::of(Scene) { ... }. Decided where the owner is bound, from
           what is written beside the operation, so nothing is renamed after.
-        rationale: DS-455, the Owner, 2026-11-25. DS-398 wanted DescriptionFactory's makers as one name, of(...), the natural C++, and the language could not say it.
+        rationale: DS-455. Makers that share one name, of(...), are the natural C++ (DescriptionFactory's, DS-398), and the language could not say it.
         verification VER-00272-1 {
           title: Integration tests confirm each overload of a class, an interface and a module is its name with its parameter types, one alone keeps its bare name, and none is a duplicate
           status: approved
@@ -242,7 +242,7 @@ module ds {
           W-NAME-AMBIGUOUS, naming them. A reference that names an operation bare, such as a
           behaviour's subject, matches every overload of the name: two or more is W-NAME-AMBIGUOUS
           until its parameter types are written.
-        rationale: DS-455, the Owner, 2026-11-25: "a reference that matches two is W-NAME-AMBIGUOUS", read after arity (code-62).
+        rationale: DS-455: a reference that matches two operations names neither, and it is read after arity, since the arguments already leave out the overloads the call cannot be of.
         verification VER-00273-1 {
           title: Integration tests confirm a call is narrowed by its arguments to the overload it calls, and a call or a bare behaviour subject that two still match is W-NAME-AMBIGUOUS naming them
           status: approved
@@ -263,7 +263,7 @@ module ds {
           of the collision. A member named state or sequence whose holder has no such behaviour is
           an ordinary member.
         rationale:
-          Owner, 2026-11-18 (DS-222, model audit finding I1): the names are the language's, not a new
+          DS-222: the names are the language's, not a new
           separator, so the identities users write in diagrams (Cart::add::sequence/sold-out) do not
           change. Reported only where the two meet: DriftSpec's own design has nine members called
           state or sequence (Identity::state(), the live session's GET /state) with no behaviour of
@@ -286,7 +286,7 @@ module ds {
           An extension adds relations and never touches the definition; an extension of nothing is an expected node,
           except a class: written with annotations only and defined by no other block, it is the class, empty, and its
           scope contains it (revision 2, DS-20: an exception class that only carries its requirements).
-        rationale: A box writes its requirements without knowing who consumes them (2026-10-26).
+        rationale: A box writes its requirements without knowing who consumes them.
       }
     }
 
@@ -306,8 +306,8 @@ module ds {
         asks for a top package that only each writes, since spec:ID would mean either. A spec is what ds was given:
         nothing in a .ds file declares one.
       rationale:
-        Owner, 2026-12-08 (DS-894): "el repo lo da literalmente el workspace: si ds lee 3 workspaces eso son 3 repos; no
-        le llamamos repo, le podemos llamar spec". Named by its top package, as every repository measured has one.
+        DS-894: what ds is given says how many specs there are, three workspaces read being three specs, so no file has
+        to declare one. Named by its top package, since a design has one.
       verification VER-00906-1 {
         status: draft
         title: Integration tests confirm two workspaces read at once are one model in which a name means the entity the other declares, and two that would share a name are refused naming both folders
@@ -329,8 +329,8 @@ module ds {
         artefact; spec:ID names the artefact of the spec of that name, the reader's own one included. Two specs may give one
         number to two artefacts.
       rationale:
-        Owner, 2026-12-08 (DS-894). Measured: driftcore and driftspec declare 48 numbers in common, 34 of them different
-        requirements; argos writes its federated ids the same way (REQ-01093-2, argos:BOK-00274-1).
+        DS-894: two specs number their artefacts apart, so one number may be two different requirements, and only the
+        spec's name tells them apart.
       verification VER-00907-1 {
         status: draft
         title: Integration tests confirm one number declared in two specs is two artefacts, each named by its spec, and one spec read alone keeps its ids bare
@@ -351,8 +351,8 @@ module ds {
         that includes such a name draws what it has. A name one letter off a top package that is read is the misspelling it
         looks like, and is said as one (W-REF-UNDECLARED, did you mean).
       rationale:
-        Owner, 2026-12-08 (DS-894): "A reference into a spec that is not loaded is never a finding (partial spec is
-        complete)". Only a spec that is read and lacks the thing named contradicts the reference.
+        DS-894: a spec read in part is complete, so a reference into one that is not read is never a finding. Only a
+        spec that is read and lacks the thing named contradicts the reference.
       verification VER-00908-1 {
         status: draft
         title: Integration tests confirm a reference into a spec not read is silent and a name one letter off a spec read is still said
@@ -373,8 +373,8 @@ module ds {
         same (a p@m::X name one letter off a package read is still said, REQ-00908-1). So the question lists them: every spec read, its name and its folder, then every spec a name or an artefact of
         the files points into (x of x:ID, the top package of x@m::X) that no workspace given is or writes.
       rationale:
-        Review of !641 (2026-12-08): "a typo looks the same, so no warning; instead make the referenced spec names
-        visible", by the Owner's rule that a spec not loaded is never a finding.
+        A misspelt spec name looks the same as one that was not read, and a spec not read is never a finding, so
+        instead of a warning the names the files point into are made visible.
       verification VER-00910-1 {
         status: draft
         title: Integration tests confirm the specs question lists the specs read with their folders and the ones names point into unread
@@ -398,10 +398,9 @@ module ds {
         A template is named without its arity, as a diagram names it (@class p@m::Box for Box<T>). A spec states what
         another spec's entity answers for without copying that entity.
       rationale:
-        DS-894, option (a) of the Owner (2026-12-08): the copies of driftcore in driftspec's design carry driftspec's
-        requirements on driftcore's types; the copies go and the links stay, written from driftspec's side. The Owner
-        chose the syntax (2026-12-08): the entity named by its own kind, the relation given by position, as nesting
-        does.
+        DS-894: the copies of driftcore in driftspec's design carried driftspec's
+        requirements on driftcore's types; the copies go and the links stay, written from driftspec's side. The
+        entity is named by its own kind and the relation given by position, as nesting does.
       verification VER-00960-1 {
         status: draft
         title: Integration tests confirm @class and the other kinds in a requirement or a constraint make the relation @requirement and @constraint make, check the kind, and say nothing into a spec not read
@@ -427,9 +426,9 @@ module ds {
         spec is satisfied there as far as anyone can tell, never "unrealised". The test is REQ-00908-1's: a top package
         no file read writes.
       rationale:
-        DS-948 plan (2026-12-08): with driftcore's copies gone, driftspec read alone gave 85 findings, every one about
-        driftcore not being read (48 rules, 36 failure and handler findings, 1 call). By the Owner's rule a spec not
-        read is never a finding.
+        DS-948: with driftcore's copies gone, driftspec read alone gave 85 findings, every one about
+        driftcore not being read (48 rules, 36 failure and handler findings, 1 call). A spec not
+        read is never a finding (REQ-00908-1).
       verification VER-00961-1 {
         status: draft
         title: Integration tests confirm a rule, a call and the failures that reach into a spec not read say nothing, and are said when the spec is read
@@ -489,7 +488,7 @@ module ds {
             tests/integration/drift/ds/bind/test_packages.cpp::TestPackages.LevelByPlacementThroughTheLevels
         }
         title: A package shall be a box of the high-level design: a black box that holds packages, modules and artefacts
-        rationale: R1, R2; nested packages 2026-10-26.
+        rationale: The package is the whole scope, the black box; a module is a namespace and opens the white box.
 
         requirement REQ-00015-1 {
           tags: language, hld
@@ -499,7 +498,7 @@ module ds {
             package app { package core { } } and package app@core { } are the
             same box; the flat form needs the outer package declared somewhere.
           rationale:
-            Decided 2026-10-26 (nested packages): the HLD nests. A package reopens flat by its full path as a module
+            The HLD nests. A package reopens flat by its full path as a module
             reopens across files; the flat form needs the outer package declared somewhere, or the outer package is an
             expected node.
           verification VER-00012-1 {
@@ -522,9 +521,9 @@ module ds {
             app@core@model::Entity: boxes with @, namespaces with ::; outer
             boxes are organisation and drop out of the qualified name.
           rationale:
-            R4, decided 2026-10-25: full identities name their package with @ and their modules with ::, like C++
-            namespaces, and what already encloses a name is omitted; the process artefacts stay global. Decided
-            2026-10-26 with argos's reading by namespace: the outer boxes are organisation and drop out of the
+            Full identities name their package with @ and their modules with ::, like C++
+            namespaces, and what already encloses a name is omitted; the process artefacts stay global. The
+            design is read by namespace: the outer boxes are organisation and drop out of the
             qualified name.
         }
         requirement REQ-00017-2 {
@@ -535,7 +534,7 @@ module ds {
           rationale:
             Revises REQ-00017-1, which named the package only: the metamodel let
             a module answer to a requirement but the grammar did not let one
-            write it (DS-82, found by a newcomer agent, 2026-11-06).
+            write it (DS-82).
           verification VER-00014-2 {
             title: Integration tests confirm a package or a module realises requirements and carries constraints through annotations, like a class
             status: approved
@@ -562,11 +561,11 @@ module ds {
             W-LANGUAGE-UNKNOWN too. A box that says nothing and is held by nothing that says has
             no language.
           rationale:
-            Owner, 2026-11-06 (DS-86): nothing said which technology each package used, and
-            DriftSpec designs both C++ and Python (iris; the Python face of ds itself). Knowing
+            DS-86: nothing said which technology each package used, and
+            DriftSpec designs both C++ and Python (the Python face of ds itself). Knowing
             it, argos picks the reader of each box and writes its types the way that language
             does.
-            DS-584, 2026-11-28: the language study (C, Erlang, Prolog, Go) found the closed list
+            DS-584: tried with C, Erlang, Prolog and Go, the closed list
             of five warning on every design in another language; the list is open, and the
             finding kept for what is a mistake.
           verification VER-00093-1 {
@@ -587,7 +586,7 @@ module ds {
             In the outermost package an artefact is of the system; in an inner
             package or a module, of that level. No keyword, no field.
           rationale:
-            Decided 2026-10-25, extended 2026-10-26 with nested packages: the level is read from where an artefact is
+            The level is read from where an artefact is
             written, never from a keyword, a field or its id prefix; an inner package is a level of its own (argos
             reads its REQ under the system's SREQ), a module its own.
           verification VER-00015-2 {
@@ -604,7 +603,7 @@ module ds {
           status: approved
           title: A package shall draw as a container of its modules in a class diagram
           rationale:
-            Decided 2026-10-26: the nested packages are the HLD's boxes, so a class diagram draws them as containers;
+            The nested packages are the HLD's boxes, so a class diagram draws them as containers;
             the outermost package is the drawing itself.
           verification VER-00016-1 {
             title: Integration tests confirm a package draws as a container of its modules in a class diagram
@@ -625,7 +624,7 @@ module ds {
             to an operation. Replaces boundary (DS-54): an interface of the high level design is the
             external interface of a process, or of a library when it is binary.
           rationale:
-            Owner, 2026-11-05. The syntax is self-contained, with no other formats or parsers. The interface replaces
+            The syntax is self-contained, with no other formats or parsers. The interface replaces
             boundary; its kind and the fields of an operation are data, not grammar, so a new kind changes no syntax,
             and quality is not a field but @requirement and @constraint.
           verification VER-00064-1 {
@@ -650,9 +649,9 @@ module ds {
             in whole can be connected from above without being touched. What an annotation means is
             read from the metamodel's table of annotations, declared once.
           rationale:
-            Owner, 2026-11-07 (DS-96): designing a distributed system live, the high level design could
+            DS-96: the high level design of a distributed system could
             not say that the service uses the broker's publish interface; the boxes stood apart. The
-            Owner asked for the link to be external, like the wiring of requirements.
+            link is external, like the wiring of requirements.
           verification VER-00097-1 {
             title: Integration tests confirm a box uses an interface of another, written in its body or in another file, and a use of something that is no interface is reported
             status: approved
@@ -675,7 +674,7 @@ module ds {
             names the operation, so the consumer depends on the contract and not on the class that
             realises it. In the viewer a module's interfaces come first inside it.
           rationale:
-            Owner, 2026-11-07 (DS-92): the Python face called the engine's class Api because a
+            DS-92: the Python face called the engine's class Api because a
             sequence could not call engine; and a dependency between two modules of one package had
             no interface to go through.
           verification VER-00102-1 {
@@ -703,7 +702,7 @@ module ds {
             offer cannot be called through it and is no bypass (DS-106). An
             interface's own sequences realise it, and a box calling an interface it offers depends on
             nothing.
-          rationale: Owner, 2026-11-07 (DS-96, DS-92): declared dependencies are only worth what the behaviour confirms.
+          rationale: DS-96, DS-92: declared dependencies are only worth what the behaviour confirms.
           verification VER-00103-2 {
             title: Integration tests confirm undeclared, unused and bypassing dependencies are reported, and what is declared, planned or realised is not
             status: approved
@@ -728,10 +727,10 @@ module ds {
             A difference is a warning at the method. An operation the class does not declare is no
             finding: that is absence.
           rationale:
-            Model audit 2026-11, finding G5 (DS-215): a class realising keeper declared feed(animal:
+            DS-215: a class realising keeper declared feed(animal:
             int, extra: bool) against feed(animal: string) and nothing was said, while between an
             operation and its use case the signatures were compared. It is the link from the
-            high-level design to the low-level one. Revision 2 (DS-18, 2026-11-20): no neutral name
+            high-level design to the low-level one. Revision 2 (DS-18): no neutral name
             is read any more; the types are the code's text.
           verification VER-00135-1 {
             title: Integration tests confirm a method that answers an interface operation with another signature is reported, one that says the same idea is not, and an operation the class does not declare is no finding
@@ -755,7 +754,7 @@ module ds {
             generic one after a colon and keeps its signature, its outcomes and its
             requirements. A design without use cases owes none.
           rationale:
-            Owner, 2026-11-06 (DS-77): a use case is its own entity, close to a requirement; it
+            DS-77: a use case is its own entity, close to a requirement; it
             may be bound by several requirements and triggered from several interfaces of the
             high level design, and it should be seen whole from each of them. No actor: the
             interface already says what drives it.
@@ -828,7 +827,7 @@ module ds {
             tests/integration/drift/ds/bind/test_binder.cpp::TestBinder.ModulesCanBeReopenedAcrossFilesButClassesCannot
         }
         title: A module shall be a namespace that reopens across files and resolves names outward
-        rationale: R2, R9, R10.
+        rationale: A module opens the white box of its package, and a bare name resolves from the innermost scope outward, so there are no includes and no using.
 
         requirement REQ-00958-1 {
           tags: language, lld, module, package
@@ -857,7 +856,7 @@ module ds {
           title: A bare name shall resolve from the innermost scope outward, a qualified name across modules, a pkg@ one across packages
           text: No includes, no using; what already encloses you is omitted.
           rationale:
-            R10, decided 2026-10-25: no includes and no using; a bare name resolves from the innermost scope outward
+            No includes and no using; a bare name resolves from the innermost scope outward
             (module, then package), a qualified name crosses modules and a pkg@ one crosses packages, as a reader of
             the code expects.
           verification VER-00017-2 {
@@ -882,8 +881,8 @@ module ds {
             (std::string, Exception, subprocess::run). There is no extern module:
             a design that still writes one fails with E-SYNTAX until it is migrated.
           rationale:
-            R11; the extern catalogue of 2026-10-26. Revision 3 (DS-18, Owner
-            2026-11-20): allow incompleteness, say incoherence. Designs inherit
+            Revision 3
+            (DS-18): allow incompleteness, say incoherence. Designs inherit
             from and call the standard and outside libraries all the time, and
             declaring them cost preludes that existed only to be named; a
             misspelt name of the design is caught by argos against the code and
@@ -913,10 +912,10 @@ module ds {
             nothing. It is the rule argos applies to the code, so Plan, written as
             a Python module imports it from a sibling module, finds the class there.
           rationale:
-            DS-18, Owner 2026-11-20, agreed with the argos side: a type written as
+            DS-18: a type written as
             the code writes it names imported classes bare, and without this rule
             the design of a Python package lost every relation between its modules.
-            Revision 2 (DS-325, Owner 2026-11-20): two candidates are an
+            Revision 2 (DS-325): two candidates are an
             ambiguity, an incoherence, and an incoherence is said.
           verification VER-00186-2 {
             title: Integration tests confirm a bare name no scope declares is the one class of that name in its package, warns once naming the candidates when two share it, and is never one of another package
@@ -928,7 +927,7 @@ module ds {
               tests/integration/drift/ds/check/test_static.cpp::TestStatic.CrossModuleReferencesResolveByTheModuleOrByThePackage
           }
 
-          // DS-734 (STORE phase 3, consolidated): a reference's name read once
+          // DS-734: a reference's name read once
           requirement REQ-00382-1 {
             tags: language, lld, module
             status: approved
@@ -939,7 +938,7 @@ module ds {
               reference; the resolver and the ambiguity check answer from that reading, and the stem is looked up in
               place. Every answer is the one the separate scans gave.
             rationale:
-              STORE phase 3 (PHASE3-BIND-LINK.md): the same name was scanned again for each question, several times per
+              DS-734: the same name was scanned again for each question, several times per
               reference. One reading, the same answers, fewer instructions.
             verification VER-00442-1 {
               status: approved
@@ -950,7 +949,7 @@ module ds {
             }
           }
 
-          // DS-733 (STORE phase 3, consolidated): how the walk outward is made, not what it finds
+          // DS-733: how the walk outward is made, not what it finds
           requirement REQ-00381-1 {
             tags: language, lld, module
             status: approved
@@ -962,7 +961,7 @@ module ds {
               model whether it keeps that identity; what the model declares meanwhile is found, since only the levels
               are kept.
             rationale:
-              STORE phase 3 (PHASE3-BIND-LINK.md): each reference computed its scope's levels again, as new strings,
+              DS-733: each reference computed its scope's levels again, as new strings,
               and a new string per candidate; most references share a few scopes. The same answers, fewer instructions.
             verification VER-00441-1 {
               status: approved
@@ -974,7 +973,7 @@ module ds {
             }
           }
 
-          // DS-686, written as a requirement by DS-711 (the Owner, 2026-11-30)
+          // DS-686, written as a requirement by DS-711
           requirement REQ-00370-1 {
             tags: language, lld, module
             status: approved
@@ -985,7 +984,7 @@ module ds {
               and two classes of the package share it), whether a soft reference relates anything, and what the
               relation reaches. A later reference resolves against the model as the earlier ones left it.
             rationale:
-              DS-686 (PERF-0.3): a reference was resolved three times with nothing changing in between, ten per cent of
+              DS-686: a reference was resolved three times with nothing changing in between, ten per cent of
               a check on a large workspace. One resolution gives the same answers, and the three judgements can no
               longer disagree.
             verification VER-00430-1 {
@@ -1014,7 +1013,7 @@ module ds {
             tests/integration/drift/ds/check/test_static.cpp::TestStatic.DefaultsAndModifiersAreKept
         }
         title: A class shall be a type of the design: class, dataclass or enum, with members
-        rationale: R12, R14, R19.
+        rationale: Three kinds are written; interface and abstract are derived from the methods.
 
         requirement REQ-00026-2 {
           tags: language, lld, class
@@ -1028,8 +1027,8 @@ module ds {
             like any other. Members are identified by name: an overload is one
             member.
           rationale:
-            Revision 2 (DS-18, 2026-11-20): many and optional say the multiplicity, and a type is the code's text.
-            R19: name: type = default; *args and **kwargs are parameter names, as the code writes them.
+            Revision 2 (DS-18): many and optional say the multiplicity, and a type is the code's text.
+            A parameter is name: type = default; *args and **kwargs are parameter names, as the code writes them.
           verification VER-00019-2 {
             title: Integration tests confirm a member carries visibility, modifiers, a name, a type and an optional default
             status: approved
@@ -1049,7 +1048,7 @@ module ds {
             + total() -> int @requirement REQ-00001-1 reads the annotation as part of the type and links nothing. It is
             said where the member is written. Any other word after an @ is the code's: some @unchecked Sendable is a type.
           rationale:
-            Independent analysis before 0.3, LANG-01 (DS-800): the line checked clean, and a link its author believed
+            DS-800: the line checked clean, and a link its author believed
             in was not there.
           verification VER-00780-1 {
             status: approved
@@ -1069,7 +1068,7 @@ module ds {
             multiplicity (many, optional). Two of either kind, or one written
             twice, say two things at once: an error at the attribute, which keeps
             the first one written.
-          rationale: DS-18, Owner 2026-11-20: what contradicts itself is said, never guessed.
+          rationale: DS-18: what contradicts itself is said, never guessed.
           verification VER-00187-1 {
             title: Integration tests confirm two ownerships, two multiplicities or one written twice are E-MODIFIER-CONFLICT, and the first written is kept
             status: approved
@@ -1086,7 +1085,7 @@ module ds {
           bok: BOK-00004-1
           title: Every modifier shall be a word only in front of a name: nothing is reserved
           text: + abstract: bool is an attribute named abstract.
-          rationale: decided 2026-10-26: a code base designed in DriftSpec keeps its names.
+          rationale: A code base designed in DriftSpec keeps its names.
         }
         requirement REQ-00028-2 {
           tags: language, lld, class
@@ -1104,7 +1103,7 @@ module ds {
             one designed name of a type is what a call through it reaches.
             E-OWNERSHIP-CYCLE.
           rationale:
-            R16. Revision 2 (DS-18, Owner 2026-11-20): the multiplicity is
+            Revision 2 (DS-18): the multiplicity is
             written, never read from a type whose language ds does not know, and
             W-MODIFIER-ON-VALUE goes: a modifier on what nobody designs is
             incompleteness, not incoherence.
@@ -1131,7 +1130,7 @@ module ds {
             or Box[int]: its first name is what the class inherits and the whole
             text is kept; a method or a function takes parameters of its own,
             each<F>(f: F).
-          rationale: R15. Revision 2 (DS-18, 2026-11-20): bases with arguments and templated methods, as the code has them (DS-150).
+          rationale: Revision 2 (DS-18): bases with arguments and templated methods, as the code has them (DS-150).
           verification VER-00022-3 {
             title: Integration tests confirm a template is identified by name and arity and its arguments checked against their bounds, and a base or a method carries its template arguments as written
             status: approved
@@ -1147,7 +1146,7 @@ module ds {
           status: approved
           title: Operators shall be declared in the class header as a set and refined in the body
           text: class Vector <<==, ordered, +, []>>; E-OPERATOR-UNDECLARED.
-          rationale: R17.
+          rationale: The header says the set at a glance, the comparisons as one family, ordered; the body refines an operand where its types matter.
           verification VER-00023-1 {
             title: Integration tests confirm operators are declared in the class header as a set and refined in the body
             status: approved
@@ -1161,9 +1160,9 @@ module ds {
           status: approved
           title: Abstract and value shall be derived from the members, never written
           rationale:
-            What is derived cannot contradict what is declared (R14). A class whose methods are all
+            What is derived cannot contradict what is declared. A class whose methods are all
             abstract is an abstract class, drawn and inherited as one: interface is only the contract of a
-            box (Owner, 2026-11-18, DS-301).
+            box (DS-301).
           verification VER-00024-2 {
             title: Integration tests confirm abstract and value are derived from the members, never written
             status: approved
@@ -1177,7 +1176,7 @@ module ds {
           status: approved
           title: Any entity or member shall open a body with fields, notes, annotations and nested artefacts, and a member's body with rules
           rationale:
-            R8, R12, R13. Owner, 2026-11-07 (DS-94): the bracket contracts ([requires: ...]) are gone; what
+            DS-94: the bracket contracts ([requires: ...]) are gone; what
             a member requires of its calls is a rule in its body, one syntax for one thing.
           verification VER-00025-3 {
             title: Integration tests confirm any entity or member opens a body with fields, notes and annotations, and no prose contract is kept
@@ -1203,9 +1202,9 @@ module ds {
             requirement, a sequence, an alt. A file of exactly four hundred is read. The other files of the workspace
             are read as usual.
           rationale:
-            Independent analysis before 0.3, SAFE-01 (DS-827): a design nested 6,000 deep ended the Python process, and
-            one nested 4,000 deep took 85 seconds. The deepest of 498 design files nests 8 blocks. The Owner, 2026-12-04:
-            400 everywhere, and the approved test of 3,000 nested requirements (SVER-00022-2) changes to 400, since
+            DS-827: a design nested 6,000 deep ended the Python process, and
+            one nested 4,000 deep took 85 seconds. The deepest of 498 design files nests 8 blocks. The bound is 400
+            everywhere, the test of nested requirements (SVER-00022-2) included, since
             3,000 crashed on a 1 MB stack and under the sanitizers.
           verification VER-00785-1 {
             status: approved
@@ -1225,7 +1224,7 @@ module ds {
           text:
             rationale: see https://example.com/spec keeps the address whole. title: First // note is First, with a comment.
           rationale:
-            Independent analysis before 0.3, LANG-02 (DS-806): the address was cut at its //, in the model and in every
+            DS-806: the address was cut at its //, in the model and in every
             export and drawing, and nothing said so.
           verification VER-00781-1 {
             status: approved
@@ -1260,7 +1259,7 @@ module ds {
           status: approved
           title: An enum shall be a value type with its values, annotated like a class
           rationale:
-            Decided 2026-10-26: an enum takes its @requirement lines before its values, as a class takes them.
+            An enum takes its @requirement lines before its values, as a class takes them.
           verification VER-00026-1 {
             title: Integration tests confirm an enum is a value type with its values, annotated like a class
             status: approved
@@ -1284,7 +1283,7 @@ module ds {
           from inside its class and from a class that derives from it (DS-224). A call or a type
           that crosses anything private or protected on its way down is W-NOT-VISIBLE; a public
           member showing a private type is W-PRIVATE-LEAK.
-        rationale: Owner, 2026-11-05. There is no port concept: a port is a public child, and an interface is one that crosses a process. Whether the code respects this is argos's job.
+        rationale: There is no port concept: a port is a public child, and an interface is one that crosses a process. Whether the code respects this is argos's job.
         verification VER-00068-2 {
           title: Integration tests confirm any child of a box may be private, and nothing outside its parent reaches it
           status: approved
@@ -1320,8 +1319,8 @@ module ds {
           (REQ-00024-3).
         rationale:
           A Python module or a C++ namespace declares operations no class holds; a design that wraps them in a class
-          the code does not have drifts from it. Migrating iris (2026-10-26) found 133 of its design entities were
-          functions. Revision 2 (DS-18, 2026-11-20): no extern module declares them. Decided 2026-10-26.
+          the code does not have drifts from it.
+          Revision 2 (DS-18): no extern module declares them.
 
         requirement REQ-00981-1 {
           status: draft
@@ -1335,9 +1334,8 @@ module ds {
             one box inside it, named after it and stereotyped variables, as a class lists its attributes; a module with
             none draws no such box.
           rationale:
-            The Owner, 2026-11-17 (DS-26): module constants are design. A module box reads like a class: its functions
-            are its methods, its module-level variables its attributes. Found migrating iris: PROCESS_STATES of
-            commands/org/project.py had no place in the design, not even in PlantUML.
+            DS-26: module constants are design, and had no place in it. A module box reads like a class: its functions
+            are its methods, its module-level variables its attributes.
           verification VER-00981-1 {
             status: draft
             title: Integration tests confirm a module's variable parses beside its functions, binds as its attribute with type, default and visibility, clashes with a function of its name, and is drawn in one variables box, in the class diagram and in the viewer's scene
@@ -1361,7 +1359,7 @@ module ds {
           title: A function shall carry a method's signature and body
           text: Parameters and the return give use; the body holds notes, annotations, rules and nested artefacts.
           rationale:
-            Decided 2026-10-26, with the functions of a module (REQ-00054-2): a function is a method that no class
+            With the functions of a module (REQ-00054-2), a function is a method that no class
             holds.
           verification VER-00059-1 {
             title: Integration tests confirm a function carries a method's signature and body
@@ -1381,7 +1379,7 @@ module ds {
             of another module; a method reaches one its class does not declare.
             In a sequence diagram a function runs on its module's lifeline.
           rationale:
-            Decided 2026-10-26: a function has no self, so its participants are its parameters and locals, and a call
+            A function has no self, so its participants are its parameters and locals, and a call
             with no target resolves outward from its module as a name does.
           verification VER-00060-1 {
             title: Integration tests confirm the behaviour of a function runs on its parameters and locals, and a call with no target reaches a function of the module
@@ -1396,7 +1394,7 @@ module ds {
           tags: language, lld, function
           title: A class diagram shall draw each function as a box of its own, stereotyped function
           rationale:
-            Decided 2026-10-26: a function is drawn as what it is, a box of its own; a sequence diagram runs it on its
+            A function is drawn as what it is, a box of its own; a sequence diagram runs it on its
             module's lifeline.
           verification VER-00061-1 {
             title: Integration tests confirm a class diagram draws each function as a box of its own, stereotyped function
@@ -1424,7 +1422,7 @@ module ds {
             tests/integration/drift/ds/check/test_behaviour_of_nothing.cpp::TestBehaviourOfNothing.ASequenceOfAClassInANestedModuleIsTheBehaviourOfItsMethod
         }
         title: A sequence shall be the behaviour of a method, identified by it
-        rationale: block 3, 2026-10-25.
+        rationale: A behaviour is addressed and linked through the static model.
 
         requirement REQ-00035-1 {
           tags: language, lld, sequence
@@ -1432,7 +1430,7 @@ module ds {
           title: A sequence shall be identified by its resolved subject and scenario, wherever it is written
           text: sequence Class::method [/ scenario]; two declarations are a duplicate; the unnamed scenario is the default.
           rationale:
-            Decided 2026-10-25 (block 3): scenarios may be written anywhere, the subject's module reopened, another
+            Scenarios may be written anywhere, the subject's module reopened, another
             module or a file of their own, because the identity is the subject's.
           verification VER-00027-1 {
             title: Integration tests confirm a sequence is identified by its resolved subject and scenario, wherever it is written
@@ -1480,11 +1478,10 @@ module ds {
             design; in one of a box, by the box. A level written alone is a complete design: nothing
             below it has to exist.
           rationale:
-            Owner, 2026-11-15 and 16 (DS-232; model audit findings G18, G6 and G9, probes e03 and
-            e82): a sequence between packages, another between modules, another between classes, each
+            DS-232: a sequence between packages, another between modules, another between classes, each
             written on its own, without defining every method in between. A calls B and B calls C
             took two sequences and a diagram with depth, so a high-level flow was as many sequences
-            as hops. The vision said a module or a package could be a subject and the engine refused it.
+            as hops, and the engine refused a module or a package as a subject.
           verification VER-00148-1 {
             title: Integration tests confirm a use case, a package or a module is the subject of a scenario, and that the scenario of a box is drawn between what it names
             status: approved
@@ -1505,9 +1502,9 @@ module ds {
             text, and its message is not checked (REQ-00024-3). In a drawing a box that is named is one lifeline, the same one
             a closed box has on a cut (REQ-00129-1), and ds query shows answers it.
           rationale:
-            Owner, 2026-11-15 (DS-232, probe e80): a box could not be a participant, so a scenario
+            DS-232: a box could not be a participant, so a scenario
             between boxes needed an interface in every box and a sequence for every operation on the way.
-            Revision 2 (DS-18, 2026-11-20): W-PARTICIPANT-UNDECLARED goes, a name nobody designs being text.
+            Revision 2 (DS-18): W-PARTICIPANT-UNDECLARED goes, a name nobody designs being text.
           verification VER-00149-1 {
             title: Integration tests confirm a package and a module take part in a scenario by being named, and that the query answers them
             status: approved
@@ -1530,9 +1527,9 @@ module ds {
             outside, on a lifeline of its own drawn as an actor, as the test that tells a requirement's
             story does.
           rationale:
-            Owner, 2026-11-15 (DS-232, probe e80). The grammar kept the sender of a message from the
-            proof of concept and the engine ignored it: written in one block, every message left the
-            first participant. Revision 2 (DDEV-1696, Owner 2026-12-09, the story form of DDEV-1689): a
+            DS-232. The grammar took the sender of a message
+            and the engine ignored it: written in one block, every message left the
+            first participant. Revision 2 (DDEV-1696, the story form of DDEV-1689): a
             sender nobody designs, a participant of an undesigned type among them, was drawn leaving the
             subject, as if the subject had sent it.
           verification VER-00150-2 {
@@ -1559,7 +1556,7 @@ module ds {
             (REQ-00124-3) and never a finding. A message to an interface or a class that lacks the
             operation is still W-MSG-UNDECLARED: what is written is written.
           rationale:
-            Owner, 2026-11-16 (DS-232): write the high level, and when the level below is implemented
+            DS-232: write the high level, and when the level below is implemented
             the two are matched. The link needs nothing written: the message names what the box
             offers. A written purchase and its detail lifted onto the same boxes draw the same
             crossings in the same order, which is what DS-233 will check.
@@ -1584,7 +1581,7 @@ module ds {
               call that two of them take, f(x) of f(a) and f(a, b = 1), is W-NAME-AMBIGUOUS. A
               default written before a parameter with none is taken as written, with no finding: the design describes the
               code, and the language's own rules on where a default may go are not ds's.
-            rationale: DS-333 (found in flota DDEV-1517); review of !644 (w2:pC, code-f3, 2026-12-08).
+            rationale: DS-333. Without it a design cannot say that a parameter is optional: a call that leaves it out is an E-MSG-ARITY, and an operation that grows one makes every call in the design change.
             verification VER-00980-1 {
               title: Integration tests confirm a parameter's default is kept apart from its type, a call may leave out the parameters with a default and no other, a count outside the range is told it, a call two overloads take is ambiguous, and a default before a required parameter is taken as written
               status: draft
@@ -1617,7 +1614,7 @@ module ds {
             which steps of the high level have their detail beneath. A scenario with no behaviour
             below it is held to nothing.
           rationale:
-            Owner, 2026-11-15 and 16 (DS-233, model audit finding G18): with behaviour at every level
+            DS-233: with behaviour at every level
             the coherence between the levels can be checked; write the high level and, when the low
             one is implemented, the two are matched. A finding needs two written facts that clash, so
             a level that is not written is never one. On a crossing of the finer level that the
@@ -1644,7 +1641,7 @@ module ds {
             and gives none. Between boxes it is a use (REQ-00137-1), so a design that has only its
             high level draws its boxes connected by what its scenarios say.
           rationale:
-            Owner, 2026-11-16 (DS-230, DS-232). A design with only its high level drew its boxes
+            DS-230, DS-232. A design with only its high level drew its boxes
             unconnected, though its scenarios said who calls whom: the drawing of the boxes knew
             only the relations of the detail.
           verification VER-00154-1 {
@@ -1669,8 +1666,8 @@ module ds {
             check against.
           rationale:
             DS-52. With the scenario a call follows, a trace reaches the value it ends in, which is what lets an
-            interface promise an outcome. Revision 2 (DS-18, 2026-11-20): ds knows no language's types. Decided
-            2026-11-05: a behaviour returns a name or a literal, never an expression, so the trace reaches the value
+            interface promise an outcome. Revision 2 (DS-18): ds knows no language's types.
+            A behaviour returns a name or a literal, never an expression, so the trace reaches the value
             it ends in.
           verification VER-00063-1 {
             title: Integration tests confirm a behaviour says what it gives back with return, and that value is checked against what its operation declares
@@ -1713,7 +1710,7 @@ module ds {
             the requirements and constraints that bind it, nothing that reinvents HTML. An event
             that names an operation goes down to it; any other is a label. W-VIEW-UNDECLARED,
             W-VIEW-UNREACHABLE and W-VIEW-NO-WAY-OUT. Views are optional: a bare machine asks nothing.
-          rationale: Owner, 2026-11-05. In a graphical interface the navigation is the design; the look is a requirement or a constraint.
+          rationale: In a graphical interface the navigation is the design; the look is a requirement or a constraint.
           verification VER-00066-1 {
             title: Integration tests confirm the state machine of an interface is its navigation, with views as its states, and reports the views with no way in or out
             status: approved
@@ -1735,7 +1732,7 @@ module ds {
             levels are those of the nested form. Only the drawing differs: one frame with a divider per
             branch, where the nested form draws a frame inside another.
           rationale:
-            Owner, 2026-12-03 (DS-582): a C parser's chain of four kinds of line was three frames, one
+            DS-582: a C parser's chain of four kinds of line was three frames, one
             inside another (examples/c-inih). Before, else was followed only by a slash or a brace, so
             else if was a syntax error and no design changes meaning. The nested form stays valid and is
             drawn as it was. The identity of a side is its place, so an else if written before the plain
@@ -1765,7 +1762,7 @@ module ds {
             given twice is W-SCENARIO-TWICE. A behaviour asked for by its subject is drawn whole, its early
             returns included; so is one a sequence diagram expands from an unnamed call. Elsewhere (a
             tour, an exit code, the failures that escape) an unnamed call follows the default path.
-          rationale: Owner, 2026-11-05. Repeating the opening of every scenario was the largest cost of the design of ds, and a maintenance risk. checkMessage went from twelve sequences to one. Revision 2 (Owner, decision 12, DS-585): a diagram with depth drew an unnamed callee along its default path, which takes no named branch, so a C parser whose branches are all named lost its core in the drawing.
+          rationale: Repeating the opening of every scenario was the largest cost of the design of ds, and a maintenance risk. checkMessage went from twelve sequences to one. Revision 2 (DS-585): a diagram with depth drew an unnamed callee along its default path, which takes no named branch, so a C parser whose branches are all named lost its core in the drawing.
           verification VER-00070-3 {
             title: Integration tests confirm a branch of a sequence names a scenario, a path through that one behaviour, so what scenarios share is written once
             status: approved
@@ -1798,7 +1795,7 @@ module ds {
             one that returns resolves it, and a failure no handler names goes on to the caller. The
             default path does not fail: it takes the attempt's steps and no handler; a handler that
             names a scenario is the path of that failure. The diagram draws the failure and each handler.
-          rationale: Owner, 2026-11-13 (DS-180, DS-187). One model of failure for exceptions, error values and error codes; what escapes each operation is computed from where failures start and where they are handled (DS-188).
+          rationale: DS-180, DS-187. One model of failure for exceptions, error values and error codes; what escapes each operation is computed from where failures start and where they are handled (DS-188).
           verification VER-00126-2 {
             title: Integration tests confirm a path ends failing with its failure's name, an attempt runs on every path and a handler only on the path that names it, and the diagram draws both
             status: approved
@@ -1830,7 +1827,7 @@ module ds {
             A call ds cannot follow, to an operation with no behaviour, is taken not to fail.
             ds query <workspace> failures <operation> answers each escaping failure, named by the
             operation it starts in.
-          rationale: Owner, 2026-11-13 (DS-180, DS-188). The design writes only where a failure starts and where it is handled; what escapes is inferred, for exceptions, error values and codes alike.
+          rationale: DS-180, DS-188. The design writes only where a failure starts and where it is handled; what escapes is inferred, for exceptions, error values and codes alike.
           verification VER-00127-2 {
             title: Tests confirm a failure escapes every caller that does not handle it, with its path and the scenario it starts in, that a handler's own failure goes on, that calls calling each other end, and that the query answers it
             status: approved
@@ -1862,12 +1859,12 @@ module ds {
             operation is a boundary: what escapes it is said in its signature, or nothing may. Any other
             operation is held to its signature only when it writes one. An operation with no behaviour
             fails as its signature says, so a call into a library can be said to fail.
-          rationale: Owner, 2026-11-13 (DS-180, DS-189). noexcept is the promise that nothing escapes, decided per operation by the design, not by a rule over every method.
-          verification VER-00759-1 {
-            status: approved
+          rationale: DS-180, DS-189. noexcept is the promise that nothing escapes, decided per operation by the design, not by a rule over every method.
+          verification VER-00759-2 {
+            status: draft
             title: An integration test confirms an operation that fails nothing has no failure of that name
             text:
-              It guards "name == "nothing"" (FailureFlow::pass), which the mutant X02 of ARCH-01 changed and no test noticed. Not
+              It guards "name == "nothing"" (FailureFlow::pass), which a mutant changed and no test noticed. Not
               proved: nobody ran that mutant on this test.
             method: test
             tests:
@@ -1898,7 +1895,7 @@ module ds {
             says nothing. Two differently named outcomes of one use case, or of it and its bases, that are the
             end of the same failure are W-OUTCOME-FAILURE-TWICE; an outcome that redefines its base's of the
             same name is the same end.
-          rationale: Owner, 2026-11-25 (decision sheet, DS-434's open point: a use case's outcome may say fails); code-62, 2026-11-25 (DS-467: D1 two codes, D2 a base's outcome covers along the chain; absence is no finding, an override no second end).
+          rationale: DS-434, DS-467: a failure that escapes a use case is one of the ways it ends, so its outcome says it. A base's outcome covers along the chain; absence is no finding, and an override is no second end.
           verification VER-00285-1 {
             status: approved
             title: Integration tests confirm an outcome is the end of the failure it names, the failure is held to the workspace, and one failure ends in one outcome
@@ -1917,7 +1914,7 @@ module ds {
             Said only when every operation called in the attempt says how it fails, by a behaviour or by
             a signature; a call that says nothing leaves the handler alone.
           rationale:
-            Model audit 2026-11, finding G17 (DS-224): on IoErorr handled nothing and was reported only
+            DS-224: on IoErorr handled nothing and was reported only
             when the operation happened to promise what it fails with. The failures corpus handled Busy,
             which no step raised; its read now says it may fail with Busy.
           verification VER-00139-1 {
@@ -1946,8 +1943,8 @@ module ds {
           rationale:
             DS-51; revision 2 adds literal arguments (DS-64): the code passes them, and naming them invented values.
             Static and dynamic joined only by name and arity, so a sequence could not say anything about what flows
-            through it. Revision 3 (DS-18, Owner 2026-11-20): ds knows no language, so the families of literals and
-            W-RESULT-NONE go; what needs no table of a language stays. Decided 2026-11-05: a type ds does not design
+            through it. Revision 3 (DS-18): ds knows no language, so the families of literals and
+            W-RESULT-NONE go; what needs no table of a language stays. A type ds does not design
             is never compared, since ds knows no language; a value of unknown type has nothing to be checked against.
           verification VER-00062-3 {
             title: Integration tests confirm a value of a sequence has the type of what produced it, and its uses are checked against that type
@@ -1969,7 +1966,7 @@ module ds {
           status: approved
           title: A message shall name an operation of its target's type and match its arity, inside loop, alt and opt frames with prose conditions
           rationale:
-            Decided 2026-10-25 (block 3): the arity is checked; the conditions of loop, alt and opt are prose, kept
+            The arity is checked; the conditions of loop, alt and opt are prose, kept
             and drawn.
           verification VER-00029-2 {
             title: Integration tests confirm a message names an operation of its target's type and matches its arity, inside loop, alt and opt frames with prose conditions, each step held by what encloses it
@@ -1994,9 +1991,9 @@ module ds {
             path runs its steps, and a machine finds its receiver as those steps leave it, where an opt
             beside it may not happen.
           rationale:
-            DDEV-1697, the story form of DDEV-1689 (Owner, 2026-12-09): iris's 135 sequence pages, the
-            corpus of the story form, write 187 groups, the entry: groups argos writes among them; their
-            two par blocks are written as groups too, since par is not built.
+            DDEV-1697, the story form of DDEV-1689: the sequence pages written from the trace of a test
+            group their steps, the entry: groups argos writes among them; a par block is written as a
+            group too, since par is not built.
           verification VER-01400-1 {
             title: Integration tests confirm a group is a frame that keeps its prose and holds its steps, every path runs them, a machine finds its receiver as they leave it, a sequence diagram draws the frame named by its prose, and the language server offers the sequence's names inside it
             status: draft
@@ -2031,12 +2028,11 @@ module ds {
           rationale:
             DDEV-1707 revises REQ-01401-1, where a message to no box was read as a call on the
             requirement, and bound to nothing when argos declares it; and where a story read before any
-            @requirement of its requirement made that requirement a class (w2:p3's iris measure,
-            DDEV-1689). DDEV-1700, the story form of DDEV-1689 (Owner, 2026-12-09): argos writes each requirement's
-            sequence from the trace of its tests, as iris's 135 pages show, and the story form lets
-            DriftSpec check it against the design. A pass over those pages bound 518 of their 707 calls
-            as box and path; the Owner decided that a path may also name a method of a class inside the
-            box, which takes 166 more.
+            @requirement of its requirement made that requirement a class.
+            DDEV-1700, the story form of DDEV-1689: argos writes each requirement's
+            sequence from the trace of its tests, and the story form lets
+            DriftSpec check it against the design. A path may also name a method of a class inside the
+            box, since a trace calls methods as well as a module's functions.
           verification VER-01401-2 {
             title: Integration tests confirm a story is the behaviour of the requirement it tells, each call bound to the function or method a path inside a box names and checked against it, a message with no sender an error, no failure promised, and the diagram drawn from its test with no self
             status: draft
@@ -2069,9 +2065,9 @@ module ds {
             neither knows nor writes, is E-REF-UNKNOWN. A ref's scenario is its story's, not a path of
             the sequence it stands in.
           rationale:
-            DDEV-1701, the ref of DDEV-1689's story form (Owner, 2026-12-09): iris's 135 pages hold 96
-            refs, all closed, over named lanes. driftcore 0.2.47 (DS-1024, REQ-01326-1) draws a frame
-            over named lifelines on a row of its own; driftspec pins it.
+            DDEV-1701, the ref of DDEV-1689's story form: the pages written from the trace of a test hold
+            their refs closed, over named lanes. driftcore draws a frame
+            over named lifelines on a row of its own (DS-1024, its REQ-01326-1).
           verification VER-01402-1 {
             title: Integration tests confirm a ref expands to the story it names, stands on a row of its own over the lifelines it names, is held by a frame round it, and says a story or name nobody knows
             status: draft
@@ -2094,7 +2090,7 @@ module ds {
             calls a function of another module. The operation must be static; one that is not
             is W-MSG-NOT-STATIC, since it needs an instance: a local, an attribute or a parameter.
           rationale:
-            DS-60 (Owner, 2026-11-13): Diff::compare is static, and a sequence could only call
+            DS-60: Diff::compare is static, and a sequence could only call
             through a participant, so the design declared a local the code does not have.
           verification VER-00124-1 {
             title: Integration tests confirm a method's and a function's behaviour call a static operation on its class, and one that is not static is reported
@@ -2119,9 +2115,9 @@ module ds {
             boxes that do not offer the operation (a library's namespace may share a box's name: json::parse), the
             message is a library's call and is text: no finding.
           rationale:
-            DS-998, found building DS-995 on iris's design: a sequence could claim calls to a design box written by a
+            DS-998: a sequence could claim calls to a design box written by a
             short path that resolves from nowhere, and ds said nothing, so a behaviour named calls that reach nothing.
-            Owner 2026-12-08: a library call stays silent (DS-18, absence is never a finding); a design box named from
+            A library call stays silent (DS-18, absence is never a finding); a design box named from
             the wrong place is a contradiction, so it is a finding.
           verification VER-00959-1 {
             title: An integration test confirms a message to a design box from the wrong place and one to an operation the box lacks are reported, and a library call is not
@@ -2140,7 +2136,7 @@ module ds {
             the operation does not declare is W-SCENARIO-UNDECLARED. Revision 2 adds the
             naming (DS-52): a trace could only go down through the default scenario.
           rationale:
-            Decided 2026-10-25 (block 3): the expansion and the coupling to another module are derived from what a
+            The expansion and the coupling to another module are derived from what a
             behaviour touches, never written.
           verification VER-00030-2 {
             title: Integration tests confirm a message to an operation with a behaviour expands to its default scenario or to the one it names, and coupling to another module is derived
@@ -2168,7 +2164,7 @@ module ds {
             tests/integration/drift/ds/check/test_behaviour.cpp::TestBehaviour.StateEventsAndActionsAreOperations
         }
         title: A state machine shall be the behaviour of a class
-        rationale: block 3, 2026-10-25.
+        rationale: As a sequence, a state machine is addressed and linked through the static model.
 
         requirement REQ-00040-1 {
           tags: language, lld, state
@@ -2176,7 +2172,7 @@ module ds {
           title: The events and actions of a transition shall be operations of the class, and the guard shall be prose
           text: Idle -> Running on run [guard] / report; no nested states until a design asks for them.
           rationale:
-            Decided 2026-10-25 (block 3): the guard is prose and not interpreted; no nested states until a design asks
+            The guard is prose and not interpreted; no nested states until a design asks
             for them.
           verification VER-00031-1 {
             title: Integration tests confirm the events and actions of a transition are operations of the class, and the guard is prose
@@ -2199,8 +2195,8 @@ module ds {
             A machine with neither says nothing, since where it starts cannot be told. The
             navigation of an interface has its own (W-VIEW-UNREACHABLE).
           rationale:
-            DS-53, measured 2026-11-05: `Lost -> Idle on go`, never entered, passed silently.
-            Revised 2026-11-17 (DS-253): the start of a machine whose states have rules is derived
+            DS-53: `Lost -> Idle on go`, never entered, passed silently.
+            Revision 2 (DS-253): the start of a machine whose states have rules is derived
             and no longer written, and leaving it out turned this check off in silence.
           verification VER-00125-2 {
             title: Integration tests confirm a state nothing leads to from the initial one, written or derived, is reported, and a machine fully reached or whose start cannot be told says nothing
@@ -2222,7 +2218,7 @@ module ds {
             final line adds to them. A final state is a state of the machine like any other, so one
             nothing leads to is W-STATE-UNREACHABLE (REQ-00109-2). A state nothing leaves is not
             taken as final: a machine written in part says only what it says.
-          rationale: DS-442, the Owner, 2026-11-24, on a side-by-side mock; the word is his.
+          rationale: DS-442: a machine written in part has states nothing leaves, so where it ends can only be known when it is written.
           verification VER-00258-1 {
             title: Integration tests confirm a machine keeps the final states its final lines name, in order, and they are among its states
             status: approved
@@ -2263,9 +2259,9 @@ module ds {
             in it. The jumps are written beside the rules as they always were (REQ-00040-1), and a
             state with no rule is a name, as before.
           rationale:
-            Owner, 2026-11-16 and 17 (DS-249). The states of a machine are a layer above the structure
+            DS-249. The states of a machine are a layer above the structure
             and the behaviour: neither has to name them, and real code keeps its state in several
-            places. The author writes the machine whole, and what he writes is then held to the rest.
+            places. The author writes the machine whole, and what is written is then held to the rest.
           verification VER-00156-1 {
             title: Integration tests confirm a state is written with the rule that computes it, over an enum value, a boolean and a difference, that a state takes several rules and that a name the subject does not hold is a condition
             status: approved
@@ -2289,7 +2285,7 @@ module ds {
             hold together. What no rule covers is nothing to report: a machine that says less is
             complete.
           rationale:
-            Owner, 2026-11-17 (DS-249): at any moment the machine is computed again and falls into one
+            DS-249: at any moment the machine is computed again and falls into one
             state. Measured on a sketch: rules read in order, with one that takes the rest, hide every
             context their author did not think of; rules that each stand alone show them.
           verification VER-00157-1 {
@@ -2313,7 +2309,7 @@ module ds {
             others. An attribute whose values cannot be listed (a number, a text) is compared as
             written.
           rationale:
-            DS-249. Probe s01 of the model audit: an enum of Open, Paid and Sent beside a machine of
+            DS-249: an enum of Open, Paid and Sent beside a machine of
             Open, Paid and Shipped passed in silence.
           verification VER-00158-1 {
             title: Integration tests confirm a value its type lacks, an attribute the subject lacks and a rule that excludes itself are findings, each said once
@@ -2332,7 +2328,7 @@ module ds {
             The start of a machine whose states have rules is derived: the state in which the defaults
             of the attributes its rules read are. A start that is written is the start. Defaults that
             are in no state, and an attribute with no default, give no start.
-          rationale: DS-249. Derived things are never written (vision 3): the defaults already say where the subject starts.
+          rationale: DS-249. Derived things are never written: the defaults already say where the subject starts.
           verification VER-00159-1 {
             title: Integration tests confirm a machine with no start written starts in the state its subject's defaults are in
             status: approved
@@ -2357,7 +2353,7 @@ module ds {
             W-STATE-ORDER, where the call is made: Desk::rush calls order.cancel() when order can only
             be Shipped: the machine of Order lets cancel happen from Open or Paid.
           rationale:
-            Owner, 2026-11-17 (DS-250): the author writes the machine whole, and the tool looks for
+            DS-250: the author writes the machine whole, and the tool looks for
             where each of its events is called. From a state not every other can be reached, so the order of
             the calls is what a behaviour can contradict.
           verification VER-00161-1 {
@@ -2383,7 +2379,7 @@ module ds {
             the scenario: Desk::urgent / urgent calls order.cancel(). A call that fits on no path is said once, of the
             behaviour.
           rationale:
-            Independent analysis before 0.3, COR-06 (DS-811): a path its author named contradicted the machine and
+            DS-811: a path its author named contradicted the machine and
             nothing was said. A loop is still read once, as REQ-00145-1 says.
           verification VER-00782-1 {
             status: approved
@@ -2421,7 +2417,7 @@ module ds {
         A rule that answers to no requirement, or says no claim or more than one, and a definition
         with no case, are findings.
       rationale:
-        Owner, 2026-11-07 (DS-94): the logic perspective of a design, beside its structure and its
+        DS-94: the logic perspective of a design, beside its structure and its
         behaviour; constraints that spoke about the design and design rules hidden in comments get a
         place where they can be checked.
       verification VER-00104-2 {
@@ -2450,7 +2446,7 @@ module ds {
         nothing: the rule is decided by vacuity. It is a warning at the literal; the rule is still
         evaluated.
       rationale:
-        Model audit 2026-11, finding G1 (DS-213): for class c ... never c uses x could never be
+        DS-213: for class c ... never c uses x could never be
         broken, since uses leaves members and never a class, and it was the example of ds manual
         rule. A vacuous rule stands as the verification of a requirement and is always green. The
         manual's example now speaks about the members.
@@ -2479,14 +2475,14 @@ module ds {
         tests a variable no positive literal binds (E-RULE-UNSAFE) or negates a definition through
         its own recursion (E-RULE-UNSTRATIFIED) is reported and not evaluated.
       rationale:
-        Owner, 2026-11-07 (DS-94): structural rules are always decidable in the design, in a formal
+        DS-94: structural rules are always decidable in the design, in a formal
         or semi-formal syntax; nothing is inferred from prose or keywords. Rules about behaviour wait
         for contracts and recorded runs.
-      verification VER-00758-1 {
-        status: approved
+      verification VER-00758-2 {
+        status: draft
         title: Integration tests confirm ordering comparisons, numbers, the reports of a rule broken many times, a variable ranged twice and a related column
         text:
-          Each test guards one line that the mutants of ARCH-01 changed and no test noticed. Not proved: nobody ran those
+          Each test guards one line that a mutant changed and no test noticed. Not proved: nobody ran those
           mutants on these tests. AnOrderingComparison...: "return numbers && x < y" (Solver::compare). AFieldThatIsANumber...:
           "if (!number(field, ignored))" (Solver::value). ABrokenRuleIsTold...: "++broken > kReportsPerRule"
           (Evaluator::evaluateRule). AVariableRangedTwice...: "*b[slot] != *entity" (Evaluator::evaluateRule).
@@ -2529,10 +2525,10 @@ module ds {
         are warning rules exits as a passing check does. A table's holds says broken of it all the same.
         A severity that is neither is W-FIELD-VALUE, and the rule is decided as an error rule.
       rationale:
-        DS-1146, from BOK-GAPS item 22 (designing iris with the Owner, 2026-12-12): a rule that only marks
-        pending items (iris's types still to evaluate for plano) broke the check as a defect would. code-f3,
-        2026-12-15: a field in the rule's body, as a rule carries its other properties, not dd's check
-        header, which names a check by its code. driftdomain follows in DS-1171.
+        DS-1146: a rule that only marks
+        pending items broke the check as a defect would. The severity is
+        a field in the rule's body, as a rule carries its other properties, not dd's check
+        header, which names a check by its code.
       verification VER-01633-1 {
         status: draft
         title: Integration tests confirm a broken warning rule is W-RULE-BROKEN and an error rule or one with no severity E-RULE-BROKEN, and that a severity that is neither is W-FIELD-VALUE and decided as an error
@@ -2556,9 +2552,8 @@ module ds {
         names one, so a relation literal on a variable ranged over several kinds is not judged by
         W-RULE-NEVER-MATCHES from its range. A range over one kind is read, decided and written as before.
       rationale:
-        DS-1143, from BOK-GAPS item 14 (designing iris with the Owner, 2026-12-12): a for clause took one
-        kind, so "no function or method calls an implementation" was four near-identical rules. The card's
-        proposal, for function|method f; code-f3, 2026-12-15.
+        DS-1143: a for clause took one
+        kind, so "no function or method calls an implementation" was four near-identical rules.
       verification VER-01632-1 {
         status: draft
         title: Integration tests confirm a range over several kinds binds every entity of any of them in a rule and in a table, and that a kind of it that is no kind of the language is named
@@ -2582,10 +2577,10 @@ module ds {
         nothing: it is in the package or module it is written in, as in reads it, and what holds it is what
         satisfies it. The manual lists contains beside in, with an example.
       rationale:
-        DS-1141, from BOK-GAPS item 12 (designing iris with the Owner, 2026-12-12): in is containment at any
-        depth, and telling an implementation (forge::gitlab) from one of its class modules leaned on a naming
+        DS-1141: in is containment at any
+        depth, and telling a module from one nested inside it leaned on a naming
         convention. ds already read the model's contains relation in a rule; it was written nowhere and no
-        test held it. code-f3, 2026-12-15: pin it, no change to the language.
+        test held it. It is said and held, with no change to the language.
       verification VER-01628-1 {
         status: draft
         title: Integration tests confirm contains reads the box an entity is declared in and in any box around it, and that a requirement is in the box it is written in and contained by none
@@ -2610,10 +2605,10 @@ module ds {
         none as a list, is E-RULE-UNKNOWN, and no definition takes the name has (E-RULE-RESERVED). The model's
         entities and relations are those it had: a name nothing declares is related to nothing.
       rationale:
-        DS-1142, from BOK-GAPS item 13 (designing iris with the Owner, 2026-12-12): a relation reaches only what the
-        design declares, so "an interface gives back values of the domain, not dict" could not be said, and iris's
-        ILinks, IRelations, IDiscussion and IPeople gave back dict unseen. code-f3, 2026-12-15: option 1 of the plan,
-        a derived field and has(); a sequence's locals are left for a card of their own.
+        DS-1142: a relation reaches only what the
+        design declares, so "an interface gives back values of the domain, not dict" could not be said, and an
+        interface that gave back dict went unseen. A derived field and has() say it with no new entity or relation;
+        a sequence's locals are REQ-01650-1's.
       verification VER-01629-1 {
         status: draft
         title: Integration tests confirm a rule reads with has every type name a parameter, a return and an attribute name, inside brackets and not as part of another name, and that has reads a list, binds nothing and is no definition's name
@@ -2638,8 +2633,8 @@ module ds {
         those it had.
       rationale:
         DS-1174, the follow-up of DS-1142: a behaviour that holds a dict in a local could not be told, since a
-        local is a field of the sequence, local.<name>, and has reads one field. code-f3, 2026-12-15: option A of
-        the plan, the sequence's own types, participants too, a message's types left out.
+        local is a field of the sequence, local.<name>, and has reads one field. So the sequence keeps its own types,
+        its participants' too, a message's left out.
       verification VER-01650-1 {
         status: draft
         title: An integration test confirms a rule reads with has the type names a behaviour's locals, a frame's local and its participants name, and not a name of which dict is only a part
@@ -2662,9 +2657,9 @@ module ds {
         carry, and no count of the rest; the check is otherwise the same. Every breach is kept in the model
         either way, as ds export writes it.
       rationale:
-        DS-1140, from BOK-GAPS item 10 (designing iris with the Owner, 2026-12-12): measuring a rule's debt
-        needed every break, and ds check said "is broken 37 more times" with no way to list them, in text or
-        in --json. code-f3, 2026-12-15, chose ds check --all over a separate query.
+        DS-1140: measuring a rule's debt
+        needs every break, and ds check said "is broken 37 more times" with no way to list them, in text or
+        in --json. The check itself lists them, with ds check --all, and no separate query.
       verification VER-01630-1 {
         status: draft
         title: Integration tests confirm a rule broken twelve times gives twelve findings, each naming what breaks it, when every breach is asked for, and a held workspace tells every breach only to the check that asks for it
@@ -2687,7 +2682,7 @@ module ds {
         sentence (text:). Each step is an entity of the model, named by its place in the walkthrough, and what it shows
         and lights are relations of the model: shows, focuses, highlights and points-at, made when the name resolves.
       rationale:
-        Owner, 2026-11-25 (DS-446, DS-447: "sí, se construye como la v3"): a reader is walked through the design as the
+        DS-446, DS-447: a reader is walked through the design as the
         playground's coach walks a lesson, and a walkthrough names the design by identity, so it is checked and cannot
         go stale as prose does.
       verification VER-00263-1 {
@@ -2714,9 +2709,8 @@ module ds {
         sequence hands its behaviour to the tour replay. The colours are the viewer's theme, light and dark. A page
         whose workspace writes none carries neither the drawings nor the mode, and is written as it was.
       rationale:
-        Owner, 2026-11-24/25 (DS-447 v3, and on it: "like the playground's diagram part, with all the diagram boxes,
-        expanding them"; the first animation "muy bestia"; read on his phone): a design is walked on its real
-        drawings, and one that does not use walkthroughs pays nothing for them.
+        DS-447: a design is walked on its real
+        drawings, on a phone too, and one that does not use walkthroughs pays nothing for them.
       verification VER-00266-1 {
         status: approved
         title: Integration tests confirm each card is the diagram as render draws it, byte for byte, that a page with no walkthrough carries neither cards nor mode, and that the viewer decodes each step as ds writes it
@@ -2748,10 +2742,10 @@ module ds {
         it. A sequence step replays its
         behaviour where the page can: on a tour of that behaviour the design draws, along its default path.
       rationale:
-        Owner, 2026-11-30 (CLEANUP-0.3 item 4, DS-696): the shop's walkthrough, advertised since 0.2.0, drew as an
+        DS-696: the shop's walkthrough, advertised since 0.2.0, drew as an
         empty box in the playground; a walkthrough plays wherever a design is read, with the one player there is.
-        code-f3, 2026-12-16 (DS-1162): map steps play on the viewer's global map, which the playground's player does
-        not have; until it learns them (DS-1162's card B, for the Owner's playground and viewer merge) the playground
+        DS-1162: map steps play on the viewer's global map, which the playground's player does
+        not have; until it learns them the playground
         lists such a walkthrough and does not play it. Revises REQ-00347-1.
       verification VER-00408-2 {
         status: draft
@@ -2777,7 +2771,7 @@ module ds {
         touch, and pointing at a box lights its relations and the boxes at their other end. The page keeps what is
         selected and says what it says around it; the script knows nothing else of the page.
       rationale:
-        Owner, 2026-11-25 (DS-486, "one look", MR2 of four): the playground's drawings had their own rest-and-light
+        DS-486: the playground's drawings had their own rest-and-light
         code, written in its page and nowhere else; one look needs it once, read by every page that draws ds's SVG.
       verification VER-00360-1 {
         status: approved
@@ -2801,7 +2795,7 @@ module ds {
         drawing: how it looks is its own stylesheet's, so a diagram in a walkthrough's card or stage and the same diagram
         in the playground are the same picture.
       rationale:
-        Owner, 2026-11-25 (DS-486, "one look", MR4): "quiero exactamente los mismos diagramas en ambos"; the playground
+        DS-486: one diagram is one picture wherever it is read; the playground
         and the walkthroughs each had a copy of how a drawing looks and rests.
       verification VER-00384-1 {
         status: approved
@@ -2824,7 +2818,7 @@ module ds {
         relation that does not inherit is drawn as the boxes' dependency, and turned on as one. A box or a class
         selected lights the relations it touches as before.
       rationale:
-        Owner, 2026-11-26 (DS-504): the map of a large design drew hundreds of arrows at rest; inheritance is the
+        DS-504: the map of a large design drew hundreds of arrows at rest; inheritance is the
         skeleton a reader reads first, the rest is asked for.
       verification VER-00385-2 {
         status: draft
@@ -2848,7 +2842,7 @@ module ds {
         lit all the same), and a step that shows a sequence the index of the behaviour it replays. `ds query <ws> walkthroughs` lists them, and with a walkthrough named its
         steps. A workspace that writes no walkthrough is written as it was: neither document carries the key.
       rationale:
-        Owner, 2026-11-25 (DS-447, the page reads the scene): a walkthrough's page needs its steps where it reads
+        DS-447, where the page reads the scene: a walkthrough's page needs its steps where it reads
         everything else; a fact resolved in one place cannot be told two ways.
       verification VER-00265-1 {
         status: approved
@@ -2862,7 +2856,7 @@ module ds {
       }
     }
 
-    // ======================= deployments (DS-894 slice 4, DS-950) ======================
+    // ======================= deployments (DS-894, DS-950) ==============================
     requirement REQ-01600-1 {
       tags: language, deployments, structure
       status: draft
@@ -2872,8 +2866,8 @@ module ds {
         written in any package. What it nests is its own: a module or a deployment declared in it has its home there,
         and is held by it as a package holds what it declares.
       rationale:
-        DS-894 slice 4, DS-950: the design says what is shipped and what it is built from, beside the modules it
-        already draws. The Owner, DS-950 Q5: a deployment may be written in any package.
+        DS-894, DS-950: the design says what is shipped and what it is built from, beside the modules it
+        already draws.
       verification VER-01600-1 {
         status: draft
         title: Integration tests confirm a deployment is one box of its package, with its kind and version as written, holding what it nests
@@ -2896,8 +2890,8 @@ module ds {
         (two captures of one name) names neither and is W-NAME-AMBIGUOUS. Only a deployment captures in this slice,
         and it captures modules and deployments, no class or function; anything else is E-RELATION-KIND.
       rationale:
-        DS-950, the Owner's Q2 (a pattern takes its box's direct children) and Q5 (only a deployment captures, modules
-        and deployments only). The review of !723: a path through two captures of one name is ambiguous.
+        DS-950: one module is shipped in several deployments and is still one entity, so it is held where it ships and
+        declared once. A path through two captures of one name reaches two entities, so it names neither.
       verification VER-01601-1 {
         status: draft
         title: Integration tests confirm a capture holds its box keeping its home, a pattern its direct children only, a path through captures its one entity or none when two, and that only a deployment captures modules and deployments
@@ -2924,7 +2918,8 @@ module ds {
         W-CAPTURE-REPEATED, and is held once. Each binds the entities it names besides its subject: the box, the
         deployments of the cycle, the box held twice.
       rationale:
-        DS-950, the Owner's Q3: the three codes. The review of !723: new findings bind what they name, as DS-1121's do.
+        DS-950: a capture is a written fact, so one that reaches nothing, closes a cycle or says a thing twice is told.
+        Each finding binds what it names, as every finding does (DS-1121).
       verification VER-01602-1 {
         status: draft
         title: Integration tests confirm each of the three findings is told where it should be, once, and binds what it names
@@ -2948,7 +2943,7 @@ module ds {
         Its kind is one of a closed list: library (linked into another deployment), executable (run as a process) or
         bundle (shipped as one thing that holds other deployments). Any other word is W-FIELD-VALUE.
       rationale:
-        DS-950, the Owner's Q4: the kind is a closed list.
+        DS-950: the kind says how a deployment is used, linked, run or shipped, and a closed list tells a misspelt one.
       verification VER-01603-1 {
         status: draft
         title: An integration test confirms a kind outside library, executable and bundle is told
@@ -2972,8 +2967,8 @@ module ds {
         and drawn once, between the copies one deployment holds together, or from the home; where no rule chooses, it is
         not drawn. A class diagram draws no deployment as one; a deployment diagram of no deployment says so.
       rationale:
-        DS-950, the Owner's Q1 (a diagram kind deployment) and Q7 (drawn as written: dashed outside its home, its home
-        on hover, §2.1's lifting). The review of !723: two captured modules of one name drew one identity twice.
+        DS-950: a module shipped in two deployments is drawn in both, and the dashes tell the copy from its home. Two
+        captured modules of one name drew one identity twice, so a copy has an identity of its own.
       verification VER-01604-1 {
         status: draft
         title: Integration tests confirm a deployment diagram draws its deployments and what they hold, its copies dashed with their homes, each once, the relations lifted and kept, and a notice when it has no deployment
@@ -3001,8 +2996,8 @@ module ds {
         table's row, the operation its event names. A step that shows the table and focuses or highlights that thing
         lights the row, and its at: points the callout at it: the table draws it, so the check tells no
         W-WALK-NOT-SHOWN, and its drawing carries the identity on the row, which the player lights. What no row stands
-        for is still not drawn by the table. A cell of a table is not yet named by a step: its written form is the
-        Owner's.
+        for is still not drawn by the table. A cell of a table is not yet named by a step: its written form is
+        still open.
       rationale:
         DS-921: a walkthrough step points at a row or a cell of a table and comments it. Before, a step could show a
         table but light nothing on it: every name gave W-WALK-NOT-SHOWN, and the drawing carried no identity.
@@ -3033,9 +3028,9 @@ module ds {
         playground's player plays diagram steps only. Each is a warning: a walkthrough documents the design and never
         breaks it; its subject is the step.
       rationale:
-        Owner, 2026-11-25 (DS-447: the checks of the mock, accepted): a walkthrough names the design by identity, so a
+        DS-447: a walkthrough names the design by identity, so a
         rename or a removal is told where the walkthrough still says the old name, and it cannot drift as prose does.
-        Owner, 2026-12-16 (DS-1162): a walkthrough may walk the global map itself; the viewer opens the blocks down to
+        DS-1162: a walkthrough may walk the global map itself; the viewer opens the blocks down to
         what a step focuses and sets the map at the step's level of abstraction, so a step with no show: is a map step,
         not an empty one (WALK_AcrossTheMap, WALK_TopDown). Revises REQ-00242-1.
       verification VER-00264-2 {
@@ -3068,9 +3063,9 @@ module ds {
         not evaluated (E-RULE-PATTERN). `m is abstract` holds when m is bound to an entity that carries the flag, a
         flag some kind declares; like a match, it tests what is bound and binds nothing.
       rationale:
-        Owner, 2026-11-24 (DS-402, DS-403): the design rules the Owner uses in every design (an interface named I and a
+        DS-402, DS-403: a design's naming rules (an interface named I and a
         capital, an abstract class A and a capital, a factory ending in Factory) need what a class is called, a pattern
-        and whether a member is abstract. The syntax is the Owner's.
+        and whether a member is abstract.
       verification VER-00216-1 {
         status: approved
         title: Integration tests confirm a rule reads an entity's name, identity and kind, matches a value against a pattern compiled once, reads a member's flag, and is told when its pattern is no string or does not compile, a definition takes a reserved name or a property is all that binds a variable
@@ -3099,7 +3094,7 @@ module ds {
         neither kept nor broken. A broken rule is reported at the first thing it ranges over, the
         call in its sequence.
       rationale:
-        Owner, 2026-11-07 (DS-94): contracts are rules too, with the rule's syntax; brackets gone,
+        DS-94: contracts are rules too, with the rule's syntax; brackets gone,
         one syntax for one thing.
       verification VER-00106-1 {
         title: Integration tests confirm rules over calls are decided against their literal arguments, calls passing names are left out, and the finding sits on the call
@@ -3123,8 +3118,8 @@ module ds {
         rule. The JSON export carries them under breaches, and the Python package loads them as Model.breaches, so
         a reader lights what breaks a rule without reading the findings' prose.
       rationale:
-        Owner, 2026-11-09 (DS-108): the rules must be seen to be understood; the prototype read the
-        findings' messages, which is no contract.
+        DS-108: the rules must be seen to be understood, and the findings'
+        messages are prose, which is no contract.
       verification VER-00107-1 {
         title: Tests confirm every breach is kept with its bindings, its answer and where it lands, and travels structured through the export and the Python package
         status: approved
@@ -3147,7 +3142,7 @@ module ds {
         perspective each box lists the rules that speak of it, a rule it breaks first and marked
         with a cross; a lit rule rings every box it speaks of.
       rationale:
-        The Owner, 2026-11-17 (DS-271): in the class diagram, see the rules that affect each entity
+        DS-271: a reader sees on each entity the rules that affect it
         and when one is broken; what a rule ranges over has to be computed from its ranges. The map's
         logic perspective first; drawn class diagrams follow (DS-1023).
 
@@ -3173,8 +3168,8 @@ module ds {
         drawing asks the check for the rules it shows; a diagram that does not show them draws as
         before.
       rationale:
-        The Owner, 2026-11-17 (DS-271): in the class diagram, see the rules that affect each entity
-        and when one is broken. code-f3, 2026-12-09 (DS-1023): the map's cap, and opt-in, so a drawing
+        DS-271: in the class diagram, a reader sees the rules that affect each entity
+        and when one is broken. DS-1023: capped as in the map, and opt-in, so a drawing
         says what its author chose and the drawings written before stay as they were.
 
       verification VER-00970-1 {
@@ -3200,8 +3195,8 @@ module ds {
         written from the scene and the drawings render makes, in the viewer's colours with a
         reader's stylesheet over them. A walkthrough is played in the viewer, not drawn here.
       rationale:
-        DS-197: a workspace used with ds alone has no report; one governed by argos keeps folio's.
-        code-f3, 2026-12-09: ds writes the whole report, as a format of render, no new command.
+        DS-197: a workspace used with ds alone had no report. It is a format of render, since it is written from the
+        drawings render makes, and needs no new command.
 
       verification VER-00971-1 {
         title: Integration tests confirm the report writes every requirement once in its tree with what verifies and shows it, every drawing once, in the look handed
@@ -3229,7 +3224,7 @@ module ds {
         followed by what refines it): its id, kind, title, status, the one it refines, the identities answering to it
         and the verifications proving it. A diagram the workspace does not draw is no-diagram (exit 1), nothing written.
       rationale:
-        DS-195 (code-f3, 2026-12-11): the first of the documents, cheap, and it settles how a selection is listed; one
+        DS-195: a selection is listed one way in every document, by one
         rule with the report, so a table and the report never disagree on what a diagram shows.
 
       verification VER-01512-1 {
@@ -3297,7 +3292,7 @@ module ds {
         playground's table receives its rows already so ordered from the engine and paints them as given; what each
         sits under there is what it refines, and for a use case what it satisfies, as the table has always shown it.
       rationale:
-        DS-270 (code-f3, 2026-12-11, option C): the page rebuilt the tree and an order of its own in the browser, and
+        DS-270: the page rebuilt the tree and an order of its own in the browser, and
         the report and the tables each walked their own; one function, two callers, the page keeping the rules and use
         cases that keep a requirement (lesson 14) which the scene's rows do not carry.
 
@@ -3324,7 +3319,7 @@ module ds {
       }
       title: The language shall hold requirements, constraints and verifications as artefacts of the same model
       rationale:
-        block 1, 2026-10-25. R18: a characteristic of an entity is a requirement or a constraint, nested or linked;
+        A characteristic of an entity is a requirement or a constraint, nested or linked;
         there is no other vocabulary. A separate file that reopens the package is the normal place for them; nesting
         is for ad hoc views.
 
@@ -3334,7 +3329,7 @@ module ds {
         title: An artefact shall be identified by its id with its revision
         text: REQ-00001-2: the revision is part of the identity; a link to a revision no longer declared is W-REVISION-DRIFT, resolved to the declared one.
         rationale:
-          Decided 2026-10-25 (block 1): the revision is part of the id, so a link says which version of an artefact it
+          The revision is part of the id, so a link says which version of an artefact it
           was written against.
         verification VER-00032-2 {
           title: Integration tests confirm an artefact is identified by its id with its revision
@@ -3365,7 +3360,7 @@ module ds {
           bok: BOK-00004-1
           title: Every link to an artefact shall name a revision
           text: An unpinned link is E-REF-UNPINNED.
-          rationale: Pinning links to a revision is what lets the tool tell who stayed behind when an artefact moved (block 1).
+          rationale: Pinning links to a revision is what lets the tool tell who stayed behind when an artefact moved.
         }
       }
       requirement REQ-00125-1 {
@@ -3380,10 +3375,10 @@ module ds {
           annotation, and satisfies and constrained-by leave the same kinds, a state machine
           included. In a package or a module a nested artefact still gives its level.
         rationale:
-          Owner, 2026-11-15, on the model audit (findings I7 and I6, DS-217): nesting and annotating
+          DS-217: nesting and annotating
           mean exactly the same. A requirement nested in a class bound about, which no step read, so
           the class answered to nothing. Whether a requirement written in a box also means the box
-          answers to it is left to the Owner.
+          answers to it is left open.
         verification VER-00141-1 {
           title: Integration tests confirm nesting in a design entity gives satisfies or constrained-by, an attribute annotates as it nests, and a box keeps the level
           status: approved
@@ -3399,7 +3394,7 @@ module ds {
         title: Nesting shall give the relation between artefacts, and annotations shall add relations from elsewhere
         text: a requirement in a requirement refines it; a verification in a requirement verifies it; @refines, @requirement, @constraint elsewhere.
         rationale:
-          Decided 2026-10-25 (block 1): one representation per concept, so a parent: field is ignored
+          One representation per concept, so a parent: field is ignored
           (W-PARENT-IGNORED) and nesting or @refines gives the parent.
         verification VER-00033-1 {
           title: Integration tests confirm nesting gives the relation between artefacts, and annotations add relations from elsewhere
@@ -3420,9 +3415,9 @@ module ds {
           naming the word and the words the language knows. The link it makes is kept
           (refers): the warning does not drop it, and loading never fails on it.
         rationale:
-          Model audit 2026-11, finding G2 (DS-210): @requirment REQ-1 traced nothing and
+          DS-210: @requirment REQ-1 traced nothing and
           reported nothing, the easiest silent failure of the language and in its
-          traceability. No design of the fleet uses a free annotation word.
+          traceability.
         verification VER-00130-1 {
           status: approved
           title: Integration tests confirm an unknown annotation word is reported where it is written and its link is kept, and the artefacts corpus marks one
@@ -3443,7 +3438,7 @@ module ds {
           containment axis, is a warning: the detail stands above what it details. The axis is
           read from where each is written, never from the prefix of its id.
         rationale:
-          Model audit 2026-11, finding G10 (DS-214): only the ownership cycle was reported. A
+          DS-214: only the ownership cycle was reported. A
           cycle is a contradiction between written things, not an absence. Reporting a
           requirement that nothing answers to stays out on purpose: that is absence (DS-216).
         verification VER-00134-1 {
@@ -3471,7 +3466,7 @@ module ds {
           adopts the requirement of another, written in a package of its own that no box shares
           with it (a library's), answers to it as to any artefact: no finding either.
         rationale:
-          Owner, 2026-11-19 and 2026-11-20 (DDEV-1460, DDEV-1470): a requirement two modules
+          DDEV-1460, DDEV-1470: a requirement two modules
           realise is the requirement of the package that holds them both, and the coherence of
           the design is the language's to check, forwarded to argos by its plugin; argos crosses
           the design with the code. The nesting and the annotation are two written facts that
@@ -3502,14 +3497,14 @@ module ds {
           coverage [identity] lists them. An oracle corpus marks them with // ? as it marks a
           finding with // !.
         rationale:
-          Owner, 2026-11-15, on the model audit (finding I12, DS-216): the mechanism punishes
+          DS-216: the mechanism punishes
           information that is not consistent, never information that is missing. A finding needs
           two written facts that clash. A design with only its high level drew five warnings and no
-          contradiction. Where else coverage is asked (argos's report) is left open. Revision 2
-          (Owner, 2026-11-24, DS-429, DS-430): first readers of the manual took a clean check for a
+          contradiction. Where else coverage is asked (a host's report) is left open. Revision 2
+          (DS-429, DS-430): first readers of the manual took a clean check for a
           finished design; an approved requirement nothing satisfies and an approved constraint
           nothing verifies are coverage too, as the intent chapter says DriftSpec tells. Revision 3
-          (code-f3 for the Owner, 2026-11-25, DS-110): each perspective has its outer contract
+          (DS-110): each perspective has its outer contract
           realised inside, and a constraint's is a rule. A rule that holds a constraint is its
           verification, checked by the machine on every run and proven by its violations, so it
           answers W-CST-NO-VERIFICATION as a verification does; and a rule that answers to a
@@ -3531,7 +3526,7 @@ module ds {
         title: An artefact shall carry title, text, rationale, status and tags; a verification its method and tests; a constraint its category and bok
         text: One-line forms for a requirement and a constraint; draft when no status.
         rationale:
-          Decided 2026-10-25 (block 1): no asil field, the team classifies with tags; the outcome of a verification is
+          No asil field, the team classifies with tags; the outcome of a verification is
           never in the language. A one-line form, requirement REQ-00002-1: title, takes a body later.
         verification VER-00034-1 {
           title: Integration tests confirm an artefact carries title, text, rationale, status and tags; a verification its method and tests; a constraint its category and bok
@@ -3586,7 +3581,7 @@ module ds {
           warning at the diagram. A pattern over a box that exists and is empty is not: a
           level with no children is valid.
         rationale:
-          Model audit 2026-11, findings G3 and I9 (DS-212): a diagram whose include named a
+          DS-212: a diagram whose include named a
           class that had been moved drew less and said nothing, while the same broken
           reference in the model is a finding; p@m::* selected a module in a class diagram and
           nothing in a requirement diagram; package:x, documented, selected nothing anywhere.
@@ -3600,9 +3595,9 @@ module ds {
             tests/integration/drift/ds/render/test_open_boxes.cpp::TestDiagramPatterns.ARequirementDiagramReadsAModulePatternAsAClassDiagramDoes
         }
       }
-      requirement REQ-00049-4 {
+      requirement REQ-00049-5 {
         tags: language, diagrams
-        status: approved
+        status: draft
         title: A sequence diagram shall select a behaviour as it is written and expand by depth
         text:
           Revision 3 (DS-231): it no longer lifts to a level asked for with level: module;
@@ -3610,7 +3605,7 @@ module ds {
           are said with unfold:, fold: and depth: (REQ-00130-1).
           Revision 4 (DS-713): a call it expands draws its callee's body in a frame
           that names it, call <callee>, from the first of the callee's rows to the last,
-          so where an expanded body ends is drawn (round five of the language study).
+          so where an expanded body ends is drawn.
         verification VER-00037-9 {
           title: Integration tests confirm a sequence diagram selects a behaviour as it is written and expands by depth
           status: approved
@@ -3665,7 +3660,7 @@ module ds {
           direct calls and ignored depth; a diagram that still writes it is told so
           (W-FIELD-UNKNOWN).
         rationale:
-          Owner, 2026-11-16 (DS-229, DS-231), model audit finding I13. The sketch showed the same
+          DS-229, DS-231. A trial showed the same
           purchase on ten lifelines with every class, on six with the sales open, and on eight at
           the modules, the conditions of the detail still framing what crosses; driftspec's own
           check went from twenty lifelines to eight. A high-level view of behaviour is the detail
@@ -3700,9 +3695,9 @@ module ds {
           it, and a diagram that writes no cut follows none, as before. A pattern that names
           nothing is W-DIAGRAM-UNDECLARED.
         rationale:
-          Owner, 2026-11-16 (DS-229, DS-231): depth defined formally. depth: n counts calls and is
+          DS-229, DS-231. depth: n counts calls and is
           as rigid as a numbered level; the calls worth following are named by where they land.
-          The sketch drew a cut at the modules with nothing unfolded and it showed almost nothing,
+          A trial drew a cut at the modules with nothing unfolded and it showed almost nothing,
           which is why a cut follows every call unless told otherwise.
         verification VER-00146-1 {
           title: Integration tests confirm a sequence diagram follows the calls unfold: names, stops at those fold: names, lets unfold: go through fold:, keeps depth: as the uniform case and reports a pattern that names nothing
@@ -3725,7 +3720,7 @@ module ds {
           that holds the class, once. The artefacts themselves are never lifted. ds query shows
           answers the same boxes.
         rationale:
-          Model audit finding G9 (DS-231): a requirement diagram had no cut at all, so the trace
+          DS-231: a requirement diagram had no cut at all, so the trace
           from a requirement of the system could only be read down to the classes.
         verification VER-00147-1 {
           title: Integration tests confirm a requirement diagram draws what answers to a requirement as the box that stands for it, and is asked with the same cut
@@ -3755,10 +3750,10 @@ module ds {
           are drawn side by side, and one under the other where the width asked for does not
           hold them, or in a terminal. ds query shows answers who takes part.
         rationale:
-          Owner, 2026-11-16 (DS-245). A sequence says who talks to whom and a drawing of boxes says
+          DS-245. A sequence says who talks to whom and a drawing of boxes says
           how they are held and related; reading one against the other by eye, when each is cut its
           own way, was confusing. One diagram relates the two, so that a step of the behaviour can
-          be shown on the boxes it joins: the playground plays it. Owner, 2026-12-08 (DS-944):
+          be shown on the boxes it joins: the playground plays it. DS-944:
           close: module means the tour stops at its module's edge. Following every call across
           the cut made each tour of a chain draw the rest of the chain, so a page of N tours grew
           as N squared.
@@ -3791,7 +3786,7 @@ module ds {
           included: an interface declared in a package sits in that package. Nothing below a box is
           needed to see the box.
         rationale:
-          Model audit 2026-11, finding I3 (DS-218), and the Owner's decision of 2026-11-15: every
+          DS-218: every
           abstraction level stands on its own. A design that had only its high level drew two loose
           interfaces and no box, and a package with nothing inside did not appear.
         verification VER-00136-1 {
@@ -3814,7 +3809,7 @@ module ds {
           two already says gives no second arrow. A box's @consumes of an interface is drawn as a
           dependency, before any behaviour confirms it.
         rationale:
-          Model audit 2026-11, finding I2 (DS-219): one dependency was drawn three ways. Without
+          DS-219: one dependency was drawn three ways. Without
           open: the arrow left the module; with open: a second arrow appeared; a declared @consumes was
           drawn by the viewer and by no diagram. The single rule for lifting relations is DS-230.
         verification VER-00137-1 {
@@ -3847,7 +3842,7 @@ module ds {
           module (M), never as a namespace, and an arrow between two closed boxes names, one a line,
           the functions of the one it reaches that the other calls: a procedural design drawn as its
           modules with their public functions as their boundary.
-        rationale: Owner, 2026-11-05. Encapsulation has to be seen: which box holds what, and what each one offers.
+        rationale: Encapsulation has to be seen: which box holds what, and what each one offers.
         verification VER-00069-4 {
           title: Integration tests confirm a class diagram opens the boxes it names and closes the rest, each closed box showing only its public children
           status: approved
@@ -3876,10 +3871,10 @@ module ds {
           never closes. The drawing and ds query shows read the same cut. A pattern that names no
           box is W-DIAGRAM-UNDECLARED; a kind names no box and is none.
         rationale:
-          Owner, 2026-11-16 (DS-229), on a sketch run over a shop and over driftspec's own design. The abstraction
-          axis is elastic (vision 2b.5): a cut is written as what closes and what opens, never as its frontier, so
+          DS-229, tried over a shop and over driftspec's own design. The abstraction
+          axis is elastic: a cut is written as what closes and what opens, never as its frontier, so
           whatever is written is a cut, one branch may go down to its classes while another stays one box, and nothing
-          has to be written to make it valid. The words, decided 2026-11-16, one for each thing: a cut is the flat
+          has to be written to make it valid. The words, one for each thing: a cut is the flat
           layer; boxes open and close; calls unfold and fold; what lies below a cut is lifted onto it. The ends of the
           axis are the high level and the detail, never a level with a number, and depth counts calls. In Spanish:
           corte, abrir y cerrar, desplegar y plegar, alzar, nivel alto y detalle.
@@ -3904,9 +3899,9 @@ module ds {
           open: shop@sales@till closes every module but the till. One rule for the two fields, with
           no order between patterns to learn. open: written alone keeps its meaning (REQ-00064-3).
         rationale:
-          Owner, 2026-11-16 (DS-229). The sketch first let the pattern that named a box more closely
-          win, and a kind leave the rest open; that was a rule to learn, and the Owner asked for a
-          cut that is easy to understand.
+          DS-229. The first form let the pattern that named a box more closely
+          win, and a kind leave the rest open; that was a rule to learn, and a
+          cut has to be easy to understand.
         verification VER-00143-1 {
           title: Integration tests confirm open: goes through what close: closes, and that open: alone still closes every other box
           status: approved
@@ -3926,8 +3921,8 @@ module ds {
           that nothing declares is W-DIAGRAM-UNDECLARED, and the diagram is drawn with what it
           writes itself. Diagrams that take each other's cut are read once each.
         rationale:
-          Owner, 2026-11-16 (DS-229): is a cut declared once and cited, or written by each diagram.
-          Both: each diagram writes its cut and another may take it, with no new kind of artefact;
+          DS-229: a cut may be declared once and cited, or written by each diagram.
+          Both serve: each diagram writes its cut and another may take it, with no new kind of artefact;
           a cut with a name of its own waits for the open core.
         verification VER-00144-1 {
           title: Integration tests confirm a diagram draws the cut it takes from another with its own added, and that a cut taken from a diagram nobody declares is reported
@@ -3951,9 +3946,9 @@ module ds {
           is drawn once between two boxes, however many relations of the detail make it, and what
           stays inside a closed box is not drawn. With the boxes open nothing changes.
         rationale:
-          Owner, 2026-11-15 and 16 (DS-230, model audit findings I2 and G1). Relations are never
+          DS-230. Relations are never
           merged: using is not composing, aggregating or inheriting, and a closed box turned them
-          all into one dependency. Asked which kinds to keep once lifted: use and structural,
+          all into one dependency. Two kinds are kept once lifted: use and structural,
           nothing more. A reference a class keeps to something of another box is structural.
         verification VER-00153-2 {
           title: Integration tests confirm a relation lifted onto closed boxes is a structural bond or a use, drawn once each, and that with the boxes open every relation keeps its own kind
@@ -3976,7 +3971,7 @@ module ds {
           nothing, and a structural bond never does. The drawing carries it as what the arrow says
           when pointed at.
         rationale:
-          Owner, 2026-11-17 (DS-266): in the HLD, resting on a box lights its relations and says
+          DS-266: in the HLD, resting on a box lights its relations and says
           which interface each one uses. The arrow between two closed boxes is a summary; this is
           what it is made of, read from the model and never drawn by hand.
         verification VER-00171-1 {
@@ -4037,7 +4032,7 @@ module ds {
           is a capsule, rounded where it has sections, with its name in the middle and no badge. In
           the render-IR they are the kinds initial, final and state. The terminal draws ●, ◉ and
           rounded boxes.
-        rationale: DS-442, the Owner, 2026-11-24, on a side-by-side mock: "there is no comparison".
+        rationale: DS-442: the start and the ends are UML's own signs, apart from the states, where a box that said start read as one more of them.
         verification VER-00260-1 {
           title: Integration tests confirm a state diagram starts at a dot, ends at a bullseye for each final state and draws its states as capsules
           status: approved
@@ -4060,7 +4055,7 @@ module ds {
           its state and back, one outside the other; each label lies on its curve, moved off any state it would fall
           in. The gaps between layers need no lanes. Every other kind keeps its orthogonal routes, and the terminal
           draws every kind orthogonally.
-        rationale: DS-443, the Owner, 2026-11-24, on the same side-by-side mock as DS-442. What a document is is said, not guessed from its nodes (code-62, 2026-11-25).
+        rationale: DS-443. What a document is is said, not guessed from its nodes.
         verification VER-00271-1 {
           title: Integration tests confirm a state diagram says its kind and is routed in curves with every route labelled where its router put it, while a diagram of any other kind or a drawing not routed by its kind stays orthogonal
           status: approved
@@ -4097,8 +4092,8 @@ module ds {
           there are several; where the machine has no jump the cell is empty. It is drawn as SVG and
           as terminal text, like every diagram.
         rationale:
-          Owner, 2026-11-16 and 17 (DS-251): the machine seen as a matrix, the states across and the
-          operations down. Named table, not matrix (Owner, 2026-11-17, DS-254): the more general word,
+          DS-251: the machine seen as a matrix, the states across and the
+          operations down. Named table, not matrix (DS-254): the more general word,
           for a table may later cross other things (requirements, constraints, rules). The state diagram shows the ways through; the table shows what is not
           there: every pair of an event and a state the machine says nothing of.
         verification VER-00163-2 {
@@ -4145,7 +4140,7 @@ module ds {
           answer, kept when the design is checked; one that names a machine is REQ-00147-2. A cell
           too long for one line goes on several.
         rationale:
-          Owner, 2026-11-17 (DS-268): one idea of table. The rows are a filter written as a rule and
+          DS-268: one idea of table. The rows are a filter written as a rule and
           each column a question, so whatever a rule may range over a table may list: rules,
           requirements, use cases, constraints, classes. Nothing new to learn but the word column.
           Named tables and the cross (rows of one range, columns of another) come after it.
@@ -4186,7 +4181,7 @@ module ds {
           operator or an operation answers through the class or the interface that holds it, and a
           holder and its member that answer the same artefact draw one edge.
         rationale:
-          Model audit 2026-11, finding G11 (DS-220): nine pieces answered to one requirement and the
+          DS-220: nine pieces answered to one requirement and the
           diagram drew one, the class. The high-level design was the most affected: the box that says
           which requirements of the system it realises was not drawn under them. Members are lifted so
           the whole system's diagram stays readable.
@@ -4198,9 +4193,9 @@ module ds {
             tests/integration/drift/ds/render/test_requirements_view.cpp::TestRequirementsViewOfAnyAnswer.WhateverAnswersToARequirementIsDrawnAndAMemberThroughItsHolder
         }
       }
-      requirement REQ-00340-2 {
+      requirement REQ-00340-3 {
         tags: language, diagrams
-        status: approved
+        status: draft
         title: A calls diagram shall draw who calls whom among the functions a design declares, from the calls its behaviours write
         text:
           kind: calls draws a box per function its patterns take, inside the box of its module, and an
@@ -4209,9 +4204,9 @@ module ds {
           parameter; a declared function passed as an argument is used by the caller that passes it, a
           dashed arrow saying as what (passes as reader); what a function calls that the design does not
           declare is listed in its box. The calls are read from the sequences whose subject each function
-          is, every scenario: no syntax but the kind. Revises REQ-00340-1, where a function only ever passed
-          drew no arrow and read as dead code (DS-691, round four).
-        rationale: DS-674, the Owner, 2026-11-30: driftspec draws architecture, not a language's specifics; a design made of functions reads by its call graph (round two of the language study).
+          is, every scenario: no syntax but the kind. Revision 2 (DS-691): in REQ-00340-1 a function only
+          ever passed drew no arrow and read as dead code.
+        rationale: DS-674: driftspec draws architecture, not a language's specifics; a design made of functions reads by its call graph.
         verification VER-00404-2 {
           title: Tests confirm a calls diagram draws each caller over what it calls, a parameter's call dashed to its contract, and undeclared calls in the caller's box
           status: approved
@@ -4241,7 +4236,7 @@ module ds {
           on the path ends it there, marked as recursion. An exit starts where a scenario returns or fails;
           it passes up through a caller that returns the name it bound the call's result to, and a fail
           through any caller whose attempt does not handle it. No syntax but the kind.
-        rationale: DS-693 revises REQ-00341-1, where each arrow said where its call sits and the labels of the calls leaving one box overlapped (round four). DS-675, the Owner, 2026-11-30: a design made of functions shows its stacks and where errors leave them, from the calls, scenarios and failures it already writes.
+        rationale: DS-693 revises REQ-00341-1, where each arrow said where its call sits and the labels of the calls leaving one box overlapped. DS-675: a design made of functions shows its stacks and where errors leave them, from the calls, scenarios and failures it already writes.
         verification VER-00405-2 {
           title: Tests confirm a call tree draws a box per call by depth saying where it sits, ends at recursion, and says where each exit starts and passes up
           status: approved
@@ -4271,7 +4266,7 @@ module ds {
           made through that parameter, on the way that hands it in only. A way that turns back on itself
           ends there, marked; past 24 ways the rest are counted, not drawn. No syntax but the kind and the
           show value.
-        rationale: DS-677, the Owner, 2026-11-30, on the mocks of both shapes: the stack view of a design made of functions.
+        rationale: DS-677: the stack view of a design made of functions, read from the function up to what reaches it.
         verification VER-00406-1 {
           title: Tests confirm a callers diagram reaches a function from its entry points, as a tree and as stacks, and ends a way that turns back
           status: approved

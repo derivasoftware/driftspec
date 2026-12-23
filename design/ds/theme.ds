@@ -18,7 +18,7 @@ module ds {
       verification's colour; a namespace's in the rule, one wide. So `ds render -f svg` draws what the playground draws,
       on any page, with no page's CSS; the playground's palette is the one source.
     rationale:
-      Owner, 2026-11-26 (DS-485 spike v4, DS-486): exactly the same diagrams in the playground, the viewer and the
+      DS-485, DS-486: exactly the same diagrams in the playground, the viewer and the
       walkthroughs, sharing one style; the look written once, by the engine.
     verification VER-00382-1 {
       status: approved
@@ -44,7 +44,7 @@ module ds {
       its kind's colour, a member's visibility as a dot and its type and parameters in the editor's colours, relations in
       the rule with thin strokes and the playground's smaller tips. Where each box, row and relation falls, what it says
       and how the viewer answers stay as they were; the scene is not touched.
-    rationale: the Owner liked the viewer and wanted only its look to be the playground's (DS-495)
+    rationale: the viewer works as it is; only its look has to be the playground's (DS-495)
 
     verification VER-00383-1 {
       status: approved
@@ -66,7 +66,7 @@ module ds {
       carries and what a sequence adds to it. The SVG and the terminal drawing are handed the
       theme; their sizes of text are its measures.
     rationale:
-      Owner, 2026-11-24 (DS-393): style lived in five places with four vocabularies, and the
+      DS-393: style lived in five places with four vocabularies, and the
       SVG's font size was coupled silently to the layout's measures. Handed one theme, a drawing
       changes colour in one place, and geometry takes its text measures from the theme alone
       (DS-392).
@@ -76,11 +76,11 @@ module ds {
   module theme {
     @constraint CST-00012-1
 
-    verification VER-00257-1 {
-      status: approved
+    verification VER-00257-2 {
+      status: draft
       @requirement REQ-00231-1
       title: Integration tests confirm the SVG carries the stylesheets its theme writes, the terminal drawing colours each role as the theme says, and boxes are sized by the theme's measures
-      text: DS-393, the first merge request (drawings). The unit tests of the theme pin each writer to the stylesheet Svg.cpp held at 0.1.74.
+      text: DS-393 (drawings). The unit tests of the theme pin each writer to the stylesheet Svg.cpp held at 0.1.74.
       method: test
       tests:
         tests/integration/drift/ds/theme/test_theme_drawings.cpp::TestThemeDrawings.ADrawingCarriesTheStyleSheetItsThemeWrites
@@ -89,11 +89,11 @@ module ds {
         tests/integration/drift/ds/theme/test_theme_drawings.cpp::TestThemeDrawings.ABoxGrowsByTheThemesAdvanceForEachCharacter
     }
 
-    verification VER-00388-1 {
-      status: approved
+    verification VER-00388-2 {
+      status: draft
       @requirement REQ-00231-1
       title: Integration tests confirm driftcore's theme, handed DriftSpec's drawing palette, writes each page the colours it carries and a drawing the pinned stylesheets and badges, and DriftSpec's drawing notation badges, holds members, orders hierarchies and curves as DriftSpec draws
-      text: DS-613 (C2 of driftspec 0.3), revised by DS-647 (M5): DriftSpec draws with driftcore's renderer and theme, and its palette and notation are the one source of its look; the pages' regions, the pinned stylesheets and the notation's letters hold it.
+      text: DS-613, revised by DS-647: DriftSpec draws with driftcore's renderer and theme, and its palette and notation are the one source of its look; the pages' regions, the pinned stylesheets and the notation's letters hold it.
       method: test
       tests:
         tests/integration/drift/ds/theme/test_drawing_palette.cpp::TestDrawingPalette.DriftcoresThemeWritesEachPageTheColoursItCarries

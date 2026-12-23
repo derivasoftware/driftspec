@@ -70,7 +70,7 @@ std::vector<KindSpec> Metamodel::describe(std::vector<KindSpec> kinds) const {  
   return kinds;
 }
 
-// the Owner's table (DS-427, 2026-11-25): structure, artefact, behaviour, logic (as the manual's perspectives have it)
+// the category of each kind (DS-427): structure, artefact, behaviour, logic (as the manual's perspectives have it)
 // and view
 Category Metamodel::categoryOf(Kind kind) {
   switch (kind) {
@@ -146,7 +146,7 @@ std::vector<KindSpec> Metamodel::build() {
   // a deployment nests modules as a package does, and they are its own; one it captures with @contains is not (DS-950)
   k.push_back(
       {M, "a namespace of the code inside a package; modules nest and reopen", {kVisibility, kLanguage}, {}, {P, M, Kind::Deployment}});
-  // what is built and shipped (DS-894 D1, DS-950): one keyword, its kind one of three (DS-950 Q4), which it draws; a
+  // what is built and shipped (DS-894, DS-950): one keyword, its kind one of three, which it draws; a
   // version only when written, which the release tooling may write and argos compares with the build, never ds
   k.push_back(
       {Kind::Deployment,
@@ -573,7 +573,7 @@ std::vector<AnnotationSpec> Metamodel::buildKnownAnnotations() {
       {"@interface", "realises", "the class carries out the interface", "", Kind::Interface},
       {"@consumes", "consumes", "the package, module or class depends on an interface another box offers", "", Kind::Interface},
       {"@verification", "exercised-by", "the sequence is run by the verification", "", Kind::Verification},
-      // a capture (DS-894 C1, DS-950): the box keeps its one home, where it is declared, and is held here too
+      // a capture (DS-894, DS-950): the box keeps its one home, where it is declared, and is held here too
       {"@contains", "contains", "the deployment holds a module or a deployment declared elsewhere, which keeps its home there", "",
        Kind::Module},
   };

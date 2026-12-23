@@ -50,7 +50,7 @@ package driftspec {
 
   verification SVER-00003-2 {
     status: approved
-    @requirement SREQ-00003-2
+    @requirement SREQ-00003-3
     title: System tests confirm artefacts are linked to the design by revision
     text:
       The export of the artefacts corpus carries refines, verifies and
@@ -191,8 +191,8 @@ package driftspec {
       tests/system/python/test_marks_parity.py::test_ds_marks_equal_its_domains
   }
 
-  verification SVER-00008-1 {
-    status: approved
+  verification SVER-00008-2 {
+    status: draft
     @requirement SREQ-00008-1
     title: System tests confirm the grammar ships with queries that name its nodes, fold every block it writes and colour every word it reserves
     text:
@@ -201,8 +201,8 @@ package driftspec {
       Every rule of the grammar written between braces folds, and every word
       it reserves is coloured, both read from the generated grammar, so a
       block or a keyword added later is told by the test. Revision note
-      (DS-618): the folds and the reserved words were added after the audit
-      found ten blocks unfolded and true and false uncoloured (FUN-13, SIN-18).
+      (DS-618): the folds and the reserved words were added when ten blocks
+      did not fold and true and false had no colour.
     method: test
     tests:
       tests/system/ds/test_qualification.cpp::TestQualification.TheGrammarShipsWithQueriesThatNameItsNodes
@@ -211,7 +211,7 @@ package driftspec {
 
   verification SVER-00009-2 {
     status: approved
-    @requirement SREQ-00009-2
+    @requirement SREQ-00009-3
     title: System tests confirm the static metamodel is modelled and classified by derivation
     text:
       The export carries derived stereotypes (interface, abstract, value with
@@ -502,7 +502,7 @@ package driftspec {
     status: draft
     @constraint CST-00010-1
     title: System tests confirm every dependency the build fetches has its notice, a pinned third party with the version pinned and a package of the fleet with its row and its licence, fetched from deriva's GitLab at a pinned commit or tag, and the wheel and the site ship the notices
-    text: Revision 5 (DS-1226, the Owner, 2026-12-17): the build outside deriva comes back without moving the pin off GitLab. CMakeLists.txt still names deriva's GitLab (DS-1018); outside it, the build is given the public root and the pin with two CMake definitions, -DFLEET_GIT=https://github.com/derivasoftware -DFLEET_PINNED=ON (cmake/fleet.cmake takes driftcore from github.com/derivasoftware/driftcore at the same pinned commit), as the README tells an outsider. .github/workflows/outsider-build.yml builds a clean clone so in a bare container with GitLab blocked and no fleet variable in its environment, the release's smoke builds the sdist from source with pip passing the same two definitions on Linux, Windows and macOS, and GitHub's ci and release jobs pass them too. Revision 4 (DS-1018, the Owner, 2026-12-09): repositories on GitLab use GitLab, never GitHub. driftcore is fetched from deriva's GitLab (gitlab.semantiqa.dev/deriva/drift/driftcore) at the release CMakeLists.txt pins (v0.2.45), which needs access to it; CI's cpp-pinned job builds at that pin, with FLEET_GIT emptied, so a change that needs more of driftcore than its pin fails in its own merge request. The GitHub mirrors stay as they are (public driftspec stays 0.3.11); the clean-clone build with GitLab blocked (DS-914, .github/workflows/outsider-build.yml) no longer holds for what follows 0.3.11. Revision 3 (DS-914): driftcore is fetched from its public repository (github.com/derivasoftware/driftcore) at the commit CMakeLists.txt pins, so a clean clone builds with no access to deriva's GitLab and no token; .github/workflows/outsider-build.yml builds one so on GitHub, in a bare container with GitLab blocked, and the release's smoke builds the sdist from source with pip on Linux, Windows and macOS, with no token and GitLab blocked (DS-919). Deriva's own CI and machines still take it by name, unpinned (fleet.cmake). Revision 2 (DS-577): driftcore's notice is held as each pinned third party's is.
+    text: Revision 5 (DS-1226): the build outside deriva comes back without moving the pin off GitLab. CMakeLists.txt still names deriva's GitLab (DS-1018); outside it, the build is given the public root and the pin with two CMake definitions, -DFLEET_GIT=https://github.com/derivasoftware -DFLEET_PINNED=ON (cmake/fleet.cmake takes driftcore from github.com/derivasoftware/driftcore at the same pinned commit), as the README tells an outsider. .github/workflows/outsider-build.yml builds a clean clone so in a bare container with GitLab blocked and no fleet variable in its environment, the release's smoke builds the sdist from source with pip passing the same two definitions on Linux, Windows and macOS, and GitHub's ci and release jobs pass them too. Revision 4 (DS-1018): repositories on GitLab use GitLab, never GitHub. driftcore is fetched from deriva's GitLab (gitlab.semantiqa.dev/deriva/drift/driftcore) at the release CMakeLists.txt pins (v0.2.45), which needs access to it; CI's cpp-pinned job builds at that pin, with FLEET_GIT emptied, so a change that needs more of driftcore than its pin fails in its own merge request. The GitHub mirrors stay as they are (public driftspec stays 0.3.11); the clean-clone build with GitLab blocked (DS-914, .github/workflows/outsider-build.yml) no longer holds for what follows 0.3.11. Revision 3 (DS-914): driftcore is fetched from its public repository (github.com/derivasoftware/driftcore) at the commit CMakeLists.txt pins, so a clean clone builds with no access to deriva's GitLab and no token; .github/workflows/outsider-build.yml builds one so on GitHub, in a bare container with GitLab blocked, and the release's smoke builds the sdist from source with pip on Linux, Windows and macOS, with no token and GitLab blocked (DS-919). Deriva's own CI and machines still take it by name, unpinned (fleet.cmake). Revision 2 (DS-577): driftcore's notice is held as each pinned third party's is.
     method: test
     tests:
       tests/system/python/test_release.py::TestRelease::test_every_dependency_the_build_fetches_has_its_notice_with_the_version_pinned
@@ -552,11 +552,11 @@ package driftspec {
       tests/system/python/test_golden.py::TestGolden::test_every_document_of_a_small_workspace_with_findings_matches_its_golden_file
   }
 
-  verification SVER-00030-1 {
-    status: approved
+  verification SVER-00030-2 {
+    status: draft
     @requirement SREQ-00002-1
     title: System tests confirm ds check says how much coverage is open and where it is listed, never fails for it, and says nothing more when nothing is open
-    text: DS-431, the Owner's decision of 2026-11-24 after first readers took a clean check for a finished design while coverage held open items.
+    text: DS-431: first readers took a clean check for a finished design while coverage held open items.
     method: test
     tests:
       tests/system/ds/test_qualification.cpp::TestQualification.TheCheckSaysHowMuchCoverageIsOpenAndWhereItIsListed

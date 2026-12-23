@@ -29,7 +29,7 @@ void ArtefactBinder::bind(TSNode node, const BindContext& ctx) const {
            : TreeReader::is(node, "verification") ? model::Kind::Verification
                                                   : model::Kind::Constraint;
   e.name = ctx.reader.fieldText(node, Field::id);
-  e.id = ctx.artefact(e.name, loc);  // process artefacts are identified by id (R5), in their spec (REQ-00907-1)
+  e.id = ctx.artefact(e.name, loc);  // process artefacts are identified by id, in their spec (REQ-00907-1)
   e.scope = scope;
   e.location = loc;
   fields_.bind(node, ctx, e);
@@ -38,12 +38,12 @@ void ArtefactBinder::bind(TSNode node, const BindContext& ctx) const {
   const model::Kind kind = e.kind;
   const model::Entity& declared = ctx.declare(std::move(e));  // the model takes it, not a copy (DS-1286)
   if (!owner.empty()) {
-    // nesting gives the relation (R3): a verification verifies the requirement it is in,
+    // nesting gives the relation: a verification verifies the requirement it is in,
     // a requirement refines the requirement it is in, anything else is about its owner
     const model::Entity* ownerEntity = ctx.find(owner);
     const bool inRequirement = ownerEntity && ownerEntity->kind == model::Kind::Requirement;
     // nesting an artefact in a class, a member or a function says what annotating it says: the entity answers
-    // to the requirement or obeys the constraint (Owner, 2026-11-15; DS-217). In a box it gives its level
+    // to the requirement or obeys the constraint (DS-217). In a box it gives its level
     const bool inDesign = ownerEntity && ownerEntity->kind != model::Kind::Package && ownerEntity->kind != model::Kind::Module &&
                           ownerEntity->kind != model::Kind::Requirement;
     if (inDesign && kind == model::Kind::Requirement) {

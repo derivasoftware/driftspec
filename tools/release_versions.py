@@ -8,7 +8,7 @@ parser (grammar/src/parser.c, its language metadata) a third time (DS-1025: a bu
 and the wheel carry it in their file names. A tag (vX.Y.Z, its v left off) is one place more (DS-920): GitHub's release
 workflow refuses a tag that disagrees before it builds anything, and again before it attaches. Without RELEASE_DIR
 only the manifest, the pyproject and the tag are compared. A release whose manifest was bumped and whose pyproject was not built a 0.2.42
-sdist for a 0.3.0 release in the R1 dry run: this refuses that, naming each place and the version it says.
+sdist for a 0.3.0 release in a dry run: this refuses that, naming each place and the version it says.
 Exits 0 when all agree, 1 otherwise.
 """
 

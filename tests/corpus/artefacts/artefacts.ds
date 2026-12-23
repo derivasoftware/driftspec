@@ -1,5 +1,5 @@
-// Block 1 as decided (2026-10-25): requirements, constraints and verifications.
-// Over real artefacts of iris. The `!` lines are the oracle of the tests.
+// The process artefacts: requirements, constraints and verifications, over
+// an invented bicycle workshop. The `!` lines are the oracle of the tests.
 //
 //  Identity: the revision is part of the id (REQ-00001-2). Every link names a
 //  revision: an unpinned link is an error (E-REF-UNPINNED); a link to a
@@ -17,143 +17,143 @@
 //  Where: a separate file that reopens the package is the normal place; nesting
 //  is for ad-hoc views (an agent drawing one entity with its artefacts).
 
-package iris {
+package workshop {
 
   // --- system level: in the package ---------------------------------------------
 
   requirement SREQ-00001-2 {  // ? W-REQ-UNREALISED
-    title: The system shall keep one work item per requirement in the tracker
+    title: The workshop shall give back every bicycle safe to ride
     text:
-      iris maintains a development's requirement cards in the configured
-      tracker project as one work item per requirement, reconciled on every
-      run so that re-running never duplicates.
+      A bicycle leaves with its brakes, wheels and steering checked,
+      whatever it came in for, and the rider is told of anything the
+      workshop found and did not mend.
     status: approved
-    tags: projection, tracker
+    tags: repairs, safety
 
     // nested → refines SREQ-00001-2
     requirement SREQ-00004-1 {
-      title: The system shall reconcile rather than duplicate on a second run
+      title: The workshop shall ride every bicycle round the yard before it leaves
       status: draft
     }
   }
 
   // ? W-REQ-NO-VERIFICATION, W-REQ-UNREALISED: approved, and nothing verifies it or satisfies it
   requirement SREQ-00002-1 {
-    title: The system shall read the tracker without a token in the command line
+    title: The workshop shall answer for its work for three months
     status: approved
   }
 
-  requirement SREQ-00003-1: The system shall report the stamps of the last activity   // one-line form, draft by absence of status
+  requirement SREQ-00003-1: The workshop shall tell the rider the price before it starts   // one-line form, draft by absence of status
 
   verification VER-00050-1 {
     @requirement SREQ-00001-2
-    title: Review of the projection contract against the tracker API
+    title: Review of the safety sheet against the brake maker's instructions
     method: review
     evidence:
-      doc/reviews/2026-09-19-projection.md
+      doc/reviews/safety-sheet.md
   }
 
   constraint CST-00002-1 {  // ? W-CST-NO-VERIFICATION
     category: architecture
-    title: Every command entry shall run inside an observation scope
+    title: No bolt that holds a wheel or the steering shall be tightened by feel
     text:
-      Every CLI subcommand runs inside a scope named after it; every protocol
-      verb inside a scope carrying the run id of its envelope.
+      Those bolts are tightened with the torque wrench, to the figure the
+      maker of the part gives, and the figure is written on the ticket.
     rationale:
-      One unmarked verb is a blind spot that reads as unused.
+      A bolt too tight cracks a light frame, and nobody sees the crack.
     status: approved
     bok: BOK-00002-1, BOK-00007-1
   }
 
-  constraint CST-00009-1: Every projected card shall carry the requirement's revision in its external identifier
+  constraint CST-00009-1: Every ticket shall carry the number stamped on the frame of its bicycle
 
-  module projection {
+  module repairs {
 
     // --- software level: in a module ---------------------------------------------
 
     requirement REQ-00001-2 {
       @refines SREQ-00001-2                      // pinned: the link names the revision it was written against
-      title: The system shall project one work item per requirement, keyed by its external identifier
+      title: A ticket shall close only when every check on its sheet has passed
       text:
-        One work item per requirement, created on the first run and updated
-        on every later one, keyed by the requirement's external identifier.
+        The sheet lists the checks by the kind of bicycle; one that fails
+        keeps the ticket open, with the reason beside it.
       rationale:
-        A single idempotent projection entry keeps the write path in one place.
+        A bicycle nobody finished looks the same on the rack as one that is ready.
       status: approved
-      tags: projection
+      tags: repairs
 
       // nested → verifies REQ-00001-2
       verification VER-00001-3 {
-        title: Integration tests confirm the external identifier is namespaced by application
+        title: Integration tests confirm a failed check keeps the ticket open
         method: test
         tests:
-          tests/integration/test_it_req00003_namespacing.py::TestTheIdentifierCarriesTheApplication::test_a_plain_id_is_prefixed_by_the_application
-          tests/integration/test_it_req00003_namespacing.py::TestTheReconcileIsScopedToTheApplication::test_reprojecting_one_application_never_cancels_another_slice
+          tests/integration/test_tickets.py::TestClosingATicket::test_a_failed_check_keeps_it_open
+          tests/integration/test_tickets.py::TestClosingATicket::test_the_last_check_passed_closes_it
       }
     }
 
     requirement REQ-00002-1 {
       @refines SREQ-00001-1                      // ! W-REVISION-DRIFT: the workspace declares SREQ-00001-2
-      title: The system shall update an existing work item instead of creating a second one
+      title: Brake pads thinner than two millimetres shall be changed, not adjusted
       status: draft
     }
 
     requirement REQ-00003-1 {                    // ! W-PARENT-IGNORED: its parent: field, below
       @refines SREQ-00001                        // ! E-REF-UNPINNED: a link names a revision
-      title: The system shall namespace the external identifier by application
+      title: A wheel shall run true within half a millimetre
       parent: SREQ-00001-2                       // ignored: nest it or @refines
       status: draft
     }
 
     verification VER-00004-3 {                   // ? W-VER-NO-TEST: method: test, and no tests: block
       @requirement REQ-00003-1
-      title: Unit tests cover the identifier builder
+      title: Unit tests cover the reading of the dial gauge
       method: test
     }
 
-    class Projection {
+    class Bench {
       @requirement REQ-00001-2                   // the class realises it
       @requirment REQ-00001-2                    // ! W-ANNOTATION-UNKNOWN: a typo traces nothing
       @constraint CST-00002-1                    // the rule applies here
-      + sync(app: std::string) -> Report                                      // Report is declared nowhere: a type nobody designs is text (DS-18)
+      + close(ticket: std::string) -> Receipt                                 // Receipt is declared nowhere: a type nobody designs is text (DS-18)
     }
   }
 }
 
-// --- the separate file, the normal place (R9: the package reopens) -------------
+// --- the separate file, the normal place (the package reopens) ------------------
 
-package iris {
-  module projection {
+package workshop {
+  module repairs {
     requirement REQ-00005-1 {
       @refines SREQ-00001-2
-      title: The system shall skip a card whose revision did not change
+      title: A ticket that waits for a part shall say which part and since when
       status: draft
     }
     verification VER-00006-1 {
       @requirement REQ-00005-1
-      title: Unit tests cover the skip
+      title: Unit tests cover the waiting ticket
       method: test
       tests:
-        tests/unit/projection/test_skip.py::TestSkip
+        tests/unit/repairs/test_waiting.py::TestWaiting
     }
   }
 }
 
 // --- views ----------------------------------------------------------------------
 
-diagram REQ_Tracker {
+diagram REQ_Safety {
   kind: requirement
   include: SREQ-00001-2          // the umbrella: what refines it, what verifies it, what realises it
 }
 
-diagram REQ_Iris {
+diagram REQ_Workshop {
   kind: requirement
-  include: iris@*                // every artefact of the package
+  include: workshop@*            // every artefact of the package
   show: verifications            // design left out
 }
 
-diagram CL_Projection {
+diagram CL_Bench {
   kind: class
-  include: iris@projection::Projection
+  include: workshop@repairs::Bench
   show: requirements             // the artefacts of each class, as a note
 }

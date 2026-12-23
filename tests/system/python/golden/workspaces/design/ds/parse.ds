@@ -50,9 +50,9 @@ package driftspec@ds {
         parser has lost its place the list is left out, rather than naming
         the whole language.
       rationale:
-        Owner, 2026-11-06 (DS-79): a newcomer agent wrote a design in three
-        attempts with the manual, and two of them were spent on syntax errors
-        that said what was wrong but not what was allowed.
+        DS-79: a newcomer to the language wrote a design in three attempts
+        with the manual, and two of them were spent on syntax errors that
+        said what was wrong but not what was allowed.
       tags: parse, syntax, manual
     }
 
@@ -77,8 +77,8 @@ package driftspec@ds {
         node's fields and text for whoever binds it. No class of the module depends on the model: what the tree
         means is the binder's.
       rationale:
-        Owner, 2026-11-24 (DS-366, DS-374): every module has its architecture decisions and patterns, and its rules
-        check that they hold; parse is the first level of the engine and leans on no other module.
+        DS-366, DS-374: every module has its architecture decisions and patterns, and its rules check that they
+        hold; parse is the first level of the engine and leans on no other module.
       verification VER-00193-1 {
         status: approved
         title: Integration tests confirm the design of parse depends on no part of the model, and is told when a class of parse does
@@ -99,8 +99,8 @@ package driftspec@ds {
         SyntaxError's, what the grammar takes in a parse state is the Lookahead's and reading a node of a tree is
         the TreeReader's. A function of the module would be a responsibility no class names.
       rationale:
-        Owner, 2026-11-24 (DS-374): describing a syntax error was four functions hidden in the parser's file; a
-        free function means a responsibility is missing.
+        DS-374: describing a syntax error was four functions hidden in the parser's file; a free
+        function means a responsibility is missing.
       verification VER-00194-1 {
         status: approved
         title: Integration tests confirm the design of parse holds no function of the module, and is told when one is written

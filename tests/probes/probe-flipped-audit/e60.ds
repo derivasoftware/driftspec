@@ -1,4 +1,4 @@
-// e60: rule literal that never matches (DS-213). A probe of the model audit of 2026-11 (DS-209); the `!` lines are its findings, the `?` lines its coverage.
+// e60: rule literal that never matches (DS-213). A probe (DS-209); the `!` lines are its findings, the `?` lines its coverage.
 package e60shop {
   requirement REQ-60001-1: The store shall not depend on the web
   module web {

@@ -148,44 +148,43 @@ endif()
 # through it. Pinned at v0.2.117: v0.2.115 with DS-1208's facts built once
 # (v0.2.116) and values read in place (v0.2.117); driftdomain pins what ds pins
 # (DS-1187). Since v0.2.106: the kind table, generic facts and seams; the rule
-# validator and evaluator in the core (DS-1201 T4-1, T4-2), indexing facts
-# before naming entities (DS-1210); the viewer routes (DS-496), the Delta tab's
-# mark (DS-1154) and corridor lanes clear of the boxes (DS-1112). v0.2.115 adds
-# only RELEASING.md to v0.2.114. v0.2.119 (DS-1162): the viewer's rework, its
+# validator and evaluator in the core (DS-1201), indexing facts before naming
+# entities (DS-1210); the viewer routes (DS-496), the Delta tab's mark (DS-1154)
+# and corridor lanes clear of the boxes (DS-1112). v0.2.115 adds only
+# RELEASING.md to v0.2.114. v0.2.119 (DS-1162): the viewer's rework, its
 # map-played walkthrough steps among it; pinned at the tag's commit. v0.2.120
 # (DS-1264): each scene node carries its language, an appended column. v0.2.122
 # (DS-952): the scene names the workspaces read together, and the viewer's high
 # level by workspace or by source; pinned at the tag's commit. v0.3.0:
-# v0.2.122's content under the Owner's minor step for the release he accepted
-# (DS-1226). v0.3.1 (DS-1249): the viewer's route() keeps its search in arrays
-# and a heap, the same lines; pinned at the tag's commit. v0.3.2 (DS-1273): a
-# rule or table whose where binds its ranges is decided from the where's side,
-# not by walking their product, the same findings; pinned at the tag's commit.
-# v0.3.3 (DS-1216): the viewer routes in a Worker when the page can start one,
-# the same lines; pinned at the tag's commit. v0.3.4 (DS-1279): a timeline step
-# hands out the ladder's pairs it matched, so the Delta tab matches each step
-# once; pinned at the tag's commit. v0.3.5 (DS-1280): a line's walk hands the
-# timeline its sides, built once per version; pinned at the tag's commit. v0.3.6
-# (DS-1281): a zoom frame finds once what it looked up and cuts a long label by
-# halving, the same pixels; pinned at the tag's commit. v0.3.7 (DS-1334): the
-# core places a scene that carries a placement profile from its nodes' measures,
-# the boxes still optional; ds gives both (DS-1346); pinned at the tag's commit.
-# v0.3.10: the scene carries no box, the core places every scene (DS-1348), and
-# a node's role, tags and parts (DS-1335); ds gives measures only; pinned at the
-# tag's commit. v0.3.11 (DS-1351): the page carries the placer packed; pinned at
-# the tag's commit. v0.3.12 (DS-1336): one rule language for the presentation
-# layer, read and resolved by the core; pinned at the tag's commit. v0.3.13
-# (DS-1337): the viewer's vocabularies are layers of rules, the core's by role
-# and a tool's by kind; pinned at the tag's commit. v0.3.18 (DS-1356): the epic
-# DS-1332 whole, the one painter (DS-1338), the agent's channel (DS-1339), a
-# colour no token of the palette holds a broken rule (DS-1354) and the trace
-# panel drawn by its kinds' looks (DS-1355), with the viewer packed when the
-# core compiles (DS-1357); pinned at the tag's commit. v0.4.0: v0.3.18's content
-# under the Owner's minor step for release 3 (DS-1360). v0.4.1 (DS-1369): it
-# builds on GitHub's runners, and a drawing's numbers are the same on every
-# processor; pinned at the tag's commit. v0.4.3 (DS-1371): two versions pair the
-# same whatever compiler built the core, and its texts are UTF-8 under MSVC;
-# pinned at the tag's commit.
+# v0.2.122's content under a minor step for the release (DS-1226). v0.3.1
+# (DS-1249): the viewer's route() keeps its search in arrays and a heap, the
+# same lines; pinned at the tag's commit. v0.3.2 (DS-1273): a rule or table
+# whose where binds its ranges is decided from the where's side, not by walking
+# their product, the same findings; pinned at the tag's commit. v0.3.3
+# (DS-1216): the viewer routes in a Worker when the page can start one, the same
+# lines; pinned at the tag's commit. v0.3.4 (DS-1279): a timeline step hands out
+# the ladder's pairs it matched, so the Delta tab matches each step once; pinned
+# at the tag's commit. v0.3.5 (DS-1280): a line's walk hands the timeline its
+# sides, built once per version; pinned at the tag's commit. v0.3.6 (DS-1281): a
+# zoom frame finds once what it looked up and cuts a long label by halving, the
+# same pixels; pinned at the tag's commit. v0.3.7 (DS-1334): the core places a
+# scene that carries a placement profile from its nodes' measures, the boxes
+# still optional; ds gives both (DS-1346); pinned at the tag's commit. v0.3.10:
+# the scene carries no box, the core places every scene (DS-1348), and a node's
+# role, tags and parts (DS-1335); ds gives measures only; pinned at the tag's
+# commit. v0.3.11 (DS-1351): the page carries the placer packed; pinned at the
+# tag's commit. v0.3.12 (DS-1336): one rule language for the presentation layer,
+# read and resolved by the core; pinned at the tag's commit. v0.3.13 (DS-1337):
+# the viewer's vocabularies are layers of rules, the core's by role and a tool's
+# by kind; pinned at the tag's commit. v0.3.18 (DS-1356): the epic DS-1332
+# whole, the one painter (DS-1338), the agent's channel (DS-1339), a colour no
+# token of the palette holds a broken rule (DS-1354) and the trace panel drawn
+# by its kinds' looks (DS-1355), with the viewer packed when the core compiles
+# (DS-1357); pinned at the tag's commit. v0.4.0: v0.3.18's content under a minor
+# step for release 3 (DS-1360). v0.4.1 (DS-1369): it builds on GitHub's runners,
+# and a drawing's numbers are the same on every processor; pinned at the tag's
+# commit. v0.4.3 (DS-1371): two versions pair the same whatever compiler built
+# the core, and its texts are UTF-8 under MSVC; pinned at the tag's commit.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
   b2b5d5ece485473a2611701e557908159c0ed54a)
@@ -477,7 +476,7 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 # directories whose files keep an executable each: tests/unit/drift/ds/parse,
 # where test_parser.cpp and test_queries.cpp each define their own fixture class
-# TestParser, which gtest refuses in one executable (DS-473, the Owner's choice)
+# TestParser, which gtest refuses in one executable (DS-473)
 set(driftspec_TESTS_ONE_PER_FILE ${CMAKE_SOURCE_DIR}/tests/unit/drift/ds/parse)
 function(driftspec_budgets target)
   target_include_directories(${target}

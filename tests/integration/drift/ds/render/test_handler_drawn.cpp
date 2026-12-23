@@ -12,7 +12,7 @@ namespace {
 
 using Labels = std::vector<std::string>;
 
-/// The scenario of a handler (DIA-03): its handler is a frame, and its attempt stops only where the model says it fails.
+/// The scenario of a handler: its handler is a frame, and its attempt stops only where the model says it fails.
 class TestHandlerDrawn : public ::testing::Test {
  protected:
   // the drawing of one diagram, loaded for that drawing alone as ds render loads it

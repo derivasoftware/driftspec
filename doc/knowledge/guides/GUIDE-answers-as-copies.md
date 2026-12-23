@@ -16,8 +16,8 @@ inside the engine (the checks, the drawings, the exports) and outside
 it (the command line, the Python package, the WebAssembly build, the language
 server). The model knows none of them.
 
-This guide used to say the engine answers only with copies. The Owner decided
-otherwise on 2026-12-01 (DS-735): copies are not required. Most readers only
+This guide used to say the engine answers only with copies. Copies are not
+required (DS-735): most readers only
 read, and a copy made for every answer was a fifth of a large check's work.
 
 ## What a view is, and what it may do
@@ -82,7 +82,7 @@ A question that only reads can still change what the index keeps: it may sort a
 list of names or build the tree. Nothing there holds a lock, so one thread at a
 time asks a model.
 
-Every thread driftspec starts, as of 2026-12-02 (DS-764):
+Every thread driftspec starts (DS-764):
 
 - **The command line** runs all its work on one worker thread with a large stack.
 - **`-jN`** parses files on several threads. Each gives back parsed files; none

@@ -33,7 +33,7 @@ void PackageBinder::bind(TSNode node, const BindContext& ctx) const {
   e.kind = model::Kind::Package;
   e.name = ctx.reader.fieldText(node, Field::name);
   e.scope = prefix.empty() ? scope : prefix;
-  e.id = e.scope + e.name;  // every package level adds its name with @: app, app@core, app@core@model::Entity (R4)
+  e.id = e.scope + e.name;  // every package level adds its name with @: app, app@core, app@core@model::Entity
   if (ctx.reader.fieldText(node, Field::visibility) == "-") e.fields["visibility"] = "-";
   e.location = loc;
   fields_.bind(node, ctx, e);

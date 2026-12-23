@@ -17,8 +17,8 @@ namespace {
 
 using drift::ds::model::Kind;
 
-/// What is built and shipped (DS-894 slice 4, DS-950): a deployment with its kind and version, the modules and
-/// deployments it nests, and the ones it holds from elsewhere with @contains, each one entity with one home (I2).
+/// What is built and shipped (DS-894, DS-950): a deployment with its kind and version, the modules and
+/// deployments it nests, and the ones it holds from elsewhere with @contains, each one entity with one home.
 class TestDeployments : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;
@@ -97,7 +97,7 @@ TEST_F(TestDeployments, ACapturedModuleIsHeldByTheDeploymentAndKeepsItsOneHome) 
   load(kShop);
   EXPECT_TRUE(holds("core@libcore", "core@memory"));
   EXPECT_TRUE(holds("app@tool", "core@libcore"));  // a deployment captures a deployment
-  // one entity, one parent in the tree: where it is declared (I2)
+  // one entity, one parent in the tree: where it is declared
   EXPECT_EQ(model.index().parent("core@memory"), "core");
   EXPECT_EQ(model.index().parent("core@libcore"), "core");
   EXPECT_EQ(model.index().parent("app@main"), "app");
@@ -146,7 +146,7 @@ TEST_F(TestDeployments, ADeploymentCapturesModulesAndDeploymentsAndNoClass) {
 }
 
 TEST_F(TestDeployments, OnlyADeploymentCapturesInThisSlice) {
-  // only a deployment captures in this slice (DS-950 Q5); a package's captures are DS-894 slice 5
+  // only a deployment captures (DS-950); a package's captures are DS-894's, not read yet
   load(
       "package p {\n"
       "  module a { }\n"
@@ -265,8 +265,8 @@ TEST_F(TestDeployments, ACapturePatternHoldsTheModulesAndDeploymentsItsBoxNestsA
       "}\n");
   EXPECT_TRUE(holds("app@tool", "core@memory::pool"));
   EXPECT_TRUE(holds("app@tool", "core@memory::arena"));
-  EXPECT_FALSE(holds("app@tool", "core@memory::arena::deep"));  // its direct children only (Q2)
-  EXPECT_FALSE(holds("app@tool", "core@memory::Region"));       // modules and deployments only (Q5)
+  EXPECT_FALSE(holds("app@tool", "core@memory::arena::deep"));  // its direct children only
+  EXPECT_FALSE(holds("app@tool", "core@memory::Region"));       // modules and deployments only
   EXPECT_TRUE(holds("app@tool", "core@shelf::parts"));          // a deployment's: its deployments and modules
   EXPECT_TRUE(holds("app@tool", "core@shelf::tools"));
   EXPECT_FALSE(holds("app@tool", "core@shelf"));
@@ -294,7 +294,7 @@ TEST_F(TestDeployments, APatternThatMatchesNothingIsSaid) {
 }
 
 TEST_F(TestDeployments, APathThroughTwoCapturesOfOneNameIsAmbiguous) {
-  // lib captures ds::render and core::render: lib::render::Pen is either Pen, so it names neither (review of !723)
+  // lib captures ds::render and core::render: lib::render::Pen is either Pen, so it names neither
   load(
       "package core {\n"
       "  module render {\n"

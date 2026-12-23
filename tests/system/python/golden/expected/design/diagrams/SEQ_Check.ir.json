@@ -504,7 +504,7 @@
       "order": 49,
       "refs": {
         "expands": "driftspec@ds@model::Model::indexEntity::sequence",
-        "location": "ds/model.ds:1066",
+        "location": "ds/model.ds:1065",
         "span": "50-55"
       },
       "title": "driftspec@ds@model::Model::indexEntity\nexpanded below: Model::indexEntity",
@@ -516,7 +516,7 @@
       "label": "withoutRevision()",
       "order": 50,
       "refs": {
-        "location": "ds/model.ds:1151"
+        "location": "ds/model.ds:1150"
       },
       "title": "driftspec@ds@model::ArtefactName::withoutRevision",
       "to": "driftspec@ds@model::ArtefactName|name"
@@ -551,7 +551,7 @@
       "label": "package()",
       "order": 54,
       "refs": {
-        "location": "ds/model.ds:1160"
+        "location": "ds/model.ds:1159"
       },
       "title": "driftspec@ds@model::Scope::package",
       "to": "driftspec@ds@model::Scope|scope"
@@ -571,7 +571,7 @@
       "order": 56,
       "refs": {
         "expands": "driftspec@ds@model::Model::indexEntity::sequence",
-        "location": "ds/model.ds:1067"
+        "location": "ds/model.ds:1066"
       },
       "title": "driftspec@ds@model::Model::indexEntity\nexpanded below: Model::indexEntity\nexpanded above: Model::indexEntity",
       "to": "driftspec@ds@model::Model|model"
@@ -599,7 +599,7 @@
       "order": 59,
       "refs": {
         "expands": "driftspec@ds@model::Model::reportDuplicate::sequence",
-        "location": "ds/model.ds:1075",
+        "location": "ds/model.ds:1074",
         "span": "60-62"
       },
       "title": "driftspec@ds@model::Model::reportDuplicate\nexpanded below: Model::reportDuplicate",
@@ -611,7 +611,7 @@
       "label": "nameOf(entity.kind)",
       "order": 60,
       "refs": {
-        "location": "ds/model.ds:1084"
+        "location": "ds/model.ds:1083"
       },
       "title": "driftspec@ds@model::Metamodel::nameOf",
       "to": "driftspec@ds@model::Metamodel|metamodel_"
@@ -630,7 +630,7 @@
       "label": "report(finding)",
       "order": 62,
       "refs": {
-        "location": "ds/model.ds:1086"
+        "location": "ds/model.ds:1085"
       },
       "title": "driftspec@ds@model::Model::report",
       "to": "driftspec@ds@model::Model|model"
@@ -650,7 +650,7 @@
       "order": 64,
       "refs": {
         "expands": "driftspec@ds@model::Model::indexEntity::sequence",
-        "location": "ds/model.ds:1079"
+        "location": "ds/model.ds:1078"
       },
       "title": "driftspec@ds@model::Model::indexEntity\nexpanded below: Model::indexEntity\nexpanded above: Model::indexEntity",
       "to": "driftspec@ds@model::Model|model"
@@ -711,7 +711,7 @@
       "label": "held(id)",
       "order": 70,
       "refs": {
-        "location": "ds/model.ds:1091"
+        "location": "ds/model.ds:1090"
       },
       "title": "driftspec@ds@model::Model::held",
       "to": "driftspec@ds@model::Model|model"
@@ -756,7 +756,7 @@
       "label": "relationOf(relation.kind)",
       "order": 74,
       "refs": {
-        "location": "ds/model.ds:1139"
+        "location": "ds/model.ds:1138"
       },
       "title": "driftspec@ds@model::Metamodel::relationOf",
       "to": "driftspec@ds@model::Metamodel|metamodel_"
@@ -1058,7 +1058,7 @@
       "label": "severityOf(severity)",
       "order": 105,
       "refs": {
-        "location": "ds/model.ds:1107"
+        "location": "ds/model.ds:1106"
       },
       "title": "driftspec@ds@model::Metamodel::severityOf",
       "to": "driftspec@ds@model::Metamodel|metamodel_"
@@ -1654,7 +1654,7 @@
       "kind": "lifeline",
       "label": "model: Model",
       "refs": {
-        "location": "ds/model.ds:1000"
+        "location": "ds/model.ds:999"
       },
       "title": "driftspec@ds@model::Model"
     },
@@ -2040,7 +2040,7 @@
       "kind": "lifeline",
       "label": "model_: Model",
       "refs": {
-        "location": "ds/model.ds:1000"
+        "location": "ds/model.ds:999"
       },
       "title": "driftspec@ds@model::Model"
     },

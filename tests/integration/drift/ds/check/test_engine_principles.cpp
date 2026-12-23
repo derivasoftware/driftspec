@@ -269,7 +269,7 @@ TEST_F(TestEnginePrinciples, APackerThatKnowsTheModelIsTold) {
   EXPECT_FALSE(has(rules, sceneReads));  // holding the model is not changing it
 }
 
-/// The Owner's conventions (DS-405): what a class is named says what it is, a family is reached through its
+/// The conventions of the design (DS-405): what a class is named says what it is, a family is reached through its
 /// interface, and what a class refers to is given to it when it is made. Each is told when it is broken, and only it.
 TEST_F(TestEnginePrinciples, AnInterfaceNamedOtherwiseIsTold) {
   const std::vector<std::string> rules = broken({{"ds/check.ds", "  module check {",
@@ -427,7 +427,7 @@ TEST_F(TestEnginePrinciples, ADrawingThatPlacesIsTold) {
   EXPECT_FALSE(has(placement, drawingsPlace));
 }
 
-// MET-06 (DS-633): the rules that keep the layers apart and the query from the renderer and its filters answer to
+// DS-633: the rules that keep the layers apart and the query from the renderer and its filters answer to
 // principles of their own, and are told when the design breaks them
 TEST_F(TestEnginePrinciples, ALayerThatKnowsAnotherOrASceneThatNamesOneIsTold) {
   const std::vector<std::string> layer =

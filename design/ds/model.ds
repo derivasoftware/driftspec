@@ -47,7 +47,7 @@ module ds {
       Every other kind's children are found by their names. The relations the checker makes from what is written,
       and no file writes, are derived: calls, expands-to, couples-transient, couples-structural, sends, on and does.
       The metamodel says both once, KindSpec's ordered and RelationSpec's derived, and every reader takes them there.
-    rationale: Owner, 2026-12-11 (DS-1035, decision 3 of driftcore-delta-roadmap.md): the shape of containment and the derived relations are data the language declares. The POC paired 315 steps wrongly in 39 MRs by their positional ids, and one edited message changes five relations of which only one is written. DS-1058 revises REQ-01308-1, where a frame's children were found by name: a frame is sequenced, its messages and frames in sequence order, as driftdomain's facts say (code-f3, 2026-12-10, from driftdomain !56's review).
+    rationale: DS-1035: the shape of containment and the derived relations are data the language declares. A trial paired 315 steps wrongly in 39 MRs by their positional ids, and one edited message changes five relations of which only one is written. DS-1058 revises REQ-01308-1, where a frame's children were found by name: a frame is sequenced, its messages and frames in sequence order, as driftdomain's facts say.
     tags: metamodel, facts, delta
     verification VER-01308-2 {
       status: draft
@@ -59,19 +59,19 @@ module ds {
     }
   }
 
-  requirement REQ-00264-1 {
-    status: approved
+  requirement REQ-00264-2 {
+    status: draft
     @refines REQ-00066-2
     title: The metamodel shall say what each kind is part of, in one of five categories, and the export, the manual, the scene and the editor shall read it there
     text:
-      Each kind of the language is part of one category, the Owner's five: structure (package, module,
+      Each kind of the language is part of one category, one of five: structure (package, module,
       interface, operation, class, enum, function, method, attribute, operator), artefact (requirement,
       verification, constraint, usecase, outcome), behaviour (sequence, message, frame, view), logic (rule,
       definition, state) and view (diagram, and a walkthrough's step). The metamodel says it once, KindSpec's category; the export writes
       it with each kind, as ds manual <kind> --json does, and the scene carries each kind's category for the
       viewer to group by, its perspectives drawing what they drew. A door keeps no table of kinds of its own:
       the editor finds what a line is written in whatever its kind, and draws an artefact as a requirement.
-    rationale: Owner, 2026-11-25 (DS-427: the five categories, logic its own as the manual's perspectives have it); code-62, 2026-11-25 (D1 operator and outcome join, D2 the innermost entity whatever its kind, D3 the scene's layers keep what they draw).
+    rationale: DS-427: the five categories, logic its own as the manual's perspectives have it; operator and outcome join them, a line finds the innermost entity whatever its kind, and the scene's layers keep what they draw.
     tags: metamodel, editor, viewer
     verification VER-00284-1 {
       status: approved
@@ -86,7 +86,7 @@ module ds {
   module model {
     @requirement REQ-00175-1                 // every operation of the model is a member of a class (DS-365)
 
-    // the other checks name their subject too (DS-478, phase b of DS-426): a verification of its own, beside the
+    // the other checks name their subject too (DS-478, DS-426): a verification of its own, beside the
     // approved one, so REQ-00240-1's text is not touched
     verification VER-00267-1 {
       @requirement REQ-00240-1
@@ -110,7 +110,7 @@ module ds {
         it binds. A finding about a file or a word (it does not parse, it is not UTF-8, an annotation no one knows)
         names none. The message is unchanged. The report and the export write the subject only when there is one.
       rationale:
-        Owner, 2026-11-25 (DS-426, from DS-421): the live viewer attached a rule's problems by place and by message
+        DS-426, from DS-421: the live viewer attached a rule's problems by place and by message
         prefix; a subject lets every door do it by identity. The rule pipeline says it first; the other checks follow
         with the service layer (DS-406).
       verification VER-00262-1 {
@@ -134,7 +134,7 @@ module ds {
         Asked for an identity, the model answers with the entity it keeps under that identity, the same entity and not
         a copy, or with none when it keeps none. An entity declared a moment before is found at once.
       rationale:
-        Owner, 2026-11-30 (DS-703, PERF-0.3): the lookup by identity was a walk of an ordered map, ten per cent of a
+        DS-703: the lookup by identity was a walk of an ordered map, ten per cent of a
         check on a large workspace; a lookup of the map's own keys answers it, and the answer must be the same.
       verification VER-00420-1 {
         status: approved
@@ -195,7 +195,7 @@ module ds {
         whatever the model keeps to find them faster. Every export, finding list and query that walks the entities
         inherits that order.
       rationale:
-        Owner, 2026-11-30 (DS-703): a faster lookup must keep every output's order exactly; the ordered map stays the
+        DS-703: a faster lookup must keep every output's order exactly; the ordered map stays the
         one store and the lookup only answers which entity has an identity.
     }
 
@@ -208,7 +208,7 @@ module ds {
         tests/integration/drift/ds/model/test_model_by_identity.cpp::TestModelByIdentity.EntitiesAreReadInTheOrderOfTheirIdentities
     }
 
-    // DS-726 (STORE phase 3, consolidated): what the model is handed, it keeps
+    // DS-726: what the model is handed, it keeps
     requirement REQ-00380-1 {
       tags: model, memory
       status: approved
@@ -219,9 +219,9 @@ module ds {
         very value in the model, with no copy of its identity, its fields or its location. A caller that keeps its own
         value hands the model a copy, as before. What the model holds is the same either way.
       rationale:
-        STORE phase 3 (PHASE3-BIND-LINK.md): every relation written as a temporary and every entity its binder gave up
+        DS-726: every relation written as a temporary and every entity its binder gave up
         was copied into the model and then dropped. Handed over, a check on a large workspace makes fewer allocations
-        with the same outputs (the identity gate).
+        with the same outputs.
       verification VER-00440-1 {
         status: approved
         title: Integration tests count the allocations of relating and declaring a thousand values handed over and given as copies, and confirm a value handed over is kept without the copy's
@@ -241,8 +241,8 @@ module ds {
       text:
         An entity is a member of the scope it stands in, declared or only expected, and of no other.
       rationale:
-        The resolver and the checks ask this by name, with no pass over the model (DS-171, DS-336); phase 3 keeps the
-        answers on names stored once (DS-764, CST-00730-1), and they stay those of a pass over the entities.
+        The resolver and the checks ask this by name, with no pass over the model (DS-171, DS-336); the answers are
+        kept on names stored once (DS-764, CST-00730-1), and they stay those of a pass over the entities.
       verification VER-00730-1 {
         status: approved
         title: Integration tests confirm it against a pass over the entities, on DriftSpec's design, every example and every corpus, bound and checked, and after a change
@@ -262,8 +262,8 @@ module ds {
         When several are declared, it is the one with the highest revision number: REQ-00001-10 over REQ-00001-9. The
         same number written twice is told by text. Nothing declared answers with nothing.
       rationale:
-        The resolver and the checks ask this by name, with no pass over the model (DS-171, DS-336); phase 3 keeps the
-        answers on names stored once (DS-764, CST-00730-1), and they stay those of a pass over the entities.
+        The resolver and the checks ask this by name, with no pass over the model (DS-171, DS-336); the answers are
+        kept on names stored once (DS-764, CST-00730-1), and they stay those of a pass over the entities.
         Revision 2 (DS-972): the highest by number, not the last as text orders them, as driftdomain reads a revision;
         by text REQ-00001-9 came after REQ-00001-10.
       verification VER-00731-2 {
@@ -286,8 +286,8 @@ module ds {
       text:
         One only expected is not counted, and neither is an entity of another kind.
       rationale:
-        The resolver and the checks ask this by name, with no pass over the model (DS-171, DS-336); phase 3 keeps the
-        answers on names stored once (DS-764, CST-00730-1), and they stay those of a pass over the entities.
+        The resolver and the checks ask this by name, with no pass over the model (DS-171, DS-336); the answers are
+        kept on names stored once (DS-764, CST-00730-1), and they stay those of a pass over the entities.
       verification VER-00732-1 {
         status: approved
         title: Integration tests confirm it against a pass over the entities, on DriftSpec's design, every example and every corpus, bound and checked, and after a change
@@ -306,8 +306,8 @@ module ds {
       text:
         Nothing of its expectation remains: not the scope it was expected in, when the declaration stands in another.
       rationale:
-        The resolver and the checks ask this by name, with no pass over the model (DS-171, DS-336); phase 3 keeps the
-        answers on names stored once (DS-764, CST-00730-1), and they stay those of a pass over the entities.
+        The resolver and the checks ask this by name, with no pass over the model (DS-171, DS-336); the answers are
+        kept on names stored once (DS-764, CST-00730-1), and they stay those of a pass over the entities.
       verification VER-00733-1 {
         status: approved
         title: Integration tests confirm it against a pass over the entities, on DriftSpec's design, every example and every corpus, bound and checked, and after a change
@@ -600,7 +600,7 @@ module ds {
     class SequenceTree {
       @requirement REQ-00065-1
       @requirement REQ-00810-1
-      @requirement REQ-00049-4
+      @requirement REQ-00049-5
       - refs model_: Model
       - messages_: std::vector<std::string>
       - frames_: std::vector<std::string>
@@ -654,7 +654,7 @@ module ds {
     verification VER-00121-2 {
       status: approved
       @requirement REQ-00065-1
-      @requirement REQ-00049-4
+      @requirement REQ-00049-5
       title: Integration tests read one behaviour's tree the same for every reader: messages in the order written, the frame around each step, where a frame opens, an alt's sides and what each names
       method: test
       tests:
@@ -694,9 +694,9 @@ module ds {
       + identity: bool                       // it holds an entity's identity, which a rename carries along (DS-346)
     }
 
-    // what a kind is part of: the Owner's five (DS-427), read by every door instead of a table of kinds of its own
+    // what a kind is part of: one of five (DS-427), read by every door instead of a table of kinds of its own
     enum Category {
-      @requirement REQ-00264-1
+      @requirement REQ-00264-2
       structure, artefact, behaviour, logic, view
     }
 
@@ -738,7 +738,7 @@ module ds {
         finding, and when it ran, leaves no trace in the order: steps can be split, added or scheduled otherwise and
         every output reads the same.
       rationale:
-        Owner, 2026-11-24 (DS-382): splitting one step into five reordered the coverage, which no sort ever ordered,
+        DS-382: splitting one step into five reordered the coverage, which no sort ever ordered,
         and could reorder two findings on one line; the order of the output should follow the design, not the engine.
       verification VER-00213-1 {
         status: approved
@@ -762,10 +762,10 @@ module ds {
         declaration that writes its fields is, else where the first file by path declares it. The drawings, the export
         and the answers read the model in that order, so renaming a file changes no output but the name it carries.
       rationale:
-        Owner, 2026-12-10 (DS-349): measured on design and a lesson read with their files in reverse, 108 of 237 and 36
+        DS-349: measured on design and a lesson read with their files in reverse, 108 of 237 and 36
         of 92 outputs differed. The linker and the derivations add most relations after binding, in the order of the
         files, and that order fed the drawings' layout and the export. driftcore's delta needs the same model to give
-        the same facts, or every renamed file reads as a change. One-time cost accepted by the Owner: 1,545 outputs, as the identity gate counts them.
+        the same facts, or every renamed file reads as a change. It cost once: 1,545 outputs changed, as the identity gate counts them.
       verification VER-01451-1 {
         status: draft
         title: Integration tests confirm a workspace read with its files in the other order writes the same export and draws the same diagram, and a reopened module is where its language is said
@@ -790,7 +790,7 @@ module ds {
         a code as text or a severity by hand, and a code the catalogue does not hold is no Code, so it does not
         compile. Outside the model, nothing reads a code's row.
       rationale:
-        Owner, 2026-11-24 (DS-378, DS-379): seventy sites wrote the code and the severity as two strings, and agreed
+        DS-378, DS-379: seventy sites wrote the code and the severity as two strings, and agreed
         with the catalogue only by discipline; the catalogue was read for coverage alone.
       verification VER-00210-1 {
         status: approved
@@ -817,7 +817,7 @@ module ds {
         what is kept apart, and the exports, the formats and the manual print the name. A report carries the table it
         was built in, so a format asks it without the metamodel. A new severity is one value and one row.
       rationale:
-        Owner, 2026-11-24 (DS-379): a severity read as a string was compared by its spelling in each reader; asked as
+        DS-379: a severity read as a string was compared by its spelling in each reader; asked as
         a row, a reader never names one, and a severity added later reaches each of them.
       verification VER-00211-1 {
         status: approved
@@ -894,7 +894,7 @@ module ds {
         behaviour is the Paths', an identity's form is the Identity's and the language is the Metamodel's. A
         function of the module would be a responsibility no class names.
       rationale:
-        Owner, 2026-11-24 (DS-339, DS-365): every module has its architecture decisions and patterns, and its rules
+        DS-339, DS-365: every module has its architecture decisions and patterns, and its rules
         check that they hold; a free function means a responsibility is missing.
       verification VER-00192-1 {
         status: approved
@@ -923,7 +923,7 @@ module ds {
         metamodel's own builders when it is made, once where the engine starts, and read from then on through its
         questions. What builds them belongs to the metamodel and nothing outside the model calls it.
       rationale:
-        Owner, 2026-11-24 (DS-339, DS-365): the language is declared once (DS-341); a metamodel that others could
+        DS-339, DS-365: the language is declared once (DS-341); a metamodel that others could
         build or change would no longer be the one every reader is handed.
       verification VER-00190-1 {
         status: approved
@@ -995,7 +995,7 @@ module ds {
       @requirement REQ-00174-1
       @requirement REQ-00066-2
       @requirement REQ-00079-2
-      @requirement REQ-01603-1      // the deployment's kind, a closed list (DS-950 Q4)
+      @requirement REQ-01603-1      // the deployment's kind, a closed list (DS-950)
       - owns many names_: std::vector<std::string>                          // each kind's name, by its place in Kind
       - owns forms_: std::map<Kind, std::pair<std::string, std::string>>   // how each kind is written, and its example
       - owns many kinds_: std::vector<KindSpec>
@@ -1047,14 +1047,14 @@ module ds {
       + syntaxOf(kind: Kind) -> std::string
       + exampleOf(kind: Kind) -> std::string
       + nameOf(kind: Kind) -> std::string                           // read from names_, never built per call
-      + static categoryOf(kind: Kind) -> Category {                 // the Owner's table, the one place that says it (DS-427)
-        @requirement REQ-00264-1
+      + static categoryOf(kind: Kind) -> Category {                 // the table, the one place that says it (DS-427)
+        @requirement REQ-00264-2
       }
       + static keepsOrder(kind: Kind) -> bool {                     // a sequence's and a frame's messages and frames, a walkthrough's steps (DS-1035, DS-1058)
         @requirement REQ-01308-2
       }
       + static categoryName(category: Category) -> std::string {    // structure, artefact, behaviour, logic, view
-        @requirement REQ-00264-1
+        @requirement REQ-00264-2
       }
       + isArtefact(kind: Kind) -> bool {
         @requirement REQ-00043-1
@@ -1156,12 +1156,11 @@ module ds {
         kind, a code, the commands, the annotations or the codes, and nothing
         for a topic it does not know.
       rationale:
-        Owner, 2026-11-06 (DS-79): as argos embeds its body of knowledge, ds
-        embeds its manual; generated from the metamodel and tested against
+        DS-79: ds embeds its manual, so it is at hand wherever ds is; generated from the metamodel and tested against
         the engine, it is the one place the language is described.
         Revision 2: the language's tables are the metamodel's and the commands
         and the pages are the manual's, a class that reads the metamodel
-        (Owner, 2026-11-23, DS-340 to DS-342).
+        (DS-340 to DS-342).
       tags: manual, metamodel, language
     }
 
@@ -1175,7 +1174,7 @@ module ds {
         as version, beside format, the shape of the exported document, so a reader can tell a
         document it does not know.
       rationale:
-        Owner, 2026-11-18 (DS-278), audit for the first release: a tool with users says which
+        DS-278: a tool with users says which
         version answered, and a document read by another tool says what shape it has.
       tags: cli, export, release
     }
@@ -1202,12 +1201,12 @@ module ds {
         workspace of its own that checks clean, or, marked ds wrong, one with the finding it is
         there to show.
       rationale:
-        Owner, 2026-11-17 (DS-272): one source for the manual in both places. The prose is
+        DS-272: one source for the manual in both places. The prose is
         Markdown; what the engine uses to work stays in the engine, the kinds and the codes in
         the metamodel and the commands in the manual, and their pages are generated. Four
         articles by perspective and one on using the tool, in the style of PlantUML's site.
         Revision 2: the commands are the manual's, a class of its own that reads the metamodel
-        (Owner, 2026-11-23, DS-342).
+        (DS-342).
       tags: manual, guides
       verification VER-00831-1 {
         status: approved
@@ -1243,14 +1242,14 @@ module ds {
         tests/integration/drift/ds/model/test_manual.cpp::TestManual.EveryTopicHasAPageAndAnUnknownOneHasNone
     }
 
-    verification VER-00355-1 {
-      status: approved
+    verification VER-00355-2 {
+      status: draft
       @requirement REQ-00079-2
       title: Integration tests confirm every form a code's hint teaches parses when written out, and every code the documents name is in the catalogue
       text:
         A hint that teaches a form teaches one the grammar parses: W-RULE-NO-CLAIM taught holds:
-        and W-WALK-EMPTY a step on one line, and neither parsed (DS-621, audit A8: SIN-04, DOC-02).
-        The README, CONTRIBUTING and the pages under doc/ name no code the catalogue lacks (MET-12).
+        and W-WALK-EMPTY a step on one line, and neither parsed (DS-621).
+        The README, CONTRIBUTING and the pages under doc/ name no code the catalogue lacks.
       method: test
       tests:
         tests/integration/drift/ds/model/test_manual.cpp::TestManual.EveryFormAHintTeachesParses
@@ -1414,7 +1413,7 @@ module ds {
       + owns location: driftcore@drift@core::finding::Location
     }
 
-    dataclass Entity {                       // one declared (or expected, R6) entity of the workspace
+    dataclass Entity {                       // one declared (or expected) entity of the workspace
       @requirement REQ-00001-1
       + kind: Kind
       + id: std::string
@@ -1494,7 +1493,7 @@ module ds {
       bok: BOK-00003-1
       title: The model's index by name shall keep each name once, however many entities, scopes, artefacts and packages share it
       rationale:
-        Three maps of string sets copied an identity, its scope and its package at every declaration (STORE phase 3, DS-764).
+        Three maps of string sets copied an identity, its scope and its package at every declaration (DS-764).
     }
 
     verification VER-00734-1 {
@@ -1535,7 +1534,7 @@ module ds {
         A question to the index may put a list of names in order, or build the tree, and neither holds a lock. Whoever
         shares a model between threads makes them take turns. -jN parses files on several threads and shares no model.
       rationale:
-        The review of DS-764 (w2:pC): a comment said it, and -jN makes it easy to forget. A lock would be paid by every
+        DS-764: only a comment said it, and -jN makes it easy to forget. A lock would be paid by every
         question of a check, which one thread makes.
     }
 
@@ -1628,13 +1627,13 @@ module ds {
       title: The model's relations shall be read only through its index, which answers in the order the model states, with copies or with read-only views, holds no fact of its own and never lags a change of the model
       rationale:
         The model knows none of its readers, so it gives every one the same contract and no exception
-        (Owner, 2026-11-12: a rule with exceptions is no rule). The list it keeps is private: only the index
+        (a rule with exceptions is no rule). The list it keeps is private: only the index
         reads it, and what the index hands out cannot change it. The index is a way into the model, not a second
         model (DS-171): without it the model says the same, slower; an answer in another order would change what
         every drawing and export writes; and an index built apart would be stale halfway through a check, which
         changes the model as it goes. So only declare, relate and rename change it, and the visibility of the
         language says who may read the list: a behaviour outside the model that reaches it is W-NOT-VISIBLE.
-        Revision 3 (Owner, 2026-12-01, DS-735): copies are not required; the index may hand a read-only view, whose
+        Revision 3 (DS-735): copies are not required; the index may hand a read-only view, whose
         lifetime CST-00030-1 bounds. Revises CST-00008-2, whose title said the index answers with copies.
     }
 
@@ -1651,7 +1650,7 @@ module ds {
         model is still being made, a view handed to a walk is valid while the walk lasts, and the walk changes
         nothing in the model. A reader that keeps something beyond that, or changes it, makes its own copy.
       rationale:
-        The Owner, 2026-12-01 (DS-735): no special interest in copies; the engine may answer with read-only views
+        DS-735: nothing needs a copy as such, so the engine may answer with read-only views
         into its model. The rule that makes that safe is when a view stops being good, said once for every reader:
         the model changes only by declare, relate and rename, and a workspace's model only by its loads.
     }

@@ -10,7 +10,7 @@ namespace drift {
 namespace ds {
 namespace check {
 
-/// How DriftSpec resolves a written name in a scope, lent to the core's rule engine (DS-1201 T4-0): its resolver's.
+/// How DriftSpec resolves a written name in a scope, lent to the core's rule engine (DS-1201): its resolver's.
 class DsNames : public drift::core::rules::INames {
  public:
   explicit DsNames(const Resolver& resolver) : resolver_(resolver) {}

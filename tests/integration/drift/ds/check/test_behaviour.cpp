@@ -57,7 +57,7 @@ TEST_F(TestBehaviour, TheOracleFindings) {
 TEST_F(TestBehaviour, ABehaviourIsIdentifiedByItsSubject) {
   ASSERT_NE(model.find("ds@ds::Checker::run::sequence"), nullptr);
   ASSERT_NE(model.find("ds@ds::Checker::resolveReference::sequence/duplicate-identity"), nullptr);
-  // written in module scenarios, identified by its subject (B2): scenarios may live anywhere
+  // written in module scenarios, identified by its subject: scenarios may live anywhere
   ASSERT_NE(model.find("ds@ds::Checker::resolveReference::sequence/timeout"), nullptr);
   EXPECT_EQ(model.find("ds@scenarios::ds::Checker::resolveReference::sequence/timeout"), nullptr);
   EXPECT_NE(relation("calls", "ds@ds::Checker::resolveReference::sequence/timeout::m0", "ds@ds::Checker::resolve"), nullptr);

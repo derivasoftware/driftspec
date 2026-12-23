@@ -12,7 +12,7 @@ namespace drift {
 namespace ds {
 namespace api {
 
-/// Which syntax errors only echo a misspelt opener (DS-875, NEW-25), such as `clas Shelf {`: the parser never saw its
+/// Which syntax errors only echo a misspelt opener (DS-875), such as `clas Shelf {`: the parser never saw its
 /// block, so until the block around it closes it reads lines in the wrong place. Read from the opener's own error, as
 /// the parser words it (the quoted text, the place, "; it takes ..."), and from the file's text.
 class EchoOfAMisspelling {

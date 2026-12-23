@@ -354,7 +354,7 @@ class TestNames:
 
 
 class TestReceivers:
-    """Who a message can go to is asked only inside a sequence (DS-847, the review of !561): the walk up stops at the
+    """Who a message can go to is asked only inside a sequence (DS-847): the walk up stops at the
     first block around the line, and a state machine written after a sequence is not that sequence."""
 
     TEXT = (

@@ -9,7 +9,7 @@
 
 namespace {
 
-/// Where DriftSpec read an entity, as the facts place it (DS-1201 T4-0).
+/// Where DriftSpec read an entity, as the facts place it (DS-1201).
 class TestDsPlaces : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;

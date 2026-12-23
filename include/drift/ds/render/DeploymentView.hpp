@@ -15,12 +15,12 @@ namespace drift {
 namespace ds {
 namespace render {
 
-/// A deployment diagram (kind: deployment; DS-894 slice 4, DS-950 Q1): the deployments it includes drawn as
+/// A deployment diagram (kind: deployment; DS-894, DS-950): the deployments it includes drawn as
 /// containers, each holding the modules and deployments it nests or captures. A box held by several containers the
-/// drawing shows is drawn in each (I2); a copy outside its home is named by the path of its capture, drawn with a
-/// dashed outline, and its home's path is its hover (Q7). The modules' relations are lifted onto the modules, each
+/// drawing shows is drawn in each; a copy outside its home is named by the path of its capture, drawn with a
+/// dashed outline, and its home's path is its hover. The modules' relations are lifted onto the modules, each
 /// keeping its kind, and drawn once: between the copies a deployment holds together, else from the copy in the box's
-/// home (§2.1).
+/// home.
 class DeploymentView : public IProjector {
  public:
   explicit DeploymentView(const model::Model& model) : model_(model) {}
@@ -38,8 +38,8 @@ class DeploymentView : public IProjector {
              std::set<std::string>& visiting, drift::core::render::IrDocument& out) const;
   /// The module drawn that holds `id` in the model's tree, its home's; "" when none is drawn.
   std::string moduleOf(const std::string& id) const;
-  /// The two copies a relation between modules `a` and `b` is drawn between (§2.1): the ones a deployment drawn holds
-  /// together, else any; of several, the ones in the ends' homes. Empty when that still leaves several (Q7).
+  /// The two copies a relation between modules `a` and `b` is drawn between: the ones a deployment drawn holds
+  /// together, else any; of several, the ones in the ends' homes. Empty when that still leaves several.
   std::pair<std::string, std::string> ends(const std::string& a, const std::string& b) const;
 
   const model::Model& model_;

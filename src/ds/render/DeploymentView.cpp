@@ -41,7 +41,7 @@ drift::core::render::IrDocument DeploymentView::project(const std::vector<std::s
     std::set<std::string> visiting;
     place(d, d, "", d, visiting, out);
   }
-  // the modules' relations, lifted onto the modules drawn, each kind kept and drawn once (§2.1)
+  // the modules' relations, lifted onto the modules drawn, each kind kept and drawn once
   std::set<std::string> drawn;
   model_.index().visitAll([&](const model::Relation& r) {
     if (!query::ClassBoxes::drawnAsEdge(r.kind)) return;
@@ -69,7 +69,7 @@ void DeploymentView::place(const std::string& deployment, const std::string& nod
   const std::string kind = d->field("kind");
   container.label = kind.empty() ? d->name : d->name + " \xC2\xAB" + kind + "\xC2\xBB";
   container.parent = parent;
-  if (node != deployment) {  // a copy outside its home: dashed, its home's path on hover (Q7)
+  if (node != deployment) {  // a copy outside its home: dashed, its home's path on hover
     container.refs["home"] = deployment;
     container.title = deployment;
   }
@@ -122,7 +122,7 @@ std::pair<std::string, std::string> DeploymentView::ends(const std::string& a, c
       if (topOf_[ca] == topOf_[cb]) together.push_back({ca, cb});
     }
   if (!together.empty()) pairs = together;
-  // several: the relation comes out of the box's home, and reaches the other end's home (§2.1)
+  // several: the relation comes out of the box's home, and reaches the other end's home
   const auto keep = [&](bool first, const std::string& home) {
     if (pairs.size() < 2) return;
     std::vector<std::pair<std::string, std::string>> kept;
@@ -132,7 +132,7 @@ std::pair<std::string, std::string> DeploymentView::ends(const std::string& a, c
   };
   keep(true, a);
   keep(false, b);
-  // still several, none of them the home: §2.1 does not choose, and no copy is drawn as the one (DS-950 Q7, §7.7 open)
+  // still several, none of them the home: nothing chooses between them, and no copy is drawn as the one (DS-950)
   if (pairs.size() != 1) return {"", ""};
   return pairs.front();
 }

@@ -34,7 +34,7 @@ std::string SyntaxHint::forLine(const std::string& written, const std::string& w
   const bool ruled =
       startsWith(written, "for ") || startsWith(written, "holds ") || startsWith(written, "never ") || startsWith(written, "where ");
   if (startsWith(written, "import ")) return "; there is no import: write a name of another package whole, as shop@store::Cart";
-  // only a line that opens a block is shown a whole file: a stray } or a lone word is not (review of !563)
+  // only a line that opens a block is shown a whole file: a stray } or a lone word is not
   if (where.find("at the top of the file") != std::string::npos && !startsWith(written, "package ") && !startsWith(written, "diagram ") &&
       !startsWith(written, "}") && written.find('{') != std::string::npos)
     return "; a file holds packages and diagrams: package shop { module store { class Cart { } } }";
@@ -75,7 +75,7 @@ std::optional<Inside> SyntaxHint::insideTheBlock(const std::string& text, int li
 std::string SyntaxHint::of(const std::string& text, int line, const std::string& where) {
   const std::string written = lineOf(text, line);
   std::string hint = forLine(written, where);
-  // a block that opens on the line, then a line it cannot take: the parser stops at the block's brace (M39)
+  // a block that opens on the line, then a line it cannot take: the parser stops at the block's brace
   if (hint.empty() && !written.empty() && written.back() == '{') {
     const std::string next = lineOf(text, line + 1);
     if (!next.empty() && (hint = forLine(next, "")).size() > 0) hint = "; on line " + std::to_string(line + 1) + hint.substr(1);

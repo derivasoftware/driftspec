@@ -122,7 +122,7 @@ TEST_F(TestQualification, EveryIncoherenceIsAFindingAtItsLocation) {
   EXPECT_TRUE(bound);
 }
 
-// SREQ-00003-2: artefacts linked to the design by revision, boxes and classes alike
+// SREQ-00003-3: artefacts linked to the design by revision, boxes and classes alike
 // DS-120: ds check --json prints the one shape of a check, the one driftspec.check returns
 TEST_F(TestQualification, TheCheckJsonSaysTheFindingsAndTheCounts) {
   const Outcome check = ds("check --json " + examples("artefacts"));
@@ -305,7 +305,7 @@ TEST_F(TestQualification, ArtefactsAreLinkedByRevision) {
   for (const auto& r : exported["relations"]) {
     refines |= r["kind"] == "refines" && r["from"] == "REQ-00001-2" && r["to"] == "SREQ-00001-2";
     verifies |= r["kind"] == "verifies" && r["from"] == "VER-00001-3" && r["to"] == "REQ-00001-2";
-    realises |= r["kind"] == "satisfies" && r["from"] == "iris@projection::Projection" && r["to"] == "REQ-00001-2";
+    realises |= r["kind"] == "satisfies" && r["from"] == "workshop@repairs::Bench" && r["to"] == "REQ-00001-2";
   }
   EXPECT_TRUE(refines);
   EXPECT_TRUE(verifies);
@@ -388,7 +388,7 @@ TEST_F(TestQualification, TheViewerIsOnePageWithTheWholeModelInside) {
   ASSERT_NE(at, std::string::npos);  // the scene travels packed inside the page
   EXPECT_GT(run.out.find('\'', at + 14), at + 100);
   // the whole viewer costs less than the scene unpacked plus its code: 120 KiB since driftcore v0.3.17 grew the viewer
-  // (DS-1356, the Owner; 112 KiB after the high level's perspectives, DS-952). The core's placer travels packed beside the
+  // (DS-1356; 112 KiB after the high level's perspectives, DS-952). The core's placer travels packed beside the
   // scene, a resource of its own, not the viewer's code: it is not counted there, and it is bounded on its own, 96 KiB
   // (REQ-00075-9, DS-1351)
   const auto placerAt = run.out.find("const PLACER='");
@@ -451,7 +451,7 @@ TEST_F(TestQualification, TheViewerOpensFramedOnTheDiagramNamed) {
 }
 
 // SREQ-00008-1: the grammar and its queries, for editors
-// FUN-13, SIN-18 (DS-618): an editor folds every block the grammar writes between braces and colours every word it
+// DS-618: an editor folds every block the grammar writes between braces and colours every word it
 // reserves. Read from the grammar itself, so a block or a keyword added to it is told here, not found later in an editor.
 TEST_F(TestQualification, EveryBlockOfTheGrammarFoldsAndEveryWordItReservesIsHighlighted) {
   std::ifstream in(std::string(DRIFTSPEC_SOURCE_DIR) + "/grammar/src/grammar.json");
@@ -511,7 +511,7 @@ TEST_F(TestQualification, TheGrammarShipsWithQueriesThatNameItsNodes) {
   }
 }
 
-// SREQ-00009-2: the static metamodel, with what is derived derived
+// SREQ-00009-3: the static metamodel, with what is derived derived
 TEST_F(TestQualification, TheStaticMetamodelIsModelledAndClassifiedByDerivation) {
   const auto exported = nlohmann::json::parse(ds("export " + examples("static")).out);
   std::map<std::string, nlohmann::json> by;
@@ -544,7 +544,7 @@ TEST_F(TestQualification, TheStaticMetamodelIsModelledAndClassifiedByDerivation)
 TEST_F(TestQualification, EveryKindOfDiagramIsAViewOfTheModel) {
   const auto cl = nlohmann::json::parse(ds("render " + examples("static") + " CL_Model -f ir").out);
   EXPECT_EQ(cl["nodes"][0]["kind"], "container");
-  const auto req = nlohmann::json::parse(ds("render " + examples("artefacts") + " REQ_Tracker -f ir").out);
+  const auto req = nlohmann::json::parse(ds("render " + examples("artefacts") + " REQ_Safety -f ir").out);
   bool requirement = false;
   for (const auto& n : req["nodes"]) requirement |= n["classifier"] == "requirement";
   EXPECT_TRUE(requirement);
@@ -590,7 +590,7 @@ TEST_F(TestQualification, InputThatCannotBeReadIsBadUsageAndDeepNestingIsRead) {
   if (!std::ifstream(tmp + "/unreadable/a.ds").good()) {
     EXPECT_EQ(ds("check " + tmp + "/unreadable").code, 2);
   }
-  // 400 blocks, the package and 399 requirements, are read; one more is refused (the Owner, 2026-12-04: it was 3,000,
+  // 400 blocks, the package and 399 requirements, are read; one more is refused (it was 3,000,
   // which crashed on a 1 MB stack and under the sanitizers)
   const auto write = [&tmp](int requirements) {
     std::ofstream deep(tmp + "/deep/a.ds");
@@ -609,14 +609,14 @@ TEST_F(TestQualification, InputThatCannotBeReadIsBadUsageAndDeepNestingIsRead) {
 
 // SREQ-00011-1: an identity the model does not declare is no empty answer: it fails, and names what was meant
 TEST_F(TestQualification, AnIdentityTheModelDoesNotDeclareIsAnError) {
-  const Outcome unknown = ds("query " + examples("artefacts") + " relations Projection");
+  const Outcome unknown = ds("query " + examples("artefacts") + " relations Bench");
   EXPECT_EQ(unknown.code, 1);
   EXPECT_EQ(ds("query " + examples("artefacts") + " relations").code, 1);  // the identity is not optional
-  const Outcome hint = ds("query " + examples("artefacts") + " relations Projection --json");
+  const Outcome hint = ds("query " + examples("artefacts") + " relations Bench --json");
   const auto answer = nlohmann::json::parse(hint.out);
   ASSERT_EQ(answer.size(), 1u);
   EXPECT_EQ(answer[0]["kind"], "error");
-  EXPECT_NE(answer[0]["detail"].get<std::string>().find("iris@projection::Projection"), std::string::npos);
+  EXPECT_NE(answer[0]["detail"].get<std::string>().find("workshop@repairs::Bench"), std::string::npos);
   EXPECT_EQ(nlohmann::json::parse(ds("query " + examples("artefacts") + " weather --json").out)[0]["kind"], "error");
 }
 
@@ -648,7 +648,7 @@ TEST_F(TestQualification, TheToolCarriesItsManual) {
 TEST_F(TestQualification, AQuestionAboutTheModelIsAnsweredByIdentity) {
   const Outcome diagrams = ds("query " + examples("artefacts") + " diagrams");
   EXPECT_EQ(diagrams.code, 0);
-  EXPECT_NE(diagrams.out.find("diagram  REQ_Tracker  requirement"), std::string::npos);
+  EXPECT_NE(diagrams.out.find("diagram  REQ_Safety  requirement"), std::string::npos);
   const Outcome relations = ds("query " + examples("artefacts") + " relations SREQ-00001-2 --json");
   bool refinedBy = false;
   for (const auto& a : nlohmann::json::parse(relations.out)) refinedBy |= a["kind"] == "refines" && a["detail"] == "<-";
@@ -666,11 +666,11 @@ TEST_F(TestQualification, AQuestionAboutTheModelIsAnsweredByIdentity) {
   const Outcome listed = ds("query " + examples("artefacts") + " diagrams --json");
   for (const auto& a : nlohmann::json::parse(listed.out)) EXPECT_FALSE(a.contains("from") || a.contains("to"));
   // the answer names an identity that the next question takes
-  const Outcome artefacts = ds("query " + examples("artefacts") + " artefacts iris@projection::Projection");
+  const Outcome artefacts = ds("query " + examples("artefacts") + " artefacts workshop@repairs::Bench");
   EXPECT_NE(artefacts.out.find("satisfies  REQ-00001-2"), std::string::npos);
   EXPECT_NE(artefacts.out.find("verified-by  VER-"), std::string::npos);
-  const Outcome shows = ds("query " + examples("artefacts") + " shows CL_Projection");
-  EXPECT_NE(shows.out.find("class  iris@projection::Projection"), std::string::npos);
+  const Outcome shows = ds("query " + examples("artefacts") + " shows CL_Bench");
+  EXPECT_NE(shows.out.find("class  workshop@repairs::Bench"), std::string::npos);
   EXPECT_EQ(ds("query " + examples("artefacts") + " weather").code, 1);
 }
 
@@ -689,7 +689,7 @@ TEST_F(TestQualification, EveryExampleANewcomerIsShownChecksClean) {
   EXPECT_GE(examples, 1);
 }
 
-// SREQ-00012-1, MET-04 (DS-630): what a corpus means is the count of each code at each line it marks, not the set of codes
+// SREQ-00012-1 (DS-630): what a corpus means is the count of each code at each line it marks, not the set of codes
 // it names. A mark is about its own line; one alone on its line is about the next line that is not a comment. `CODE x2`
 // says a line has it twice. A finding on another line than its mark, or one more than marked, fails.
 TEST_F(TestQualification, EveryCorpusMeansExactlyTheFindingsItMarks) {
@@ -757,7 +757,7 @@ TEST_F(TestQualification, EveryCorpusMeansExactlyTheFindingsItMarks) {
   EXPECT_GE(corpora, 5);
 }
 
-// MET-16 (DS-630): driftspec's own design checks with no finding, and stays so: the ratchet at zero. A warning in the
+// DS-630: driftspec's own design checks with no finding, and stays so: the ratchet at zero. A warning in the
 // design is a change of this test, said in review, not a line in CI's output nobody reads.
 TEST_F(TestQualification, DriftspecsOwnDesignChecksWithNoFinding) {
   const Outcome checked = ds("check " + std::string(DRIFTSPEC_SOURCE_DIR) + "/design");
@@ -809,9 +809,9 @@ TEST_F(TestQualification, AHundredClassesCheckAndDrawWithinTheirInstructionBudge
   const std::string tmp = scratch("ds-perf");
   drift::ds::test::HundredClasses::write(tmp + "/big.ds");  // CST-00001-4's workspace, shared with VER-01656-1's
   // each command's budget, in instructions of the whole ds process (and the shell that starts it): half again what it
-  // executed on a development machine (DDEV-1655, 2026-12-07, i5-10600K: 32.8, 42.5, 123.1, 30.8 and 80.7 million), a
+  // executed on a development machine (DDEV-1655, i5-10600K: 32.8, 42.5, 123.1, 30.8 and 80.7 million), a
   // margin for another processor's library routines; drawing the whole model, 135 million since driftcore v0.3.17 deflates
-  // the viewer's grown code on every render (DS-1356, the Owner; driftcore packs it once in DS-1357)
+  // the viewer's grown code on every render (DS-1356; driftcore packs it once in DS-1357)
   const std::map<std::string, std::uint64_t> budgets = {{"check", 50'000'000},
                                                         {"export", 65'000'000},
                                                         {"render CL_Big", 185'000'000},

@@ -66,7 +66,7 @@ TEST_F(TestExpandedCall, TheCallFrameIsListedBeforeTheCalleesFramesSoItHoldsOneO
   EXPECT_LT(call, loop);
 }
 
-/// A callee is expanded at its first call, and a later call says it is expanded above (DIA-08, DS-858): the second
+/// A callee is expanded at its first call, and a later call says it is expanded above (DS-858): the second
 /// call was drawn bare, with no frame and no mark. A call of itself still stops.
 TEST(TestExpandedCallAgain, ALaterCallOfAnExpandedCalleeIsMarkedAsAbove) {
   const drift::ds::model::Metamodel metamodel;
@@ -101,7 +101,7 @@ TEST(TestExpandedCallAgain, ALaterCallOfAnExpandedCalleeIsMarkedAsAbove) {
   EXPECT_EQ(loops, 1);  // loop(3) expanded once; its call of itself is drawn and not expanded again
 }
 
-/// A chain where each level calls the next twice stays as small as its levels: 16 levels gave 2^16 copies (w2:pC).
+/// A chain where each level calls the next twice stays as small as its levels: 16 levels gave 2^16 copies.
 TEST(TestExpandedCallAgain, DoubleCallsAtEveryLevelGrowWithTheLevelsNotTheirCopies) {
   const drift::ds::model::Metamodel metamodel;
   drift::ds::model::Model model{metamodel};

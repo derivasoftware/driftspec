@@ -1,7 +1,7 @@
 # Three perspectives
 
-*Decided with the Owner on 2026-11-07 and 2026-11-09. Short on purpose: update it
-when one of these decisions changes.
+*The decisions behind the three perspectives. Short on purpose: update it
+when one of them changes.
 "Built" means it is in `main`.*
 
 ## One map, three ways to read it

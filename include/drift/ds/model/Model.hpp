@@ -55,7 +55,7 @@ enum class Kind {
   Rule,
   Definition,
   Step,       ///< one step of a walkthrough (DS-468)
-  Deployment  ///< what is built and shipped: a library, an executable or a bundle (DS-894 D1, DS-950)
+  Deployment  ///< what is built and shipped: a library, an executable or a bundle (DS-894, DS-950)
 };
 
 class Metamodel;
@@ -67,7 +67,7 @@ struct StyleBlock {
   std::string text;
 };
 
-/// One declared (or expected, R6) entity of the workspace.
+/// One declared (or expected) entity of the workspace.
 /// One parameter as the binder read it: its name and its type as written (a template's: its name and bound), and the
 /// default a call may leave it as, as written; "" when it has none (DS-333).
 struct Param {
@@ -109,7 +109,7 @@ struct Entity {
   std::string scope;  ///< qualified name of the enclosing scope ("" at top)
   std::map<std::string, std::string> fields;
   std::vector<std::string>
-      flags;  ///< modifiers with semantics (R19): abstract, static, const, owns, refs, shares, many, optional, dataclass, constructor
+      flags;  ///< modifiers with semantics: abstract, static, const, owns, refs, shares, many, optional, dataclass, constructor
   std::vector<Param> params;      ///< read once from the syntax: an operation's parameters, a template's parameters
   std::vector<std::string> args;  ///< read once from the syntax: a message's arguments, as written
   /// read once from the syntax, a state machine's: its transitions and its rules, one record each, in the order written
@@ -174,7 +174,7 @@ class Model {
   /// The style blocks of the files read, in the order they were bound.
   const std::vector<StyleBlock>& styles() const { return styles_; }
   const std::set<std::string>& satisfiedUnread() const { return satisfiedUnread_; }
-  /// An entity enters the model, or meets the one it keeps under that identity (R6, DS-222): what the model
+  /// An entity enters the model, or meets the one it keeps under that identity (DS-222): what the model
   /// keeps comes back to be read. Only annotate and refine change it afterwards (DS-346).
   /// The entity is kept as it is handed: a caller that gives it up (a temporary, a std::move) hands it over, uncopied
   /// (DS-726, REQ-00380-1).

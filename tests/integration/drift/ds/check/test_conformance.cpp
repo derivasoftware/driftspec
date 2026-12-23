@@ -323,8 +323,8 @@ TEST_F(TestMetamodelConformance, AClosedFieldWithAValueItDoesNotTakeIsReportedAn
   EXPECT_TRUE(said("method: telepathy"));
 }
 
-// SIN-13, MET-02 (DS-616): a field that takes one value, written twice, keeps the first and says so; a list accumulates
-// The guard checkFields kept by construction (w2:pC, DS-1109): it walked every closed field the metamodel has, so a closed
+// DS-616: a field that takes one value, written twice, keeps the first and says so; a list accumulates
+// The guard checkFields kept by construction (DS-1109): it walked every closed field the metamodel has, so a closed
 // field was checked the day it existed. The generated class checks the fields the domain writes a W-FIELD-VALUE check
 // for; this keeps the two sets one: every FieldSpec of every kind with values, written with a value outside them alone
 // on an entity of its own, is said once, by W-FIELD-VALUE, naming the field. A closed field added to the metamodel
@@ -349,7 +349,7 @@ TEST_F(TestMetamodelConformance, EveryClosedFieldOfTheMetamodelIsCheckedByAGener
       drift::ds::check::FieldValueChecks::run(context, out);
       ASSERT_EQ(out.size(), 1u) << metamodel.nameOf(kind.kind) << "." << field.name << " has no generated W-FIELD-VALUE check";
       EXPECT_EQ(out[0].code, "W-FIELD-VALUE");
-      // and names the very values the metamodel's spec holds, in its order (w2:p23): the domain's enum and the metamodel
+      // and names the very values the metamodel's spec holds, in its order: the domain's enum and the metamodel
       // keep one list
       std::string values;
       for (const std::string& v : field.values) values += (values.empty() ? "" : ", ") + v;

@@ -9,7 +9,7 @@ using drift::ds::api::EchoOfAMisspelling;
 
 namespace {
 
-// The shop's misspelt Shelf (DS-875, NEW-25), with the errors worded as the parser words them.
+// The shop's misspelt Shelf (DS-875), with the errors worded as the parser words them.
 const std::string kText =
     "package p {\n  module m {\n    clas Shelf {\n      - owns many boxes: std::vector<Box>\n"
     "      + pick(item: std::string) -> bool\n    }\n    dataclass Box {\n      + item: std::string\n"

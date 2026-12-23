@@ -46,8 +46,8 @@ module ds {
         between its folders, Windows too, and a workspace given with '\\' is cut off its files alike.
       rationale:
         An SVG carried /home/<user>/.../shop.ds:61, a local path that left the machine with it, and CI's drawing never
-        equalled a local one (DIA-13, DS-850). Named in one place, a card stays what render draws and the command line's
-        page stays the engine's (code-f3, option B). DS-917: on Windows a drawing named shop\\inner\\a.ds, and one made
+        equalled a local one (DS-850). Named in one place, a card stays what render draws and the command line's
+        page stays the engine's. DS-917: on Windows a drawing named shop\\inner\\a.ds, and one made
         from an absolute workspace kept C:\\Users\\... whole.
       verification VER-00763-1 {
         status: approved
@@ -70,7 +70,7 @@ module ds {
         one column is not: it is drawn as its rows' labels (DS-778). The SVG of boxes shows the notice; a drawing in
         text does not.
       rationale:
-        An include that matched nothing gave an empty picture, exit code 0 and no word (DIA-17, DS-778, DS-848).
+        An include that matched nothing gave an empty picture, exit code 0 and no word (DS-778, DS-848).
       verification VER-00760-1 {
         status: approved
         title: Integration tests confirm ds render says on stderr that a drawing is empty, ends well, and says nothing of one that draws
@@ -154,7 +154,7 @@ module ds {
         grid holds the cells: every operation is one of theirs. A function of the module would be a responsibility
         no class names.
       rationale:
-        Owner, 2026-11-24 (DS-368, DS-371): every operation is a member of the class whose responsibility it is.
+        DS-368, DS-371: every operation is a member of the class whose responsibility it is.
       verification VER-00234-1 {
         status: approved
         title: Integration tests confirm the design of ds keeps it, and is told when a function of render is written
@@ -175,7 +175,7 @@ module ds {
         projectors of its two parts. No class of render holds a concrete projector, so a kind of diagram is added or
         changed without the export or another projector knowing.
       rationale:
-        Owner, 2026-11-24 (DS-368, DS-369): one projector per diagram kind behind one interface, each independent of
+        DS-368, DS-369: one projector per diagram kind behind one interface, each independent of
         the others.
       verification VER-00235-1 {
         status: approved
@@ -198,7 +198,7 @@ module ds {
         draws a document, whoever wrote it. A drawing that knew the model would draw what the IR does not say, and
         another tool's IR would draw differently.
       rationale:
-        Owner, 2026-11-24 (DS-368): the drawings read only the IR.
+        DS-368: the drawings read only the IR.
       verification VER-00236-1 {
         status: approved
         title: Integration tests confirm the design of ds keeps it, and is told when a drawing knows the model, the query or the axis
@@ -220,7 +220,7 @@ module ds {
         box projection, the sequence projection or a composer itself would place a part of a diagram on its own, and
         the two drawings of one diagram would no longer place it alike.
       rationale:
-        Owner, 2026-11-25 (DS-400, DS-464): figures are composed below and sinks only draw; sequences get one placement
+        DS-400, DS-464: figures are composed below and sinks only draw; sequences get one placement
         engine in the layout, like the structural one.
       verification VER-00340-1 {
         status: approved
@@ -241,8 +241,8 @@ module ds {
         A method or an operation written with "fails A, B" is drawn with " fails A, B" after what it returns, so the
         drawing tells the reader what the call can end in. "fails nothing" promises no failure and adds nothing.
       rationale:
-        DIA-07 (driftspec 0.3 analysis): no drawing showed what an operation fails with, though the language makes a
-        reader write it. How an interface's exit codes are drawn is the Owner's to choose (OWNER-SEES).
+        No drawing showed what an operation fails with, though the language makes a
+        reader write it. How an interface's exit codes are drawn is still open.
       verification VER-00764-1 {
         status: approved
         title: Integration tests confirm an interface's operation and a class's method are drawn with what they fail with
@@ -472,9 +472,9 @@ module ds {
       - static classifierOf(e: model::Entity) -> std::string           // what a box is drawn as (DS-244)
     }
 
-    // a deployment diagram (kind: deployment, DS-950 Q1): each deployment it includes drawn as a container, a module
-    // drawn in every deployment that holds it, a copy outside its home dashed with its home on hover (Q7), the relations
-    // lifted onto the modules with their kinds kept (DS-894 slice 4, §2.1)
+    // a deployment diagram (kind: deployment, DS-950): each deployment it includes drawn as a container, a module
+    // drawn in every deployment that holds it, a copy outside its home dashed with its home on hover, the relations
+    // lifted onto the modules with their kinds kept (DS-894)
     class DeploymentView : IProjector {
       @requirement REQ-01604-1
       - refs model_: model::Model
@@ -551,7 +551,7 @@ module ds {
         @requirement REQ-00065-1
       }
       + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
-        @requirement REQ-00049-4
+        @requirement REQ-00049-5
         @requirement REQ-00056-1
         @requirement REQ-00129-1
         @requirement REQ-00130-1
@@ -569,7 +569,7 @@ module ds {
     // what a sequence diagram is built of, behaviour by behaviour: its lifelines and messages, as the sequence projector
     // follows the calls
     class SequenceBuilder {
-      @requirement REQ-00049-4
+      @requirement REQ-00049-5
       + owns many nodes: std::vector<driftcore@drift@core::render::IrNode>   // the lifelines, in the order they are met
       + owns many edges: std::vector<driftcore@drift@core::render::IrEdge>   // the messages, each with its order
       + order: int                             // the order the next message takes
@@ -578,7 +578,7 @@ module ds {
       - lifelineOf_: std::map<std::string, std::string>
       - typeOf_: std::map<std::string, std::string>   // a lifeline's type: a call on self stays on its object (DS-585)
       - boxLines_: std::set<std::string>       // the lifelines that are closed boxes
-      - expanded_: std::map<std::string, bool> // the behaviours expanded for this subject, and whether they drew: a later call is marked "as above" (DIA-08)
+      - expanded_: std::map<std::string, bool> // the behaviours expanded for this subject, and whether they drew: a later call is marked "as above"
       + SequenceBuilder(model: model::Model, cut: axis::Cut)
       + closedAround(typeId: std::string) -> std::string
       + boxLine(box: std::string) -> std::string
@@ -654,7 +654,7 @@ module ds {
       - refs metamodel_: model::Metamodel
       + CallsProjector(model: model::Model, metamodel: model::Metamodel)
       + project(diagram: model::Entity) -> driftcore@drift@core::render::IrDocument {
-        @requirement REQ-00340-2
+        @requirement REQ-00340-3
       }
       - static signatureOf(function: model::Entity) -> std::string
     }

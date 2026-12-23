@@ -413,7 +413,7 @@ const char* const kDesignPage = R"CSS(:root {
 }  // namespace
 
 // DriftSpec's look has one source (CST-00012-1): its values and where each goes, here since driftspec draws with
-// driftcore's theme (DS-647, M5), handed to driftcore as they are.
+// driftcore's theme (DS-647), handed to driftcore as they are.
 drift::core::theme::Palette DrawingPalette::made() {
   std::vector<Token> tokens = drawingTokens();
   std::map<std::string, std::vector<Token>> pages = pageTokens();

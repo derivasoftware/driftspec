@@ -22,7 +22,7 @@ module ds {
       text:
         The wheel's build compiles ds beside the extension and installs it where pip puts the
         commands of a package, so ds, driftspec-lsp and driftspec-live arrive together.
-      rationale: Owner, 2026-11-18 (DS-303).
+      rationale: One pip install gives everything, the command too (DS-303).
       tags: cli, python, release
       verification VER-00183-1 {
         status: approved
@@ -47,8 +47,8 @@ module ds {
         exit table of the cli interface), writes what the outcome says on stderr, and turns BadRequest,
         NotImplemented and whatever the input makes impossible into exit 2.
       rationale:
-        Owner, 2026-11-24 (DS-406, DS-409): the doors are thin adapters, the command line one class and one command
-        per verb, main the only function. Coordinator, 2026-11-25: one CLI11 application owns the parse, so the help
+        DS-406, DS-409: the doors are thin adapters, the command line one class and one command
+        per verb, main the only function. One CLI11 application owns the parse, so the help
         stays byte for byte, rather than each verb parsing its own words; run() returns the outcome, so the exit
         codes are decided in one place; what a command refers to is given to its constructor through the factory;
         writing a file is the door's business, not a use case's.
@@ -83,7 +83,7 @@ module ds {
         separator, '\\' on Windows); a file it cannot write ends in 1, and no home folder without --dir in 2.
         ds manual skill is the same page.
       rationale:
-        The Owner, 2026-12-04 (DS-898): an agent that uses ds learns it from ds itself, and the skill cannot fall
+        DS-898: an agent that uses ds learns it from ds itself, and the skill cannot fall
         behind the tool, since it is made from the manual of the ds that writes it.
       verification VER-00898-1 {
         status: approved
@@ -110,7 +110,7 @@ module ds {
         on a thread with a large stack (DS-279). Any other function of the module, or one hidden in it, would be a
         responsibility no class names.
       rationale:
-        Owner, 2026-11-23 and 2026-11-24 (DS-406, DS-409): free functions signal a missing class; no anonymous
+        DS-406, DS-409: free functions signal a missing class; no anonymous
         namespace and no detail in app, as in query, format and render.
       tags: architecture, cli, app
       verification VER-00229-1 {
@@ -132,7 +132,7 @@ module ds {
       never f in driftspec@drift@ds::app
     }
 
-    // ---- the doors reach the engine through the workspace (DS-410, decisions 4 and 5; DS-474), as rules ----------
+    // ---- the doors reach the engine through the workspace (DS-410, DS-474), as rules ----------
     requirement REQ-00302-1 {
       status: approved
       @refines REQ-00205-1
@@ -146,9 +146,9 @@ module ds {
         and drawn through render (svg, text) or described (layout, cells). Nothing else of the engine is the command
         line's: it holds no model, asks no question of one and draws nothing of a workspace.
       rationale:
-        DS-410 (Owner, 2026-11-24; decision 5): the command line reaches the engine only through the workspace.
-        DS-474 (coordinator, 2026-11-25): the allow-list as the command line needs it once see-design draws; the
-        questions' table moves into the manual (decision (c)), so the help reads the manual like every command's.
+        DS-410: the command line reaches the engine only through the workspace.
+        DS-474: the allow-list as the command line needs it once see-design draws; the
+        questions' table moves into the manual, so the help reads the manual like every command's.
       tags: architecture, cli, app
       verification VER-00324-1 {
         status: approved
@@ -173,9 +173,9 @@ module ds {
         loading machinery, whose job is to hold the model and load it (bound, checked, the steps it needs). api's
         Browser, the playground's door, answers through the use case play-design (DS-460) and is held to it.
       rationale:
-        DS-410 (Owner, 2026-11-24; decision 4): doors know no model. Owner, 2026-11-25 (via code-62, DS-474): the
-        exemptions, Workspace, Api and Bound for good, Browser until DS-460, so the gap shows in the design. DS-460
-        (code-f3, 2026-11-26): play-design closes it.
+        DS-410: doors know no model. DS-474: the
+        exemptions, Workspace, Api and Bound for good, Browser until DS-460, so the gap shows in the design.
+        DS-460: play-design closes it.
       tags: architecture, cli, api, app
       verification VER-00325-1 {
         status: approved
@@ -233,7 +233,7 @@ module ds {
       if x is class, x in driftspec@drift@ds::format, x inherits i, name(i) = "IFormat"
     }
 
-    // the exemptions (the Owner, 2026-11-25): the loading machinery, whose job is to hold the model and load it; the
+    // the exemptions: the loading machinery, whose job is to hold the model and load it; the
     // playground's door answers through play-design since DS-460 and is held to the rule like every door
     definition holds-the-model(c) {
       title: c is api's loading machinery, Workspace, Api or Bound
@@ -250,7 +250,7 @@ module ds {
       never reaches(c, x), the-model-or-a-drawing(x)
     }
 
-    // what the command line reaches of the engine, and nothing else (DS-410, decision 5)
+    // what the command line reaches of the engine, and nothing else (DS-410)
     definition reached-by-the-command-line(x) {
       title: x is the workspace or what it is opened and run with, a sink of emit's interface or its factory or failure, the language and its manual, the look (DS-647), or the parse and drawing of a render-IR document
       if x in driftspec@drift@ds::app
@@ -287,8 +287,8 @@ module ds {
     function main(argv: std::vector<std::string>) -> int
 
     // ---- the command line: one CLI11 application, the verbs it runs, the exit codes it decides --------------------
-    // Why the verbs declare and the command line parses, rather than each verb parsing its own words (the coordinator,
-    // 2026-11-25): one CLI11 application owns the parse, the help of ds and of every verb, --version and the footers,
+    // Why the verbs declare and the command line parses, rather than each verb parsing its own
+    // words: one CLI11 application owns the parse, the help of ds and of every verb, --version and the footers,
     // so every help text and every message about a wrong command line stays byte for byte what it was; a verb adds its
     // options to the subcommand it is given and keeps what the parse writes into them, and is run after it.
     class CommandLine {
@@ -925,7 +925,7 @@ module ds {
     }
   }
 
-  // The outcomes of a use case that happen before any model exists are the door's (DS-407, D2), so the door handles
+  // The outcomes of a use case that happen before any model exists are the door's (DS-407), so the door handles
   // them (DS-409): the command line finds no workspace at the path, says why and runs no use case (the scenarios
   // bad-usage and no-workspace of CheckCommand::run, RenderCommand::run, QueryCommand::run and ExportCommand::run).
   sequence check-design::report / bad-usage {

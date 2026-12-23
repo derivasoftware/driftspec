@@ -71,7 +71,7 @@ module ds {
         its type when one is written and its default when it has one, the fields in byte order. The params text stays
         as it is. An entity with no parameter has no param_records.
       rationale:
-        DS-1053, for DS-953 C4 (driftdomain's E-MSG-ARITY). The text leaves the default out, so a reader of the export
+        DS-1053, DS-953 (driftdomain's E-MSG-ARITY). The text leaves the default out, so a reader of the export
         cannot tell which parameters a call may leave out, which ds counts (Entity::required). The records are the
         binder's Param as ds holds it, so no reader parses the text again; the text stays for those that read it.
       tags: export, json
@@ -96,7 +96,7 @@ module ds {
         meaning, flags, parents, top) and relations (kind, meaning, from, to),
         as the metamodel declares them (REQ-00066-2).
       rationale:
-        A host reading the export (argos, folio, the render of DS-67) needs
+        A host reading the export (a checker, the render of DS-67) needs
         the shape of what it reads; carried in the document, it cannot drift
         from the ds that wrote it.
       tags: export, json, metamodel
@@ -116,7 +116,7 @@ module ds {
       status: draft
       @requirement REQ-00068-1
       title: An integration test confirms the metamodel of ds's own design says which relations ds makes and which kinds keep their children's order
-      text: DS-1094 (the Owner's decision 3, 2026-12-11): each relation carries derived, the seven ds makes from what is written (calls, couples-structural, couples-transient, does, expands-to, on, sends) and not contains, which nesting writes; each kind carries ordered, true for diagram, frame and sequence.
+      text: DS-1094: each relation carries derived, the seven ds makes from what is written (calls, couples-structural, couples-transient, does, expands-to, on, sends) and not contains, which nesting writes; each kind carries ordered, true for diagram, frame and sequence.
       method: test
       tests:
         tests/integration/drift/ds/exporter/test_export_metamodel.cpp::TestExportMetamodel.SaysWhichRelationsDsMakesAndWhichKindsKeepTheirChildrensOrder
@@ -132,7 +132,7 @@ module ds {
         What writes the document, an entity, a relation, a location and the metamodel is JsonExport's. A function of
         the module would be a responsibility no class names.
       rationale:
-        Owner, 2026-11-24 (DS-366, DS-367): every module has its architecture decisions and patterns, and its rules
+        DS-366, DS-367: every module has its architecture decisions and patterns, and its rules
         check that they hold; a free function means a responsibility is missing.
       verification VER-00202-1 {
         status: approved
@@ -153,7 +153,7 @@ module ds {
         The document is written from what the model keeps: its entities, the relations its index answers with, its
         findings and its metamodel. The exporter asks the model its questions and calls none of what changes it.
       rationale:
-        Owner, 2026-11-24 (DS-366, DS-367): the document is the contract between ds and every host; writing it must
+        DS-366, DS-367: the document is the contract between ds and every host; writing it must
         not change the model the next reader asks.
       verification VER-00203-1 {
         status: approved
@@ -195,9 +195,9 @@ module ds {
         of their own (driftcore's FieldClass Restated). The frame names driftspec, its version
         and the roots read; its revision is left empty, for whoever knows the history the files come from.
       rationale:
-        Owner, 2026-12-11 (DS-1035, step 1 of driftcore-delta-roadmap.md): ds is the first tool to fill the core's
+        DS-1035: ds is the first tool to fill the core's
         fact base; the proof is that the facts equal what ds export writes over driftspec's own design history.
-        Decision 3: the marks are data the metamodel declares (REQ-01308-2) and are read here.
+        The marks are data the metamodel declares (REQ-01308-2) and are read here.
       tags: export, facts, delta
     }
 
@@ -229,7 +229,7 @@ module ds {
         another when its inherits, followed up, reach it: what driftcore's lift asks of the tool (REQ-01496-1), so a
         member pulled up to the class its owner derives from pairs with the one it was.
       rationale:
-        Owner, 2026-12-11 (DS-1037, step 3 of driftcore-delta-roadmap.md §2): the core's ladder names no kind and no
+        DS-1037: the core's ladder names no kind and no
         language; a tool supplies the words it alone knows. ds already writes an artefact's revision as part of its
         name (ArtefactName), and its language lets a free function become a method and a package a module.
       tags: export, delta
@@ -261,11 +261,10 @@ module ds {
         link removed and the same link to its target's next revision added, as the ladder paired the two revisions,
         followed its target and is no change. A status, tags or owner alone, and any change of a draft, are never stale.
       rationale:
-        DS-1099, from the triage of DS-276 (the ds diff removed before the first release): an approved artefact is what
-        the Owner approved, so changing it in place changes an approval nobody gave. Measured on driftspec's 514
+        DS-1099, from DS-276 (the ds diff removed before the first release): an approval is of what the artefact
+        said when it was given, so changing it in place changes an approval nobody gave. Measured on driftspec's 514
         merged versions of its design: 454 such changes in 74 merges (tests lists 320, text 63, rationale 49, title 48,
-        bok 11, refines 1), none from a status alone or a draft. The claim's fields were decided on 2026-12-11 (DS-1099), the rule
-        the review of VER-00385 applied the same day. ds alone knows an artefact's revision and its approval.
+        bok 11, refines 1), none from a status alone or a draft. ds alone knows an artefact's revision and its approval.
       tags: export, delta, artefacts
     }
 
@@ -319,7 +318,7 @@ module ds {
       @requirement REQ-01307-1
       - refs metamodel_: model::Metamodel     // what each kind, relation and field is
       + kCaptures: char*                      // the relation kind a capture is written under, not contains (DS-1205)
-      + static words() -> driftcore@drift@core::rules::FactWords   // its words by role, as the core's rules read them (DS-1201 T3)
+      + static words() -> driftcore@drift@core::rules::FactWords   // its words by role, as the core's rules read them (DS-1201)
       + FactsExport(metamodel: model::Metamodel)
       + fill(model: model::Model, roots: std::vector<std::string>, out_facts: driftcore@drift@core::facts::FactBase) -> void
       + fill(model: model::Model, roots: std::vector<std::string>, out_facts: driftcore@drift@core::facts::FactBase, engine: std::string) -> void {

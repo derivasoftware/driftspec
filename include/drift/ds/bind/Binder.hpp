@@ -29,7 +29,7 @@ namespace drift {
 namespace ds {
 namespace bind {
 
-/// Walks the syntax trees of a workspace and declares its entities (R1-R5, R9). Each construct of the language goes to
+/// Walks the syntax trees of a workspace and declares its entities. Each construct of the language goes to
 /// its binder by the dispatch table (DS-353), the binders built once with the binder and the table with the first file
 /// it binds, from the grammar that file was parsed with (DS-374).
 class Binder {

@@ -54,15 +54,15 @@ module ds {
       document whole until it is taken, so a write that fails writes nothing. The render IR is
       written with nlohmann until it stops reading its own output back (DS-418).
     rationale:
-      Owner, 2026-11-10 (DS-126): the scene, a diagram's IR, a query's answers and a check's
+      DS-126: the scene, a diagram's IR, a query's answers and a check's
       findings are each written in several forms, each in its own way; one shape for all of them
-      and the command line finding a format by name. Revision 2 (DS-394, DS-397, Owner
-      2026-11-24): one streaming sink writes every JSON document in place of nlohmann's tree, byte
+      and the command line finding a format by name. Revision 2 (DS-394,
+      DS-397): one streaming sink writes every JSON document in place of nlohmann's tree, byte
       for byte as before, so the export takes less time and memory and a technology is one class.
-      Revision 3 (DS-394, DS-398, Owner 2026-11-24): each document described once and each
+      Revision 3 (DS-394, DS-398): each document described once and each
       technology a sink, extensible in both dimensions with no method per document on any catalogue
       and no interface per pair; a pair that is missing is a failure the caller handles, never
-      something else written in its place. Revision 4 (DS-399, 2026-11-25): one describe says both
+      something else written in its place. Revision 4 (DS-399): one describe says both
       halves and each sink writes the half it can, so the report and the answers as text are their
       descriptions in the text sink and their writers go (REQ-00204-1).
     tags: format, render, scene, emit

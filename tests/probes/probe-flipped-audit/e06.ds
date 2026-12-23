@@ -1,4 +1,4 @@
-// e06: a rule that answers to a constraint (DS-110). A probe of the model audit of 2026-11 (DS-209); the `!` lines are its findings, the `?` lines its coverage.
+// e06: a rule that answers to a constraint (DS-110). A probe (DS-209); the `!` lines are its findings, the `?` lines its coverage.
 package e06shop {
   constraint CST-00601-1 {
     category: design

@@ -164,7 +164,7 @@ class PlayDesign : public IUseCase {
 
 /// The one place that names the use cases (DS-407): made over the metamodel the use cases are written in and handed,
 /// by reference, to what asks for them by name (a door, the workspace, DS-408): its dependencies are aggregated where
-/// it is made, as the Owner's pattern has it.
+/// it is made.
 class UseCaseFactory {
  public:
   /// Over `metamodel`, which outlives it and every use case it makes.

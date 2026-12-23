@@ -20,8 +20,8 @@ namespace ds {
 namespace check {
 
 /// The check module's entry point (DS-138): what the rest of ds asks of a check. It resolves the
-/// references the Binder collected (R5, R6), checks the static model against its own rules
-/// (R14–R17) and the dynamic specifications against the static ones.
+/// references the Binder collected, checks the static model against its own rules
+/// and the dynamic specifications against the static ones.
 class IChecker {
  public:
   virtual ~IChecker() = default;

@@ -65,8 +65,8 @@ package driftspec@ds {
         through INodeBinder, by the table, and what several constructs share is a part each is given by reference.
         A construct added to the language is a binder added beside the others, which do not change.
       rationale:
-        Owner, 2026-11-24 (DS-353, DS-365): a requirement is often an architecture decision, and the rules make it
-        hold. One walk bound every construct; split by construct, each binds alone and can be read on its own.
+        DS-353, DS-365: a requirement is often an architecture decision, and the rules make it hold. One
+        walk bound every construct; split by construct, each binds alone and can be read on its own.
       verification VER-00188-1 {
         status: approved
         title: Integration tests confirm the design of ds binds each construct through a binder of its own reached through INodeBinder, and is told when the binder holds a concrete binder or one binder knows another
@@ -87,8 +87,8 @@ package driftspec@ds {
         A node binder and a part declare, relate, annotate and note through the context they are given, which holds
         the model, the notes and where the node is written. What binds a file holds no model of its own.
       rationale:
-        Owner, 2026-11-24 (DS-353, DS-365): with every write in one place, a file can later bind into a context of
-        its own and be merged into the model in file order (per-file contexts, DS-358).
+        DS-353, DS-365: with every write in one place, a file can later bind into a context of its own and
+        be merged into the model in file order (per-file contexts, DS-358).
       verification VER-00189-1 {
         status: approved
         title: Integration tests confirm the design of ds writes into the model through the bind context, and is told when a binder holds the model
@@ -109,8 +109,8 @@ package driftspec@ds {
         reader's and what reads a type's text is the token's. A function of the module would be a responsibility
         no class names.
       rationale:
-        Owner, 2026-11-24 (DS-339, DS-365): every module has its architecture decisions and patterns, and its rules
-        check that they hold; a free function means a responsibility is missing.
+        DS-339, DS-365: every module has its architecture decisions and patterns, and its rules check that they
+        hold; a free function means a responsibility is missing.
       verification VER-00191-1 {
         status: approved
         title: Integration tests confirm the design of the binder holds no function of the module, and is told when one is written

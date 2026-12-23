@@ -12,9 +12,9 @@ package driftspec {
     status: approved
     @requirement SREQ-00001-1
     @requirement SREQ-00002-1
-    @requirement SREQ-00003-2
+    @requirement SREQ-00003-3
     @requirement SREQ-00004-1
-    @requirement SREQ-00009-2
+    @requirement SREQ-00009-3
     @requirement SREQ-00012-1
 
     outcome default: every finding of the model, then its counts

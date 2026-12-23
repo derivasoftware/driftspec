@@ -9,7 +9,7 @@
 
 namespace {
 
-/// A written name resolved in a scope as DriftSpec's resolver resolves it (DS-1201 T4-0).
+/// A written name resolved in a scope as DriftSpec's resolver resolves it (DS-1201).
 class TestDsNames : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;

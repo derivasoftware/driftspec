@@ -18,7 +18,7 @@ on a runaway only."""
 
 HUNDRED_CLASSES_BUDGET = 55_000_000
 """Instructions to load a hundred classes and draw one diagram: half again the 34.5 to 35.0 million counted on a
-development machine (DDEV-1655, 2026-12-07, i5-10600K), a margin for another processor's library routines."""
+development machine (DDEV-1655, i5-10600K), a margin for another processor's library routines."""
 
 
 def classes(folder, modules):

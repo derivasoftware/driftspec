@@ -9,7 +9,7 @@
 
 namespace {
 
-/// A relation of a box with itself (DIA-05): what a class holds of its own type and a function that calls itself.
+/// A relation of a box with itself: what a class holds of its own type and a function that calls itself.
 class TestSelfLinks : public ::testing::Test {
  protected:
   // the arrows of a drawing that start and end in one box, as "box label"

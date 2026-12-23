@@ -53,64 +53,64 @@ class TestFunctions : public ::testing::Test {
 };
 
 TEST_F(TestFunctions, TheOracleFindingsAndNothingElse) {
-  EXPECT_EQ(byCode["E-DUPLICATE-IDENTITY"], 1);  // describe(Task) twice; describe of a vector is an overload (DS-455)
+  EXPECT_EQ(byCode["E-DUPLICATE-IDENTITY"], 1);  // label(Loaf) twice; label of a vector is an overload (DS-455)
   EXPECT_EQ(byCode["E-MSG-ARITY"], 1);
-  EXPECT_EQ(byCode["W-MSG-UNDECLARED"], 0);  // summarise and cache nobody designs: text (DS-18)
+  EXPECT_EQ(byCode["W-MSG-UNDECLARED"], 0);  // prove and shelf nobody designs: text (DS-18)
   EXPECT_EQ(model.findings().size(), 2u);
 }
 
 TEST_F(TestFunctions, AFunctionIsAnOperationOfItsModule) {
-  const drift::ds::model::Entity* gather = model.find("iris@tasks::gather");
-  ASSERT_NE(gather, nullptr);
-  EXPECT_EQ(gather->kind, drift::ds::model::Kind::Function);
-  EXPECT_EQ(gather->scope, "iris@tasks");
-  EXPECT_TRUE(related("contains", "iris@tasks", "iris@tasks::gather"));
-  EXPECT_EQ(field("iris@tasks::gather", "params"), "board: Board, project: std::string");
-  EXPECT_EQ(field("iris@tasks::gather", "returns"), "std::vector<Task>");
-  EXPECT_EQ(field("iris@tasks::gather", "visibility"), "+");  // public when nothing is written
-  EXPECT_EQ(field("iris@tasks::_row_of", "visibility"), "-");
-  EXPECT_EQ(model.find("iris@requests::get"), nullptr);  // F5: what nobody designs is not declared
+  const drift::ds::model::Entity* batch = model.find("bakery@oven::batch");
+  ASSERT_NE(batch, nullptr);
+  EXPECT_EQ(batch->kind, drift::ds::model::Kind::Function);
+  EXPECT_EQ(batch->scope, "bakery@oven");
+  EXPECT_TRUE(related("contains", "bakery@oven", "bakery@oven::batch"));
+  EXPECT_EQ(field("bakery@oven::batch", "params"), "book: OrderBook, day: std::string");
+  EXPECT_EQ(field("bakery@oven::batch", "returns"), "std::vector<Loaf>");
+  EXPECT_EQ(field("bakery@oven::batch", "visibility"), "+");  // public when nothing is written
+  EXPECT_EQ(field("bakery@oven::_weigh", "visibility"), "-");
+  EXPECT_EQ(model.find("bakery@requests::get"), nullptr);  // F5: what nobody designs is not declared
 }
 
 TEST_F(TestFunctions, ItsSignatureGivesUseAndItsBodyIsAMethods) {
-  EXPECT_TRUE(related("uses", "iris@tasks::gather", "iris@tasks::Board"));
-  EXPECT_TRUE(related("uses", "iris@tasks::gather", "iris@tasks::Task"));  // through std::vector<Task>
-  EXPECT_TRUE(related("satisfies", "iris@tasks::gather", "REQ-00900-1"));
-  EXPECT_EQ(field("iris@tasks::gather", "note"), "the one door to the board");
+  EXPECT_TRUE(related("uses", "bakery@oven::batch", "bakery@oven::OrderBook"));
+  EXPECT_TRUE(related("uses", "bakery@oven::batch", "bakery@oven::Loaf"));  // through std::vector<Loaf>
+  EXPECT_TRUE(related("satisfies", "bakery@oven::batch", "REQ-00900-1"));
+  EXPECT_EQ(field("bakery@oven::batch", "note"), "the one list the oven is filled from");
 }
 
 TEST_F(TestFunctions, ItsBehaviourRunsOnItsParametersAndCallsItsNeighbours) {
-  ASSERT_NE(model.find("iris@tasks::gather::sequence"), nullptr);
-  EXPECT_TRUE(related("calls", "iris@tasks::gather::sequence::m0", "iris@tasks::Board::issues"));  // a parameter
-  EXPECT_TRUE(related("calls", "iris@tasks::gather::sequence::m1", "iris@tasks::_row_of"));        // a neighbour
+  ASSERT_NE(model.find("bakery@oven::batch::sequence"), nullptr);
+  EXPECT_TRUE(related("calls", "bakery@oven::batch::sequence::m0", "bakery@oven::OrderBook::orders"));  // a parameter
+  EXPECT_TRUE(related("calls", "bakery@oven::batch::sequence::m1", "bakery@oven::_weigh"));             // a neighbour
   // a method reaches a function of its module, and one of another module by its name
-  EXPECT_TRUE(related("calls", "iris@cli::Command::run::sequence::m0", "iris@cli::main"));
-  EXPECT_TRUE(related("calls", "iris@cli::Command::run::sequence::m1", "iris@tasks::gather"));
-  EXPECT_TRUE(related("expands-to", "iris@cli::Command::run::sequence::m1", "iris@tasks::gather::sequence"));
-  EXPECT_TRUE(related("couples-transient", "iris@cli::Command::run::sequence", "iris@tasks::gather"));
+  EXPECT_TRUE(related("calls", "bakery@counter::Baker::open::sequence::m0", "bakery@counter::ring"));
+  EXPECT_TRUE(related("calls", "bakery@counter::Baker::open::sequence::m1", "bakery@oven::batch"));
+  EXPECT_TRUE(related("expands-to", "bakery@counter::Baker::open::sequence::m1", "bakery@oven::batch::sequence"));
+  EXPECT_TRUE(related("couples-transient", "bakery@counter::Baker::open::sequence", "bakery@oven::batch"));
 }
 
 TEST_F(TestFunctions, AClassDiagramDrawsEachFunctionAsABox) {
-  const nlohmann::json ir = render("CL_Tasks");
-  const nlohmann::json* gather = nullptr;
+  const nlohmann::json ir = render("CL_Oven");
+  const nlohmann::json* batch = nullptr;
   for (const auto& n : ir["nodes"]) {
-    if (n["id"] == "iris@tasks::gather") gather = &n;
+    if (n["id"] == "bakery@oven::batch") batch = &n;
   }
-  ASSERT_NE(gather, nullptr);
-  EXPECT_EQ((*gather)["classifier"], "function");
-  EXPECT_EQ((*gather)["label"], "gather");
-  EXPECT_EQ((*gather)["parent"], "iris@tasks");
+  ASSERT_NE(batch, nullptr);
+  EXPECT_EQ((*batch)["classifier"], "function");
+  EXPECT_EQ((*batch)["label"], "batch");
+  EXPECT_EQ((*batch)["parent"], "bakery@oven");
   bool uses = false;
   for (const auto& e : ir["edges"])
-    uses |= e["from"] == "iris@tasks::gather" && e["to"] == "iris@tasks::Board" && e["kind"] == "dependency";
+    uses |= e["from"] == "bakery@oven::batch" && e["to"] == "bakery@oven::OrderBook" && e["kind"] == "dependency";
   EXPECT_TRUE(uses);
 }
 
 TEST_F(TestFunctions, ASequenceOfAFunctionRunsOnItsModule) {
-  const nlohmann::json ir = render("SEQ_Gather");
+  const nlohmann::json ir = render("SEQ_Batch");
   bool module = false, entry = false;
-  for (const auto& n : ir["nodes"]) module |= n["id"] == "iris@tasks" && n["label"] == "tasks";
-  for (const auto& e : ir["edges"]) entry |= e["from"] == "caller" && e["to"] == "iris@tasks";
+  for (const auto& n : ir["nodes"]) module |= n["id"] == "bakery@oven" && n["label"] == "oven";
+  for (const auto& e : ir["edges"]) entry |= e["from"] == "caller" && e["to"] == "bakery@oven";
   EXPECT_TRUE(module);
   EXPECT_TRUE(entry);
 }

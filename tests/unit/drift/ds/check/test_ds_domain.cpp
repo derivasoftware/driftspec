@@ -11,7 +11,7 @@
 
 namespace {
 
-/// DriftSpec's language as the core's rule engine asks of it (DS-1201 T4-0): each answer the metamodel's, by name.
+/// DriftSpec's language as the core's rule engine asks of it (DS-1201): each answer the metamodel's, by name.
 class TestDsDomain : public ::testing::Test {
  protected:
   const drift::ds::model::Metamodel metamodel;

@@ -14,9 +14,9 @@ module ds {
       One job is the default: the files are parsed one after another, as they always were. Given -jN (or --jobs N), the
       workspace parses its files through driftcore's executor of N jobs, one unit per file (driftcore REQ-00520-1).
     rationale:
-      The Owner, 2026-12-01: parallelism is an option, enabled like make: -j1 by default, -jN on request with
+      Parallelism is an option, enabled like make: -j1 by default, -jN on request with
       byte-identical results, every gain measured at -j1 and -jN reported apart. On DriftSpec's design ds check took
-      238 ms at -j1 and 215 ms at -j8 (STORE phase 2, spike/parse-fast).
+      238 ms at -j1 and 215 ms at -j8.
     tags: cli, parse, exec
     verification VER-00522-1 {
       status: approved
@@ -35,7 +35,7 @@ module ds {
     text:
       At -jN for any N, past the machine's threads too, check, export, render and query write what they write at -j1.
     rationale:
-      The Owner, 2026-12-01: -j1 is the product, and -jN only changes how long it takes. driftcore's phases give the
+      -j1 is the product, and -jN only changes how long it takes. driftcore's phases give the
       same at any jobs (driftcore CST-00018-1), past the cap (REQ-00700-1) and short of threads (REQ-00701-1).
     tags: cli, parse, exec
   }
@@ -78,9 +78,9 @@ module ds {
       tree, or a range where no version reads, is no-history (exit 1); a range git does not know is bad-usage (exit 2).
       With -j it parses and matches that many at once and writes the same.
     rationale:
-      Owner via code-f3, 2026-12-11 (DS-1082, slice 4 of step 9 in driftcore-delta-roadmap.md): the replay sketch's
-      film and map, from ds, on any workspace's own history, in one walk. Written once for both steps 8 and 9: the
-      strip of DS-1081 consumes its ticks. Git is read by the git on the PATH, read-only (decision 4: the caller hands file sets).
+      DS-1082: the replay's
+      film and map, from ds, on any workspace's own history, in one walk. Written once for both: the
+      strip of DS-1081 consumes its ticks. Git is read by the git on the PATH, read-only (the caller hands file sets).
     tags: delta, cli, history
   }
 
@@ -112,7 +112,7 @@ module ds {
       nothing. One that still does not read is left out as before, with the first syntax error of the version as
       written. Only ds history reads so; every other command reads the grammar as it is.
     rationale:
-      Owner's delegation via code-f3, 2026-12-15 (DS-1154, option A of DS-1154-plan): ds history over driftspec's own
+      DS-1154: ds history over driftspec's own
       line left out 161 of 547 versions, 159 of them only for extern module, the catalogue of names DS-18 retired
       when a name nobody designs became text. Taken out, all 159 read with today's ds; the history then starts with
       the design, not a month into it.
@@ -152,8 +152,8 @@ module ds {
       reads the same lines by the ds command, the live session's hook for its Delta tab (driftcore's REQ-01613-1), and
       a workspace's page(title, focus, line=True) carries the tab.
     rationale:
-      Owner, 2026-12-12 and 2026-12-13 (DS-1153, "consolida"): the Delta tab in the live viewer, from w2:p2C's mock
-      (spike 2d6e44a), whose data a script made from ds's own commands, one version at a time; one walk of the line
+      DS-1153: the Delta tab in the live viewer; its data
+      was first made by a script from ds's own commands, one version at a time; one walk of the line
       now makes all of it while each version's model is at hand.
     tags: delta, cli, history
   }
@@ -182,9 +182,9 @@ module ds {
       JSON: the pairs in order, each with its level, rule, evidence and whether it waits for a person, then the
       elements of each version left unpaired. With -j it parses and matches that many at once and writes the same.
       A path that holds no workspace is no-workspace (exit 2). ds reads folders only: the caller hands the versions,
-      a git worktree or an archive of each (decision 4).
+      a git worktree or an archive of each.
     rationale:
-      Owner, 2026-12-11 (DS-1037, step 3 of driftcore-delta-roadmap.md): the ladder's numbers are proved through ds's
+      DS-1037: the ladder's numbers are proved through ds's
       own facts, end to end, over driftspec's merged MRs; the command is how a person or a script asks for them.
     tags: delta, cli
   }
@@ -214,9 +214,9 @@ module ds {
       findings that appeared, went or changed, each with its cause; the two ticks named by the folders), and
       "findings", W-REVISION-STALE as the export writes findings (REQ-01542-1). With -j it parses and matches that many
       at once and writes the same. A path that holds no workspace is no-workspace (exit 2). ds reads folders only: the
-      caller hands the versions (decision 4).
+      caller hands the versions.
     rationale:
-      DS-1099, from the triage of DS-276: ds delta match says which element became which, never what changed; the
+      DS-1099, DS-276: ds delta match says which element became which, never what changed; the
       delta existed only at a reload, one version after the next. The overlay is DS-1081's, reused as it is,
       so the command and the viewer's delta mode read one record.
     tags: delta, cli
@@ -238,7 +238,7 @@ module ds {
     title: The help of each command that takes -j shall say one job is the default and the machine's hardware threads the most
     rationale:
       driftcore gives at most that many jobs whatever is asked (driftcore REQ-00700-1): said where the user chooses N
-      (w2:p23's review of !515, DS-750).
+      (DS-750).
     tags: cli, exec
     verification VER-00729-1 {
       status: approved
@@ -262,8 +262,8 @@ module ds {
       responsibility no class names. With the command line's own rule (DS-409), which excepts main alone, no door
       of the engine written in C++ holds a function but main.
     rationale:
-      Owner, 2026-11-23 and 2026-11-24 (DS-406): free functions signal a missing class; the doors are thin
-      adapters and main the only function. DS-476 (DS-410a), 2026-11-25: neither module declares a function today,
+      DS-406: free functions signal a missing class; the doors are thin
+      adapters and main the only function. DS-476: neither module declares a function today,
       so the rules keep them so, as query's, format's and render's do.
     tags: architecture, api, service
     verification VER-00239-1 {
@@ -301,16 +301,16 @@ module ds {
         earlier error left over or used up, or a second error on a line already said, only echoes
         one, and is not said.
       rationale:
-        Audit for 0.1.0 (DS-7, DS-304): one lost brace in DriftSpec's own design gave dozens of
+        DS-7, DS-304: one lost brace in DriftSpec's own design gave dozens of
         findings, every one an echo of it, and the error stood lines below the block left open.
       tags: parse, syntax
-      verification VER-00184-2 {
-        status: approved
+      verification VER-00184-3 {
+        status: draft
         title: Integration tests confirm a lost brace is reported at the block it leaves open, and the findings that echo the cut go while an intact file keeps its own, a file that is not UTF-8 included
         text:
           Revision 2 (DS-411): a file that is not UTF-8 is cut whole. Its one finding, E-ENCODING at its
           first such byte, stays; the names it declared and the findings in it go; another file keeps its
-          own, and the export and the scene are written. DS-620 (audit SIN-16): a file that stops at a
+          own, and the export and the scene are written. DS-620: a file that stops at a
           letter that is not ASCII says which letter, and that a name is written in ASCII letters,
           digits, _ and -.
         method: test
@@ -787,7 +787,7 @@ module ds {
       + opener: std::string
     }
 
-    // which syntax errors only echo a misspelt opener (DS-875, NEW-25): read from the opener's own error and the text
+    // which syntax errors only echo a misspelt opener (DS-875): read from the opener's own error and the text
     class EchoOfAMisspelling {
       @requirement REQ-00167-1
       - blockEnd_: int                         // the line where the misspelt block closes
@@ -805,7 +805,7 @@ module ds {
     }
 
     // what to write instead, when a syntax error stops at a form brought from code or from PlantUML (DS-853)
-    // the first line inside a block, where a syntax error at the block's brace is told (M39, DS-877)
+    // the first line inside a block, where a syntax error at the block's brace is told (DS-877)
     dataclass Inside {
       @requirement REQ-00787-1
       + line: int
@@ -1077,9 +1077,9 @@ module ds {
       Which steps of the check a load runs is chosen by what the load is for: the use case it
       serves, by its needs (DS-407), and the Api for what no use case serves yet.
     rationale:
-      Owner, 2026-11-06 (DS-84): a Python face to depend on, and a language server; text in
-      and JSON out keeps one contract for every caller. Revision 2 (DS-407, following the
-      Owner's DS-406, 2026-11-24): every use case says the steps it reads (IUseCase::needs), so
+      DS-84: a Python face to depend on, and a language server; text in
+      and JSON out keeps one contract for every caller. Revision 2 (DS-407, following
+      DS-406): every use case says the steps it reads (IUseCase::needs), so
       the service chooses them too; the Api keeps choosing for the doors not on use cases yet. The
       same revision says render draws cells and layout too (DS-453).
     tags: api, python
@@ -1128,7 +1128,7 @@ module ds {
     @refines SREQ-00019-1
     title: The engine for a page shall say its version with the index of the manual
     text: A page shows which driftspec it runs, so a reader can compare what it accepts with what their ds accepts.
-    rationale: The analysis before 0.3 (NEW-20, DS-825): the published playground did not say which driftspec it ran.
+    rationale: DS-825: the published playground did not say which driftspec it ran.
     tags: api, playground
     verification VER-00835-1 {
       status: approved
@@ -1180,7 +1180,7 @@ module ds {
       told apart; FactsExport's fill takes the engine to name when a caller holds a model another engine checked. A
       finding is its code, subject and bound keys (driftcore REQ-01481-1): one reworded or regraded is in the delta's
       changed findings, with what it said before. The Python face's reload returns them in its dict.
-    rationale: Delta roadmap step 6 (DS-1040, code-f3, 2026-12-11). Over driftspec's history, every finding that appears or goes is put down to the facts it binds; three reworded ones at MR 235 name entities they do not bind and stay unexplained until findings bind the keys they read (DS-1068). The engine cause is shown in-process, by one design checked by two engines, the earlier without one check (code-f3's choice (1)).
+    rationale: DS-1040. Over driftspec's history, every finding that appears or goes is put down to the facts it binds; three reworded ones at MR 235 name entities they do not bind and stay unexplained until findings bind the keys they read (DS-1068). The engine cause is shown in-process, by one design checked by two engines, the earlier without one check.
     tags: api, delta
     verification VER-01482-1 {
       status: draft
@@ -1211,7 +1211,7 @@ module ds {
       reload and prints the model it held only when no print is kept, so making a workspace prints nothing. With
       delta false it prints nothing and delta() is "null". Every entity is added when it held no checked model, and
       a long-lived workspace, which loads when a use case asks, gives "null".
-    rationale: Delta roadmap step 2 (DS-1036, code-f3, 2026-12-10); -2 for step 6's findings (DS-1040). A caller who reloads learns what its edit changed without exporting twice. Exact against the two-export delta on 333/333 MR deltas of design/; the delta proper costs about half the spike's instructions, and the fill's cost is carded as DS-1056.
+    rationale: DS-1036; -2 for the findings (DS-1040). A caller who reloads learns what its edit changed without exporting twice. Exact against the two-export delta on 333/333 MR deltas of design/; the fill's cost is DS-1056's.
     tags: api, delta
     verification VER-01408-2 {
       status: draft
@@ -1235,7 +1235,7 @@ module ds {
       that needs more binds the files again, never parsing them again. A one-shot run checks exactly
       what its use case needs; a workspace made for an output, the doors' until DS-409, checks at
       once what that output reads, as before.
-    rationale: Owner, 2026-11-24 (DS-406, DS-408: a long-lived workspace, built by aggregating its dependencies, reset in place); code-62, 2026-11-25 (D1 the load in two halves, D2 the union of the steps on a reload, D3 the factory aggregated, D4 the doors' surface kept until DS-409).
+    rationale: DS-406, DS-408: a long-lived workspace, built by aggregating its dependencies, reset in place; the load in two halves, the union of the steps on a reload, the factory aggregated, and the doors' surface kept until DS-409.
     tags: api, service
     verification VER-00282-1 {
       status: approved
@@ -1263,9 +1263,9 @@ module ds {
     rationale:
       DS-173: every call from Python read and checked the whole workspace again (about 130 ms on
       driftspec's design), and what the engine knows (identities, a behaviour's tree, a diff) was
-      derived again in Python by argos's plugin and the live session. One load, many questions, one
+      derived again in Python by each host and the live session. One load, many questions, one
       contract; the place a reload would live.
-      Revision 2: what changed from another Workspace left with ds diff (Owner, 2026-11-18, DS-277).
+      Revision 2: what changed from another Workspace left with ds diff (DS-277).
     tags: python, api
   }
 

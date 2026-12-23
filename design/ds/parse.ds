@@ -33,7 +33,7 @@ module ds {
       (E-ENCODING). Text is parsed the same way without a file.
     rationale:
       Loading never fails on one file; the model absorbs the rest and says
-      which file did not parse. Revision 2 (DS-411, Owner 2026-11-24): a
+      which file did not parse. Revision 2 (DS-411): a
       file with one Latin-1 byte checked clean, while ds export and every
       JSON output failed on it naming no file or line. The encoding is
       checked where a file is read, so every command says the same at the
@@ -55,7 +55,7 @@ module ds {
       0xFF), and the lead of a character cut short, written in an overlong form, a surrogate or above U+10FFFF
       stop it, at that byte. One pass over the bytes, and nothing allocated.
     rationale:
-      Owner, 2026-11-24 (DS-411): the parser holds each file to UTF-8 before it reads it (REQ-00008-2), and
+      DS-411: the parser holds each file to UTF-8 before it reads it (REQ-00008-2), and
       telling where a text stops being UTF-8 is text work, the member of a named class of text. One pass with
       no allocation keeps a valid design as fast to read as before. Revision 2 (DS-695): retitled for the module's move to driftcore; what it asks is the same.
     verification VER-00221-1 {
@@ -82,7 +82,7 @@ module ds {
       parser has lost its place the list is left out, rather than naming
       the whole language.
     rationale:
-      Owner, 2026-11-06 (DS-79): a newcomer agent wrote a design in three
+      DS-79: a newcomer to the language wrote a design in three
       attempts with the manual, and two of them were spent on syntax errors
       that said what was wrong but not what was allowed.
     tags: parse, syntax, manual
@@ -99,7 +99,7 @@ module ds {
       inside it, as written there, and in that block, never in what holds it: a sequence the parser gives
       up on whole is told where its first line is, "in a sequence". Otherwise, when the error stops at
       the brace of a block and the next line holds such a form, the hint names that line.
-    rationale: Independent analysis before 0.3, LANG-04 (DS-853): these are the forms a newcomer brings in the first ten minutes, and the error said only where it stopped.
+    rationale: DS-853: these are the forms a newcomer brings in the first ten minutes, and the error said only where it stopped.
     tags: language, cli
     verification VER-00787-1 {
       status: approved
@@ -131,7 +131,7 @@ module ds {
       node's fields and text for whoever binds it. No class of the module depends on the model: what the tree
       means is the binder's.
     rationale:
-      Owner, 2026-11-24 (DS-366, DS-374): every module has its architecture decisions and patterns, and its rules
+      DS-366, DS-374: every module has its architecture decisions and patterns, and its rules
       check that they hold; parse is the first level of the engine and leans on no other module.
     verification VER-00193-2 {
       status: approved
@@ -155,7 +155,7 @@ module ds {
       SyntaxError's, what the grammar takes in a parse state is the Lookahead's and reading a node of a tree is
       the TreeReader's. A function of the module would be a responsibility no class names.
     rationale:
-      Owner, 2026-11-24 (DS-374): describing a syntax error was four functions hidden in the parser's file; a
+      DS-374: describing a syntax error was four functions hidden in the parser's file; a
       free function means a responsibility is missing.
     verification VER-00194-2 {
       status: approved
@@ -222,7 +222,7 @@ module ds {
       tests/integration/drift/ds/parse/test_syntax_errors.cpp::TestSyntaxErrors.ADeclarationAnInterfaceDoesNotHoldNamesWhatItHolds
   }
 
-  // What driftspec keeps of parse (DS-649, M4): its language, which driftcore's parser reads. The parser itself is
+  // What driftspec keeps of parse (DS-649): its language, which driftcore's parser reads. The parser itself is
   // driftcore's (below).
   module parse {
 
@@ -254,7 +254,7 @@ module ds {
         bok: BOK-00004-1
         @class driftcore@drift@core::parse::Parser
         title: Every file shall be braces that enclose one thing per line, // always a comment, a field value to the end of its line, multiline text by indentation
-        rationale: R7: one shape for every construct, readable without a parser in the head.
+        rationale: One shape for every construct, readable without a parser in the head.
       }
     }
     // DriftSpec as driftcore reads it: its grammar, ".ds", its fields' names in the order of Field, and where a

@@ -11,7 +11,7 @@ package driftspec@grammar {
     bok: BOK-00004-1
     title: The grammar shall ship highlight and fold queries that name only nodes it defines
     rationale:
-      An editor loads them as any other language's. Recast from REQ-00052-1 (DS-702, the Owner, 2026-11-30): no code of
+      An editor loads them as any other language's. Recast from REQ-00052-1 (DS-702): no code of
       the engine ships or reads the queries, so what they promise binds the grammar's files, kept by the tests that load
       them, and is no requirement a piece of the design realises.
   }

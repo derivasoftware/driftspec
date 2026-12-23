@@ -47,7 +47,7 @@ std::string ClassBoxes::drawnFrom(const model::Model& model, const model::Entity
 }
 
 std::set<std::string> ClassBoxes::containers(const model::Model& model, const std::set<std::string>& taken) {
-  // modules of the selected classes become containers (R2), and so do nested packages (the HLD
+  // modules of the selected classes become containers, and so do nested packages (the HLD
   // boxes); the outermost package is the drawing itself
   std::set<std::string> out;
   // every box is drawn, with or without children (DS-218): a container taken is drawn itself, and the boxes
