@@ -540,7 +540,8 @@ def severities() -> list[dict]:
 
 def session() -> dict:
     """What the live session says of ds (driftcore's engine.py): how the page and the agent's server are called, what
-    starts one, the folder a workspace keeps its notes in, and the words and the identities a .ds is coloured by."""
+    starts one, the folder a workspace keeps its notes in, the words and the identities a .ds is coloured by, and
+    ds's name and what of a design has an identity, as an agent reads them (DS-1397)."""
     return {
         "name": "driftspec live",
         "command": "driftspec-live",
@@ -549,6 +550,8 @@ def session() -> dict:
                   "diagram walkthrough deployment node for where never holds if in status title text rationale tags method tests "
                   "kind language abstract static").split(),
         "ids": r"(?:REQ|SREQ|VER|CST|UC)-\d{5}-\d+",
+        "tool": "DriftSpec",
+        "things": ["box", "class", "member", "interface", "requirement", "sequence"],
     }
 
 
