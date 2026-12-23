@@ -191,8 +191,8 @@ package shop {
     verification VER-00001-1 {
       title: Unit tests confirm the cart totals its lines
       method: test
-      tests:
-        tests/test_cart.cpp::TestCart.Totals
+      text:
+        Two lines of three and four euros total seven
     }
   }
 }
@@ -364,8 +364,8 @@ package shop {
     verification VER-00001-1 {
       title: Unit tests confirm the cart totals its lines
       method: test
-      tests:
-        tests/test_cart.cpp::TestCart.Totals
+      text:
+        Two lines of three and four euros total seven
     }
   }
   requirement REQ-00002-1: The cart shall charge its total to a card

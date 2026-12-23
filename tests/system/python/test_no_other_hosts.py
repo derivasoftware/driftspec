@@ -99,7 +99,7 @@ class TestNoOtherHosts:
         ):
             assert (SITE / licence).is_file(), licence
 
-    @pytest.mark.verifies("SVER-00034-2")
+    @pytest.mark.verifies("SVER-00034-1")
     def test_every_tab_carries_the_legal_notice_and_the_privacy_note_in_both_languages(
         self,
     ):
