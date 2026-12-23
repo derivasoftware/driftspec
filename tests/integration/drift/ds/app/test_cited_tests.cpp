@@ -20,7 +20,7 @@ namespace {
 
 using nlohmann::json;
 
-/// --tests (REQ-01770-1): the tests that cite each verification, from a file whoever reads them writes, shown by ds
+/// --tests (REQ-01770-2): the tests that cite each verification, from a file whoever reads them writes, shown by ds
 /// render and ds export on a small design of its own.
 class TestCitedTests : public ::testing::Test {
  protected:

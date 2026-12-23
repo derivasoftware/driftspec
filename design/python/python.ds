@@ -361,7 +361,7 @@ package driftspec@driftspec {
     @refines SREQ-00017-1
     title: driftspec-live serve shall take --tests FILE and show on each verification the tests the file says cite it, as ds render --tests does
     text:
-      The file is the one ds render --tests takes (REQ-01770-1). It is read before the session starts: one that cannot
+      The file is the one ds render --tests takes (REQ-01770-2). It is read before the session starts: one that cannot
       be read, or is no such document, ends the command saying why. It is read again each time the design is loaded; a
       file broken by then is the session's error, and the next save is read. A Workspace of the Python face takes the
       same file as tests.

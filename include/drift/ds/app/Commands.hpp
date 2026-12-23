@@ -52,7 +52,7 @@ class ExportCommand : public ICommand {
   const model::Metamodel& metamodel_;
   std::string workspace_;
   std::vector<std::string> with_;  ///< --with: the other workspaces read beside it, each a spec (REQ-00906-1)
-  std::string tests_;              ///< --tests: the file with the tests that cite each verification (REQ-01770-1)
+  std::string tests_;              ///< --tests: the file with the tests that cite each verification (REQ-01770-2)
   std::size_t jobs_ = 1;           ///< -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
   /// The workspaces its last run opened, kept as long as the command: the process that ends after it hands the memory
   /// back to the system whole, not block by block (DS-1231).
@@ -141,7 +141,7 @@ class RenderCommand : public ICommand {
   std::string format_ = "html";
   std::string output_;
   std::string css_;
-  std::string tests_;  ///< --tests: the file with the tests that cite each verification (REQ-01770-1)
+  std::string tests_;  ///< --tests: the file with the tests that cite each verification (REQ-01770-2)
   int width_ = 0;
   int height_ = 640;
   bool embed_ = false;

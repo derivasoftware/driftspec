@@ -69,7 +69,7 @@ class Workspace {
   /// taken when none is kept. Without it, nothing is printed and delta() is "null": a caller that never asks pays
   /// nothing. A workspace that checks only when a use case asks has no model at its reload and gives "null".
   void reload(const Files& files, bool delta = true);
-  /// The tests that cite its verifications (REQ-01770-1), written on the model it holds and on every one it checks
+  /// The tests that cite its verifications (REQ-01770-2), written on the model it holds and on every one it checks
   /// after: a verification shows them after the ones it lists.
   void cite(CitedTests tests);
   /// Takes what `other` read last for its next reload (DS-1255): its fragments, moved and not copied, so two
@@ -216,7 +216,7 @@ class Workspace {
   std::size_t loads_ = 0;
   std::shared_ptr<model::Names> names_ = std::make_shared<model::Names>();  ///< every model it builds keeps its names here (DS-1322)
   model::Model model_;
-  CitedTests cited_;                                ///< the tests that cite its verifications (REQ-01770-1)
+  CitedTests cited_;                                ///< the tests that cite its verifications (REQ-01770-2)
   std::optional<drift::core::delta::Print> print_;  ///< the model as the last reload printed it (DS-1036)
   std::string delta_ = "null";
 };

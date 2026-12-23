@@ -229,7 +229,7 @@ module ds {
       if x in driftspec@drift@ds::workspace
       if x = driftspec@drift@ds::api::Workspace
       if x = driftspec@drift@ds::api::Output
-      if x = driftspec@drift@ds::api::CitedTests   // what --tests hands the workspace, data that knows no model (REQ-01770-1)
+      if x = driftspec@drift@ds::api::CitedTests   // what --tests hands the workspace, data that knows no model (REQ-01770-2)
       if x = driftspec@drift@ds::service::Request
       if x = driftspec@drift@ds::service::Outcome
       if x = driftspec@drift@ds::service::BadRequest
@@ -316,14 +316,14 @@ module ds {
     }
 
     class ExportCommand : ICommand {                 // ds export: UC-00005-1 through hand-model
-      @requirement REQ-01770-1
+      @requirement REQ-01770-2
       @requirement REQ-00522-1
       @requirement REQ-00729-1
       @requirement REQ-00205-1
       - refs metamodel_: model::Metamodel
       - workspace_: std::string
       - many with_: std::vector<std::string>   // --with: the other workspaces read beside it, each a spec (REQ-00906-1)
-      - tests_: std::string                  // --tests: the file with the tests that cite each verification (REQ-01770-1)
+      - tests_: std::string                  // --tests: the file with the tests that cite each verification (REQ-01770-2)
       - jobs_: std::size_t                   // -j, --jobs: files parsed at once, one unless asked (REQ-00522-1)
       - owns many opened_: std::vector<std::unique_ptr<api::Workspace>>   // its last run's workspaces, kept as long as the command (DS-1231)
       + ExportCommand(metamodel: model::Metamodel)
@@ -369,7 +369,7 @@ module ds {
     // cells, and its drawings in svg and text (DS-474). The door draws nothing of a workspace and holds no model; what
     // it draws itself is a render-IR document someone else produced, which has no workspace and no use case.
     class RenderCommand : ICommand {
-      @requirement REQ-01770-1
+      @requirement REQ-01770-2
       @requirement REQ-00522-1
       @requirement REQ-00729-1
       @requirement REQ-00205-1
@@ -383,7 +383,7 @@ module ds {
       - format_: std::string
       - output_: std::string
       - css_: std::string
-      - tests_: std::string                  // --tests: the file with the tests that cite each verification (REQ-01770-1)
+      - tests_: std::string                  // --tests: the file with the tests that cite each verification (REQ-01770-2)
       - width_: int
       - height_: int
       - embed_: bool
@@ -505,7 +505,7 @@ module ds {
       + static readable(path: std::string) -> bool
       + static read(path: std::string) -> std::string
       + static testsOf(path: std::string) -> api::CitedTests fails std::invalid_argument {   // --tests' file; none for ""
-        @requirement REQ-01770-1
+        @requirement REQ-01770-2
       }
       + static makeFolder(dir: std::string) -> bool {             // with every folder above it; whether it is there after
         @requirement REQ-00898-1
