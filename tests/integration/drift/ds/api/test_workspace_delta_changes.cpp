@@ -84,6 +84,28 @@ TEST_F(TestWorkspaceDeltaChanges, FindsTheApprovedArtefactChangedUnderItsRevisio
   EXPECT_NE(doc["findings"][0]["message"].get<std::string>().find("write it as REQ-00001-2 and remove REQ-00001-1"), std::string::npos);
 }
 
+/// An approved verification whose list of tests goes, its tests citing it instead, says what it said: its list changed,
+/// and it is not stale (REQ-01542-1).
+TEST_F(TestWorkspaceDeltaChanges, AnApprovedVerificationMayLoseItsListOfTestsUnderItsRevision) {
+  const auto version = [this](const std::string& tests) {
+    return drift::ds::api::Workspace::madeFor(
+        metamodel,
+        {{"shop.ds",
+          "package shop {\n  requirement REQ-00001-1 {\n    status: approved\n    title: The cart shall total its lines\n"
+          "    verification VER-00001-1 {\n      status: approved\n      title: Unit tests total the lines\n"
+          "      method: test\n" +
+              tests + "    }\n  }\n}\n"}},
+        drift::ds::api::Output::Model);
+  };
+  const auto before = version("      tests:\n        tests/test_cart.cpp::TestCart.Totals\n");
+  const auto after = version("");
+  const nlohmann::json doc = nlohmann::json::parse(after.changesFrom(before, "v1", "v2"));
+  const auto m = marks(doc);
+  ASSERT_TRUE(m.count("VER-00001-1")) << doc.dump(1);
+  EXPECT_EQ(m.at("VER-00001-1")["fields"], nlohmann::json::array({"tests"}));
+  EXPECT_TRUE(doc["findings"].empty()) << doc["findings"].dump(1);
+}
+
 /// A parameter renamed is a change of the operation's params, and of nothing beside it: the facts tell each parameter
 /// again one field a position, restated, which the delta never names (DS-1206).
 TEST_F(TestWorkspaceDeltaChanges, ARenamedParameterIsAChangeOfItsParamsAlone) {

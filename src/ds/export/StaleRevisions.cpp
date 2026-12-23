@@ -56,6 +56,7 @@ std::vector<drift::core::finding::Finding> StaleRevisions::of(const model::Metam
 
 bool StaleRevisions::claims(std::string_view field) {
   if (field.empty() || field.front() == '@') return false;  // its name, flags and place: not what it says
+  if (field == "tests") return false;                       // links to the tests that run, not what the verification says
   return field != "status" && field != "tags" && field != "owner" && field != "parent" && field != "kind";
 }
 
