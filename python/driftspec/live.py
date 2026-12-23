@@ -36,7 +36,7 @@ import sys
 from drift_core.live import engine
 from drift_core.live.live_contract import LIVE, Operation
 from drift_core.live.live_http import browser_open, handler_for, serve
-from drift_core.live.live_mcp import TOOLS, call, mcp, tool
+from drift_core.live.live_mcp import call, mcp, tool, tools
 from drift_core.live.live_page import SHELL
 from drift_core.live.live_session import CONTRACT, PORT, STATE, Live
 
@@ -49,7 +49,6 @@ __all__ = [
     "PORT",
     "SHELL",
     "STATE",
-    "TOOLS",
     "CitedTests",
     "Live",
     "browser_open",
@@ -59,6 +58,7 @@ __all__ = [
     "mcp",
     "serve",
     "tool",
+    "tools",
 ]
 
 

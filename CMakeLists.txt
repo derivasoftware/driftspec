@@ -188,7 +188,7 @@ endif()
 # v0.4.9 (DS-1393): the viewer's page is the one ds's scene declares.
 fleet_package(
   driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git PIN
-  a2743507af849cad8cbe87ab63b1e466e892f454)
+  9776c5c882601674405360bcf8a63c74b30ec004)
 
 # ---- the grammar: generated parser.c + the external scanner ------------------
 add_library(driftspec_grammar STATIC grammar/src/parser.c grammar/src/scanner.c)

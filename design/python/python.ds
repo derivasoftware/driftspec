@@ -1313,7 +1313,7 @@ package driftspec@driftspec {
     function expected_at(text: str, line: int, column: int) -> list[str]
     function line(workspace: str | os.PathLike) -> list[str] fails RuntimeError   // the live Delta tab's line, as ds history -f line writes it (DS-1153)
     function severities() -> list[dict]        // the severity table as the engine writes it: a door reads a severity here, never by name
-    function session() -> dict                 // what the live session says of ds: its name, its command, the folder of its notes and the words a .ds is coloured by
+    function session() -> dict                 // what the live session says of ds: its name, its command, the folder of its notes, the words a .ds is coloured by and what of a design has an identity
     // the engine's JSON read into the types above, one shape each
     - function _location(d: Mapping) -> Location
     - function _finding(d: Mapping) -> Finding

@@ -82,6 +82,7 @@ def directory(tmp_path):
 class TestSession:
     def test_the_live_session_is_called_and_coloured_as_ds_is(self):
         said = session()
+        assert (said["tool"], said["things"][0]) == ("DriftSpec", "box")
         assert (said["name"], said["command"], said["folder"]) == (
             "driftspec live",
             "driftspec-live",
